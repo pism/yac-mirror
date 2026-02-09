@@ -32,9 +32,9 @@
     - associated C interfaces:\n
       \ref yac_cdefault_instance_defined
     - associated Fortran interfaces: \n
-      \ref yac::yac_fget_default_instance_id
+      \ref yac::yac_fdefault_instance_defined
     - associated Python interfaces: \n
-      \ref yac.YAC.default_instance
+      \ref yac.YAC.default_instance_id_defined
 
 \section version_3_13_1 Version 3.13.1 (Jan 2026)
 
