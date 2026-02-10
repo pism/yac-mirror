@@ -4760,6 +4760,211 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   *cells = new_local_cells;
 }
 
+void yac_dist_grid_pair_do_dnn_search(
+  struct yac_dist_grid_pair * grid_pair, char const * grid_name,
+  const_bounding_circle_pointer bnd_circles, size_t count, size_t ** points,
+  size_t * num_results_per_bnd_circle, struct yac_interp_field field) {
+
+  char const * routine = "yac_dist_grid_pair_do_dnn_search";
+
+  MPI_Comm comm = grid_pair->comm;
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  //---------------------------------------------------------------------------
+  // match bounding circles with YAC internal decomposition
+  //---------------------------------------------------------------------------
+
+  struct yac_dist_grid * dist_grid =
+    yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
+
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+  yac_get_comm_buffers(
+    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+
+  int * num_ranks = xcalloc(count, sizeof(*num_ranks));
+  int * rank_buffer = NULL;
+  size_t rank_buffer_size = 0;
+  size_t rank_buffer_array_size = 0;
+
+  for (size_t i = 0; i < count; ++i) {
+
+    ENSURE_ARRAY_SIZE(rank_buffer, rank_buffer_array_size,
+                      rank_buffer_size + (size_t)comm_size);
+
+    // finds all processes whose core area overlaps with the bounding circle
+    int * curr_ranks = rank_buffer + rank_buffer_size;
+    yac_proc_sphere_part_do_bnd_circle_search(
+      grid_pair->proc_sphere_part, bnd_circles[i],
+      curr_ranks, num_ranks + i);
+
+    // count bounding circles to be sent to remote processes
+    for (int j = 0; j < num_ranks[i]; ++j) {
+      if (curr_ranks[j] != comm_rank) {
+        sendcounts[curr_ranks[j]]++;
+      }
+    }
+
+    rank_buffer_size += (size_t)(num_ranks[i]);
+  }
+
+  //---------------------------------------------------------------------------
+  // relocate bounding circles according to YAC internal decomposition
+  //---------------------------------------------------------------------------
+
+  yac_generate_alltoallv_args(
+    1, sendcounts, recvcounts, sdispls, rdispls, comm);
+
+  size_t send_count = sdispls[comm_size] + sendcounts[comm_size-1];
+  size_t recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
+
+  struct bounding_circle * bnd_circle_buffer =
+    xmalloc((send_count + recv_count) * sizeof(*bnd_circle_buffer));
+  struct bounding_circle * send_buffer = bnd_circle_buffer;
+  struct bounding_circle * recv_buffer = bnd_circle_buffer + send_count;
+
+  // pack bounding circles
+  for (size_t i = 0, k = 0; i < count; ++i) {
+    int curr_num_ranks = num_ranks[i];
+    for (int j = 0; j < curr_num_ranks; ++j, ++k) {
+      int rank = rank_buffer[k];
+      if (rank != comm_rank) {
+        send_buffer[sdispls[rank + 1]++] = bnd_circles[i];
+      }
+    }
+  }
+
+  MPI_Datatype bnd_circle_dt = yac_get_bounding_circle_mpi_datatype(comm);
+  yac_mpi_call(MPI_Type_commit(&bnd_circle_dt), comm);
+
+  // exchange bounding circles
+  yac_alltoallv_p2p(
+    send_buffer, sendcounts, sdispls, recv_buffer, recvcounts, rdispls,
+    sizeof(*send_buffer), bnd_circle_dt, comm, routine, __LINE__);
+
+  yac_mpi_call(MPI_Type_free(&bnd_circle_dt), comm);
+
+  free(num_ranks);
+  free(rank_buffer);
+
+  //---------------------------------------------------------------------------
+  // match only received bounding circles with the locally stored points
+  //---------------------------------------------------------------------------
+
+  struct point_sphere_part_search * point_sphere_part =
+    yac_dist_grid_get_field_sphere_part(dist_grid, field);
+
+  size_t * local_points = NULL;
+  size_t local_points_array_size = 0;
+  size_t * num_local_points_per_bnd_circle =
+    xmalloc(recv_count * sizeof(*num_local_points_per_bnd_circle));
+
+  // search for points within the received bounding circles only
+  yac_point_sphere_part_search_bnd_circle(
+    point_sphere_part, recv_count, recv_buffer,
+    &local_points, &local_points_array_size, num_local_points_per_bnd_circle);
+
+  yac_delete_point_sphere_part_search(point_sphere_part);
+  free(bnd_circle_buffer);
+
+  //---------------------------------------------------------------------------
+  // per process return unique list of matching locally stored points
+  //---------------------------------------------------------------------------
+
+  // compact results: per process return unique list of matching points
+  size_t total_num_result_points = 0;
+  size_t offset = 0, k = 0;
+  for (int i = 0; i < comm_size; ++i) {
+    size_t curr_num_result_points = 0;
+    // sum up the number of local points for all received bounding circles
+    // from process i
+    for (size_t j = 0; j < recvcounts[i]; ++j, ++k)
+      curr_num_result_points += num_local_points_per_bnd_circle[k];
+    size_t new_num_result_points = curr_num_result_points;
+    // sort and remove duplicates among the local points for this process
+    qsort(
+      local_points + offset,
+      new_num_result_points, sizeof(*local_points), compare_size_t);
+    yac_remove_duplicates_size_t(
+      local_points + offset, &new_num_result_points);
+    // move the unique points to the compacted output array
+    memmove(
+      local_points + total_num_result_points,
+      local_points + offset, new_num_result_points * sizeof(*local_points));
+    total_num_result_points += new_num_result_points;
+    offset += curr_num_result_points;
+    sendcounts[i] = new_num_result_points;
+  }
+  free(num_local_points_per_bnd_circle);
+
+  // generate alltoallv arguments for the next communication step
+  yac_generate_alltoallv_args(
+    1, sendcounts, recvcounts, sdispls, rdispls, comm);
+  recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
+
+  // allocate buffer for sending and receiving remote point information
+  struct single_remote_point * single_remote_point_buffer =
+    xmalloc((total_num_result_points + recv_count) *
+            sizeof(*single_remote_point_buffer));
+  struct single_remote_point * id_send_buffer = single_remote_point_buffer;
+  struct single_remote_point * id_recv_buffer = single_remote_point_buffer +
+                                                total_num_result_points;
+
+  // fill send buffer with global ids and owner information for each unique
+  // local point
+  yac_int const * global_ids =
+    yac_dist_grid_get_global_ids(dist_grid, field.location);
+  for (size_t i = 0; i < total_num_result_points; ++i) {
+    size_t orig_pos = local_points[i];
+    id_send_buffer[i].global_id = global_ids[orig_pos];
+    id_send_buffer[i].data.rank = comm_rank;
+    id_send_buffer[i].data.orig_pos = (uint64_t)orig_pos;
+  }
+  free(local_points);
+
+  // create MPI datatype for single_remote_point
+  MPI_Datatype single_remote_point_dt =
+    yac_get_single_remote_point_mpi_datatype(comm);
+
+  // exchange unique point lists with other processes
+  yac_alltoallv_p2p(
+    id_send_buffer, sendcounts, sdispls+1, id_recv_buffer, recvcounts, rdispls,
+    sizeof(*id_send_buffer), single_remote_point_dt, comm, routine, __LINE__);
+  yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
+
+  //---------------------------------------------------------------------------
+  // update locally stored grid information with received points
+  //---------------------------------------------------------------------------
+
+  // convert all remote ids to local ones, extend local dist_grid data,
+  // if necessary
+  size_t * temp_idx = xmalloc(recv_count * sizeof(*temp_idx));
+  yac_dist_grid_single_remote_point_to_local(
+    dist_grid, id_recv_buffer, recv_count, field.location, temp_idx);
+  free(temp_idx);
+  free(single_remote_point_buffer);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+
+  //---------------------------------------------------------------------------
+  // perform actual bounding circle search only using locally stored data
+  //---------------------------------------------------------------------------
+
+  point_sphere_part = yac_dist_grid_get_field_sphere_part(dist_grid, field);
+
+  local_points = NULL;
+  local_points_array_size = 0;
+
+  // search for points within the bounding circles using updated local data
+  yac_point_sphere_part_search_bnd_circle(
+    point_sphere_part, count, bnd_circles,
+    &local_points, &local_points_array_size, num_results_per_bnd_circle);
+
+  yac_delete_point_sphere_part_search(point_sphere_part);
+
+  *points = local_points;
+}
+
 void yac_dist_grid_pair_do_cell_search(
   struct yac_dist_grid_pair * grid_pair,
   char const * search_grid_name, char const * result_grid_name,

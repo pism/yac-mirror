@@ -120,6 +120,24 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   size_t * num_results_per_bnd_circle, struct yac_interp_field field);
 
 /**
+ * search for all points matching the provided bounding circles
+ * @param[in]  grid_pair                  distributed grid pair
+ * @param[in]  grid_name                  grid name of the grid for which the
+ *                                        search is to be performed
+ * @param[in]  bnd_circles                search bounding circles
+ * @param[in]  count                      number of search bounding circles
+ * @param[out] points                     local ids of result points
+ * @param[out] num_results_per_bnd_circle number of results per bounding circle
+ * @param[in]  field                      field description
+ * @remark The user has to make sure that @p num_results_per_bnd_circle has
+ *         a size of at least @p count.
+ */
+void yac_dist_grid_pair_do_dnn_search(
+  struct yac_dist_grid_pair * grid_pair, char const * grid_name,
+  const_bounding_circle_pointer bnd_circles, size_t count, size_t ** points,
+  size_t * num_results_per_bnd_circle, struct yac_interp_field field);
+
+/**
  * search for matches between cells of the two grids within the grid pair
  * @param[in]  grid_pair                   distributed grid pair
  * @param[in]  search_grid_name            grid name of the grid from which to

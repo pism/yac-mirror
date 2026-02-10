@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <stdlib.h>
+#include <float.h>
 #include <mpi.h>
 #include <yaxt.h>
 #include <netcdf.h>
@@ -229,6 +230,35 @@ int main(int argc, char** argv) {
           grid_pair, grid_names[i], search_coordinates[i^1],
           num_search_coords[i^1], result_ids, 1, edge_field[i], M_PI);
         free(result_ids);
+
+        // test yac_dist_grid_pair_do_dnn_search
+        {
+          // create bounding circles from search coordinates
+          struct bounding_circle * bnd_circles =
+            xmalloc(num_search_coords[i^1] * sizeof(*bnd_circles));
+          double search_radius = 0.1; // radians
+          for (size_t j = 0; j < num_search_coords[i^1]; ++j) {
+            for (int k = 0; k < 3; ++k)
+              bnd_circles[j].base_vector[k] = search_coordinates[i^1][j][k];
+            bnd_circles[j].inc_angle =
+              sin_cos_angle_new(sin(search_radius), cos(search_radius));
+            bnd_circles[j].sq_crd = DBL_MAX;
+          }
+
+          size_t * result_points = NULL;
+          size_t * num_results_per_bnd_circle =
+            xmalloc(num_search_coords[i^1] * sizeof(*num_results_per_bnd_circle));
+
+          yac_dist_grid_pair_do_dnn_search(
+            grid_pair, grid_names[i], bnd_circles,
+            num_search_coords[i^1], &result_points,
+            num_results_per_bnd_circle, edge_field[i]);
+
+          // free results
+          free(result_points);
+          free(num_results_per_bnd_circle);
+          free(bnd_circles);
+        }
       }
 
       yac_dist_grid_pair_delete(grid_pair);
@@ -544,6 +574,129 @@ int main(int argc, char** argv) {
       yac_dist_grid_pair_delete(grid_pair);
       yac_basic_grid_delete(grids[1]);
       yac_basic_grid_delete(grids[0]);
+    }
+
+    MPI_Comm_free(&comm);
+
+  } else {
+    PUT_ERR("insufficient number of processes");
+  }
+
+  // test yac_dist_grid_pair_do_dnn_search with artificial grids
+  if (comm_size >= 2) {
+
+    // we only need 2 processes
+    int do_test = comm_rank < 2;
+    MPI_Comm comm;
+    MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm);
+
+    if (do_test) {
+
+      int comm_rank, comm_size;
+      MPI_Comm_rank(comm, &comm_rank);
+      MPI_Comm_size(comm, &comm_size);
+
+      // Create a simple regular grid
+      // Grid spans from 0 to 4 degrees in longitude and
+      // 0 to 3 degrees in latitude
+      double coordinates_x[] = {0.0, 1.0, 2.0, 3.0, 4.0};
+      double coordinates_y[] = {0.0, 1.0, 2.0, 3.0};
+      size_t num_cells[2] = {4, 3};
+      size_t local_start[2][2] = {{0, 0}, {2, 0}};
+      size_t local_count[2][2] = {{2, 3}, {2, 3}};
+      int with_halo = 0;
+
+      for (int i = 0; i < 5; ++i) coordinates_x[i] *= YAC_RAD;
+      for (int i = 0; i < 4; ++i) coordinates_y[i] *= YAC_RAD;
+
+      struct yac_basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[comm_rank], local_count[comm_rank], with_halo);
+
+      char const * grid_name = "test_grid";
+      struct yac_basic_grid * grid = yac_basic_grid_new(grid_name, grid_data);
+      struct yac_basic_grid * empty_grid =
+        yac_basic_grid_empty_new("empty_grid");
+
+      struct yac_dist_grid_pair * grid_pair =
+        yac_dist_grid_pair_new(grid, empty_grid, comm);
+
+      // Set up an interp field for vertices
+      struct yac_interp_field vertex_field =
+        {.location = YAC_LOC_CORNER,
+         .coordinates_idx = SIZE_MAX,
+         .masks_idx = SIZE_MAX};
+
+      // Define bounding circles at specific locations
+      struct {
+        struct {double lon, lat;} center;
+        double inc_angle_rad;
+      } bnd_circle_conifgs[] = {
+        {.center.lon = 1.5, .center.lat = 1.5, .inc_angle_rad = 0.6 * YAC_RAD},
+        {.center.lon = 2.5, .center.lat = 0.5, .inc_angle_rad = 0.8 * YAC_RAD},
+        {.center.lon = 3.5, .center.lat = 2.0, .inc_angle_rad = 0.5 * YAC_RAD}
+      };
+      enum {
+        NUM_BND_CIRCLE_CONFIGS =
+          sizeof(bnd_circle_conifgs) / sizeof(bnd_circle_conifgs[0])};
+      struct bounding_circle bnd_circles[NUM_BND_CIRCLE_CONFIGS];
+
+      for (size_t i = 0; i < NUM_BND_CIRCLE_CONFIGS; ++i) {
+        LLtoXYZ_deg(
+          bnd_circle_conifgs[i].center.lon,
+          bnd_circle_conifgs[i].center.lat, bnd_circles[i].base_vector);
+        bnd_circles[i].inc_angle =
+          sin_cos_angle_new(
+            sin(bnd_circle_conifgs[i].inc_angle_rad),
+            cos(bnd_circle_conifgs[i].inc_angle_rad));
+        bnd_circles[i].sq_crd = DBL_MAX;
+      }
+
+      // Allocate output arrays
+      size_t * result_points = NULL;
+      size_t num_results_per_bnd_circle[NUM_BND_CIRCLE_CONFIGS];
+
+      // Call the function under test
+      yac_dist_grid_pair_do_dnn_search(
+        grid_pair, grid_name, bnd_circles,
+        NUM_BND_CIRCLE_CONFIGS, &result_points,
+        num_results_per_bnd_circle, vertex_field);
+
+      // Verify results
+      struct yac_const_basic_grid_data * basic_grid_data =
+        yac_dist_grid_get_basic_grid_data(
+          yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name));
+
+      yac_const_coordinate_pointer vertex_coords =
+        basic_grid_data->vertex_coordinates;
+
+      for (size_t i = 0, offset = 0; i < NUM_BND_CIRCLE_CONFIGS; ++i) {
+
+        size_t * curr_results = result_points + offset;
+
+        // Check that each returned point is within the bounding circle
+        for (size_t j = 0; j < num_results_per_bnd_circle[i]; ++j) {
+          size_t point_idx = curr_results[j];
+
+          // Calculate distance from circle center to point
+          double distance = get_vector_angle(
+            bnd_circles[i].base_vector, vertex_coords[point_idx]);
+
+          // The distance must not exceed the circle radius
+          if (distance > bnd_circle_conifgs[i].inc_angle_rad + yac_angle_tol)
+            PUT_ERR("ERROR: yac_dist_grid_pair_do_dnn_search returned "
+                    "point outside bounding circle");
+        }
+        offset += num_results_per_bnd_circle[i];
+      }
+
+      // Clean up
+      free(result_points);
+
+      yac_dist_grid_pair_delete(grid_pair);
+      yac_basic_grid_delete(empty_grid);
+      yac_basic_grid_delete(grid);
     }
 
     MPI_Comm_free(&comm);
