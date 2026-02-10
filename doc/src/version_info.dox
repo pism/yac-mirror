@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section develop Development
+\section version_3_14_0 Version 3.14.0 (Feb 2026)
 
 - Bump minimum supported Python version to 3.10.10 on Levante
 - adds support for synchronisation of definitions between components
