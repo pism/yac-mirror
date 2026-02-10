@@ -279,9 +279,6 @@ cdef extern from "yac.h":
                                   const double *x_points,
                                   const double *y_points,
                                   int *point_id )
-  void yac_cset_global_index ( const int * global_index,
-                               int location,
-                               int grid_id)
   void yac_cset_global_index_yac_int ( const yac_int * global_index,
                                        int location,
                                        int grid_id)
