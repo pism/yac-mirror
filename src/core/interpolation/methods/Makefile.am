@@ -17,6 +17,8 @@ libyac_core_interp_methods_a_SOURCES = \
     interp_method_conserv.h \
     interp_method_creep.c \
     interp_method_creep.h \
+    interp_method_dnn.c \
+    interp_method_dnn.h \
     interp_method_file.c \
     interp_method_file.h \
     interp_method_fixed.c \

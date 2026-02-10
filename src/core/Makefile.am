@@ -95,6 +95,7 @@ yac_core_h_headers = \
     interpolation/methods/interp_method_check.h \
     interpolation/methods/interp_method_conserv.h \
     interpolation/methods/interp_method_creep.h \
+    interpolation/methods/interp_method_dnn.h \
     interpolation/methods/interp_method_ncc.h \
     interpolation/methods/interp_method_nnn.h \
     interpolation/methods/interp_method_fixed.h \

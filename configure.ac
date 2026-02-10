@@ -1075,13 +1075,13 @@ AC_DEFINE_UNQUOTED([YAC_INT_FMT],[$YAC_INT_FMT],[printf(3) format string for YAC
 # Fortran support
 AS_VAR_IF([enable_fortran_bindings], [yes],
   [AC_DEFINE_UNQUOTED([YAC_INT_FC_KIND],[$YAC_INT_FC_KIND],[Fortran kind type parameter for YAC_INT])
-   
+
    # Generate Fortran feature definitions
    AS_CASE([$YAC_INT],
      [int], [yac_sizeof_var=ac_cv_sizeof_int],
      [long], [yac_sizeof_var=ac_cv_sizeof_long],
      ["long long"], [yac_sizeof_var=ac_cv_sizeof_long_long])
-   
+
    YAC_FC_FEATURE_DEFS="$YAC_FC_FEATURE_DEFS
 @%:@define YAC_INT_FC_KIND $YAC_INT_FC_KIND
 @%:@define YAC_MPI_FINT_FC_KIND $YAC_MPI_FINT_FC_KIND"])
@@ -1093,6 +1093,7 @@ AC_CONFIG_FILES([
   tests/core/interpolation/methods/test_interp_method_callback_parallel.sh
   tests/core/interpolation/methods/test_interp_method_conserv_parallel.sh
   tests/core/interpolation/methods/test_interp_method_creep_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_dnn_parallel.sh
   tests/core/interpolation/methods/test_interp_method_file_parallel.sh
   tests/core/interpolation/methods/test_interp_method_hcsbb_parallel.sh
   tests/core/interpolation/methods/test_interp_method_ncc_parallel.sh
