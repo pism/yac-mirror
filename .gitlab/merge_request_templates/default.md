@@ -15,7 +15,7 @@
 - [ ] Code follows
       [Style Guide](https://yac.gitlab-pages.dkrz.de/YAC-dev/d0/dc3/style_guide.html)
 - [ ] Documentation updated, if necessary
-- [ ] WIP: Manual running of configure/build jobs was successfull
+- [ ] WIP: Manual running of configure/build jobs was successful
 - [ ] Update version info, if changes are worth mentioning
       (`Develop` section in `doc/src/version_info.dox`, add section if
        not yet included)
