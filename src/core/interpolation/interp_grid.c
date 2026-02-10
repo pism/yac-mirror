@@ -401,6 +401,31 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
     tgt_cells, num_tgt_per_bnd_circle, interp_grid->tgt_field);
 }
 
+void yac_interp_grid_do_dnn_search_src(
+  struct yac_interp_grid * interp_grid,
+  const_bounding_circle_pointer bnd_circles,
+  size_t count, size_t src_field_idx, size_t ** src_points,
+  size_t * num_src_per_bnd_circle) {
+
+  YAC_ASSERT(
+    src_field_idx < interp_grid->num_src_fields,
+    "ERROR(yac_interp_grid_do_dnn_search_src): invalid src_field_idx")
+
+  yac_dist_grid_pair_do_dnn_search(
+    interp_grid->grid_pair, interp_grid->src_grid_name, bnd_circles, count,
+    src_points, num_src_per_bnd_circle, interp_grid->src_fields[src_field_idx]);
+}
+
+void yac_interp_grid_do_dnn_search_tgt(
+  struct yac_interp_grid * interp_grid,
+  const_bounding_circle_pointer bnd_circles,
+  size_t count, size_t ** tgt_points, size_t * num_tgt_per_bnd_circle) {
+
+  yac_dist_grid_pair_do_dnn_search(
+    interp_grid->grid_pair, interp_grid->tgt_grid_name, bnd_circles, count,
+    tgt_points, num_tgt_per_bnd_circle, interp_grid->tgt_field);
+}
+
 void yac_interp_grid_do_cell_search_src(
   struct yac_interp_grid * interp_grid, size_t * tgt_cells, size_t count,
   size_t ** src_cells, size_t * num_src_per_tgt) {

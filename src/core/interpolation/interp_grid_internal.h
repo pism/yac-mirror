@@ -345,6 +345,36 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
   size_t count, size_t ** tgt_cells, size_t * num_tgt_per_bnd_circle);
 
 /**
+ * search for all source points matching the provided bounding circles
+ * @param[in,out]  interp_grid            interpolation grid
+ * @param[in]      bnd_circles            search bounding circles
+ * @param[in]      count                  number of search bounding circles
+ * @param[in]      src_field_idx          index of the source field
+ * @param[out]     src_points             local ids of result source points
+ * @param[out]     num_src_per_bnd_circle number of result source points per
+ *                                        bounding circle
+ */
+void yac_interp_grid_do_dnn_search_src(
+  struct yac_interp_grid * interp_grid,
+  const_bounding_circle_pointer bnd_circles,
+  size_t count, size_t src_field_idx, size_t ** src_points,
+  size_t * num_src_per_bnd_circle);
+
+/**
+ * search for all target points matching the provided bounding circles
+ * @param[in,out]  interp_grid            interpolation grid
+ * @param[in]      bnd_circles            search bounding circles
+ * @param[in]      count                  number of search bounding circles
+ * @param[out]     tgt_points             local ids of result target points
+ * @param[out]     num_tgt_per_bnd_circle number of result target points per
+ *                                        bounding circle
+ */
+void yac_interp_grid_do_dnn_search_tgt(
+  struct yac_interp_grid * interp_grid,
+  const_bounding_circle_pointer bnd_circles,
+  size_t count, size_t ** tgt_points, size_t * num_tgt_per_bnd_circle);
+
+/**
  * search for all source cells matching the provided target cells
  * @param[in]  interp_grid     interpolation grid
  * @param[in]  tgt_cells       local ids of target cells

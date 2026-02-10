@@ -149,8 +149,8 @@ int main(int argc, char** argv) {
 
         struct yac_interp_field src_fields[] =
           {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX},
-          {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX},
-          {.location = YAC_LOC_EDGE, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+           {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX},
+           {.location = YAC_LOC_EDGE, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
         size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
         struct yac_interp_field tgt_field =
           {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
@@ -330,6 +330,178 @@ int main(int argc, char** argv) {
             displ += num_cells_per_bnd_circle[i];
           }
           free(cells);
+        }
+
+        // test yac_interp_grid_do_dnn_search_src/tgt
+        {
+          struct {
+            struct {
+              double lon, lat; // center of bounding circle in deg
+            } center;
+            double inc_angle;
+          } bnd_circle_configs[] = {
+            {.center.lon = 0.0, .center.lat = 0.0, .inc_angle = 0.1},
+            {.center.lon = 0.0, .center.lat = 0.0, .inc_angle = 0.9},
+            {.center.lon = 0.0, .center.lat = 0.0, .inc_angle = 2.0},
+            {.center.lon = -1.0, .center.lat = -1.0, .inc_angle = 0.5},
+            {.center.lon = 1.0, .center.lat = 1.0, .inc_angle = 0.5},
+            {.center.lon = 2.0, .center.lat = 1.5, .inc_angle = 2.5},
+            {.center.lon = 2.0, .center.lat = 2.0, .inc_angle = 10.0},
+          };
+          enum {
+            NUM_BND_CIRCLE_CONFIGS =
+              sizeof(bnd_circle_configs) / sizeof(bnd_circle_configs[0])};
+          struct bounding_circle bnd_circles[NUM_BND_CIRCLE_CONFIGS];
+          for (size_t i = 0; i < NUM_BND_CIRCLE_CONFIGS; ++i) {
+            LLtoXYZ_deg(
+              bnd_circle_configs[i].center.lon,
+              bnd_circle_configs[i].center.lat, bnd_circles[i].base_vector);
+            double inc_angle_rad = bnd_circle_configs[i].inc_angle * YAC_RAD;
+            bnd_circles[i].inc_angle =
+              sin_cos_angle_new(sin(inc_angle_rad), cos(inc_angle_rad));
+            bnd_circles[i].sq_crd = DBL_MAX;
+          }
+
+          { // yac_interp_grid_do_dnn_search_src
+            size_t * points = NULL;
+            size_t num_points_per_bnd_circle[NUM_BND_CIRCLE_CONFIGS];
+
+            int const src_field_idx = 1; // corner
+            yac_interp_grid_do_dnn_search_src(
+              interp_grid, bnd_circles, NUM_BND_CIRCLE_CONFIGS, src_field_idx,
+              &points, num_points_per_bnd_circle);
+
+            // check that results are valid
+            for (size_t i = 0, displ = 0; i < NUM_BND_CIRCLE_CONFIGS; ++i) {
+              // we cannot predict exact counts for points, but they should
+              // be >= 0 and the global ids should be valid
+              if (num_points_per_bnd_circle[i] > 0) {
+                yac_int src_point_global_ids[100];
+                yac_coordinate_pointer src_coords =
+                  xmalloc(num_points_per_bnd_circle[i] * sizeof(*src_coords));
+                yac_interp_grid_get_src_global_ids(
+                  interp_grid, points + displ, num_points_per_bnd_circle[i],
+                  src_field_idx, src_point_global_ids);
+                yac_interp_grid_get_src_coordinates(
+                  interp_grid, points + displ, num_points_per_bnd_circle[i],
+                  src_field_idx, src_coords);
+
+                // check that all points are within the bounding circle
+                for (size_t j = 0; j < num_points_per_bnd_circle[i]; ++j) {
+                  struct sin_cos_angle angle =
+                    get_vector_angle_2(
+                      bnd_circles[i].base_vector, src_coords[j]);
+                  if (compare_angles(angle, bnd_circles[i].inc_angle) > 0)
+                    PUT_ERR("error in yac_interp_grid_do_dnn_search_src: "
+                            "point outside bounding circle");
+                }
+                free(src_coords);
+              }
+              displ += num_points_per_bnd_circle[i];
+            }
+            free(points);
+          }
+
+          { // yac_interp_grid_do_dnn_search_tgt
+            size_t * points = NULL;
+            size_t num_points_per_bnd_circle[NUM_BND_CIRCLE_CONFIGS];
+
+            yac_interp_grid_do_dnn_search_tgt(
+              interp_grid, bnd_circles, NUM_BND_CIRCLE_CONFIGS,
+              &points, num_points_per_bnd_circle);
+
+            // check that results are valid
+            for (size_t i = 0, displ = 0; i < NUM_BND_CIRCLE_CONFIGS; ++i) {
+              // we cannot predict exact counts for points, but they should
+              // be >= 0 and the global ids should be valid
+              if (num_points_per_bnd_circle[i] > 0) {
+                yac_int tgt_point_global_ids[50];
+                yac_coordinate_pointer tgt_coords =
+                  xmalloc(num_points_per_bnd_circle[i] * sizeof(*tgt_coords));
+                yac_interp_grid_get_tgt_global_ids(
+                  interp_grid, points + displ, num_points_per_bnd_circle[i],
+                  tgt_point_global_ids);
+                yac_interp_grid_get_tgt_coordinates(
+                  interp_grid, points + displ, num_points_per_bnd_circle[i],
+                  tgt_coords);
+
+                // check that all points are within the bounding circle
+                for (size_t j = 0; j < num_points_per_bnd_circle[i]; ++j) {
+                  struct sin_cos_angle angle =
+                    get_vector_angle_2(
+                      bnd_circles[i].base_vector, tgt_coords[j]);
+                  if (compare_angles(angle, bnd_circles[i].inc_angle) > 0)
+                    PUT_ERR("error in yac_interp_grid_do_dnn_search_tgt: "
+                            "point outside bounding circle");
+                }
+                free(tgt_coords);
+              }
+              displ += num_points_per_bnd_circle[i];
+            }
+            free(points);
+          }
+        }
+
+        // test yac_interp_grid_do_dnn_search_tgt
+        {
+          size_t count = 3;
+          struct bounding_circle bnd_circles[count];
+          double a[3], b[3];
+
+          // create bounding circles around different target regions
+          LLtoXYZ_deg(0.5, 0.5, a);
+          LLtoXYZ_deg(1.0, 1.0, b);
+          LLtoXYZ_deg(0.5, 0.5, bnd_circles[0].base_vector);
+          bnd_circles[0].inc_angle = get_vector_angle_2(a, b);
+          bnd_circles[0].sq_crd = DBL_MAX;
+
+          LLtoXYZ_deg(1.5, 1.5, a);
+          LLtoXYZ_deg(2.0, 2.0, b);
+          LLtoXYZ_deg(1.5, 1.5, bnd_circles[1].base_vector);
+          bnd_circles[1].inc_angle = get_vector_angle_2(a, b);
+          bnd_circles[1].sq_crd = DBL_MAX;
+
+          LLtoXYZ_deg(-0.5, -0.5, a);
+          LLtoXYZ_deg(-0.4, -0.4, b);
+          LLtoXYZ_deg(-0.5, -0.5, bnd_circles[2].base_vector);
+          bnd_circles[2].inc_angle = get_vector_angle_2(a, b);
+          bnd_circles[2].sq_crd = DBL_MAX;
+
+          size_t * points = NULL;
+          size_t num_points_per_bnd_circle[count];
+
+          yac_interp_grid_do_dnn_search_tgt(
+            interp_grid, bnd_circles, count,
+            &points, num_points_per_bnd_circle);
+
+          // check that results are valid
+          for (size_t i = 0, displ = 0; i < count; ++i) {
+            // we cannot predict exact counts for points, but they should be >= 0
+            // and the global ids should be valid
+            if (num_points_per_bnd_circle[i] > 0) {
+              yac_int tgt_point_global_ids[50];
+              yac_coordinate_pointer tgt_coords =
+                xmalloc(num_points_per_bnd_circle[i] * sizeof(*tgt_coords));
+              yac_interp_grid_get_tgt_global_ids(
+                interp_grid, points + displ, num_points_per_bnd_circle[i],
+                tgt_point_global_ids);
+              yac_interp_grid_get_tgt_coordinates(
+                interp_grid, points + displ, num_points_per_bnd_circle[i],
+                tgt_coords);
+
+              // check that all points are within the bounding circle
+              for (size_t j = 0; j < num_points_per_bnd_circle[i]; ++j) {
+                struct sin_cos_angle angle =
+                  get_vector_angle_2(bnd_circles[i].base_vector, tgt_coords[j]);
+                if (compare_angles(angle, bnd_circles[i].inc_angle) > 0)
+                  PUT_ERR("error in yac_interp_grid_do_dnn_search_tgt: "
+                          "point outside bounding circle");
+              }
+              free(tgt_coords);
+            }
+            displ += num_points_per_bnd_circle[i];
+          }
+          free(points);
         }
 
         {
