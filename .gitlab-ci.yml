@@ -368,11 +368,21 @@ check_license:
           # Remove the bytecode files from the artifacts:
           find "${install_dir}" -depth -name '__pycache__' -exec rm -rf '{}' ';'
 
+          # Replace shebangs to make the scripts relocatable:
+          find "${install_dir}/bin" -type f -exec perl -i -pe \
+            'if ($. == 1) { s|^#!\s*'"${install_dir}"'/bin/(python[0-9.]*)$|#!/usr/bin/env $1| }' \
+            '{}' ';'
+
+          # Make the activate scripts reference the working directories of the
+          # jobs that use the environment:
+          find "${install_dir}/bin" -type f -exec perl -i -pe \
+            's|(VIRTUAL_ENV(?:=\|\s+))"'"${install_dir}"'"|\1"\${CI_PROJECT_DIR}/'"${PYTHON_INSTALL_SUBDIR}"'"|g' \
+            '{}' '+'
+
           # Add the requirements file to the cache (for later validation):
           mv "${reqs_file}" "${reqs_cache}"
 
-          # Check whether the Python virtual environment is fully relocatable
-          # (it is currently not):
+          # Check whether the Python virtual environment is fully relocatable:
           check_artifacts_for_embedded_paths "${install_dir}"
         }
 
