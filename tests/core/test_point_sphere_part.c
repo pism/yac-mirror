@@ -24,6 +24,8 @@ static void utest_single_point_test();
 static void utest_empty_branch_test(size_t num_points);
 static void utest_zero_balance_point();
 static void utest_duplicated_point_test();
+static void utest_bnd_circle_search();
+static void utest_bnd_circle_random_test(size_t num_points, size_t num_circles);
 
 int main(void) {
 
@@ -41,6 +43,12 @@ int main(void) {
   utest_empty_branch_test(128);
   utest_zero_balance_point();
   utest_duplicated_point_test();
+  utest_bnd_circle_search();
+  for (size_t i = 0; i < 10; ++i) {
+    utest_bnd_circle_random_test(10, 5);
+    utest_bnd_circle_random_test(100, 20);
+    utest_bnd_circle_random_test(500, 50);
+  }
 
   return TEST_EXIT_CODE;
 }
@@ -627,5 +635,335 @@ static void utest_duplicated_point_test() {
 
   free(local_point_ids);
   free(result_coordinates_xyz);
+  yac_delete_point_sphere_part_search(search);
+}
+
+static void utest_bnd_circle_search() {
+
+  // Test 1: basic bounding circle search with known points
+  {
+    double x_coordinates[] = {0.0, 10.0, 20.0, 30.0, 40.0};
+    double y_coordinates[] = {0.0,  0.0,  0.0,  0.0,  0.0};
+    enum {NUM_POINTS = sizeof(x_coordinates) / sizeof(x_coordinates[0])};
+    double xyz_coordinates[NUM_POINTS][3];
+    yac_int global_ids[NUM_POINTS];
+    for (size_t i = 0; i < NUM_POINTS; ++i) {
+      LLtoXYZ_deg(x_coordinates[i], y_coordinates[i], xyz_coordinates[i]);
+      global_ids[i] = (yac_int)i;
+    }
+
+    struct point_sphere_part_search * search =
+      yac_point_sphere_part_search_new(
+        NUM_POINTS, (yac_const_coordinate_pointer)xyz_coordinates, global_ids);
+
+    // Create a bounding circle centered at (15, 0)/(35, 0) with angle
+    // covering points at (10, 0)/(30, 0) and (20, 0)/(40, 0)
+    struct bounding_circle bnd_circles[2];
+    double inc_angle = 6.0 * YAC_RAD; // ~6 degrees
+    LLtoXYZ_deg(15.0, 0.0, bnd_circles[0].base_vector);
+    bnd_circles[0].inc_angle =
+      sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+    bnd_circles[0].sq_crd = DBL_MAX;
+    LLtoXYZ_deg(35.0, 0.0, bnd_circles[1].base_vector);
+    bnd_circles[1].inc_angle =
+      sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+    bnd_circles[1].sq_crd = DBL_MAX;
+
+    size_t * local_point_ids = NULL;
+    size_t local_point_ids_array_size = 0;
+    size_t num_local_point_ids[2];
+
+    // Perform search
+    yac_point_sphere_part_search_bnd_circle(
+      search, 2, bnd_circles,
+      &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
+
+    struct {
+      size_t count;
+      size_t * ids;
+    } ref_results[2] =
+      {{.count = 2, .ids = (size_t[]){1,2}},
+       {.count = 2, .ids = (size_t[]){3,4}}};
+
+    // Check against reference data
+    for (size_t i = 0, offset = 0; i < 2; ++i) {
+
+      if (num_local_point_ids[i] != ref_results[i].count){
+        PUT_ERR("utest_bnd_circle_search: wrong number of points");
+      }
+
+      int match_flag[ref_results[i].count];
+      size_t match_count = 0;
+      memset(match_flag, 0, ref_results[i].count * sizeof(match_flag[0]));
+
+      size_t * curr_local_point_ids = local_point_ids + offset;
+      for (size_t j = 0; j < num_local_point_ids[i]; ++j) {
+        for (size_t k = 0; k < ref_results[i].count; ++k) {
+          if (curr_local_point_ids[j] == ref_results[i].ids[k]) {
+
+            if (match_flag[k]) {
+              PUT_ERR("utest_bnd_circle_search: multiple matches");
+            } else {
+              match_count++;
+            }
+          }
+        }
+      }
+
+      if (match_count != ref_results[i].count) {
+        PUT_ERR("utest_bnd_circle_search: wrong points");
+      }
+
+      offset += num_local_point_ids[i];
+    }
+
+    free(local_point_ids);
+    yac_delete_point_sphere_part_search(search);
+  }
+
+  // Test 2: empty search (null search)
+  {
+    struct point_sphere_part_search * search =
+      yac_point_sphere_part_search_new(0, NULL, NULL);
+
+    struct bounding_circle bnd_circle;
+    LLtoXYZ_deg(0.0, 0.0, bnd_circle.base_vector);
+    double inc_angle = 10.0 * YAC_RAD;
+    bnd_circle.inc_angle = sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+    bnd_circle.sq_crd = DBL_MAX;
+
+    size_t * local_point_ids = NULL;
+    size_t local_point_ids_array_size = 0;
+    size_t num_local_point_ids[1] = {(size_t)-1};
+
+    yac_point_sphere_part_search_bnd_circle(
+      search, 1, &bnd_circle,
+      &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
+
+    if (num_local_point_ids[0] != 0)
+      PUT_ERR("utest_bnd_circle_search: empty search should find 0 points");
+
+    free(local_point_ids);
+    yac_delete_point_sphere_part_search(search);
+  }
+
+  // Test 3: zero bounding circles
+  {
+    double xyz_coordinates[3][3] = {{1,0,0}, {0,1,0}, {0,0,1}};
+    yac_int global_ids[3] = {0, 1, 2};
+
+    struct point_sphere_part_search * search =
+      yac_point_sphere_part_search_new(
+        3, (yac_const_coordinate_pointer)xyz_coordinates, global_ids);
+
+    size_t * local_point_ids = NULL;
+    size_t local_point_ids_array_size = 0;
+
+    // Should handle zero circles gracefully
+    yac_point_sphere_part_search_bnd_circle(
+      search, 0, NULL,
+      &local_point_ids, &local_point_ids_array_size, NULL);
+
+    free(local_point_ids);
+    yac_delete_point_sphere_part_search(search);
+  }
+
+  // Test 4: single point within bounding circle
+  {
+    double xyz_coordinate[1][3];
+    LLtoXYZ_deg(45.0, 30.0, xyz_coordinate[0]);
+    yac_int global_id[1] = {0};
+
+    struct point_sphere_part_search * search =
+      yac_point_sphere_part_search_new(
+        1, (yac_const_coordinate_pointer)xyz_coordinate, global_id);
+
+    // Bounding circle centered at same location
+    struct bounding_circle bnd_circle;
+    memcpy(bnd_circle.base_vector, xyz_coordinate[0], sizeof(xyz_coordinate[0]));
+    double inc_angle = 1.0 * YAC_RAD;
+    bnd_circle.inc_angle = sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+    bnd_circle.sq_crd = DBL_MAX;
+
+    size_t * local_point_ids = NULL;
+    size_t local_point_ids_array_size = 0;
+    size_t num_local_point_ids[1];
+
+    yac_point_sphere_part_search_bnd_circle(
+      search, 1, &bnd_circle,
+      &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
+
+    if (num_local_point_ids[0] != 1)
+      PUT_ERR("utest_bnd_circle_search: single point search failed (count)");
+    if (local_point_ids[0] != 0)
+      PUT_ERR("utest_bnd_circle_search: single point search failed (id)");
+
+    free(local_point_ids);
+    yac_delete_point_sphere_part_search(search);
+  }
+
+  // Test 5: no points within bounding circle
+  {
+    double x_coordinates[] = {0.0, 90.0, 180.0, -90.0};
+    double y_coordinates[] = {0.0, 0.0, 0.0, 0.0};
+    enum {NUM_POINTS = sizeof(x_coordinates) / sizeof(x_coordinates[0])};
+    double xyz_coordinates[NUM_POINTS][3];
+    yac_int global_ids[NUM_POINTS];
+    for (size_t i = 0; i < NUM_POINTS; ++i) {
+      LLtoXYZ_deg(x_coordinates[i], y_coordinates[i], xyz_coordinates[i]);
+      global_ids[i] = (yac_int)i;
+    }
+
+    struct point_sphere_part_search * search =
+      yac_point_sphere_part_search_new(
+        NUM_POINTS, (yac_const_coordinate_pointer)xyz_coordinates, global_ids);
+
+    // Bounding circle at north pole with small angle
+    struct bounding_circle bnd_circle;
+    LLtoXYZ_deg(0.0, 90.0, bnd_circle.base_vector);
+    double inc_angle = 0.5 * YAC_RAD; // Very small, won't contain any point
+    bnd_circle.inc_angle = sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+    bnd_circle.sq_crd = DBL_MAX;
+
+    size_t * local_point_ids = NULL;
+    size_t local_point_ids_array_size = 0;
+    size_t num_local_point_ids[1];
+
+    yac_point_sphere_part_search_bnd_circle(
+      search, 1, &bnd_circle,
+      &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
+
+    if (num_local_point_ids[0] != 0)
+      PUT_ERR("utest_bnd_circle_search: should find 0 points");
+
+    free(local_point_ids);
+    yac_delete_point_sphere_part_search(search);
+  }
+
+  // Test 6: large bounding circle containing all points
+  {
+    double x_coordinates[] = {0.0, 1.0, 2.0, 3.0, 4.0};
+    double y_coordinates[] = {0.0, 0.0, 0.0, 0.0, 0.0};
+    enum {NUM_POINTS = sizeof(x_coordinates) / sizeof(x_coordinates[0])};
+    double xyz_coordinates[NUM_POINTS][3];
+    yac_int global_ids[NUM_POINTS];
+    for (size_t i = 0; i < NUM_POINTS; ++i) {
+      LLtoXYZ_deg(x_coordinates[i], y_coordinates[i], xyz_coordinates[i]);
+      global_ids[i] = (yac_int)i;
+    }
+
+    struct point_sphere_part_search * search =
+      yac_point_sphere_part_search_new(
+        NUM_POINTS, (yac_const_coordinate_pointer)xyz_coordinates, global_ids);
+
+    // Large bounding circle centered at (2, 0) containing all points
+    struct bounding_circle bnd_circle;
+    LLtoXYZ_deg(2.0, 0.0, bnd_circle.base_vector);
+    double inc_angle = 10.0 * YAC_RAD; // Large enough to contain all
+    bnd_circle.inc_angle = sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+    bnd_circle.sq_crd = DBL_MAX;
+
+    size_t * local_point_ids = NULL;
+    size_t local_point_ids_array_size = 0;
+    size_t num_local_point_ids[1];
+
+    yac_point_sphere_part_search_bnd_circle(
+      search, 1, &bnd_circle,
+      &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
+
+    if (num_local_point_ids[0] != NUM_POINTS)
+      PUT_ERR("utest_bnd_circle_search: should find all points");
+
+    free(local_point_ids);
+    yac_delete_point_sphere_part_search(search);
+  }
+}
+
+static void utest_bnd_circle_random_test(
+  size_t num_points, size_t num_circles) {
+
+  double (*xyz_coordinates)[3] = xmalloc(num_points * sizeof(*xyz_coordinates));
+  yac_int * global_ids = xmalloc(num_points * sizeof(*global_ids));
+  struct bounding_circle * bnd_circles =
+    xmalloc(num_circles * sizeof(*bnd_circles));
+
+  // Generate random points
+  for (size_t i = 0; i < num_points; ++i) {
+    gen_random_point(xyz_coordinates[i]);
+    global_ids[i] = (yac_int)i;
+  }
+
+  // Generate random bounding circles
+  for (size_t i = 0; i < num_circles; ++i)
+    gen_random_bnd_circle(&bnd_circles[i]);
+
+  struct point_sphere_part_search * search =
+    yac_point_sphere_part_search_new(
+      num_points, (yac_const_coordinate_pointer)xyz_coordinates, global_ids);
+
+  size_t * local_point_ids = NULL;
+  size_t local_point_ids_array_size = 0;
+  size_t * num_local_point_ids = xmalloc(num_circles * sizeof(*num_local_point_ids));
+
+  yac_point_sphere_part_search_bnd_circle(
+    search, num_circles, bnd_circles,
+    &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
+
+  // Verify results by brute-force checking
+  size_t offset = 0;
+  for (size_t i = 0; i < num_circles; ++i) {
+
+    // Compute reference: find all points within bounding circle
+    size_t ref_count = 0;
+    size_t * ref_ids = xmalloc(num_points * sizeof(*ref_ids));
+
+    for (size_t j = 0; j < num_points; ++j) {
+      struct sin_cos_angle angle_to_point =
+        get_vector_angle_2(bnd_circles[i].base_vector, xyz_coordinates[j]);
+      if (compare_angles(angle_to_point, bnd_circles[i].inc_angle) <= 0) {
+        ref_ids[ref_count++] = j;
+      }
+    }
+
+    // Check count matches
+    if (num_local_point_ids[i] != ref_count) {
+      PUT_ERR("utest_bnd_circle_random_test: wrong number of points found");
+    } else {
+      // Check all returned points are in reference set
+      for (size_t j = 0; j < num_local_point_ids[i]; ++j) {
+        int found = 0;
+        for (size_t k = 0; k < ref_count; ++k) {
+          if (local_point_ids[offset + j] == ref_ids[k]) {
+            found = 1;
+            break;
+          }
+        }
+        if (!found)
+          PUT_ERR("utest_bnd_circle_random_test: unexpected point in result");
+      }
+
+      // Check all reference points are in returned set
+      for (size_t k = 0; k < ref_count; ++k) {
+        int found = 0;
+        for (size_t j = 0; j < num_local_point_ids[i]; ++j) {
+          if (local_point_ids[offset + j] == ref_ids[k]) {
+            found = 1;
+            break;
+          }
+        }
+        if (!found)
+          PUT_ERR("utest_bnd_circle_random_test: missing point in result");
+      }
+    }
+
+    offset += num_local_point_ids[i];
+    free(ref_ids);
+  }
+
+  free(local_point_ids);
+  free(num_local_point_ids);
+  free(bnd_circles);
+  free(global_ids);
+  free(xyz_coordinates);
   yac_delete_point_sphere_part_search(search);
 }

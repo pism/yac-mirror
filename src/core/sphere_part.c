@@ -1911,6 +1911,125 @@ void yac_point_sphere_part_search_NNN_ubound(
   free(temp_angles);
 }
 
+// recursive helper function to search for all points within a bounding circle
+static void search_bnd_circle_points(
+  struct point_sphere_part_node * node,
+  struct point_id_xyz * points,
+  struct bounding_circle const * bnd_circle,
+  size_t ** local_point_ids, size_t * local_point_ids_array_size,
+  size_t * num_local_point_ids) {
+
+  double const * search_coord = bnd_circle->base_vector;
+  struct sin_cos_angle const inc_angle = bnd_circle->inc_angle;
+
+  // Compute cosine of the angle between base vector of bounding circle and
+  // norm vector of current sphere part split plane.
+  // Since the split plane is at an angle of 90 degree to the norm vector, the
+  // result is also the sine of the angle between the base vector and the split
+  // plane.
+  double dot = node->gc_norm_vector[0] * search_coord[0] +
+               node->gc_norm_vector[1] * search_coord[1] +
+               node->gc_norm_vector[2] * search_coord[2];
+
+  // The bounding circle may overlap with the U branch if:
+  // * base vector is on the U halve of the sphere
+  //   -> dot < 0
+  // * base vector is on the T halve of the sphere but the bounding circle
+  //   overlaps with the U halve
+  //   -> dot < sin(inc_angle)
+  if (dot < inc_angle.sin + yac_angle_tol) {
+
+    if (node->flags & U_IS_LEAF) {
+
+      ENSURE_ARRAY_SIZE(*local_point_ids, *local_point_ids_array_size,
+                        *num_local_point_ids + node->U_size);
+
+      // check all points in the U leaf
+      struct point_id_xyz * leaf_points = (struct point_id_xyz *)(node->U);
+      for (size_t i = 0; i < node->U_size; ++i) {
+        struct sin_cos_angle angle =
+          get_vector_angle_2(search_coord, leaf_points[i].coordinates_xyz);
+        if (compare_angles(angle, inc_angle) < 1) {
+          (*local_point_ids)[*num_local_point_ids] = leaf_points[i].idx;
+          (*num_local_point_ids)++;
+        }
+      }
+    } else {
+      // recurse into U branch
+      search_bnd_circle_points(
+        node->U, points, bnd_circle,
+        local_point_ids, local_point_ids_array_size, num_local_point_ids);
+    }
+  }
+
+  // The bounding circle may overlap with the T branch if:
+  // * base vector is on the T halve of the sphere
+  //   -> dot > 0
+  // * base vector is on the U halve of the sphere but the bounding circle
+  //   overlaps with the T halve
+  //   -> dot > - sin(inc_angle)
+  if (dot > - (inc_angle.sin + yac_angle_tol)) {
+
+    if (node->flags & T_IS_LEAF) {
+
+      ENSURE_ARRAY_SIZE(*local_point_ids, *local_point_ids_array_size,
+                        *num_local_point_ids + node->T_size);
+
+      // check all points in the T leaf
+      struct point_id_xyz * leaf_points =
+        (struct point_id_xyz *)(node->T);
+      for (size_t i = 0; i < node->T_size; ++i) {
+        struct sin_cos_angle angle =
+          get_vector_angle_2(search_coord, leaf_points[i].coordinates_xyz);
+        if (compare_angles(angle, inc_angle) < 1) {
+          (*local_point_ids)[*num_local_point_ids] = leaf_points[i].idx;
+          (*num_local_point_ids)++;
+        }
+      }
+    } else {
+      // recurse into T branch
+      search_bnd_circle_points(
+        node->T, points + node->U_size, bnd_circle,
+        local_point_ids, local_point_ids_array_size, num_local_point_ids);
+    }
+  }
+}
+
+void yac_point_sphere_part_search_bnd_circle(
+  struct point_sphere_part_search * search,
+  size_t num_bnd_circles, const_bounding_circle_pointer bnd_circles,
+  size_t ** local_point_ids, size_t * local_point_ids_array_size,
+  size_t * num_local_point_ids) {
+
+  if (num_bnd_circles == 0) return;
+
+  if (search == NULL) {
+    memset(
+      num_local_point_ids, 0, num_bnd_circles * sizeof(*num_local_point_ids));
+    return;
+  }
+
+  struct point_sphere_part_node * base_node = &(search->base_node);
+  struct point_id_xyz * points = search->points;
+
+  size_t total_num_local_point_ids = 0;
+
+  // for all bounding circles
+  for (size_t i = 0; i < num_bnd_circles; ++i) {
+
+    size_t start_count = total_num_local_point_ids;
+
+    // get local ids of all locally stored points that are located within the
+    // current bounding circle
+    search_bnd_circle_points(
+      base_node, points, &bnd_circles[i],
+      local_point_ids, local_point_ids_array_size, &total_num_local_point_ids);
+
+    // compute the number of added local point ids
+    num_local_point_ids[i] = total_num_local_point_ids - start_count;
+  }
+}
+
 static void search_point(struct sphere_part_node * node,
                          double point[],
                          size_t ** overlap_cells,

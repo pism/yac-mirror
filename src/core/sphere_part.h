@@ -13,7 +13,7 @@
  * makes it easy to look for points. A documentation of the respective
  * algorithm can be found at \ref sphere_part_docu.
  */
- 
+
 /**
  * \page sphere_part_docu Sphere Partitioning Algorithm
  *
@@ -68,6 +68,8 @@
 #include "geometry.h"
 
 struct point_sphere_part_search;
+
+typedef struct bounding_circle const * const const_bounding_circle_pointer;
 
 struct point_sphere_part_search * yac_point_sphere_part_search_new (
   size_t num_points, yac_const_coordinate_pointer coordinates_xyz,
@@ -128,6 +130,26 @@ void yac_point_sphere_part_search_NNN_ubound(
   struct point_sphere_part_search * search,
   size_t num_points, yac_coordinate_pointer coordinates_xyz,
   size_t n, struct sin_cos_angle * angles);
+
+/**
+ * This routine searches for all points within the provided bounding circles.
+ * @param[in]  search                     point sphere part search
+ *                                        data structure
+ * @param[in]  num_bnd_circles            number of bounding circles
+ * @param[in]  bnd_circles                array of bounding circles
+ * @param[out] local_point_ids            local ids of points found within
+ *                                        bounding circles
+ * @param[out] local_point_ids_array_size allocated size of local_point_ids
+ * @param[out] num_local_point_ids        number of local points found per
+ *                                        bounding circle
+ * @remark The use is resposible to ensure that @p num_local_point_ids
+ *         has at least a size of @p num_bnd_circles.
+ */
+void yac_point_sphere_part_search_bnd_circle(
+  struct point_sphere_part_search * search,
+  size_t num_bnd_circles, const_bounding_circle_pointer bnd_circles,
+  size_t ** local_point_ids, size_t * local_point_ids_array_size,
+  size_t * num_local_point_ids);
 
 struct bnd_sphere_part_search;
 struct bnd_sphere_part_search * yac_bnd_sphere_part_search_new(
