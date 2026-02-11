@@ -57,7 +57,7 @@
   INTEGER :: i, t, ierror
 
   LOGICAL :: is_source_timestep, is_target_timestep
-  LOGICAL :: is_even_timestep
+  LOGICAL :: is_odd_timestep
   TYPE(YAC_PTR_TYPE) :: send_field(1, collection_size)
   TYPE(YAC_PTR_TYPE) :: recv_field(collection_size)
   REAL(wp), TARGET :: recv_field_data(9)
@@ -316,7 +316,7 @@
 
         is_source_timestep = is_source .AND. (MOD(t, source_period) == 0)
         is_target_timestep = is_target .AND. (MOD(t, target_period) == 0)
-        is_even_timestep = MOD(t, 2 * source_period) == 0
+        is_odd_timestep = .NOT. (MOD(t, 2 * source_period) == 0)
 
         IF (is_source_timestep) THEN
           send_field(1,1)%p => source_data(:, global_rank, put_idx)
@@ -332,7 +332,7 @@
 
         IF (is_source_timestep) THEN
           CALL yac_fget_action(dummy_field_ids(2), dummy_send_action)
-          IF (is_even_timestep) THEN
+          IF (is_odd_timestep) THEN
             CALL yac_fput(                                        &
               dummy_field_ids(2), 1, collection_size, send_field, &
               dummy_send_info, dummy_send_ierror)
@@ -346,7 +346,7 @@
 
         IF (is_target_timestep) THEN
           CALL yac_fget_action(dummy_field_ids(1), dummy_recv_action)
-          IF (is_even_timestep) THEN
+          IF (is_odd_timestep) THEN
             CALL yac_fget(                                     &
               dummy_field_ids(1), collection_size, recv_field, &
               dummy_recv_info, dummy_recv_ierror)
@@ -362,10 +362,10 @@
           ierror = 0
           IF (is_source_timestep .AND. .NOT. is_target_timestep) THEN
             CALL yac_fget_action(field_ids(2,i), send_action)
-            IF (is_even_timestep .AND. send_action == YAC_ACTION_NONE) THEN
+            IF (is_odd_timestep .AND. send_action == YAC_ACTION_NONE) THEN
               CALL yac_fupdate(field_ids(2,i))
               send_info = YAC_ACTION_NONE
-            ELSE IF (is_even_timestep .AND. send_action == YAC_ACTION_OUT_OF_BOUND) THEN
+            ELSE IF (is_odd_timestep .AND. send_action == YAC_ACTION_OUT_OF_BOUND) THEN
               CALL yac_fupdate(field_ids(2,i))
               send_info = YAC_ACTION_OUT_OF_BOUND
             ELSE
@@ -374,10 +374,10 @@
             END IF
           ELSE IF (.NOT. is_source_timestep .AND. is_target_timestep) THEN
             CALL yac_fget_action(field_ids(1,i), recv_action)
-            IF (is_even_timestep .AND. recv_action == YAC_ACTION_NONE) THEN
+            IF (is_odd_timestep .AND. recv_action == YAC_ACTION_NONE) THEN
               CALL yac_fupdate(field_ids(1,i))
               recv_info = YAC_ACTION_NONE
-            ELSE IF (is_even_timestep .AND. recv_action == YAC_ACTION_OUT_OF_BOUND) THEN
+            ELSE IF (is_odd_timestep .AND. recv_action == YAC_ACTION_OUT_OF_BOUND) THEN
               CALL yac_fupdate(field_ids(1,i))
               recv_info = YAC_ACTION_OUT_OF_BOUND
             ELSE
