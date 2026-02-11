@@ -245,8 +245,8 @@ check_license:
     MTIME_TAG: release-1.2.1
     MTIME_URL: https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$MTIME_TAG/libmtime-$MTIME_TAG.tar.gz
     MTIME_EXTRA_CONFIGURE_ARGS: --disable-examples --disable-fortran-hl
-    EXTERNALS_BUILD_SUBDIR: externals/build
-    EXTERNALS_INSTALL_SUBDIR: externals/install
+    EXTERNALS_BUILD_SUBDIR: .ci_dir/build
+    EXTERNALS_INSTALL_SUBDIR: .ci_dir/install
     CACHE_KEY: externals-${CI_JOB_NAME}-${YAXT_TAG}-${MTIME_TAG}-${CI_RUNNER_ID}
   script:
     - |
@@ -333,7 +333,7 @@ check_license:
     GIT_STRATEGY: empty
     CACHE_KEY: python-${CI_JOB_NAME}-${CI_RUNNER_ID}
     REQUIREMENTS: python/requirements.txt
-    PYTHON_INSTALL_SUBDIR: install_dir/python-venv
+    PYTHON_INSTALL_SUBDIR: .ci_dir/venv
   script:
     - |
       # Installing Python virtual environment...
@@ -416,7 +416,7 @@ check_license:
 .check_untracked:
   script:
     - |
-      untracked_files=`git -C "$CI_PROJECT_DIR" ls-files --other --exclude-standard -x install_dir -x externals` || {
+      untracked_files=`git -C "$CI_PROJECT_DIR" ls-files --other --exclude-standard` || {
         echo "ERROR: failed to get a list of untracked files in the main repository" >&2
         exit 1
       }
