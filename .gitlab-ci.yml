@@ -339,31 +339,35 @@ check_license:
       # Installing Python virtual environment...
       set -u
       install_dir="${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}"
-
-      reqs_file="${CI_PROJECT_DIR}/${REQUIREMENTS}"
-      reqs_dir=$(dirname "${reqs_file}")
-
       reqs_url=$(echo "${REQUIREMENTS}" | sed 's|/|%2F|g')
-      reqs_cache="${install_dir}/$(basename "${REQUIREMENTS}")"
+
+      filtered_reqs="${CI_PROJECT_DIR}/filtered_requirements.txt"
+      expected_cache_key="${CI_PROJECT_DIR}/cache_key"
+      actual_cache_key="${install_dir}/cache_key"
 
       (
         set -x
 
         # Fetch the requirements file:
-        mkdir -p "${reqs_dir}"
         curl \
           --fail \
           --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
           --url "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/repository/files/${reqs_url}/raw?ref=${CI_COMMIT_SHA}" \
-        | grep -v 'uxarray' | grep -v 'scipy' > "${reqs_file}"
+        | grep -v '^#' | grep -v 'uxarray' | grep -v 'scipy' > "${filtered_reqs}"
 
-        # Validate the cache and drop it if the requirements file differs:
-        diff -u "${reqs_file}" "${reqs_cache}" || rm -rf "${install_dir}"
+        {
+          python3 --version
+          cat "${filtered_reqs}"
+        } >"${expected_cache_key}"
+
+        # Validate the cache and drop it if the Python version or the
+        # requirements differ:
+        diff -u "${expected_cache_key}" "${actual_cache_key}" || rm -rf "${install_dir}"
 
         # Create the virtual environment if it does not exist:
         test -d "${install_dir}" || {
           python3 -mvenv "${install_dir}"
-          "${install_dir}/bin/python3" -mpip --verbose --no-cache-dir install --requirement "${reqs_file}"
+          "${install_dir}/bin/python3" -mpip --verbose --no-cache-dir install --requirement "${filtered_reqs}"
 
           # Remove the bytecode files from the artifacts:
           find "${install_dir}" -depth -name '__pycache__' -exec rm -rf '{}' ';'
@@ -379,8 +383,8 @@ check_license:
             's|(VIRTUAL_ENV(?:=\|\s+))"'"${install_dir}"'"|\1"\${CI_PROJECT_DIR}/'"${PYTHON_INSTALL_SUBDIR}"'"|g' \
             '{}' '+'
 
-          # Add the requirements file to the cache (for later validation):
-          mv "${reqs_file}" "${reqs_cache}"
+          # Add the cache key:
+          mv "${expected_cache_key}" "${actual_cache_key}"
 
           # Check whether the Python virtual environment is fully relocatable:
           check_artifacts_for_embedded_paths "${install_dir}"
