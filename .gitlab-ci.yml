@@ -432,7 +432,7 @@ check_license:
         exit 1
       fi
 
-.configure_yac:
+.yac_configure:
   variables:
     # A subset of options in the order and with default values from the
     # configure script:
@@ -492,12 +492,12 @@ check_license:
 
 .test:
   stage: test
-  extends: .configure_yac
+  extends: .yac_configure
   variables:
     BUILD_CMD: make --output-sync=target check AM_COLOR_TESTS=no TESTS=
     TEST_CMD: make --silent --keep-going check AM_COLOR_TESTS=always
   script:
-    - !reference [.configure_yac, script]
+    - !reference [.yac_configure, script]
     - test -z "${BUILD_CMD}" || eval "( set -x; ${BUILD_CMD}${BUILD_ERR_LOG:+" 2> >(tee '${BUILD_ERR_LOG}')"} )"
     - test -z "${TEST_CMD}" || eval "( set -x; ${TEST_CMD} )"
   artifacts:
