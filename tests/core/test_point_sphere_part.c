@@ -512,7 +512,6 @@ static void utest_duplicated_point_test() {
       100,100,101};
     for (size_t i = 0; i < NUM_POINTS; ++i) {
       LLtoXYZ_deg(x_coordinates[i], y_coordinates[i], xyz_coordinates[i]);
-      global_ids[i] = (yac_int)i;
     }
     search =
       yac_point_sphere_part_search_new(
@@ -520,9 +519,11 @@ static void utest_duplicated_point_test() {
         global_ids);
   }
 
-  double x_coordinates[] = {1.0,1.0,2.0,2.0,2.0,3.0,3.0,2.1,0.1};
-  double y_coordinates[] = {1.0,8.0,3.0,4.0,5.0,1.0,8.0,4.0,0.0};
-  enum {NUM_POINTS = sizeof(x_coordinates) / sizeof(x_coordinates[0])};
+  double x_coordinates[] = {1.0,1.0,2.0,2.0,2.0,3.0,3.0,2.1,0.1,2.5};
+  double y_coordinates[] = {1.0,8.0,3.0,4.0,5.0,1.0,8.0,4.0,0.0,3.0};
+  enum {
+    NUM_POINTS = sizeof(x_coordinates) / sizeof(x_coordinates[0]),
+    MAX_NUM_RESULTS = 2};
   double xyz_coordinates[NUM_POINTS][3];
   for (size_t i = 0; i < NUM_POINTS; ++i)
     LLtoXYZ_deg(x_coordinates[i], y_coordinates[i], xyz_coordinates[i]);
@@ -539,17 +540,19 @@ static void utest_duplicated_point_test() {
     &result_coordinates_xyz, &result_coordinates_xyz_array_size,
     &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
 
-  size_t ref_local_point_ids[NUM_POINTS][3] =
-    {{11}, {18}, {23}, {52}, {25}, {31}, {38}, {52}, {0}};
-  size_t ref_num_local_point_ids[NUM_POINTS] = {1,1,1,1,1,1,1,1,1};
-  double ref_x_coordinates[NUM_POINTS] = {1.0,1.0,2.0,2.0,2.0,3.0,3.0,2.0,0.0};
-  double ref_y_coordinates[NUM_POINTS] = {1.0,8.0,3.0,4.0,5.0,1.0,8.0,4.0,0.0};
-  double ref_result_coordinates_xyz[NUM_POINTS][3][3];
+  size_t ref_local_point_ids[NUM_POINTS][MAX_NUM_RESULTS] =
+    {{11}, {18}, {23}, {52}, {25}, {31}, {38}, {52}, {0}, {23,33}};
+  size_t ref_num_local_point_ids[NUM_POINTS] = {1,1,1,1,1,1,1,1,1,2};
+  double ref_x_coordinates[NUM_POINTS][MAX_NUM_RESULTS] =
+    {{1.0},{1.0},{2.0},{2.0},{2.0},{3.0},{3.0},{2.0},{0.0},{2.0,3.0}};
+  double ref_y_coordinates[NUM_POINTS][MAX_NUM_RESULTS] =
+    {{1.0},{8.0},{3.0},{4.0},{5.0},{1.0},{8.0},{4.0},{0.0},{3.0,3.0}};
+  double ref_result_coordinates_xyz[NUM_POINTS][MAX_NUM_RESULTS][3];
 
   for (size_t i = 0; i < NUM_POINTS; ++i)
     for (size_t j = 0; j < ref_num_local_point_ids[i]; ++j)
       LLtoXYZ_deg(
-        ref_x_coordinates[i], ref_y_coordinates[i],
+        ref_x_coordinates[i][j], ref_y_coordinates[i][j],
         ref_result_coordinates_xyz[i][j]);
 
   for (size_t i = 0, offset = 0; i < NUM_POINTS;
@@ -559,15 +562,31 @@ static void utest_duplicated_point_test() {
       PUT_ERR("ERROR in yac_point_sphere_part_search_NN (num_local_point_ids)");
     } else {
 
+      int match_flag[ref_num_local_point_ids[i]];
+      size_t match_count = 0;
+      memset(match_flag, 0, ref_num_local_point_ids[i] * sizeof(match_flag[0]));
+
       for (size_t j = 0; j < ref_num_local_point_ids[i]; ++j) {
 
-        if (!points_are_identically(
-               result_coordinates_xyz[offset+j],
-               ref_result_coordinates_xyz[i][j]))
-          PUT_ERR("ERROR in yac_point_sphere_part_search_NN "
-                  "(result_coordinates_xyz)");
-        if (local_point_ids[offset+j] != ref_local_point_ids[i][j])
-          PUT_ERR("ERROR in yac_point_sphere_part_search_NN (local_point_ids)");
+        for (size_t k = 0; k < ref_num_local_point_ids[i]; ++k) {
+
+          if (points_are_identically(
+                result_coordinates_xyz[offset+j],
+                ref_result_coordinates_xyz[i][k]) &&
+              (local_point_ids[offset+j] == ref_local_point_ids[i][k])) {
+
+            if (match_flag[j]) {
+              PUT_ERR("ERROR in yac_point_sphere_part_search_NN "
+                      "duplicated result");
+            } else {
+              match_flag[j] = 1;
+              match_count++;
+            }
+          }
+        }
+      }
+      if (match_count != ref_num_local_point_ids[i]) {
+        PUT_ERR("ERROR in yac_point_sphere_part_search_NN result mismatch");
       }
     }
   }

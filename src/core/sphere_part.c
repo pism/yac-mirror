@@ -981,6 +981,7 @@ static inline void check_leaf_NN(
       }
       local_point_ids_[0] = points[i].idx;
 
+    // if the point has the same distance
     } else {
 
       if (result_coordinates_xyz != NULL) {
