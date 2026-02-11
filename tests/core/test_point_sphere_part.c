@@ -325,36 +325,50 @@ static void utest_zero_point_test() {
 
   double x_coordinates[] = {0.0,90.0,180.0,-90.0, 0.0,  0.0};
   double y_coordinates[] = {0.0, 0.0,  0.0,  0.0,90.0,-90.0};
-  size_t num_points = sizeof(x_coordinates) / sizeof(x_coordinates[0]);
-  double xyz_coordinates[num_points][3];
-  for (size_t i = 0; i < num_points; ++i)
+  enum {NUM_POINTS = sizeof(x_coordinates) / sizeof(x_coordinates[0])};
+  double xyz_coordinates[NUM_POINTS][3];
+  for (size_t i = 0; i < NUM_POINTS; ++i)
     LLtoXYZ_deg(x_coordinates[i], y_coordinates[i], xyz_coordinates[i]);
+
+  struct bounding_circle bnd_circles[NUM_POINTS];
+  for (size_t i = 0; i < NUM_POINTS; ++i) {
+    LLtoXYZ_deg(
+      x_coordinates[i], y_coordinates[i], bnd_circles[i].base_vector);
+    bnd_circles[i].inc_angle = sin_cos_angle_new(sin(0.1), cos(0.1));
+  }
 
   size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
-  size_t * num_local_point_ids =
-    xmalloc(num_points * sizeof(*num_local_point_ids));
+  size_t num_local_point_ids[NUM_POINTS];
 
-  for (size_t i = 0; i < num_points; ++i)
+  for (size_t i = 0; i < NUM_POINTS; ++i)
     num_local_point_ids[i] = (size_t)-1;
   yac_point_sphere_part_search_NN(
-    search, num_points, xyz_coordinates, NULL, NULL, NULL, &local_point_ids,
+    search, NUM_POINTS, xyz_coordinates, NULL, NULL, NULL, &local_point_ids,
     &local_point_ids_array_size, num_local_point_ids);
 
-  for (size_t i = 0; i < num_points; ++i)
+  for (size_t i = 0; i < NUM_POINTS; ++i)
     if (num_local_point_ids[i] != 0) PUT_ERR("utest_zero_point_test: wrong result\n");
 
-  for (size_t i = 0; i < num_points; ++i)
+  for (size_t i = 0; i < NUM_POINTS; ++i)
     num_local_point_ids[i] = (size_t)-1;
   yac_point_sphere_part_search_NNN(
-    search, num_points, xyz_coordinates, 16, NULL, NULL, NULL, NULL,
+    search, NUM_POINTS, xyz_coordinates, 16, NULL, NULL, NULL, NULL,
     &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
 
-  for (size_t i = 0; i < num_points; ++i)
+  for (size_t i = 0; i < NUM_POINTS; ++i)
+    if (num_local_point_ids[i] != 0) PUT_ERR("utest_zero_point_test: wrong result\n");
+
+  for (size_t i = 0; i < NUM_POINTS; ++i)
+    num_local_point_ids[i] = (size_t)-1;
+  yac_point_sphere_part_search_NNN_bnd_circle(
+    search, NUM_POINTS, bnd_circles, 1, &local_point_ids,
+    &local_point_ids_array_size, num_local_point_ids);
+
+  for (size_t i = 0; i < NUM_POINTS; ++i)
     if (num_local_point_ids[i] != 0) PUT_ERR("utest_zero_point_test: wrong result\n");
 
   free(local_point_ids);
-  free(num_local_point_ids);
   yac_delete_point_sphere_part_search(search);
 }
 
