@@ -367,6 +367,7 @@ check_license:
         # Create the virtual environment if it does not exist:
         test -d "${install_dir}" || {
           python3 -mvenv "${install_dir}"
+          "${install_dir}/bin/python3" -mpip --no-cache-dir install --upgrade pip
           "${install_dir}/bin/python3" -mpip --verbose --no-cache-dir install --requirement "${filtered_reqs}"
 
           # Remove the bytecode files from the artifacts:
