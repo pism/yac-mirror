@@ -67,41 +67,60 @@ static int compare_distance_index(const void * a, const void * b) {
 
 static void point_sphere_test_NNN(
   struct point_sphere_part_search * search, size_t n,
-  double (*xyz_coordinates)[3], size_t num_points, size_t ** local_point_ids,
-  size_t * local_point_ids_array_size,
+  double (*sphere_part_coordinates_xyz)[3],
+  double (*search_coordinates_xyz)[3], size_t num_points,
+  size_t ** local_point_ids, size_t * local_point_ids_array_size,
   size_t * num_local_point_ids, struct distance_index * distances) {
 
-  yac_point_sphere_part_search_NNN(
-    search, num_points, xyz_coordinates, n, NULL, NULL, NULL, NULL,
-    local_point_ids, local_point_ids_array_size, num_local_point_ids);
+  for (int with_result_coords = 0; with_result_coords < 2;
+    ++with_result_coords) {
 
-  // check results
-  for (size_t j = 0, offset = 0; j < num_points; ++j) {
+    double (*result_coordinates_xyz)[3] = NULL;
+    size_t result_coordinates_xyz_array_size = 0;
 
-    struct distance_index * curr_distances = distances + j * num_points;
+    yac_point_sphere_part_search_NNN(
+      search, num_points, search_coordinates_xyz, n, NULL, NULL,
+      with_result_coords?&result_coordinates_xyz:NULL,
+      with_result_coords?&result_coordinates_xyz_array_size:NULL,
+      local_point_ids, local_point_ids_array_size, num_local_point_ids);
 
-    size_t ref_num_local_points = 1, m = 0;
-    for (; (ref_num_local_points < num_points); ++ref_num_local_points)
-      if (double_are_unequal(
-            curr_distances[ref_num_local_points-1].distance,
-            curr_distances[ref_num_local_points].distance))
-        if (++m == n) break;
+    // check results
+    for (size_t j = 0, offset = 0; j < num_points; ++j) {
 
-    if (num_local_point_ids[j] != ref_num_local_points) {
-      PUT_ERR("wrong number of local points found\n");
-      continue;
+      struct distance_index * curr_distances = distances + j * num_points;
+
+      size_t ref_num_local_points = 1, m = 0;
+      for (; (ref_num_local_points < num_points); ++ref_num_local_points)
+        if (double_are_unequal(
+              curr_distances[ref_num_local_points-1].distance,
+              curr_distances[ref_num_local_points].distance))
+          if (++m == n) break;
+
+      if (num_local_point_ids[j] != ref_num_local_points) {
+        PUT_ERR("wrong number of local points found\n");
+        continue;
+      }
+
+      size_t num_matching_points = 0;
+      for (size_t k = 0; k < ref_num_local_points; ++k) {
+        for (size_t l = 0; l < ref_num_local_points; ++l) {
+          if ((curr_distances[k].index == (*local_point_ids)[offset+l]) &&
+              (!with_result_coords ||
+               (points_are_identically(
+                  sphere_part_coordinates_xyz[curr_distances[k].index],
+                  result_coordinates_xyz[offset+l])))) {
+            ++num_matching_points;
+          }
+        }
+      }
+
+      if (num_matching_points != ref_num_local_points)
+        PUT_ERR("wrong results\n");
+
+      offset += ref_num_local_points;
     }
 
-    size_t num_matching_points = 0;
-    for (size_t k = 0; k < ref_num_local_points; ++k)
-      for (size_t l = 0; l < ref_num_local_points; ++l)
-        if (curr_distances[k].index == (*local_point_ids)[offset+l])
-          ++num_matching_points;
-
-    if (num_matching_points != ref_num_local_points)
-      PUT_ERR("wrong results\n");
-
-    offset += ref_num_local_points;
+    free(result_coordinates_xyz);
   }
 }
 
@@ -248,8 +267,9 @@ static void utest_random_test(size_t const num_points) {
 
   for (size_t n = 1; n < 16; ++n)
     point_sphere_test_NNN(
-      search, n, coordinates_xyz_b, num_points, &local_point_ids,
-      &local_point_ids_array_size, num_local_point_ids,  distances);
+      search, n, coordinates_xyz_a, coordinates_xyz_b, num_points,
+      &local_point_ids, &local_point_ids_array_size, num_local_point_ids,
+      distances);
 
   for (size_t n = 1; n < MIN(num_points,16); ++n)
     point_sphere_test_NNN_ubound(
