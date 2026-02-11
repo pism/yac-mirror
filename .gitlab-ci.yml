@@ -368,7 +368,8 @@ check_license:
         test -d "${install_dir}" || {
           python3 -mvenv "${install_dir}"
           "${install_dir}/bin/python3" -mpip --no-cache-dir install --upgrade pip
-          "${install_dir}/bin/python3" -mpip --verbose --no-cache-dir install --requirement "${filtered_reqs}"
+          "${install_dir}/bin/python3" -mpip --verbose --no-cache-dir install \
+            --only-binary=mpi4py --requirement "${filtered_reqs}"
 
           # Remove the bytecode files from the artifacts:
           find "${install_dir}" -depth -name '__pycache__' -exec rm -rf '{}' ';'
@@ -624,26 +625,9 @@ build_externals_macos_gcc:
     - .init_build_macos_gcc
     - .build_externals
 
-setup_python_levante_gcc:
+setup_python_levante:
   extends:
     - .init_build_levante_gcc
-    - .setup_python
-
-setup_python_levante_nvhpc:
-  extends:
-    - .init_build_levante_nvhpc
-    - .setup_python
-  variables:
-    CFLAGS: -O2 -g -noswitcherror
-
-setup_python_levante_intel:
-  extends:
-    - .init_build_levante_intel
-    - .setup_python
-
-setup_python_levante_intel_llvm:
-  extends:
-    - .init_build_levante_intel_llvm
     - .setup_python
 
 .test_levante:
@@ -661,7 +645,7 @@ setup_python_levante_intel_llvm:
     - .test_levante
   needs:
     - build_externals_levante_gcc
-    - setup_python_levante_gcc
+    - setup_python_levante
   variables:
     YAC_WITH_EXTERNAL_LAPACK: mkl
     CFLAGS: -O2 -g -Wall -fsignaling-nans
@@ -742,7 +726,7 @@ test_levante_nvhpc:
     - .test_levante
   needs:
     - build_externals_levante_nvhpc
-    - setup_python_levante_nvhpc
+    - setup_python_levante
   variables:
     YAC_WITH_EXTERNAL_LAPACK: fortran
     YAC_EXTRA_CONFIGURE_ARGS: yac_cv_fc_is_contiguous_works=yes
@@ -769,7 +753,7 @@ test_levante_intel:
     - .test_levante
   needs:
     - build_externals_levante_intel
-    - setup_python_levante_intel
+    - setup_python_levante
   variables:
     YAC_WITH_EXTERNAL_LAPACK: mkl
     CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
@@ -781,7 +765,7 @@ test_levante_intel_llvm:
     - .test_levante
   needs:
     - build_externals_levante_intel_llvm
-    - setup_python_levante_intel_llvm
+    - setup_python_levante
   variables:
     YAC_WITH_EXTERNAL_LAPACK: mkl
     CFLAGS: -O3 -g -Wall -fp-model=strict
