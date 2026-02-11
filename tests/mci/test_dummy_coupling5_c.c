@@ -212,35 +212,40 @@ int main(int argc, char** argv) {
                     (with_field_mask && !corner_field_mask[rank][l]))
                   ref_recv_field[i][j][k][l] = -1;
 
-      int ref_send_info[2][10] =
-        {{YAC_ACTION_COUPLING,        // t =  0
-          YAC_ACTION_REDUCTION,       // t =  2
-          YAC_ACTION_REDUCTION,       // t =  4
-          YAC_ACTION_COUPLING,        // t =  6
-          YAC_ACTION_REDUCTION,       // t =  8
-          YAC_ACTION_REDUCTION,       // t = 10
-          YAC_ACTION_PUT_FOR_RESTART, // t = 12
-          YAC_ACTION_OUT_OF_BOUND,    // t = 14
-          YAC_ACTION_OUT_OF_BOUND,    // t = 16
-          YAC_ACTION_OUT_OF_BOUND},   // t = 18
-        {YAC_ACTION_COUPLING,        // t =  0
-          YAC_ACTION_NONE,            // t =  2
-          YAC_ACTION_NONE,            // t =  4
-          YAC_ACTION_COUPLING,        // t =  6
-          YAC_ACTION_NONE,            // t =  8
-          YAC_ACTION_NONE,            // t = 10
-          YAC_ACTION_PUT_FOR_RESTART, // t = 12
-          YAC_ACTION_OUT_OF_BOUND,    // t = 14
-          YAC_ACTION_OUT_OF_BOUND,    // t = 16
-          YAC_ACTION_OUT_OF_BOUND}};  // t = 18
-      int ref_recv_info[7] =
-        {YAC_ACTION_COUPLING,        // t =  0
-         YAC_ACTION_NONE,            // t =  3
-         YAC_ACTION_COUPLING,        // t =  6
-         YAC_ACTION_NONE,            // t =  9
-         YAC_ACTION_GET_FOR_RESTART, // t = 12
-         YAC_ACTION_OUT_OF_BOUND,    // t = 15
-         YAC_ACTION_OUT_OF_BOUND};   // t = 18
+      struct action_info_type {
+        int info;
+        int use_update;
+      };
+
+      struct action_info_type ref_send_info[2][10] =
+        {{{.info = YAC_ACTION_COUPLING, .use_update = 0},        // t =  0
+          {.info = YAC_ACTION_REDUCTION, .use_update = 0},       // t =  2
+          {.info = YAC_ACTION_REDUCTION, .use_update = 0},       // t =  4
+          {.info = YAC_ACTION_COUPLING, .use_update = 0},        // t =  6
+          {.info = YAC_ACTION_REDUCTION, .use_update = 0},       // t =  8
+          {.info = YAC_ACTION_REDUCTION, .use_update = 0},       // t = 10
+          {.info = YAC_ACTION_PUT_FOR_RESTART, .use_update = 0}, // t = 12
+          {.info = YAC_ACTION_OUT_OF_BOUND, .use_update = 0},    // t = 14
+          {.info = YAC_ACTION_OUT_OF_BOUND, .use_update = 1},    // t = 16
+          {.info = YAC_ACTION_OUT_OF_BOUND, .use_update = 0}},   // t = 18
+         {{.info = YAC_ACTION_COUPLING, .use_update = 0},        // t =  0
+          {.info = YAC_ACTION_NONE, .use_update = 1},            // t =  2
+          {.info = YAC_ACTION_NONE, .use_update = 0},            // t =  4
+          {.info = YAC_ACTION_COUPLING, .use_update = 0},        // t =  6
+          {.info = YAC_ACTION_NONE, .use_update = 1},            // t =  8
+          {.info = YAC_ACTION_NONE, .use_update = 0},            // t = 10
+          {.info = YAC_ACTION_PUT_FOR_RESTART, .use_update = 0}, // t = 12
+          {.info = YAC_ACTION_OUT_OF_BOUND, .use_update = 1},    // t = 14
+          {.info = YAC_ACTION_OUT_OF_BOUND, .use_update = 0},    // t = 16
+          {.info = YAC_ACTION_OUT_OF_BOUND, .use_update = 1}}}; // t = 18
+      struct action_info_type ref_recv_info[7] =
+        {{.info = YAC_ACTION_COUPLING, .use_update = 0},        // t =  0
+         {.info = YAC_ACTION_NONE, .use_update = 0},            // t =  3
+         {.info = YAC_ACTION_COUPLING, .use_update = 0},        // t =  6
+         {.info = YAC_ACTION_NONE, .use_update = 1},            // t =  9
+         {.info = YAC_ACTION_GET_FOR_RESTART, .use_update = 0}, // t = 12
+         {.info = YAC_ACTION_OUT_OF_BOUND, .use_update = 0},    // t = 15
+         {.info = YAC_ACTION_OUT_OF_BOUND, .use_update = 1}};   // t = 18
 
       int const source_period = 2;
       int const target_period = 3;
@@ -266,7 +271,8 @@ int main(int argc, char** argv) {
         int send_info, recv_info, send_action, recv_action;
         int dummy_send_ierr, dummy_recv_ierr;
 
-        if (is_source) {
+        // test handling of uncoupled source fields
+        if (is_source_timestep) {
           yac_cget_action(dummy_field_ids[1], &send_action);
           if (send_action != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_send_action");
           if (is_even_timestep) {
@@ -279,7 +285,9 @@ int main(int argc, char** argv) {
             yac_cupdate(dummy_field_ids[1]);
           }
         }
-        if (is_target) {
+
+        // test handling of uncoupled target fields
+        if (is_target_timestep) {
           yac_cget_action(dummy_field_ids[0], &recv_action);
           if (recv_action != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_recv_action");
           if (is_even_timestep) {
@@ -293,16 +301,14 @@ int main(int argc, char** argv) {
           }
         }
 
+        // test coupled source and target fields
         for (int i = 0; i < 2; ++i) {
           int ierr = 0;
           if (is_source_timestep && !is_target_timestep) {
             yac_cget_action(field_ids[i][1], &send_action);
-            if (is_even_timestep && (send_action == YAC_ACTION_NONE)) {
+            if (ref_send_info[i][put_idx].use_update) {
               yac_cupdate(field_ids[i][1]);
-              send_info = YAC_ACTION_NONE;
-            } else if (is_even_timestep && (send_action == YAC_ACTION_OUT_OF_BOUND)) {
-              yac_cupdate(field_ids[i][1]);
-              send_info = YAC_ACTION_OUT_OF_BOUND;
+              send_info = ref_send_info[i][put_idx].info;
             } else {
               yac_cput(
                 field_ids[i][1], collection_size, send_field_collection_data,
@@ -310,12 +316,9 @@ int main(int argc, char** argv) {
             }
           } else if (!is_source_timestep && is_target_timestep) {
             yac_cget_action(field_ids[i][0], &recv_action);
-            if (is_even_timestep && (recv_action == YAC_ACTION_NONE)) {
+            if (ref_recv_info[get_idx].use_update) {
               yac_cupdate(field_ids[i][0]);
-              recv_info = YAC_ACTION_NONE;
-            } else if (is_even_timestep && (recv_action == YAC_ACTION_OUT_OF_BOUND)) {
-              yac_cupdate(field_ids[i][0]);
-              recv_info = YAC_ACTION_OUT_OF_BOUND;
+              recv_info = ref_recv_info[get_idx].info;
             } else {
               yac_cget(
                 field_ids[i][0], collection_size, recv_field_collection_data,
@@ -332,15 +335,15 @@ int main(int argc, char** argv) {
 
           if (ierr != 0) PUT_ERR("ERROR in ierr");
           if (is_source_timestep) {
-            if (send_info != ref_send_info[i][put_idx])
+            if (send_info != ref_send_info[i][put_idx].info)
               PUT_ERR("ERROR in send_info");
-            if (send_action != ref_send_info[i][put_idx])
+            if (send_action != ref_send_info[i][put_idx].info)
               PUT_ERR("ERROR in send_action");
           }
           if (is_target_timestep) {
-            if (recv_info != ref_recv_info[get_idx])
+            if (recv_info != ref_recv_info[get_idx].info)
               PUT_ERR("ERROR in recv_info");
-            if (recv_action != ref_recv_info[get_idx])
+            if (recv_action != ref_recv_info[get_idx].info)
               PUT_ERR("ERROR in recv_action");
             for (int j = 0; j < 9; ++j)
               if (fabs(recv_field_data[j] -

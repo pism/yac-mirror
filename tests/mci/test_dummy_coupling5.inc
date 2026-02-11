@@ -46,8 +46,14 @@
 
   REAL(wp), TARGET :: source_data(9,2,10)
   REAL(wp) :: ref_recv_field(9,2,7,2)
-  INTEGER :: ref_send_info(10,2)
-  INTEGER :: ref_recv_info(7)
+
+  TYPE :: action_info_type
+    INTEGER :: info
+    LOGICAL :: use_update
+  END TYPE action_info_type
+
+  TYPE(action_info_type) :: ref_send_info(10,2)
+  TYPE(action_info_type) :: ref_recv_info(7)
 
   INTEGER, PARAMETER :: source_period = 2
   INTEGER, PARAMETER :: target_period = 3
@@ -276,37 +282,38 @@
         END DO
       END IF
 
-      ref_send_info =                   &
-        RESHAPE(                        &
-          (/YAC_ACTION_COUPLING,        &
-            YAC_ACTION_REDUCTION,       &
-            YAC_ACTION_REDUCTION,       &
-            YAC_ACTION_COUPLING,        &
-            YAC_ACTION_REDUCTION,       &
-            YAC_ACTION_REDUCTION,       &
-            YAC_ACTION_PUT_FOR_RESTART, &
-            YAC_ACTION_OUT_OF_BOUND,    &
-            YAC_ACTION_OUT_OF_BOUND,    &
-            YAC_ACTION_OUT_OF_BOUND,    &
-            YAC_ACTION_COUPLING,        &
-            YAC_ACTION_NONE,            &
-            YAC_ACTION_NONE,            &
-            YAC_ACTION_COUPLING,        &
-            YAC_ACTION_NONE,            &
-            YAC_ACTION_NONE,            &
-            YAC_ACTION_PUT_FOR_RESTART, &
-            YAC_ACTION_OUT_OF_BOUND,    &
-            YAC_ACTION_OUT_OF_BOUND,    &
-            YAC_ACTION_OUT_OF_BOUND/),  &
-          SHAPE(ref_send_info))
-      ref_recv_info =      &
-        (/YAC_ACTION_COUPLING,        &
-          YAC_ACTION_NONE,            &
-          YAC_ACTION_COUPLING,        &
-          YAC_ACTION_NONE,            &
-          YAC_ACTION_GET_FOR_RESTART, &
-          YAC_ACTION_OUT_OF_BOUND,    &
-          YAC_ACTION_OUT_OF_BOUND/)
+      ref_send_info(:,1) = (/ &
+        action_info_type(YAC_ACTION_COUPLING, .FALSE.),        & ! t = 1
+        action_info_type(YAC_ACTION_REDUCTION, .FALSE.),       & ! t = 3
+        action_info_type(YAC_ACTION_REDUCTION, .FALSE.),       & ! t = 5
+        action_info_type(YAC_ACTION_COUPLING, .FALSE.),        & ! t = 7
+        action_info_type(YAC_ACTION_REDUCTION, .FALSE.),       & ! t = 9
+        action_info_type(YAC_ACTION_REDUCTION, .FALSE.),       & ! t = 11
+        action_info_type(YAC_ACTION_PUT_FOR_RESTART, .FALSE.), & ! t = 13
+        action_info_type(YAC_ACTION_OUT_OF_BOUND, .FALSE.),    & ! t = 15
+        action_info_type(YAC_ACTION_OUT_OF_BOUND, .TRUE.),     & ! t = 17
+        action_info_type(YAC_ACTION_OUT_OF_BOUND, .FALSE.) /)    ! t = 19
+
+      ref_send_info(:,2) = (/ &
+        action_info_type(YAC_ACTION_COUPLING, .FALSE.),        & ! t = 1
+        action_info_type(YAC_ACTION_NONE, .TRUE.),             & ! t = 3
+        action_info_type(YAC_ACTION_NONE, .FALSE.),            & ! t = 5
+        action_info_type(YAC_ACTION_COUPLING, .FALSE.),        & ! t = 7
+        action_info_type(YAC_ACTION_NONE, .TRUE.),             & ! t = 9
+        action_info_type(YAC_ACTION_NONE, .FALSE.),            & ! t = 11
+        action_info_type(YAC_ACTION_PUT_FOR_RESTART, .FALSE.), & ! t = 13
+        action_info_type(YAC_ACTION_OUT_OF_BOUND, .TRUE.),     & ! t = 15
+        action_info_type(YAC_ACTION_OUT_OF_BOUND, .FALSE.),    & ! t = 17
+        action_info_type(YAC_ACTION_OUT_OF_BOUND, .TRUE.) /)     ! t = 19
+
+      ref_recv_info = (/ &
+        action_info_type(YAC_ACTION_COUPLING, .FALSE.),        & ! t = 1
+        action_info_type(YAC_ACTION_NONE, .TRUE.),             & ! t = 4
+        action_info_type(YAC_ACTION_COUPLING, .FALSE.),        & ! t = 7
+        action_info_type(YAC_ACTION_NONE, .FALSE.),            & ! t = 10
+        action_info_type(YAC_ACTION_GET_FOR_RESTART, .FALSE.), & ! t = 13
+        action_info_type(YAC_ACTION_OUT_OF_BOUND, .TRUE.),     & ! t = 16
+        action_info_type(YAC_ACTION_OUT_OF_BOUND, .FALSE.) /)    ! t = 19
 
       put_idx = 1
       get_idx = 1
@@ -314,10 +321,11 @@
       ! do time steps
       DO t = 1, test_time
 
-        is_source_timestep = is_source .AND. (MOD(t, source_period) == 0)
-        is_target_timestep = is_target .AND. (MOD(t, target_period) == 0)
+        is_source_timestep = is_source .AND. (MOD(t - 1, source_period) == 0)
+        is_target_timestep = is_target .AND. (MOD(t - 1, target_period) == 0)
         is_odd_timestep = .NOT. (MOD(t, 2 * source_period) == 0)
 
+        ! set points and initialise data
         IF (is_source_timestep) THEN
           send_field(1,1)%p => source_data(:, global_rank, put_idx)
         ELSE
@@ -330,56 +338,53 @@
           recv_field(1)%p => NULL()
         END IF
 
+        ! test handling of uncoupled source fields
         IF (is_source_timestep) THEN
           CALL yac_fget_action(dummy_field_ids(2), dummy_send_action)
+          CALL test(dummy_send_action == YAC_ACTION_NONE)
           IF (is_odd_timestep) THEN
             CALL yac_fput(                                        &
               dummy_field_ids(2), 1, collection_size, send_field, &
               dummy_send_info, dummy_send_ierror)
             CALL test(dummy_send_ierror == 0)
             CALL test(dummy_send_info == YAC_ACTION_NONE)
-            CALL test(dummy_send_action == YAC_ACTION_NONE)
           ELSE
             CALL yac_fupdate(dummy_field_ids(2))
           END IF
         END IF
 
+        ! test handling of uncoupled target fields
         IF (is_target_timestep) THEN
           CALL yac_fget_action(dummy_field_ids(1), dummy_recv_action)
+          CALL test(dummy_recv_action == YAC_ACTION_NONE)
           IF (is_odd_timestep) THEN
             CALL yac_fget(                                     &
               dummy_field_ids(1), collection_size, recv_field, &
               dummy_recv_info, dummy_recv_ierror)
             CALL test(dummy_recv_ierror == 0)
             CALL test(dummy_recv_info == YAC_ACTION_NONE)
-            CALL test(dummy_recv_action == YAC_ACTION_NONE)
           ELSE
             CALL yac_fupdate(dummy_field_ids(1))
           END IF
         END IF
 
+        ! test coupled source and target fields
         DO i = 1, 2
           ierror = 0
           IF (is_source_timestep .AND. .NOT. is_target_timestep) THEN
             CALL yac_fget_action(field_ids(2,i), send_action)
-            IF (is_odd_timestep .AND. send_action == YAC_ACTION_NONE) THEN
+            IF (ref_send_info(put_idx,i)%use_update) THEN
               CALL yac_fupdate(field_ids(2,i))
-              send_info = YAC_ACTION_NONE
-            ELSE IF (is_odd_timestep .AND. send_action == YAC_ACTION_OUT_OF_BOUND) THEN
-              CALL yac_fupdate(field_ids(2,i))
-              send_info = YAC_ACTION_OUT_OF_BOUND
+              send_info = ref_send_info(put_idx,i)%info
             ELSE
               CALL yac_fput( &
                 field_ids(2,i), 1, collection_size, send_field, send_info, ierror)
             END IF
           ELSE IF (.NOT. is_source_timestep .AND. is_target_timestep) THEN
             CALL yac_fget_action(field_ids(1,i), recv_action)
-            IF (is_odd_timestep .AND. recv_action == YAC_ACTION_NONE) THEN
+            IF (ref_recv_info(get_idx)%use_update) THEN
               CALL yac_fupdate(field_ids(1,i))
-              recv_info = YAC_ACTION_NONE
-            ELSE IF (is_odd_timestep .AND. recv_action == YAC_ACTION_OUT_OF_BOUND) THEN
-              CALL yac_fupdate(field_ids(1,i))
-              recv_info = YAC_ACTION_OUT_OF_BOUND
+              recv_info = ref_recv_info(get_idx)%info
             ELSE
               CALL yac_fget( &
                 field_ids(1,i), collection_size, recv_field, recv_info, ierror)
@@ -394,12 +399,12 @@
 
           CALL test(ierror == 0)
           IF (is_source_timestep) THEN
-            CALL test(send_info == ref_send_info(put_idx,i))
-            CALL test(send_action == ref_send_info(put_idx,i))
+            CALL test(send_info == ref_send_info(put_idx,i)%info)
+            CALL test(send_action == ref_send_info(put_idx,i)%info)
           END IF
           IF (is_target_timestep) THEN
-            CALL test(recv_info == ref_recv_info(get_idx))
-            CALL test(recv_action == ref_recv_info(get_idx))
+            CALL test(recv_info == ref_recv_info(get_idx)%info)
+            CALL test(recv_action == ref_recv_info(get_idx)%info)
             CALL test(ALL(recv_field_data == ref_recv_field(:,global_rank+1,get_idx,i)))
           END IF
         END DO
