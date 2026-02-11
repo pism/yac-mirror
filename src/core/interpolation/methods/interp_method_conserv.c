@@ -1106,9 +1106,11 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
 
   YAC_ASSERT_F(
     yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(do_search_conserv): Invalid number of source fields "
+    "ERROR(do_search_conserv): Invalid number of source fields. "
+    "Got %d, expected 1. "
     "(source grid: %s; source field location: %s; target grid: %s; "
     "target field location: %s)",
+    yac_interp_grid_get_num_src_fields(interp_grid),
     interp_grid->src_grid_name,
     yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
     interp_grid->tgt_grid_name,
