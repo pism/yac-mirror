@@ -550,7 +550,6 @@ check_license:
     paths:
       - config.log
       - "**/test-suite.log"
-      - ${BUILD_ERR_LOG}
     expire_in: 30min
 
 build_image_debian_gcc_openmpi:
@@ -727,7 +726,6 @@ test_levante_gcc:
     when: on_failure
     paths:
       - "**/test-suite.log"
-      - ${BUILD_ERR_LOG}
       - config.log
       - example.log
     expire_in: 30min
