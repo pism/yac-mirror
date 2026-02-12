@@ -271,6 +271,12 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
   struct yac_interp_grid * interp_grid, size_t src_field_idx) {
 
   YAC_ASSERT_F(
+    interp_grid->num_src_fields != 0,
+    "ERROR(yac_interp_grid_get_src_field_global_ids): "
+    "Number of source fields is 0. (source grid: %s; target grid: %s)",
+    interp_grid->src_grid_name, interp_grid->tgt_grid_name)
+
+  YAC_ASSERT_F(
      src_field_idx < interp_grid->num_src_fields,
     "ERROR(yac_interp_grid_get_src_field_global_ids): invalid src_field_idx. "
     "Got %zu, expected < %zu", src_field_idx, interp_grid->num_src_fields)
