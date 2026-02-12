@@ -527,10 +527,11 @@ check_license:
           make_output_sync_arg=
         }
 
-        build_cmd="make ${make_output_sync_arg} check AM_COLOR_TESTS=no TESTS="
-        eval "( set -x; ${build_cmd}${BUILD_ERR_LOG:+" 2> >(tee '${BUILD_ERR_LOG}')"} )"
-
         set -x
+        # We assume there are no jobs that extend .yac_make_check but not
+        # .check_warnings and redirect to ${BUILD_ERR_LOG} without checking if
+        # the variable is set:
+        make ${make_output_sync_arg} check AM_COLOR_TESTS=no TESTS= 2> >(tee "${BUILD_ERR_LOG}")
         make --silent --keep-going check AM_COLOR_TESTS=always
       )
 
