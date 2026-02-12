@@ -406,10 +406,10 @@ check_license:
 
 .check_warnings:
   variables:
-    AWK_SCRIPT: '/warning/ || /WARNING/ || /Warning/'
+    AWK_WARN_SCRIPT: '/warning/ || /WARNING/ || /Warning/'
     BUILD_ERR_LOG: build.err
   script:
-    - awk "$AWK_SCRIPT" "${BUILD_ERR_LOG}" > awk.out
+    - awk "$AWK_WARN_SCRIPT" "${BUILD_ERR_LOG}" > awk.out
     - "if [ -s awk.out ]; then cat awk.out; exit 166; fi"
     - rm awk.out "${BUILD_ERR_LOG}"
 
@@ -671,7 +671,7 @@ test_levante_gcc:
     # Catch all possible compiler warnings:
     CFLAGS: -O2 -g -Wall -fsignaling-nans -Wextra -Wpedantic
     # -Wextra -Wpedantic trigger warnings when compiling the generated src/core_pyx.c and yac_pyx.c:
-    AWK_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
+    AWK_WARN_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
   script:
     - split_mpi_wrapper_command $CC
     - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
@@ -728,7 +728,7 @@ test_levante_nvhpc:
     # Suppress warning when compiling the generated src/core_pyx.c and yac_pyx.c
     # (together with remarks that the warnings can be suppressed with
     # the --diag_suppress compiler flag):
-    AWK_SCRIPT: '!/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
+    AWK_WARN_SCRIPT: '!/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
 
 test_levante_nag:
   extends:
@@ -814,7 +814,7 @@ test_levante_gcc_core_only:
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
     # Ignore warnings from the bundled clapack:
-    AWK_SCRIPT: '!/^(BLAS|F2CLIBS|INSTALL|SRC)/ && /warning/ || /WARNING/ || /Warning/'
+    AWK_WARN_SCRIPT: '!/^(BLAS|F2CLIBS|INSTALL|SRC)/ && /warning/ || /WARNING/ || /Warning/'
   script:
     - !reference [.test_levante_gcc, script]
     - make --output-sync=target install
@@ -939,7 +939,7 @@ gen_doxy_html:
   extends: .check_warnings
   variables:
     PLANTUML_JAR: '/usr/share/java/plantuml.jar'
-    AWK_SCRIPT: '/warning/ && !/doc\/Doxyfile/ && !/doxygen -u/ && !/DOT_GRAPH_MAX_NODES/'
+    AWK_WARN_SCRIPT: '/warning/ && !/doc\/Doxyfile/ && !/doxygen -u/ && !/DOT_GRAPH_MAX_NODES/'
   script:
     - doxygen --version
     - doxygen doc/Doxyfile 2> >(tee "${BUILD_ERR_LOG}")
