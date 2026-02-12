@@ -75,9 +75,24 @@ static size_t do_search_nnn (struct interp_method * method,
 
   struct interp_method_nnn * method_nnn = (struct interp_method_nnn *)method;
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
+    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
+    "ERROR(do_search_nnn): Number of source fields is 0. "
+    "(source grid: %s; target grid: %s)",
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_interp_grid_get_tgt_grid_name(interp_grid))
+
+  YAC_ASSERT_F(
     yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(do_search_nnn): invalid number of source fields")
+    "ERROR(do_search_nnn): Invalid number of source fields. "
+    "Got %zu, expected 1. "
+    "(source grid: %s; source field location: %s; target grid: %s; "
+    "target field location: %s)",
+    yac_interp_grid_get_num_src_fields(interp_grid),
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
+    yac_interp_grid_get_tgt_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
@@ -177,9 +192,24 @@ static size_t do_search_1nn(struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
+    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
+    "ERROR(do_search_1nn): Number of source fields is 0. "
+    "(source grid: %s; target grid: %s)",
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_interp_grid_get_tgt_grid_name(interp_grid))
+
+  YAC_ASSERT_F(
     yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(do_search_1nn): invalid number of source fields")
+    "ERROR(do_search_1nn): Invalid number of source fields. "
+    "Got %zu, expected 1. "
+    "(source grid: %s; source field location: %s; target grid: %s; "
+    "target field location: %s)",
+    yac_interp_grid_get_num_src_fields(interp_grid),
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
+    yac_interp_grid_get_tgt_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
@@ -253,9 +283,24 @@ static size_t do_search_zero(struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
+    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
+    "ERROR(do_search_zero): Number of source fields is 0. "
+    "(source grid: %s; target grid: %s)",
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_interp_grid_get_tgt_grid_name(interp_grid))
+
+  YAC_ASSERT_F(
     yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(do_search_zero): invalid number of source fields")
+    "ERROR(do_search_zero): Invalid number of source fields. "
+    "Got %zu, expected 1. "
+    "(source grid: %s; source field location: %s; target grid: %s; "
+    "target field location: %s)",
+    yac_interp_grid_get_num_src_fields(interp_grid),
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
+    yac_interp_grid_get_tgt_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
 
   UNUSED(method);
 

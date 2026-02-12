@@ -2104,16 +2104,35 @@ static size_t do_search_hcsbb (struct interp_method * method,
 
   UNUSED(method);
 
-  YAC_ASSERT(
-    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(do_search_hcsbb): invalid number of source fields")
+  YAC_ASSERT_F(
+    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
+    "ERROR(do_search_hcsbb): Number of source fields is 0. "
+    "(source grid: %s; target grid: %s)",
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_interp_grid_get_tgt_grid_name(interp_grid))
 
-  YAC_ASSERT(
-    (yac_interp_grid_get_src_field_location(interp_grid, 0) ==
-       YAC_LOC_CORNER) ||
-    (yac_interp_grid_get_src_field_location(interp_grid, 0) ==
-       YAC_LOC_CELL),
-    "ERROR(do_search_hcsbb): unsupported source field location type")
+  YAC_ASSERT_F(
+    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
+    "ERROR(do_search_hcsbb): Invalid number of source fields. "
+    "Got %zu, expected 1. "
+    "(source grid: %s; source field location: %s; target grid: %s; "
+    "target field location: %s)",
+    yac_interp_grid_get_num_src_fields(interp_grid),
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
+    yac_interp_grid_get_tgt_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+
+  YAC_ASSERT_F(
+    (yac_interp_grid_get_src_field_location(interp_grid, 0) == YAC_LOC_CORNER) ||
+    (yac_interp_grid_get_src_field_location(interp_grid, 0) == YAC_LOC_CELL),
+    "ERROR(do_search_hcsbb): This interpolation method only supports source "
+    "fields defined as CORNER or CELL (source grid: %s; source field "
+    "location: %s; target grid: %s; target field location: %s)",
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
+    yac_interp_grid_get_tgt_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));

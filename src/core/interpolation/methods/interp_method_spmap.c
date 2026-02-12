@@ -996,17 +996,44 @@ static size_t do_search_spmap (struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
+    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
+    "ERROR(do_search_spmap): Number of source fields is 0. "
+    "(source grid: %s; target grid: %s)",
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_interp_grid_get_tgt_grid_name(interp_grid))
+
+  YAC_ASSERT_F(
     yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(do_search_spmap): invalid number of source fields")
-  YAC_ASSERT(
+    "ERROR(do_search_spmap): Invalid number of source fields. "
+    "Got %zu, expected 1. "
+    "(source grid: %s; source field location: %s; target grid: %s; "
+    "target field location: %s)",
+    yac_interp_grid_get_num_src_fields(interp_grid),
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
+    yac_interp_grid_get_tgt_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+
+  YAC_ASSERT_F(
     yac_interp_grid_get_src_field_location(interp_grid, 0) == YAC_LOC_CELL,
-    "ERROR(do_search_spmap): "
-    "invalid source field location (has to be YAC_LOC_CELL)")
-  YAC_ASSERT(
+    "ERROR(do_search_spmap): This interpolation method only supports source "
+    "fields defined as CELL (source grid: %s; source field location: %s; "
+    "target grid: %s; target field location: %s)",
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
+    yac_interp_grid_get_tgt_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+
+  YAC_ASSERT_F(
     yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CELL,
-    "ERROR(do_search_spmap): "
-    "invalid target field location (has to be YAC_LOC_CELL)")
+    "ERROR(do_search_spmap): Expected target fields defined as CELL "
+    "(source grid: %s; source field location: %s; target grid: %s; "
+    "target field location: %s)",
+    yac_interp_grid_get_src_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
+    yac_interp_grid_get_tgt_grid_name(interp_grid),
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
 
   // get coordinates of all source points
   size_t * src_points;
