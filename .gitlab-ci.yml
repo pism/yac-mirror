@@ -515,9 +515,13 @@ check_license:
   extends:
     - .yac_configure
     - .yac_make_check
+    - .check_warnings
+    - .check_untracked
   script:
     - !reference [.yac_configure, script]
     - !reference [.yac_make_check, script]
+    - !reference [.check_warnings, script]
+    - !reference [.check_untracked, script]
   artifacts:
     when: on_failure
     paths:
@@ -553,8 +557,6 @@ test_debian_gcc_openmpi:
   extends:
     - .init_build
     - .test_generic
-    - .check_warnings
-    - .check_untracked
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
     - docker-any-image, dkrz
@@ -569,10 +571,6 @@ test_debian_gcc_openmpi:
     - job: build_image_debian_gcc_openmpi
       artifacts: false
       optional: true
-  script:
-    - !reference [.test_generic, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
 
 build_externals_levante_gcc:
   extends:
@@ -627,20 +625,13 @@ setup_python_levante_intel_llvm:
     - .setup_python
 
 .test_levante:
-  extends:
-    - .test_generic
-    - .check_warnings
-    - .check_untracked
+  extends: .test_generic
   variables:
     YAC_ENABLE_CONCURRENT_MPI_TESTS: true
     YAC_ENABLE_PYTHON_BINDINGS: true
     YAC_WITH_EXTERNAL_MTIME: true
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
-  script:
-    - !reference [.test_generic, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
 
 .test_levante_gcc:
   extends:
@@ -663,7 +654,8 @@ gen_cov_data:
     CFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
     FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
   script:
-    - !reference [.test_generic, script]
+    - !reference [.yac_configure, script]
+    - !reference [.yac_make_check, script]
   artifacts:
     when: always
     paths:
@@ -930,8 +922,6 @@ test_macos_gcc:
   extends:
     - .init_build_macos_gcc
     - .test_generic
-    - .check_warnings
-    - .check_untracked
   variables:
     YAC_WITH_EXTERNAL_LAPACK: fortran
     YAC_WITH_EXTERNAL_MTIME: true
@@ -939,10 +929,6 @@ test_macos_gcc:
     FYAML_ROOT: /opt/local
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
-  script:
-    - !reference [.test_generic, script]
-    - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
 
 gen_doxy_html:
   stage: document
