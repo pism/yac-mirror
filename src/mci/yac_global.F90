@@ -14,7 +14,7 @@ module mo_yac_iso_c_helpers
 
 #ifndef YAC_CODE_COVERAGE_TEST
 #define YAC_FASSERT(exp, msg) IF (.NOT. exp) call yac_abort_message(TRIM(msg) // c_null_char, TRIM(__FILE__) // c_null_char, __LINE__)
-#define YAC_CHECK_STRING_LEN(routine, str) YAC_FASSERT(LEN_TRIM(str) < YAC_MAX_CHARLEN, "ERROR(" // TRIM(routine) // "): string '" // TRIM(str) // "' exceeds length of YAC_MAX_CHARLEN")
+#define YAC_CHECK_STRING_LEN(routine, str) YAC_FASSERT(LEN_TRIM(str) < YAC_MAX_CHARLEN, "ERROR(" // TRIM(routine) // "): string """ // TRIM(str) // """ exceeds length of YAC_MAX_CHARLEN")
 #else
 #define YAC_FASSERT(exp, msg)
 #define YAC_CHECK_STRING_LEN(routine, str)
