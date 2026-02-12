@@ -316,16 +316,16 @@ check_license:
   artifacts:
     when: always
     paths:
-      - ${EXTERNALS_INSTALL_SUBDIR}
       - ${EXTERNALS_BUILD_SUBDIR}/**/config.log
+      - ${EXTERNALS_INSTALL_SUBDIR}
     reports:
       dotenv: .dotenv
     expire_in: 1 day
   cache:
     key: ${CACHE_KEY}
     paths:
-      - ${EXTERNALS_INSTALL_SUBDIR}
       - ${EXTERNALS_BUILD_SUBDIR}/**/config.log
+      - ${EXTERNALS_INSTALL_SUBDIR}
 
 .setup_python:
   stage: prepare
@@ -549,8 +549,8 @@ check_license:
   artifacts:
     when: on_failure
     paths:
-      - config.log
       - "**/test-suite.log"
+      - config.log
     expire_in: 30min
 
 build_image_debian_gcc_openmpi:
@@ -704,12 +704,10 @@ test_levante_gcc:
       rm $EXAMPLES_LOG_FILE
     - !reference [.check_untracked, script]
   artifacts:
-    when: on_failure
     paths:
       - "**/test-suite.log"
       - config.log
       - example.log
-    expire_in: 30min
 
 test_levante_gcc_O3:
   extends: .test_levante_gcc
@@ -911,12 +909,10 @@ test_levante_gcc_distcheck:
       FC='${FC}'
       FCFLAGS='${FCFLAGS}'"
   artifacts:
-    when: on_failure
     paths:
-      - config.log
-      - "yac-*/**/config.log"
       - "**/test-suite.log"
-    expire_in: 30min
+      - "yac-*/**/config.log"
+      - config.log
 
 test_macos_gcc:
   needs:
