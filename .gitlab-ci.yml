@@ -407,11 +407,34 @@ check_license:
 .check_warnings:
   variables:
     AWK_WARN_SCRIPT: '/warning/ || /WARNING/ || /Warning/'
-    BUILD_ERR_LOG: build.err
+    BUILD_ERR_LOG: ${CI_PROJECT_DIR}/build.err
   script:
-    - awk "$AWK_WARN_SCRIPT" "${BUILD_ERR_LOG}" > awk.out
-    - "if [ -s awk.out ]; then cat awk.out; exit 166; fi"
-    - rm awk.out "${BUILD_ERR_LOG}"
+    - |
+      # Checking the build log for warnings...
+      (
+        set -u
+        awk_out_file="${CI_PROJECT_DIR}/awk.out"
+
+        (
+          set -x
+          awk "${AWK_WARN_SCRIPT}" "${BUILD_ERR_LOG}" >"${awk_out_file}"
+        )
+
+
+        test ! -s "${awk_out_file}" || {
+          cat >&2 <<_EOF
+      ERROR: the building log containst the following warnings:
+
+      $(cat "${awk_out_file}")
+
+      Either fix the code to address them or update the AWK_WARN_SCRIPT of the job \
+      (\`${AWK_WARN_SCRIPT}\`) to suppress them (only if they are unavoidable).
+      _EOF
+          exit 1
+        }
+
+        rm -f "${awk_out_file}" "${BUILD_ERR_LOG}"
+      )
 
 .check_untracked:
   script:
