@@ -513,13 +513,10 @@ check_license:
 .test_generic:
   stage: test
   extends: .yac_configure
-  variables:
-    BUILD_CMD: make check AM_COLOR_TESTS=no TESTS=
-    TEST_CMD: make --silent --keep-going check AM_COLOR_TESTS=always
   script:
     - !reference [.yac_configure, script]
-    - test -z "${BUILD_CMD}" || eval "( set -x; ${BUILD_CMD}${BUILD_ERR_LOG:+" 2> >(tee '${BUILD_ERR_LOG}')"} )"
-    - test -z "${TEST_CMD}" || eval "( set -x; ${TEST_CMD} )"
+    - eval "( set -x; make check AM_COLOR_TESTS=no TESTS=${BUILD_ERR_LOG:+" 2> >(tee '${BUILD_ERR_LOG}')"} )"
+    - ( set -x; make --silent --keep-going check AM_COLOR_TESTS=always )
   artifacts:
     when: on_failure
     paths:
@@ -865,10 +862,8 @@ test_levante_gcc_install_mci:
     YAC_WITH_EXTERNAL_MTIME: false
     YAC_INSTALL_DIR: ${CI_PROJECT_DIR}/install_dir/levante-gcc
     YAC_EXTRA_CONFIGURE_ARGS: --prefix='${YAC_INSTALL_DIR}'
-    BUILD_CMD:
-    TEST_CMD:
   script:
-    - !reference [.test_generic, script]
+    - !reference [.yac_configure, script]
     - make --output-sync=target install
     - |
       # test the installation
@@ -893,8 +888,10 @@ test_levante_gcc_distcheck:
     YAC_EXTRA_CONFIGURE_ARGS: >-
       --disable-deprecated
       --enable-maintainer-mode='$${enable_maintainer_mode}'
-    BUILD_CMD:
-    TEST_CMD: >-
+  script:
+    - test -f ./configure && enable_maintainer_mode='no' || enable_maintainer_mode='yes'
+    - !reference [.yac_configure, script]
+    - >-
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
       --disable-dependency-tracking
       --disable-maintainer-mode
@@ -918,9 +915,6 @@ test_levante_gcc_distcheck:
       --without-external-mtime
       FC='${FC}'
       FCFLAGS='${FCFLAGS}'"
-  script:
-    - test -f ./configure && enable_maintainer_mode='no' || enable_maintainer_mode='yes'
-    - !reference [.test_generic, script]
   artifacts:
     when: on_failure
     paths:
