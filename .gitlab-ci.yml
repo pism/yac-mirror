@@ -659,9 +659,6 @@ gen_cov_data:
     YAC_ENABLE_PYTHON_BINDINGS: false
     CFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
     FCFLAGS: -O0 -g -fprofile-arcs -ftest-coverage -DYAC_CODE_COVERAGE_TEST
-  script:
-    - !reference [.yac_configure, script]
-    - !reference [.yac_make_check, script]
   artifacts:
     when: always
     paths:
