@@ -512,11 +512,12 @@ check_license:
 
 .test_generic:
   stage: test
-  extends: .yac_configure
+  extends:
+    - .yac_configure
+    - .yac_make_check
   script:
     - !reference [.yac_configure, script]
-    - eval "( set -x; make check AM_COLOR_TESTS=no TESTS=${BUILD_ERR_LOG:+" 2> >(tee '${BUILD_ERR_LOG}')"} )"
-    - ( set -x; make --silent --keep-going check AM_COLOR_TESTS=always )
+    - !reference [.yac_make_check, script]
   artifacts:
     when: on_failure
     paths:
