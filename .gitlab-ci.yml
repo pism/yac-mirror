@@ -490,6 +490,26 @@ check_license:
         eval "( set -x; '${CI_PROJECT_DIR}/configure' ${args} ${YAC_EXTRA_CONFIGURE_ARGS-} )"
       )
 
+.yac_make_check:
+  script:
+    - |
+      # Building and running YAC tests...
+      (
+        set -u
+        # Older versions of make do not support the --output-sync argument:
+        make --help 2>/dev/null | grep -e '--output-sync' >/dev/null 2>&1 && {
+          make_output_sync_arg='--output-sync=target'
+        } || {
+          make_output_sync_arg=
+        }
+
+        build_cmd="make ${make_output_sync_arg} check AM_COLOR_TESTS=no TESTS="
+        eval "( set -x; ${build_cmd}${BUILD_ERR_LOG:+" 2> >(tee '${BUILD_ERR_LOG}')"} )"
+
+        set -x
+        make --silent --keep-going check AM_COLOR_TESTS=always
+      )
+
 .test:
   stage: test
   extends: .yac_configure
