@@ -514,7 +514,7 @@ check_license:
   stage: test
   extends: .yac_configure
   variables:
-    BUILD_CMD: make --output-sync=target check AM_COLOR_TESTS=no TESTS=
+    BUILD_CMD: make check AM_COLOR_TESTS=no TESTS=
     TEST_CMD: make --silent --keep-going check AM_COLOR_TESTS=always
   script:
     - !reference [.yac_configure, script]
@@ -944,7 +944,6 @@ test_macos_gcc:
     FYAML_ROOT: /opt/local
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
-    BUILD_CMD: make check AM_COLOR_TESTS=no TESTS=
   script:
     - !reference [.test_generic, script]
     - !reference [.check_warnings, script]
