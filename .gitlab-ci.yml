@@ -99,7 +99,7 @@ check_license:
       split_mpi_wrapper_command()
       {
         smwc_CC=; smwc_CFLAGS=; smwc_LDFLAGS=
-        for arg in $($1 --show); do
+        for arg in $($1 -show); do
           test -n "${smwc_CC}" || { smwc_CC=${arg} && continue; }
           case ${arg} in
             -I*) smwc_CFLAGS+="${arg} " ;;
@@ -187,7 +187,7 @@ check_license:
     - !reference [.init_build_levante, before_script]
     - module load openmpi/4.1.6-nag-7.2
 # Set the nagfor gcc backend to the same value as in the MPI compiler wrapper:
-    - export FCFLAGS="-Wc=$(split_mpi_wrapper_command ${CC}; echo "${smwc_CC}") ${FCFLAGS}"
+    - export FCFLAGS="-Wc=$(split_mpi_wrapper_command "${CC}"; echo "${smwc_CC}") ${FCFLAGS}"
 
 .init_build_levante_intel:
   extends: .init_build_levante
@@ -765,9 +765,9 @@ test_levante_gcc:
     # -Wextra -Wpedantic trigger warnings when compiling the generated src/core_pyx.c and yac_pyx.c:
     AWK_WARN_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
   script:
-    - split_mpi_wrapper_command ${CC}
+    - split_mpi_wrapper_command "${CC}"
     - export CC=${smwc_CC}; export MPI_CFLAGS=${smwc_CFLAGS}; export MPI_CLIBS=${smwc_LDFLAGS}
-    - split_mpi_wrapper_command ${FC}
+    - split_mpi_wrapper_command "${FC}"
     - export FC=${smwc_CC}; export MPI_FCFLAGS=${smwc_CFLAGS}; export MPI_FCLIBS=${smwc_LDFLAGS}
     - !reference [.test_levante_gcc, script]
     - !reference [.yac_check_examples, script]
