@@ -726,7 +726,6 @@ test_levante_intel_llvm:
   variables:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
-    MAKE_CHECK: "true"
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
     MTIME_ROOT: ${EXTERNALS_DIR}/mtime
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
@@ -749,12 +748,6 @@ test_levante_intel_llvm:
     fi
   - |  # run specific configure wrapper
     ${CI_PROJECT_DIR}/ci/test_levante_gcc_matrix/$NAME/configure.sh
-
-.make_check_levante_gcc_script: &make_check_levante_gcc_script
-  - |
-    if [ "$MAKE_CHECK" = "true" ]; then
-      make --silent --keep-going check
-    fi
 
 test_levante_gcc_matrix:
   stage: test
@@ -788,7 +781,7 @@ test_levante_gcc_matrix:
     - *configure_build_levante_gcc_script
     - make --output-sync=target 2> >(tee $CHECK_WARNINGS_FILE)
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee -a $CHECK_WARNINGS_FILE)
-    - *make_check_levante_gcc_script
+    - make --silent --keep-going check
     - *check_warning_script
     - *check_untracked
 
@@ -813,13 +806,12 @@ test_levante_gcc_matrix_no_python:
         CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
         FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
         SPLIT_MPI_WRAPPER_COMMAND: "true"
-        MAKE_CHECK: "false"
   script:
     - echo "Running job $NAME"
     - test -f ./configure || ./autogen.sh
     - *configure_build_levante_gcc_script
     - make --output-sync=target check AM_COLOR_TESTS=no TESTS= 2> >(tee $CHECK_WARNINGS_FILE)
-    - *make_check_levante_gcc_script
+    - make --silent --keep-going check
     - *check_warning_script
     - *check_untracked
 
