@@ -371,8 +371,13 @@ check_license:
           "${install_dir}/bin/python3" -mpip --verbose --no-cache-dir install \
             --only-binary=mpi4py --requirement "${filtered_reqs}"
 
-          # Remove the bytecode files from the artifacts:
-          find "${install_dir}" -depth -name '__pycache__' -exec rm -rf '{}' ';'
+          # Remove unnecessary files from the artifacts:
+          find "${install_dir}" '(' \
+            -name 'README*' \
+            -o -name '__pycache__' \
+            -o -name 'doc' \
+            -o -name 'tests' \
+          ')' -prune -exec rm -rf '{}' '+'
 
           # Replace shebangs to make the scripts relocatable:
           find "${install_dir}/bin" -type f -exec perl -i -pe \
