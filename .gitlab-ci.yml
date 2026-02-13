@@ -577,6 +577,48 @@ check_license:
         make --silent --keep-going check AM_COLOR_TESTS=always
       )
 
+.yac_check_examples:
+  variables:
+    EXAMPLES: >-
+      OASIS3_MCT_example/OASIS3_MCT_example.sh
+      dynamic_config/dynamic_config.sh
+      interpolation_benchmark/toy_scrip_DUMMY.sh
+      perf_toy/perf_toy.sh
+      toy_atm_ocn/toy_atm_ocn.sh
+      toy_callback/toy_callback.sh
+      toy_coupling/toy_coupling.sh
+      toy_dummy/dummy.sh
+      toy_icon_runoff/toy_icon_runoff.sh
+      toy_multi/toy_multi.sh
+  script:
+    - |
+      # Checking the examples...
+      example_log="${CI_PROJECT_DIR}/examples.log"
+
+      rm -f "${example_log}"
+      all_examples_succeeded=yes
+
+      for example in ${EXAMPLES}; do
+        example_subdir=$(dirname "${example}")
+        example_exec=$(basename "${example}")
+        echo "${example}" >>"${example_log}"
+        (
+          set -ux
+          cd "${CI_PROJECT_DIR}/examples/${example_subdir}"
+          "./${example_exec}" >>"${example_log}" 2>&1
+        ) && ec=0 || ec=$?
+        echo "Exit status: ${ec}" | tee -a "${example_log}"
+        test 0 -eq "${ec}" || test 77 -eq "${ec}" || all_examples_succeeded=no
+      done
+
+      test yes = "${all_examples_succeeded}" || {
+        echo 'ERROR: one or more examples failed:' >&2
+        cat "${example_log}" >&2
+        exit 1
+      }
+
+      rm -f "${example_log}"
+
 .test_generic:
   stage: test
   extends:
@@ -714,46 +756,22 @@ gen_cov_data:
     expire_in: 1 day
 
 test_levante_gcc:
-  extends: .test_levante_gcc
+  extends:
+    - .test_levante_gcc
+    - .yac_check_examples
   variables:
     # Catch all possible compiler warnings:
     CFLAGS: -O2 -g -Wall -fsignaling-nans -Wextra -Wpedantic
     # -Wextra -Wpedantic trigger warnings when compiling the generated src/core_pyx.c and yac_pyx.c:
     AWK_WARN_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
-    EXAMPLES_LOG: example.log
   script:
     - split_mpi_wrapper_command ${CC}
     - export CC=${smwc_CC}; export MPI_CFLAGS=${smwc_CFLAGS}; export MPI_CLIBS=${smwc_LDFLAGS}
     - split_mpi_wrapper_command ${FC}
     - export FC=${smwc_CC}; export MPI_FCFLAGS=${smwc_CFLAGS}; export MPI_FCLIBS=${smwc_LDFLAGS}
     - !reference [.test_levante_gcc, script]
-    - |
-      # Checking examples...
-      for example in dynamic_config/dynamic_config.sh \
-                     interpolation_benchmark/toy_scrip_DUMMY.sh \
-                     OASIS3_MCT_example/OASIS3_MCT_example.sh \
-                     perf_toy/perf_toy.sh \
-                     toy_atm_ocn/toy_atm_ocn.sh \
-                     toy_callback/toy_callback.sh \
-                     toy_coupling/toy_coupling.sh \
-                     toy_dummy/dummy.sh \
-                     toy_icon_runoff/toy_icon_runoff.sh \
-                     toy_multi/toy_multi.sh; do
-        example_dir=$(dirname "${example}")
-        example_runscript=$(basename "${example}")
-        (
-          set -ux
-          cd "${CI_PROJECT_DIR}/examples/${example_dir}"
-          echo "${example}" > "${EXAMPLES_LOG}"
-          "./${example_runscript}" 2>&1 >>"${EXAMPLES_LOG}" || exit 1
-        )
-      done
-      rm -f "${EXAMPLES_LOG}"
+    - !reference [.yac_check_examples, script]
     - !reference [.check_untracked, script]
-  artifacts:
-    paths:
-      - ${EXAMPLES_LOG}
-      - config.log
 
 test_levante_gcc_O3:
   extends: .test_levante_gcc
