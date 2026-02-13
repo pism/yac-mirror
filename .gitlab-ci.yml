@@ -331,7 +331,13 @@ check_license:
   stage: prepare
   variables:
     GIT_STRATEGY: empty
-    CACHE_KEY: python-${CI_JOB_NAME}-${CI_RUNNER_ID}
+    # The variable controls whether the mpi4py package is built from sources or
+    # installed from the wheel:
+    #  - true: build from sources;
+    #  - false: install from the wheel (and fail if it is not available);
+    #  - null (or empty): let pip decide what to do.
+    BUILD_MPI4PY: null
+    CACHE_KEY: python-${CI_JOB_NAME}-${BUILD_MPI4PY}-${CI_RUNNER_ID}
     REQUIREMENTS: python/requirements.txt
     PYTHON_INSTALL_SUBDIR: .ci_dir/venv
   script:
@@ -344,6 +350,16 @@ check_license:
       filtered_reqs="${CI_PROJECT_DIR}/filtered_requirements.txt"
       expected_cache_key="${CI_PROJECT_DIR}/cache_key"
       actual_cache_key="${install_dir}/cache_key"
+
+      case ${BUILD_MPI4PY} in
+        '') pip_install_extra_args= ;;
+        true) pip_install_extra_args='--no-binary=mpi4py' ;;
+        false) pip_install_extra_args='--only-binary=mpi4py' ;;
+        *)
+          echo "ERROR: unsupported value for BUILD_MPI4PY (\`${BUILD_MPI4PY}\`)" >&2
+          exit 1
+          ;;
+      esac
 
       (
         set -x
@@ -369,7 +385,7 @@ check_license:
           python3 -mvenv "${install_dir}"
           "${install_dir}/bin/python3" -mpip --no-cache-dir install --upgrade pip
           "${install_dir}/bin/python3" -mpip --verbose --no-cache-dir install \
-            --only-binary=mpi4py --requirement "${filtered_reqs}"
+            ${pip_install_extra_args-} --requirement "${filtered_reqs}"
 
           # Remove unnecessary files from the artifacts:
           find "${install_dir}" '(' \
@@ -651,6 +667,10 @@ setup_python_levante:
   extends:
     - .init_build_levante_gcc
     - .setup_python
+  variables:
+    # We want the wheel version of mpi4py which works for other compilers and
+    # MPI libraries:
+    BUILD_MPI4PY: false
 
 .test_levante:
   extends: .test_generic
