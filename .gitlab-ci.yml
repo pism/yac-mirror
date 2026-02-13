@@ -100,11 +100,11 @@ check_license:
       {
         smwc_CC=; smwc_CFLAGS=; smwc_LDFLAGS=
         for arg in `$1 --show`; do
-          test -n "$smwc_CC" || { smwc_CC=$arg && continue; }
-          case $arg in
-            -I*) smwc_CFLAGS+="$arg " ;;
-            -L*|-Wl,*|-l*) smwc_LDFLAGS+="$arg " ;;
-            *) smwc_CFLAGS+="$arg "; smwc_LDFLAGS+="$arg " ;;
+          test -n "${smwc_CC}" || { smwc_CC=${arg} && continue; }
+          case ${arg} in
+            -I*) smwc_CFLAGS+="${arg} " ;;
+            -L*|-Wl,*|-l*) smwc_LDFLAGS+="${arg} " ;;
+            *) smwc_CFLAGS+="${arg} "; smwc_LDFLAGS+="${arg} " ;;
           esac
         done
       }
@@ -137,9 +137,9 @@ check_license:
     TIME_LIMIT: "15:00"
     SCHEDULER_PARAMETERS: >-
       --account=ka1125
-      --partition=$PARTITION
-      --ntasks=$TASK_COUNT
-      --time=$TIME_LIMIT
+      --partition=${PARTITION}
+      --ntasks=${TASK_COUNT}
+      --time=${TIME_LIMIT}
       --nodes=1
     MAKEFLAGS: --jobs=${TASK_COUNT}
     OMPI_MCA_btl_vader_single_copy_mechanism: none
@@ -155,7 +155,7 @@ check_license:
 # GCC tests (OpenMPI compiler wrappers take the correct gcc/gfortran) but load
 # it for the coverage report generation:
     - module load gcc/11.2.0-gcc-11.2.0
-    - export PATH="/sw/spack-levante/python-3.10.10-uigoar/bin:$PATH"
+    - export PATH="/sw/spack-levante/python-3.10.10-uigoar/bin:${PATH}"
 
 .init_build_levante_gcc:
   extends: .init_build_levante
@@ -170,9 +170,9 @@ check_license:
   before_script:
     - !reference [.init_build_levante, before_script]
 # There is no module for the working version of OpenMPI:
-    - export PATH="/sw/spack-levante/openmpi-4.1.4-3qb4sy/bin:$PATH"
+    - export PATH="/sw/spack-levante/openmpi-4.1.4-3qb4sy/bin:${PATH}"
 # The module for NVHPC 23.9 is unusable because it overrides CC and FC:
-    - export PATH="/sw/spack-levante/nvhpc-23.9-xpxqeo/Linux_x86_64/23.9/compilers/bin:$PATH"
+    - export PATH="/sw/spack-levante/nvhpc-23.9-xpxqeo/Linux_x86_64/23.9/compilers/bin:${PATH}"
 # The working version of OpenMPI is built and configured to work with NVHPC 22.5
 # but we want to use executables from the PATH:
     - export OMPI_CC=nvc
@@ -187,7 +187,7 @@ check_license:
     - !reference [.init_build_levante, before_script]
     - module load openmpi/4.1.6-nag-7.2
 # Set the nagfor gcc backend to the same value as in the MPI compiler wrapper:
-    - export FCFLAGS="-Wc=`split_mpi_wrapper_command $CC; echo "$smwc_CC"` $FCFLAGS"
+    - export FCFLAGS="-Wc=`split_mpi_wrapper_command ${CC}; echo "${smwc_CC}"` ${FCFLAGS}"
 
 .init_build_levante_intel:
   extends: .init_build_levante
@@ -213,9 +213,9 @@ check_license:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
   before_script:
     - !reference [.init_build_levante, before_script]
-    - save_CC=$CC; save_CXX=$CXX; save_FC=$FC
+    - save_CC=${CC}; save_CXX=${CXX}; save_FC=${FC}
     - spack load intel-oneapi-compilers@2024.2.1
-    - CC=$save_CC; CXX=$save_CXX; FC=$save_FC
+    - CC=${save_CC}; CXX=${save_CXX}; FC=${save_FC}
     - >
       module load
       intel-oneapi-mpi/2021.5.0-intel-2021.5.0
@@ -237,13 +237,15 @@ check_license:
   variables:
     GIT_STRATEGY: empty
     YAXT_TAG: release-0.10.0
-    YAXT_URL: https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$YAXT_TAG/yaxt-$YAXT_TAG.tar.gz
+    YAXT_URL: >-
+      https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/${YAXT_TAG}/yaxt-${YAXT_TAG}.tar.gz
     YAXT_EXTRA_CONFIGURE_ARGS: >-
       --with-on-demand-check-programs
       --without-example-programs
       --without-perf-programs
     MTIME_TAG: release-1.2.1
-    MTIME_URL: https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/$MTIME_TAG/libmtime-$MTIME_TAG.tar.gz
+    MTIME_URL: >-
+      https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/${MTIME_TAG}/libmtime-${MTIME_TAG}.tar.gz
     MTIME_EXTRA_CONFIGURE_ARGS: --disable-examples --disable-fortran-hl
     EXTERNALS_BUILD_SUBDIR: .ci_dir/build
     EXTERNALS_INSTALL_SUBDIR: .ci_dir/install
@@ -719,14 +721,14 @@ test_levante_gcc:
     # -Wextra -Wpedantic trigger warnings when compiling the generated src/core_pyx.c and yac_pyx.c:
     AWK_WARN_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
   script:
-    - split_mpi_wrapper_command $CC
-    - export CC=$smwc_CC; export MPI_CFLAGS=$smwc_CFLAGS; export MPI_CLIBS=$smwc_LDFLAGS
-    - split_mpi_wrapper_command $FC
-    - export FC=$smwc_CC; export MPI_FCFLAGS=$smwc_CFLAGS; export MPI_FCLIBS=$smwc_LDFLAGS
+    - split_mpi_wrapper_command ${CC}
+    - export CC=${smwc_CC}; export MPI_CFLAGS=${smwc_CFLAGS}; export MPI_CLIBS=${smwc_LDFLAGS}
+    - split_mpi_wrapper_command ${FC}
+    - export FC=${smwc_CC}; export MPI_FCFLAGS=${smwc_CFLAGS}; export MPI_FCLIBS=${smwc_LDFLAGS}
     - !reference [.test_levante_gcc, script]
     - |
       # Check examples
-      EXAMPLES_LOG_FILE="$CI_PROJECT_DIR/example.log"
+      EXAMPLES_LOG_FILE="${CI_PROJECT_DIR}/example.log"
       for EXAMPLE in dynamic_config/dynamic_config.sh \
                      interpolation_benchmark/toy_scrip_DUMMY.sh \
                      OASIS3_MCT_example/OASIS3_MCT_example.sh \
@@ -737,14 +739,14 @@ test_levante_gcc:
                      toy_dummy/dummy.sh \
                      toy_icon_runoff/toy_icon_runoff.sh \
                      toy_multi/toy_multi.sh; do
-        EXAMPLE_DIR=`dirname $EXAMPLE`
-        EXAMPLE_RUNSCRIPT=`basename $EXAMPLE`
-        pushd examples/$EXAMPLE_DIR
-        echo $EXAMPLE > $EXAMPLES_LOG_FILE
-        ./$EXAMPLE_RUNSCRIPT 2>&1 >> $EXAMPLES_LOG_FILE || exit 1
+        EXAMPLE_DIR=`dirname "${EXAMPLE}"`
+        EXAMPLE_RUNSCRIPT=`basename "${EXAMPLE}"`
+        pushd "examples/${EXAMPLE_DIR}"
+        echo "${EXAMPLE}" > "${EXAMPLES_LOG_FILE}"
+        "./${EXAMPLE_RUNSCRIPT}" 2>&1 >> "${EXAMPLES_LOG_FILE}" || exit 1
         popd
       done
-      rm $EXAMPLES_LOG_FILE
+      rm "${EXAMPLES_LOG_FILE}"
     - !reference [.check_untracked, script]
   artifacts:
     paths:
@@ -1007,7 +1009,7 @@ gen_doxy_html:
 # Install the exact version of gcovr to avoid uncontrolled changes in the
 # coverage reports when a newer version of the tool is released
     - gcovr/bin/python -m pip --no-cache-dir install gcovr==7.2
-    - export PATH="$(pwd)/gcovr/bin:$PATH"
+    - export PATH="$(pwd)/gcovr/bin:${PATH}"
 
 gen_cov_rep_html:
   extends:
