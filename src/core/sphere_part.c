@@ -2143,8 +2143,8 @@ void yac_point_sphere_part_search_NNN_ubound(
 
 // recursive helper function to search for all points within a bounding circle
 static void search_bnd_circle_points(
-  struct point_sphere_part_node * node,
-  struct point_id_xyz * points,
+  struct point_sphere_part_node const * node,
+  struct point_id_xyz const * points,
   struct bounding_circle const * bnd_circle,
   size_t ** local_point_ids, size_t * local_point_ids_array_size,
   size_t * num_local_point_ids) {
