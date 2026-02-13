@@ -270,7 +270,7 @@ check_license:
           ${FC} ${FC_VERSION_FLAG} 2>&1
         } | tee "${expected_cache_key}"
 
-        diff -u "${expected_cache_key}" "${actual_cache_key}" || \
+        diff --unified --color=always "${actual_cache_key}" "${expected_cache_key}" || \
           rm -rf "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}"
        )
 
@@ -399,11 +399,12 @@ check_license:
         {
           python3 --version
           cat "${filtered_reqs}"
-        } >"${expected_cache_key}"
+        } | tee "${expected_cache_key}"
 
         # Validate the cache and drop it if the Python version or the
         # requirements differ:
-        diff -u "${expected_cache_key}" "${actual_cache_key}" || rm -rf "${install_dir}"
+        diff --unified --color=always "${actual_cache_key}" "${expected_cache_key}" || \
+          rm -rf "${install_dir}"
 
         # Create the virtual environment if it does not exist:
         test -d "${install_dir}" || {
