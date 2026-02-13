@@ -2193,10 +2193,10 @@ static void search_bnd_circle_points(
   }
 
   // The bounding circle may overlap with the T branch if:
-  // * base vector is on the T halve of the sphere
+  // * base vector is on the T half of the sphere
   //   -> dot > 0
-  // * base vector is on the U halve of the sphere but the bounding circle
-  //   overlaps with the T halve
+  // * base vector is on the U half of the sphere but the bounding circle
+  //   overlaps with the T half
   //   -> dot > - sin(inc_angle)
   if (dot > - (inc_angle.sin + yac_angle_tol)) {
 
@@ -2239,15 +2239,15 @@ void yac_point_sphere_part_search_bnd_circle(
     return;
   }
 
-  struct point_sphere_part_node * base_node = &(search->base_node);
-  struct point_id_xyz * points = search->points;
+  struct point_sphere_part_node const * base_node = &(search->base_node);
+  struct point_id_xyz const * points = search->points;
 
   size_t total_num_local_point_ids = 0;
 
   // for all bounding circles
   for (size_t i = 0; i < num_bnd_circles; ++i) {
 
-    size_t start_count = total_num_local_point_ids;
+    size_t const start_count = total_num_local_point_ids;
 
     // get local ids of all locally stored points that are located within the
     // current bounding circle
