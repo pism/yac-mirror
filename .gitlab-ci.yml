@@ -440,21 +440,29 @@ check_license:
 .check_untracked:
   script:
     - |
-      untracked_files=`git -C "$CI_PROJECT_DIR" ls-files --other --exclude-standard` || {
-        echo "ERROR: failed to get a list of untracked files in the main repository" >&2
-        exit 1
-      }
-    - |
-      if test -n "${untracked_files}"; then
-        cat >&2 <<_EOF
+      # Checking for untracked files in the repository...
+      (
+        set -u
+        git_out_dir="${CI_PROJECT_DIR}/.ci_dir"
+        git_out_file="${git_out_dir}/git.out"
+
+        mkdir -p "${git_out_dir}"
+        (
+          set -x
+          git -C "${CI_PROJECT_DIR}" ls-files --other --exclude-standard >"${git_out_file}"
+        )
+
+        test ! -s "${git_out_file}" || {
+          cat >&2 <<_EOF
       ERROR: the building process generated untracked files in the main repository:
 
-      ${untracked_files}
+      $(cat "${git_out_file}")
 
       Update '.gitignore' to ignore them.
       _EOF
-        exit 1
-      fi
+          exit 1
+        }
+      )
 
 .yac_configure:
   variables:
