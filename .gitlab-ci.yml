@@ -81,11 +81,14 @@ check_license:
   extends: .dev_rules
   variables:
     CC: mpicc
+    CC_VERSION_FLAG: --version
     CFLAGS: -O2 -g
     CXX: mpicxx
     CXXFLAGS: -O2 -g
+    CXX_VERSION_FLAG: ${CC_VERSION_FLAG}
     FC: mpif90
     FCFLAGS: -O2 -g
+    FC_VERSION_FLAG: ${CC_VERSION_FLAG}
     MAKEFLAGS: --jobs=8
   before_script:
     # A helper shell function that accepts the MPI compiler wrapper command as
@@ -181,6 +184,7 @@ check_license:
 .init_build_levante_nag:
   extends: .init_build_levante
   variables:
+    FC_VERSION_FLAG: -V
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.9.2-ytsqvg
     FORTRAN_LAPACK_CLIBS: -L/sw/spack-levante/netlib-lapack-3.9.1-krseg4/lib64 -llapack
   before_script:
@@ -254,7 +258,23 @@ check_license:
     - |
       # Installing the externals...
       set -u
-      sanitize_artifacts=no
+
+      # Validate the cache and drop it if the compiler versions differ:
+      expected_cache_key="${CI_PROJECT_DIR}/cache_key"
+      actual_cache_key="${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}/cache_key"
+      (
+        set -x
+        {
+          ${CC} ${CC_VERSION_FLAG} 2>&1
+          ${CXX} ${CXX_VERSION_FLAG} 2>&1
+          ${FC} ${FC_VERSION_FLAG} 2>&1
+        } | tee "${expected_cache_key}"
+
+        diff -u "${expected_cache_key}" "${actual_cache_key}" || \
+          rm -rf "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}"
+       )
+
+      install_from_scratch=no
       for external in yaxt mtime; do
         EXTERNAL=$(echo "${external}" | tr a-z A-Z)
 
@@ -299,20 +319,23 @@ check_license:
 
             make install
           )
-          sanitize_artifacts=yes
+          install_from_scratch=yes
         }
 
         ( set -x; echo "${EXTERNAL}_ROOT=\${CI_PROJECT_DIR}/${install_subdir}" >> .dotenv )
       done
 
-      test no = "${sanitize_artifacts}" || (
-        # Remove unnecessary files (which also embed the path to the
-        # installation prefix):
+      test no = "${install_from_scratch}" || (
         files_to_remove=$(find "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}" -name '*.la' -o -name 'pkgconfig')
         (
           set -x
+          # Remove unnecessary files (which also embed the path to the
+          # installation prefix):
           rm -rf ${files_to_remove}
           check_artifacts_for_embedded_paths "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}"
+
+          # Add the cache key:
+          mv "${expected_cache_key}" "${actual_cache_key}"
         )
       )
   artifacts:
