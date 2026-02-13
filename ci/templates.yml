@@ -186,9 +186,18 @@ include:
 #
 .init_build_macos_gcc:
   extends: .init_build
+  variables:
+    # Prevent matplotlib from waiting for the default macosx backend:
+    # TODO: this should be done in the code (also for Linux)
+    MPLBACKEND: agg
+    # Prevent pip from injecting -arch flags, which are unimportant and lead to
+    # `warning: this compiler does not support x86`):
+    ARCHFLAGS:
   before_script:
     - !reference [.init_build, before_script]
-    - export PATH="$HOME/gitlab-runner/sw/YAC-dev/bin:$PATH"
+    - export PATH="${HOME}/gitlab-runner/sw/YAC-dev/bin:${PATH}"
+    # Avoid linker warnings when building with pip:
+    - export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)
   tags:
     - mpim, macos
   timeout: 20min
