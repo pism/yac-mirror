@@ -2,6 +2,236 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+/**
+ * @file sphere_part.c
+ * @brief Implementation of the sphere partitioning algorithm for spatial search
+ *
+ * This file implements a hierarchical space partitioning algorithm for
+ * efficient spatial searches on the sphere. The algorithm constructs a binary
+ * tree structure that recursively subdivides the sphere using great circles as
+ * partitioning planes.
+ *
+ * Key features of the algorithm:
+ * - Recursive binary space partitioning using great circles orthogonal to previous
+ *   partition planes
+ * - Each node partitions data into three sets:
+ *   - I: Objects intersecting the partitioning great circle
+ *        (stored as interval tree or list depending on size)
+ *   - U: Objects on the negative side of the great circle
+ *        (recursively partitioned)
+ *   - T: Objects on the positive side of the great circle
+ *        (recursively partitioned)
+ * - Supports both bounding circle-based searches (for cells/polygons) and point-based
+ *   searches
+ * - Interval trees used for efficient intersection queries along great circles
+ *
+ * The partitioning plane at each level is chosen to:
+ * 1. Be orthogonal to the previous partitioning plane
+ * 2. Pass through the balance point (centroid) of the data
+ * This ensures good spatial subdivision and balanced tree depth.
+ *
+ * @section sphere_part_two_types Two Types of Search Structures
+ *
+ * This implementation provides two distinct search structures, each optimized
+ * for different use cases:
+ *
+ * @subsection bnd_sphere_part_search Bounding Circle Search
+ *
+ * The bnd_sphere_part_search structure is designed for searching cells/polygons
+ * represented by bounding circles. It uses 3-way partitioning:
+ *
+ * - **I list**: Objects that INTERSECT the partitioning great circle. Since
+ *   bounding circles have spatial extent (inclusion angle), they can overlap
+ *   with the partitioning plane. The I list is implemented as an interval tree
+ *   for efficient angular range queries when the number of objects exceeds a
+ *   threshold.
+ * - **U subtree**: Objects on the negative side of the great circle plane
+ *   (recursively partitioned if above threshold)
+ * - **T subtree**: Objects on the positive side of the great circle plane
+ *   (recursively partitioned if above threshold)
+ *
+ * Each node stores I_size, U_size, T_size, an I_angle defining the angular
+ * range covering all intersecting objects, and the gc_norm_vector defining
+ * the partitioning plane.
+ *
+ * **Use cases**: Finding which cells contain or overlap with query points or
+ * bounding circles. Search operations include do_point_search() and
+ * do_bnd_circle_search().
+ *
+ * @subsection point_sphere_part_search Point Search
+ *
+ * The point_sphere_part_search structure is designed for searching exact point
+ * locations. It uses simpler 2-way partitioning:
+ *
+ * - **U subtree**: Points on the negative side of the great circle plane
+ *   (recursively partitioned if above threshold)
+ * - **T subtree**: Points on the positive side of the great circle plane
+ *   (recursively partitioned if above threshold)
+ * - **No I list**: Since points are infinitesimally small and have no spatial
+ *   extent, they cannot intersect the partitioning plane - they are always
+ *   strictly on one side or the other.
+ *
+ * Each node only stores U_size, T_size, and gc_norm_vector. This simpler
+ * structure results in faster tree construction and more efficient memory usage
+ * compared to bnd_sphere_part_search.
+ *
+ * **Use cases**: Nearest neighbor searches (NN, NNN), points within bounding
+ * circles, and distance-bounded queries. The structure automatically removes
+ * duplicate points during construction.
+ *
+ * @subsection sphere_part_why_two Why Two Different Structures?
+ *
+ * The fundamental distinction arises from the geometric properties of the data:
+ * - **Bounding circles have extent**: The inclusion angle means they can overlap
+ *   with the partitioning plane, requiring the I set and interval tree machinery.
+ * - **Points are dimensionless**: They are always strictly on one side of any
+ *   plane, allowing simpler 2-way partitioning.
+ *
+ * Using specialized structures for each case provides optimal performance
+ * for the respective search operations rather than forcing one approach to
+ * handle both cases suboptimally.
+ *
+ * @section sphere_part_search_impl Search Query Implementation
+ *
+ * Both search structures use tree traversal algorithms that exploit the geometric
+ * properties of great circle partitioning to prune the search space efficiently.
+ *
+ * @subsection sphere_part_dot_product Geometric Foundation: The Dot Product Test
+ *
+ * The core spatial test used throughout the search algorithms is the dot product
+ * between a query point and a node's gc_norm_vector (great circle normal vector):
+ *
+ * @code
+ * dot = gc_norm_vector[0] * point[0] +
+ *       gc_norm_vector[1] * point[1] +
+ *       gc_norm_vector[2] * point[2]
+ * @endcode
+ *
+ * **Geometric interpretation**: The great circle partitioning plane passes through
+ * the sphere's center (origin) with normal vector gc_norm_vector. For any point p
+ * on the unit sphere:
+ *
+ * - `dot > 0`: Point p lies on the **positive side** of the plane (same hemisphere
+ *   as gc_norm_vector points toward). The angle between p and gc_norm_vector is
+ *   less than PI/2.
+ *
+ * - `dot < 0`: Point p lies on the **negative side** of the plane (opposite
+ *   hemisphere from gc_norm_vector). The angle between p and gc_norm_vector is
+ *   greater than PI/2.
+ *
+ * - `dot = 0`: Point p lies nearly **on the great circle** itself. The angle
+ *   between p and gc_norm_vector is approximately PI/2, meaning p is perpendicular
+ *   to the normal vector.
+ *
+ * **Mathematical basis**: For a plane through the origin with unit normal n,
+ * the signed distance of point p from the plane is n * p. On the unit sphere,
+ * this equals cos(alpha) where alpha is the angle between n and p. Thus:
+ * - `cos(alpha) > 0` <==>  `alpha < PI/2`  <==>  same hemisphere
+ * - `cos(alpha) < 0` <==>  `alpha > PI/2`  <==>  opposite hemisphere
+ *
+ * **Why this matters**: The dot product provides an O(1) test to determine
+ * which child node (U or T) contains a query point, or whether both subtrees
+ * must be searched (for range queries). This enables logarithmic-time pruning
+ * of the search space.
+ *
+ * @subsection bnd_search_queries Bounding Circle Search Queries
+ *
+ * The @ref bnd_sphere_part_search supports two types of queries:
+ *
+ * **Point-in-cells search** (@ref  yac_bnd_sphere_part_search_do_point_search):\n
+ * Finds all cells whose bounding circles contain a given point. The algorithm:
+ *
+ * 1. Computes dot = gc_norm_vector * query_point at each node (see
+ *    @ref sphere_part_dot_product for geometric interpretation)
+ * 2. Uses the dot product to determine which subtrees to search:
+ *    - `dot > 0` (point on positive side): search T subtree
+ *    - `dot < 0` (point on negative side): search U subtree
+ *    - Always searches I list, as objects intersecting the great circle may
+ *      contain the point regardless of which side the point is on
+ * 3. For I list queries with interval trees:
+ *    - Projects query point onto the great circle plane
+ *    - Computes angular position along the circle relative to reference point
+ *      (prev_gc_norm_vector)
+ *    - Performs interval tree query to efficiently find bounding circles whose
+ *      angular ranges overlap the query point's position
+ * 4. Recursively descends relevant subtrees until all potential cells are found
+ *
+ * **Bounding-circle-overlap search** (
+ * @ref yac_bnd_sphere_part_search_do_bnd_circle_search):\n
+ * Finds all cells whose bounding circles overlap with a query bounding circle.
+ * Distinguishes between two cases:
+ *
+ * - **Small circles** (inc_angle < PI/2): Uses selective traversal. At each node,
+ *   computes dot = gc_norm_vector * query_circle.base_vector. Then checks:
+ *   - Search T if: `dot > -inc_angle.sin` (circle could extend to positive side)
+ *   - Search U if: `dot < inc_angle.sin` (circle could extend to negative side)
+ *   - Search I if: `|dot| ≤ sin(I_angle + inc_angle)` (circle overlaps great circle)
+ *   This exploits the inclusion angle to determine spatial overlap possibilities.
+ *
+ * - **Large circles** (`inc_angle ≥ PI/2`): Searches entire tree since such circles
+ *   span more than a hemisphere and can overlap with cells anywhere.
+ *
+ * @subsection point_search_queries Point Search Queries
+ *
+ * The point_sphere_part_search implements nearest neighbor searches with different
+ * strategies:
+ *
+ * **Nearest neighbor search** (@ref yac_point_sphere_part_search_NN):\n
+ * Finds the closest point(s) to each query location.
+ *
+ * 1. **Initial descent**: Traverses tree to find the leaf containing the query location:
+ *    - Computes dot = gc_norm_vector * query_point at each node
+ *    - If `dot ≤ 0`: descend to U subtree (point on negative side, angle ≥ PI/2)
+ *    - If `dot > 0`: descend to T subtree (point on positive side, angle < PI/2)
+ *    - This follows the same-side principle until reaching a leaf
+ *
+ * 2. **Check for exact match**: If query point is identical to any point in the leaf
+ *    (within @ref yac_angle_tol), return immediately with `cos_angle = 1.0`.
+ *
+ * 3. **Initial best candidate**: Searches the initial leaf for the closest point(s),
+ *    establishing a search radius (best_angle = distance to best point found).
+ *
+ * 4. **Iterative expansion**: Uses an explicit stack-based algorithm to traverse
+ *    back up the tree and explore other branches that might contain closer points:
+ *    - At each node level, tests whether U or T subtrees could contain points
+ *      closer than the current best_angle
+ *    - **Pruning condition for U**: Search U only if `dot < sin(best_angle)`
+ *      (meaning: angle between query and gc_norm_vector is such that points on
+ *      the negative side could be within best_angle of the query)
+ *    - **Pruning condition for T**: Search T only if `dot > -sin(best_angle`)
+ *      (symmetric condition for positive side)
+ *    - **Geometric insight**: If `dot = cos(alpha)` where alpha is angle from
+ *      gc_norm_vector, then points on one side can only be closer than
+ *      best_angle if the query point is within (`alpha + best_angle`) or
+ *      (`alpha - best_angle`) of straddling the  great circle. The sine term
+ *      comes from converting angular distances.
+ *    - Updates best_angle as closer points are found, progressively tightening
+ *      the pruning threshold
+ *
+ * **N-nearest neighbors search** (@ref yac_point_sphere_part_search_NNN):\n
+ * Extends NN to find the n closest points. Key differences:
+ *
+ * 1. Initial descent attempts to find a leaf with at least n points, or the best
+ *    available leaf if no single leaf has n points
+ * 2. Maintains a sorted array of current n best candidates (sorted by cos_angle
+ *    in descending order, i.e., smallest angles first)
+ * 3. Uses the n-th best distance as the pruning threshold instead of just the
+ *    single best distance
+ * 4. Handles ties: includes all points at exactly the n-th distance, so result
+ *    size may exceed n
+ * 5. Iterative expansion checks: `dot < sin(angle_to_nth_best)` for U,
+ *    `dot > -sin(angle_to_nth_best)` for T
+ *
+ * **Bounded N-nearest neighbors** (
+ *   @ref yac_point_sphere_part_search_NNN_bnd_circle):\n
+ * Constrains NNN search to points within a bounding circle, useful for limiting
+ * search radius. After finding n nearest neighbors, removes those outside the
+ * bounding circle constraint.
+ *
+ * For a detailed description of the algorithm, data structures, and search
+ * procedures, see @ref sphere_part_docu in sphere_part.h.
+ */
+
 #ifdef HAVE_CONFIG_H
 // Get the definition of the 'restrict' keyword.
 #include "config.h"
