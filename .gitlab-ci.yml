@@ -390,12 +390,20 @@ check_license:
             's|(VIRTUAL_ENV(?:=\|\s+))"'"${install_dir}"'"|\1"\${CI_PROJECT_DIR}/'"${PYTHON_INSTALL_SUBDIR}"'"|g' \
             '{}' '+'
 
+          # Do not mention non-existent .pyc files in the RECORDs, which are
+          # also refeferenced by the absolute paths to the environment:
+          find "${install_dir}/lib" -type f -name 'RECORD' -exec perl -i -ne \
+            'print unless m{\.pyc,,\s*$}' '{}' '+'
+
           # Add the cache key:
           mv "${expected_cache_key}" "${actual_cache_key}"
 
           # Check whether the Python virtual environment is fully relocatable:
           check_artifacts_for_embedded_paths "${install_dir}"
         }
+
+        # Check the virtual environment is not broken:
+        "${install_dir}/bin/python3" -mpip check
 
         echo "PYTHON=\${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}/bin/python3" > .dotenv
       )
