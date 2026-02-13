@@ -741,12 +741,14 @@ test_levante_gcc:
                      toy_multi/toy_multi.sh; do
         example_dir=$(dirname "${example}")
         example_runscript=$(basename "${example}")
-        pushd "examples/${example_dir}"
-        echo "${example}" > "${EXAMPLES_LOG}"
-        "./${example_runscript}" 2>&1 >> "${EXAMPLES_LOG}" || exit 1
-        popd
+        (
+          set -ux
+          cd "${CI_PROJECT_DIR}/examples/${example_dir}"
+          echo "${example}" > "${EXAMPLES_LOG}"
+          "./${example_runscript}" 2>&1 >>"${EXAMPLES_LOG}" || exit 1
+        )
       done
-      rm "${EXAMPLES_LOG}"
+      rm -f "${EXAMPLES_LOG}"
     - !reference [.check_untracked, script]
   artifacts:
     paths:
