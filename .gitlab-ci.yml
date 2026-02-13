@@ -99,7 +99,7 @@ check_license:
       split_mpi_wrapper_command()
       {
         smwc_CC=; smwc_CFLAGS=; smwc_LDFLAGS=
-        for arg in `$1 --show`; do
+        for arg in $($1 --show); do
           test -n "${smwc_CC}" || { smwc_CC=${arg} && continue; }
           case ${arg} in
             -I*) smwc_CFLAGS+="${arg} " ;;
@@ -187,7 +187,7 @@ check_license:
     - !reference [.init_build_levante, before_script]
     - module load openmpi/4.1.6-nag-7.2
 # Set the nagfor gcc backend to the same value as in the MPI compiler wrapper:
-    - export FCFLAGS="-Wc=`split_mpi_wrapper_command ${CC}; echo "${smwc_CC}"` ${FCFLAGS}"
+    - export FCFLAGS="-Wc=$(split_mpi_wrapper_command ${CC}; echo "${smwc_CC}") ${FCFLAGS}"
 
 .init_build_levante_intel:
   extends: .init_build_levante
@@ -256,7 +256,7 @@ check_license:
       set -u
       sanitize_artifacts=no
       for external in yaxt mtime; do
-        EXTERNAL=`echo "${external}" | tr a-z A-Z`
+        EXTERNAL=$(echo "${external}" | tr a-z A-Z)
 
         install_subdir="${EXTERNALS_INSTALL_SUBDIR}/${external}"
         install_dir="${CI_PROJECT_DIR}/${install_subdir}"
@@ -308,7 +308,7 @@ check_license:
       test no = "${sanitize_artifacts}" || (
         # Remove unnecessary files (which also embed the path to the
         # installation prefix):
-        files_to_remove=`find "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}" -name '*.la' -o -name 'pkgconfig'`
+        files_to_remove=$(find "${CI_PROJECT_DIR}/${EXTERNALS_INSTALL_SUBDIR}" -name '*.la' -o -name 'pkgconfig')
         (
           set -x
           rm -rf ${files_to_remove}
@@ -739,8 +739,8 @@ test_levante_gcc:
                      toy_dummy/dummy.sh \
                      toy_icon_runoff/toy_icon_runoff.sh \
                      toy_multi/toy_multi.sh; do
-        EXAMPLE_DIR=`dirname "${EXAMPLE}"`
-        EXAMPLE_RUNSCRIPT=`basename "${EXAMPLE}"`
+        EXAMPLE_DIR=$(dirname "${EXAMPLE}")
+        EXAMPLE_RUNSCRIPT=$(basename "${EXAMPLE}")
         pushd "examples/${EXAMPLE_DIR}"
         echo "${EXAMPLE}" > "${EXAMPLES_LOG_FILE}"
         "./${EXAMPLE_RUNSCRIPT}" 2>&1 >> "${EXAMPLES_LOG_FILE}" || exit 1
