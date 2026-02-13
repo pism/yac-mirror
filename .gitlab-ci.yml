@@ -729,7 +729,7 @@ test_levante_gcc:
     - !reference [.test_levante_gcc, script]
     - |
       # Checking examples...
-      for EXAMPLE in dynamic_config/dynamic_config.sh \
+      for example in dynamic_config/dynamic_config.sh \
                      interpolation_benchmark/toy_scrip_DUMMY.sh \
                      OASIS3_MCT_example/OASIS3_MCT_example.sh \
                      perf_toy/perf_toy.sh \
@@ -739,11 +739,11 @@ test_levante_gcc:
                      toy_dummy/dummy.sh \
                      toy_icon_runoff/toy_icon_runoff.sh \
                      toy_multi/toy_multi.sh; do
-        EXAMPLE_DIR=$(dirname "${EXAMPLE}")
-        EXAMPLE_RUNSCRIPT=$(basename "${EXAMPLE}")
-        pushd "examples/${EXAMPLE_DIR}"
-        echo "${EXAMPLE}" > "${EXAMPLES_LOG}"
-        "./${EXAMPLE_RUNSCRIPT}" 2>&1 >> "${EXAMPLES_LOG}" || exit 1
+        example_dir=$(dirname "${example}")
+        example_runscript=$(basename "${example}")
+        pushd "examples/${example_dir}"
+        echo "${example}" > "${EXAMPLES_LOG}"
+        "./${example_runscript}" 2>&1 >> "${EXAMPLES_LOG}" || exit 1
         popd
       done
       rm "${EXAMPLES_LOG}"
