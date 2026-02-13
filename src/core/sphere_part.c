@@ -1932,10 +1932,10 @@ static void search_bnd_circle_points(
                node->gc_norm_vector[2] * search_coord[2];
 
   // The bounding circle may overlap with the U branch if:
-  // * base vector is on the U halve of the sphere
+  // * base vector is on the U half of the sphere
   //   -> dot < 0
-  // * base vector is on the T halve of the sphere but the bounding circle
-  //   overlaps with the U halve
+  // * base vector is on the T half of the sphere but the bounding circle
+  //   overlaps with the U half
   //   -> dot < sin(inc_angle)
   if (dot < inc_angle.sin + yac_angle_tol) {
 
