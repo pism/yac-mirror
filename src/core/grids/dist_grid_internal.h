@@ -121,14 +121,14 @@ void yac_dist_grid_pair_do_bnd_circle_search(
 
 /**
  * search for all points matching the provided bounding circles
- * @param[in]  grid_pair                  distributed grid pair
- * @param[in]  grid_name                  grid name of the grid for which the
- *                                        search is to be performed
- * @param[in]  bnd_circles                search bounding circles
- * @param[in]  count                      number of search bounding circles
- * @param[out] points                     local ids of result points
- * @param[out] num_results_per_bnd_circle number of results per bounding circle
- * @param[in]  field                      field description
+ * @param[in,out] grid_pair                  distributed grid pair
+ * @param[in]     grid_name                  grid name of the grid for which
+ *                                           the search is to be performed
+ * @param[in]     bnd_circles                search bounding circles
+ * @param[in]     count                      number of search bounding circles
+ * @param[out]    points                     local ids of result points
+ * @param[out]    num_results_per_bnd_circle number of results per bounding
+ * @param[in]     field                      circle field description
  * @remark The user has to make sure that @p num_results_per_bnd_circle has
  *         a size of at least @p count.
  */
