@@ -612,6 +612,7 @@ check_license:
       toy_callback/toy_callback.sh
       toy_coupling/toy_coupling.sh
       toy_dummy/dummy.sh
+      toy_dummy/dummy_c.sh
       toy_icon_runoff/toy_icon_runoff.sh
       toy_multi/toy_multi.sh
   script:
