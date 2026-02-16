@@ -4813,11 +4813,12 @@ void yac_dist_grid_pair_do_dnn_search(
   // relocate bounding circles according to YAC internal decomposition
   //---------------------------------------------------------------------------
 
+  enum {COUNTS_PER_RANK = 1};
   yac_generate_alltoallv_args(
-    1, sendcounts, recvcounts, sdispls, rdispls, comm);
+    COUNTS_PER_RANK, sendcounts, recvcounts, sdispls, rdispls, comm);
 
-  size_t send_count = sdispls[comm_size] + sendcounts[comm_size-1];
-  size_t recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
+  size_t const send_count = sdispls[comm_size] + sendcounts[comm_size-1];
+  size_t const recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
 
   struct bounding_circle * bnd_circle_buffer =
     xmalloc((send_count + recv_count) * sizeof(*bnd_circle_buffer));
@@ -4826,9 +4827,9 @@ void yac_dist_grid_pair_do_dnn_search(
 
   // pack bounding circles
   for (size_t i = 0, k = 0; i < count; ++i) {
-    int curr_num_ranks = num_ranks[i];
+    int const curr_num_ranks = num_ranks[i];
     for (int j = 0; j < curr_num_ranks; ++j, ++k) {
-      int rank = rank_buffer[k];
+      int const rank = rank_buffer[k];
       if (rank != comm_rank) {
         send_buffer[sdispls[rank + 1]++] = bnd_circles[i];
       }
@@ -4879,8 +4880,9 @@ void yac_dist_grid_pair_do_dnn_search(
     size_t curr_num_result_points = 0;
     // sum up the number of local points for all received bounding circles
     // from process i
-    for (size_t j = 0; j < recvcounts[i]; ++j, ++k)
+    for (size_t j = 0; j < recvcounts[i]; ++j, ++k) {
       curr_num_result_points += num_local_points_per_bnd_circle[k];
+    }
     size_t new_num_result_points = curr_num_result_points;
     // sort and remove duplicates among the local points for this process
     qsort(
@@ -4900,12 +4902,13 @@ void yac_dist_grid_pair_do_dnn_search(
 
   // generate alltoallv arguments for the next communication step
   yac_generate_alltoallv_args(
-    1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
+    COUNTS_PER_RANK, sendcounts, recvcounts, sdispls, rdispls, comm);
+  size_t const num_remote_points =
+    rdispls[comm_size-1] + recvcounts[comm_size-1];
 
   // allocate buffer for sending and receiving remote point information
   struct single_remote_point * single_remote_point_buffer =
-    xmalloc((total_num_result_points + recv_count) *
+    xmalloc((total_num_result_points + num_remote_points) *
             sizeof(*single_remote_point_buffer));
   struct single_remote_point * id_send_buffer = single_remote_point_buffer;
   struct single_remote_point * id_recv_buffer = single_remote_point_buffer +
@@ -4939,9 +4942,9 @@ void yac_dist_grid_pair_do_dnn_search(
 
   // convert all remote ids to local ones, extend local dist_grid data,
   // if necessary
-  size_t * temp_idx = xmalloc(recv_count * sizeof(*temp_idx));
+  size_t * temp_idx = xmalloc(num_remote_points * sizeof(*temp_idx));
   yac_dist_grid_single_remote_point_to_local(
-    dist_grid, id_recv_buffer, recv_count, field.location, temp_idx);
+    dist_grid, id_recv_buffer, num_remote_points, field.location, temp_idx);
   free(temp_idx);
   free(single_remote_point_buffer);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
