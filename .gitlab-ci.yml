@@ -14,8 +14,6 @@ include:
   - project: anw_dienste/ci-templates
     file: .slurm-ci.yml
 
-# run for all commits to the master branch and for merge requests to the
-# development repository
 workflow:
   auto_cancel:
     on_new_commit: none
@@ -31,25 +29,6 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: $CI_PIPELINE_SOURCE == "schedule"
 
-# lint (development repository only):
-#   - check license compliance
-# prepare (development repository only):
-#   - build container images
-#   - builds externals (mtime and yaxt)
-#   - sets the Python virtual environment up
-#   - generates the coverage report data
-# test (development repository only):
-#   - test_*: build and test YAC
-#   - check_warning_*: checks output of test_* compiler outputs
-#     - fails if it contains warnings -> pipeline can still run
-#       successfully, but with warning
-#   - check_untracked: checks whether the builing and test adds
-#       files that are neither tracked nor stated in the .gitignore file
-# document (all repositories):
-#   - generate html doxygen documentation
-#   - generate coverage reports (development repository only)
-# publish (all repositories):
-#   - uploads html pages
 stages:
   - lint
   - prepare
@@ -60,11 +39,14 @@ stages:
 default:
   interruptible: true
 
-# A common template for jobs that run only in the development repository:
+# A common template for jobs that run only in the development repository.
+#
 .dev_rules:
   rules:
     - if: $CI_PROJECT_ID == "413"
 
+# A job to check license compliance.
+#
 check_license:
   stage: lint
   extends: .dev_rules
@@ -77,6 +59,36 @@ check_license:
   tags:
     - sphinx
 
+# A job to build a Debian-based Docker image for the respective jobs that build
+# YAC with GCC.
+#
+build_image_debian_gcc_openmpi:
+  variables:
+    DOCKERFILE: ${CI_PROJECT_DIR}/ci/debian_gcc_openmpi.dockerfile
+    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:3  # increase version if you change Dockerfile
+    YAXT_TAG: release-0.10.0
+  rules:
+    - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
+      when: on_success
+  stage: prepare
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  tags:
+    - docker-any-image, dkrz
+  script:
+    - >
+      /kaniko/executor
+      --reproducible
+      --context="${CI_PROJECT_DIR}"
+      --dockerfile="${DOCKERFILE}"
+      --build-arg="YAXT_TAG=${YAXT_TAG}"
+      --destination="${IMAGE_NAME}"
+
+# A common template for jobs that build YAC and its dependencies. Sets
+# reasonable defaults for environment variables and defines auxiliary
+# shell functions.
+#
 .init_build:
   extends: .dev_rules
   variables:
@@ -129,6 +141,8 @@ check_license:
         )
       }
 
+# Specialization of .init_build for jobs that run on Levante.
+#
 .init_build_levante:
   extends:
     - .default
@@ -152,35 +166,44 @@ check_license:
   before_script:
     - !reference [.init_build, before_script]
     - module purge
-    - module load git
-# We need the gcc module for the Intel tests to make icc work against the
-# recommended installation/version of gcc. We do not need the gcc module for the
-# GCC tests (OpenMPI compiler wrappers take the correct gcc/gfortran) but load
-# it for the coverage report generation:
-    - module load gcc/11.2.0-gcc-11.2.0
+    # We need git and gcc for almost all jobs, regardless of the compiler they
+    # build with:
+    - >-
+      module load
+      git
+      gcc/11.2.0-gcc-11.2.0
     - export PATH="/sw/spack-levante/python-3.10.10-uigoar/bin:${PATH}"
 
+# Specialization of .init_build_levante for jobs that build with GCC.
+#
 .init_build_levante_gcc:
   extends: .init_build_levante
   before_script:
     - !reference [.init_build_levante, before_script]
-    - module load openmpi/4.1.2-gcc-11.2.0 intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - >-
+      module load
+      openmpi/4.1.2-gcc-11.2.0
+      intel-oneapi-mkl/2022.0.1-gcc-11.2.0
     - export MKL_CFLAGS=$(pkg-config --cflags mkl-static-lp64-seq)
     - export MKL_CLIBS=$(pkg-config --libs mkl-static-lp64-seq)
 
+# Specialization of .init_build_levante for jobs that build with NVHPC.
+#
 .init_build_levante_nvhpc:
   extends: .init_build_levante
   before_script:
     - !reference [.init_build_levante, before_script]
-# There is no module for the working version of OpenMPI:
+    # There is no module for the working version of OpenMPI:
     - export PATH="/sw/spack-levante/openmpi-4.1.4-3qb4sy/bin:${PATH}"
-# The module for NVHPC 23.9 is unusable because it overrides CC and FC:
+    # The module for NVHPC 23.9 is unusable because it overrides CC and FC:
     - export PATH="/sw/spack-levante/nvhpc-23.9-xpxqeo/Linux_x86_64/23.9/compilers/bin:${PATH}"
-# The working version of OpenMPI is built and configured to work with NVHPC 22.5
-# but we want to use executables from the PATH:
+    # The working version of OpenMPI is built and configured to work with NVHPC
+    # 22.5 but we want to use executables from the PATH:
     - export OMPI_CC=nvc
     - export OMPI_FC=nvfortran
 
+# Specialization of .init_build_levante for jobs that build with NAG.
+#
 .init_build_levante_nag:
   extends: .init_build_levante
   variables:
@@ -190,22 +213,27 @@ check_license:
   before_script:
     - !reference [.init_build_levante, before_script]
     - module load openmpi/4.1.6-nag-7.2
-# Set the nagfor gcc backend to the same value as in the MPI compiler wrapper:
+    # Set the nagfor gcc backend to the same value as in the MPI compiler
+    # wrapper:
     - export FCFLAGS="-Wc=$(split_mpi_wrapper_command "${CC}"; echo "${smwc_CC}") ${FCFLAGS}"
 
+# Specialization of .init_build_levante for jobs that build with Intel Classic.
+#
 .init_build_levante_intel:
   extends: .init_build_levante
   variables:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
   before_script:
     - !reference [.init_build_levante, before_script]
-    - >
+    - >-
       module load
       openmpi/4.1.2-intel-2021.5.0
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
     - export MKL_CFLAGS=$(pkg-config --cflags mkl-static-lp64-seq)
     - export MKL_CLIBS=$(pkg-config --libs mkl-static-lp64-seq)
 
+# Specialization of .init_build_levante for jobs that build with Intel.
+#
 .init_build_levante_intel_llvm:
   extends: .init_build_levante
   variables:
@@ -220,13 +248,16 @@ check_license:
     - save_CC=${CC}; save_CXX=${CXX}; save_FC=${FC}
     - spack load intel-oneapi-compilers@2024.2.1
     - CC=${save_CC}; CXX=${save_CXX}; FC=${save_FC}
-    - >
+    - >-
       module load
       intel-oneapi-mpi/2021.5.0-intel-2021.5.0
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
     - export MKL_CFLAGS=$(pkg-config --cflags mkl-static-lp64-seq)
     - export MKL_CLIBS=$(pkg-config --libs mkl-static-lp64-seq)
 
+
+# Specialization of .init_build for jobs that run on macOS and build with GCC.
+#
 .init_build_macos_gcc:
   extends: .init_build
   before_script:
@@ -236,6 +267,8 @@ check_license:
     - mpim, macos
   timeout: 20min
 
+# A common template for jobs that build YAC dependencies.
+#
 .build_externals:
   stage: prepare
   variables:
@@ -352,6 +385,9 @@ check_license:
       - ${EXTERNALS_BUILD_SUBDIR}/**/config.log
       - ${EXTERNALS_INSTALL_SUBDIR}
 
+# A common template for jobs that installs Python virtual environment required
+# for YAC tests.
+#
 .setup_python:
   stage: prepare
   variables:
@@ -460,6 +496,9 @@ check_license:
     paths:
       - ${PYTHON_INSTALL_SUBDIR}
 
+# A common template for jobs that are supposed to fail if the tool they use
+# (e.g. the compiler) produces any warnings.
+#
 .check_warnings:
   variables:
     AWK_WARN_SCRIPT: '/warning/ || /WARNING/ || /Warning/'
@@ -492,6 +531,9 @@ check_license:
         rm -f "${awk_out_file}" "${BUILD_ERR_LOG}"
       )
 
+# A common template for jobs that are supposed to fail if they produce any files
+# that are not listed in the .gitignore file.
+#
 .check_gitignore:
   script:
     - |
@@ -519,6 +561,8 @@ check_license:
         }
       )
 
+# A common template for jobs that configure YAC.
+#
 .yac_configure:
   variables:
     # A subset of options in the order and with default values from the
@@ -577,6 +621,8 @@ check_license:
         eval "( set -x; '${CI_PROJECT_DIR}/configure' ${args} ${YAC_EXTRA_CONFIGURE_ARGS-} )"
       )
 
+# A common template for jobs that build YAC and run its tests.
+#
 .yac_make_check:
   variables:
     # Dump test-suite.log to the job log if any of the tests fails:
@@ -601,6 +647,8 @@ check_license:
         make --silent --keep-going check AM_COLOR_TESTS=always
       )
 
+# A common template for jobs that run YAC examples.
+#
 .yac_check_examples:
   variables:
     EXAMPLES: >-
@@ -644,6 +692,8 @@ check_license:
 
       rm -f "${example_log}"
 
+# A common template defining a generic script for YAC testing.
+#
 .test_generic:
   stage: test
   extends:
@@ -662,78 +712,50 @@ check_license:
       - config.log
     expire_in: 30min
 
-build_image_debian_gcc_openmpi:
-  variables:
-    DOCKERFILE: ${CI_PROJECT_DIR}/ci/debian_gcc_openmpi.dockerfile
-    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:3  # increase version if you change Dockerfile
-    YAXT_TAG: release-0.10.0
-  rules:
-    - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
-      when: on_success
-  stage: prepare
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  tags:
-    - docker-any-image, dkrz
-  script:
-    - >
-      /kaniko/executor
-      --reproducible
-      --context="${CI_PROJECT_DIR}"
-      --dockerfile="${DOCKERFILE}"
-      --build-arg="YAXT_TAG=${YAXT_TAG}"
-      --destination="${IMAGE_NAME}"
-
-test_debian_gcc_openmpi:
-  extends:
-    - .init_build
-    - .test_generic
-  image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
-  tags:
-    - docker-any-image, dkrz
-  variables:
-    YAC_ENABLE_PYTHON_BINDINGS: true
-    YAC_WITH_EXTERNAL_LAPACK: fortran
-    YAXT_ROOT: /opt/ci/yaxt
-    PYTHON: /opt/ci/python/bin/python
-  needs:
-    - job: check_license
-      artifacts: false
-    - job: build_image_debian_gcc_openmpi
-      artifacts: false
-      optional: true
-
+# A job to build YAC dependencies on Levante with GCC.
+#
 build_externals_levante_gcc:
   extends:
     - .init_build_levante_gcc
     - .build_externals
 
+# A job to build YAC dependencies on Levante with NVHPC.
+#
 build_externals_levante_nvhpc:
   extends:
     - .init_build_levante_nvhpc
     - .build_externals
 
+# A job to build YAC dependencies on Levante with NAG.
+#
 build_externals_levante_nag:
   extends:
     - .init_build_levante_nag
     - .build_externals
 
+# A job to build YAC dependencies on Levante with Intel Classic.
+#
 build_externals_levante_intel:
   extends:
     - .init_build_levante_intel
     - .build_externals
 
+# A job to build YAC dependencies on Levante with Intel.
+#
 build_externals_levante_intel_llvm:
   extends:
     - .init_build_levante_intel_llvm
     - .build_externals
 
+# A job to build YAC dependencies on macOS with GCC.
+#
 build_externals_macos_gcc:
   extends:
     - .init_build_macos_gcc
     - .build_externals
 
+# A job to install Python virtual environment required for YAC tests on Levante.
+#
 setup_python_levante:
   extends:
     - .init_build_levante_gcc
@@ -743,6 +765,31 @@ setup_python_levante:
     # MPI libraries:
     BUILD_MPI4PY: false
 
+# A common template defining a generic script for YAC testing:
+#  - build YAC and ensure the compiler does not produce any warnings;
+#  - run YAC tests and ensure they succeed without leaving any files that are
+#    not listed in the .gitignore file.
+#
+.test_generic:
+  stage: test
+  extends:
+    - .yac_configure
+    - .yac_make_check
+    - .check_warnings
+    - .check_gitignore
+  script:
+    - !reference [.yac_configure, script]
+    - !reference [.yac_make_check, script]
+    - !reference [.check_warnings, script]
+    - !reference [.check_gitignore, script]
+  artifacts:
+    when: on_failure
+    paths:
+      - config.log
+    expire_in: 30min
+
+# Specialization of .test_generic for jobs that run on Levante.
+#
 .test_levante:
   extends: .test_generic
   variables:
@@ -752,6 +799,8 @@ setup_python_levante:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
 
+# Specialization of .test_levante for jobs that build with GCC.
+#
 .test_levante_gcc:
   extends:
     - .init_build_levante_gcc
@@ -764,6 +813,8 @@ setup_python_levante:
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
 
+# A job to generate YAC test coverage database.
+#
 gen_cov_data:
   extends: .test_levante_gcc
   needs:
@@ -780,6 +831,12 @@ gen_cov_data:
       - config.log
     expire_in: 1 day
 
+# A job to test YAC with GCC and:
+#  - compiler flags enabling all possible warnings;
+#  - YAC example runs to ensure they succeed without leaving any files that are
+#    not listed in the .gitignore file;
+#  - without MPI compiler wrappers;
+#
 test_levante_gcc:
   extends:
     - .test_levante_gcc
@@ -798,12 +855,16 @@ test_levante_gcc:
     - !reference [.yac_check_examples, script]
     - !reference [.check_gitignore, script]
 
+# A job to test YAC with GCC and a higher optimization level.
+#
 test_levante_gcc_O3:
   extends: .test_levante_gcc
   variables:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
 
+# A job to test YAC with NVHPC.
+#
 test_levante_nvhpc:
   extends:
     - .init_build_levante_nvhpc
@@ -819,6 +880,8 @@ test_levante_nvhpc:
     # the --diag_suppress compiler flag):
     AWK_WARN_SCRIPT: '!/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
 
+# A job to test YAC with NAG.
+#
 test_levante_nag:
   extends:
     - .init_build_levante_nag
@@ -831,6 +894,8 @@ test_levante_nag:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -gline -f2008 -C=all -nan -colour
 
+# A job to test YAC with Intel Classic.
+#
 test_levante_intel:
   extends:
     - .init_build_levante_intel
@@ -843,6 +908,8 @@ test_levante_intel:
     CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
     FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
 
+# A job to test YAC with Intel.
+#
 test_levante_intel_llvm:
   extends:
     - .init_build_levante_intel_llvm
@@ -855,38 +922,57 @@ test_levante_intel_llvm:
     CFLAGS: -O3 -g -Wall -fp-model=strict
     FCFLAGS: -O3 -g -fpe0 -fp-model=strict
 
+# A job to test YAC without using the extended-precision floating-point format.
+#
 test_levante_gcc_long_double_64:
   extends: .test_levante_gcc
   variables:
     CFLAGS: -O2 -g -Wall -fsignaling-nans -mlong-double-64
 
-test_levante_gcc_disable_netcdf:
+# A job to test YAC with an alternative enumeration type for grid indices.
+#
+test_levante_gcc_global_id_long:
   extends: .test_levante_gcc
   variables:
-    YAC_ENABLE_NETCDF: false
+    YAC_EXTRA_CONFIGURE_ARGS: YAC_INT=long
 
-test_levante_gcc_disable_fortran:
-  extends: .test_levante_gcc
-  variables:
-    YAC_ENABLE_FORTRAN_BINDINGS: false
-    FC: false
-
-test_levante_gcc_disable_utils:
-  extends: .test_levante_gcc
-  variables:
-    YAC_ENABLE_UTILS: false
-
+# A job to test YAC with the OpenMP support.
+#
 test_levante_gcc_openmp:
   extends: .test_levante_gcc
   variables:
     YAC_ENABLE_OPENMP: true
     OMP_NUM_THREADS: 4
 
-test_levante_gcc_global_id_long:
+# A job to ensure that YAC can be built without the NetCDF support.
+#
+test_levante_gcc_disable_netcdf:
   extends: .test_levante_gcc
   variables:
-    YAC_EXTRA_CONFIGURE_ARGS: YAC_INT=long
+    YAC_ENABLE_NETCDF: false
 
+# A job to ensure that YAC can be built without the Fortran interface and the
+# Fortran compiler.
+#
+test_levante_gcc_disable_fortran:
+  extends: .test_levante_gcc
+  variables:
+    YAC_ENABLE_FORTRAN_BINDINGS: false
+    FC: false
+
+# A job to ensure that YAC can be built without the Utility library.
+#
+test_levante_gcc_disable_utils:
+  extends: .test_levante_gcc
+  variables:
+    YAC_ENABLE_UTILS: false
+
+# A job to ensure that YAC can be built in the "Core-only" configuration
+# (--disable-mci --disable-utils --disable-examples --disable-tools) with a
+# minimal set of prerequisites (--disable-netcdf --disable-python-bindings
+# --without-external-lapack --without-external-mtime), successfully installed,
+# and used by a downstream package.
+#
 test_levante_gcc_core_only:
   extends: .test_levante_gcc
   needs:
@@ -915,8 +1001,9 @@ test_levante_gcc_core_only:
         ./test_install.x
       )
 
-# Ensure that libfyaml is not required if building without MCI.
-# See https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203 for details.
+# A job to ensure that YAC can be built without the FYAML library.
+# See https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/203.
+#
 test_levante_gcc_no_fyaml:
   extends: .test_levante_gcc
   needs:
@@ -928,7 +1015,16 @@ test_levante_gcc_no_fyaml:
     YAC_ENABLE_TOOLS: true
     YAC_ENABLE_PYTHON_BINDINGS: false
     YAC_WITH_EXTERNAL_MTIME: false
+    # Although, FYAML_ROOT is ignored when the Model Coupling Interface is
+    # disabled, we set the variable to an empty string for added peace of mind:
+    FYAML_ROOT:
 
+# A job to ensure that YAC can be built with the Model Coupling Interface and
+# the Utility library enabled (--enable-mci --enable-utils) and a minimal set of
+# prerequisites (--disable-netcdf --disable-python-bindings
+# --without-external-lapack --without-external-mtime), successfully installed,
+# and used by a downstream package.
+#
 test_levante_gcc_install_mci:
   extends: .test_levante_gcc
   needs:
@@ -955,6 +1051,10 @@ test_levante_gcc_install_mci:
         ./test_install.x
       )
 
+# A job to ensure that the YAC release tarball can be used to build YAC with all
+# features enabled even if generated after configuring YAC with all possible
+# features disabled.
+#
 test_levante_gcc_distcheck:
   extends: .test_levante_gcc
   variables:
@@ -1002,6 +1102,7 @@ test_levante_gcc_distcheck:
       - "yac-*/**/config.log"
       - config.log
 
+# A job to test YAC on macOS with GCC.
 test_macos_gcc:
   needs:
     - build_externals_macos_gcc
@@ -1016,6 +1117,30 @@ test_macos_gcc:
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
 
+# A job to test YAC on Debian with GCC and the full set of required Python
+# packages.
+#
+test_debian_gcc_openmpi:
+  extends:
+    - .init_build
+    - .test_generic
+  needs:
+    - job: check_license
+      artifacts: false
+    - job: build_image_debian_gcc_openmpi
+      artifacts: false
+      optional: true
+  variables:
+    YAC_ENABLE_PYTHON_BINDINGS: true
+    YAC_WITH_EXTERNAL_LAPACK: fortran
+    YAXT_ROOT: /opt/ci/yaxt
+    PYTHON: /opt/ci/python/bin/python
+  image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
+  tags:
+    - docker-any-image, dkrz
+
+# A job to generate HTML pages with the documentation.
+#
 gen_doxy_html:
   stage: document
   needs:
@@ -1038,6 +1163,8 @@ gen_doxy_html:
   tags:
     - doxygen
 
+# A common template for jobs that generate test coverage reports.
+#
 .gen_cov_rep:
   stage: document
   extends: .init_build_levante_gcc
@@ -1051,11 +1178,13 @@ gen_doxy_html:
     - !reference [.init_build_levante_gcc, before_script]
     - python3 -m venv gcovr
     - gcovr/bin/python -m pip --no-cache-dir install --upgrade pip
-# Install the exact version of gcovr to avoid uncontrolled changes in the
-# coverage reports when a newer version of the tool is released
+    # Install the exact version of gcovr to avoid uncontrolled changes in the
+    # coverage reports when a newer version of the tool is released:
     - gcovr/bin/python -m pip --no-cache-dir install gcovr==7.2
     - export PATH="$(pwd)/gcovr/bin:${PATH}"
 
+# A job to generate HTML pages with the coverage report.
+#
 gen_cov_rep_html:
   extends:
     - .dev_rules
@@ -1085,7 +1214,9 @@ gen_cov_rep_html:
       - coverage_tests
     expire_in: 30min
 
-# generate coverage report for diff view of merge request
+# A job to generate coverage report to be shown in the web interface of a merge
+# request page.
+#
 gen_cov_rep_xml:
   extends: .gen_cov_rep
   rules:
@@ -1105,6 +1236,8 @@ gen_cov_rep_xml:
        coverage_format: cobertura
        path: coverage.xml
 
+# A job to publish the HTML documentation and converage reports.
+#
 pages:
   stage: publish
   variables:
