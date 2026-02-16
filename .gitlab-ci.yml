@@ -492,7 +492,7 @@ check_license:
         rm -f "${awk_out_file}" "${BUILD_ERR_LOG}"
       )
 
-.check_untracked:
+.check_gitignore:
   script:
     - |
       # Checking for untracked files in the repository...
@@ -650,12 +650,12 @@ check_license:
     - .yac_configure
     - .yac_make_check
     - .check_warnings
-    - .check_untracked
+    - .check_gitignore
   script:
     - !reference [.yac_configure, script]
     - !reference [.yac_make_check, script]
     - !reference [.check_warnings, script]
-    - !reference [.check_untracked, script]
+    - !reference [.check_gitignore, script]
   artifacts:
     when: on_failure
     paths:
@@ -796,7 +796,7 @@ test_levante_gcc:
     - export FC=${smwc_CC}; export MPI_FCFLAGS=${smwc_CFLAGS}; export MPI_FCLIBS=${smwc_LDFLAGS}
     - !reference [.test_levante_gcc, script]
     - !reference [.yac_check_examples, script]
-    - !reference [.check_untracked, script]
+    - !reference [.check_gitignore, script]
 
 test_levante_gcc_O3:
   extends: .test_levante_gcc
