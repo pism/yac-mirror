@@ -679,10 +679,10 @@ static void utest_dnn_search(MPI_Comm comm) {
   enum {NUM_CELLS_X = 4, NUM_CELLS_Y = 3};
   double coordinates_x[NUM_CELLS_X+1] = {0.0, 1.0, 2.0, 3.0, 4.0};
   double coordinates_y[NUM_CELLS_Y+1] = {0.0, 1.0, 2.0, 3.0};
-  size_t num_cells[2] = {NUM_CELLS_X, NUM_CELLS_Y};
-  size_t local_start[2][2] = {{0, 0}, {2, 0}};
-  size_t local_count[2][2] = {{2, 3}, {2, 3}};
-  int with_halo = 0;
+  size_t const num_cells[2] = {NUM_CELLS_X, NUM_CELLS_Y};
+  size_t const local_start[2][2] = {{0, 0}, {2, 0}};
+  size_t const local_count[2][2] = {{2, 3}, {2, 3}};
+  int const with_halo = 0;
 
   for (int i = 0; i <= NUM_CELLS_X; ++i) coordinates_x[i] *= YAC_RAD;
   for (int i = 0; i <= NUM_CELLS_Y; ++i) coordinates_y[i] *= YAC_RAD;
@@ -751,14 +751,14 @@ static void utest_dnn_search(MPI_Comm comm) {
 
   for (size_t i = 0, offset = 0; i < NUM_BND_CIRCLE_CONFIGS; ++i) {
 
-    size_t * curr_results = result_points + offset;
+    size_t const * curr_results = result_points + offset;
 
     // Check that each returned point is within the bounding circle
     for (size_t j = 0; j < num_results_per_bnd_circle[i]; ++j) {
-      size_t point_idx = curr_results[j];
+      size_t const point_idx = curr_results[j];
 
       // Calculate distance from circle center to point
-      double distance = get_vector_angle(
+      double const distance = get_vector_angle(
         bnd_circles[i].base_vector, vertex_coords[point_idx]);
 
       // The distance must not exceed the circle radius
