@@ -81,6 +81,7 @@ int main (void) {
   { // Test DNN with fixed radius, distance weights, and fixed value fallback
 
     // corner and cell ids for a 7 x 7 grid (x == target point position)
+    // uses 4 source processes (ranks 0 to 3) and 1 target process (rank 4)
 
     // 56-----57-----58-----59-----60-----61-----62-----63
     //  |     x|     x|     x|     x|     x|     x|     x|
@@ -363,8 +364,9 @@ int main (void) {
           tgt_data = xmalloc(COLLECTION_SIZE * sizeof(*tgt_data));
           tgt_data[COLLECTION_IDX] =
             xmalloc(grid_data.num_cells * sizeof(**tgt_data));
-          for (size_t k = 0; k < grid_data.num_cells; ++k)
+          for (size_t k = 0; k < grid_data.num_cells; ++k) {
             tgt_data[COLLECTION_IDX][k] = -999.0;
+          }
 
         } else { // is src
 
@@ -374,9 +376,10 @@ int main (void) {
           src_data[COLLECTION_IDX] = xmalloc(1 * sizeof(**src_data));
           src_data[COLLECTION_IDX][0] =
             xmalloc(grid_data.num_vertices * sizeof(***src_data));
-          for (size_t k = 0; k < grid_data.num_vertices; ++k)
+          for (size_t k = 0; k < grid_data.num_vertices; ++k) {
             src_data[COLLECTION_IDX][0][k] =
               (double)(grid_data.vertex_ids[k]);
+          }
         }
 
         // do exchange
@@ -485,7 +488,7 @@ static void utest_determine_src_points(
             src_coordinates_x[src_x], src_coordinates_y[src_y], src_coord);
 
           // compute angle between target and source point
-          double angle = get_vector_angle(tgt_coord, src_coord);
+          double const angle = get_vector_angle(tgt_coord, src_coord);
 
           // check if source point is within the bounding circle and not masked
           if (angle <= inc_angle && src_mask[src_point_idx]) {
