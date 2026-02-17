@@ -23,38 +23,15 @@
  * A test for the parallel distance-nearest-neighbour interpolation method.
  */
 
-static void utest_determine_src_points(
+static void utest_compute_reference_result(
+  struct yac_dnn_config const dnn_config,
   double const * src_coordinates_x, double const * src_coordinates_y,
-  size_t const src_size_x, size_t const src_size_y,
+  int const * src_global_mask, size_t const src_size_x, size_t const src_size_y,
   double const * tgt_coordinates_x, double const * tgt_coordinates_y,
   size_t const tgt_size_x, size_t const tgt_size_y,
-  double const inc_angle, int const * src_mask,
-  size_t * num_src_points, size_t ** src_points);
+  double * ref_tgt_results);
 
-static double compute_avg_result(
-  size_t const n, size_t const * src_indices, size_t const tgt_index,
-  double const * src_coordinates_x, double const * src_coordinates_y,
-  size_t const src_size_x,
-  double const * tgt_coordinates_x, double const * tgt_coordinates_y,
-  size_t const tgt_size_x);
-static double compute_dist_result(
-  size_t const n, size_t const * src_indices, size_t const tgt_index,
-  double const * src_coordinates_x, double const * src_coordinates_y,
-  size_t const src_size_x,
-  double const * tgt_coordinates_x, double const * tgt_coordinates_y,
-  size_t const tgt_size_x);
-static double compute_gauss_result(
-  size_t const n, size_t const * src_indices, size_t const tgt_index,
-  double const * src_coordinates_x, double const * src_coordinates_y,
-  size_t const src_size_x,
-  double const * tgt_coordinates_x, double const * tgt_coordinates_y,
-  size_t const tgt_size_x);
-static double compute_rbf_result(
-  size_t const n, size_t const * src_indices, size_t const tgt_index,
-  double const * src_coordinates_x, double const * src_coordinates_y,
-  size_t const src_size_x,
-  double const * tgt_coordinates_x, double const * tgt_coordinates_y,
-  size_t const tgt_size_x);
+static double const fixed_value = -1.0;
 
 int main (void) {
 
@@ -260,8 +237,6 @@ int main (void) {
     };
     enum {NUM_DNN_CONFIGS = sizeof(dnn_configs)/sizeof(dnn_configs[0])};
 
-    double const fixed_value = -1.0;
-
     for (size_t i = 0; i < NUM_DNN_CONFIGS; ++i) {
 
       double ref_tgt_results[NUM_CELLS_X * NUM_CELLS_Y];
@@ -269,74 +244,12 @@ int main (void) {
       // compute reference data
       if (is_tgt) {
 
-        // determine search radius
-        double radius;
-        switch (dnn_configs[i].radius_type) {
-          YAC_UNREACHABLE_DEFAULT("invalid radius type");
-          case (YAC_INTERP_DNN_RADIUS_FIXED): {
-            radius = dnn_configs[i].radius.fixed;
-            break;
-          }
-          case (YAC_INTERP_DNN_RADIUS_CELL_AREA): {
-            // the radius computation is simplifies and assumes a planar cell
-            // and circle, but for this tests it should be sufficient
-            double cell_area = YAC_RAD * YAC_RAD;
-            radius = dnn_configs[i].radius.scale * sqrt(cell_area / M_PI);
-            break;
-          }
-        }
-
-        // compute source points overlapping with bounding circles of each
-        // target point
-        size_t * src_points = NULL;
-        size_t num_src_per_tgt[NUM_CELLS_X * NUM_CELLS_Y];
-        utest_determine_src_points(
-          coordinates_x, coordinates_y, NUM_CELLS_X+1, NUM_CELLS_Y+1,
+        utest_compute_reference_result(
+          dnn_configs[i], coordinates_x, coordinates_y,
+          (int const *)(&(src_global_corner_mask[0][0])),
+          NUM_CELLS_X+1, NUM_CELLS_Y+1,
           cell_coordinates_x, cell_coordinates_y, NUM_CELLS_X, NUM_CELLS_Y,
-          radius, (int const *)(&(src_global_corner_mask[0][0])),
-          num_src_per_tgt, &src_points);
-
-        // get pointer to weight computation function
-        // (based on dnn_configs[i].type)
-        double (*compute_result)(
-          size_t const, size_t const *, size_t const,
-          double const *, double const *, size_t const,
-          double const *, double const *, size_t const) = NULL;
-        switch (dnn_configs[i].type) {
-          YAC_UNREACHABLE_DEFAULT("invalid DNN_WEIGHT_TYPE");
-          case YAC_INTERP_DNN_WEIGHT_AVG:
-            compute_result = compute_avg_result;
-            break;
-          case YAC_INTERP_DNN_WEIGHT_DIST:
-            compute_result = compute_dist_result;
-            break;
-          case YAC_INTERP_DNN_WEIGHT_GAUSS:
-            compute_result = compute_gauss_result;
-            break;
-          case YAC_INTERP_DNN_WEIGHT_RBF:
-            compute_result = compute_rbf_result;
-            break;
-        }
-
-        // compute reference tgt results
-        size_t src_offset = 0;
-        for (size_t k = 0; k < NUM_CELLS_X * NUM_CELLS_Y; ++k) {
-
-          if (num_src_per_tgt[k] > 0) {
-            size_t * curr_src_points = &src_points[src_offset];
-            ref_tgt_results[k] =
-              compute_result(
-                num_src_per_tgt[k], curr_src_points, k,
-                coordinates_x, coordinates_y, NUM_CELLS_X+1,
-                cell_coordinates_x, cell_coordinates_y, NUM_CELLS_Y);
-          } else {
-            // No valid source points in radius, use fallback value
-            ref_tgt_results[k] = fixed_value;
-          }
-          src_offset += num_src_per_tgt[k];
-        }
-
-        free(src_points);
+          ref_tgt_results);
       }
 
       // generate interpolation method stack
@@ -508,7 +421,7 @@ static void utest_determine_src_points(
     xrealloc(*src_points, total_num_src_points * sizeof(**src_points));
 }
 
-static double compute_avg_result(
+static double utest_compute_avg_result(
   size_t const n, size_t const * src_indices, size_t const tgt_index,
   double const * src_coordinates_x, double const * src_coordinates_y,
   size_t const src_size_x,
@@ -530,7 +443,7 @@ static double compute_avg_result(
   return sum / (double)n;
 }
 
-static double compute_dist_result(
+static double utest_compute_dist_result(
   size_t const n, size_t const * src_indices, size_t const tgt_index,
   double const * src_coordinates_x, double const * src_coordinates_y,
   size_t const src_size_x,
@@ -558,7 +471,7 @@ static double compute_dist_result(
   return result / weights_sum;
 }
 
-static double compute_gauss_result(
+static double utest_compute_gauss_result(
   size_t const n, size_t const * src_indices, size_t const tgt_index,
   double const * src_coordinates_x, double const * src_coordinates_y,
   size_t const src_size_x,
@@ -617,7 +530,7 @@ static double compute_gauss_result(
 
 static void inverse(double * A, size_t n);
 
-static double compute_rbf_result(
+static double utest_compute_rbf_result(
   size_t const n, size_t const * src_indices, size_t const tgt_index,
   double const * src_coordinates_x, double const * src_coordinates_y,
   size_t const src_size_x,
@@ -728,4 +641,81 @@ static void inverse(double * A, size_t n) {
     for (size_t j = i + 1; j < n; ++j)
       A[j*n+i] = A[i*n+j];
 #endif
+}
+
+static void utest_compute_reference_result(
+  struct yac_dnn_config const dnn_config,
+  double const * src_coordinates_x, double const * src_coordinates_y,
+  int const * src_global_mask, size_t const src_size_x, size_t const src_size_y,
+  double const * tgt_coordinates_x, double const * tgt_coordinates_y,
+  size_t const tgt_size_x, size_t const tgt_size_y,
+  double * ref_tgt_results) {
+
+  // determine search radius
+  double radius;
+  switch (dnn_config.radius_type) {
+    YAC_UNREACHABLE_DEFAULT("invalid radius type");
+    case (YAC_INTERP_DNN_RADIUS_FIXED): {
+      radius = dnn_config.radius.fixed;
+      break;
+    }
+    case (YAC_INTERP_DNN_RADIUS_CELL_AREA): {
+      // the radius computation is simplifies and assumes a planar cell
+      // and circle, but for this tests it should be sufficient
+      double cell_area = YAC_RAD * YAC_RAD;
+      radius = dnn_config.radius.scale * sqrt(cell_area / M_PI);
+      break;
+    }
+  }
+
+  // compute source points overlapping with bounding circles of each
+  // target point
+  size_t * src_points = NULL;
+  size_t num_src_per_tgt[tgt_size_x * tgt_size_y];
+  utest_determine_src_points(
+    src_coordinates_x, src_coordinates_y, src_size_x, src_size_y,
+    tgt_coordinates_x, tgt_coordinates_y, tgt_size_x, tgt_size_y,
+    radius, src_global_mask, num_src_per_tgt, &src_points);
+
+  // get pointer to weight computation function
+  // (based on dnn_configs[i].type)
+  double (*compute_result)(
+    size_t const, size_t const *, size_t const,
+    double const *, double const *, size_t const,
+    double const *, double const *, size_t const) = NULL;
+  switch (dnn_config.type) {
+    YAC_UNREACHABLE_DEFAULT("invalid DNN_WEIGHT_TYPE");
+    case YAC_INTERP_DNN_WEIGHT_AVG:
+      compute_result = utest_compute_avg_result;
+      break;
+    case YAC_INTERP_DNN_WEIGHT_DIST:
+      compute_result = utest_compute_dist_result;
+      break;
+    case YAC_INTERP_DNN_WEIGHT_GAUSS:
+      compute_result = utest_compute_gauss_result;
+      break;
+    case YAC_INTERP_DNN_WEIGHT_RBF:
+      compute_result = utest_compute_rbf_result;
+      break;
+  }
+
+  // compute reference tgt results
+  size_t src_offset = 0;
+  for (size_t k = 0; k < tgt_size_x * tgt_size_y; ++k) {
+
+    if (num_src_per_tgt[k] > 0) {
+      size_t * curr_src_points = &src_points[src_offset];
+      ref_tgt_results[k] =
+        compute_result(
+          num_src_per_tgt[k], curr_src_points, k,
+          src_coordinates_x, src_coordinates_y, src_size_x,
+          tgt_coordinates_x, tgt_coordinates_y, tgt_size_x);
+    } else {
+      // No valid source points in radius, use fallback value
+      ref_tgt_results[k] = fixed_value;
+    }
+    src_offset += num_src_per_tgt[k];
+  }
+
+  free(src_points);
 }
