@@ -579,7 +579,7 @@ build_image_debian_gcc_openmpi:
     YAC_WITH_EXTERNAL_LAPACK: false
     YAC_WITH_EXTERNAL_MTIME: false
     # A variable to pass extra configure options that are not mentioned above:
-    YAC_EXTRA_CONFIGURE_ARGS:
+    YAC_EXTRA_CONFIGURE_ARGS: null
   script:
     - |
       # Configuring YAC...
@@ -1016,8 +1016,8 @@ test_levante_gcc_no_fyaml:
     YAC_ENABLE_PYTHON_BINDINGS: false
     YAC_WITH_EXTERNAL_MTIME: false
     # Although, FYAML_ROOT is ignored when the Model Coupling Interface is
-    # disabled, we set the variable to an empty string for added peace of mind:
-    FYAML_ROOT:
+    # disabled, we nullify the variable for added peace of mind:
+    FYAML_ROOT: null
 
 # A job to ensure that YAC can be built with the Model Coupling Interface and
 # the Utility library enabled (--enable-mci --enable-utils) and a minimal set of
