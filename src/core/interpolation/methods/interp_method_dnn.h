@@ -1,4 +1,4 @@
-// Copyright (c) 2025 The YAC Authors
+// Copyright (c) 2026 The YAC Authors
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
@@ -52,7 +52,7 @@ struct yac_dnn_config {
     double scale;
   } radius;
   union {
-    //! scale factor for gauss weighting
+    //! scale factor for Gauss weighting
     double gauss;
     //! scale factor for RBF weighting
     double rbf;
@@ -60,10 +60,10 @@ struct yac_dnn_config {
 };
 
 /**
- * Creates a distance-nearest-neighbour interpolation method.
+ * Creates a distance-nearest-neighbour (DNN) interpolation method.
  *
- * This method interpolates target points using all source points
- * located within a search radius (bounding circle) around each target point.
+ * DNN interpolates target points using all source points
+ * located within a given search radius (bounding circle) around each target point.
  *
  * The search radius can be either:
  * - A fixed value in radians (YAC_INTERP_DNN_RADIUS_FIXED)
