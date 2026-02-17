@@ -274,8 +274,6 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
     interp_grid->src_fields[src_field_idx].location;
 
   CHECK_INTERP_GRID_SRC_FIELD_LOCATION_CORNER_CELL_EDGE(interp_grid, location, yac_interp_grid_get_src_field_global_ids)
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
 
   return yac_basic_grid_data->ids[location];
 }
