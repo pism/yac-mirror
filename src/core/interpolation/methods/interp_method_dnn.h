@@ -16,6 +16,7 @@ enum yac_interp_dnn_weight_type {
   YAC_INTERP_DNN_WEIGHT_AVG   = 0, //!< average of source points within radius
   YAC_INTERP_DNN_WEIGHT_DIST  = 1, //!< distance weighted average of source points
   YAC_INTERP_DNN_WEIGHT_GAUSS = 2, //!< Gauss weighted average of source points
+  YAC_INTERP_DNN_WEIGHT_RBF   = 3, //!< radial basis function weighted average
 };
 
 /**
@@ -31,6 +32,7 @@ enum yac_interp_dnn_radius_type {
 
 #define YAC_INTERP_DNN_WEIGHT_DEFAULT (YAC_INTERP_DNN_WEIGHT_DIST)
 #define YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT (0.1)
+#define YAC_INTERP_DNN_RBF_SCALE_DEFAULT (1.487973e+01)
 #define YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT (1.0)
 
 /**
@@ -49,8 +51,12 @@ struct yac_dnn_config {
     //! only used when radius_type == YAC_INTERP_DNN_RADIUS_CELL_AREA
     double scale;
   } radius;
-  //! scale factor for gauss weighting (only used for YAC_INTERP_DNN_GAUSS)
-  double gauss_scale;
+  union {
+    //! scale factor for gauss weighting
+    double gauss;
+    //! scale factor for RBF weighting
+    double rbf;
+  } scale;
 };
 
 /**

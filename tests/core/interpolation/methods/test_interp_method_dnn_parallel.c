@@ -13,6 +13,7 @@
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
 #include "geometry.h"
+#include "yac_lapack_interface.h"
 
 #include <mpi.h>
 #include <yaxt.h>
@@ -43,6 +44,12 @@ static double compute_dist_result(
   double const * tgt_coordinates_x, double const * tgt_coordinates_y,
   size_t const tgt_size_x);
 static double compute_gauss_result(
+  size_t const n, size_t const * src_indices, size_t const tgt_index,
+  double const * src_coordinates_x, double const * src_coordinates_y,
+  size_t const src_size_x,
+  double const * tgt_coordinates_x, double const * tgt_coordinates_y,
+  size_t const tgt_size_x);
+static double compute_rbf_result(
   size_t const n, size_t const * src_indices, size_t const tgt_index,
   double const * src_coordinates_x, double const * src_coordinates_y,
   size_t const src_size_x,
@@ -217,38 +224,37 @@ int main (void) {
       // Fixed radius (1.3 degrees in radians), AVG weighting
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
        .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
-       .radius.fixed = 1.3 * YAC_RAD,
-       .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT},
+       .radius.fixed = 1.3 * YAC_RAD},
       // Fixed radius, DIST weighting
       {.type = YAC_INTERP_DNN_WEIGHT_DIST,
        .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
-       .radius.fixed = 1.3 * YAC_RAD,
-       .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT},
+       .radius.fixed = 1.3 * YAC_RAD},
       // Fixed radius, GAUSS weighting
       {.type = YAC_INTERP_DNN_WEIGHT_GAUSS,
        .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
        .radius.fixed = 1.3 * YAC_RAD,
-       .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT},
+       .scale.gauss = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT},
       // Smaller fixed radius (0.4 degrees in radians)
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
        .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
-       .radius.fixed = 0.4 * YAC_RAD,
-       .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT},
+       .radius.fixed = 0.4 * YAC_RAD},
       // Very smaller fixed radius (0.1 degrees in radians)
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
        .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
-       .radius.fixed = 0.4 * YAC_RAD,
-       .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT},
+       .radius.fixed = 0.4 * YAC_RAD},
       // Cell area radius with scale 1.0
       {.type = YAC_INTERP_DNN_WEIGHT_DIST,
        .radius_type = YAC_INTERP_DNN_RADIUS_CELL_AREA,
-       .radius.scale = 1.0,
-       .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT},
+       .radius.scale = 1.0},
       // Cell area radius with larger scale
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
        .radius_type = YAC_INTERP_DNN_RADIUS_CELL_AREA,
-       .radius.scale = 2.0,
-       .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT}
+       .radius.scale = 2.0},
+      // RBF weighting with fixed radius
+      {.type = YAC_INTERP_DNN_WEIGHT_RBF,
+       .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
+       .radius.fixed = 1.3 * YAC_RAD,
+       .scale.rbf = YAC_INTERP_DNN_RBF_SCALE_DEFAULT}
     };
     enum {NUM_DNN_CONFIGS = sizeof(dnn_configs)/sizeof(dnn_configs[0])};
 
@@ -304,6 +310,9 @@ int main (void) {
             break;
           case YAC_INTERP_DNN_WEIGHT_GAUSS:
             compute_result = compute_gauss_result;
+            break;
+          case YAC_INTERP_DNN_WEIGHT_RBF:
+            compute_result = compute_rbf_result;
             break;
         }
 
@@ -600,4 +609,119 @@ static double compute_gauss_result(
   }
 
   return result;
+}
+
+static void inverse(double * A, size_t n);
+
+static double compute_rbf_result(
+  size_t const n, size_t const * src_indices, size_t const tgt_index,
+  double const * src_coordinates_x, double const * src_coordinates_y,
+  size_t const src_size_x,
+  double const * tgt_coordinates_x, double const * tgt_coordinates_y,
+  size_t const tgt_size_x) {
+
+  double src_coords[n][3];
+  for (size_t i = 0; i < n; ++i) {
+    LLtoXYZ(src_coordinates_x[src_indices[i]%src_size_x],
+            src_coordinates_y[src_indices[i]/src_size_x], src_coords[i]);
+  }
+
+  double A[n][n];
+  double sum_d = 0.0;
+
+  // compute distance matrix for all source points
+  for (size_t i = 0; i < n; ++i) A[i][i] = 0.0;
+  for (size_t i = 0; i < n - 1; ++i) {
+    for (size_t j = i + 1; j < n; ++j) {
+      double d = get_vector_angle(src_coords[i], src_coords[j]);
+      A[i][j] = d;
+      A[j][i] = d;
+      sum_d += d;
+    }
+  }
+
+  // compute and apply scale factor for distance matrix
+  double scale_d = 1.0;
+  if (sum_d > 0.0)
+    scale_d = ((double)((n - 1) * n)) / (2.0 * sum_d);
+  scale_d /= YAC_INTERP_DNN_RBF_SCALE_DEFAULT;
+
+  double sq_scale_d = scale_d * scale_d;
+
+  // compute matrix A[n][n] with rbf(A)
+  for (size_t i = 0; i < n; ++i) {
+    for (size_t j = 0; j < n; ++j) {
+      double d = A[i][j];
+      A[i][j] = exp(-1.0 * d * d * sq_scale_d);
+    }
+  }
+
+  // compute inverse of A
+  inverse(&A[0][0], n);
+
+  // compute a[n] - distances from target to sources with rbf applied
+  double tgt_coord[3];
+  LLtoXYZ(tgt_coordinates_x[tgt_index%tgt_size_x],
+          tgt_coordinates_y[tgt_index/tgt_size_x], tgt_coord);
+
+  double a[n];
+  for (size_t i = 0; i < n; ++i) {
+    double d = get_vector_angle(tgt_coord, src_coords[i]);
+    a[i] = exp(-1.0 * d * d * sq_scale_d);
+  }
+
+  // compute weights: w_i = SUM(A_inv[i][j]*a[j])
+  double weights[n];
+  for (size_t i = 0; i < n; ++i) {
+    weights[i] = 0.0;
+    for (size_t j = 0; j < n; ++j) weights[i] += A[i][j] * a[j];
+  }
+
+  // compute interpolation result
+  double result = 0.0;
+  for (size_t i = 0; i < n; ++i) {
+    result += weights[i] * (double)src_indices[i];
+  }
+
+  return result;
+}
+
+static void inverse(double * A, size_t n) {
+
+// LAPACKE_dsytrf_work and LAPACKE_dsytri might not be available
+// (see yac_lapack_interface.h).
+#ifdef YAC_LAPACK_NO_DSYTR
+  lapack_int ipiv[n+1];
+  double work[n*n];
+
+  for (size_t i = 0; i < n+1; ++i) ipiv[i] = 0;
+  for (size_t i = 0; i < n*n; ++i) work[i] = 0;
+
+  YAC_ASSERT(
+    !LAPACKE_dgetrf(
+      LAPACK_COL_MAJOR, (lapack_int) n, (lapack_int) n,
+      A, (lapack_int) n, ipiv), "internal ERROR: dgetrf")
+
+  YAC_ASSERT(
+    !LAPACKE_dgetri_work(
+      LAPACK_COL_MAJOR, (lapack_int) n, A, (lapack_int) n,
+      ipiv, work, (lapack_int) (n * n)), "internal ERROR: dgetri")
+#else
+  lapack_int ipiv[n];
+  double work[n];
+
+  YAC_ASSERT(
+    !LAPACKE_dsytrf_work(
+      LAPACK_COL_MAJOR, 'L', (lapack_int) n , A,
+      (lapack_int) n, ipiv, work, (lapack_int) n), "internal ERROR: dsytrf")
+
+  YAC_ASSERT(
+    !LAPACKE_dsytri_work(
+      LAPACK_COL_MAJOR, 'L', (lapack_int) n , A,
+      (lapack_int) n, ipiv, work), "internal ERROR: dsytri")
+
+  for (size_t i = 0; i < n; ++i)
+    for (size_t j = i + 1; j < n; ++j)
+      A[j*n+i] = A[i*n+j];
+#endif
 }

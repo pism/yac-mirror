@@ -86,7 +86,8 @@ AM_CFLAGS = \
     $(OPENMP_CFLAGS) \
     $(MPI_CFLAGS) \
     $(YAXT_CFLAGS) \
-    $(NETCDF_CFLAGS)
+    $(NETCDF_CFLAGS) \
+    $(LAPACK_CFLAGS)
 
 LDADD_COMMON = \
     $(top_builddir)/tests/common/libtest.a \

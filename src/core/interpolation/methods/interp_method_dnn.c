@@ -294,11 +294,20 @@ struct interp_method * yac_interp_method_dnn_new(struct yac_dnn_config config) {
     }
     case(YAC_INTERP_DNN_WEIGHT_GAUSS): {
       YAC_ASSERT_F(
-        config.gauss_scale > 0.0,
+        config.scale.gauss > 0.0,
         "ERROR(yac_interp_method_dnn_new): "
-        "gauss_scale must be positive (%lf)", config.gauss_scale)
-      method->scale = config.gauss_scale;
+        "gauss_scale must be positive (%lf)", config.scale.gauss)
+      method->scale = config.scale.gauss;
       method->compute_weights = yac_interp_compute_weights_gauss;
+      break;
+    }
+    case(YAC_INTERP_DNN_WEIGHT_RBF): {
+      YAC_ASSERT_F(
+        config.scale.rbf > 0.0,
+        "ERROR(yac_interp_method_dnn_new): "
+        "rbf_scale must be positive (%lf)", config.scale.rbf)
+      method->scale = config.scale.rbf;
+      method->compute_weights = yac_interp_compute_weights_rbf;
       break;
     }
     case(YAC_INTERP_DNN_WEIGHT_DIST): {
