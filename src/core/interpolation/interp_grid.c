@@ -251,18 +251,9 @@ size_t yac_interp_grid_get_num_src_fields(
 enum yac_location yac_interp_grid_get_src_field_location(
   struct yac_interp_grid * interp_grid, size_t src_field_idx) {
 
-  YAC_ASSERT_F(
-    interp_grid->num_src_fields != 0,
-    "ERROR(yac_interp_grid_get_src_field_location): "
-    "Number of source fields is 0. (source grid: %s; target grid: %s)",
-    interp_grid->src_grid_name, interp_grid->tgt_grid_name)
+  CHECK_INTERP_GRID_SRC_FIELD_COUNT_NONZERO(interp_grid, yac_interp_grid_get_src_field_location)
 
-  YAC_ASSERT_F(
-     src_field_idx < interp_grid->num_src_fields,
-    "ERROR(yac_interp_grid_get_src_field_location): invalid src_field_idx. "
-    "Got %zu, expected < %zu (source grid: %s; target grid: %s)",
-    src_field_idx, interp_grid->num_src_fields,
-    interp_grid->src_grid_name, interp_grid->tgt_grid_name)
+  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(interp_grid, src_field_idx, yac_interp_grid_get_src_field_location)
 
   return interp_grid->src_fields[src_field_idx].location;
 }
@@ -270,16 +261,9 @@ enum yac_location yac_interp_grid_get_src_field_location(
 const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
   struct yac_interp_grid * interp_grid, size_t src_field_idx) {
 
-  YAC_ASSERT_F(
-    interp_grid->num_src_fields != 0,
-    "ERROR(yac_interp_grid_get_src_field_global_ids): "
-    "Number of source fields is 0. (source grid: %s; target grid: %s)",
-    interp_grid->src_grid_name, interp_grid->tgt_grid_name)
+  CHECK_INTERP_GRID_SRC_FIELD_COUNT_NONZERO(interp_grid, yac_interp_grid_get_src_field_global_ids)
 
-  YAC_ASSERT_F(
-     src_field_idx < interp_grid->num_src_fields,
-    "ERROR(yac_interp_grid_get_src_field_global_ids): invalid src_field_idx. "
-    "Got %zu, expected < %zu", src_field_idx, interp_grid->num_src_fields)
+  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(interp_grid, src_field_idx, yac_interp_grid_get_src_field_global_ids)
 
   struct yac_const_basic_grid_data * yac_basic_grid_data =
     yac_dist_grid_get_basic_grid_data(
@@ -289,15 +273,7 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
   const enum yac_location location =
     interp_grid->src_fields[src_field_idx].location;
 
-  YAC_ASSERT_F(
-    (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_CELL) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_interp_grid_get_src_field_global_ids): Expected source fields "
-    "defined as CORNER, CELL, or EDGE (source grid: %s; "
-    "source field location: %s; target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
+  CHECK_INTERP_GRID_SRC_FIELD_LOCATION_CORNER_CELL_EDGE(interp_grid, location, yac_interp_grid_get_src_field_global_ids)
     yac_interp_grid_get_tgt_grid_name(interp_grid),
     yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
 
@@ -307,10 +283,7 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
 yac_const_coordinate_pointer yac_interp_grid_get_src_field_coords(
   struct yac_interp_grid * interp_grid, size_t src_field_idx) {
 
-  YAC_ASSERT_F(
-     src_field_idx < interp_grid->num_src_fields,
-    "ERROR(yac_interp_grid_get_src_field_coords): invalid src_field_idx. "
-    "Got %zu, expected < %zu", src_field_idx, interp_grid->num_src_fields)
+  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(interp_grid, src_field_idx, yac_interp_grid_get_src_field_coords)
 
   struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
@@ -337,10 +310,7 @@ yac_const_coordinate_pointer yac_interp_grid_get_tgt_field_coords(
 const_int_pointer yac_interp_grid_get_src_field_mask(
   struct yac_interp_grid * interp_grid, size_t src_field_idx) {
 
-  YAC_ASSERT_F(
-     src_field_idx < interp_grid->num_src_fields,
-    "ERROR(yac_interp_grid_get_src_field_mask): invalid src_field_idx. "
-    "Got %zu, expected < %zu", src_field_idx, interp_grid->num_src_fields)
+  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(interp_grid, src_field_idx, yac_interp_grid_get_src_field_mask)
 
   struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
@@ -373,24 +343,9 @@ void yac_interp_grid_do_nnn_search_src(
   struct yac_interp_grid * interp_grid, yac_coordinate_pointer search_coords,
   size_t count, size_t n, size_t * src_points, double max_search_distance) {
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
-    "ERROR(yac_interp_grid_do_nnn_search_src): Number of source fields is 0. "
-    "(source grid: %s; target grid: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_interp_grid_get_tgt_grid_name(interp_grid))
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_NONZERO(interp_grid, yac_interp_grid_do_nnn_search_src)
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(yac_interp_grid_do_nnn_search_src): Invalid number of source fields. "
-    "Got %zu, expected 1. "
-    "(source grid: %s; source field location: %s; target grid: %s; "
-    "target field location: %s)",
-    yac_interp_grid_get_num_src_fields(interp_grid),
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(interp_grid, yac_interp_grid_do_nnn_search_src)
 
   yac_dist_grid_pair_do_nnn_search(
     interp_grid->grid_pair, interp_grid->src_grid_name, search_coords, count,
@@ -412,20 +367,9 @@ void yac_interp_grid_do_bnd_circle_search_src(
   size_t count, size_t src_field_idx, size_t ** src_cells,
   size_t * num_src_per_bnd_circle) {
 
-  YAC_ASSERT_F(
-    src_field_idx < interp_grid->num_src_fields,
-    "ERROR(yac_interp_grid_do_bnd_circle_search_src): invalid src_field_idx. "
-    "Got %zu, expected < %zu", src_field_idx, interp_grid->num_src_fields)
+  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(interp_grid, src_field_idx, yac_interp_grid_do_bnd_circle_search_src)
 
-  YAC_ASSERT_F(
-    interp_grid->src_fields[src_field_idx].location == YAC_LOC_CELL,
-    "ERROR(yac_interp_grid_do_bnd_circle_search_src): Expected source fields "
-    "defined as CELL (source grid: %s; source field location: %s; "
-    "target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(interp_grid, src_field_idx, yac_interp_grid_do_bnd_circle_search_src)
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->src_grid_name, bnd_circles, count,
@@ -437,15 +381,7 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
   const_bounding_circle_pointer bnd_circles,
   size_t count, size_t ** tgt_cells, size_t * num_tgt_per_bnd_circle) {
 
-  YAC_ASSERT_F(
-    interp_grid->tgt_field.location == YAC_LOC_CELL,
-    "ERROR(yac_interp_grid_do_bnd_circle_search_tgt): Expected target fields "
-    "defined as CELL (source grid: %s; source field location: %s; "
-    "target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(interp_grid, yac_interp_grid_do_bnd_circle_search_tgt)
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_name, bnd_circles, count,
@@ -481,44 +417,13 @@ void yac_interp_grid_do_cell_search_src(
   struct yac_interp_grid * interp_grid, size_t * tgt_cells, size_t count,
   size_t ** src_cells, size_t * num_src_per_tgt) {
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
-    "ERROR(yac_interp_grid_do_cell_search_src): Number of source fields is 0. "
-    "(source grid: %s; target grid: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_interp_grid_get_tgt_grid_name(interp_grid))
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_NONZERO(interp_grid, yac_interp_grid_do_cell_search_src)
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(yac_interp_grid_do_cell_search_src): Invalid number of source fields. "
-    "Got %zu, expected 1. "
-    "(source grid: %s; source field location: %s; target grid: %s; "
-    "target field location: %s)",
-    yac_interp_grid_get_num_src_fields(interp_grid),
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(interp_grid, yac_interp_grid_do_cell_search_src)
 
-  YAC_ASSERT_F(
-    interp_grid->src_fields[0].location == YAC_LOC_CELL,
-    "ERROR(yac_interp_grid_do_cell_search_src): Expected source fields "
-    "defined as CELL (source grid: %s; source field location: %s; "
-    "target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(interp_grid, 0, yac_interp_grid_do_cell_search_src)
 
-  YAC_ASSERT_F(
-    interp_grid->tgt_field.location == YAC_LOC_CELL,
-    "ERROR(yac_interp_grid_do_cell_search_src): Expected target fields "
-    "defined as CELL (source grid: %s; source field location: %s; "
-    "target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(interp_grid, yac_interp_grid_do_cell_search_src)
 
   yac_dist_grid_pair_do_cell_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_name,
@@ -530,44 +435,13 @@ void yac_interp_grid_do_cell_search_tgt(
   struct yac_interp_grid * interp_grid, size_t * src_cells, size_t count,
   size_t ** tgt_cells, size_t * num_tgt_per_src) {
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
-    "ERROR(yac_interp_grid_do_cell_search_tgt): Number of source fields is 0. "
-    "(source grid: %s; target grid: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_interp_grid_get_tgt_grid_name(interp_grid))
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_NONZERO(interp_grid, yac_interp_grid_do_cell_search_tgt)
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(yac_interp_grid_do_cell_search_tgt): Invalid number of source fields. "
-    "Got %zu, expected 1. "
-    "(source grid: %s; source field location: %s; target grid: %s; "
-    "target field location: %s)",
-    yac_interp_grid_get_num_src_fields(interp_grid),
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(interp_grid, yac_interp_grid_do_cell_search_tgt)
 
-  YAC_ASSERT_F(
-    interp_grid->src_fields[0].location == YAC_LOC_CELL,
-    "ERROR(yac_interp_grid_do_cell_search_tgt): Expected source fields "
-    "defined as CELL (source grid: %s; source field location: %s; "
-    "target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(interp_grid, 0, yac_interp_grid_do_cell_search_tgt)
 
-  YAC_ASSERT_F(
-    interp_grid->tgt_field.location == YAC_LOC_CELL,
-    "ERROR(yac_interp_grid_do_cell_search_tgt): Expected target fields "
-    "defined as CELL (source grid: %s; source field location: %s; "
-    "target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(interp_grid, yac_interp_grid_do_cell_search_tgt)
 
   yac_dist_grid_pair_do_cell_search(
     interp_grid->grid_pair, interp_grid->src_grid_name,
@@ -641,24 +515,9 @@ void yac_interp_grid_get_aux_grid_src(
   size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
   int ** num_cells_per_vertex) {
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
-    "ERROR(yac_interp_grid_get_aux_grid_src): Number of source fields is 0. "
-    "(source grid: %s; target grid: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_interp_grid_get_tgt_grid_name(interp_grid))
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_NONZERO(interp_grid, yac_interp_grid_get_aux_grid_src)
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(yac_interp_grid_get_aux_grid_src): Invalid number of source fields. "
-    "Got %zu, expected 1. "
-    "(source grid: %s; source field location: %s; target grid: %s; "
-    "target field location: %s)",
-    yac_interp_grid_get_num_src_fields(interp_grid),
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(interp_grid, yac_interp_grid_get_aux_grid_src)
 
   yac_dist_grid_pair_get_aux_grid(
     interp_grid->grid_pair, interp_grid->src_grid_name, cells, count,
