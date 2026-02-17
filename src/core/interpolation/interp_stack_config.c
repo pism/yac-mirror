@@ -1101,6 +1101,31 @@ void yac_interp_stack_config_add_dnn(
   }
 }
 
+void yac_interp_stack_config_add_dnn_f2c(
+  struct yac_interp_stack_config * interp_stack_config,
+  int type, int radius_type, double radius, double scale) {
+
+  YAC_ASSERT(
+    (type == YAC_INTERP_DNN_WEIGHT_AVG) ||
+    (type == YAC_INTERP_DNN_WEIGHT_DIST) ||
+    (type == YAC_INTERP_DNN_WEIGHT_GAUSS) ||
+    (type == YAC_INTERP_DNN_WEIGHT_RBF),
+    "ERROR(yac_interp_stack_config_add_dnn_f2c): "
+    "type must be one of YAC_INTERP_DNN_WEIGHT_AVG/YAC_INTERP_DNN_WEIGHT_DIST/"
+    "YAC_INTERP_DNN_WEIGHT_GAUSS/YAC_INTERP_DNN_WEIGHT_RBF.")
+
+  YAC_ASSERT(
+    (radius_type == YAC_INTERP_DNN_RADIUS_FIXED) ||
+    (radius_type == YAC_INTERP_DNN_RADIUS_CELL_AREA),
+    "ERROR(yac_interp_stack_config_add_dnn_f2c): "
+    "radius_type must be one of "
+    "YAC_INTERP_DNN_RADIUS_FIXED/YAC_INTERP_DNN_RADIUS_CELL_AREA.")
+
+  yac_interp_stack_config_add_dnn(
+    interp_stack_config, (enum yac_interp_dnn_weight_type)type,
+    (enum yac_interp_dnn_radius_type)radius_type, radius, scale);
+}
+
 void yac_interp_stack_config_add_nnn(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_nnn_weight_type type, size_t n,

@@ -445,6 +445,11 @@ PROGRAM main
   CALL yac_interp_stack_config_add_ncc_c( &
     interp_stack_config, YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT_F, &
     YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT_F)
+  CALL yac_interp_stack_config_add_dnn_c( &
+    interp_stack_config, YAC_INTERP_DNN_WEIGHT_TYPE_DEFAULT_F, &
+    YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT_F, &
+    YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT_F, &
+    YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT_F)
   CALL yac_interp_stack_config_add_nnn_c( &
     interp_stack_config, YAC_INTERP_NNN_WEIGHTED_DEFAULT_F, &
     YAC_INTERP_NNN_N_DEFAULT_F, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT_F, &
