@@ -112,27 +112,6 @@ struct yac_interp_stack_config * yac_interp_stack_config_copy(
   return interp_stack_copy;
 }
 
-static inline void check_interpolation_type(
-  enum yac_interpolation_list type, char const * routine) {
-
-  YAC_ASSERT_F(
-    (type == YAC_AVERAGE) ||
-    (type == YAC_RADIAL_BASIS_FUNCTION) ||
-    (type == YAC_N_NEAREST_NEIGHBOR) ||
-    (type == YAC_CONSERVATIVE) ||
-    (type == YAC_SOURCE_TO_TARGET_MAP) ||
-    (type == YAC_FIXED_VALUE) ||
-    (type == YAC_BERNSTEIN_BEZIER) ||
-    (type == YAC_USER_FILE) ||
-    (type == YAC_CHECK) ||
-    (type == YAC_CREEP) ||
-    (type == YAC_USER_CALLBACK) ||
-    (type == YAC_NEAREST_CORNER_CELLS) ||
-    (type == YAC_DISTANCE_NEAREST_NEIGHBOR) ||
-    (type == YAC_UNDEFINED),
-    "ERROR(%s): invalid interpolation type", routine)
-}
-
 static int yac_interp_stack_config_entry_compare(
   void const * a_, void const * b_) {
 
@@ -141,10 +120,6 @@ static int yac_interp_stack_config_entry_compare(
   union yac_interp_stack_config_entry const * b =
    (union yac_interp_stack_config_entry const *)b_;
 
-  check_interpolation_type(
-    a->general.type, "yac_interp_stack_config_entry_compare");
-  check_interpolation_type(
-    b->general.type, "yac_interp_stack_config_entry_compare");
   YAC_ASSERT(
     (a->general.type != YAC_UNDEFINED) && (b->general.type != YAC_UNDEFINED),
     "ERROR(yac_interp_stack_config_entry_compare): "
@@ -155,7 +130,9 @@ static int yac_interp_stack_config_entry_compare(
            (a->general.type < b->general.type);
 
   switch(a->general.type) {
-    default:
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_interp_stack_config_entry_compare): "
+      "invalid interpolation type");
     case (YAC_BERNSTEIN_BEZIER):
       return 0;
     case (YAC_AVERAGE): {
@@ -373,14 +350,14 @@ struct interp_method ** yac_interp_stack_config_generate(
 
   for (size_t i = 0; i < interp_stack_size; ++i) {
 
-    check_interpolation_type(
-      interp_stack->config[i].general.type, "yac_interp_stack_config_generate");
     YAC_ASSERT(
       interp_stack->config[i].general.type != YAC_UNDEFINED,
       "ERROR(yac_interp_stack_config_generate): "
       "unsupported interpolation method")
     switch((int)(interp_stack->config[i].general.type)) {
-      default:
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(yac_interp_stack_config_generate): "
+        "invalid interpolation type");
       case(YAC_AVERAGE): {
         enum yac_interp_avg_weight_type weight_type =
           interp_stack->config[i].average.reduction_type;
@@ -506,15 +483,14 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
   yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &dbl_pack_size), comm);
 
-  check_interpolation_type(
-    entry->general.type,
-    "yac_interp_stack_config_get_entry_pack_size");
   YAC_ASSERT(
     entry->general.type != YAC_UNDEFINED,
     "ERROR(yac_interp_stack_config_get_entry_pack_size): "
     "invalid interpolation type")
   switch (entry->general.type) {
-    default:
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_interp_stack_config_get_entry_pack_size): "
+      "invalid interpolation type");
     case (YAC_AVERAGE):
       return (size_t)int_pack_size + // type
              (size_t)int_pack_size + // reduction_type
@@ -599,15 +575,14 @@ static void yac_interp_stack_config_pack_entry(
   yac_mpi_call(
     MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
 
-  check_interpolation_type(
-    entry->general.type,
-    "yac_interp_stack_config_pack_entry");
   YAC_ASSERT(
     entry->general.type != YAC_UNDEFINED,
     "ERROR(yac_interp_stack_config_pack_entry): "
     "invalid interpolation type")
   switch (entry->general.type) {
-    default:
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_interp_stack_config_pack_entry): "
+      "invalid interpolation type");
     case (YAC_AVERAGE): {
       int reduction_type = (int)(entry->average.reduction_type);
       yac_mpi_call(
@@ -787,15 +762,14 @@ static void yac_interp_stack_config_unpack_entry(
 
   entry->general.type = (enum yac_interpolation_list)type;
 
-  check_interpolation_type(
-    entry->general.type,
-    "yac_interp_stack_config_unpack_entry");
   YAC_ASSERT(
     entry->general.type != YAC_UNDEFINED,
     "ERROR(yac_interp_stack_config_unpack_entry): "
     "invalid interpolation type")
   switch (type) {
-    default:
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_interp_stack_config_unpack_entry): "
+      "invalid interpolation type");
     case (YAC_AVERAGE): {
       int reduction_type;
       yac_mpi_call(
