@@ -3978,7 +3978,7 @@ static struct point_sphere_part_search * yac_dist_grid_get_field_sphere_part(
   YAC_ASSERT_F(
     field_coords != NULL,
     "ERROR(yac_dist_grid_get_field_sphere_part): "
-    "no user-provided %s coodinates available\n",
+    "no user-provided %s coordinates available\n",
     yac_loc2str(field.location));
 
   if (mask == NULL)
