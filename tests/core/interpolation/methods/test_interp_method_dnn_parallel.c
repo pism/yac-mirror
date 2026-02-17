@@ -151,7 +151,8 @@ int main (void) {
     // #---#---#---#---+---+---+---+
 
     enum {NUM_CELLS_X = 7, NUM_CELLS_Y = 7, NUM_PROCS = 5, TGT_RANK = 4};
-    char const * grid_names[2] = {"src_grid", "tgt_grid"};
+    char const * src_grid_name= "src_grid";
+    char const * tgt_grid_name= "tgt_grid";
     double coordinates_x[NUM_CELLS_X+1] = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0};
     double coordinates_y[NUM_CELLS_Y+1] = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0};
     double cell_coordinates_x[NUM_CELLS_X] = {0.75,1.75,2.75,3.75,4.75,5.75,6.75};
@@ -182,9 +183,9 @@ int main (void) {
         local_start[comm_rank], local_count[comm_rank], with_halo);
 
     struct yac_basic_grid * grid =
-      yac_basic_grid_new(grid_names[is_tgt], grid_data);
+      yac_basic_grid_new(is_tgt?tgt_grid_name:src_grid_name, grid_data);
     struct yac_basic_grid * empty_grid =
-      yac_basic_grid_empty_new(grid_names[is_tgt^1]);
+      yac_basic_grid_empty_new(is_tgt?src_grid_name:tgt_grid_name);
 
     // define custom coordinates and masks in grid data
     if (is_tgt) {
@@ -217,7 +218,7 @@ int main (void) {
 
     struct yac_interp_grid * interp_grid =
       yac_interp_grid_new(
-        grid_pair, grid_names[0], grid_names[1],
+        grid_pair, src_grid_name, tgt_grid_name,
         num_src_fields, src_fields, tgt_field);
 
     // Test different DNN configurations:
