@@ -12,9 +12,8 @@
 
 #include "interpolation/methods/interp_method_internal.h"
 #include "interpolation/methods/interp_method_dnn.h"
+#include "interpolation/methods/interp_method_utils.h"
 #include "area.h"
-
-#define GAUSS_WEIGHT_SUM_TOL (1e-9)
 
 static size_t do_search_dnn(struct interp_method * method,
                             struct yac_interp_grid * interp_grid,
@@ -31,8 +30,7 @@ static struct interp_method_vtable
 struct interp_method_dnn {
 
   struct interp_method_vtable * vtable;
-  void (*compute_weights)(
-    double[3], yac_coordinate_pointer, size_t const, double *, double const);
+  yac_interp_compute_weights_func compute_weights;
   enum yac_interp_dnn_radius_type radius_type;
   union {
     double fixed;
@@ -40,108 +38,6 @@ struct interp_method_dnn {
   } radius;
   double scale;
 };
-
-static void compute_weights_avg(
-  double tgt_coord[3], yac_coordinate_pointer src_coords, size_t const n,
-  double * weights, double const dummy) {
-
-  UNUSED(tgt_coord);
-  UNUSED(src_coords);
-  UNUSED(dummy);
-
-  double weight = 1.0 / (double)n;
-  for (size_t i = 0; i < n; ++i) weights[i] = weight;
-}
-
-static void compute_weights_dist(
-  double tgt_coord[3], yac_coordinate_pointer src_coords, size_t const n,
-  double * weights, double const dummy) {
-
-  UNUSED(dummy);
-
-  for (size_t i = 0; i < n; ++i) {
-
-    double distance = get_vector_angle(tgt_coord, (double*)(src_coords[i]));
-
-    // if the target and source point are nearly identical
-    if (distance < yac_angle_tol) {
-      for (size_t j = 0; j < n; ++j) weights[j] = 0.0;
-      weights[i] = 1.0;
-      return;
-    }
-
-    weights[i] = 1.0 / distance;
-  }
-
-  // compute scaling factor for the weights
-  double inv_distance_sum = 0.0;
-  for (size_t i = 0; i < n; ++i) inv_distance_sum += weights[i];
-  double scale = 1.0 / inv_distance_sum;
-
-  for (size_t i = 0; i < n; ++i) weights[i] *= scale;
-}
-
-static void compute_weights_gauss(
-  double tgt_coord[3], yac_coordinate_pointer src_coords, size_t const n,
-  double * weights, double const gauss_scale) {
-
-  // return early if there is only a single source point
-  if (n == 1) {
-    weights[0] = 1.0;
-    return;
-  }
-
-  for (size_t i = 0; i < n; ++i) {
-
-    double distance = get_vector_angle(tgt_coord, src_coords[i]);
-
-    weights[i] = distance * distance;
-  }
-
-  // a) compute sum of source point distances
-  double src_distances_sum = 0.0;
-  double src_distances_count = 0.5 * (double)(n * n - n);
-  for (size_t i = 0; i < n-1; ++i)
-     for (size_t j = i + 1; j < n; ++j)
-       src_distances_sum += get_vector_angle(src_coords[j], src_coords[i]);
-
-  YAC_ASSERT_F(
-    (n == 1) || (src_distances_sum > yac_angle_tol),
-    "ERROR(compute_weights_gauss): "
-    "all %zu source points for target point (tgt_coord: %.3lf; %.3lf; %.3lf) "
-    "are nearly identical (src_coords[0]: %.3lf; %.3lf; %.3lf)",
-    n, tgt_coord[0], tgt_coord[1], tgt_coord[2],
-    src_coords[0][0], src_coords[0][1], src_coords[0][2]);
-
-  // b) C = -1 / (c * d_mean^2)
-  double src_distances_mean = src_distances_sum / src_distances_count;
-  double scale = -1.0 / (gauss_scale * src_distances_mean * src_distances_mean);
-
-  // c) calculate weights
-  // w_i = e^(-d_i^2/(c*s^2))
-  // w_i = e^(C * d_i^2)
-  double weights_sum = 0.0;
-  for (size_t i = 0; i < n; ++i) {
-    weights[i] = exp(scale * weights[i]);
-    weights_sum += weights[i];
-  }
-
-  // If the sum of the weights is very low, which can happen in case
-  // the target point is very far away from the group of source points.
-  if (fabs(weights_sum) < GAUSS_WEIGHT_SUM_TOL) {
-
-    // Due to limited accuracy the exact contribution of each source
-    // point cannot be computed. Therefore, the normalisation would
-    // generate NaN's. Hence we fall back to inverse distance weighted
-    // average for this target point.
-    compute_weights_dist(
-      tgt_coord, src_coords, n, weights, gauss_scale);
-    return;
-  }
-
-  // d) scale weights such that SUM(w_i) == 1
-  for (size_t i = 0; i < n; ++i) weights[i] /= weights_sum;
-}
 
 static void set_dnn_bounding_circles(
   struct interp_method_dnn * method_dnn, struct yac_interp_grid * interp_grid,
@@ -287,9 +183,8 @@ static size_t do_search_dnn(struct interp_method * method,
   free(fail_flag);
 
   // compute weights for successful target points
-  void (*compute_weights_func)(
-    double[3], yac_coordinate_pointer, size_t, double *, double const) =
-      method_dnn->compute_weights;
+  yac_interp_compute_weights_func compute_weights_func =
+    method_dnn->compute_weights;
   double scale = method_dnn->scale;
 
   double * w = xmalloc(total_weights * sizeof(*w));
@@ -325,7 +220,8 @@ static size_t do_search_dnn(struct interp_method * method,
 
     // compute weights
     compute_weights_func(
-      tgt_coords[curr_reorder_idx], src_coord_buffer, curr_num_src_per_tgt,
+      tgt_coords[curr_reorder_idx],
+      (yac_const_coordinate_pointer)src_coord_buffer, curr_num_src_per_tgt,
       w + weight_offset, scale);
 
     weight_offset += curr_num_src_per_tgt;
@@ -393,7 +289,7 @@ struct interp_method * yac_interp_method_dnn_new(struct yac_dnn_config config) {
       "ERROR(yac_interp_method_dnn_new): unsupported weighting type");
     case(YAC_INTERP_DNN_WEIGHT_AVG): {
       method->scale = 0.0;
-      method->compute_weights = compute_weights_avg;
+      method->compute_weights = yac_interp_compute_weights_avg;
       break;
     }
     case(YAC_INTERP_DNN_WEIGHT_GAUSS): {
@@ -402,12 +298,12 @@ struct interp_method * yac_interp_method_dnn_new(struct yac_dnn_config config) {
         "ERROR(yac_interp_method_dnn_new): "
         "gauss_scale must be positive (%lf)", config.gauss_scale)
       method->scale = config.gauss_scale;
-      method->compute_weights = compute_weights_gauss;
+      method->compute_weights = yac_interp_compute_weights_gauss;
       break;
     }
     case(YAC_INTERP_DNN_WEIGHT_DIST): {
       method->scale = 0.0;
-      method->compute_weights = compute_weights_dist;
+      method->compute_weights = yac_interp_compute_weights_dist;
       break;
     }
   };

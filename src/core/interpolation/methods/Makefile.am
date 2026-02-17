@@ -31,7 +31,9 @@ libyac_core_interp_methods_a_SOURCES = \
     interp_method_nnn.c \
     interp_method_nnn.h \
     interp_method_spmap.c \
-    interp_method_spmap.h
+    interp_method_spmap.h \
+    interp_method_utils.c \
+    interp_method_utils.h
 
 AM_CPPFLAGS = \
     -I$(top_builddir)/src \
