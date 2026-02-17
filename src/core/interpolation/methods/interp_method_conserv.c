@@ -240,44 +240,13 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
-    "ERROR(do_search_conserv): Number of source fields is 0. "
-    "(source grid: %s; target grid: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_interp_grid_get_tgt_grid_name(interp_grid))
+  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_conserv)
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(do_search_conserv): Invalid number of source fields. "
-    "Got %zu, expected 1. "
-    "(source grid: %s; source field location: %s; target grid: %s; "
-    "target field location: %s)",
-    yac_interp_grid_get_num_src_fields(interp_grid),
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_conserv)
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_src_field_location(interp_grid, 0) == YAC_LOC_CELL,
-    "ERROR(do_search_conserv): This interpolation method only supports source "
-    "fields defined as CELL (source grid: %s; source field location: %s; "
-    "target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_SRC_FIELD_LOCATION_CELL(interp_grid, do_search_conserv)
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CELL,
-    "ERROR(do_search_conserv): This interpolation method only supports target "
-    "fields defined as CELL (source grid: %s; source field location: %s; "
-    "target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_TGT_FIELD_LOCATION_CELL(interp_grid, do_search_conserv)
 
   size_t * src_cells = NULL;
   size_t * num_src_per_tgt = xmalloc(count * sizeof(*num_src_per_tgt));
@@ -1130,44 +1099,13 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
-    "ERROR(do_search_conserv): Number of source fields is 0. "
-    "(source grid: %s; target grid: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_interp_grid_get_tgt_grid_name(interp_grid))
+  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_conserv)
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(do_search_conserv): Invalid number of source fields. "
-    "Got %zu, expected 1. "
-    "(source grid: %s; source field location: %s; target grid: %s; "
-    "target field location: %s)",
-    yac_interp_grid_get_num_src_fields(interp_grid),
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_conserv)
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_src_field_location(interp_grid, 0) == YAC_LOC_CELL,
-    "ERROR(do_search_conserv): This interpolation method only supports source "
-    "fields defined as CELL (source grid: %s; source field location: %s; "
-    "target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_SRC_FIELD_LOCATION_CELL(interp_grid, do_search_conserv)
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CELL,
-    "ERROR(do_search_conserv): This interpolation method only supports target "
-    "fields defined as CELL (source grid: %s; source field location: %s; "
-    "target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_TGT_FIELD_LOCATION_CELL(interp_grid, do_search_conserv)
 
   // sort target points
   yac_quicksort_index_size_t_int(tgt_points, count, NULL);

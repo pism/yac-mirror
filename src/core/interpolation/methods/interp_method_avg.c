@@ -128,38 +128,14 @@ static size_t do_search_avg (struct interp_method * method,
   struct interp_method_avg * method_avg = (struct interp_method_avg *)method;
   func_compute_weights compute_weights = method_avg->compute_weights;
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) != 0,
-    "ERROR(do_search_avg): Number of source fields is 0. "
-    "(source grid: %s; target grid: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_interp_grid_get_tgt_grid_name(interp_grid))
+  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_avg)
 
-  YAC_ASSERT_F(
-    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(do_search_avg): Invalid number of source fields. "
-    "Got %zu, expected 1. "
-    "(source grid: %s; source field location: %s; target grid: %s; "
-    "target field location: %s)",
-    yac_interp_grid_get_num_src_fields(interp_grid),
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_avg)
 
   enum yac_location src_field_location =
     yac_interp_grid_get_src_field_location(interp_grid, 0);
 
-  YAC_ASSERT_F(
-    (src_field_location == YAC_LOC_CORNER) ||
-    (src_field_location == YAC_LOC_CELL),
-    "ERROR(do_search_avg): This interpolation method only supports source "
-    "fields defined as CORNER or CELL (source grid: %s; source field "
-    "location: %s; target grid: %s; target field location: %s)",
-    yac_interp_grid_get_src_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_src_field_location(interp_grid, 0)),
-    yac_interp_grid_get_tgt_grid_name(interp_grid),
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+  CHECK_SRC_FIELD_LOCATION_CORNER_OR_CELL(interp_grid, do_search_avg)
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));

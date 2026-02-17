@@ -38,4 +38,61 @@ struct interp_method {
   struct interp_method_vtable *vtable;
 };
 
+// Validation macros for interpolation methods
+
+#define CHECK_SRC_FIELD_COUNT_NONZERO(INTERP_GRID, ROUTINE_NAME) \
+  YAC_ASSERT_F( \
+    yac_interp_grid_get_num_src_fields(INTERP_GRID) != 0, \
+    "ERROR(" #ROUTINE_NAME "): Number of source fields is 0. " \
+    "(source grid: %s; target grid: %s)", \
+    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID))
+
+#define CHECK_SRC_FIELD_COUNT_SINGLE(INTERP_GRID, ROUTINE_NAME) \
+  YAC_ASSERT_F( \
+    yac_interp_grid_get_num_src_fields(INTERP_GRID) == 1, \
+    "ERROR(" #ROUTINE_NAME "): Invalid number of source fields. " \
+    "Got %zu, expected 1. " \
+    "(source grid: %s; source field location: %s; target grid: %s; " \
+    "target field location: %s)", \
+    yac_interp_grid_get_num_src_fields(INTERP_GRID), \
+    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
+
+#define CHECK_SRC_FIELD_LOCATION_CORNER_OR_CELL(INTERP_GRID, ROUTINE_NAME) \
+  YAC_ASSERT_F( \
+    (yac_interp_grid_get_src_field_location(INTERP_GRID, 0) == YAC_LOC_CORNER) || \
+    (yac_interp_grid_get_src_field_location(INTERP_GRID, 0) == YAC_LOC_CELL), \
+    "ERROR(" #ROUTINE_NAME "): This interpolation method only supports source " \
+    "fields defined as CORNER or CELL (source grid: %s; source field " \
+    "location: %s; target grid: %s; target field location: %s)", \
+    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
+
+#define CHECK_SRC_FIELD_LOCATION_CELL(INTERP_GRID, ROUTINE_NAME) \
+  YAC_ASSERT_F( \
+    yac_interp_grid_get_src_field_location(INTERP_GRID, 0) == YAC_LOC_CELL, \
+    "ERROR(" #ROUTINE_NAME "): This interpolation method only supports source " \
+    "fields defined as CELL (source grid: %s; source field location: %s; " \
+    "target grid: %s; target field location: %s)", \
+    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
+
+#define CHECK_TGT_FIELD_LOCATION_CELL(INTERP_GRID, ROUTINE_NAME) \
+  YAC_ASSERT_F( \
+    yac_interp_grid_get_tgt_field_location(INTERP_GRID) == YAC_LOC_CELL, \
+    "ERROR(" #ROUTINE_NAME "): This interpolation method only supports target " \
+    "fields defined as CELL (source grid: %s; source field location: %s; " \
+    "target grid: %s; target field location: %s)", \
+    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
+
 #endif // INTERP_METHOD_INTERNAL_H
