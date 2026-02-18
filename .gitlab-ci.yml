@@ -929,12 +929,12 @@ test_levante_gcc_long_double_64:
   variables:
     CFLAGS: -O2 -g -Wall -fsignaling-nans -mlong-double-64
 
-# A job to test YAC with an alternative enumeration type for grid indices.
+# A job to test YAC with (non-default) 64-bit global id integer type.
 #
-test_levante_gcc_global_id_long:
+test_levante_gcc_global_id_long_long:
   extends: .test_levante_gcc
   variables:
-    YAC_EXTRA_CONFIGURE_ARGS: YAC_INT=long
+    YAC_EXTRA_CONFIGURE_ARGS: YAC_INT='long long'
 
 # A job to test YAC with the OpenMP support.
 #
