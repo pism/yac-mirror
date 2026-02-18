@@ -620,14 +620,12 @@ yac_size_t_2_pointer yac_interp_grid_generate_tgt_edge_to_cell(
 
 // Validation macros for interp_grid operations
 
-#define CHECK_INTERP_GRID_SRC_FIELD_COUNT_NONZERO(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(INTERP_GRID, SRC_FIELD_IDX, ROUTINE_NAME) \
   YAC_ASSERT_F( \
     (INTERP_GRID)->num_src_fields != 0, \
     "ERROR(" #ROUTINE_NAME "): Number of source fields is 0. " \
     "(source grid: %s; target grid: %s)", \
-    (INTERP_GRID)->src_grid_name, (INTERP_GRID)->tgt_grid_name)
-
-#define CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(INTERP_GRID, SRC_FIELD_IDX, ROUTINE_NAME) \
+    (INTERP_GRID)->src_grid_name, (INTERP_GRID)->tgt_grid_name) \
   YAC_ASSERT_F( \
     (SRC_FIELD_IDX) < (INTERP_GRID)->num_src_fields, \
     "ERROR(" #ROUTINE_NAME "): invalid src_field_idx. " \
@@ -648,15 +646,13 @@ yac_size_t_2_pointer yac_interp_grid_generate_tgt_edge_to_cell(
     yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
     yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
 
-#define CHECK_INTERP_GRID_NUM_SRC_FIELDS_NONZERO(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(INTERP_GRID, ROUTINE_NAME) \
   YAC_ASSERT_F( \
     yac_interp_grid_get_num_src_fields(INTERP_GRID) != 0, \
     "ERROR(" #ROUTINE_NAME "): Number of source fields is 0. " \
     "(source grid: %s; target grid: %s)", \
     yac_interp_grid_get_src_grid_name(INTERP_GRID), \
-    yac_interp_grid_get_tgt_grid_name(INTERP_GRID))
-
-#define CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(INTERP_GRID, ROUTINE_NAME) \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID)) \
   YAC_ASSERT_F( \
     yac_interp_grid_get_num_src_fields(INTERP_GRID) == 1, \
     "ERROR(" #ROUTINE_NAME "): Invalid number of source fields. " \

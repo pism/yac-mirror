@@ -40,15 +40,13 @@ struct interp_method {
 
 // Validation macros for interpolation methods
 
-#define CHECK_SRC_FIELD_COUNT_NONZERO(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_SRC_FIELD_COUNT_SINGLE(INTERP_GRID, ROUTINE_NAME) \
   YAC_ASSERT_F( \
     yac_interp_grid_get_num_src_fields(INTERP_GRID) != 0, \
     "ERROR(" #ROUTINE_NAME "): Number of source fields is 0. " \
     "(source grid: %s; target grid: %s)", \
     yac_interp_grid_get_src_grid_name(INTERP_GRID), \
-    yac_interp_grid_get_tgt_grid_name(INTERP_GRID))
-
-#define CHECK_SRC_FIELD_COUNT_SINGLE(INTERP_GRID, ROUTINE_NAME) \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID)) \
   YAC_ASSERT_F( \
     yac_interp_grid_get_num_src_fields(INTERP_GRID) == 1, \
     "ERROR(" #ROUTINE_NAME "): Invalid number of source fields. " \
