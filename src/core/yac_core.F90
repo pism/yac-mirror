@@ -142,7 +142,7 @@ module yac_core
 
   ! distance-nearest-neighbour
   integer(kind=c_int), parameter :: YAC_INTERP_DNN_WEIGHT_TYPE_DEFAULT_F = 1_c_int
-  integer(kind=c_int), parameter :: YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT_F = 0_c_int
+  integer(kind=c_int), parameter :: YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT_F = 1_c_int
   real(kind=c_double), parameter :: YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT_F = 1.0_c_double
   real(kind=c_double), parameter :: YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT_F = 0.1_c_double
   real(kind=c_double), parameter :: YAC_INTERP_DNN_RBF_SCALE_DEFAULT_F = 1.487973e+01_c_double

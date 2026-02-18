@@ -30,8 +30,11 @@ enum yac_interp_dnn_radius_type {
   YAC_INTERP_DNN_RADIUS_CELL_AREA = 1,
 };
 
+// Cell area is the default radius type, because there is no fixed
+// radius that works well for all cases. The cell area-based radius adapts to
+// the local grid resolution.
 #define YAC_INTERP_DNN_WEIGHT_DEFAULT (YAC_INTERP_DNN_WEIGHT_DIST)
-#define YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT (YAC_INTERP_DNN_RADIUS_FIXED)
+#define YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT (YAC_INTERP_DNN_RADIUS_CELL_AREA)
 #define YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT (1.0)
 #define YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT (0.1)
 #define YAC_INTERP_DNN_RBF_SCALE_DEFAULT (1.487973e+01)
