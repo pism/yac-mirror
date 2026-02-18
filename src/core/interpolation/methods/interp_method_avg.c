@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "interpolation/methods/interp_method_internal.h"
+#include "interpolation/methods/interp_method_utils.h"
 #include "grids/grid_cell.h"
 #include "interpolation/methods/interp_method_avg.h"
 #include "yac_lapack_interface.h"

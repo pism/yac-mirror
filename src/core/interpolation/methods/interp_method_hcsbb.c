@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "interpolation/methods/interp_method_internal.h"
+#include "interpolation/methods/interp_method_utils.h"
 #include "interpolation/methods/interp_method_hcsbb.h"
 #include "yac_lapack_interface.h"
 #include "geometry.h"

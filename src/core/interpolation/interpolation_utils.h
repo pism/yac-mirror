@@ -12,6 +12,7 @@
 #include "utils_common.h"
 #include "ppm/ppm_xfuncs.h"
 #include "interpolation/interpolation_internal.h"
+#include "interpolation/interp_grid_internal.h"
 
 /**
  * @brief Compute target field values optionally using weighted sums of
@@ -319,6 +320,75 @@ static inline void compute_tgt_field(
     "with_frac_mask(constructor) %d)", (ROUTINE), \
     frac_mask_fallback_value, \
     frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE, with_frac_mask)
+
+// Validation macros for interp_grid operations
+
+#define CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(INTERP_GRID, SRC_FIELD_IDX, ROUTINE_NAME) \
+  YAC_ASSERT_F( \
+    (INTERP_GRID)->num_src_fields != 0, \
+    "ERROR(" #ROUTINE_NAME "): Number of source fields is 0. " \
+    "(source grid: %s; target grid: %s)", \
+    (INTERP_GRID)->src_grid_name, (INTERP_GRID)->tgt_grid_name) \
+  YAC_ASSERT_F( \
+    (SRC_FIELD_IDX) < (INTERP_GRID)->num_src_fields, \
+    "ERROR(" #ROUTINE_NAME "): invalid src_field_idx. " \
+    "Got %zu, expected < %zu (source grid: %s; target grid: %s)", \
+    (SRC_FIELD_IDX), (INTERP_GRID)->num_src_fields, \
+    (INTERP_GRID)->src_grid_name, (INTERP_GRID)->tgt_grid_name)
+
+#define CHECK_INTERP_GRID_SRC_FIELD_LOCATION_CORNER_CELL_EDGE(INTERP_GRID, LOCATION, ROUTINE_NAME) \
+  YAC_ASSERT_F( \
+    ((LOCATION) == YAC_LOC_CORNER) || \
+    ((LOCATION) == YAC_LOC_CELL) || \
+    ((LOCATION) == YAC_LOC_EDGE), \
+    "ERROR(" #ROUTINE_NAME "): Expected source fields " \
+    "defined as CORNER, CELL, or EDGE (source grid: %s; " \
+    "source field location: %s; target grid: %s; target field location: %s)", \
+    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
+
+#define CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(INTERP_GRID, ROUTINE_NAME) \
+  YAC_ASSERT_F( \
+    yac_interp_grid_get_num_src_fields(INTERP_GRID) != 0, \
+    "ERROR(" #ROUTINE_NAME "): Number of source fields is 0. " \
+    "(source grid: %s; target grid: %s)", \
+    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID)) \
+  YAC_ASSERT_F( \
+    yac_interp_grid_get_num_src_fields(INTERP_GRID) == 1, \
+    "ERROR(" #ROUTINE_NAME "): Invalid number of source fields. " \
+    "Got %zu, expected 1. " \
+    "(source grid: %s; source field location: %s; target grid: %s; " \
+    "target field location: %s)", \
+    yac_interp_grid_get_num_src_fields(INTERP_GRID), \
+    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
+
+#define CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(INTERP_GRID, SRC_FIELD_IDX, ROUTINE_NAME) \
+  YAC_ASSERT_F( \
+    (INTERP_GRID)->src_fields[SRC_FIELD_IDX].location == YAC_LOC_CELL, \
+    "ERROR(" #ROUTINE_NAME "): Expected source fields " \
+    "defined as CELL (source grid: %s; source field location: %s; " \
+    "target grid: %s; target field location: %s)", \
+    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
+
+#define CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(INTERP_GRID, ROUTINE_NAME) \
+  YAC_ASSERT_F( \
+    (INTERP_GRID)->tgt_field.location == YAC_LOC_CELL, \
+    "ERROR(" #ROUTINE_NAME "): Expected target fields " \
+    "defined as CELL (source grid: %s; source field location: %s; " \
+    "target grid: %s; target field location: %s)", \
+    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
+    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
+    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
 
 enum yac_interpolation_buffer_type {
   SEND_BUFFER,

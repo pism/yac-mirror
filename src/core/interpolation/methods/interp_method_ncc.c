@@ -11,6 +11,7 @@
 
 #include "interpolation/methods/interp_method_internal.h"
 #include "interpolation/methods/interp_method_ncc.h"
+#include "interpolation/methods/interp_method_utils.h"
 
 static size_t do_search_ncc(struct interp_method * method,
                             struct yac_interp_grid * interp_grid,

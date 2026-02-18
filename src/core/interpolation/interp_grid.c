@@ -13,6 +13,7 @@
 
 #include "grids/dist_grid_internal.h"
 #include "interpolation/interp_grid_internal.h"
+#include "interpolation/interpolation_utils.h"
 #include "yac_mpi_internal.h"
 #include "geometry.h"
 #include "utils_core.h"
