@@ -549,7 +549,7 @@ pages:
   script:
     - mv doc/html/ public/
     - test ! -d coverage || mv coverage/ public/coverage
-    - test ! -d coverate_tests || mv coverage_tests public/coverage_tests
+    - test ! -d coverage_tests || mv coverage_tests public/coverage_tests
   artifacts:
     expire_in: 30min
     paths:
