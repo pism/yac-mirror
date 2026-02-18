@@ -524,13 +524,13 @@ gen_cov_rep_html:
         set -x
         mkdir -p "${COVERAGE_SUBDIR}"
         gcovr --print-summary ${gcovr_common_args} \
-          -f src -f tools \
-          -o "${COVERAGE_SUBDIR}/index.html"
+          --filter src --filter tools \
+          --output "${COVERAGE_SUBDIR}/index.html"
 
         mkdir -p "${COVERAGE_TESTS_SUBDIR}"
         gcovr ${gcovr_common_args} \
-          -f tests \
-          -o "${COVERAGE_TESTS_SUBDIR}/index.html"
+          --filter tests \
+          --output "${COVERAGE_TESTS_SUBDIR}/index.html"
       )
     - |
       # Generating the annotation...
@@ -573,7 +573,7 @@ gen_cov_rep_xml:
       gcovr
       --xml-pretty
       --exclude-unreachable-branches
-      -o coverage.xml
+      --output coverage.xml
       --root .
   coverage: /^\s*lines:\s*\d+.\d+\%/
   artifacts:
