@@ -362,7 +362,7 @@ static inline void compute_tgt_field(
   YAC_INTERP_GRID_ASSERT_F( \
     INTERP_GRID, ROUTINE_NAME, (SRC_FIELD_IDX) < yac_interp_grid_get_num_src_fields(INTERP_GRID), \
     "invalid src_field_idx. Got %zu, expected < %zu", \
-    (SRC_FIELD_IDX), yac_interp_grid_get_num_src_fields(INTERP_GRID))
+    (size_t)(SRC_FIELD_IDX), yac_interp_grid_get_num_src_fields(INTERP_GRID))
 
 #define CHECK_INTERP_GRID_SRC_FIELD_LOCATION_CORNER_CELL_EDGE(INTERP_GRID, LOCATION, ROUTINE_NAME) \
   CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
