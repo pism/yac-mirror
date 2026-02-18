@@ -469,14 +469,21 @@ gen_doxy_html:
   variables:
     PLANTUML_JAR: '/usr/share/java/plantuml.jar'
     AWK_WARN_SCRIPT: '/warning/ && !/doc\/Doxyfile/ && !/doxygen -u/ && !/DOT_GRAPH_MAX_NODES/'
+    # We expect doxygen to generate the pages in this directory:
+    HTML_SUBDIR: doc/html
   script:
-    - doxygen --version
-    - doxygen doc/Doxyfile 2> >(tee "${BUILD_ERR_LOG}")
+    - |
+      # Generating the documentation HTML pages...
+      (
+        set -ux
+        doxygen --version
+        doxygen doc/Doxyfile 2> >(tee "${BUILD_ERR_LOG}")
+      )
     - !reference [.check_warnings, script]
   artifacts:
     expire_in: 30min
     paths:
-      - doc/html
+      - ${HTML_SUBDIR}
   tags:
     - doxygen
 
@@ -486,29 +493,33 @@ gen_cov_rep_html:
   extends:
     - .dev_rules
     - .gen_cov_rep
+  variables:
+    HTML_SUBDIR: !reference [gen_doxy_html, variables, HTML_SUBDIR]
+    COVERAGE_SUBDIR: ${HTML_SUBDIR}/coverage
+    COVERAGE_TESTS_SUBDIR: ${HTML_SUBDIR}/coverage_tests
   script:
-    - mkdir coverage coverage_tests
-    - >
-      gcovr
-      --html-details
-      --exclude-unreachable-branches
-      -o coverage_tests/index.html
-      --root .
-      -f tests
-    - >
-      gcovr
-      --html-details
-      --exclude-unreachable-branches
-      --print-summary
-      -o coverage/index.html
-      --root .
-      -f src
-      -f tools
+    - |
+      # Generating the HTML coverage reports...
+      (
+        set -u
+        gcovr_common_args='--html-details --exclude-unreachable-branches --root .'
+
+        set -x
+        mkdir -p "${COVERAGE_SUBDIR}"
+        gcovr --print-summary ${gcovr_common_args} \
+          -f src -f tools \
+          -o "${COVERAGE_SUBDIR}/index.html"
+
+        mkdir -p "${COVERAGE_TESTS_SUBDIR}"
+        gcovr ${gcovr_common_args} \
+          -f tests \
+          -o "${COVERAGE_TESTS_SUBDIR}/index.html"
+      )
   coverage: /^\s*lines:\s*\d+.\d+\%/
   artifacts:
     paths:
-      - coverage
-      - coverage_tests
+      - ${COVERAGE_SUBDIR}
+      - ${COVERAGE_TESTS_SUBDIR}
     expire_in: 30min
 
 # A job to generate coverage report to be shown in the web interface of a merge
@@ -545,13 +556,10 @@ pages:
     - gen_doxy_html
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "master"
+  pages:
+    publish: !reference [gen_doxy_html, variables, HTML_SUBDIR]
   script:
-    - mv doc/html/ public/
-    - test ! -d coverage || mv coverage/ public/coverage
-    - test ! -d coverage_tests || mv coverage_tests public/coverage_tests
-  artifacts:
-    expire_in: 30min
-    paths:
-      - public
+    # Due to GitLab limitations, we have to have something:
+    - echo "${CI_PAGES_URL}"
   tags:
     - doxygen
