@@ -125,10 +125,6 @@ if(YAC_ENABLE_FORTRAN)
   include(cmake/Scripts/DetectMPIFintKIND.cmake)
 endif()
 
-if(YAC_ENABLE_PYTHON)
-  set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-endif()
-
 # always enabled:
 add_compile_definitions("YAC_UTILS_ENABLED")
 
@@ -221,7 +217,6 @@ if(YAC_ENABLE_TOOLS)
 endif()
 
 if(YAC_ENABLE_PYTHON)
-  set(CMAKE_POSITION_INDEPENDENT_CODE ON)
   find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)
   add_subdirectory(python)
   set(ENABLE_PYTHON_BINDINGS_FALSE "#")
