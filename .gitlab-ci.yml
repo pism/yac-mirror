@@ -471,6 +471,8 @@ gen_doxy_html:
     AWK_WARN_SCRIPT: '/warning/ && !/doc\/Doxyfile/ && !/doxygen -u/ && !/DOT_GRAPH_MAX_NODES/'
     # We expect doxygen to generate the pages in this directory:
     HTML_SUBDIR: doc/html
+    ARTIFACTS_URL: >-
+      https://${CI_PAGES_HOSTNAME}/-/${CI_PROJECT_NAME}/-/jobs/${CI_JOB_ID}/artifacts
   script:
     - |
       # Generating the documentation HTML pages...
@@ -480,9 +482,23 @@ gen_doxy_html:
         doxygen doc/Doxyfile 2> >(tee "${BUILD_ERR_LOG}")
       )
     - !reference [.check_warnings, script]
+    - |
+      # Generating the annotation...
+      cat <<_EOF > annotation.json
+      {
+        "section": [{
+          "external_link": {
+              "label": "Documentation preview",
+              "url": "${ARTIFACTS_URL}/${HTML_SUBDIR}/index.html"
+          }
+        }]
+      }
+      _EOF
   artifacts:
     paths:
       - ${HTML_SUBDIR}
+    reports:
+      annotations: annotation.json
     expire_in: 30min
   tags:
     - doxygen
@@ -495,6 +511,7 @@ gen_cov_rep_html:
     - .gen_cov_rep
   variables:
     HTML_SUBDIR: !reference [gen_doxy_html, variables, HTML_SUBDIR]
+    ARTIFACTS_URL: !reference [gen_doxy_html, variables, ARTIFACTS_URL]
     COVERAGE_SUBDIR: ${HTML_SUBDIR}/coverage
     COVERAGE_TESTS_SUBDIR: ${HTML_SUBDIR}/coverage_tests
   script:
@@ -515,11 +532,33 @@ gen_cov_rep_html:
           -f tests \
           -o "${COVERAGE_TESTS_SUBDIR}/index.html"
       )
+    - |
+      # Generating the annotation...
+      cat <<_EOF > annotation.json
+      {
+        "section": [
+          {
+            "external_link": {
+                "label": "Coverage report preview",
+                "url": "${ARTIFACTS_URL}/${COVERAGE_SUBDIR}/index.html"
+            }
+          },
+          {
+            "external_link": {
+                "label": "Coverage report preview (for the tests)",
+                "url": "${ARTIFACTS_URL}/${COVERAGE_TESTS_SUBDIR}/index.html"
+            }
+          }
+        ]
+      }
+      _EOF
   coverage: /^\s*lines:\s*\d+.\d+\%/
   artifacts:
     paths:
       - ${COVERAGE_SUBDIR}
       - ${COVERAGE_TESTS_SUBDIR}
+    reports:
+      annotations: annotation.json
     expire_in: 30min
 
 # A job to generate coverage report to be shown in the web interface of a merge
