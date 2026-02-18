@@ -476,8 +476,7 @@ gen_doxy_html:
   artifacts:
     expire_in: 30min
     paths:
-    - doc/html
-    - doxy.err
+      - doc/html
   tags:
     - doxygen
 
