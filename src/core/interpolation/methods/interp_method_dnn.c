@@ -122,9 +122,7 @@ static size_t do_search_dnn(struct interp_method * method,
 
   struct interp_method_dnn * method_dnn = (struct interp_method_dnn *)method;
 
-  YAC_ASSERT(
-    yac_interp_grid_get_num_src_fields(interp_grid) == 1,
-    "ERROR(do_search_dnn): invalid number of source fields")
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_dnn)
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
