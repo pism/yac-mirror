@@ -164,6 +164,27 @@ coupling:
           n: 4
           max_search_distance: 90.0
           rbf_kernel: gauss_kernel
+      - dnn
+      - dnn:
+          weighted: arithmetic_average
+          search_distance:
+            fixed: 1.0
+      - dnn:
+          weighted: distance_weighted
+          search_distance:
+            fixed: 1.0
+      - dnn:
+          weighted: gauss_weighted
+          gauss_scale: 1.0
+          search_distance:
+            cell_area: 2.0
+      - dnn:
+          weighted: rbf_weighted
+          rbf_scale: 1.0
+          search_distance:
+            cell_area: 1.0
+      - fixed:
+         user_value: -1.0
     field: grid_eastward_wind
   - <<: *ocn2atm
     src_grid: grid2

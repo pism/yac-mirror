@@ -609,6 +609,167 @@ DEF_INTERP_METHOD(nnn,
   DEF_DBLE_PARAM(
     gauss_scale, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT, -DBL_MAX, DBL_MAX, false))
 
+// interpolation method distance-nearest neighbor
+DEF_MAP_SUBPARAMS(
+  dnn_search_distance,
+  DEF_DEG_PARAM(fixed, -1.0, 0.0, 179.9999),
+  DEF_DBLE_PARAM(
+    cell_area, YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT, 0.0, DBL_MAX, false))
+DEF_INTERP_METHOD(dnn,
+  // Extract parameters from YAML
+  enum yac_interp_dnn_weight_type weight_type =
+    (enum yac_interp_dnn_weight_type)
+      parameter_value.data.map_values[0].data.enum_value;
+  struct interp_method_parameter_value gauss_scale_param =
+    parameter_value.data.map_values[1];
+  struct interp_method_parameter_value rbf_scale_param =
+    parameter_value.data.map_values[2];
+  double gauss_scale = gauss_scale_param.data.dble_value;
+  double rbf_scale = rbf_scale_param.data.dble_value;
+
+  // Validate that gauss_scale is only set when weighted is gauss_weighted
+  YAML_ASSERT(
+    (weight_type == YAC_INTERP_DNN_WEIGHT_GAUSS) ||
+    !gauss_scale_param.is_set,
+    "gauss_scale can only be set when weighted is 'gauss_weighted'");
+
+  // Validate that rbf_scale is only set when weighted is rbf
+  YAML_ASSERT(
+    (weight_type == YAC_INTERP_DNN_WEIGHT_RBF) ||
+    !rbf_scale_param.is_set,
+    "rbf_scale can only be set when weighted is 'rbf'");
+
+  // Parse search_distance (it's a map with either 'fixed' or 'cell_area')
+  struct interp_method_parameter_value search_dist_value =
+    parameter_value.data.map_values[3];
+  struct interp_method_parameter_value fixed_value =
+    search_dist_value.data.map_values[0];
+  struct interp_method_parameter_value cell_area_value =
+    search_dist_value.data.map_values[1];
+
+  // Validate that only one of fixed or cell_area is set
+  YAML_ASSERT(
+    !(fixed_value.is_set && cell_area_value.is_set),
+    "search_distance cannot contain both 'fixed' and 'cell_area'");
+
+  enum yac_interp_dnn_radius_type radius_type;
+  double radius;
+  if (fixed_value.is_set) {
+    radius_type = YAC_INTERP_DNN_RADIUS_FIXED;
+    radius = fixed_value.data.dble_value;
+  } else if (cell_area_value.is_set) {
+    radius_type = YAC_INTERP_DNN_RADIUS_CELL_AREA;
+    radius = cell_area_value.data.dble_value;
+  } else {
+    radius_type = YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT;
+    radius = YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT;
+  }
+
+  // Select the appropriate scale based on weight type
+  double scale;
+  switch(weight_type) {
+    case (YAC_INTERP_DNN_WEIGHT_GAUSS): {
+      scale = gauss_scale;
+      break;
+    }
+    case (YAC_INTERP_DNN_WEIGHT_RBF): {
+      scale = rbf_scale;
+      break;
+    }
+    default: {
+      scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT;
+      break;
+    }
+  }
+
+  // set configuration
+  DEF_INTERP_STACK_ADD(dnn,
+    weight_type, radius_type, radius, scale),
+
+  // Get parameters for serialization
+  enum yac_interp_dnn_weight_type weight_type_get;
+  enum yac_interp_dnn_radius_type radius_type_get;
+  double radius_get;
+  double scale_get;
+  DEF_INTERP_STACK_GET(dnn,
+    &weight_type_get, &radius_type_get, &radius_get, &scale_get)
+
+  // Serialize weighted enum
+  parameter_value->data.map_values[0].data.enum_value = (int)weight_type_get;
+
+  // Serialize gauss_scale and rbf_scale with appropriate defaults
+  switch (weight_type_get) {
+    case(YAC_INTERP_DNN_WEIGHT_GAUSS): {
+      parameter_value->data.map_values[1].data.dble_value = scale_get;
+      parameter_value->data.map_values[2].data.dble_value =
+        YAC_INTERP_DNN_RBF_SCALE_DEFAULT;
+      break;
+    }
+    case(YAC_INTERP_DNN_WEIGHT_RBF): {
+      parameter_value->data.map_values[1].data.dble_value =
+        YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT;
+      parameter_value->data.map_values[2].data.dble_value = scale_get;
+      break;
+    }
+    default: {
+      parameter_value->data.map_values[1].data.dble_value =
+        YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT;
+      parameter_value->data.map_values[2].data.dble_value =
+        YAC_INTERP_DNN_RBF_SCALE_DEFAULT;
+      break;
+    }
+  }
+
+  // Ensure that "gauss_scale" and "rbf_scale" can only be set if the
+  // appropriate weightening method is set
+
+  // Serialize search_distance - allocate if needed
+  if (parameter_value->data.map_values[3].data.map_values == NULL) {
+    parameter_value->data.map_values[3].data.map_values =
+      xmalloc(2 * sizeof(*parameter_value->data.map_values[3].data.map_values));
+  }
+
+  // Set the appropriate value and defaults, converting radians to degrees for fixed
+  switch (radius_type_get) {
+    YAC_UNREACHABLE_DEFAULT_F(
+      "ERROR(get_dnn_parameters): invalid radius_type (%d)",
+      (int)radius_type_get);
+    case (YAC_INTERP_DNN_RADIUS_FIXED): {
+      parameter_value->data.map_values[3].data.map_values[0].data.dble_value =
+        radius_get / YAC_RAD;
+      parameter_value->data.map_values[3].data.map_values[0].is_set = 1;
+      parameter_value->data.map_values[3].data.map_values[1].data.dble_value =
+        YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT;
+      parameter_value->data.map_values[3].data.map_values[1].is_set = 0;
+      break;
+    }
+    case (YAC_INTERP_DNN_RADIUS_CELL_AREA): {
+      parameter_value->data.map_values[3].data.map_values[0].data.dble_value =
+        -1.0;
+      parameter_value->data.map_values[3].data.map_values[0].is_set = 0;
+      parameter_value->data.map_values[3].data.map_values[1].data.dble_value =
+        radius_get;
+      parameter_value->data.map_values[3].data.map_values[1].is_set = 1;
+      break;
+    }
+  },
+  // Parameter definitions:
+  //   weighted(enum) - weighting type
+  //   gauss_scale(dble) - scale for gauss weighting
+  //   rbf_scale(dble) - scale for rbf weighting
+  //   search_distance(map) - either fixed (in degrees) or cell_area (scale factor)
+  DEF_ENUM_PARAM(
+    weighted, YAC_INTERP_DNN_WEIGHT_DEFAULT,
+    DEF_NAME_TYPE_PAIR(distance_weighted,  YAC_INTERP_DNN_WEIGHT_DIST),
+    DEF_NAME_TYPE_PAIR(gauss_weighted,     YAC_INTERP_DNN_WEIGHT_GAUSS),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_DNN_WEIGHT_AVG),
+    DEF_NAME_TYPE_PAIR(rbf_weighted,       YAC_INTERP_DNN_WEIGHT_RBF)),
+  DEF_DBLE_PARAM(
+    gauss_scale, YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT, -DBL_MAX, DBL_MAX, false),
+  DEF_DBLE_PARAM(
+    rbf_scale, YAC_INTERP_DNN_RBF_SCALE_DEFAULT, -DBL_MAX, DBL_MAX, false),
+  DEF_MAP_PARAM(search_distance, dnn_search_distance))
+
 // interpolation method conservative
 DEF_INTERP_METHOD(conservative,
   DEF_INTERP_STACK_ADD(conservative,
@@ -1235,6 +1396,7 @@ struct yac_interpolation_method {
   {ADD_INTERPOLATION(average, YAC_AVERAGE),
    ADD_INTERPOLATION(ncc, YAC_NEAREST_CORNER_CELLS),
    ADD_INTERPOLATION(nnn, YAC_N_NEAREST_NEIGHBOR),
+   ADD_INTERPOLATION(dnn, YAC_DISTANCE_NEAREST_NEIGHBOR),
    ADD_INTERPOLATION(conservative, YAC_CONSERVATIVE),
    ADD_INTERPOLATION(source_to_target_map, YAC_SOURCE_TO_TARGET_MAP),
    ADD_INTERPOLATION(fixed, YAC_FIXED_VALUE),
@@ -1417,7 +1579,7 @@ static int yaml_parse_enum_value(
 ///                                    interpolation method configuration
 /// @param[in]  interp_method_node     YAML node containing interpolation
 /// @param[in]  yaml_filename          name of the YAML file
-///                                    (used for error messages) 
+///                                    (used for error messages)
 /// @remark interp_method_node can be either a scalar not (only interpolation
 ///         name and no parameters) or a map (interpolation name and parameters)
 static void yaml_parse_base_interp_method_node(
@@ -1528,7 +1690,7 @@ static interp_method_parameter_value
   return parameter_value;
 }
 
-/// @brief free memory associated with 
+/// @brief free memory associated with
 /// @param parameter_value parameter values to be freed
 /// @param parameter       parameter definition associated with the values
 static void yaml_interp_method_parameter_free(
