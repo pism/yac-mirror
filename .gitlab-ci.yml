@@ -481,9 +481,9 @@ gen_doxy_html:
       )
     - !reference [.check_warnings, script]
   artifacts:
-    expire_in: 30min
     paths:
       - ${HTML_SUBDIR}
+    expire_in: 30min
   tags:
     - doxygen
 
@@ -538,11 +538,11 @@ gen_cov_rep_xml:
       --root .
   coverage: /^\s*lines:\s*\d+.\d+\%/
   artifacts:
-   expire_in: 1 week
    reports:
      coverage_report:
        coverage_format: cobertura
        path: coverage.xml
+   expire_in: 1 week
 
 # A job to publish the HTML documentation and converage reports.
 #
