@@ -7,6 +7,7 @@
 
 #include "yac_types.h"
 #include "interpolation/interp_grid_internal.h"
+#include "interpolation/interpolation_utils.h"
 
 /**
  * Function pointer type for weight computation functions
@@ -75,57 +76,40 @@ void yac_interp_compute_weights_rbf(
 
 // Validation macros for interpolation methods
 
-#define CHECK_SRC_FIELD_COUNT_SINGLE(INTERP_GRID, ROUTINE_NAME) \
-  YAC_ASSERT_F( \
+// Helper macro to check if source fields exist
+#define CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+  YAC_INTERP_GRID_ASSERT( \
+    INTERP_GRID, ROUTINE_NAME, \
     yac_interp_grid_get_num_src_fields(INTERP_GRID) != 0, \
-    "ERROR(" #ROUTINE_NAME "): Number of source fields is 0. " \
-    "(source grid: %s; target grid: %s)", \
-    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
-    yac_interp_grid_get_tgt_grid_name(INTERP_GRID)) \
-  YAC_ASSERT_F( \
+    "Number of source fields is 0.")
+
+#define CHECK_SRC_FIELD_COUNT_SINGLE(INTERP_GRID, ROUTINE_NAME) \
+  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+  YAC_INTERP_GRID_FIELD_ASSERT_F( \
+    INTERP_GRID, ROUTINE_NAME, \
     yac_interp_grid_get_num_src_fields(INTERP_GRID) == 1, \
-    "ERROR(" #ROUTINE_NAME "): Invalid number of source fields. " \
-    "Got %zu, expected 1. " \
-    "(source grid: %s; source field location: %s; target grid: %s; " \
-    "target field location: %s)", \
-    yac_interp_grid_get_num_src_fields(INTERP_GRID), \
-    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
-    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
-    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
+    "Invalid number of source fields. Got %zu, expected 1.", \
+    yac_interp_grid_get_num_src_fields(INTERP_GRID))
 
 #define CHECK_SRC_FIELD_LOCATION_CORNER_OR_CELL(INTERP_GRID, ROUTINE_NAME) \
-  YAC_ASSERT_F( \
+  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+  YAC_INTERP_GRID_FIELD_ASSERT( \
+    INTERP_GRID, ROUTINE_NAME, \
     (yac_interp_grid_get_src_field_location(INTERP_GRID, 0) == YAC_LOC_CORNER) || \
     (yac_interp_grid_get_src_field_location(INTERP_GRID, 0) == YAC_LOC_CELL), \
-    "ERROR(" #ROUTINE_NAME "): This interpolation method only supports source " \
-    "fields defined as CORNER or CELL (source grid: %s; source field " \
-    "location: %s; target grid: %s; target field location: %s)", \
-    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
-    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
-    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
+    "This interpolation method only supports source fields defined as CORNER or CELL")
 
 #define CHECK_SRC_FIELD_LOCATION_CELL(INTERP_GRID, ROUTINE_NAME) \
-  YAC_ASSERT_F( \
+  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+  YAC_INTERP_GRID_FIELD_ASSERT( \
+    INTERP_GRID, ROUTINE_NAME, \
     yac_interp_grid_get_src_field_location(INTERP_GRID, 0) == YAC_LOC_CELL, \
-    "ERROR(" #ROUTINE_NAME "): This interpolation method only supports source " \
-    "fields defined as CELL (source grid: %s; source field location: %s; " \
-    "target grid: %s; target field location: %s)", \
-    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
-    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
-    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
+    "This interpolation method only supports source fields defined as CELL")
 
 #define CHECK_TGT_FIELD_LOCATION_CELL(INTERP_GRID, ROUTINE_NAME) \
-  YAC_ASSERT_F( \
+  YAC_INTERP_GRID_FIELD_ASSERT( \
+    INTERP_GRID, ROUTINE_NAME, \
     yac_interp_grid_get_tgt_field_location(INTERP_GRID) == YAC_LOC_CELL, \
-    "ERROR(" #ROUTINE_NAME "): This interpolation method only supports target " \
-    "fields defined as CELL (source grid: %s; source field location: %s; " \
-    "target grid: %s; target field location: %s)", \
-    yac_interp_grid_get_src_grid_name(INTERP_GRID), \
-    yac_loc2str(yac_interp_grid_get_src_field_location(INTERP_GRID, 0)), \
-    yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
+    "This interpolation method only supports target fields defined as CELL")
 
 #endif // INTERP_METHOD_UTILS_H
