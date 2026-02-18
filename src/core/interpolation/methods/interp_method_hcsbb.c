@@ -2104,8 +2104,6 @@ static size_t do_search_hcsbb (struct interp_method * method,
 
   UNUSED(method);
 
-  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_hcsbb)
-
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_hcsbb)
 
   CHECK_SRC_FIELD_LOCATION_CORNER_OR_CELL(interp_grid, do_search_hcsbb)

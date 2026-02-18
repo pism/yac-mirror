@@ -78,8 +78,6 @@ static size_t do_search_ncc (struct interp_method * method,
 
   struct interp_method_ncc * method_ncc = (struct interp_method_ncc *)method;
 
-  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_ncc)
-
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_ncc)
 
   CHECK_SRC_FIELD_LOCATION_CELL(interp_grid, do_search_ncc)

@@ -128,8 +128,6 @@ static size_t do_search_avg (struct interp_method * method,
   struct interp_method_avg * method_avg = (struct interp_method_avg *)method;
   func_compute_weights compute_weights = method_avg->compute_weights;
 
-  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_avg)
-
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_avg)
 
   enum yac_location src_field_location =

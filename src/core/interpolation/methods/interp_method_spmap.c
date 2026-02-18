@@ -996,8 +996,6 @@ static size_t do_search_spmap (struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
-  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_spmap)
-
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_spmap)
 
   CHECK_SRC_FIELD_LOCATION_CELL(interp_grid, do_search_spmap)

@@ -75,8 +75,6 @@ static size_t do_search_nnn (struct interp_method * method,
 
   struct interp_method_nnn * method_nnn = (struct interp_method_nnn *)method;
 
-  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_nnn)
-
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_nnn)
 
   // get coordinates of target points
@@ -177,8 +175,6 @@ static size_t do_search_1nn(struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
-  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_1nn)
-
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_1nn)
 
   // get coordinates of target points
@@ -252,8 +248,6 @@ static size_t do_search_zero(struct interp_method * method,
                              int * interpolation_complete) {
 
   if (*interpolation_complete) return 0;
-
-  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_zero)
 
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_zero)
 

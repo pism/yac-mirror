@@ -240,8 +240,6 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;
 
-  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_conserv)
-
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_conserv)
 
   CHECK_SRC_FIELD_LOCATION_CELL(interp_grid, do_search_conserv)
@@ -1098,8 +1096,6 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
 
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;
-
-  CHECK_SRC_FIELD_COUNT_NONZERO(interp_grid, do_search_conserv)
 
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_conserv)
 
