@@ -33,7 +33,7 @@ stages:
   - prepare
   - test
   - document
-  - publish
+  - deploy
 
 default:
   interruptible: true
@@ -546,8 +546,8 @@ gen_cov_rep_xml:
 
 # A job to publish the HTML documentation and converage reports.
 #
-pages:
-  stage: publish
+deploy_html:
+  stage: deploy
   variables:
     GIT_STRATEGY: none
   needs:
