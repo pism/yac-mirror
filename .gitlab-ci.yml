@@ -575,7 +575,6 @@ gen_cov_rep_xml:
       --exclude-unreachable-branches
       --output coverage.xml
       --root .
-  coverage: /^\s*lines:\s*\d+.\d+\%/
   artifacts:
    reports:
      coverage_report:
