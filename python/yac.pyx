@@ -71,6 +71,14 @@ cdef extern from "yac.h":
   cdef const int _NNN_GAUSS "YAC_NNN_GAUSS"
   cdef const int _NNN_RBF "YAC_NNN_RBF"
 
+  cdef const int _DNN_AVG "YAC_DNN_AVG"
+  cdef const int _DNN_DIST "YAC_DNN_DIST"
+  cdef const int _DNN_GAUSS "YAC_DNN_GAUSS"
+  cdef const int _DNN_RBF "YAC_DNN_RBF"
+
+  cdef const int _DNN_RADIUS_FIXED "YAC_DNN_RADIUS_FIXED"
+  cdef const int _DNN_RADIUS_CELL_AREA "YAC_DNN_RADIUS_CELL_AREA"
+
   cdef const int _CONSERV_DESTAREA "YAC_CONSERV_DESTAREA"
   cdef const int _CONSERV_FRACAREA "YAC_CONSERV_FRACAREA"
 
@@ -421,6 +429,10 @@ cdef extern from "yac.h":
                                         size_t n,
                                         double max_search_distance,
                                         double scale)
+  void yac_cadd_interp_stack_config_dnn(int interp_stack_config_id, int type,
+                                        int radius_type,
+                                        double radius,
+                                        double scale)
   void yac_cadd_interp_stack_config_rbf(int interp_stack_config_id,
                                         size_t n,
                                         double max_search_distance,
@@ -628,6 +640,27 @@ class NNNReductionType(Enum):
     DIST = _NNN_DIST
     GAUSS = _NNN_GAUSS
     RBF = _NNN_RBF
+
+class DNNReductionType(Enum):
+    """
+    Reduction type for dnn interpolation
+
+    Refers to @ref YAC_DNN_AVG, @ref YAC_DNN_DIST, @ref YAC_DNN_GAUSS,
+    and @ref YAC_DNN_RBF
+    """
+    AVG = _DNN_AVG
+    DIST = _DNN_DIST
+    GAUSS = _DNN_GAUSS
+    RBF = _DNN_RBF
+
+class DNNRadiusType(Enum):
+    """
+    Radius type for dnn interpolation
+
+    Refers to @ref YAC_DNN_RADIUS_FIXED and @ref YAC_DNN_RADIUS_CELL_AREA
+    """
+    FIXED = _DNN_RADIUS_FIXED
+    CELL_AREA = _DNN_RADIUS_CELL_AREA
 
 class ConservNormalizationType(Enum):
     """
@@ -2141,6 +2174,20 @@ class InterpolationStack:
         yac_cadd_interp_stack_config_nnn(self.interp_stack_id,
                                          NNNReductionType(reduction_type).value,
                                          n, max_search_distance, scale)
+
+    def add_dnn(self,
+                reduction_type : DNNReductionType = DNNReductionType.DIST,
+                radius_type : DNNRadiusType = DNNRadiusType.CELL_AREA,
+                radius : _np.float64 = 1.0,
+                scale : _np.float64 = 0.0):
+        """
+        @see yac_cadd_interp_stack_config_dnn
+        """
+        _logger.debug(f"add_interp_stack_config_dnn interp_stack_id={self.interp_stack_id}")
+        yac_cadd_interp_stack_config_dnn(self.interp_stack_id,
+                                         DNNReductionType(reduction_type).value,
+                                         DNNRadiusType(radius_type).value,
+                                         radius, scale)
 
     def add_rbf(self,
                 n : int = 9,

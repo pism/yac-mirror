@@ -83,6 +83,14 @@ int const YAC_NNN_GAUSS = YAC_INTERP_NNN_GAUSS;
 int const YAC_NNN_RBF = YAC_INTERP_NNN_RBF;
 int const YAC_NNN_ZERO = YAC_INTERP_NNN_ZERO;
 
+int const YAC_DNN_AVG = YAC_INTERP_DNN_WEIGHT_AVG;
+int const YAC_DNN_DIST = YAC_INTERP_DNN_WEIGHT_DIST;
+int const YAC_DNN_GAUSS = YAC_INTERP_DNN_WEIGHT_GAUSS;
+int const YAC_DNN_RBF = YAC_INTERP_DNN_WEIGHT_RBF;
+
+int const YAC_DNN_RADIUS_FIXED = YAC_INTERP_DNN_RADIUS_FIXED;
+int const YAC_DNN_RADIUS_CELL_AREA = YAC_INTERP_DNN_RADIUS_CELL_AREA;
+
 int const YAC_CONSERV_DESTAREA = YAC_INTERP_CONSERV_DESTAREA;
 int const YAC_CONSERV_FRACAREA = YAC_INTERP_CONSERV_FRACAREA;
 
@@ -5243,6 +5251,33 @@ void yac_cadd_interp_stack_config_nnn(
   yac_interp_stack_config_add_nnn(
     interp_stack_config, (enum yac_interp_nnn_weight_type)type, n,
     max_search_distance, scale);
+}
+
+void yac_cadd_interp_stack_config_dnn(
+  int interp_stack_config_id,
+  int weight_type, int radius_type, double radius, double scale) {
+
+  struct yac_interp_stack_config * interp_stack_config =
+    yac_unique_id_to_pointer(
+      interp_stack_config_id, "interp_stack_config_id");
+
+  YAC_ASSERT(
+    (weight_type == YAC_INTERP_DNN_WEIGHT_AVG) ||
+    (weight_type == YAC_INTERP_DNN_WEIGHT_DIST) ||
+    (weight_type == YAC_INTERP_DNN_WEIGHT_GAUSS) ||
+    (weight_type == YAC_INTERP_DNN_WEIGHT_RBF),
+    "ERROR(yac_cadd_interp_stack_config_dnn): invalid weight type")
+
+  YAC_ASSERT(
+    (radius_type == YAC_INTERP_DNN_RADIUS_FIXED) ||
+    (radius_type == YAC_INTERP_DNN_RADIUS_CELL_AREA),
+    "ERROR(yac_cadd_interp_stack_config_dnn): invalid radius type")
+
+  yac_interp_stack_config_add_dnn(
+    interp_stack_config,
+    (enum yac_interp_dnn_weight_type)weight_type,
+    (enum yac_interp_dnn_radius_type)radius_type,
+    radius, scale);
 }
 
 void yac_cadd_interp_stack_config_rbf(

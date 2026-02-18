@@ -27,6 +27,7 @@ static void utest_comp2_main(void);
 static int utest_gen_field_avg(int yac_id);
 static int utest_gen_field_ncc(int yac_id);
 static int utest_gen_field_nnn(int yac_id);
+static int utest_gen_field_dnn(int yac_id);
 static int utest_gen_field_rbf(int yac_id);
 static int utest_gen_field_conserv(int yac_id);
 static int utest_gen_field_spmap(int yac_id);
@@ -258,6 +259,7 @@ static void utest_comp2_main(void) {
     {utest_gen_field_avg(yac_id),
      utest_gen_field_ncc(yac_id),
      utest_gen_field_nnn(yac_id),
+     utest_gen_field_dnn(yac_id),
      utest_gen_field_rbf(yac_id),
      utest_gen_field_conserv(yac_id),
      utest_gen_field_spmap(yac_id),
@@ -330,6 +332,14 @@ static int utest_gen_field_nnn(int yac_id) {
   yac_cadd_interp_stack_config_nnn(
     interp_stack, YAC_NNN_AVG, 3, 0.0, 1.0);
   return utest_gen_field(yac_id, "nn", interp_stack);
+}
+
+static int utest_gen_field_dnn(int yac_id) {
+  int interp_stack;
+  yac_cget_interp_stack_config(&interp_stack);
+  yac_cadd_interp_stack_config_dnn(
+    interp_stack, YAC_DNN_DIST, YAC_DNN_RADIUS_FIXED, 0.1, 1.0);
+  return utest_gen_field(yac_id, "dnn", interp_stack);
 }
 
 static int utest_gen_field_rbf(int yac_id) {

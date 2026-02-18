@@ -59,6 +59,14 @@ extern int const YAC_NNN_GAUSS;
 extern int const YAC_NNN_RBF;
 extern int const YAC_NNN_ZERO;
 
+extern int const YAC_DNN_AVG;
+extern int const YAC_DNN_DIST;
+extern int const YAC_DNN_GAUSS;
+extern int const YAC_DNN_RBF;
+
+extern int const YAC_DNN_RADIUS_FIXED;
+extern int const YAC_DNN_RADIUS_CELL_AREA;
+
 extern int const YAC_CONSERV_DESTAREA;
 extern int const YAC_CONSERV_FRACAREA;
 
@@ -3574,6 +3582,27 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                             int type,
                                             size_t n,
                                             double max_search_distance,
+                                            double scale);
+
+/** adds distance-nearest-neighbour interpolation to the bottom of a
+    interpolation stack
+     @param[in] interp_stack_config_id interpolation stack
+     @param[in] weight_type            weight type (YAC_DNN_AVG, YAC_DNN_DIST,
+                                       YAC_DNN_GAUSS, or YAC_DNN_RBF)
+     @param[in] radius_type            method for determining search radius
+                                       (YAC_DNN_RADIUS_FIXED or
+                                       YAC_DNN_RADIUS_CELL_AREA)
+     @param[in] radius                 search radius in radians (if radius_type
+                                       is YAC_DNN_RADIUS_FIXED) or scale factor
+                                       (if radius_type is YAC_DNN_RADIUS_CELL_AREA)
+     @param[in] scale                  scale parameter for Gauss or RBF weighting
+     @remark When using YAC_DNN_RADIUS_CELL_AREA, the target field location
+             must be YAC_LOC_CELL
+*/
+     void yac_cadd_interp_stack_config_dnn( int interp_stack_config_id,
+                                            int weight_type,
+                                            int radius_type,
+                                            double radius,
                                             double scale);
 
 /** adds rbf interpolation to the bottom of an interpolation stack

@@ -129,6 +129,18 @@ module yac
   end enum
 
   enum, bind(c)
+     enumerator :: YAC_DNN_AVG   = 0
+     enumerator :: YAC_DNN_DIST  = 1
+     enumerator :: YAC_DNN_GAUSS = 2
+     enumerator :: YAC_DNN_RBF   = 3
+  end enum
+
+  enum, bind(c)
+     enumerator :: YAC_DNN_RADIUS_FIXED     = 0
+     enumerator :: YAC_DNN_RADIUS_CELL_AREA = 1
+  end enum
+
+  enum, bind(c)
      enumerator :: YAC_CONSERV_DESTAREA = 0
      enumerator :: YAC_CONSERV_FRACAREA = 1
   end enum
@@ -3326,6 +3338,15 @@ module yac
       double precision, intent(in) :: max_search_distance
       double precision, intent(in) :: scale
     end subroutine yac_fadd_interp_stack_config_nnn
+
+    subroutine yac_fadd_interp_stack_config_dnn(interp_stack_config_id, &
+         weight_type, radius_type, radius, scale)
+      integer, intent(in)          :: interp_stack_config_id
+      integer, intent(in)          :: weight_type
+      integer, intent(in)          :: radius_type
+      double precision, intent(in) :: radius
+      double precision, intent(in) :: scale
+    end subroutine yac_fadd_interp_stack_config_dnn
 
     subroutine yac_fadd_interp_stack_config_rbf(interp_stack_config_id, &
          n, max_search_distance, scale)
