@@ -549,7 +549,7 @@ gen_cov_rep_xml:
 deploy_html:
   stage: deploy
   variables:
-    GIT_STRATEGY: none
+    GIT_STRATEGY: empty
   needs:
     - job: gen_cov_rep_html
       optional: true
