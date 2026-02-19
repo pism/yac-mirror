@@ -588,6 +588,12 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
       return (size_t)int_pack_size + // type
              (size_t)int_pack_size + // weight_type
              (size_t)int_pack_size;  // partial_coverage
+    case (YAC_DISTANCE_NEAREST_NEIGHBOR):
+      return (size_t)int_pack_size + // type
+             (size_t)int_pack_size + // weight_type
+             (size_t)int_pack_size + // radius_type
+             (size_t)dbl_pack_size + // radius (fixed or scale)
+             (size_t)dbl_pack_size;  // scale (gauss or rbf)
   }
 }
 
@@ -746,6 +752,56 @@ static void yac_interp_stack_config_pack_entry(
         MPI_Pack(
           &(entry->nearest_corner_cells.partial_coverage), 1, MPI_INT,
           buffer, buffer_size, position, comm), comm);
+      break;
+    }
+    case (YAC_DISTANCE_NEAREST_NEIGHBOR): {
+      int type = (int)(entry->distance_nearest_neighbor.config.type);
+      yac_mpi_call(
+        MPI_Pack(
+          &type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+      int radius_type =
+        (int)(entry->distance_nearest_neighbor.config.radius_type);
+      yac_mpi_call(
+        MPI_Pack(
+          &radius_type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+      double radius_value;
+      switch (entry->distance_nearest_neighbor.config.radius_type) {
+        YAC_UNREACHABLE_DEFAULT(
+          "ERROR(yac_interp_stack_config_pack_entry): "
+          "invalid radius type");
+        case (YAC_INTERP_DNN_RADIUS_FIXED):{
+          radius_value = entry->distance_nearest_neighbor.config.radius.fixed;
+          break;
+        }
+        case (YAC_INTERP_DNN_RADIUS_CELL_AREA):{
+          radius_value = entry->distance_nearest_neighbor.config.radius.scale;
+          break;
+        }
+      }
+      yac_mpi_call(
+        MPI_Pack(
+          &radius_value, 1, MPI_DOUBLE, buffer, buffer_size, position, comm),
+        comm);
+      double scale_value;
+      switch (entry->distance_nearest_neighbor.config.type) {
+        YAC_UNREACHABLE_DEFAULT(
+          "ERROR(yac_interp_stack_config_pack_entry): "
+          "invalid weight type");
+        case (YAC_INTERP_DNN_WEIGHT_AVG):
+        case (YAC_INTERP_DNN_WEIGHT_DIST):
+        case (YAC_INTERP_DNN_WEIGHT_RBF):{
+          scale_value = entry->distance_nearest_neighbor.config.scale.rbf;
+          break;
+        }
+        case (YAC_INTERP_DNN_WEIGHT_GAUSS):{
+          scale_value = entry->distance_nearest_neighbor.config.scale.gauss;
+          break;
+        }
+      }
+      yac_mpi_call(
+        MPI_Pack(
+          &scale_value, 1, MPI_DOUBLE, buffer, buffer_size, position, comm),
+        comm);
       break;
     }
   }
@@ -947,6 +1003,60 @@ static void yac_interp_stack_config_unpack_entry(
           buffer, buffer_size, position,
           &(entry->nearest_corner_cells.partial_coverage),
           1, MPI_INT, comm), comm);
+      break;
+    }
+    case (YAC_DISTANCE_NEAREST_NEIGHBOR): {
+      int type;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &type, 1, MPI_INT, comm), comm);
+      entry->distance_nearest_neighbor.config.type =
+        (enum yac_interp_dnn_weight_type)type;
+      int radius_type;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position, &radius_type, 1, MPI_INT, comm),
+        comm);
+      entry->distance_nearest_neighbor.config.radius_type =
+        (enum yac_interp_dnn_radius_type)radius_type;
+      double radius_value;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &radius_value, 1, MPI_DOUBLE, comm), comm);
+      switch (entry->distance_nearest_neighbor.config.radius_type) {
+        YAC_UNREACHABLE_DEFAULT(
+          "ERROR(yac_interp_stack_config_unpack_entry): "
+          "invalid radius type");
+        case (YAC_INTERP_DNN_RADIUS_FIXED):{
+          entry->distance_nearest_neighbor.config.radius.fixed = radius_value;
+          break;
+        }
+        case (YAC_INTERP_DNN_RADIUS_CELL_AREA):{
+          entry->distance_nearest_neighbor.config.radius.scale = radius_value;
+          break;
+        }
+      }
+      double scale_value;
+      yac_mpi_call(
+        MPI_Unpack(
+          buffer, buffer_size, position,
+          &scale_value, 1, MPI_DOUBLE, comm), comm);
+      switch (entry->distance_nearest_neighbor.config.type) {
+        YAC_UNREACHABLE_DEFAULT(
+          "ERROR(yac_interp_stack_config_unpack_entry): "
+          "invalid weight type");
+        case (YAC_INTERP_DNN_WEIGHT_AVG):
+        case (YAC_INTERP_DNN_WEIGHT_DIST):
+        case (YAC_INTERP_DNN_WEIGHT_RBF):{
+          entry->distance_nearest_neighbor.config.scale.rbf = scale_value;
+          break;
+        }
+        case (YAC_INTERP_DNN_WEIGHT_GAUSS):{
+          entry->distance_nearest_neighbor.config.scale.gauss = scale_value;
+          break;
+        }
+      }
       break;
     }
   }
