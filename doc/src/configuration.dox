@@ -630,8 +630,88 @@ rmaps_default_mapping_policy = :oversubscribe
 
 \section CMake
 
-YAC has experimental support for CMake. Currently only the following features are supported:
-- Building yac libaries (without fortran interface)
+YAC includes experimental CMake support as an alternative to the Autotools build system.
+The CMake build system supports all features including:
+- Building all YAC libraries (core, utils, MCI) with C and Fortran interfaces
+- Python bindings
+- Tools
+- Examples and tests
+- All configuration options (NetCDF, OpenMP, LAPACK, etc.)
 
-More features will be implemeted step by step.
+The CMake build system requires CMake version 3.18 or later.
+
+\subsection cmake_basic_usage Basic CMake Usage
+
+Create a build directory and configure:
+
+\code
+cd <yac_repo_dir>
+mkdir build_cmake
+cd build_cmake
+cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+      -DBUILD_TESTING=ON \
+      -DYAC_ENABLE_PYTHON=ON \
+      -Dyaxt_ROOT=<yaxt_inst_dir> \
+      -DCMAKE_INSTALL_PREFIX=<yac_inst_dir> \
+      ..
+\endcode
+
+Build and test:
+
+\code
+cmake --build .
+ctest --output-on-failure
+\endcode
+
+Install:
+
+\code
+cmake --install .
+\endcode
+
+\subsection cmake_options CMake Configuration Options
+
+The following CMake options are available:
+
+- `BUILD_SHARED_LIBS` - Build shared libraries (default: ON)
+- `BUILD_TESTING` - Enable tests (default: OFF)
+- `YAC_ENABLE_MCI` - Enable Model Coupling Interface (default: ON)
+- `YAC_ENABLE_TOOLS` - Enable tools (default: ON, requires MCI)
+- `YAC_ENABLE_FORTRAN` - Enable Fortran bindings (default: ON)
+- `YAC_ENABLE_PYTHON` - Enable Python bindings (default: OFF)
+- `YAC_ENABLE_EXAMPLES` - Build examples (default: ON, requires MCI)
+- `YAC_ENABLE_EXAMPLES_TESTS` - Test examples (default: OFF, requires BUILD_TESTING)
+- `YAC_ENABLE_NETCDF` - Enable NetCDF support (default: ON)
+- `YAC_ENABLE_OPENMP` - Enable OpenMP support (default: ON)
+- `YAC_ENABLE_MPI_CHECKS` - Check for known MPI bugs at configure time (default: ON)
+- `YAC_LAPACK_INTERFACE` - LAPACK provider: "system" or "bundled-clapack" (default: "system")
+- `YAC_INT` - C type for global IDs: "int", "long", or "long long" (default: "int")
+
+\subsection cmake_find_dependencies Specifying Dependency Locations
+
+If dependencies are not in standard locations, you can specify their paths:
+
+\code
+cmake -Dyaxt_ROOT=<yaxt_inst_dir> \
+      -DNetCDF_ROOT=<netcdf_dir> \
+      -Dlibfyaml_ROOT=<libfyaml_dir> \
+      ..
+\endcode
+
+Or the respective environment variables.
+
+\subsection cmake_downstream Using YAC in Downstream CMake Projects
+
+YAC provides a CMake configuration file that can be used with `find_package`:
+
+\code
+find_package(YAC REQUIRED)
+target_link_libraries(your_target YAC::yac_mci)
+\endcode
+
+To guide CMake to find YAC set `YAC_ROOT` to the build or install directory.
+
+If you encounter any issues with the CMake build system, please report them to
+dreier@dkrz.de.
+
 */
