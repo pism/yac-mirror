@@ -711,7 +711,6 @@ target_link_libraries(your_target YAC::yac_mci)
 
 To guide CMake to find YAC set `YAC_ROOT` to the build or install directory.
 
-If you encounter any issues with the CMake build system, please report them to
-dreier@dkrz.de.
+If you encounter any issues with the CMake build system, please consider [reporting them](https://gitlab.dkrz.de/dkrz-sw/yac/-/issues/new?type=ISSUE&initialCreationContext=list-route).
 
 */
