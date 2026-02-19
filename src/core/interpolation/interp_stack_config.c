@@ -1198,6 +1198,11 @@ void yac_interp_stack_config_add_conservative(
   union yac_interp_stack_config_entry * entry =
     yac_interp_stack_config_add_entry(interp_stack_config);
 
+  YAC_ASSERT_F(
+    (order == 1) || (order == 2),
+    "ERROR(yac_interp_stack_config_add_conservative): "
+    "order must be 1 (first order) or 2 (second order), got %d", order)
+
   entry->conservative.type = YAC_CONSERVATIVE;
   entry->conservative.order = order;
   entry->conservative.enforced_conserv = enforced_conserv;
