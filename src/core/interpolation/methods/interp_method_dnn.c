@@ -124,12 +124,11 @@ static size_t do_search_dnn(struct interp_method * method,
 
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_dnn)
 
-  YAC_ASSERT_F(
+  YAC_INTERP_GRID_FIELD_ASSERT(
+    interp_grid, do_search_dnn,
     (method_dnn->radius_type != YAC_INTERP_DNN_RADIUS_CELL_AREA) ||
     (yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CELL),
-    "ERROR(do_search_dnn): radius type is set to cell_area but target "
-    "field location is %s (has to be CELL)",
-    yac_loc2str(yac_interp_grid_get_tgt_field_location(interp_grid)))
+    "radius_type == cell_area requires target_field_location == CELL")
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
