@@ -511,6 +511,12 @@ struct interp_method ** yac_interp_stack_config_generate(
             interp_stack->config[i].nearest_corner_cells.partial_coverage);
         break;
       }
+      case(YAC_DISTANCE_NEAREST_NEIGHBOR): {
+        method_stack[i] =
+          yac_interp_method_dnn_new(
+            interp_stack->config[i].distance_nearest_neighbor.config);
+        break;
+      }
     };
   }
 
