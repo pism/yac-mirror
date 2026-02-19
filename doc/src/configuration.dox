@@ -689,7 +689,7 @@ The following CMake options are available:
 
 \subsection cmake_find_dependencies Specifying Dependency Locations
 
-If dependencies are not in standard locations, you can specify their paths:
+If dependencies are not in standard locations, you can specify their paths via
 
 \code
 cmake -Dyaxt_ROOT=<yaxt_inst_dir> \
@@ -698,7 +698,7 @@ cmake -Dyaxt_ROOT=<yaxt_inst_dir> \
       ..
 \endcode
 
-Or the respective environment variables.
+or by defining the respective environment variables before executing `cmake ..`.
 
 \subsection cmake_downstream Using YAC in Downstream CMake Projects
 
