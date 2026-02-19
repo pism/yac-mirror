@@ -7,6 +7,19 @@
 
 \tableofcontents
 
+\section develop Development
+
+\subsection core_version_1_0_0 Core-Version 1.0.0
+
+- adds support for distance-nearest-neighbour (DNN) interpolation method
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_interp_stack_config_add_dnn
+    - associated Fortran interfaces: \n
+      \ref yac_core::yac_interp_stack_config_add_dnn_c
+    - associated Python interfaces: \n
+      \ref src.core.InterpolationStack.add_dnn
+
 \section version_3_14_0 Version 3.14.0 (Feb 2026)
 
 - Bump minimum supported Python version to 3.10.10 on Levante
