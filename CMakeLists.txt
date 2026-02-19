@@ -74,6 +74,14 @@ if(YAC_ENABLE_EXAMPLES AND NOT YAC_ENABLE_MCI)
   )
 endif()
 
+if(YAC_ENABLE_PYTHON AND NOT CMAKE_POSITION_INDEPENDENT_CODE)
+  message(
+    FATAL_ERROR
+    "Python bindings require position independent code."
+    "Either set CMAKE_POSITION_INDEPENDENT_CODE=ON or YAC_ENABLE_PYTHON=OFF"
+    )
+endif()
+
 option(BUILD_TESTING "Build Testing" OFF)
 set(YAC_INT
     "int"
