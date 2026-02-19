@@ -112,6 +112,35 @@ struct yac_interp_stack_config * yac_interp_stack_config_copy(
   return interp_stack_copy;
 }
 
+// Comparison helper macros
+#define CHECK_BASIC(FIELD) \
+  if ((a->FIELD) != (b->FIELD)) \
+    return ((a->FIELD) > (b->FIELD)) - ((a->FIELD) < (b->FIELD))
+
+#define CHECK_INT CHECK_BASIC
+#define CHECK_DOUBLE CHECK_BASIC
+#define CHECK_ENUM CHECK_BASIC
+
+#define CHECK_ANGLE(FIELD) \
+  if (fabs((a->FIELD) - (b->FIELD)) > yac_angle_tol) \
+    return ((a->FIELD) > (b->FIELD)) - ((a->FIELD) < (b->FIELD))
+
+#define RETURN_ON_DIFFERENT(expr) \
+  do { int ret; if ((ret = (expr))) return ret; } while(0)
+
+// Use memcmp for correct handling of NaNs in fixed values
+#define CHECK_DOUBLE_NAN(FIELD) \
+  RETURN_ON_DIFFERENT(memcmp(&(a->FIELD), &(b->FIELD), sizeof(a->FIELD)))
+
+#define CHECK_STRING(FIELD) \
+  RETURN_ON_DIFFERENT(strncmp(a->FIELD, b->FIELD, sizeof(a->FIELD)))
+
+#define CHECK_STRUCT(PTR_FIELD, CMP_ROUTINE) \
+  RETURN_ON_DIFFERENT(CMP_ROUTINE(a->PTR_FIELD, b->PTR_FIELD))
+
+#define CHECK_NULL_POINTER(FIELD) \
+  RETURN_ON_DIFFERENT((a->FIELD == NULL) - (b->FIELD == NULL))
+
 /**
  * \brief Compares two interpolation stack configuration entries
  *
@@ -150,9 +179,7 @@ static int yac_interp_stack_config_entry_compare(
     "interpolation type is undefined");
 
   // First compare by interpolation type
-  if (a->general.type != b->general.type)
-    return (a->general.type > b->general.type) -
-           (a->general.type < b->general.type);
+  CHECK_ENUM(general.type);
 
   switch(a->general.type) {
     YAC_UNREACHABLE_DEFAULT(
@@ -160,97 +187,67 @@ static int yac_interp_stack_config_entry_compare(
       "invalid interpolation type");
     case (YAC_BERNSTEIN_BEZIER):
       // No parameters to compare for this method
-      return 0;
+      break;
     case (YAC_AVERAGE): {
       // Compare reduction type first
-      if (a->average.reduction_type != b->average.reduction_type)
-        return (a->average.reduction_type > b->average.reduction_type) -
-               (a->average.reduction_type < b->average.reduction_type);
+      CHECK_ENUM(average.reduction_type);
       // Then compare partial_coverage flag
-      return (a->average.partial_coverage > b->average.partial_coverage) -
-             (a->average.partial_coverage < b->average.partial_coverage);
+      CHECK_INT(average.partial_coverage);
+      break;
     }
     case (YAC_RADIAL_BASIS_FUNCTION):
     case (YAC_N_NEAREST_NEIGHBOR): {
       // Compare number of neighbors
-      if (a->n_nearest_neighbor.config.n !=
-          b->n_nearest_neighbor.config.n)
-        return (a->n_nearest_neighbor.config.n >
-                b->n_nearest_neighbor.config.n) -
-               (a->n_nearest_neighbor.config.n <
-                b->n_nearest_neighbor.config.n);
+      CHECK_INT(n_nearest_neighbor.config.n);
       // Compare max_search_distance with tolerance
-      if (fabs(a->n_nearest_neighbor.config.max_search_distance -
-               b->n_nearest_neighbor.config.max_search_distance) > yac_angle_tol)
-        return (a->n_nearest_neighbor.config.max_search_distance >
-                b->n_nearest_neighbor.config.max_search_distance) -
-               (a->n_nearest_neighbor.config.max_search_distance <
-                b->n_nearest_neighbor.config.max_search_distance);
+      CHECK_ANGLE(n_nearest_neighbor.config.max_search_distance);
       // Compare weighting type
-      if (a->n_nearest_neighbor.config.type !=
-          b->n_nearest_neighbor.config.type)
-        return (a->n_nearest_neighbor.config.type >
-                b->n_nearest_neighbor.config.type) -
-               (a->n_nearest_neighbor.config.type <
-                b->n_nearest_neighbor.config.type);
+      CHECK_ENUM(n_nearest_neighbor.config.type);
       // Compare type-specific scale parameter
       switch (a->n_nearest_neighbor.config.type) {
+        YAC_UNREACHABLE_DEFAULT(
+          "ERROR(yac_interp_stack_config_entry_compare): "
+          "invalid n-nearest-neighbour weight type");
         case (YAC_INTERP_NNN_GAUSS):
-          return (a->n_nearest_neighbor.config.data.gauss_scale >
-                  b->n_nearest_neighbor.config.data.gauss_scale) -
-                 (a->n_nearest_neighbor.config.data.gauss_scale <
-                  b->n_nearest_neighbor.config.data.gauss_scale);
+          CHECK_DOUBLE(n_nearest_neighbor.config.data.gauss_scale);
+          break;
         case (YAC_INTERP_NNN_RBF):
-          return (a->n_nearest_neighbor.config.data.rbf_scale >
-                  b->n_nearest_neighbor.config.data.rbf_scale) -
-                 (a->n_nearest_neighbor.config.data.rbf_scale <
-                  b->n_nearest_neighbor.config.data.rbf_scale);
-        default:
+          CHECK_DOUBLE(n_nearest_neighbor.config.data.rbf_scale);
+          break;
+        case (YAC_INTERP_NNN_AVG):
+        case (YAC_INTERP_NNN_DIST):
+        case (YAC_INTERP_NNN_ZERO):
           // For other types, no further parameter to compare
-          return 0;
+          break;
       };
+      break;
     }
     case (YAC_CONSERVATIVE): {
       // Compare conservative interpolation parameters in order of significance
       // 1. Order of the conservative method (1=first order, 2=second order)
-      if (a->conservative.order != b->conservative.order)
-        return (a->conservative.order > b->conservative.order) -
-               (a->conservative.order < b->conservative.order);
+      CHECK_INT(conservative.order);
 
       // 2. Enforced conservation flag (0=off, 1=on)
       //    If true, weights are scaled to sum to 1.0 (only for first order)
-      if (a->conservative.enforced_conserv != b->conservative.enforced_conserv)
-        return (a->conservative.enforced_conserv >
-                b->conservative.enforced_conserv) -
-               (a->conservative.enforced_conserv <
-                b->conservative.enforced_conserv);
+      CHECK_INT(conservative.enforced_conserv);
 
       // 3. Partial coverage flag (0=off, 1=on)
       //    If false, target cells not fully covered by source cells are
       //    not interpolated
-      if (a->conservative.partial_coverage != b->conservative.partial_coverage)
-        return (a->conservative.partial_coverage >
-                b->conservative.partial_coverage) -
-               (a->conservative.partial_coverage <
-                b->conservative.partial_coverage);
+      CHECK_INT(conservative.partial_coverage);
 
       // 4. Area normalisation method (destarea, fracarea, ...)
       //    See SCRIP documentation for details
-      return (a->conservative.normalisation > b->conservative.normalisation) -
-             (a->conservative.normalisation < b->conservative.normalisation);
+      CHECK_ENUM(conservative.normalisation);
+      break;
     }
     case (YAC_SOURCE_TO_TARGET_MAP): {
-      int ret;
       // 1. Compare the default configuration for source-to-target mapping
-      if ((ret =
-             yac_interp_spmap_config_compare(
-               a->spmap.default_config, b->spmap.default_config))) return ret;
+      CHECK_STRUCT(spmap.default_config, yac_interp_spmap_config_compare);
 
       // 2. Compare presence/absence of overwrite config lists
       //    (NULL means no overwrites defined)
-      if ((ret =
-             (a->spmap.overwrite_configs == NULL) -
-             (b->spmap.overwrite_configs == NULL))) return ret;
+      CHECK_NULL_POINTER(spmap.overwrite_configs);
 
       // 3. If overwrite configs exist, compare each entry in order
       if (a->spmap.overwrite_configs != NULL) {
@@ -258,135 +255,111 @@ static int yac_interp_stack_config_entry_compare(
             (a->spmap.overwrite_configs[i] != NULL) ||
             (b->spmap.overwrite_configs[i] != NULL); ++i) {
           // Compare presence/absence of each overwrite config
-          if ((ret =
-                (a->spmap.overwrite_configs[i] == NULL) -
-                (b->spmap.overwrite_configs[i] == NULL))) return ret;
+          CHECK_NULL_POINTER(spmap.overwrite_configs[i]);
           // Compare the actual overwrite config content
-          if ((ret =
-                yac_spmap_overwrite_config_compare(
-                  a->spmap.overwrite_configs[i],
-                  b->spmap.overwrite_configs[i]))) return ret;
+          CHECK_STRUCT(spmap.overwrite_configs[i],
+                       yac_spmap_overwrite_config_compare);
         }
       }
-      // All configs are equal
-      return 0;
+      break;
     }
     case (YAC_FIXED_VALUE): {
       // Use memcmp for correct handling of NaNs in fixed values
-      return
-        memcmp(&(a->fixed.value), &(b->fixed.value), sizeof(a->fixed.value));
+      CHECK_DOUBLE_NAN(fixed.value);
+      break;
     }
     case (YAC_USER_FILE): {
       // Compare user file interpolation options:
       // 1. on_missing_file: behavior if file is missing (error/continue)
-      if (a->user_file.on_missing_file != b->user_file.on_missing_file)
-        return (a->user_file.on_missing_file >
-                b->user_file.on_missing_file) -
-               (a->user_file.on_missing_file <
-                b->user_file.on_missing_file);
+      CHECK_ENUM(user_file.on_missing_file);
       // 2. on_success: behavior if file is successfully read (stop/continue)
-      if (a->user_file.on_success != b->user_file.on_success)
-        return (a->user_file.on_success >
-                b->user_file.on_success) -
-               (a->user_file.on_success <
-                b->user_file.on_success);
+      CHECK_ENUM(user_file.on_success);
       // 3. filename: path to the weight file (lexical comparison)
-      return strcmp(a->user_file.filename, b->user_file.filename);
+      CHECK_STRING(user_file.filename);
+      break;
     }
     case (YAC_CHECK): {
       // Compare check method configuration:
       // 1. constructor_key: identifies the constructor callback
-      int ret;
-      if ((ret = strncmp(a->check.constructor_key, b->check.constructor_key,
-                         sizeof(a->check.constructor_key)))) return ret;
+      CHECK_STRING(check.constructor_key);
       // 2. do_search_key: identifies the do_search callback
-      return
-        strncmp(
-          a->check.do_search_key, b->check.do_search_key,
-          sizeof(a->check.do_search_key));
+      CHECK_STRING(check.do_search_key);
+      break;
     };
     case (YAC_CREEP): {
       // Compare creep fill interpolation parameter:
       // creep_distance: number of iterations for extrapolation
-      return
-        (a->creep.creep_distance > b->creep.creep_distance) -
-        (a->creep.creep_distance < b->creep.creep_distance);
+      CHECK_INT(creep.creep_distance);
+      break;
     }
     case (YAC_USER_CALLBACK): {
       // Compare user callback interpolation:
       // func_compute_weights_key: string key for user weight callback
-      return strcmp(a->user_callback.func_compute_weights_key,
-                    b->user_callback.func_compute_weights_key);
+      CHECK_STRING(user_callback.func_compute_weights_key);
+      break;
     }
     case (YAC_NEAREST_CORNER_CELLS): {
       // Compare nearest corner cells interpolation options:
       // 1. weight_type: averaging/weighting method
-      if (a->nearest_corner_cells.weight_type !=
-          b->nearest_corner_cells.weight_type)
-        return (a->nearest_corner_cells.weight_type >
-                b->nearest_corner_cells.weight_type) -
-               (a->nearest_corner_cells.weight_type <
-                b->nearest_corner_cells.weight_type);
+      CHECK_ENUM(nearest_corner_cells.weight_type);
       // 2. partial_coverage: allow partial source cell coverage
-      return (a->nearest_corner_cells.partial_coverage >
-              b->nearest_corner_cells.partial_coverage) -
-             (a->nearest_corner_cells.partial_coverage <
-              b->nearest_corner_cells.partial_coverage);
+      CHECK_INT(nearest_corner_cells.partial_coverage);
+      break;
     }
     case (YAC_DISTANCE_NEAREST_NEIGHBOR): {
       // Compare distance-based nearest neighbor interpolation options:
       // 1. Weighting type (AVG, DIST, GAUSS, RBF, ...)
-      if (a->distance_nearest_neighbor.config.type !=
-          b->distance_nearest_neighbor.config.type)
-        return (a->distance_nearest_neighbor.config.type >
-                b->distance_nearest_neighbor.config.type) -
-               (a->distance_nearest_neighbor.config.type <
-                b->distance_nearest_neighbor.config.type);
+      CHECK_ENUM(distance_nearest_neighbor.config.type);
       // 2. Radius type (fixed or cell-area scaled)
-      if (a->distance_nearest_neighbor.config.radius_type !=
-          b->distance_nearest_neighbor.config.radius_type)
-        return (a->distance_nearest_neighbor.config.radius_type >
-                b->distance_nearest_neighbor.config.radius_type) -
-               (a->distance_nearest_neighbor.config.radius_type <
-                b->distance_nearest_neighbor.config.radius_type);
+      CHECK_ENUM(distance_nearest_neighbor.config.radius_type);
       // 3. Compare radius value (fixed or scale, with tolerance)
-      if (a->distance_nearest_neighbor.config.radius_type ==
-          YAC_INTERP_DNN_RADIUS_FIXED) {
-        if (fabs(a->distance_nearest_neighbor.config.radius.fixed -
-                 b->distance_nearest_neighbor.config.radius.fixed) >
-            yac_angle_tol)
-          return (a->distance_nearest_neighbor.config.radius.fixed >
-                  b->distance_nearest_neighbor.config.radius.fixed) -
-                 (a->distance_nearest_neighbor.config.radius.fixed <
-                  b->distance_nearest_neighbor.config.radius.fixed);
-      } else {
-        if (fabs(a->distance_nearest_neighbor.config.radius.scale -
-                 b->distance_nearest_neighbor.config.radius.scale) >
-            yac_angle_tol)
-          return (a->distance_nearest_neighbor.config.radius.scale >
-                  b->distance_nearest_neighbor.config.radius.scale) -
-                 (a->distance_nearest_neighbor.config.radius.scale <
-                  b->distance_nearest_neighbor.config.radius.scale);
+      switch (a->distance_nearest_neighbor.config.radius_type) {
+        YAC_UNREACHABLE_DEFAULT(
+          "ERROR(yac_interp_stack_config_entry_compare): "
+          "invalid distance-nearest-neighbour radius type");
+        case (YAC_INTERP_DNN_RADIUS_FIXED): {
+          CHECK_ANGLE(distance_nearest_neighbor.config.radius.fixed);
+          break;
+        }
+        case (YAC_INTERP_DNN_RADIUS_CELL_AREA): {
+          CHECK_ANGLE(distance_nearest_neighbor.config.radius.scale);
+          break;
+        }
       }
       // 4. Compare scale parameter for GAUSS/RBF types
       switch (a->distance_nearest_neighbor.config.type) {
+        YAC_UNREACHABLE_DEFAULT(
+          "ERROR(yac_interp_stack_config_entry_compare): "
+          "invalid distance-nearest-neighbour radius type");
         case (YAC_INTERP_DNN_WEIGHT_GAUSS):
-          return (a->distance_nearest_neighbor.config.scale.gauss >
-                  b->distance_nearest_neighbor.config.scale.gauss) -
-                 (a->distance_nearest_neighbor.config.scale.gauss <
-                  b->distance_nearest_neighbor.config.scale.gauss);
+          CHECK_DOUBLE(distance_nearest_neighbor.config.scale.gauss);
+          break;
         case (YAC_INTERP_DNN_WEIGHT_RBF):
-          return (a->distance_nearest_neighbor.config.scale.rbf >
-                  b->distance_nearest_neighbor.config.scale.rbf) -
-                 (a->distance_nearest_neighbor.config.scale.rbf <
-                  b->distance_nearest_neighbor.config.scale.rbf);
-        default:
-          // For AVG/DIST, no further parameter to compare
-          return 0;
+          CHECK_DOUBLE(distance_nearest_neighbor.config.scale.rbf);
+          break;
+        case (YAC_INTERP_DNN_WEIGHT_AVG):
+        case (YAC_INTERP_DNN_WEIGHT_DIST):
+          // nothing to compare
+          break;
       };
+      break;
     }
-  };
+  }; // switch interpolation type
+
+  // no difference between interpolation stack entries was found
+  return 0;
 }
+
+#undef CHECK_BASIC
+#undef CHECK_INT
+#undef CHECK_DOUBLE
+#undef CHECK_ENUM
+#undef CHECK_ANGLE
+#undef RETURN_ON_DIFFERENT
+#undef CHECK_DOUBLE_NAN
+#undef CHECK_STRING
+#undef CHECK_STRUCT
+#undef CHECK_NULL_POINTER
 
 int yac_interp_stack_config_compare(void const * a_, void const * b_) {
 
