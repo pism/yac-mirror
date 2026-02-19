@@ -523,6 +523,8 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
   yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &dbl_pack_size), comm);
 
+  size_t pack_size = 0;
+
   YAC_ASSERT(
     entry->general.type != YAC_UNDEFINED,
     "ERROR(yac_interp_stack_config_get_entry_pack_size): "
@@ -532,69 +534,83 @@ static size_t yac_interp_stack_config_get_entry_pack_size(
       "ERROR(yac_interp_stack_config_get_entry_pack_size): "
       "invalid interpolation type");
     case (YAC_AVERAGE):
-      return (size_t)int_pack_size + // type
-             (size_t)int_pack_size + // reduction_type
-             (size_t)int_pack_size;  // partial_coverage
+      pack_size = (size_t)int_pack_size + // type
+                  (size_t)int_pack_size + // reduction_type
+                  (size_t)int_pack_size;  // partial_coverage
+      break;
     case (YAC_RADIAL_BASIS_FUNCTION):
     case (YAC_N_NEAREST_NEIGHBOR):
-      return (size_t)int_pack_size + // type
-             (size_t)int_pack_size + // weight_type
-             (size_t)int_pack_size + // n
-             (size_t)dbl_pack_size + // max_search_distance
-             (size_t)dbl_pack_size;  // scale
+      pack_size = (size_t)int_pack_size + // type
+                  (size_t)int_pack_size + // weight_type
+                  (size_t)int_pack_size + // n
+                  (size_t)dbl_pack_size + // max_search_distance
+                  (size_t)dbl_pack_size;  // scale
+      break;
     case (YAC_CONSERVATIVE):
-      return (size_t)int_pack_size + // type
-             (size_t)int_pack_size + // order
-             (size_t)int_pack_size + // enforced_conserv
-             (size_t)int_pack_size + // partial_coverage
-             (size_t)int_pack_size;  // normalisation
+      pack_size = (size_t)int_pack_size + // type
+                  (size_t)int_pack_size + // order
+                  (size_t)int_pack_size + // enforced_conserv
+                  (size_t)int_pack_size + // partial_coverage
+                  (size_t)int_pack_size;  // normalisation
+      break;
     case (YAC_SOURCE_TO_TARGET_MAP):
-      return (size_t)int_pack_size + // type
-             yac_interp_spmap_config_get_pack_size(
-               entry->spmap.default_config, comm) +
-             yac_spmap_overwrite_configs_get_pack_size(
-               (struct yac_spmap_overwrite_config const * const *)
-                 entry->spmap.overwrite_configs, comm);
+      pack_size = (size_t)int_pack_size + // type
+                  yac_interp_spmap_config_get_pack_size(
+                    entry->spmap.default_config, comm) +
+                  yac_spmap_overwrite_configs_get_pack_size(
+                    (struct yac_spmap_overwrite_config const * const *)
+                      entry->spmap.overwrite_configs, comm);
+      break;
     case (YAC_FIXED_VALUE):
-      return (size_t)int_pack_size + // type
-             (size_t)dbl_pack_size;  // value
+      pack_size = (size_t)int_pack_size + // type
+                  (size_t)dbl_pack_size;  // value
+      break;
     case (YAC_BERNSTEIN_BEZIER):
-      return (size_t)int_pack_size;  // type
+      pack_size = (size_t)int_pack_size;  // type
+      break;
     case (YAC_USER_FILE):
-      return (size_t)int_pack_size + // type
-             (size_t)int_pack_size + // on_missing_file
-             (size_t)int_pack_size + // on_success
-             yac_string_get_pack_size(
-               "yac_interp_stack_config_get_entry_pack_size",
-               entry->user_file.filename, comm, 0);
+      pack_size = (size_t)int_pack_size + // type
+                  (size_t)int_pack_size + // on_missing_file
+                  (size_t)int_pack_size + // on_success
+                  yac_string_get_pack_size(
+                    "yac_interp_stack_config_get_entry_pack_size",
+                    entry->user_file.filename, comm, 0);
+      break;
     case (YAC_CHECK):
-      return (size_t)int_pack_size + // type
-             yac_string_get_pack_size(
-               "yac_interp_stack_config_get_entry_pack_size",
-               entry->check.constructor_key, comm, 0) + // constructor_key
-             yac_string_get_pack_size(
-               "yac_interp_stack_config_get_entry_pack_size",
-               entry->check.do_search_key, comm, 0);    // do_search_key
+      pack_size = (size_t)int_pack_size + // type
+                  yac_string_get_pack_size(
+                    "yac_interp_stack_config_get_entry_pack_size",
+                    entry->check.constructor_key, comm, 0) + // constructor_key
+                  yac_string_get_pack_size(
+                    "yac_interp_stack_config_get_entry_pack_size",
+                    entry->check.do_search_key, comm, 0);    // do_search_key
+      break;
     case (YAC_CREEP):
-      return (size_t)int_pack_size + // type
-             (size_t)int_pack_size;  // creep_distance
+      pack_size = (size_t)int_pack_size + // type
+                  (size_t)int_pack_size;  // creep_distance
+      break;
     case (YAC_USER_CALLBACK):
-      return (size_t)int_pack_size + // type
-             yac_string_get_pack_size(
-               "yac_interp_stack_config_get_entry_pack_size",
-               entry->user_callback.func_compute_weights_key, comm, 0);
-            // func_compute_weights_key
+      pack_size = (size_t)int_pack_size + // type
+                  yac_string_get_pack_size(
+                    "yac_interp_stack_config_get_entry_pack_size",
+                    entry->user_callback.func_compute_weights_key, comm, 0);
+                 // func_compute_weights_key
+      break;
     case (YAC_NEAREST_CORNER_CELLS):
-      return (size_t)int_pack_size + // type
-             (size_t)int_pack_size + // weight_type
-             (size_t)int_pack_size;  // partial_coverage
+      pack_size = (size_t)int_pack_size + // type
+                  (size_t)int_pack_size + // weight_type
+                  (size_t)int_pack_size;  // partial_coverage
+      break;
     case (YAC_DISTANCE_NEAREST_NEIGHBOR):
-      return (size_t)int_pack_size + // type
-             (size_t)int_pack_size + // weight_type
-             (size_t)int_pack_size + // radius_type
-             (size_t)dbl_pack_size + // radius (fixed or scale)
-             (size_t)dbl_pack_size;  // scale (gauss or rbf)
+      pack_size = (size_t)int_pack_size + // type
+                  (size_t)int_pack_size + // weight_type
+                  (size_t)int_pack_size + // radius_type
+                  (size_t)dbl_pack_size + // radius (fixed or scale)
+                  (size_t)dbl_pack_size;  // scale (gauss or rbf)
+      break;
   }
+
+  return pack_size;
 }
 
 size_t yac_interp_stack_config_get_pack_size(
