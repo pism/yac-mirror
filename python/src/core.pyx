@@ -55,7 +55,6 @@ cdef extern from "yac_core.h" nogil:
     cdef yac_interp_ncc_weight_type YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT
     cdef int YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT
 
-cdef extern from "interpolation/methods/interp_method_dnn.h":
     cpdef enum yac_interp_dnn_weight_type:
         YAC_INTERP_DNN_WEIGHT_AVG
         YAC_INTERP_DNN_WEIGHT_DIST
@@ -69,7 +68,6 @@ cdef extern from "interpolation/methods/interp_method_dnn.h":
     cdef double YAC_INTERP_DNN_SEARCH_DISTANCE_DEFAULT
     cdef double YAC_INTERP_DNN_SCALE_DEFAULT
 
-cdef extern from "interpolation/methods/interp_method_conserv.h":
     cpdef enum yac_interp_method_conserv_normalisation:
         YAC_INTERP_CONSERV_DESTAREA
         YAC_INTERP_CONSERV_FRACAREA
