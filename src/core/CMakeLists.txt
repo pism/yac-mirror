@@ -42,7 +42,9 @@ add_library(
   interpolation/methods/interp_method_hcsbb.c
   interpolation/methods/interp_method_ncc.c
   interpolation/methods/interp_method_nnn.c
+  interpolation/methods/interp_method_dnn.c
   interpolation/methods/interp_method_spmap.c
+  interpolation/methods/interp_method_utils.c
   interpolation/operators/interp_operator.c
   interpolation/operators/interp_operator_direct.c
   interpolation/operators/interp_operator_direct_mf.c
@@ -89,6 +91,7 @@ set(yac_core_h_headers
     interpolation/methods/interp_method_creep.h
     interpolation/methods/interp_method_ncc.h
     interpolation/methods/interp_method_nnn.h
+    interpolation/methods/interp_method_dnn.h
     interpolation/methods/interp_method_fixed.h
     interpolation/methods/interp_method_file.h
     interpolation/methods/interp_method_hcsbb.h
