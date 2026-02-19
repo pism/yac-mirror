@@ -659,8 +659,8 @@ cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo \
 Build and test:
 
 \code
-cmake --build .
-ctest --output-on-failure
+cmake --build . --parallel 8
+ctest --output-on-failure --parallel 8
 \endcode
 
 Install:
