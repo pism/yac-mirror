@@ -6,7 +6,7 @@
  * \page interp_methods Interpolation methods
 
 \section intro_interp_methods Introduction
- 
+
 YAC implements a number of interpolation methods. All available
 interpolation methods are compatible with all grids supported
 by YAC. An interpolation that is defined in the coupling
@@ -14,7 +14,7 @@ configuration (generated through the interface and/or read in from a
 \ref yaml_file "configuration file") consists of an interpolation
 stack (\ref interp_stack), which in turn consists of a number of
 interpolation methods.
- 
+
 \section method_list List of interpolation methods
 
 - \subpage interp_method_avg
@@ -24,6 +24,7 @@ interpolation methods.
 - \subpage interp_method_fixed
 - \subpage interp_method_hcsbb
 - \subpage interp_method_nnn
+- \subpage interp_method_dnn
 - \subpage interp_method_rbf
 - \subpage interp_method_spmap
 - \subpage interp_method_creep
@@ -515,6 +516,138 @@ interpolation:
  */
 
 /**
+ * \page interp_method_dnn Distance-Nearest-Neighbour interpolation
+   \tableofcontents
+
+\section dnn_desc Description
+
+This method supports source and target fields that are defined on points at the
+grid corners, cells, or edges.
+
+For each target point, this method searches for all source points within
+a specified search distance (bounding circle) around the target point. Using
+the weighting method selected by the user, the interpolation stencil will be
+generated from the identified source points.
+
+Grid connection information is not taken into account by this
+interpolation method.
+
+There are different methods for defining the search distance for each target
+point  \ref interp_method_dnn_search_distance "see search distance".
+
+The key difference between Distance-Nearest-Neighbour (DNN) and
+\ref interp_method_nnn "N-Nearest-Neighbour (NNN)" is how source points
+are selected for interpolation. NNN searches for a fixed number of nearest
+source points (n) for each target point, resulting in a variable search
+distance but constant stencil size. In contrast, DNN searches within a
+specified distance around each target point, resulting in a variable number
+of source points depending on the local source point density. This makes
+DNN particularly suitable for grids with highly variable resolution or
+when adaptive stencil sizes based on target cell geometry are desired.
+
+Remark: Here distances between two points on the surface of a unit sphere
+are defined as the angle between two vectors that point from the center of
+the sphere to the two points. In the configuration file, these distances have
+to be provided in degree.
+
+\section dnn_opt Options
+
+- Weighting method (default: `weighted: distance_weighted`)
+
+  - arithmetic_average
+
+    Simple average of all source points within the search distance
+
+  - distance_weighted
+
+    Inverse distance weighting
+
+  - gauss_weighted
+
+    Gaussian filter
+
+    This method has an additional optional scaling parameter.
+    Through empirical tests a good default value has be determined.
+    (default: `gauss_scale: YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT`)
+
+  - rbf
+
+    Radial basis function weighted average
+
+    This method has an additional optional scaling parameter.
+    (default: `rbf_scale: YAC_INTERP_DNN_RBF_SCALE_DEFAULT`)
+
+- Search distance (default: `search_distance:cell_area:1.0`)
+   \anchor interp_method_dnn_search_distance
+
+  The search distance can be specified either as a fixed value in degree or
+  computed from the target cell area.
+
+  - Fixed search distance (`fixed`; no default)
+
+    Valid range: 0.0 < radius <= 180.0
+
+    Use a fixed search distance (in degree) around each target point.
+
+  - Target cell area based (`cell_area`; no default)
+
+    Valid range: 0.0 <= scale
+
+    Compute the search distance from the target cell area. The search distance
+    is calculated as the polar angle of a spherical cap with the same area
+    as the target cell, multiplied by the scale factor specified in the
+    radius parameter.
+
+    When using this option, the target field must be defined on points at
+    cell centers.
+
+\section dnn_remarks Remarks
+
+Target points for which no source points are found within the search
+distance will not be interpolated by this method.
+
+This method is particularly useful when:
+- The number of source points within a region varies significantly
+- You want to interpolate based on a physical distance rather than a
+  fixed number of points
+- The target cell size varies and you want adaptive search radii
+- You want to smooth out small-scale features from a high-resolution source
+  field by selecting a search distance larger than these features, effectively
+  averaging them out and reducing high-frequency noise
+
+\section dnn_yaml YAML example
+
+Example using default values:
+
+\code{.yaml}
+interpolation:
+  - dnn
+\endcode
+
+Example with fixed radius and weighting using arithmetic average:
+
+\code{.yaml}
+interpolation:
+  - dnn:
+      weighted: arithmetic_average
+      search_distance:
+        fixed: 1.0 # 1 degree * 40000km / 360 = 111km
+\endcode
+
+Example with cell area-based radius and gauss filter based weighting:
+
+\code{.yaml}
+interpolation:
+  - dnn:
+      weighted: gauss_weighted
+      gauss_scale: 1.0
+      search_distance:
+        cell_area: 2.0
+\endcode
+
+ */
+
+/**
  * \page interp_method_rbf Radial basis function interpolation
    \tableofcontents
 
@@ -802,7 +935,7 @@ to be provided in degree.
   `spread_distance`, `max_search_distance`, and `weighted` parameters can
   be overwritten.
 
-  This list will be processed from top to bottom. The associated configuration 
+  This list will be processed from top to bottom. The associated configuration
   will be applied to all source points of a given region. Each source point will
   only be processed at most once for the first match. Later matches will be ignored.
 
