@@ -187,6 +187,40 @@ int main (void) {
             nnn, interp_nnn_weight_type, counts,
             max_search_distance, scales)))))
 
+  // compare dnn config
+  //  for YAC_INTERP_DNN_AVG and YAC_INTERP_DNN_DIST
+  //  the scale parameter is being ignored
+  FOREACH_ENUM(
+    interp_dnn_weight_type,
+    ARGS(YAC_INTERP_DNN_WEIGHT_AVG, YAC_INTERP_DNN_WEIGHT_DIST),
+    FOREACH_ENUM(
+      interp_dnn_radius_type,
+      ARGS(YAC_INTERP_DNN_RADIUS_FIXED, YAC_INTERP_DNN_RADIUS_CELL_AREA),
+      FOREACH_DBLE(
+        radiuses, ARGS(0.0, M_PI_2),
+        FOREACH_DBLE(
+          scales, -1.0,
+          CHECK_STACKS(
+            dnn, interp_dnn_weight_type, interp_dnn_radius_type,
+            radiuses, scales)))))
+
+  // compare dnn config
+  //   for YAC_INTERP_DNN_GAUSS and YAC_INTERP_DNN_RBF the scale
+  //   parameter is being interpreted
+  FOREACH_ENUM(
+    interp_dnn_weight_type,
+    ARGS(YAC_INTERP_DNN_WEIGHT_GAUSS, YAC_INTERP_DNN_WEIGHT_RBF),
+    FOREACH_ENUM(
+      interp_dnn_radius_type,
+      ARGS(YAC_INTERP_DNN_RADIUS_FIXED, YAC_INTERP_DNN_RADIUS_CELL_AREA),
+      FOREACH_DBLE(
+        radiuses, ARGS(0.0, M_PI_2),
+        FOREACH_DBLE(
+          scales, ARGS(0.5, 1.0),
+          CHECK_STACKS(
+            dnn, interp_dnn_weight_type, interp_dnn_radius_type,
+            radiuses, scales)))))
+
   // compare conservative config
   FOREACH_INT(
     order, ARGS(1,2),
@@ -482,6 +516,7 @@ int main (void) {
 
     yac_interp_weights_delete(weights);
     yac_interp_method_delete(method_stack);
+    free(method_stack);
     for (size_t i = 0; i < OVERWRITE_CONFIG_COUNT; ++i)
       yac_spmap_overwrite_config_delete(overwrite_configs[i]);
     yac_interp_grid_delete(interp_grid);

@@ -11,6 +11,7 @@
 #include "methods/interp_method_creep.h"
 #include "methods/interp_method_ncc.h"
 #include "methods/interp_method_nnn.h"
+#include "methods/interp_method_dnn.h"
 #include "methods/interp_method_fixed.h"
 #include "methods/interp_method_file.h"
 #include "methods/interp_method_hcsbb.h"
@@ -23,19 +24,20 @@
 #define YAC_MAX_FILE_NAME_LENGTH (512)
 
 enum yac_interpolation_list {
-   YAC_UNDEFINED             = 0,
-   YAC_AVERAGE               = 1,
-   YAC_N_NEAREST_NEIGHBOR    = 2,
-   YAC_CONSERVATIVE          = 3,
-   YAC_SOURCE_TO_TARGET_MAP  = 4,
-   YAC_FIXED_VALUE           = 5,
-   YAC_USER_FILE             = 6,
-   YAC_CHECK                 = 7,
-   YAC_BERNSTEIN_BEZIER      = 8,
-   YAC_RADIAL_BASIS_FUNCTION = 9,
-   YAC_CREEP                 = 10,
-   YAC_USER_CALLBACK         = 11,
-   YAC_NEAREST_CORNER_CELLS  = 12,
+   YAC_UNDEFINED                 = 0,
+   YAC_AVERAGE                   = 1,
+   YAC_N_NEAREST_NEIGHBOR        = 2,
+   YAC_CONSERVATIVE              = 3,
+   YAC_SOURCE_TO_TARGET_MAP      = 4,
+   YAC_FIXED_VALUE               = 5,
+   YAC_USER_FILE                 = 6,
+   YAC_CHECK                     = 7,
+   YAC_BERNSTEIN_BEZIER          = 8,
+   YAC_RADIAL_BASIS_FUNCTION     = 9,
+   YAC_CREEP                     = 10,
+   YAC_USER_CALLBACK             = 11,
+   YAC_NEAREST_CORNER_CELLS      = 12,
+   YAC_DISTANCE_NEAREST_NEIGHBOR = 13,
 };
 
 struct yac_interp_stack_config;
@@ -53,6 +55,11 @@ void yac_interp_stack_config_add_average(
 void yac_interp_stack_config_add_ncc(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_ncc_weight_type type, int partial_coverage);
+void yac_interp_stack_config_add_dnn(
+  struct yac_interp_stack_config * interp_stack_config,
+  enum yac_interp_dnn_weight_type type,
+  enum yac_interp_dnn_radius_type radius_type,
+  double radius, double scale);
 void yac_interp_stack_config_add_nnn(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_nnn_weight_type type, size_t n,

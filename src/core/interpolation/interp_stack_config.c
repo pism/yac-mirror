@@ -70,6 +70,10 @@ union yac_interp_stack_config_entry {
     enum yac_interp_ncc_weight_type weight_type;
     int partial_coverage;
   } nearest_corner_cells;
+  struct {
+    enum yac_interpolation_list type;
+    struct yac_dnn_config config;
+  } distance_nearest_neighbor;
 };
 
 struct yac_interp_stack_config {
@@ -124,6 +128,7 @@ static inline void check_interpolation_type(
     (type == YAC_CREEP) ||
     (type == YAC_USER_CALLBACK) ||
     (type == YAC_NEAREST_CORNER_CELLS) ||
+    (type == YAC_DISTANCE_NEAREST_NEIGHBOR) ||
     (type == YAC_UNDEFINED),
     "ERROR(%s): invalid interpolation type", routine)
 }
@@ -289,6 +294,52 @@ static int yac_interp_stack_config_entry_compare(
               b->nearest_corner_cells.partial_coverage) -
              (a->nearest_corner_cells.partial_coverage <
               b->nearest_corner_cells.partial_coverage);
+    }
+    case (YAC_DISTANCE_NEAREST_NEIGHBOR): {
+      if (a->distance_nearest_neighbor.config.type !=
+          b->distance_nearest_neighbor.config.type)
+        return (a->distance_nearest_neighbor.config.type >
+                b->distance_nearest_neighbor.config.type) -
+               (a->distance_nearest_neighbor.config.type <
+                b->distance_nearest_neighbor.config.type);
+      if (a->distance_nearest_neighbor.config.radius_type !=
+          b->distance_nearest_neighbor.config.radius_type)
+        return (a->distance_nearest_neighbor.config.radius_type >
+                b->distance_nearest_neighbor.config.radius_type) -
+               (a->distance_nearest_neighbor.config.radius_type <
+                b->distance_nearest_neighbor.config.radius_type);
+      if (a->distance_nearest_neighbor.config.radius_type ==
+          YAC_INTERP_DNN_RADIUS_FIXED) {
+        if (fabs(a->distance_nearest_neighbor.config.radius.fixed -
+                 b->distance_nearest_neighbor.config.radius.fixed) >
+            yac_angle_tol)
+          return (a->distance_nearest_neighbor.config.radius.fixed >
+                  b->distance_nearest_neighbor.config.radius.fixed) -
+                 (a->distance_nearest_neighbor.config.radius.fixed <
+                  b->distance_nearest_neighbor.config.radius.fixed);
+      } else {
+        if (fabs(a->distance_nearest_neighbor.config.radius.scale -
+                 b->distance_nearest_neighbor.config.radius.scale) >
+            yac_angle_tol)
+          return (a->distance_nearest_neighbor.config.radius.scale >
+                  b->distance_nearest_neighbor.config.radius.scale) -
+                 (a->distance_nearest_neighbor.config.radius.scale <
+                  b->distance_nearest_neighbor.config.radius.scale);
+      }
+      switch (a->distance_nearest_neighbor.config.type) {
+        case (YAC_INTERP_DNN_WEIGHT_GAUSS):
+          return (a->distance_nearest_neighbor.config.scale.gauss >
+                  b->distance_nearest_neighbor.config.scale.gauss) -
+                 (a->distance_nearest_neighbor.config.scale.gauss <
+                  b->distance_nearest_neighbor.config.scale.gauss);
+        case (YAC_INTERP_DNN_WEIGHT_RBF):
+          return (a->distance_nearest_neighbor.config.scale.rbf >
+                  b->distance_nearest_neighbor.config.scale.rbf) -
+                 (a->distance_nearest_neighbor.config.scale.rbf <
+                  b->distance_nearest_neighbor.config.scale.rbf);
+        default:
+          return 0;
+      };
     }
   };
 }
@@ -1008,6 +1059,46 @@ void yac_interp_stack_config_add_ncc_f2c(
   yac_interp_stack_config_add_ncc(
     interp_stack_config, (enum yac_interp_ncc_weight_type)weight_type,
     partial_coverage);
+}
+
+void yac_interp_stack_config_add_dnn(
+  struct yac_interp_stack_config * interp_stack_config,
+  enum yac_interp_dnn_weight_type type,
+  enum yac_interp_dnn_radius_type radius_type,
+  double radius, double scale) {
+
+  union yac_interp_stack_config_entry * entry =
+    yac_interp_stack_config_add_entry(interp_stack_config);
+
+  entry->distance_nearest_neighbor.type = YAC_DISTANCE_NEAREST_NEIGHBOR;
+  entry->distance_nearest_neighbor.config.type = type;
+  entry->distance_nearest_neighbor.config.radius_type = radius_type;
+  switch (radius_type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_interp_stack_config_add_dnn): invalid radius type");
+    case (YAC_INTERP_DNN_RADIUS_FIXED): {
+      entry->distance_nearest_neighbor.config.radius.fixed = radius;
+      break;
+    }
+    case (YAC_INTERP_DNN_RADIUS_CELL_AREA): {
+      entry->distance_nearest_neighbor.config.radius.scale = radius;
+      break;
+    }
+  }
+  switch (type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_interp_stack_config_add_dnn): invalid weight type");
+    case (YAC_INTERP_DNN_WEIGHT_AVG):
+    case (YAC_INTERP_DNN_WEIGHT_DIST):
+    case (YAC_INTERP_DNN_WEIGHT_RBF): {
+      entry->distance_nearest_neighbor.config.scale.rbf = scale;
+      break;
+    }
+    case (YAC_INTERP_DNN_WEIGHT_GAUSS): {
+      entry->distance_nearest_neighbor.config.scale.gauss = scale;
+      break;
+    }
+  }
 }
 
 void yac_interp_stack_config_add_nnn(
