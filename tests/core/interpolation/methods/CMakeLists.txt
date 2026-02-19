@@ -42,7 +42,7 @@ yac_add_test(
 yac_add_test(
   NAME "test_interp_method_dnn_parallel"
   MPI_PROCS 5
-  LINK yaxt::yaxt_c
+  LINK yaxt::yaxt_c LAPACK::LAPACK
 )
 yac_add_test(
   NAME "test_interp_method_rbf_parallel"
