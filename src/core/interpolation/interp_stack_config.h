@@ -130,6 +130,11 @@ void yac_interp_stack_config_entry_get_average(
 void yac_interp_stack_config_entry_get_ncc(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_ncc_weight_type * type, int * partial_coverage);
+void yac_interp_stack_config_entry_get_dnn(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  enum yac_interp_dnn_weight_type * type,
+  enum yac_interp_dnn_radius_type * radius_type,
+  double * radius, double * scale);
 void yac_interp_stack_config_entry_get_nnn(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_nnn_weight_type * type, size_t * n,

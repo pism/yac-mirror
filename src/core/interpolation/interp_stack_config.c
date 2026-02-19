@@ -1649,6 +1649,49 @@ void yac_interp_stack_config_entry_get_ncc(
     interp_stack_entry->nearest_corner_cells.partial_coverage;
 }
 
+void yac_interp_stack_config_entry_get_dnn(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  enum yac_interp_dnn_weight_type * type,
+  enum yac_interp_dnn_radius_type * radius_type,
+  double * radius, double * scale) {
+
+  YAC_ASSERT(
+    (interp_stack_entry->general.type == YAC_DISTANCE_NEAREST_NEIGHBOR),
+    "ERROR(yac_interp_stack_config_entry_get_dnn): "
+    "wrong interpolation stack entry type");
+
+  *type = interp_stack_entry->distance_nearest_neighbor.config.type;
+  *radius_type = interp_stack_entry->distance_nearest_neighbor.config.radius_type;
+  switch (*radius_type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_interp_stack_config_entry_get_dnn): "
+      "invalid radius type");
+    case (YAC_INTERP_DNN_RADIUS_FIXED):{
+      *radius = interp_stack_entry->distance_nearest_neighbor.config.radius.fixed;
+      break;
+    }
+    case (YAC_INTERP_DNN_RADIUS_CELL_AREA):{
+      *radius = interp_stack_entry->distance_nearest_neighbor.config.radius.scale;
+      break;
+    }
+  }
+  switch (*type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_interp_stack_config_entry_get_dnn): "
+      "invalid weight type");
+    case (YAC_INTERP_DNN_WEIGHT_AVG):
+    case (YAC_INTERP_DNN_WEIGHT_DIST):
+    case (YAC_INTERP_DNN_WEIGHT_RBF):{
+      *scale = interp_stack_entry->distance_nearest_neighbor.config.scale.rbf;
+      break;
+    }
+    case (YAC_INTERP_DNN_WEIGHT_GAUSS):{
+      *scale = interp_stack_entry->distance_nearest_neighbor.config.scale.gauss;
+      break;
+    }
+  }
+}
+
 void yac_interp_stack_config_entry_get_nnn(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_nnn_weight_type * type, size_t * n,
