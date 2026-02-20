@@ -459,7 +459,7 @@ test_debian_gcc_openmpi:
 
 # A job to generate HTML pages with the documentation.
 #
-gen_doxy_html:
+gen_doc:
   stage: document
   needs:
     - job: gen_cov_data
@@ -514,8 +514,8 @@ gen_cov_rep:
     PARTITION: shared
     TASK_COUNT: 1
     TIME_LIMIT: "20:00"
-    HTML_SUBDIR: !reference [gen_doxy_html, variables, HTML_SUBDIR]
-    ARTIFACTS_URL: !reference [gen_doxy_html, variables, ARTIFACTS_URL]
+    HTML_SUBDIR: !reference [gen_doc, variables, HTML_SUBDIR]
+    ARTIFACTS_URL: !reference [gen_doc, variables, ARTIFACTS_URL]
     COVERAGE_SUBDIR: ${HTML_SUBDIR}/coverage
     COVERAGE_TESTS_SUBDIR: ${HTML_SUBDIR}/coverage_tests
   before_script:
@@ -595,11 +595,11 @@ deploy_html:
   needs:
     - job: gen_cov_rep
       optional: true
-    - gen_doxy_html
+    - gen_doc
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "master"
   pages:
-    publish: !reference [gen_doxy_html, variables, HTML_SUBDIR]
+    publish: !reference [gen_doc, variables, HTML_SUBDIR]
   script:
     # Due to GitLab limitations, we have to have something:
     - echo "${CI_PAGES_URL}"
