@@ -804,7 +804,10 @@ static void yac_interp_stack_config_pack_entry(
           "ERROR(yac_interp_stack_config_pack_entry): "
           "invalid weight type");
         case (YAC_INTERP_DNN_WEIGHT_AVG):
-        case (YAC_INTERP_DNN_WEIGHT_DIST):
+        case (YAC_INTERP_DNN_WEIGHT_DIST): {
+          // Dummy value
+          scale_value = YAC_INTERP_DNN_DUMMY_SCALE;
+        }
         case (YAC_INTERP_DNN_WEIGHT_RBF):{
           scale_value = entry->distance_nearest_neighbor.config.scale.rbf;
           break;
@@ -1063,7 +1066,12 @@ static void yac_interp_stack_config_unpack_entry(
           "ERROR(yac_interp_stack_config_unpack_entry): "
           "invalid weight type");
         case (YAC_INTERP_DNN_WEIGHT_AVG):
-        case (YAC_INTERP_DNN_WEIGHT_DIST):
+        case (YAC_INTERP_DNN_WEIGHT_DIST): {
+          // to avoid uninitialised data
+          entry->distance_nearest_neighbor.config.scale.rbf =
+            YAC_INTERP_DNN_DUMMY_SCALE;
+          break;
+        }
         case (YAC_INTERP_DNN_WEIGHT_RBF):{
           entry->distance_nearest_neighbor.config.scale.rbf = scale_value;
           break;
@@ -1229,7 +1237,12 @@ void yac_interp_stack_config_add_dnn(
     YAC_UNREACHABLE_DEFAULT(
       "ERROR(yac_interp_stack_config_add_dnn): invalid weight type");
     case (YAC_INTERP_DNN_WEIGHT_AVG):
-    case (YAC_INTERP_DNN_WEIGHT_DIST):
+    case (YAC_INTERP_DNN_WEIGHT_DIST): {
+      // to avoid uninitialised data
+      entry->distance_nearest_neighbor.config.scale.rbf =
+        YAC_INTERP_DNN_DUMMY_SCALE;
+      break;
+    }
     case (YAC_INTERP_DNN_WEIGHT_RBF): {
       entry->distance_nearest_neighbor.config.scale.rbf = scale;
       break;
@@ -1696,7 +1709,9 @@ void yac_interp_stack_config_entry_get_dnn(
       "ERROR(yac_interp_stack_config_entry_get_dnn): "
       "invalid weight type");
     case (YAC_INTERP_DNN_WEIGHT_AVG):
-    case (YAC_INTERP_DNN_WEIGHT_DIST):
+    case (YAC_INTERP_DNN_WEIGHT_DIST): {
+      *scale = YAC_INTERP_DNN_DUMMY_SCALE;
+    }
     case (YAC_INTERP_DNN_WEIGHT_RBF):{
       *scale = interp_stack_entry->distance_nearest_neighbor.config.scale.rbf;
       break;

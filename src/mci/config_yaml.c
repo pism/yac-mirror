@@ -612,9 +612,9 @@ DEF_INTERP_METHOD(nnn,
 // interpolation method distance-nearest neighbor
 DEF_MAP_SUBPARAMS(
   dnn_search_distance,
-  DEF_DEG_PARAM(fixed, -1.0, 0.0, 179.9999),
+  DEF_DEG_PARAM(fixed, YAC_INTERP_DNN_RADIUS_FIXED_DEFAULT, 0.0, 179.9999),
   DEF_DBLE_PARAM(
-    cell_area, YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT, 0.0, DBL_MAX, false))
+    cell_area, YAC_INTERP_DNN_RADIUS_CELL_AREA_DEFAULT, 0.0, DBL_MAX, false))
 DEF_INTERP_METHOD(dnn,
   // Extract parameters from YAML
   enum yac_interp_dnn_weight_type weight_type =
@@ -662,7 +662,7 @@ DEF_INTERP_METHOD(dnn,
     radius = cell_area_value.data.dble_value;
   } else {
     radius_type = YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT;
-    radius = YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT;
+    radius = YAC_INTERP_DNN_RADIUS_DEFAULT;
   }
 
   // Select the appropriate scale based on weight type
@@ -677,7 +677,7 @@ DEF_INTERP_METHOD(dnn,
       break;
     }
     default: {
-      scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT;
+      scale = YAC_INTERP_DNN_SCALE_DEFAULT;
       break;
     }
   }
@@ -739,13 +739,13 @@ DEF_INTERP_METHOD(dnn,
         radius_get / YAC_RAD;
       parameter_value->data.map_values[3].data.map_values[0].is_set = 1;
       parameter_value->data.map_values[3].data.map_values[1].data.dble_value =
-        YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT;
+        YAC_INTERP_DNN_RADIUS_CELL_AREA_DEFAULT;
       parameter_value->data.map_values[3].data.map_values[1].is_set = 0;
       break;
     }
     case (YAC_INTERP_DNN_RADIUS_CELL_AREA): {
       parameter_value->data.map_values[3].data.map_values[0].data.dble_value =
-        -1.0;
+        YAC_INTERP_DNN_RADIUS_FIXED_DEFAULT;
       parameter_value->data.map_values[3].data.map_values[0].is_set = 0;
       parameter_value->data.map_values[3].data.map_values[1].data.dble_value =
         radius_get;

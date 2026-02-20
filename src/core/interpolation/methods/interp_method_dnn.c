@@ -297,8 +297,13 @@ struct interp_method * yac_interp_method_dnn_new(struct yac_dnn_config config) {
     YAC_UNREACHABLE_DEFAULT(
       "ERROR(yac_interp_method_dnn_new): unsupported weighting type");
     case(YAC_INTERP_DNN_WEIGHT_AVG): {
-      method->scale = 0.0;
+      method->scale = YAC_INTERP_DNN_DUMMY_SCALE;
       method->compute_weights = yac_interp_compute_weights_avg;
+      break;
+    }
+    case(YAC_INTERP_DNN_WEIGHT_DIST): {
+      method->scale = YAC_INTERP_DNN_DUMMY_SCALE;
+      method->compute_weights = yac_interp_compute_weights_dist;
       break;
     }
     case(YAC_INTERP_DNN_WEIGHT_GAUSS): {
@@ -317,11 +322,6 @@ struct interp_method * yac_interp_method_dnn_new(struct yac_dnn_config config) {
         "rbf_scale must be positive (%lf)", config.scale.rbf)
       method->scale = config.scale.rbf;
       method->compute_weights = yac_interp_compute_weights_rbf;
-      break;
-    }
-    case(YAC_INTERP_DNN_WEIGHT_DIST): {
-      method->scale = 0.0;
-      method->compute_weights = yac_interp_compute_weights_dist;
       break;
     }
   };

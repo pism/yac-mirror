@@ -65,9 +65,8 @@ cdef extern from "interpolation/methods/interp_method_dnn.h":
         YAC_INTERP_DNN_RADIUS_CELL_AREA
     cdef yac_interp_dnn_weight_type YAC_INTERP_DNN_WEIGHT_DEFAULT
     cdef yac_interp_dnn_radius_type YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT
-    cdef double YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT
-    cdef double YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT
-    cdef double YAC_INTERP_DNN_RBF_SCALE_DEFAULT
+    cdef double YAC_INTERP_DNN_RADIUS_DEFAULT
+    cdef double YAC_INTERP_DNN_SCALE_DEFAULT
 
 cdef extern from "interpolation/methods/interp_method_conserv.h":
     cpdef enum yac_interp_method_conserv_normalisation:
@@ -905,8 +904,8 @@ cdef class InterpolationStack:
     def add_dnn(self,
                 weight_type : yac_interp_dnn_weight_type = YAC_INTERP_DNN_WEIGHT_DEFAULT,
                 radius_type : yac_interp_dnn_radius_type = YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT,
-                radius : float = YAC_INTERP_DNN_RADIUS_SCALE_DEFAULT,
-                scale : float = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT):
+                radius : float = YAC_INTERP_DNN_RADIUS_DEFAULT,
+                scale : float = YAC_INTERP_DNN_SCALE_DEFAULT):
         logger.info("calling yac_interp_stack_config_add_dnn")
         yac_interp_stack_config_add_dnn(
             self._ptr, weight_type, radius_type, radius, scale);
