@@ -503,9 +503,9 @@ gen_doxy_html:
   tags:
     - doxygen
 
-# A job to generate HTML pages with the coverage report.
+# A job to generate HTML and XML coverage reports.
 #
-gen_cov_rep_html:
+gen_cov_rep:
   extends:
     - .dev_rules
     - .gen_cov_rep
@@ -516,21 +516,31 @@ gen_cov_rep_html:
     COVERAGE_TESTS_SUBDIR: ${HTML_SUBDIR}/coverage_tests
   script:
     - |
-      # Generating the HTML coverage reports...
+      # Generating coverage reports...
       (
         set -u
-        gcovr_common_args='--html-details --exclude-unreachable-branches --root .'
+        gcovr_common_args="--print-summary --exclude-unreachable-branches --root ${CI_PROJECT_DIR}"
 
         set -x
-        mkdir -p "${COVERAGE_SUBDIR}"
-        gcovr --print-summary ${gcovr_common_args} \
-          --filter src --filter tools \
-          --output "${COVERAGE_SUBDIR}/index.html"
 
+        # XML report for MR diff views:
+        gcovr --xml-pretty ${gcovr_common_args} \
+          --output "${CI_PROJECT_DIR}/coverage.xml"
+
+        # HTML report for the test programs:
         mkdir -p "${COVERAGE_TESTS_SUBDIR}"
-        gcovr ${gcovr_common_args} \
+        gcovr --html-details ${gcovr_common_args} \
           --filter tests \
           --output "${COVERAGE_TESTS_SUBDIR}/index.html"
+
+        # HTML report for the main codebase (this one should always be the last
+        # one to print the summary because we want that exact percentage to be
+        # shown by GitLab as the coverage of the pipeline, see
+        # https://docs.gitlab.com/ci/yaml/#coverage):
+        mkdir -p "${COVERAGE_SUBDIR}"
+        gcovr --html-details ${gcovr_common_args} \
+          --filter src --filter tools \
+          --output "${COVERAGE_SUBDIR}/index.html"
       )
     - |
       # Generating the annotation...
@@ -558,29 +568,11 @@ gen_cov_rep_html:
       - ${COVERAGE_SUBDIR}
       - ${COVERAGE_TESTS_SUBDIR}
     reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
       annotations: annotation.json
-    expire_in: 30min
-
-# A job to generate coverage report to be shown in the web interface of a merge
-# request page.
-#
-gen_cov_rep_xml:
-  extends: .gen_cov_rep
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  script:
-    - >
-      gcovr
-      --xml-pretty
-      --exclude-unreachable-branches
-      --output coverage.xml
-      --root .
-  artifacts:
-   reports:
-     coverage_report:
-       coverage_format: cobertura
-       path: coverage.xml
-   expire_in: 1 week
+    expire_in: 1 week
 
 # A job to publish the HTML documentation and converage reports.
 #
@@ -589,7 +581,7 @@ deploy_html:
   variables:
     GIT_STRATEGY: empty
   needs:
-    - job: gen_cov_rep_html
+    - job: gen_cov_rep
       optional: true
     - gen_doxy_html
   rules:
