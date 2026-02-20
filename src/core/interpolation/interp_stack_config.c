@@ -337,7 +337,7 @@ static int yac_interp_stack_config_entry_compare(
         case (YAC_INTERP_DNN_WEIGHT_RBF):
           CHECK_DOUBLE(distance_nearest_neighbor.config.scale.rbf);
           break;
-        case (YAC_INTERP_DNN_WEIGHT_AVG):
+        case (YAC_INTERP_DNN_WEIGHT_AVG): {__attribute__((fallthrough));}
         case (YAC_INTERP_DNN_WEIGHT_DIST):
           // nothing to compare
           break;
@@ -803,10 +803,11 @@ static void yac_interp_stack_config_pack_entry(
         YAC_UNREACHABLE_DEFAULT(
           "ERROR(yac_interp_stack_config_pack_entry): "
           "invalid weight type");
-        case (YAC_INTERP_DNN_WEIGHT_AVG):
+        case (YAC_INTERP_DNN_WEIGHT_AVG): {__attribute__((fallthrough));}
         case (YAC_INTERP_DNN_WEIGHT_DIST): {
           // Dummy value
           scale_value = YAC_INTERP_DNN_DUMMY_SCALE;
+          break;
         }
         case (YAC_INTERP_DNN_WEIGHT_RBF):{
           scale_value = entry->distance_nearest_neighbor.config.scale.rbf;
@@ -1065,7 +1066,7 @@ static void yac_interp_stack_config_unpack_entry(
         YAC_UNREACHABLE_DEFAULT(
           "ERROR(yac_interp_stack_config_unpack_entry): "
           "invalid weight type");
-        case (YAC_INTERP_DNN_WEIGHT_AVG):
+        case (YAC_INTERP_DNN_WEIGHT_AVG): {__attribute__((fallthrough));}
         case (YAC_INTERP_DNN_WEIGHT_DIST): {
           // to avoid uninitialised data
           entry->distance_nearest_neighbor.config.scale.rbf =
@@ -1236,7 +1237,7 @@ void yac_interp_stack_config_add_dnn(
   switch (type) {
     YAC_UNREACHABLE_DEFAULT(
       "ERROR(yac_interp_stack_config_add_dnn): invalid weight type");
-    case (YAC_INTERP_DNN_WEIGHT_AVG):
+    case (YAC_INTERP_DNN_WEIGHT_AVG): {__attribute__((fallthrough));}
     case (YAC_INTERP_DNN_WEIGHT_DIST): {
       // to avoid uninitialised data
       entry->distance_nearest_neighbor.config.scale.rbf =
@@ -1708,9 +1709,10 @@ void yac_interp_stack_config_entry_get_dnn(
     YAC_UNREACHABLE_DEFAULT(
       "ERROR(yac_interp_stack_config_entry_get_dnn): "
       "invalid weight type");
-    case (YAC_INTERP_DNN_WEIGHT_AVG):
+    case (YAC_INTERP_DNN_WEIGHT_AVG): {__attribute__((fallthrough));}
     case (YAC_INTERP_DNN_WEIGHT_DIST): {
       *scale = YAC_INTERP_DNN_DUMMY_SCALE;
+      break;
     }
     case (YAC_INTERP_DNN_WEIGHT_RBF):{
       *scale = interp_stack_entry->distance_nearest_neighbor.config.scale.rbf;
