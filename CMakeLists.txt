@@ -113,7 +113,7 @@ set_property(
 
 if(YAC_ENABLE_FORTRAN)
   enable_language(Fortran)
-  include(cmake/Scripts/CheckFortranLongLines.cmake)
+  include(cmake/Scripts/FortranConfig.cmake)
   set(ENABLE_FORTRAN_BINDINGS_FALSE "#")
   include_directories("${CMAKE_BINARY_DIR}/include")
   configure_file(
