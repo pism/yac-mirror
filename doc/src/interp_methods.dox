@@ -55,21 +55,22 @@ corners of the matching source cells.
 
 \section avg_opt Options
 
-- Weighting type (default: `weighted: arithmetic_average`)
-
-  - arithmetic_average
+<ul>
+<li>Weighting type (default: `weighted: arithmetic_average`)
+  <ul>
+  <li>arithmetic_average
 
     Simple average
 
     \image html avg_avg_icon_fine_with_cube_coarse.png "Target field"
-
-  - distance_weighted
+  </li>
+  <li>distance_weighted
 
     Inverse distance weighting
 
     \image html avg_dist_icon_fine_with_cube_coarse.png "Target field"
-
-  - barycentric_coordinate
+  </li>
+  <li>barycentric_coordinate
 
     YAC will first triangulate the source cell and then find the matching
     source triangle for the target point. The weights are then computed
@@ -77,12 +78,16 @@ corners of the matching source cells.
     this triangle.
 
     \image html avg_bary_icon_fine_with_cube_coarse.png "Target field"
-
-- Partial coverage (default: `partial_coverage: false`)
+  </li>
+  </ul>
+</li>
+<li>Partial coverage (default: `partial_coverage: false`)
 
   Target points that match with source cells that have at least one
   masked corner will not be interpolated by this interpolation
   method, if partial_coverage is set to false.
+</li>
+</ul>
 
 \section avg_yaml YAML example
 
@@ -119,21 +124,26 @@ interpolation methods (e.g. \ref interp_method_avg or \ref interp_method_hcsbb).
 
 \section ncc_opt Options
 
-- Weighting type (default: `weighted: arithmetic_average`)
-
-  - arithmetic_average
+<ul>
+<li>Weighting type (default: `weighted: arithmetic_average`)
+  <ul>
+  <li>arithmetic_average
 
     Simple average
-
-  - distance_weighted
+  </li>
+  <li>distance_weighted
 
     Inverse distance weighting
-
-- Partial coverage (default: `partial_coverage: false`)
+  </li>
+  </ul>
+</li>
+<li>Partial coverage (default: `partial_coverage: false`)
 
   Target points for which at least one of the selected source cells is
   masked, will not be interpolated by this interpolation
   method, if partial_coverage is set to false.
+</li>
+</ul>
 
 \section ncc_yaml YAML example
 
@@ -177,15 +187,16 @@ require the usage of coordinate transformations close to the poles.
 
 \section conserv_opt Options
 
-- Order (default: `order: 1`)
-
-  - 1
+<ul>
+<li>Order (default: `order: 1`)
+  <ul>
+  <li>1
 
     First order conservative interpolation
 
     \image html conserv_1_icon_fine_with_cube_coarse.png "Target field"
-
-  - 2
+  </li>
+  <li>2
 
     Second order conservative interpolation.
 
@@ -197,21 +208,23 @@ require the usage of coordinate transformations close to the poles.
     interpolation.
 
     \image html conserv_2_icon_fine_with_cube_coarse.png "Target field"
-
-- Enforced conservation (default: `enforced_conservation: false`)
+  </li>
+  </ul>
+</li>
+<li>Enforced conservation (default: `enforced_conservation: false`)
 
   If true, all weights for a target cell will be scaled such that the sum
   of them is 1.0.
 
   For second order this option is not supported and only the value
   false is allowed.
-
-- Partial coverage (default: `partial_coverage: false`)
+</li>
+<li>Partial coverage (default: `partial_coverage: false`)
 
   If the value is false, target cells that are not completely covered by
   non-masked source cells will not be interpolated.
-
-- Area normalisation (default: `normalisation: destarea`)
+</li>
+<li>Area normalisation (default: `normalisation: destarea`)
 
   Selects the area normalisation method as described in the SCRIP User
   manual (Jones, Philip. (1998). A User's Guide for SCRIP: A Spherical
@@ -219,21 +232,25 @@ require the usage of coordinate transformations close to the poles.
 
   Only for target cells that are partially covered by non-masked source
   cells the different options produce different results.
-
-  - fracarea
+  <ul>
+  <li>fracarea
 
     The sum of the area of the non-mask source cells overlapping with the target
     cell is used to normalise the respective target field value.
 
     This option gives reasonable flux values but may not be locally
     conservative.
-
-  - destarea
+  </li>
+  <li>destarea
 
     The target cell area is used to normalise the target field value.
 
     This option might generate unreasonable flux values but it ensures
     local conservation of the source flux.
+  </li>
+  </ul>
+</li>
+</ul>
 
 \section conserv_yaml YAML example
 
@@ -271,35 +288,42 @@ as described here: \ref io_config_detail.
 
 \section file_opt Options
 
-- filename (maximum length is \ref YAC_MAX_FILE_NAME_LENGTH)
+<ul>
+<li>filename (maximum length is \ref YAC_MAX_FILE_NAME_LENGTH)
 
   Path to the weight file.
-
-- on_missing_file (default value: `on_missing_file: error`)
+</li>
+<li>on_missing_file (default value: `on_missing_file: error`)
 
   Specifies how YAC should behave if the specified weight file is not available.
-
-  - error
+  <ul>
+  <li>error
 
     Generate an error message and abort.
-
-  - cont
+  </li>
+  <li>cont
 
     Continue with the next method in the interpolation.
-
-- on_success (default value: `on_success: cont`)
+  </li>
+  </ul>
+</li>
+<li>on_success (default value: `on_success: cont`)
 
   Specifies how YAC should behave if the specified weight file was
   successfully read.
-
-  - stop
+  <ul>
+  <li>stop
 
     The following interpolation methods in the stack will not add anything
     to the already generated weights.
-
-  - cont
+  </li>
+  <li>cont
 
     Continue with the next method in the interpolation.
+  </li>
+  </ul>
+</li>
+</ul>
 
 \section file_yaml YAML example
 
@@ -418,9 +442,10 @@ to be provided in degree.
 
 - Number of source points per target point (mandatory)
 
-- Weighting method (default: `weighted: arithmetic_average`)
-
-  - arithmetic_average
+<ul>
+<li>Weighting method (default: `weighted: arithmetic_average`)
+  <ul>
+  <li>arithmetic_average
 
     Simple average
 
@@ -440,7 +465,8 @@ to be provided in degree.
     </tr>
     </table>
 \n
-  - distance_weighted
+  </li>
+  <li>distance_weighted
 
     Inverse distance weighting
 
@@ -460,7 +486,8 @@ to be provided in degree.
     </tr>
     </table>
 \n
-  - gauss_weighted
+  </li>
+  <li>gauss_weighted
 
     Gaussian filter
 
@@ -484,7 +511,8 @@ to be provided in degree.
     </tr>
     </table>
 \n
-  - zero
+  </li>
+  <li>zero
 
     Zero weight
 
@@ -492,8 +520,10 @@ to be provided in degree.
     This method can be useful if a weight file generated by YAC is supposed to
     be used by another software that does not support the \ref interp_method_fixed.
     In this case this option can be used to set target points to "0.0".
-
-- Maximum search distance (default: `max_search_distance: 0.0`)
+  </li>
+  </ul>
+</li>
+<li>Maximum search distance (default: `max_search_distance: 0.0`)
 
   Valid range: 0.0 <= max_search_distance < 180.0
 
@@ -502,6 +532,8 @@ to be provided in degree.
   If there are less than the specified number of source points within the
   maximum search distance, then the respective target point will not be
   interpolated by this method.
+</li>
+</ul>
 
 \section nnn_yaml YAML example
 
@@ -552,44 +584,47 @@ to be provided in degree.
 
 \section dnn_opt Options
 
-- Weighting method (default: `weighted: distance_weighted`)
-
-  - arithmetic_average
+<ul>
+<li>Weighting method (default: `weighted: distance_weighted`)
+  <ul>
+  <li>arithmetic_average
 
     Simple average of all source points within the search distance
-
-  - distance_weighted
+  </li>
+  <li>distance_weighted
 
     Inverse distance weighting
-
-  - gauss_weighted
+  </li>
+  <li>gauss_weighted
 
     Gaussian filter
 
     This method has an additional optional scaling parameter.
     Through empirical tests a good default value has be determined.
     (default: `gauss_scale: YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT`)
-
-  - rbf
+  </li>
+  <li>rbf
 
     Radial basis function weighted average
 
     This method has an additional optional scaling parameter.
     (default: `rbf_scale: YAC_INTERP_DNN_RBF_SCALE_DEFAULT`)
-
-- Search distance (default: `search_distance:cell_area:1.0`)
+  </li>
+  </ul>
+</li>
+<li>Search distance (default: `search_distance:cell_area:1.0`)
    \anchor interp_method_dnn_search_distance
 
   The search distance can be specified either as a fixed value in degree or
   computed from the target cell area.
-
-  - Fixed search distance (`fixed`; no default)
+  <ul>
+  <li>Fixed search distance (`fixed`; no default)
 
     Valid range: 0.0 < radius <= 180.0
 
     Use a fixed search distance (in degree) around each target point.
-
-  - Target cell area based (`cell_area`; no default)
+  </li>
+  <li>Target cell area based (`cell_area`; no default)
 
     Valid range: 0.0 <= scale
 
@@ -600,6 +635,10 @@ to be provided in degree.
 
     When using this option, the target field must be defined on points at
     cell centers.
+  </li>
+  </ul>
+</li>
+</ul>
 
 \section dnn_remarks Remarks
 
@@ -665,13 +704,14 @@ the selected radial basis functions.
 
 \section rbf_opt Options
 
-- Number of source points per target point (default: `n: 9`)
-
-- Scaling factor (default: `rbf_scale: YAC_INTERP_RBF_SCALE_DEFAULT`)
-
-- Radial basis function (default: `rbf_kernel: gauss_kernel`)
-
-  - gauss_kernel
+<ul>
+<li>Number of source points per target point (default: `n: 9`)
+</li>
+<li>Scaling factor (default: `rbf_scale: YAC_INTERP_RBF_SCALE_DEFAULT`)
+</li>
+<li>Radial basis function (default: `rbf_kernel: gauss_kernel`)
+  <ul>
+  <li>gauss_kernel
 
     Gaussian function
 
@@ -690,8 +730,10 @@ the selected radial basis functions.
       </td>
     </tr>
     </table>
-
-- Maximum search distance (default: `max_search_distance: 0.0`)
+  </li>
+  </ul>
+</li>
+<li>Maximum search distance (default: `max_search_distance: 0.0`)
 
   Valid range: 0.0 <= max_search_distance < 180.0
 
@@ -700,6 +742,8 @@ the selected radial basis functions.
   If there are less than the specified number of source points within the
   maximum search distance, then the respective target point will not be
   interpolated by this method.
+</li>
+</ul>
 
 \section rbf_yaml YAML example
 
@@ -783,9 +827,10 @@ to be provided in degree.
 
   A distance of 0.0 results in an unlimited search distance.
 
-- Weighting type (default: `weighted: arithmetic_average`)
-
-  - arithmetic_average
+<ul>
+<li>Weighting type (default: `weighted: arithmetic_average`)
+  <ul>
+  <li>arithmetic_average
 
     Simple average
 
@@ -812,8 +857,8 @@ to be provided in degree.
     </tr>
     </tr>
     </table>
-
-  - distance_weighted
+  </li>
+  <li>distance_weighted
 
     Inverse distance weighted
 
@@ -840,10 +885,12 @@ to be provided in degree.
       </td>
     </tr>
     </table>
-
-- Scaling type (default: `scale: none`)
-
-  - none
+  </li>
+  </ul>
+</li>
+<li>Scaling type (default: `scale: none`)
+  <ul>
+  <li>none
 
     No scaling
 
@@ -852,8 +899,8 @@ to be provided in degree.
     This can be used in case the source and target field are not provided
     as a flux\n
     (for example: source/target field unit = `m^3/s`).
-
-  - srcarea
+  </li>
+  <li>srcarea
 
     Source cell area
 
@@ -863,8 +910,8 @@ to be provided in degree.
     This can be used in case the source field is provided as a flux
     while the target field is not\n
     (for example: source field unit = `m/s`; target field unit = `m^3/s`).
-
-  - invtgtarea
+  </li>
+  <li>invtgtarea
 
     Inverse target area
 
@@ -873,8 +920,8 @@ to be provided in degree.
     This can be used in case the target field is provided as a flux
     while the source field is not\n
     (for example: source field unit = `m^3/s`; target field unit = `m/s`).
-
-  - fracarea
+  </li>
+  <li>fracarea
 
     Fractional area
 
@@ -884,8 +931,10 @@ to be provided in degree.
     This can be used in case the source and target field is provided
     as a flux\n
     (for example: source/target field unit = `m/s`).
-
-- Source/Target cell area provider<br>
+  </li>
+  </ul>
+</li>
+<li>Source/Target cell area provider<br>
   (default: `src_cell_area:yac:sphere_radius: 1.0`<br>
   `tgt_cell_area:yac:sphere_radius: 1.0`) \anchor interp_method_spmap_area_provider
 
@@ -893,19 +942,21 @@ to be provided in degree.
   computed by YAC or read from a user-provided netCDF file. The option,
   for which the user provides information for, is choosen. If no information is
   provided, the default option is used.
-
-  - Compute by YAC (`yac`; the default option)
+  <ul>
+  <li>Compute by YAC (`yac`; the default option)
 
     The cell areas are computed by YAC based on the respective
     grid information.
-
-    - Sphere radius (default: `sphere_radius: 1.0`)
+    <ul>
+    <li>Sphere radius (default: `sphere_radius: 1.0`)
 
       Valid range: 0.0 < sphere_radius
 
       Sphere radius used for the area computation of the cells.
-
-  - Read from file (`file`)
+    </li>
+    </ul>
+  </li>
+  <li>Read from file (`file`)
 
     Cell areas are read from netCDF file in parallel
     (see \ref io_config_detail). The global cell ids are used to map the
@@ -916,20 +967,24 @@ to be provided in degree.
 
     Since the mapping is based on global cell ids, the user should provide
     the respective id, otherwise the results are undefined.
-
-    - File name (`filename`; no default)
+    <ul>
+    <li>File name (`filename`; no default)
 
       Name of the netCDF file containing the cell areas.
-
-    - Variable name (`varname`; no default)
+    </li>
+    <li>Variable name (`varname`; no default)
 
       Name of the variable in the file that contains the cell areas.
-
-    - Minimal global cell id (default: `min_global_id: 0`)
+    </li>
+    <li>Minimal global cell id (default: `min_global_id: 0`)
 
       Minimal global cell id used to map id's to addresses.
-
-- Overwrite configuration (`overwrite`) \anchor interp_method_spmap_overwrite
+    </li>
+    </ul>
+  </li>
+  </ul>
+</li>
+<li>Overwrite configuration (`overwrite`) \anchor interp_method_spmap_overwrite
 
   The user can define a list of regions for which the main definition of the
   `spread_distance`, `max_search_distance`, and `weighted` parameters can
@@ -941,37 +996,47 @@ to be provided in degree.
 
   Once the list is processed, the main configuration will be applied to all
   remaining source points.
-
-  - Selected region (`condition`)
+  <ul>
+  <li>Selected region (`condition`)
 
     Specifies a region for which the main configuration is to be overwritten.
     (Currently, the only option available to define the region is via a
     bounding circle)
-
-    - Define region by a bounding circle (`%bounding_circle`)
-
-      - Center of the bounding circle in degree (`center`)
-
-        - Longitude of the bounding circle center (`lon`)
+    <ul>
+    <li>Define region by a bounding circle (`%bounding_circle`)
+      <ul>
+      <li>Center of the bounding circle in degree (`center`)
+        <ul>
+        <li>Longitude of the bounding circle center (`lon`)
 
           Valid range: -720 <= lon <= 720
-
-        - Latitude of the bounding circle center in degree (`lat`)
+        </li>
+        <li>Latitude of the bounding circle center in degree (`lat`)
 
           Valid range: -90 <= lon <= 90
-
-      - Radius of the bounding circle in degree (`radius`)
+        </li>
+        </ul>
+      </li>
+      <li>Radius of the bounding circle in degree (`radius`)
 
         Valid range: 0 <= radius < 180
 
         The great circle distance of a point to a center of bounding circle
         has to be below the radius in order to be inside of it.
-
-  - Spread distance in degree (see above)
-
-  - Maximum search distance in degree (see above)
-
-  - Weighting type (see above)
+      </li>
+      </ul>
+    </li>
+    </ul>
+  </li>
+  <li>Spread distance in degree (see above)
+  </li>
+  <li>Maximum search distance in degree (see above)
+  </li>
+  <li>Weighting type (see above)
+  </li>
+  </ul>
+</li>
+</ul>
 
 \section spmap_yaml YAML examples
 
