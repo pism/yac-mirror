@@ -671,7 +671,7 @@ cmake --install .
 
 \subsection cmake_options CMake Configuration Options
 
-The following CMake options are available:
+The most important configure options are:
 
 - `BUILD_SHARED_LIBS` - Build shared libraries (default: ON)
 - `BUILD_TESTING` - Enable tests (default: OFF)
@@ -679,13 +679,9 @@ The following CMake options are available:
 - `YAC_ENABLE_TOOLS` - Enable tools (default: ON, requires MCI)
 - `YAC_ENABLE_FORTRAN` - Enable Fortran bindings (default: ON)
 - `YAC_ENABLE_PYTHON` - Enable Python bindings (default: OFF)
-- `YAC_ENABLE_EXAMPLES` - Build examples (default: ON, requires MCI)
-- `YAC_ENABLE_EXAMPLES_TESTS` - Test examples (default: OFF, requires BUILD_TESTING)
 - `YAC_ENABLE_NETCDF` - Enable NetCDF support (default: ON)
-- `YAC_ENABLE_OPENMP` - Enable OpenMP support (default: ON)
-- `YAC_ENABLE_MPI_CHECKS` - Check for known MPI bugs at configure time (default: ON)
-- `YAC_LAPACK_INTERFACE` - LAPACK provider: "system" or "bundled-clapack" (default: "system")
-- `YAC_INT` - C type for global IDs: "int", "long", or "long long" (default: "int")
+
+For a full list of options run `cmake -LH` or use `ccmake`.
 
 \subsection cmake_find_dependencies Specifying Dependency Locations
 
