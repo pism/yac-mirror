@@ -639,7 +639,8 @@ DEF_INTERP_METHOD(dnn,
     !rbf_scale_param.is_set,
     "rbf_scale can only be set when weighted is 'rbf'");
 
-  // Parse search_distance (it's a map with either 'fixed' or 'cell_area')
+  // Parse search_distance (it's a map with either 'fixed' or 'cell_area'.
+  // if nothing is set, the default will be used)
   struct interp_method_parameter_value search_dist_value =
     parameter_value.data.map_values[3];
   struct interp_method_parameter_value fixed_value =
@@ -652,6 +653,7 @@ DEF_INTERP_METHOD(dnn,
     !(fixed_value.is_set && cell_area_value.is_set),
     "search_distance cannot contain both 'fixed' and 'cell_area'");
 
+  // Determine radius configuration
   enum yac_interp_dnn_radius_type radius_type;
   double radius;
   if (fixed_value.is_set) {
@@ -660,7 +662,7 @@ DEF_INTERP_METHOD(dnn,
   } else if (cell_area_value.is_set) {
     radius_type = YAC_INTERP_DNN_RADIUS_CELL_AREA;
     radius = cell_area_value.data.dble_value;
-  } else {
+  } else { // nothing is set -> use default
     radius_type = YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT;
     radius = YAC_INTERP_DNN_RADIUS_DEFAULT;
   }
