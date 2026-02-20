@@ -269,7 +269,10 @@ struct interp_method * yac_interp_method_dnn_new(struct yac_dnn_config config) {
   method->vtable = &interp_method_dnn_vtable;
   method->radius_type = config.radius_type;
 
-  if (config.radius_type == YAC_INTERP_DNN_RADIUS_FIXED) {
+  switch (config.radius_type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_interp_method_dnn_new): unsupported radius type");
+    case (YAC_INTERP_DNN_RADIUS_FIXED): {
 
     YAC_ASSERT_F(
       (config.radius.fixed > 0.0) &&
@@ -278,14 +281,16 @@ struct interp_method * yac_interp_method_dnn_new(struct yac_dnn_config config) {
       "unsupported value for search_radius (%lf), has to be in (0.0,PI]",
       config.radius.fixed)
     method->radius.fixed = config.radius.fixed;
+    break;
+    }
+    case (YAC_INTERP_DNN_RADIUS_CELL_AREA): {
 
-  } else {
-
-    YAC_ASSERT_F(
-      config.radius.scale > 0.0,
-      "ERROR(yac_interp_method_dnn_new): "
-      "radius_scale must be positive (%lf)", config.radius.scale)
-    method->radius.scale = config.radius.scale;
+      YAC_ASSERT_F(
+        config.radius.scale > 0.0,
+        "ERROR(yac_interp_method_dnn_new): "
+        "radius_scale must be positive (%lf)", config.radius.scale)
+      method->radius.scale = config.radius.scale;
+    }
   }
 
   switch (config.type) {
