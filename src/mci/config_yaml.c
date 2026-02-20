@@ -1692,7 +1692,7 @@ static interp_method_parameter_value
   return parameter_value;
 }
 
-/// @brief free memory associated with
+/// @brief free memory associated with provided interpolation parameter value
 /// @param parameter_value parameter values to be freed
 /// @param parameter       parameter definition associated with the values
 static void yaml_interp_method_parameter_free(
