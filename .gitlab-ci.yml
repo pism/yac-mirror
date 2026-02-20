@@ -600,4 +600,4 @@ deploy_html:
     # Due to GitLab limitations, we have to have something:
     - echo "${CI_PAGES_URL}"
   tags:
-    - doxygen
+    - alpine
