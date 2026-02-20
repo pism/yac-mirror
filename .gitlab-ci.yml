@@ -506,14 +506,26 @@ gen_doxy_html:
 # A job to generate HTML and XML coverage reports.
 #
 gen_cov_rep:
-  extends:
-    - .dev_rules
-    - .gen_cov_rep
+  stage: document
+  extends: .init_build_levante_gcc
+  needs:
+    - gen_cov_data
   variables:
+    PARTITION: shared
+    TASK_COUNT: 1
+    TIME_LIMIT: "20:00"
     HTML_SUBDIR: !reference [gen_doxy_html, variables, HTML_SUBDIR]
     ARTIFACTS_URL: !reference [gen_doxy_html, variables, ARTIFACTS_URL]
     COVERAGE_SUBDIR: ${HTML_SUBDIR}/coverage
     COVERAGE_TESTS_SUBDIR: ${HTML_SUBDIR}/coverage_tests
+  before_script:
+    - !reference [.init_build_levante_gcc, before_script]
+    - python3 -m venv gcovr
+    - gcovr/bin/python -m pip --no-cache-dir install --upgrade pip
+    # Install the exact version of gcovr to avoid uncontrolled changes in the
+    # coverage reports when a newer version of the tool is released:
+    - gcovr/bin/python -m pip --no-cache-dir install gcovr==7.2
+    - export PATH="$(pwd)/gcovr/bin:${PATH}"
   script:
     - |
       # Generating coverage reports...

@@ -688,23 +688,3 @@ include:
     YAC_WITH_EXTERNAL_LAPACK: mkl
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
-
-# A common template for jobs that generate test coverage reports.
-#
-.gen_cov_rep:
-  stage: document
-  extends: .init_build_levante_gcc
-  variables:
-    PARTITION: shared
-    TASK_COUNT: 1
-    TIME_LIMIT: "20:00"
-  needs:
-    - gen_cov_data
-  before_script:
-    - !reference [.init_build_levante_gcc, before_script]
-    - python3 -m venv gcovr
-    - gcovr/bin/python -m pip --no-cache-dir install --upgrade pip
-    # Install the exact version of gcovr to avoid uncontrolled changes in the
-    # coverage reports when a newer version of the tool is released:
-    - gcovr/bin/python -m pip --no-cache-dir install gcovr==7.2
-    - export PATH="$(pwd)/gcovr/bin:${PATH}"
