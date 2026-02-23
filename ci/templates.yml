@@ -6,18 +6,11 @@ include:
   - project: anw_dienste/ci-templates
     file: .slurm-ci.yml
 
-# A common template for jobs that run only in the development repository.
-#
-.dev_rules:
-  rules:
-    - if: $CI_PROJECT_ID == "413"
-
 # A common template for jobs that build YAC and its dependencies. Sets
 # reasonable defaults for environment variables and defines auxiliary
 # shell functions.
 #
 .init_build:
-  extends: .dev_rules
   variables:
     CC: mpicc
     CC_VERSION_FLAG: --version
@@ -67,6 +60,8 @@ include:
           }
         )
       }
+  rules:
+    - if: $CI_PROJECT_ID == "413"
 
 # Specialization of .init_build for jobs that run on Levante.
 #
