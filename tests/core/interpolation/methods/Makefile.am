@@ -1,7 +1,3 @@
-# Copyright (c) 2025 The YAC Authors
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 AM_TESTSUITE_SUMMARY_HEADER = ' for $(PACKAGE_STRING) ($(subdir))'
 if ENABLE_OPENMP
 AM_TESTS_ENVIRONMENT = OMP_NUM_THREADS=$${OMP_NUM_THREADS-1}; export OMP_NUM_THREADS;

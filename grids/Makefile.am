@@ -1,7 +1,3 @@
-# Copyright (c) 2024 The YAC Authors
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 icon_grids = \
     icon_grid_0030_R02B03_G.nc \
     icon_grid_0036_R02B04_O.nc \

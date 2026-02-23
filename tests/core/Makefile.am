@@ -1,7 +1,3 @@
-# Copyright (c) 2024 The YAC Authors
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 SUBDIRS = grids interpolation
 
 AM_TESTSUITE_SUMMARY_HEADER = ' for $(PACKAGE_STRING) ($(subdir))'

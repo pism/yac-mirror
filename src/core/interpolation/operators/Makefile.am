@@ -1,7 +1,3 @@
-# Copyright (c) 2024 The YAC Authors
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 noinst_LIBRARIES = libyac_core_interp_operators.a
 
 libyac_core_interp_operators_a_SOURCES = \

@@ -1,7 +1,3 @@
-# Copyright (c) 2024 The YAC Authors
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 pkgconfigdir = $(libdir)/pkgconfig
 
 nodist_pkgconfig_DATA = yac-core.pc

@@ -1,7 +1,3 @@
-# Copyright (c) 2024 The YAC Authors
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 check_LIBRARIES = libtest.a
 
 libtest_a_SOURCES = \

@@ -1,7 +1,3 @@
-# Copyright (c) 2025 The YAC Authors
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 noinst_LIBRARIES = libyac_core_grids.a
 
 libyac_core_grids_a_SOURCES = \

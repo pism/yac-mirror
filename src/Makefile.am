@@ -1,7 +1,3 @@
-# Copyright (c) 2024 The YAC Authors
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 nodist_include_HEADERS = yac_config.h
 
 SUBDIRS = core utils

@@ -6,6 +6,7 @@ version = 1
 
 [[annotations]]
 path = [
+  "**/Makefile.am",
   "config/checkdoc/*.txt",
   "src/mci/yac_version_check.h",
 ]

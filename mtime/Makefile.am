@@ -1,7 +1,3 @@
-# Copyright (c) 2024 The YAC Authors
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 lib_LIBRARIES = libyac_mtime.a
 
 libyac_mtime_a_SOURCES = \

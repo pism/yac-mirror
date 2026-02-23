@@ -1,7 +1,3 @@
-# Copyright (c) 2024 The YAC Authors
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 AM_CPPFLAGS = -DYAC_CYTHON
 AM_CFLAGS = \
     $(PIC_CFLAGS) \

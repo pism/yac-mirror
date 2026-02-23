@@ -1,7 +1,3 @@
-# Copyright (c) 2025 The YAC Authors
-#
-# SPDX-License-Identifier: BSD-3-Clause
-
 SUBDIRS = methods operators
 
 AM_TESTSUITE_SUMMARY_HEADER = ' for $(PACKAGE_STRING) ($(subdir))'
