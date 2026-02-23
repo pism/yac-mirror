@@ -118,16 +118,15 @@ include:
 #
 .init_build_levante_nvhpc:
   extends: .init_build_levante
+  variables:
+    NVHPC_ROOT: /sw/spack-levante/nvhpc-24.7-py26uc/Linux_x86_64/24.7
+    # For whatever reason, dgesv_ is defined in libblas.so (the configure script
+    # checks for dgels_, which is defined in liblapack.so, and adds the -llapack
+    # flag, but not the -lblas flag):
+    FORTRAN_LAPACK_CLIBS: -llapack -lblas
   before_script:
     - !reference [.init_build_levante, before_script]
-    # There is no module for the working version of OpenMPI:
-    - export PATH="/sw/spack-levante/openmpi-4.1.4-3qb4sy/bin:${PATH}"
-    # The module for NVHPC 23.9 is unusable because it overrides CC and FC:
-    - export PATH="/sw/spack-levante/nvhpc-23.9-xpxqeo/Linux_x86_64/23.9/compilers/bin:${PATH}"
-    # The working version of OpenMPI is built and configured to work with NVHPC
-    # 22.5 but we want to use executables from the PATH:
-    - export OMPI_CC=nvc
-    - export OMPI_FC=nvfortran
+    - export PATH="${NVHPC_ROOT}/comm_libs/12.5/openmpi4/openmpi-4.1.5/bin:${PATH}"
 
 # Specialization of .init_build_levante for jobs that build with NAG.
 #
