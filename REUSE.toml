@@ -1,0 +1,44 @@
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
+
+version = 1
+
+[[annotations]]
+path = [
+  "config/checkdoc/*.txt",
+  "src/mci/yac_version_check.h",
+]
+SPDX-FileCopyrightText = "2024 The YAC Authors"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+[[annotations]]
+path = [
+  "doc/Figures/*.ico",
+  "doc/Figures/*.jpg",
+  "doc/Figures/*.png",
+  "doc/src/*.idox",
+  "input/*.csv",
+  "input/*.json",
+  "input/*.txt",
+]
+SPDX-FileCopyrightText = "2024 The YAC Authors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = [
+  "doc/templates/*",
+  "src/pkgconfig/yac*.pc.in",
+]
+SPDX-FileCopyrightText = "2024 The YAC Authors"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = ["grids/*.nc"]
+SPDX-FileCopyrightText = "Helmuth Haak <helmuth.haak@mpimet.mpg.de>"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+[[annotations]]
+path = ["doc/doxygen-awesome-css/*"]
+SPDX-FileCopyrightText = "2021 - 2023 jothepro"
+SPDX-License-Identifier = "MIT"
