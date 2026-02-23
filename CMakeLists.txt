@@ -52,7 +52,7 @@ option(
 option(
   YAC_ENABLE_OPENMP
   "Enable OpenMP support: Enables thread-parallel execution using OpenMP directives."
-  ON
+  OFF
 )
 option(
   YAC_ENABLE_MPI_CHECKS
