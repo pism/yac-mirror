@@ -42,3 +42,42 @@ SPDX-License-Identifier = "BSD-3-Clause"
 path = ["doc/doxygen-awesome-css/*"]
 SPDX-FileCopyrightText = "2021 - 2023 jothepro"
 SPDX-License-Identifier = "MIT"
+
+# Automatically generated Autotools files to be found in the release branches:
+
+[[annotations]]
+path = ["**/Makefile.in"]
+SPDX-License-Identifier = "FSFULLRWD"
+
+[[annotations]]
+path = ["aclocal.m4"]
+SPDX-License-Identifier = "FSFULLR"
+
+[[annotations]]
+path = [
+  "config/compile",
+  "config/depcomp",
+  "config/missing",
+  "config/test-driver",
+]
+SPDX-License-Identifier = "GPL-2.0-or-later WITH Autoconf-exception-generic"
+
+[[annotations]]
+path = [
+  "config/config.guess",
+  "config/config.sub",
+]
+SPDX-License-Identifier = "GPL-3.0-or-later WITH Autoconf-exception-generic-3.0"
+
+[[annotations]]
+path = ["config/install-sh"]
+SPDX-License-Identifier = "X11-distribute-modifications-variant"
+
+[[annotations]]
+path = ["configure"]
+SPDX-License-Identifier = "FSFUL"
+
+[[annotations]]
+path = ["src/config.h.in"]
+SPDX-FileCopyrightText = "2024 The YAC Authors"
+SPDX-License-Identifier = "BSD-3-Clause"
