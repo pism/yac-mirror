@@ -203,7 +203,6 @@ test_levante_nvhpc:
     - setup_python_levante
   variables:
     YAC_WITH_EXTERNAL_LAPACK: fortran
-    YAC_EXTRA_CONFIGURE_ARGS: yac_cv_fc_is_contiguous_works=yes
     # Suppress warning when compiling the generated src/core_pyx.c and yac_pyx.c
     # (together with remarks that the warnings can be suppressed with
     # the --diag_suppress compiler flag):
