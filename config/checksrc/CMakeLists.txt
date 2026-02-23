@@ -37,8 +37,7 @@ macro(add_mpi_bug_check check_name description)
 
   # Try to compile the check
   try_compile(
-    COMPILE_RESULT
-    ${CMAKE_BINARY_DIR}/config/checksrc
+    COMPILE_RESULT ${CMAKE_BINARY_DIR}/config/checksrc
     ${CMAKE_SOURCE_DIR}/config/checksrc/${check_name}.c
     LINK_LIBRARIES MPI::MPI_C
     CMAKE_FLAGS "-DINCLUDE_DIRECTORIES=${MPI_C_INCLUDE_DIRS}"

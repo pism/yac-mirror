@@ -23,7 +23,8 @@ execute_process(
   COMMAND
     ${Python3_EXECUTABLE} -c
     "import sysconfig; print(sysconfig.get_config_var('EXT_SUFFIX'))"
-  OUTPUT_VARIABLE PYTHON_EXT_SUFFIX OUTPUT_STRIP_TRAILING_WHITESPACE
+  OUTPUT_VARIABLE PYTHON_EXT_SUFFIX
+  OUTPUT_STRIP_TRAILING_WHITESPACE
 )
 
 # Get Python version for site-packages path

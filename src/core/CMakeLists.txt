@@ -37,12 +37,12 @@ add_library(
   interpolation/methods/interp_method_check.c
   interpolation/methods/interp_method_conserv.c
   interpolation/methods/interp_method_creep.c
+  interpolation/methods/interp_method_dnn.c
   interpolation/methods/interp_method_file.c
   interpolation/methods/interp_method_fixed.c
   interpolation/methods/interp_method_hcsbb.c
   interpolation/methods/interp_method_ncc.c
   interpolation/methods/interp_method_nnn.c
-  interpolation/methods/interp_method_dnn.c
   interpolation/methods/interp_method_spmap.c
   interpolation/methods/interp_method_utils.c
   interpolation/operators/interp_operator.c
