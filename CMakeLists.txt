@@ -60,6 +60,22 @@ option(
   ON
 )
 
+option(BUILD_TESTING "Build Testing" OFF)
+set(YAC_INT
+    "int"
+    CACHE STRING "C-Type used for global ids"
+)
+set_property(CACHE YAC_INT PROPERTY STRINGS "int" "long" "long long")
+
+set(YAC_LAPACK_INTERFACE
+    "system"
+    CACHE STRING "LAPACK provider."
+)
+set_property(
+  CACHE YAC_LAPACK_INTERFACE PROPERTY STRINGS "bundled-clapack" "system"
+)
+
+# Check options
 if(YAC_ENABLE_TOOLS AND NOT YAC_ENABLE_MCI)
   message(
     FATAL_ERROR
@@ -77,17 +93,10 @@ endif()
 if(YAC_ENABLE_PYTHON AND NOT CMAKE_POSITION_INDEPENDENT_CODE)
   message(
     FATAL_ERROR
-    "Python bindings require position independent code."
-    "Either set CMAKE_POSITION_INDEPENDENT_CODE=ON or YAC_ENABLE_PYTHON=OFF"
-    )
+      "Python bindings require position independent code."
+      "Either set CMAKE_POSITION_INDEPENDENT_CODE=ON or YAC_ENABLE_PYTHON=OFF"
+  )
 endif()
-
-option(BUILD_TESTING "Build Testing" OFF)
-set(YAC_INT
-    "int"
-    CACHE STRING "C-Type used for global ids"
-)
-set_property(CACHE YAC_INT PROPERTY STRINGS "int" "long" "long long")
 
 if(YAC_ENABLE_EXAMPLES_TESTS AND NOT BUILD_TESTING)
   message(
@@ -103,13 +112,12 @@ if(YAC_ENABLE_EXAMPLES_TESTS AND NOT YAC_ENABLE_EXAMPLES)
   )
 endif()
 
-set(YAC_LAPACK_INTERFACE
-    "system"
-    CACHE STRING "LAPACK provider."
-)
-set_property(
-  CACHE YAC_LAPACK_INTERFACE PROPERTY STRINGS "bundled-clapack" "system"
-)
+if(YAC_ENABLE_OPENMP)
+  message(
+    WARNING
+      "You enabled OpenMP. Use this feature with care. In particular you should set the number of threads to be used by OpenMP (OMP_NUM_THREADS)."
+  )
+endif()
 
 if(YAC_ENABLE_FORTRAN)
   enable_language(Fortran)
@@ -170,7 +178,7 @@ find_package(yaxt REQUIRED)
 if(YAC_LAPACK_INTERFACE STREQUAL "system")
   if(CMAKE_Fortran_COMPILER_LOADED)
     include(FortranCInterface)
-    fortrancinterface_header(src/FC.h MACRO_NAMESPACE "YAC_FC_")
+    FortranCInterface_HEADER(src/FC.h MACRO_NAMESPACE "YAC_FC_")
   else()
     file(
       WRITE ${CMAKE_BINARY_DIR}/src/FC.h
