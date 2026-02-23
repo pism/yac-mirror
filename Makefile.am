@@ -29,6 +29,13 @@ endif
 SUBDIRS += tests
 
 EXTRA_DIST = \
+    AUTHORS.txt \
+    LICENSES/Autoconf-exception-3.0.txt \
+    LICENSES/BSD-3-Clause.txt \
+    LICENSES/CC-BY-4.0.txt \
+    LICENSES/CC0-1.0.txt \
+    LICENSES/GPL-3.0-or-later.txt \
+    LICENSES/MIT.txt \
     config/checkdoc \
     config/checksrc \
     input/couple_config_test.yaml \
