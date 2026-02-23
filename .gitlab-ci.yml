@@ -42,7 +42,6 @@ default:
 #
 check_license:
   stage: lint
-  extends: .dev_rules
   before_script:
     - python -m pip install --upgrade pip
     - python -m pip install reuse
