@@ -40,9 +40,6 @@ AC_DEFINE_UNQUOTED([YAC_VERSION_TWEAK],
   ["m4_argn([4], yac_version)"], [YAC tweak version])
 AC_DEFINE_UNQUOTED([YAC_VERSION], ["$PACKAGE_VERSION"], [YAC version])
 
-dnl Initialize Fortran feature definitions variable
-YAC_FC_FEATURE_DEFS=""
-
 dnl Enable silent rules by default with a workaround for the case when the
 dnl version constraint above is relaxed:
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES([yes])])
@@ -1077,11 +1074,7 @@ AS_VAR_IF([enable_fortran_bindings], [yes],
    AS_CASE([$YAC_INT],
      [int], [yac_sizeof_var=ac_cv_sizeof_int],
      [long], [yac_sizeof_var=ac_cv_sizeof_long],
-     ["long long"], [yac_sizeof_var=ac_cv_sizeof_long_long])
-
-   YAC_FC_FEATURE_DEFS="$YAC_FC_FEATURE_DEFS
-@%:@define YAC_INT_FC_KIND $YAC_INT_FC_KIND
-@%:@define YAC_MPI_FINT_FC_KIND $YAC_MPI_FINT_FC_KIND"])
+     ["long long"], [yac_sizeof_var=ac_cv_sizeof_long_long])])
 
 AC_CONFIG_FILES([
   tests/core/grids/test_basic_grid_parallel.sh
@@ -1160,10 +1153,5 @@ AC_CONFIG_FILES([
   tests/utils/Makefile
   tools/Makefile
 ])
-
-dnl Output YAC_FC_FEATURE_DEFS for Fortran bindings
-AC_SUBST([YAC_FC_FEATURE_DEFS])
-AM_SUBST_NOTMAKE([YAC_FC_FEATURE_DEFS])
-AC_CONFIG_FILES([include/yac_fc_feature_defs.inc])
 
 AC_OUTPUT

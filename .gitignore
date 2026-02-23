@@ -27,7 +27,6 @@ Makefile.in
 /**/src/stamp-h1
 /**/src/stamp-h2
 /**/src/yac_config.h
-/**/include/yac_fc_feature_defs.inc
 /**/tests/**/*.sh
 Makefile
 config.cache

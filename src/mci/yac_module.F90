@@ -2,8 +2,9 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
-! Get Fortran-specific feature definitions
-#include "yac_fc_feature_defs.inc"
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
 
 module yac
   use, intrinsic :: iso_c_binding, only : YAC_INT_FC_KIND, &

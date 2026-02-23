@@ -3,7 +3,6 @@
 ! SPDX-License-Identifier: BSD-3-Clause
 
 #ifdef HAVE_CONFIG_H
-! Get the definition of the 'YAC_MPI_FINT_FC_KIND' macro.
 #include "config.h"
 #endif
 

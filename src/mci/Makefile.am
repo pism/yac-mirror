@@ -64,8 +64,7 @@ AM_CFLAGS = \
 
 AM_FCFLAGS = \
     $(PIC_FCFLAGS) \
-    $(FCMODINC)$(top_builddir)/src/core \
-    $(FCMODINC)$(top_builddir)/include
+    $(FCMODINC)$(top_builddir)/src/core
 
 if ENABLE_FORTRAN_BINDINGS
 
