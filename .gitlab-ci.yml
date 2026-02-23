@@ -406,9 +406,19 @@ test_levante_gcc_distcheck:
       value: >-
         --disable-deprecated
         --enable-maintainer-mode="${enable_maintainer_mode:-no}"
+        REUSE="${REUSE-}"
       expand: false
   script:
-    - test -f ./configure || enable_maintainer_mode='yes'
+    - |
+      # Setting up extra configure script arguments...
+      test -f ./configure || {
+        enable_maintainer_mode='yes'
+        (
+          set -x
+          "${PYTHON}" -mpip --no-cache-dir install reuse
+        )
+        REUSE="$(dirname "${PYTHON}")/reuse"
+      }
     - !reference [.yac_configure, script]
     - >-
       make distcheck DISTCHECK_CONFIGURE_FLAGS="

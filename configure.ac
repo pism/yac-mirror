@@ -204,6 +204,10 @@ ARFLAGS=${ARFLAGS-cr}
 AC_ARG_VAR([RANLIB], [archive indexer command])
 AC_PROG_RANLIB
 
+dnl Check for auxiliary tools:
+AM_MISSING_PROG([CURL], [curl])dnl
+AM_MISSING_PROG([REUSE], [reuse])dnl
+
 AC_ARG_VAR([MPI_LAUNCH], [MPI launcher command])
 
 dnl We use neither AS_IF nor AS_VAR_IF to prevent checking for FC when the
@@ -401,9 +405,6 @@ dnl      is for PGI compiler.
 
 dnl Check for libm.
 AC_SEARCH_LIBS([cos], [m])
-
-dnl Check for curl
-AM_MISSING_PROG([CURL], [curl])
 
 dnl Check for pthread.
 dnl We build and run the multithreading tests if pthread is found and does not
