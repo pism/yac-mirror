@@ -1027,16 +1027,15 @@ AS_VAR_IF([enable_python_bindings], [yes],
      python/setup.py
 ])])
 
-# enable user to select an alternative enumeration type in case
-# 2^31 elements isn't enough
-# This implementation is based on the --with-idxtype functionality
-# from YAXT (https://gitlab.dkrz.de/dkrz-sw/yaxt)
-# Copyright (C) 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
-# Used under BSD-3-Clause license
+dnl Enable user to select an alternative enumeration type in case 2^31 elements
+dnl is not enough (this implementation is based on the --with-idxtype
+dnl functionality from YAXT (https://gitlab.dkrz.de/dkrz-sw/yaxt)):
+dnl Copyright (C) 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
+dnl Used under BSD-3-Clause license
 AC_ARG_VAR([YAC_INT], [type to use for global index values @<:@default=int@:>@])
 YAC_INT=${YAC_INT-int}
 
-# Set type-specific properties
+dnl Set type-specific properties:
 AS_CASE([$YAC_INT],
   [int], [YAC_INT_MPIDT=MPI_INT
          YAC_UINT_MPIDT=MPI_UNSIGNED
@@ -1055,7 +1054,7 @@ AS_CASE([$YAC_INT],
                  YAC_INT_FMT='"lld"'],
   [AC_MSG_FAILURE([Invalid type selected for YAC_INT: $YAC_INT. Supported: int, long, "long long"])])
 
-# Define the main macros
+dnl Define the main macros:
 AC_DEFINE_UNQUOTED([YAC_INT],[$YAC_INT],[Type to use for enumeration of distributed elements.])
 AC_DEFINE_UNQUOTED([YAC_INT_MPIDT],[$YAC_INT_MPIDT],[MPI Datatype for type for enumeration of distributed elements.])
 AC_DEFINE_UNQUOTED([YAC_UINT_MPIDT],[$YAC_UINT_MPIDT],[MPI Datatype for type for counts of distributed elements.])
@@ -1063,9 +1062,9 @@ AC_DEFINE_UNQUOTED([YAC_INT_MAX],[$YAC_INT_MAX],[Maximal value for YAC_INT])
 AC_DEFINE_UNQUOTED([YAC_INT_MIN],[$YAC_INT_MIN],[Minimal value for YAC_INT])
 AC_DEFINE_UNQUOTED([YAC_INT_FMT],[$YAC_INT_FMT],[printf(3) format string for YAC_INT])
 
-# Fortran support
+dnl Fortran support:
 AS_VAR_IF([enable_fortran_bindings], [yes],
-  [# Generate Fortran feature definitions
+  [dnl Generate Fortran feature definitions:
    AS_CASE([$YAC_INT],
      [int], [YAC_INT_FC_KIND=c_int],
      [long], [YAC_INT_FC_KIND=c_long],
