@@ -1,5 +1,4 @@
 # Copyright (c) 2024 The YAC Authors
-# Portions based on YAXT configure.ac, Copyright (c) 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
@@ -330,9 +329,6 @@ fi
 dnl Enable user to select an alternative enumeration type in case 2^31 elements
 dnl is not enough (this implementation is based on the --with-idxtype
 dnl functionality from YAXT (https://gitlab.dkrz.de/dkrz-sw/yaxt)):
-dnl SPDX-SnippetBegin
-dnl SPDX-SnippetCopyrightText: 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
-dnl SPDX-License-Identifier: BSD-3-Clause
 AC_ARG_VAR([YAC_INT], [type to use for global index values @<:@default=int@:>@])
 YAC_INT=${YAC_INT-int}
 
@@ -377,7 +373,6 @@ AS_VAR_IF([enable_fortran_bindings], [yes],
 Fortran interface: $YAC_INT. Supported: int, long, 'long long'])])
    AC_DEFINE_UNQUOTED([YAC_INT_FC_KIND], [$YAC_INT_FC_KIND],
      [Fortran kind type parameter for YAC_INT])])
-dnl SPDX-SnippetEnd
 
 dnl Check for required libraries. There are several considerations regarding
 dnl how the detection of the required libraries should be implemented:
