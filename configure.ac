@@ -1036,7 +1036,6 @@ dnl SPDX-License-Identifier: BSD-3-Clause
 AC_ARG_VAR([YAC_INT], [type to use for global index values @<:@default=int@:>@])
 YAC_INT=${YAC_INT-int}
 
-dnl Set type-specific properties:
 AS_CASE([$YAC_INT],
 
   [int],
@@ -1063,7 +1062,6 @@ AS_CASE([$YAC_INT],
   [AC_MSG_FAILURE([Invalid type selected for YAC_INT: $YAC_INT. Supported: dnl
 int, long, 'long long'])])
 
-dnl Define the main macros:
 AC_DEFINE_UNQUOTED([YAC_INT], [$YAC_INT],
   [Type to use for enumeration of distributed elements])
 AC_DEFINE_UNQUOTED([YAC_INT_MPIDT], [$YAC_INT_MPIDT],
@@ -1075,10 +1073,8 @@ AC_DEFINE_UNQUOTED([YAC_INT_MIN], [$YAC_INT_MIN], [Minimal value for YAC_INT])
 AC_DEFINE_UNQUOTED([YAC_INT_FMT], [$YAC_INT_FMT],
   [printf(3) format string for YAC_INT])
 
-dnl Fortran support:
 AS_VAR_IF([enable_fortran_bindings], [yes],
-  [dnl Generate Fortran feature definitions:
-   AS_CASE([$YAC_INT],
+  [AS_CASE([$YAC_INT],
      [int], [YAC_INT_FC_KIND=c_int],
      [long], [YAC_INT_FC_KIND=c_long],
      ['long long'], [YAC_INT_FC_KIND=c_long_long])
