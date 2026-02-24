@@ -395,11 +395,20 @@ test_levante_gcc_distcheck:
     YAC_ENABLE_NETCDF: false
     YAC_ENABLE_FORTRAN_BINDINGS: false
     YAC_ENABLE_PYTHON_BINDINGS: false
-    YAC_EXTRA_CONFIGURE_ARGS: >-
-      --disable-deprecated
-      --enable-maintainer-mode="$${enable_maintainer_mode}"
+    YAC_EXTRA_CONFIGURE_ARGS:
+      # The build system might not be able to generate all distributed files
+      # when the maintainer mode is disabled. On the other hand, if the tested
+      # reference (i.e. branch or tag) already contains the automatically
+      # generated files, we want to ensure that the distribution tarball can be
+      # created even without the maintainer mode enabled. Below, we disable the
+      # maintainer mode by default and enable it only if the reference does not
+      # contain the configure script.
+      value: >-
+        --disable-deprecated
+        --enable-maintainer-mode="${enable_maintainer_mode:-no}"
+      expand: false
   script:
-    - test -f ./configure && enable_maintainer_mode='no' || enable_maintainer_mode='yes'
+    - test -f ./configure || enable_maintainer_mode='yes'
     - !reference [.yac_configure, script]
     - >-
       make distcheck DISTCHECK_CONFIGURE_FLAGS="
