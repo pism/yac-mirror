@@ -184,12 +184,13 @@ case $host_os in
         # not set. (We don't define these ourselves, as they can affect
         # other portions of the system API in unpredictable ways.)
 
-        AC_EGREP_CPP([AX_PTHREAD_ZOS_MISSING],
-            [
+        AC_COMPILE_IFELSE([AC_LANG_PROGRAM(
+            [[
 #            if !defined(_OPEN_THREADS) && !defined(_UNIX03_THREADS)
-             AX_PTHREAD_ZOS_MISSING
+#            else
+             choke me
 #            endif
-            ],
+            ]])],
             [AC_MSG_WARN([IBM z/OS requires -D_OPEN_THREADS or -D_UNIX03_THREADS to enable pthreads support.])])
         ;;
 
@@ -214,12 +215,13 @@ AC_CACHE_CHECK([whether $CC is Clang],
     [ax_cv_PTHREAD_CLANG=no
      # Note that Autoconf sets GCC=yes for Clang as well as GCC
      if test "x$GCC" = "xyes"; then
-        AC_EGREP_CPP([AX_PTHREAD_CC_IS_CLANG],
-            [/* Note: Clang 2.7 lacks __clang_[a-z]+__ */
+        AC_COMPILE_IFELSE([AC_LANG_PROGRAM(
+            [[/* Note: Clang 2.7 lacks __clang_[a-z]+__ */
 #            if defined(__clang__) && defined(__llvm__)
-             AX_PTHREAD_CC_IS_CLANG
+#            else
+             choke me
 #            endif
-            ],
+            ]])],
             [ax_cv_PTHREAD_CLANG=yes])
      fi
     ])
