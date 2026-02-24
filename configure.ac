@@ -1042,20 +1042,17 @@ AS_CASE([$YAC_INT],
          YAC_UINT_MPIDT=MPI_UNSIGNED
          YAC_INT_MAX=INT_MAX
          YAC_INT_MIN=INT_MIN
-         YAC_INT_FMT='"d"'
-         YAC_INT_FC_KIND=c_int],
+         YAC_INT_FMT='"d"'],
   [long], [YAC_INT_MPIDT=MPI_LONG
           YAC_UINT_MPIDT=MPI_UNSIGNED_LONG
           YAC_INT_MAX=LONG_MAX
           YAC_INT_MIN=LONG_MIN
-          YAC_INT_FMT='"ld"'
-          YAC_INT_FC_KIND=c_long],
+          YAC_INT_FMT='"ld"'],
   ["long long"], [YAC_INT_MPIDT=MPI_LONG_LONG
                  YAC_UINT_MPIDT=MPI_UNSIGNED_LONG_LONG
                  YAC_INT_MAX=LLONG_MAX
                  YAC_INT_MIN=LLONG_MIN
-                 YAC_INT_FMT='"lld"'
-                 YAC_INT_FC_KIND=c_long_long],
+                 YAC_INT_FMT='"lld"'],
   [AC_MSG_FAILURE([Invalid type selected for YAC_INT: $YAC_INT. Supported: int, long, "long long"])])
 
 # Define the main macros
@@ -1068,13 +1065,12 @@ AC_DEFINE_UNQUOTED([YAC_INT_FMT],[$YAC_INT_FMT],[printf(3) format string for YAC
 
 # Fortran support
 AS_VAR_IF([enable_fortran_bindings], [yes],
-  [AC_DEFINE_UNQUOTED([YAC_INT_FC_KIND],[$YAC_INT_FC_KIND],[Fortran kind type parameter for YAC_INT])
-
-   # Generate Fortran feature definitions
+  [# Generate Fortran feature definitions
    AS_CASE([$YAC_INT],
-     [int], [yac_sizeof_var=ac_cv_sizeof_int],
-     [long], [yac_sizeof_var=ac_cv_sizeof_long],
-     ["long long"], [yac_sizeof_var=ac_cv_sizeof_long_long])])
+     [int], [YAC_INT_FC_KIND=c_int; yac_sizeof_var=ac_cv_sizeof_int],
+     [long], [YAC_INT_FC_KIND=c_long; yac_sizeof_var=ac_cv_sizeof_long],
+     ["long long"], [YAC_INT_FC_KIND=c_long_long; yac_sizeof_var=ac_cv_sizeof_long_long])
+   AC_DEFINE_UNQUOTED([YAC_INT_FC_KIND],[$YAC_INT_FC_KIND],[Fortran kind type parameter for YAC_INT])])
 
 AC_CONFIG_FILES([
   tests/core/grids/test_basic_grid_parallel.sh
