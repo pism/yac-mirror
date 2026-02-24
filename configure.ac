@@ -1077,7 +1077,9 @@ AS_VAR_IF([enable_fortran_bindings], [yes],
   [AS_CASE([$YAC_INT],
      [int], [YAC_INT_FC_KIND=c_int],
      [long], [YAC_INT_FC_KIND=c_long],
-     ['long long'], [YAC_INT_FC_KIND=c_long_long])
+     ['long long'], [YAC_INT_FC_KIND=c_long_long],
+     [AC_MSG_ERROR([Type selected for YAC_INT is incompatible with the dnl
+Fortran interface: $YAC_INT. Supported: int, long, 'long long'])])
    AC_DEFINE_UNQUOTED([YAC_INT_FC_KIND], [$YAC_INT_FC_KIND],
      [Fortran kind type parameter for YAC_INT])])
 
