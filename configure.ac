@@ -327,6 +327,63 @@ else
   yac_fcisrc=
 fi
 
+dnl Enable user to select an alternative enumeration type in case 2^31 elements
+dnl is not enough (this implementation is based on the --with-idxtype
+dnl functionality from YAXT (https://gitlab.dkrz.de/dkrz-sw/yaxt)):
+dnl SPDX-SnippetBegin
+dnl SPDX-SnippetCopyrightText: 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
+dnl SPDX-License-Identifier: BSD-3-Clause
+AC_ARG_VAR([YAC_INT], [type to use for global index values @<:@default=int@:>@])
+YAC_INT=${YAC_INT-int}
+
+AS_CASE([$YAC_INT],
+
+  [int],
+  [YAC_INT_MPIDT=MPI_INT
+   YAC_UINT_MPIDT=MPI_UNSIGNED
+   YAC_INT_MAX=INT_MAX
+   YAC_INT_MIN=INT_MIN
+   YAC_INT_FMT='"d"'],
+
+  [long],
+  [YAC_INT_MPIDT=MPI_LONG
+   YAC_UINT_MPIDT=MPI_UNSIGNED_LONG
+   YAC_INT_MAX=LONG_MAX
+   YAC_INT_MIN=LONG_MIN
+   YAC_INT_FMT='"ld"'],
+
+  ['long long'],
+  [YAC_INT_MPIDT=MPI_LONG_LONG
+   YAC_UINT_MPIDT=MPI_UNSIGNED_LONG_LONG
+   YAC_INT_MAX=LLONG_MAX
+   YAC_INT_MIN=LLONG_MIN
+   YAC_INT_FMT='"lld"'],
+
+  [AC_MSG_FAILURE([Invalid type selected for YAC_INT: $YAC_INT. Supported: dnl
+int, long, 'long long'])])
+
+AC_DEFINE_UNQUOTED([YAC_INT], [$YAC_INT],
+  [Type to use for enumeration of distributed elements])
+AC_DEFINE_UNQUOTED([YAC_INT_MPIDT], [$YAC_INT_MPIDT],
+  [MPI Datatype for type for enumeration of distributed elements])
+AC_DEFINE_UNQUOTED([YAC_UINT_MPIDT], [$YAC_UINT_MPIDT],
+  [MPI Datatype for type for counts of distributed elements])
+AC_DEFINE_UNQUOTED([YAC_INT_MAX], [$YAC_INT_MAX], [Maximal value for YAC_INT])
+AC_DEFINE_UNQUOTED([YAC_INT_MIN], [$YAC_INT_MIN], [Minimal value for YAC_INT])
+AC_DEFINE_UNQUOTED([YAC_INT_FMT], [$YAC_INT_FMT],
+  [printf(3) format string for YAC_INT])
+
+AS_VAR_IF([enable_fortran_bindings], [yes],
+  [AS_CASE([$YAC_INT],
+     [int], [YAC_INT_FC_KIND=c_int],
+     [long], [YAC_INT_FC_KIND=c_long],
+     ['long long'], [YAC_INT_FC_KIND=c_long_long],
+     [AC_MSG_ERROR([Type selected for YAC_INT is incompatible with the dnl
+Fortran interface: $YAC_INT. Supported: int, long, 'long long'])])
+   AC_DEFINE_UNQUOTED([YAC_INT_FC_KIND], [$YAC_INT_FC_KIND],
+     [Fortran kind type parameter for YAC_INT])])
+dnl SPDX-SnippetEnd
+
 dnl Check for required libraries. There are several considerations regarding
 dnl how the detection of the required libraries should be implemented:
 dnl   1. A library might directly or indirectly depend on many other libraries.
@@ -1026,64 +1083,6 @@ AS_VAR_IF([enable_python_bindings], [yes],
    AC_CONFIG_FILES([
      python/setup.py
 ])])
-
-dnl Enable user to select an alternative enumeration type in case 2^31 elements
-dnl is not enough (this implementation is based on the --with-idxtype
-dnl functionality from YAXT (https://gitlab.dkrz.de/dkrz-sw/yaxt)):
-dnl SPDX-SnippetBegin
-dnl SPDX-SnippetCopyrightText: 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
-dnl SPDX-License-Identifier: BSD-3-Clause
-AC_ARG_VAR([YAC_INT], [type to use for global index values @<:@default=int@:>@])
-YAC_INT=${YAC_INT-int}
-
-AS_CASE([$YAC_INT],
-
-  [int],
-  [YAC_INT_MPIDT=MPI_INT
-   YAC_UINT_MPIDT=MPI_UNSIGNED
-   YAC_INT_MAX=INT_MAX
-   YAC_INT_MIN=INT_MIN
-   YAC_INT_FMT='"d"'],
-
-  [long],
-  [YAC_INT_MPIDT=MPI_LONG
-   YAC_UINT_MPIDT=MPI_UNSIGNED_LONG
-   YAC_INT_MAX=LONG_MAX
-   YAC_INT_MIN=LONG_MIN
-   YAC_INT_FMT='"ld"'],
-
-  ['long long'],
-  [YAC_INT_MPIDT=MPI_LONG_LONG
-   YAC_UINT_MPIDT=MPI_UNSIGNED_LONG_LONG
-   YAC_INT_MAX=LLONG_MAX
-   YAC_INT_MIN=LLONG_MIN
-   YAC_INT_FMT='"lld"'],
-
-  [AC_MSG_FAILURE([Invalid type selected for YAC_INT: $YAC_INT. Supported: dnl
-int, long, 'long long'])])
-
-AC_DEFINE_UNQUOTED([YAC_INT], [$YAC_INT],
-  [Type to use for enumeration of distributed elements])
-AC_DEFINE_UNQUOTED([YAC_INT_MPIDT], [$YAC_INT_MPIDT],
-  [MPI Datatype for type for enumeration of distributed elements])
-AC_DEFINE_UNQUOTED([YAC_UINT_MPIDT], [$YAC_UINT_MPIDT],
-  [MPI Datatype for type for counts of distributed elements])
-AC_DEFINE_UNQUOTED([YAC_INT_MAX], [$YAC_INT_MAX], [Maximal value for YAC_INT])
-AC_DEFINE_UNQUOTED([YAC_INT_MIN], [$YAC_INT_MIN], [Minimal value for YAC_INT])
-AC_DEFINE_UNQUOTED([YAC_INT_FMT], [$YAC_INT_FMT],
-  [printf(3) format string for YAC_INT])
-
-AS_VAR_IF([enable_fortran_bindings], [yes],
-  [AS_CASE([$YAC_INT],
-     [int], [YAC_INT_FC_KIND=c_int],
-     [long], [YAC_INT_FC_KIND=c_long],
-     ['long long'], [YAC_INT_FC_KIND=c_long_long],
-     [AC_MSG_ERROR([Type selected for YAC_INT is incompatible with the dnl
-Fortran interface: $YAC_INT. Supported: int, long, 'long long'])])
-   AC_DEFINE_UNQUOTED([YAC_INT_FC_KIND], [$YAC_INT_FC_KIND],
-     [Fortran kind type parameter for YAC_INT])])
-
-dnl SPDX-SnippetEnd
 
 AC_CONFIG_FILES([
   tests/core/grids/test_basic_grid_parallel.sh
