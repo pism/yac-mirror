@@ -1046,22 +1046,19 @@ AS_CASE([$YAC_INT],
          YAC_INT_MAX=INT_MAX
          YAC_INT_MIN=INT_MIN
          YAC_INT_FMT='"d"'
-         YAC_INT_FC_KIND=c_int
-         AC_CHECK_SIZEOF([int])],
+         YAC_INT_FC_KIND=c_int],
   [long], [YAC_INT_MPIDT=MPI_LONG
           YAC_UINT_MPIDT=MPI_UNSIGNED_LONG
           YAC_INT_MAX=LONG_MAX
           YAC_INT_MIN=LONG_MIN
           YAC_INT_FMT='"ld"'
-          YAC_INT_FC_KIND=c_long
-          AC_CHECK_SIZEOF([long])],
+          YAC_INT_FC_KIND=c_long],
   ["long long"], [YAC_INT_MPIDT=MPI_LONG_LONG
                  YAC_UINT_MPIDT=MPI_UNSIGNED_LONG_LONG
                  YAC_INT_MAX=LLONG_MAX
                  YAC_INT_MIN=LLONG_MIN
                  YAC_INT_FMT='"lld"'
-                 YAC_INT_FC_KIND=c_long_long
-                 AC_CHECK_SIZEOF([long long])],
+                 YAC_INT_FC_KIND=c_long_long],
   [AC_MSG_FAILURE([Invalid type selected for YAC_INT: $YAC_INT. Supported: int, long, "long long"])])
 
 # Define the main macros
