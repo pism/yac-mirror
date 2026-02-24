@@ -1,4 +1,4 @@
-# Copyright (c) 2018-2024, MPI-M
+# Copyright (c) 2018-2026, MPI-M
 #
 # Author: Sergey Kosukhin <sergey.kosukhin@mpimet.mpg.de>
 #
@@ -104,6 +104,16 @@ AC_DEFUN([ASX_ESCAPE_SINGLE_QUOTE],
   [AS_CASE([AS_VAR_GET([$1])], [*\'*],
      [AS_VAR_SET([$1], [`AS_ECHO(["AS_VAR_GET([$1])"]) | dnl
 sed "s/'/'\\\\\\\\''/g"`])])])
+
+# ASX_ESCAPE_MAKE_SYNTAX(VARIABLE)
+# -----------------------------------------------------------------------------
+# Emits shell code that modifies the value of the shell variable VARIABLE to
+# conform with Makefile syntax (e.g. each dollar sign "$" is duplicated).
+#
+AC_DEFUN([ASX_ESCAPE_MAKE_SYNTAX],
+  [AS_CASE([AS_VAR_GET([$1])], [*\$[]*],
+     [AS_VAR_SET([$1], [`AS_ECHO(["AS_VAR_GET([$1])"]) | dnl
+sed 's/\\$/$$/g'`])])])
 
 # ASX_SRCDIRS(BUILD-DIR-NAME)
 # -----------------------------------------------------------------------------
