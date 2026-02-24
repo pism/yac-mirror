@@ -1067,9 +1067,9 @@ AC_DEFINE_UNQUOTED([YAC_INT_FMT],[$YAC_INT_FMT],[printf(3) format string for YAC
 AS_VAR_IF([enable_fortran_bindings], [yes],
   [# Generate Fortran feature definitions
    AS_CASE([$YAC_INT],
-     [int], [YAC_INT_FC_KIND=c_int; yac_sizeof_var=ac_cv_sizeof_int],
-     [long], [YAC_INT_FC_KIND=c_long; yac_sizeof_var=ac_cv_sizeof_long],
-     ["long long"], [YAC_INT_FC_KIND=c_long_long; yac_sizeof_var=ac_cv_sizeof_long_long])
+     [int], [YAC_INT_FC_KIND=c_int],
+     [long], [YAC_INT_FC_KIND=c_long],
+     ["long long"], [YAC_INT_FC_KIND=c_long_long])
    AC_DEFINE_UNQUOTED([YAC_INT_FC_KIND],[$YAC_INT_FC_KIND],[Fortran kind type parameter for YAC_INT])])
 
 AC_CONFIG_FILES([
