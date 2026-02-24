@@ -1030,8 +1030,9 @@ AS_VAR_IF([enable_python_bindings], [yes],
 dnl Enable user to select an alternative enumeration type in case 2^31 elements
 dnl is not enough (this implementation is based on the --with-idxtype
 dnl functionality from YAXT (https://gitlab.dkrz.de/dkrz-sw/yaxt)):
-dnl Copyright (C) 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
-dnl Used under BSD-3-Clause license
+dnl SPDX-SnippetBegin
+dnl SPDX-SnippetCopyrightText: 2019 Thomas Jahns <jahns@dkrz.de>, DKRZ GmbH
+dnl SPDX-License-Identifier: BSD-3-Clause
 AC_ARG_VAR([YAC_INT], [type to use for global index values @<:@default=int@:>@])
 YAC_INT=${YAC_INT-int}
 
@@ -1070,6 +1071,8 @@ AS_VAR_IF([enable_fortran_bindings], [yes],
      [long], [YAC_INT_FC_KIND=c_long],
      ["long long"], [YAC_INT_FC_KIND=c_long_long])
    AC_DEFINE_UNQUOTED([YAC_INT_FC_KIND],[$YAC_INT_FC_KIND],[Fortran kind type parameter for YAC_INT])])
+
+dnl SPDX-SnippetEnd
 
 AC_CONFIG_FILES([
   tests/core/grids/test_basic_grid_parallel.sh
