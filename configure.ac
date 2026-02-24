@@ -340,21 +340,18 @@ AS_CASE([$YAC_INT],
 
   [int],
   [YAC_INT_MPIDT=MPI_INT
-   YAC_UINT_MPIDT=MPI_UNSIGNED
    YAC_INT_MAX=INT_MAX
    YAC_INT_MIN=INT_MIN
    YAC_INT_FMT='"d"'],
 
   [long],
   [YAC_INT_MPIDT=MPI_LONG
-   YAC_UINT_MPIDT=MPI_UNSIGNED_LONG
    YAC_INT_MAX=LONG_MAX
    YAC_INT_MIN=LONG_MIN
    YAC_INT_FMT='"ld"'],
 
   ['long long'],
   [YAC_INT_MPIDT=MPI_LONG_LONG
-   YAC_UINT_MPIDT=MPI_UNSIGNED_LONG_LONG
    YAC_INT_MAX=LLONG_MAX
    YAC_INT_MIN=LLONG_MIN
    YAC_INT_FMT='"lld"'],
@@ -366,8 +363,6 @@ AC_DEFINE_UNQUOTED([YAC_INT], [$YAC_INT],
   [Type to use for enumeration of distributed elements])
 AC_DEFINE_UNQUOTED([YAC_INT_MPIDT], [$YAC_INT_MPIDT],
   [MPI Datatype for type for enumeration of distributed elements])
-AC_DEFINE_UNQUOTED([YAC_UINT_MPIDT], [$YAC_UINT_MPIDT],
-  [MPI Datatype for type for counts of distributed elements])
 AC_DEFINE_UNQUOTED([YAC_INT_MAX], [$YAC_INT_MAX], [Maximal value for YAC_INT])
 AC_DEFINE_UNQUOTED([YAC_INT_MIN], [$YAC_INT_MIN], [Minimal value for YAC_INT])
 AC_DEFINE_UNQUOTED([YAC_INT_FMT], [$YAC_INT_FMT],
