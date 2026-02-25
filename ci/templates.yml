@@ -216,7 +216,7 @@ include:
     MTIME_EXTRA_CONFIGURE_ARGS: --disable-examples --disable-fortran-hl
     EXTERNALS_BUILD_SUBDIR: .ci_dir/build
     EXTERNALS_INSTALL_SUBDIR: .ci_dir/install
-    CACHE_KEY: externals-${CI_JOB_NAME}-${YAXT_TAG}-${MTIME_TAG}-${CI_RUNNER_ID}
+    CACHE_KEY: externals-${CI_JOB_NAME}-${YAXT_TAG}-${MTIME_TAG}-${CI_RUNNER_ID}-${CI_JOB_IMAGE}
   script:
     - |
       # Installing the externals...
@@ -328,7 +328,7 @@ include:
     #  - false: install from the wheel (and fail if it is not available);
     #  - null (or empty): let pip decide what to do.
     BUILD_MPI4PY: null
-    CACHE_KEY: python-${CI_JOB_NAME}-${BUILD_MPI4PY}-${CI_RUNNER_ID}
+    CACHE_KEY: python-${CI_JOB_NAME}-${BUILD_MPI4PY}-${CI_RUNNER_ID}-${CI_JOB_IMAGE}
     REQUIREMENTS: python/requirements.txt
     PYTHON_INSTALL_SUBDIR: .ci_dir/venv
   script:
