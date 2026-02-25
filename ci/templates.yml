@@ -387,8 +387,9 @@ include:
           ')' -prune -exec rm -rf '{}' '+'
 
           # Replace shebangs to make the scripts relocatable:
+          install_dir_realpath=$(realpath "${install_dir}")
           find "${install_dir}/bin" -type f -exec perl -i -pe \
-            'if ($. == 1) { s|^#!\s*'"${install_dir}"'/bin/(python[0-9.]*)$|#!/usr/bin/env $1| }' \
+            'if ($. == 1) { s|^#!\s*'"${install_dir_realpath}"'/bin/(python[0-9.]*)$|#!/usr/bin/env $1| }' \
             '{}' ';'
 
           # Make the activate scripts reference the working directories of the
