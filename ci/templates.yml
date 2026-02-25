@@ -192,6 +192,8 @@ include:
     # `warning: this compiler does not support x86`):
     ARCHFLAGS:
   before_script:
+    # Print macOS version:
+    - sw_vers
     - !reference [.init_build, before_script]
     # Avoid linker warnings when building with pip:
     - export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)
