@@ -140,7 +140,7 @@ setup_python_macos:
     - .setup_python
   variables:
     # The wheel version of mpi4py does not contain an LC_RPATH entry pointing to
-    # the custom installation prefix of the MPI library:
+    # the MacPorts-provided MPICH installation prefix:
     BUILD_MPI4PY: true
 
 # A job to generate YAC test coverage database.
