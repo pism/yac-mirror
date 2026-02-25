@@ -42,6 +42,8 @@ default:
 #
 check_license:
   stage: lint
+  variables:
+    PIP_ROOT_USER_ACTION: ignore
   before_script:
     - python -m pip install --upgrade pip
     - python -m pip install reuse
