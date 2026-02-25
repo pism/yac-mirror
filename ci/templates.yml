@@ -23,6 +23,9 @@ include:
     FC_VERSION_FLAG: ${CC_VERSION_FLAG}
     MAKEFLAGS: --jobs=8
   before_script:
+    # The CI scripts rely on the word splitting, which is not the default for
+    # zsh (see https://zsh.sourceforge.io/FAQ/zshfaq03.html#31):
+    - test -z "${ZSH_VERSION-}" || setopt sh_word_split
     # A helper shell function that accepts the MPI compiler wrapper command as
     # an argument, extracts the real compilation/linking command line run by the
     # wrapper and splits the command line options into three shell variables:
