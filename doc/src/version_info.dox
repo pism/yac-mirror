@@ -9,6 +9,8 @@
 
 \section develop Development
 
+- adds new page: \ref known_issues
+
 \subsection core_version_1_0_0 Core-Version 1.0.0
 
 - adds support for distance-nearest-neighbour (DNN) interpolation method
