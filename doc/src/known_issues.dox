@@ -1,0 +1,283 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page known_issues Known Issues and FAQ
+ *
+\tableofcontents
+
+This page documents known issues, their solutions and frequently asked
+questions
+
+\section known_issues_yac YAC related issues
+
+\subsection known_issues_yac_missing_definition Error message: "missing definition"
+
+One of the most common ICON-coupling-related issues occurs when users
+encounter a failure during ICON initialization with an error message
+that looks as follows:
+
+\code{.unparsed}
+   0:  mo_atmo_coupling_frame: Constructing the coupling frame atmosphere-o3 provider.
+   0: ERROR: couple defined for field:
+   0:   source (defined):
+   0:     component name: "o3_provider"
+   0:     grid name:      "o3_grid"
+   0:     field name:     "o3"
+   0:   target(not defined):
+   0:     component name: "atmo"
+   0:     grid name:      "icon_atmos_grid"
+   0:     field name:     "o3"
+   0: Fatal error in instance.c, line 427: ERROR(get_field_configuration): missing definition
+   0: --------------------------------------------------------------------------
+   0: MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+   0: with errorcode 1.
+   0:
+   0: NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+   0: You may or may not see output from other processes, depending on
+   0: exactly when Open MPI kills them.
+   0: --------------------------------------------------------------------------
+\endcode
+
+The cause is that depending on the runscript, the ICON atmosphere
+component has different names (e.g. <tt>atm</tt>, <tt>atmo</tt>, or
+<tt>atmos</tt>). If this does not match the component name specified
+in the coupling configuration file, the error above will be generated.
+
+
+\subsection known_issues_yac_bit_reproducible Bit-reproducibitliy of interpolation results
+
+During initialization, YAC computes interpolation weights across all
+processes by redistributing grids between them. This redistribution
+depends on the distribution of the original data and the number of
+processes. Changing either parameter can alter which process computes
+which weights.
+
+In an MPMD setup, the following factors can cause math functions
+(e.g. `atan`) to produce slightly different results across
+different executables/programs:
+
+- different compiler or linker flags
+- different math libraries
+- different linking order
+- Python (which uses lazy loading of libraries)
+
+These differences can lead to non-reproducible interpolation results.
+
+<b>Workaround:</b> When using the Intel compiler, adding
+<tt>-fp-model source</tt> to the <tt>CFLAGS</tt> passed to YAC can
+help avoid this issue.
+
+
+
+\subsection known_issues_yac_bary_pole Interp method avg (bary) near the pole with Gaussian grid
+
+With YAC @ref version_3_10_0 a test case in OASIS3-MCT coupling
+bggd->nogt fails with the following error message:
+
+\code{.unparsed}
+Fatal error in /[...]/oasis3-mct/lib/yac/src/core/interp_method_avg.c, line 561: ERROR(compute_weights_bary_no::compute_sb_coords): internal error (could not solve linear 3x3 system)
+(vector:    (-1.104784e-02; 4.215997e-04; 9.999389e-01)
+ triangle: ((-2.212209e-02; 0.000000e+00; 9.997553e-01),
+            (-0.000000e+00; 0.000000e+00; 1.000000e+00),
+            (-0.000000e+00; 0.000000e+00; 1.000000e+00))
+\endcode
+
+Was fixed in @ref version_3_13_1.
+
+\subsection known_issues_yac_compiling Compiling and linking with YAC
+
+<b>Problem:</b>
+
+When compiling toy models using <tt>pkg-config --libs yac</tt> and
+<tt>pkg-config --cflags yac</tt>, the executables link against NetCDF
+(which YAC uses). However, pkg-config does not provide rpath to the
+libraries, requiring users to explicitly set <tt>LD_LIBRARY_PATH</tt>
+to run the executables.
+
+Example compilation:
+\code{.unparsed}
+mpicc -o toy_land.exe -O0 -g ../code/src/toy_land.c  `pkg-config --libs yac`  `pkg-config --cflags yac`
+\endcode
+
+<b>Proposed Workarounds:</b>
+
+1. <b>Temporary solution:</b>
+
+Extend your compilation command with:
+\code{.unparsed}
+pkg-config --libs-only-L yac | sed 's/-L/-Wl,-rpath,/g'
+\endcode
+
+2. <b>Best practice recommendation:</b>
+
+If your application depends on NetCDF directly, do not rely on YAC's
+<tt>pkg-config</tt> file to provide NetCDF flags. Reasons:
+- NetCDF is an optional dependency of YAC
+- Your application might require a different NetCDF version or
+  installation than YAC uses
+- Linking to NetCDF should be done explicitly to avoid ambiguity
+- If linking to NetCDF explicitly, provide RPATH flags explicitly
+
+Using <tt>pkg-config --libs yac</tt> already provides <tt>-L</tt> and
+<tt>-l</tt> flags for NetCDF, which can conflict if the user also
+provides NetCDF library flags for a different installation. This can
+cause different symptoms depending on static vs. dynamic linking.
+
+<b>Long-term Solution Discussion:</b>
+
+Challenges and a potential implementation for adding RPATH support to
+<tt>yac.pc</tt>:
+
+<b>Challenges:</b>
+- Must avoid RPATH flags for system directories (e.g.,
+  <tt>/usr/lib64</tt>) to prevent strange runtime symptoms
+- Ideally should not return RPATHs when linking statically
+- C and Fortran compilers may require different RPATH flag formats
+  (e.g., NAG requires <tt>-Wl,-Wl,,-rpath,,/path</tt> while GCC needs
+  <tt>-Wl,-rpath,/path</tt>)
+
+<b>Proposed implementation:</b>
+- Detect correct flag format at configure time based on compiler vendor
+- Test flags when building YAC test programs
+- Introduce custom variables in <tt>yac.pc</tt>: <tt>crpaths</tt> and
+  <tt>fcrpaths</tt>
+- Usage: <tt>pkg-config --variable=crpaths yac</tt> for C compiler,
+  <tt>pkg-config --variable=fcrpaths yac</tt> for Fortran compiler
+- If both CC and FC require same format, could add to
+  <tt>pkg-config --libs yac</tt> output
+
+<b>Recommended current usage:</b>
+- <tt>pkg-config --cflags yac</tt> guaranteed to work for C compiler
+- Use <tt>pkg-config --libs-only-L --libs-only-l yac</tt> if you don't
+  want RPATH flags at all
+- For Fortran: use <tt>pkg-config --variable=fcflags yac</tt> for
+  compilation and
+  <tt>pkg-config --libs-only-L --libs-only-l yac</tt> combined with
+  <tt>pkg-config --variable=fcrpaths yac</tt> for linking (once
+  implemented)
+
+\section known_compiler_issues Known compiler issues
+
+\subsection known_compiler_issues_is_contiguous Compiling YAC with faulty Fortran compiler (incorrect intrinsic is_contiguous)
+
+The error occurs during the <tt>./configure</tt> step when testing the
+Fortran intrinsic <tt>is_contiguous()</tt>. Many Fortran compilers
+have faulty implementations of this intrinsic, which YAC uses to verify
+that arrays provided by the user to the Fortran interface can be
+passed to C. This is critical for YAC because it needs to pass data
+from Fortran to C (YAC is written in C).
+
+<b>Known affected compilers:</b>
+
+- <b>AMD Optimizing C/C++ and Fortran Compilers (AOCC):</b>
+  <a href="https://www.pik-potsdam.de/en">PIK</a> reported problems
+  when building YAC to be used in <a href="https://www.pism.io/">PISM</a>.
+
+- <b>NVIDIA NVHPC 23.3:</b> When compiling ICON-NWP with YAC enabled,
+  the compilation fails with error:
+  \code{.unparsed}
+  /usr/bin/ld: /usr/lib64/crt1.o: in function `_start':
+  /home/abuild/rpmbuild/BUILD/glibc-2.31/csu/../sysdeps/x86_64/start.S:104:
+  undefined reference to `main'
+  configure:3977: $? = 2
+  \endcode
+  This is fixed in NVIDIA compiler versions > 23.7.
+
+<b>General Workarounds:</b>
+
+If your Fortran compiler is faulty but you are certain your arrays are
+always contiguous in memory, you can skip the configure check:
+
+\code{.unparsed}
+./configure yac_cv_fc_is_contiguous_works=yes [...]
+\endcode
+
+Alternatively, since @ref version_361, you can disable the Fortran interface
+entirely:
+
+\code{.unparsed}
+./configure --disable-fortran-bindings [...]
+\endcode
+
+This is particularly suitable for projects like PISM that only use
+YAC's C interface.
+
+<b>NVIDIA-specific workaround for ICON builds:</b>
+
+For ICON builds with NVIDIA 23.3, the following flags can be used:
+
+\code{.unparsed}
+EXTRA_CONFIG_ARGS='yac_cv_fc_is_contiguous_works=yes'
+ICON_YAC_FCFLAGS="-D'is_contiguous(arg)=.TRUE.'"
+\endcode
+
+This approach:
+- Bypasses the configure check that fails with the buggy compiler
+- Defines <tt>is_contiguous</tt> to always return <tt>.TRUE.</tt>
+- Is not specific to Levante; can be used with NVIDIA + CUDA + Cray-MPICH
+
+<b>Warning:</b> When using the workarounds that bypass the
+<tt>is_contiguous</tt> check, be <b>very careful</b> when changing
+anything related to coupling. Since <tt>is_contiguous</tt> is
+effectively disabled, the compiler cannot verify memory layout
+correctness when passing data between Fortran and C.
+
+\remark It is possible to build yaxt without Fortran interface by passing
+        `FC=no` to its `configure`
+
+
+\subsection known_compiler_issues_intel_2021_5 Intel C Compiler Classic 2021.5.0 fails to compile area.c
+
+<b>Problem:</b>
+
+Intel C Compiler Classic 2021.5.0 fails to compile
+@ref area.c with <tt>-O2 -march=native</tt> on
+Levante (and potentially other systems). The compiler crashes with an
+internal error:
+
+\code{.unparsed}
+": internal error: ** The compiler has encountered an unexpected problem.
+** Segmentation violation signal raised. **
+Access violation or stack overflow. Please contact Intel Support for assistance.
+
+double free or corruption (out)
+icc: error #10106: Fatal error in /sw/spack-levante/intel-oneapi-compilers-2022.0.1-an2cbq/compiler/2022.0.1/linux/bin/intel64/../../bin/intel64/mcpcom, terminated by IOT instruction
+compilation aborted for area.c (code 1)
+\endcode
+
+<b>Affected Configuration:</b>
+- Compiler: Intel C Compiler Classic 2021.5.0
+- Optimization flags: <tt>-O2 -march=native</tt>
+- System: Levante (DKRZ)
+
+<b>Solution:</b>
+
+This is a compiler bug. Options:
+- Upgrade to a newer Intel compiler version
+- Use a different optimization level for this specific file
+- Avoid <tt>-march=native</tt> flag
+
+\subsection known_compiler_issues_nvhpc_23_5_nnn NVHPC 23.5 test_interp_method_nnn_parallel failure
+
+<b>Problem:</b>
+
+When \ref version_261 (patch 3) is built with NVHPC 23.5 (against YAXT 0.9.3.1),
+the test <tt>test_interp_method_nnn_parallel</tt> fails with multiple
+"wrong interpolation result" messages. The same YAC version works
+correctly with NVHPC 22.5.
+
+<b>Affected Configuration:</b>
+- Compiler: NVHPC 23.5
+- YAC version: 2.6.1_p3
+- YAXT version: 0.9.3.1
+- Test: <tt>test_interp_method_nnn_parallel</tt>
+
+<b>Status:</b>
+
+A fix was implemented and is included in anything newer that \ref version_262.
+This issue was particularly important for ICON integration, as upgrading to
+NVHPC 23.5 was desired for new compiler features and bugfixes.
+
+ */
