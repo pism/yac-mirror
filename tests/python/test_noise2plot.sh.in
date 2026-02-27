@@ -10,7 +10,8 @@
 @PYTHON@ -c 'import matplotlib' || exit 77
 
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
-export PYTHONPATH
+MPLBACKEND='agg'
+export PYTHONPATH MPLBACKEND
 
 exec @MPI_LAUNCH@ -n 1 @PYTHON@ "$0"
 ":"""
