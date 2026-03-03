@@ -194,15 +194,15 @@ int main (void) {
     interp_dnn_weight_type,
     ARGS(YAC_INTERP_DNN_WEIGHT_AVG, YAC_INTERP_DNN_WEIGHT_DIST),
     FOREACH_ENUM(
-      interp_dnn_radius_type,
-      ARGS(YAC_INTERP_DNN_RADIUS_FIXED, YAC_INTERP_DNN_RADIUS_CELL_AREA),
+      interp_dnn_search_distance_type,
+      ARGS(YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED, YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA),
       FOREACH_DBLE(
-        radiuses, ARGS(0.0, M_PI_2),
+        search_distances, ARGS(0.0, M_PI_2),
         FOREACH_DBLE(
           scales, -1.0,
           CHECK_STACKS(
-            dnn, interp_dnn_weight_type, interp_dnn_radius_type,
-            radiuses, scales)))))
+            dnn, interp_dnn_weight_type, interp_dnn_search_distance_type,
+            search_distances, scales)))))
 
   // compare dnn config
   //   for YAC_INTERP_DNN_GAUSS and YAC_INTERP_DNN_RBF the scale
@@ -211,15 +211,15 @@ int main (void) {
     interp_dnn_weight_type,
     ARGS(YAC_INTERP_DNN_WEIGHT_GAUSS, YAC_INTERP_DNN_WEIGHT_RBF),
     FOREACH_ENUM(
-      interp_dnn_radius_type,
-      ARGS(YAC_INTERP_DNN_RADIUS_FIXED, YAC_INTERP_DNN_RADIUS_CELL_AREA),
+      interp_dnn_search_distance_type,
+      ARGS(YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED, YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA),
       FOREACH_DBLE(
-        radiuses, ARGS(0.0, M_PI_2),
+        search_distances, ARGS(0.0, M_PI_2),
         FOREACH_DBLE(
           scales, ARGS(0.5, 1.0),
           CHECK_STACKS(
-            dnn, interp_dnn_weight_type, interp_dnn_radius_type,
-            radiuses, scales)))))
+            dnn, interp_dnn_weight_type, interp_dnn_search_distance_type,
+            search_distances, scales)))))
 
   // compare conservative config
   FOREACH_INT(

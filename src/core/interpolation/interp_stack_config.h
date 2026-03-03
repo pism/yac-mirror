@@ -58,8 +58,8 @@ void yac_interp_stack_config_add_ncc(
 void yac_interp_stack_config_add_dnn(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_dnn_weight_type type,
-  enum yac_interp_dnn_radius_type radius_type,
-  double radius, double scale);
+  enum yac_interp_dnn_search_distance_type search_distance_type,
+  double search_distance, double scale);
 void yac_interp_stack_config_add_nnn(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_nnn_weight_type type, size_t n,
@@ -133,8 +133,8 @@ void yac_interp_stack_config_entry_get_ncc(
 void yac_interp_stack_config_entry_get_dnn(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_dnn_weight_type * type,
-  enum yac_interp_dnn_radius_type * radius_type,
-  double * radius, double * scale);
+  enum yac_interp_dnn_search_distance_type * search_distance_type,
+  double * search_distance, double * scale);
 void yac_interp_stack_config_entry_get_nnn(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_nnn_weight_type * type, size_t * n,

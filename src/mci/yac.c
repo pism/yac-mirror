@@ -88,8 +88,8 @@ int const YAC_DNN_DIST = YAC_INTERP_DNN_WEIGHT_DIST;
 int const YAC_DNN_GAUSS = YAC_INTERP_DNN_WEIGHT_GAUSS;
 int const YAC_DNN_RBF = YAC_INTERP_DNN_WEIGHT_RBF;
 
-int const YAC_DNN_RADIUS_FIXED = YAC_INTERP_DNN_RADIUS_FIXED;
-int const YAC_DNN_RADIUS_CELL_AREA = YAC_INTERP_DNN_RADIUS_CELL_AREA;
+int const YAC_DNN_SEARCH_DISTANCE_FIXED = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED;
+int const YAC_DNN_SEARCH_DISTANCE_CELL_AREA = YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA;
 
 int const YAC_CONSERV_DESTAREA = YAC_INTERP_CONSERV_DESTAREA;
 int const YAC_CONSERV_FRACAREA = YAC_INTERP_CONSERV_FRACAREA;
@@ -5255,7 +5255,7 @@ void yac_cadd_interp_stack_config_nnn(
 
 void yac_cadd_interp_stack_config_dnn(
   int interp_stack_config_id,
-  int weight_type, int radius_type, double radius, double scale) {
+  int weight_type, int search_distance_type, double search_distance, double scale) {
 
   struct yac_interp_stack_config * interp_stack_config =
     yac_unique_id_to_pointer(
@@ -5269,15 +5269,15 @@ void yac_cadd_interp_stack_config_dnn(
     "ERROR(yac_cadd_interp_stack_config_dnn): invalid weight type")
 
   YAC_ASSERT(
-    (radius_type == YAC_INTERP_DNN_RADIUS_FIXED) ||
-    (radius_type == YAC_INTERP_DNN_RADIUS_CELL_AREA),
-    "ERROR(yac_cadd_interp_stack_config_dnn): invalid radius type")
+    (search_distance_type == YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED) ||
+    (search_distance_type == YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA),
+    "ERROR(yac_cadd_interp_stack_config_dnn): invalid search distance type")
 
   yac_interp_stack_config_add_dnn(
     interp_stack_config,
     (enum yac_interp_dnn_weight_type)weight_type,
-    (enum yac_interp_dnn_radius_type)radius_type,
-    radius, scale);
+    (enum yac_interp_dnn_search_distance_type)search_distance_type,
+    search_distance, scale);
 }
 
 void yac_cadd_interp_stack_config_rbf(

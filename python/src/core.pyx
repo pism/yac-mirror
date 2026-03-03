@@ -60,12 +60,12 @@ cdef extern from "interpolation/methods/interp_method_dnn.h":
         YAC_INTERP_DNN_WEIGHT_DIST
         YAC_INTERP_DNN_WEIGHT_GAUSS
         YAC_INTERP_DNN_WEIGHT_RBF
-    cpdef enum yac_interp_dnn_radius_type:
-        YAC_INTERP_DNN_RADIUS_FIXED
-        YAC_INTERP_DNN_RADIUS_CELL_AREA
+    cpdef enum yac_interp_dnn_search_distance_type:
+        YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED
+        YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA
     cdef yac_interp_dnn_weight_type YAC_INTERP_DNN_WEIGHT_DEFAULT
-    cdef yac_interp_dnn_radius_type YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT
-    cdef double YAC_INTERP_DNN_RADIUS_DEFAULT
+    cdef yac_interp_dnn_search_distance_type YAC_INTERP_DNN_SEARCH_DISTANCE_TYPE_DEFAULT
+    cdef double YAC_INTERP_DNN_SEARCH_DISTANCE_DEFAULT
     cdef double YAC_INTERP_DNN_SCALE_DEFAULT
 
 cdef extern from "interpolation/methods/interp_method_conserv.h":
@@ -268,8 +268,8 @@ cdef extern from "interpolation/interp_stack_config.h":
     void yac_interp_stack_config_add_dnn(
         yac_interp_stack_config * interp_stack_config,
         yac_interp_dnn_weight_type type,
-        yac_interp_dnn_radius_type radius_type,
-        double radius, double scale);
+        yac_interp_dnn_search_distance_type search_distance_type,
+        double search_distance, double scale);
     void yac_interp_stack_config_add_nnn(
         yac_interp_stack_config * interp_stack_config,
         yac_interp_nnn_weight_type type, size_t n,
@@ -903,12 +903,12 @@ cdef class InterpolationStack:
     @register_interpolation("dnn")
     def add_dnn(self,
                 weight_type : yac_interp_dnn_weight_type = YAC_INTERP_DNN_WEIGHT_DEFAULT,
-                radius_type : yac_interp_dnn_radius_type = YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT,
-                radius : float = YAC_INTERP_DNN_RADIUS_DEFAULT,
+                search_distance_type : yac_interp_dnn_search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_TYPE_DEFAULT,
+                search_distance : float = YAC_INTERP_DNN_SEARCH_DISTANCE_DEFAULT,
                 scale : float = YAC_INTERP_DNN_SCALE_DEFAULT):
         logger.info("calling yac_interp_stack_config_add_dnn")
         yac_interp_stack_config_add_dnn(
-            self._ptr, weight_type, radius_type, radius, scale);
+            self._ptr, weight_type, search_distance_type, search_distance, scale);
 
     @register_interpolation("nnn")
     def add_nnn(self,

@@ -614,9 +614,9 @@ DEF_INTERP_METHOD(nnn,
 // interpolation method distance-nearest neighbor
 DEF_MAP_SUBPARAMS(
   dnn_search_distance,
-  DEF_DEG_PARAM(fixed, YAC_INTERP_DNN_RADIUS_FIXED_DEFAULT, 0.0, 179.9999),
+  DEF_DEG_PARAM(fixed, YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED_DEFAULT, 0.0, 179.9999),
   DEF_DBLE_PARAM(
-    cell_area, YAC_INTERP_DNN_RADIUS_CELL_AREA_DEFAULT, 0.0, DBL_MAX, false))
+    cell_area, YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA_DEFAULT, 0.0, DBL_MAX, false))
 DEF_INTERP_METHOD(dnn,
   // Extract parameters from YAML
   enum yac_interp_dnn_weight_type weight_type =
@@ -655,18 +655,18 @@ DEF_INTERP_METHOD(dnn,
     !(fixed_value.is_set && cell_area_value.is_set),
     "search_distance cannot contain both 'fixed' and 'cell_area'");
 
-  // Determine radius configuration
-  enum yac_interp_dnn_radius_type radius_type;
-  double radius;
+  // Determine search distance configuration
+  enum yac_interp_dnn_search_distance_type search_distance_type;
+  double search_distance;
   if (fixed_value.is_set) {
-    radius_type = YAC_INTERP_DNN_RADIUS_FIXED;
-    radius = fixed_value.data.dble_value;
+    search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED;
+    search_distance = fixed_value.data.dble_value;
   } else if (cell_area_value.is_set) {
-    radius_type = YAC_INTERP_DNN_RADIUS_CELL_AREA;
-    radius = cell_area_value.data.dble_value;
+    search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA;
+    search_distance = cell_area_value.data.dble_value;
   } else { // nothing is set -> use default
-    radius_type = YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT;
-    radius = YAC_INTERP_DNN_RADIUS_DEFAULT;
+    search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_TYPE_DEFAULT;
+    search_distance = YAC_INTERP_DNN_SEARCH_DISTANCE_DEFAULT;
   }
 
   // Select the appropriate scale based on weight type
@@ -688,15 +688,15 @@ DEF_INTERP_METHOD(dnn,
 
   // set configuration
   DEF_INTERP_STACK_ADD(dnn,
-    weight_type, radius_type, radius, scale),
+    weight_type, search_distance_type, search_distance, scale),
 
   // Get parameters for serialization
   enum yac_interp_dnn_weight_type weight_type_get;
-  enum yac_interp_dnn_radius_type radius_type_get;
-  double radius_get;
+  enum yac_interp_dnn_search_distance_type search_distance_type_get;
+  double search_distance_get;
   double scale_get;
   DEF_INTERP_STACK_GET(dnn,
-    &weight_type_get, &radius_type_get, &radius_get, &scale_get)
+    &weight_type_get, &search_distance_type_get, &search_distance_get, &scale_get)
 
   // Serialize weighted enum
   parameter_value->data.map_values[0].data.enum_value = (int)weight_type_get;
@@ -734,25 +734,25 @@ DEF_INTERP_METHOD(dnn,
   }
 
   // Set the appropriate value and defaults, converting radians to degrees for fixed
-  switch (radius_type_get) {
+  switch (search_distance_type_get) {
     YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(get_dnn_parameters): invalid radius_type (%d)",
-      (int)radius_type_get);
-    case (YAC_INTERP_DNN_RADIUS_FIXED): {
+      "ERROR(get_dnn_parameters): invalid search_distance_type (%d)",
+      (int)search_distance_type_get);
+    case (YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED): {
       parameter_value->data.map_values[3].data.map_values[0].data.dble_value =
-        radius_get / YAC_RAD;
+        search_distance_get / YAC_RAD;
       parameter_value->data.map_values[3].data.map_values[0].is_set = 1;
       parameter_value->data.map_values[3].data.map_values[1].data.dble_value =
-        YAC_INTERP_DNN_RADIUS_CELL_AREA_DEFAULT;
+        YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA_DEFAULT;
       parameter_value->data.map_values[3].data.map_values[1].is_set = 0;
       break;
     }
-    case (YAC_INTERP_DNN_RADIUS_CELL_AREA): {
+    case (YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA): {
       parameter_value->data.map_values[3].data.map_values[0].data.dble_value =
-        YAC_INTERP_DNN_RADIUS_FIXED_DEFAULT;
+        YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED_DEFAULT;
       parameter_value->data.map_values[3].data.map_values[0].is_set = 0;
       parameter_value->data.map_values[3].data.map_values[1].data.dble_value =
-        radius_get;
+        search_distance_get;
       parameter_value->data.map_values[3].data.map_values[1].is_set = 1;
       break;
     }

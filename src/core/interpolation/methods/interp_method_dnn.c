@@ -31,11 +31,11 @@ struct interp_method_dnn {
 
   struct interp_method_vtable * vtable;
   yac_interp_compute_weights_func compute_weights;
-  enum yac_interp_dnn_radius_type radius_type;
+  enum yac_interp_dnn_search_distance_type search_distance_type;
   union {
     double fixed;
     double scale;
-  } radius;
+  } search_distance;
   double scale;
 };
 
@@ -44,34 +44,34 @@ static void set_dnn_bounding_circles(
   size_t * tgt_points, yac_coordinate_pointer tgt_coords,
   struct bounding_circle * bnd_circles, size_t count) {
 
-  switch(method_dnn->radius_type) {
+  switch(method_dnn->search_distance_type) {
 
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(set_dnn_bounding_circles): invalid search radius type"
+      "ERROR(set_dnn_bounding_circles): invalid search distance type"
     );
 
-    case (YAC_INTERP_DNN_RADIUS_FIXED): {
+    case (YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED): {
 
-      // use a fixed search radius for all target points
-      double search_radius = method_dnn->radius.fixed;
-      struct sin_cos_angle radius_angle =
-        sin_cos_angle_new(sin(search_radius), cos(search_radius));
+      // use a fixed search distance for all target points
+      double search_distance = method_dnn->search_distance.fixed;
+      struct sin_cos_angle search_distance_angle =
+        sin_cos_angle_new(sin(search_distance), cos(search_distance));
       for (size_t i = 0; i < count; ++i) {
         memcpy(bnd_circles[i].base_vector, tgt_coords[i], 3 * sizeof(double));
-        bnd_circles[i].inc_angle = radius_angle;
+        bnd_circles[i].inc_angle = search_distance_angle;
         bnd_circles[i].sq_crd = DBL_MAX;
       }
       break;
 
     }
-    case (YAC_INTERP_DNN_RADIUS_CELL_AREA): {
+    case (YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA): {
 
-      // compute search radius from target cell area
+      // compute search distance from target cell area
       // area of spherical cap: A = 2*PI*(1 - cos(theta))
       // using half-angle identity: 1 - cos(theta) = 2*sin²(theta/2)
       // => sin(theta/2) = sqrt(A/(4*PI))
       // => theta = 2 * arcsin(sqrt(A/(4*PI)))
-      double radius_scale = method_dnn->radius.scale;
+      double search_distance_scale = method_dnn->search_distance.scale;
       struct yac_const_basic_grid_data * tgt_basic_grid_data =
         yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
 
@@ -96,13 +96,13 @@ static void set_dnn_bounding_circles(
         double theta = 2.0 * asin(sin_arg);
 
         // apply scale factor and clamp to [0, PI]
-        double search_radius = theta * radius_scale;
-        if (search_radius > M_PI) search_radius = M_PI;
-        if (search_radius < yac_angle_tol) search_radius = yac_angle_tol;
+        double search_distance = theta * search_distance_scale;
+        if (search_distance > M_PI) search_distance = M_PI;
+        if (search_distance < yac_angle_tol) search_distance = yac_angle_tol;
 
         memcpy(bnd_circles[i].base_vector, tgt_coords[i], 3 * sizeof(double));
         bnd_circles[i].inc_angle =
-          sin_cos_angle_new(sin(search_radius), cos(search_radius));
+          sin_cos_angle_new(sin(search_distance), cos(search_distance));
         bnd_circles[i].sq_crd = DBL_MAX;
       }
 
@@ -126,9 +126,9 @@ static size_t do_search_dnn(struct interp_method * method,
 
   YAC_INTERP_GRID_FIELD_ASSERT(
     interp_grid, do_search_dnn,
-    (method_dnn->radius_type != YAC_INTERP_DNN_RADIUS_CELL_AREA) ||
+    (method_dnn->search_distance_type != YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA) ||
     (yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CELL),
-    "radius_type == cell_area requires target_field_location == CELL")
+    "search_distance_type == cell_area requires target_field_location == CELL")
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
@@ -267,29 +267,29 @@ struct interp_method * yac_interp_method_dnn_new(struct yac_dnn_config config) {
   struct interp_method_dnn * method = xmalloc(1 * sizeof(*method));
 
   method->vtable = &interp_method_dnn_vtable;
-  method->radius_type = config.radius_type;
+  method->search_distance_type = config.search_distance_type;
 
-  switch (config.radius_type) {
+  switch (config.search_distance_type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_dnn_new): unsupported radius type");
-    case (YAC_INTERP_DNN_RADIUS_FIXED): {
+      "ERROR(yac_interp_method_dnn_new): unsupported search distance type");
+    case (YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED): {
 
     YAC_ASSERT_F(
-      (config.radius.fixed > 0.0) &&
-      (config.radius.fixed <= M_PI),
+      (config.search_distance.fixed > 0.0) &&
+      (config.search_distance.fixed <= M_PI),
       "ERROR(yac_interp_method_dnn_new): "
-      "unsupported value for search_radius (%lf), has to be in (0.0,PI]",
-      config.radius.fixed)
-    method->radius.fixed = config.radius.fixed;
+      "unsupported value for search_distance (%lf), has to be in (0.0,PI]",
+      config.search_distance.fixed)
+    method->search_distance.fixed = config.search_distance.fixed;
     break;
     }
-    case (YAC_INTERP_DNN_RADIUS_CELL_AREA): {
+    case (YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA): {
 
       YAC_ASSERT_F(
-        config.radius.scale > 0.0,
+        config.search_distance.scale > 0.0,
         "ERROR(yac_interp_method_dnn_new): "
-        "radius_scale must be positive (%lf)", config.radius.scale)
-      method->radius.scale = config.radius.scale;
+        "search_distance_scale must be positive (%lf)", config.search_distance.scale)
+      method->search_distance.scale = config.search_distance.scale;
     }
   }
 

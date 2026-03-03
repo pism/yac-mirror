@@ -136,8 +136,8 @@ module yac
   end enum
 
   enum, bind(c)
-     enumerator :: YAC_DNN_RADIUS_FIXED     = 0
-     enumerator :: YAC_DNN_RADIUS_CELL_AREA = 1
+     enumerator :: YAC_DNN_SEARCH_DISTANCE_FIXED     = 0
+     enumerator :: YAC_DNN_SEARCH_DISTANCE_CELL_AREA = 1
   end enum
 
   enum, bind(c)
@@ -3340,11 +3340,11 @@ module yac
     end subroutine yac_fadd_interp_stack_config_nnn
 
     subroutine yac_fadd_interp_stack_config_dnn(interp_stack_config_id, &
-         weight_type, radius_type, radius, scale)
+         weight_type, search_distance_type, search_distance, scale)
       integer, intent(in)          :: interp_stack_config_id
       integer, intent(in)          :: weight_type
-      integer, intent(in)          :: radius_type
-      double precision, intent(in) :: radius
+      integer, intent(in)          :: search_distance_type
+      double precision, intent(in) :: search_distance
       double precision, intent(in) :: scale
     end subroutine yac_fadd_interp_stack_config_dnn
 
@@ -3383,12 +3383,12 @@ module yac
     end subroutine yac_ffree_spmap_overwrite_config
 
     subroutine yac_fadd_interp_stack_config_spmap(interp_stack_config_id, &
-         spread_distance, max_search_distance, weight_type, scale_type, &
+         search_distance, max_search_distance, weight_type, scale_type, &
          src_sphere_radius, src_filename, src_varname, src_min_global_id, &
          tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id, &
          spmap_overwrite_config_ids)
       integer, intent(in)           :: interp_stack_config_id
-      double precision, intent(in)  :: spread_distance
+      double precision, intent(in)  :: search_distance
       double precision, intent(in)  :: max_search_distance
       integer, intent(in)           :: weight_type
       integer, intent(in)           :: scale_type

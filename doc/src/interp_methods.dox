@@ -620,7 +620,7 @@ to be provided in degree.
   <ul>
   <li>Fixed search distance (`fixed`; no default)
 
-    Valid range: 0.0 < radius <= 180.0
+    Valid range: 0.0 < search_distance <= 180.0
 
     Use a fixed search distance (in degree) around each target point.
   </li>
@@ -631,7 +631,7 @@ to be provided in degree.
     Compute the search distance from the target cell area. The search distance
     is calculated as the polar angle of a spherical cap with the same area
     as the target cell, multiplied by the scale factor specified in the
-    radius parameter.
+    search distance parameter.
 
     When using this option, the target field must be defined on points at
     cell centers.
@@ -663,7 +663,7 @@ interpolation:
   - dnn
 \endcode
 
-Example with fixed radius and weighting using arithmetic average:
+Example with fixed search distance and weighting using arithmetic average:
 
 \code{.yaml}
 interpolation:
@@ -673,7 +673,7 @@ interpolation:
         fixed: 1.0 # 1 degree * 40000km / 360 = 111km
 \endcode
 
-Example with cell area-based radius and gauss filter based weighting:
+Example with cell area-based search distance and gauss filter based weighting:
 
 \code{.yaml}
 interpolation:

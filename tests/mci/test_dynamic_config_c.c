@@ -338,7 +338,7 @@ static int utest_gen_field_dnn(int yac_id) {
   int interp_stack;
   yac_cget_interp_stack_config(&interp_stack);
   yac_cadd_interp_stack_config_dnn(
-    interp_stack, YAC_DNN_DIST, YAC_DNN_RADIUS_FIXED, 0.1, 1.0);
+    interp_stack, YAC_DNN_DIST, YAC_DNN_SEARCH_DISTANCE_FIXED, 0.1, 1.0);
   return utest_gen_field(yac_id, "dnn", interp_stack);
 }
 

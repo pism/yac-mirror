@@ -380,7 +380,7 @@ CONTAINS
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_dnn( &
-      interp_stack, YAC_DNN_DIST, YAC_DNN_RADIUS_FIXED, 0.1d0, 1.0d0)
+      interp_stack, YAC_DNN_DIST, YAC_DNN_SEARCH_DISTANCE_FIXED, 0.1d0, 1.0d0)
     gen_field_dnn = gen_field(yac_id, "dnn", interp_stack)
   END FUNCTION gen_field_dnn
 

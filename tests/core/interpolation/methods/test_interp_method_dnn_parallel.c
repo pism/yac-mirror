@@ -55,7 +55,7 @@ int main (void) {
     {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
   enum {NUM_REORDER_TYPES = sizeof(reorder_type)/sizeof(reorder_type[0])};
 
-  { // Test DNN with fixed radius, distance weights, and fixed value fallback
+  { // Test DNN with fixed search distance, distance weights, and fixed value fallback
 
     // corner and cell ids for a 7 x 7 grid (x == target point position)
     // uses 4 source processes (ranks 0 to 3) and 1 target process (rank 4)
@@ -200,39 +200,39 @@ int main (void) {
 
     // Test different DNN configurations:
     struct yac_dnn_config dnn_configs[] = {
-      // Fixed radius (1.3 degrees in radians), AVG weighting
+      // Fixed search distance (1.3 degrees in radians), AVG weighting
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
-       .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
-       .radius.fixed = 1.3 * YAC_RAD},
-      // Fixed radius, DIST weighting
+       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+       .search_distance.fixed = 1.3 * YAC_RAD},
+      // Fixed search distance, DIST weighting
       {.type = YAC_INTERP_DNN_WEIGHT_DIST,
-       .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
-       .radius.fixed = 1.3 * YAC_RAD},
-      // Fixed radius, GAUSS weighting
+       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+       .search_distance.fixed = 1.3 * YAC_RAD},
+      // Fixed search distance, GAUSS weighting
       {.type = YAC_INTERP_DNN_WEIGHT_GAUSS,
-       .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
-       .radius.fixed = 1.3 * YAC_RAD,
+       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+       .search_distance.fixed = 1.3 * YAC_RAD,
        .scale.gauss = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT},
-      // Smaller fixed radius (0.4 degrees in radians)
+      // Smaller fixed search distance (0.4 degrees in radians)
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
-       .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
-       .radius.fixed = 0.4 * YAC_RAD},
-      // Very smaller fixed radius (0.1 degrees in radians)
+       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+       .search_distance.fixed = 0.4 * YAC_RAD},
+      // Very smaller fixed search distance (0.1 degrees in radians)
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
-       .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
-       .radius.fixed = 0.4 * YAC_RAD},
-      // Cell area radius with scale 1.0
+       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+       .search_distance.fixed = 0.4 * YAC_RAD},
+      // Cell area search distance with scale 1.0
       {.type = YAC_INTERP_DNN_WEIGHT_DIST,
-       .radius_type = YAC_INTERP_DNN_RADIUS_CELL_AREA,
-       .radius.scale = 1.0},
-      // Cell area radius with larger scale
+       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA,
+       .search_distance.scale = 1.0},
+      // Cell area search distance with larger scale
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
-       .radius_type = YAC_INTERP_DNN_RADIUS_CELL_AREA,
-       .radius.scale = 2.0},
-      // RBF weighting with fixed radius
+       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA,
+       .search_distance.scale = 2.0},
+      // RBF weighting with fixed search distance
       {.type = YAC_INTERP_DNN_WEIGHT_RBF,
-       .radius_type = YAC_INTERP_DNN_RADIUS_FIXED,
-       .radius.fixed = 1.3 * YAC_RAD,
+       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+       .search_distance.fixed = 1.3 * YAC_RAD,
        .scale.rbf = YAC_INTERP_DNN_RBF_SCALE_DEFAULT}
     };
     enum {NUM_DNN_CONFIGS = sizeof(dnn_configs)/sizeof(dnn_configs[0])};
@@ -651,19 +651,19 @@ static void utest_compute_reference_result(
   size_t const tgt_size_x, size_t const tgt_size_y,
   double * ref_tgt_results) {
 
-  // determine search radius
-  double radius;
-  switch (dnn_config.radius_type) {
-    YAC_UNREACHABLE_DEFAULT("invalid radius type");
-    case (YAC_INTERP_DNN_RADIUS_FIXED): {
-      radius = dnn_config.radius.fixed;
+  // determine search distance
+  double search_distance;
+  switch (dnn_config.search_distance_type) {
+    YAC_UNREACHABLE_DEFAULT("invalid search distance type");
+    case (YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED): {
+      search_distance = dnn_config.search_distance.fixed;
       break;
     }
-    case (YAC_INTERP_DNN_RADIUS_CELL_AREA): {
-      // the radius computation is simplifies and assumes a planar cell
+    case (YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA): {
+      // the search distance computation is simplifies and assumes a planar cell
       // and circle, but for this tests it should be sufficient
       double cell_area = YAC_RAD * YAC_RAD;
-      radius = dnn_config.radius.scale * sqrt(cell_area / M_PI);
+      search_distance = dnn_config.search_distance.scale * sqrt(cell_area / M_PI);
       break;
     }
   }
@@ -675,7 +675,7 @@ static void utest_compute_reference_result(
   utest_determine_src_points(
     src_coordinates_x, src_coordinates_y, src_size_x, src_size_y,
     tgt_coordinates_x, tgt_coordinates_y, tgt_size_x, tgt_size_y,
-    radius, src_global_mask, num_src_per_tgt, &src_points);
+    search_distance, src_global_mask, num_src_per_tgt, &src_points);
 
   // get pointer to weight computation function
   // (based on dnn_configs[i].type)
@@ -711,7 +711,7 @@ static void utest_compute_reference_result(
           src_coordinates_x, src_coordinates_y, src_size_x,
           tgt_coordinates_x, tgt_coordinates_y, tgt_size_x);
     } else {
-      // No valid source points in radius, use fallback value
+      // No valid source points in search distance, use fallback value
       ref_tgt_results[k] = fixed_value;
     }
     src_offset += num_src_per_tgt[k];

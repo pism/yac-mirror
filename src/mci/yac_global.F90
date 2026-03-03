@@ -11965,7 +11965,7 @@ subroutine yac_fadd_interp_stack_config_nnn(interp_stack_config_id, &
 end subroutine yac_fadd_interp_stack_config_nnn
 
 subroutine yac_fadd_interp_stack_config_dnn(interp_stack_config_id, &
-     weight_type, radius_type, radius, scale)
+     weight_type, search_distance_type, search_distance, scale)
 
   use yac, dummy => yac_fadd_interp_stack_config_dnn
 
@@ -11974,14 +11974,15 @@ subroutine yac_fadd_interp_stack_config_dnn(interp_stack_config_id, &
   interface
 
      subroutine yac_cadd_interp_stack_config_dnn_c( &
-          interp_stack_config_id, weight_type, radius_type, radius, scale)   &
+          interp_stack_config_id, weight_type, search_distance_type, &
+          search_distance, scale)   &
         bind ( c, name='yac_cadd_interp_stack_config_dnn' )
         use, intrinsic :: iso_c_binding, only : c_int, c_double
 
         integer ( kind=c_int ), value :: interp_stack_config_id
         integer ( kind=c_int ), value :: weight_type
-        integer ( kind=c_int ), value :: radius_type
-        real ( kind=c_double ), value :: radius
+        integer ( kind=c_int ), value :: search_distance_type
+        real ( kind=c_double ), value :: search_distance
         real ( kind=c_double ), value :: scale
 
       end subroutine yac_cadd_interp_stack_config_dnn_c
@@ -11990,12 +11991,13 @@ subroutine yac_fadd_interp_stack_config_dnn(interp_stack_config_id, &
 
    integer, intent(in)          :: interp_stack_config_id
    integer, intent(in)          :: weight_type
-   integer, intent(in)          :: radius_type
-   double precision, intent(in) :: radius
+   integer, intent(in)          :: search_distance_type
+   double precision, intent(in) :: search_distance
    double precision, intent(in) :: scale
 
   call yac_cadd_interp_stack_config_dnn_c( &
-         interp_stack_config_id, weight_type, radius_type, radius, scale)
+         interp_stack_config_id, weight_type, search_distance_type, &
+         search_distance, scale)
 
 end subroutine yac_fadd_interp_stack_config_dnn
 

@@ -75,8 +75,8 @@ module yac_core
   end enum
 
   enum, bind(c)
-     enumerator :: YAC_INTERP_DNN_RADIUS_FIXED     = 0
-     enumerator :: YAC_INTERP_DNN_RADIUS_CELL_AREA = 1
+     enumerator :: YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED     = 0
+     enumerator :: YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA = 1
   end enum
 
   enum, bind(c)
@@ -141,8 +141,8 @@ module yac_core
 
   ! distance-nearest-neighbour
   integer(kind=c_int), parameter :: YAC_INTERP_DNN_WEIGHT_TYPE_DEFAULT_F = 1_c_int
-  integer(kind=c_int), parameter :: YAC_INTERP_DNN_RADIUS_TYPE_DEFAULT_F = 1_c_int
-  real(kind=c_double), parameter :: YAC_INTERP_DNN_RADIUS_DEFAULT_F = 1.0_c_double
+  integer(kind=c_int), parameter :: YAC_INTERP_DNN_SEARCH_DISTANCE_TYPE_DEFAULT_F = 1_c_int
+  real(kind=c_double), parameter :: YAC_INTERP_DNN_SEARCH_DISTANCE_DEFAULT_F = 1.0_c_double
   real(kind=c_double), parameter :: YAC_INTERP_DNN_SCALE_DEFAULT_F = 0.0_c_double
   real(kind=c_double), parameter :: YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT_F = 0.1_c_double
   real(kind=c_double), parameter :: YAC_INTERP_DNN_RBF_SCALE_DEFAULT_F = 1.487973e+01_c_double
@@ -893,15 +893,15 @@ module yac_core
     end subroutine yac_interp_stack_config_add_ncc_c
 
     subroutine yac_interp_stack_config_add_dnn_c( &
-      interp_stack_config, type, radius_type, radius, scale) &
+      interp_stack_config, type, search_distance_type, search_distance, scale) &
       bind ( C, name='yac_interp_stack_config_add_dnn_f2c' )
 
       use, intrinsic :: iso_c_binding
 
       type(c_ptr), value         :: interp_stack_config
       integer(kind=c_int), value :: type
-      integer(kind=c_int), value :: radius_type
-      real(kind=c_double), value :: radius
+      integer(kind=c_int), value :: search_distance_type
+      real(kind=c_double), value :: search_distance
       real(kind=c_double), value :: scale
     end subroutine yac_interp_stack_config_add_dnn_c
 
