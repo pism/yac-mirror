@@ -8,35 +8,46 @@
 \page style_guide Style Guide
 
 \section style_intro Introduction
+
 This document defines the standard conventions used in code and documentation
 for this project to ensure consistency, readability, and maintainability.
 
 \section style_formatting General Formatting Rules
-- Limit all lines to a maximum of 80 characters.
+- Limit all lines to a maximum of 80 characters.  
+  _Exception:_ Long headers after Doxygen's `\section` etc. may exceed 80 chars
+  while Doxygen requires the whole header in that line.
 - Use 2 spaces for indentation.
 - Do not use tabs under any circumstances.
-- Do not allow trailing whitespace at the end of any line.
+- Do not allow trailing whitespace at the end of any line.  
+  _Exception:_ In Markdown two trailing whitespaces are required to start a new
+  line.
 - Text files should be ended with a newline.
-- Always prefer Markdown for documentation. Exceptions from this rule are allowed
-  and may also lead to inconsistencies. Some good reasons:
-    - Doxygen has certain non-Markdown commands such as `\page`, `\warning`
-    - Some advanced functionality is only available in HTML
-  Especially:
-    - Prefer `*something*` over `<em>something<\em>`
-    - Use `  ` instead of `\n`
+- Always prefer Markdown for documentation.  
+  _Especially:_
+  - Prefer `*something*` or `_something_`[^md_emphasis_list] over
+    `<em>something</em>` (`_something_` is needed when emphasis starts at the
+    beginning of a line in a list. )
+  - Use two whitespaces instead of `\n`
+
+- HTML and other markup formats may be used instead of Markdown. This can lead
+  to inconsistencies.  
+  _Examples:_
+  - Doxygen has certain non-Markdown commands such as `\page`, `\warning`
+  - Some advanced functionality is only available in HTML
 
 \section style_coding_conventions General Coding Conventions
 - Use the prefix `yac_` for exported symbols (`yac_c` for C, `yac_f` for
   Fortran).  
-  *Example: `yac_cinit()`*.
+  _Example:_ `yac_cinit()`
 
 \subsection style_C_coding_conventions C
 - Use `snake_case` per default (for naming variables, functions...).
 - (optional) Use `CamelCase` for names of types.  
-  *Example: `typedef struct struct_name MyStruct; MyStruct foo, bar;`*
+  _Example:_ `typedef struct struct_name MyStruct; MyStruct foo, bar;`
 - (recommended) Use curly braces also for one-line `for`, `if`, etc.
 - Use `const` if possible. 
-- (optional) Follow east-const style for consistency. Examples:
+- (optional) Follow east-const style for consistency.  
+  _Examples:_
   - `int const foo` not `const int foo`
   - `int const * const foo` not `const int * const foo`
 - Each file should include all necessary header files.
