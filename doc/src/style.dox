@@ -17,16 +17,23 @@ for this project to ensure consistency, readability, and maintainability.
 - Do not use tabs under any circumstances.
 - Do not allow trailing whitespace at the end of any line.
 - Text files should be ended with a newline.
+- Always prefer Markdown for documentation. Exceptions from this rule are allowed
+  and may also lead to inconsistencies. Some good reasons:
+    - Doxygen has certain non-Markdown commands such as `\page`, `\warning`
+    - Some advanced functionality is only available in HTML
+  Especially:
+    - Prefer `*something*` over `<em>something<\em>`
+    - Use `  ` instead of `\n`
 
 \section style_coding_conventions General Coding Conventions
 - Use the prefix `yac_` for exported symbols (`yac_c` for C, `yac_f` for
-  Fortran).\n
-  <em>Example: `yac_cinit()`</em>.
+  Fortran).  
+  *Example: `yac_cinit()`*.
 
 \subsection style_C_coding_conventions C
 - Use `snake_case` per default (for naming variables, functions...).
-- (optional) Use `CamelCase` for names of types.\n
-  <em>Example: `typedef struct struct_name MyStruct; MyStruct foo, bar;`</em>
+- (optional) Use `CamelCase` for names of types.  
+  *Example: `typedef struct struct_name MyStruct; MyStruct foo, bar;`*
 - (recommended) Use curly braces also for one-line `for`, `if`, etc.
 - Use `const` if possible. 
 - (optional) Follow east-const style for consistency. Examples:
