@@ -557,9 +557,9 @@ This method supports source and target fields that are defined on points at the
 grid corners, cells, or edges.
 
 For each target point, this method searches for all source points within
-a specified search distance (bounding circle) around the target point. Using
-the weighting method selected by the user, the interpolation stencil will be
-generated from the identified source points.
+a specified *search distance* (i.e., inside a bounding circle) around the
+target point. Using the weighting method selected by the user, the
+interpolation stencil will be generated from the identified source points.
 
 Grid connection information is not taken into account by this
 interpolation method.

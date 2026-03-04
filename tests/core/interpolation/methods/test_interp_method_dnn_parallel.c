@@ -660,8 +660,8 @@ static void utest_compute_reference_result(
       break;
     }
     case (YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA): {
-      // the search distance computation is simplifies and assumes a planar cell
-      // and circle, but for this tests it should be sufficient
+      // the search distance computation is simplified and assumes a planar cell
+      // and bounding circle, but for this test it should be sufficient
       double cell_area = YAC_RAD * YAC_RAD;
       search_distance = dnn_config.search_distance.scale * sqrt(cell_area / M_PI);
       break;

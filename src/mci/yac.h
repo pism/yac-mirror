@@ -3557,7 +3557,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                                 int reduction_type,
                                                 int partial_coverage);
 
-/** adds nearest corner cells interpolation to the bottom of a
+/** adds nearest corner cells (NCC) interpolation to the bottom of a
     interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] weight_type            reduction type
@@ -3567,7 +3567,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                             int weight_type,
                                             int partial_coverage);
 
-/** adds n-nearest-neighbour interpolation to the bottom of a
+/** adds n-nearest-neighbour (NNN) interpolation to the bottom of a
     interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] type                   reduction type
@@ -3584,7 +3584,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                                             double max_search_distance,
                                             double scale);
 
-/** adds distance-nearest-neighbour interpolation to the bottom of a
+/** adds distance-nearest-neighbour (DNN) interpolation to the bottom of a
     interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] weight_type            weight type (YAC_DNN_AVG, YAC_DNN_DIST,
@@ -3632,7 +3632,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
        int partial_coverage,
        int normalisation);
 
-/** adds source point mapping interpolation to the bottom
+/** adds source point mapping (SPMAP) interpolation to the bottom
     of an interpolation stack
      @param[in] interp_stack_config_id interpolation stack
      @param[in] spread_distance        spread distance (in rad)
@@ -3673,7 +3673,7 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
        char const * tgt_varname,
        int tgt_min_global_id);
 
-/** Adds source point mapping interpolation with extended configuration options
+/** Adds source point mapping (SPMAP) interpolation with extended configuration options
     to the bottom of an interpolation stack
      @param[in] interp_stack_config_id       interpolation stack
      @param[in] ext_spmap_config_id          main configuration
