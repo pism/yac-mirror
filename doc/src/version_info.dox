@@ -10,6 +10,15 @@
 \section develop Development
 
 - adds new page: \ref known_issues
+- adds new interpolation method distance-nearest-neighbour (DNN)
+  (see \ref interp_method_dnn)
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_cadd_interp_stack_config_dnn
+    - associated Fortran interfaces: \n
+      \ref yac::yac_fadd_interp_stack_config_dnn
+    - associated Python interfaces: \n
+      \ref yac.InterpolationStack.add_dnn
 
 \subsection core_version_1_0_0 Core-Version 1.0.0
 
