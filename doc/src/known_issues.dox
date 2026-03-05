@@ -66,6 +66,16 @@ process and not yet complete), this error can be made non-fatal by setting
 \ref yaml_missing_definition_is_fatal "missing_definition_is_fatal"
 to \c false in the \ref yaml_file "YAML configuration file".
 
+<b>Hint:</b>
+
+To help identify the cause, you can configure YAC to write out
+its internal coupling configuration to a file using the
+\ref yaml_file_desc_global_config "global_config" debug option. Inspecting
+the generated file (optionally
+\ref yaml_include_definitions "including user definitions")
+allows you to verify which components, grids, and fields were actually
+defined and compare them against the coupling configuration.
+
 
 \subsection known_issues_yac_bit_reproducible Bit-reproducibility of interpolation results
 
