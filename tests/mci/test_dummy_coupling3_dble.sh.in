@@ -16,5 +16,4 @@ ICON_GRID_DIR=@top_builddir@/grids/
 MPIOM_GRID_DIR=@top_srcdir@/grids/
 
 @MPI_LAUNCH@ -n 10 ./test_dummy_coupling3_dble.x $CONFIG_DIR $ICON_GRID_DIR $MPIOM_GRID_DIR
-@MPI_LAUNCH@ -n 10 ./test_dummy_coupling3_real.x $CONFIG_DIR $ICON_GRID_DIR $MPIOM_GRID_DIR
 

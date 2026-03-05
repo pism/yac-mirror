@@ -7,6 +7,8 @@
 
 """:"
 @TEST_MPI_FALSE@exit 77
+@ENABLE_PYTHON_BINDINGS_FALSE@exit 77
+@ENABLE_MCI_FALSE@exit 77
 @PYTHON@ -c 'import mpi4py, matplotlib, netCDF4' || exit 77
 
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"

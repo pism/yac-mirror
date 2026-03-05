@@ -10,6 +10,8 @@
 set -e
 
 @TEST_MPI_FALSE@exit 77
+@ENABLE_PYTHON_BINDINGS_FALSE@exit 77
+@ENABLE_MCI_FALSE@exit 77
 @PYTHON@ -c 'import uxarray, isodate' || exit 77
 
 RECORD="@PYTHON@ @abs_top_srcdir@/tools/yac_record.py"

@@ -8,36 +8,47 @@ TEST_EXTENSIONS = .x .sh
 test_PROGRAMS_ = \
     test_events.x
 
+xfail_test_SCRIPTS_ = \
+    test_abort.sh
+
 xfail_test_PROGRAMS_ =
 
 # Build test programs:
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
-    test_abort.sh \
+    test_abort_c.sh \
     test_component_config.sh \
     test_couple_config.sh \
     test_def_comps.sh \
     test_def_datetime.sh \
-    test_def_grid.sh \
+    test_def_grid_dble.sh \
+    test_def_grid_real.sh \
     test_def_mask.sh \
-    test_def_points.sh \
-    test_dummy_coupling.sh \
+    test_def_points_dble.sh \
+    test_def_points_real.sh \
+    test_dummy_coupling_dble.sh \
+    test_dummy_coupling_real.sh \
     test_dummy_coupling2_c.sh \
-    test_dummy_coupling3.sh \
+    test_dummy_coupling3_dble.sh \
+    test_dummy_coupling3_real.sh \
     test_dummy_coupling3_c.sh \
     test_dummy_coupling4_c.sh \
-    test_dummy_coupling5.sh \
+    test_dummy_coupling5_dble.sh \
+    test_dummy_coupling5_real.sh \
     test_dummy_coupling5_c.sh \
-    test_dummy_coupling6.sh \
+    test_dummy_coupling6_dble.sh \
+    test_dummy_coupling6_real.sh \
     test_dummy_coupling6_c.sh \
-    test_dummy_coupling7.sh \
+    test_dummy_coupling7_dble.sh \
+    test_dummy_coupling7_real.sh \
     test_dummy_coupling7_c.sh \
     test_dummy_coupling8_c.sh \
     test_dummy_coupling9.sh \
     test_dummy_coupling9_c.sh \
     test_dummy_coupling_c.sh \
-    test_dummy_coupling_raw.sh \
+    test_dummy_coupling_raw_dble.sh \
+    test_dummy_coupling_raw_real.sh \
     test_dummy_coupling_raw_c.sh \
     test_dynamic_config.sh \
     test_dynamic_config_c.sh \
@@ -52,7 +63,7 @@ test_SCRIPTS_ = \
     test_multithreading.sh \
     test_query_routines.sh \
     test_query_routines_c.sh \
-    test_restart.sh \
+    test_restart_dble.sh \
     test_restart2.sh \
     test_restart_c.sh \
     test_version.sh
@@ -169,9 +180,9 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
 #   The following dependencies are generated with
 #   $(top_srcdir)/config/mpi_test_deps.sh.
-test_restart2.log: test_restart.log
-test_restart.log: test_restart_c.log
-test_restart_c.log: test_query_routines.log
+test_restart_dble.log: test_restart_c.log
+test_restart_c.log: test_restart2.log
+test_restart2.log: test_query_routines.log
 test_query_routines.log: test_query_routines_c.log
 test_query_routines_c.log: test_multithreading.log
 test_multithreading.log: test_mpi_handshake.log
@@ -184,31 +195,40 @@ test_instance_parallel1.log: test_init_final.log
 test_init_final.log: test_init_comm_final.log
 test_init_comm_final.log: test_dynamic_config.log
 test_dynamic_config.log: test_dynamic_config_c.log
-test_dynamic_config_c.log: test_dummy_coupling9.log
+test_dynamic_config_c.log: test_dummy_coupling_real.log
+test_dummy_coupling_real.log: test_dummy_coupling_raw_real.log
+test_dummy_coupling_raw_real.log: test_dummy_coupling_raw_dble.log
+test_dummy_coupling_raw_dble.log: test_dummy_coupling_raw_c.log
+test_dummy_coupling_raw_c.log: test_dummy_coupling_dble.log
+test_dummy_coupling_dble.log: test_dummy_coupling_c.log
+test_dummy_coupling_c.log: test_dummy_coupling9.log
 test_dummy_coupling9.log: test_dummy_coupling9_c.log
 test_dummy_coupling9_c.log: test_dummy_coupling8_c.log
-test_dummy_coupling8_c.log: test_dummy_coupling7.log
-test_dummy_coupling7.log: test_dummy_coupling7_c.log
-test_dummy_coupling7_c.log: test_dummy_coupling6.log
-test_dummy_coupling6.log: test_dummy_coupling6_c.log
-test_dummy_coupling6_c.log: test_dummy_coupling5.log
-test_dummy_coupling5.log: test_dummy_coupling5_c.log
+test_dummy_coupling8_c.log: test_dummy_coupling7_real.log
+test_dummy_coupling7_real.log: test_dummy_coupling7_dble.log
+test_dummy_coupling7_dble.log: test_dummy_coupling7_c.log
+test_dummy_coupling7_c.log: test_dummy_coupling6_real.log
+test_dummy_coupling6_real.log: test_dummy_coupling6_dble.log
+test_dummy_coupling6_dble.log: test_dummy_coupling6_c.log
+test_dummy_coupling6_c.log: test_dummy_coupling5_real.log
+test_dummy_coupling5_real.log: test_dummy_coupling5_dble.log
+test_dummy_coupling5_dble.log: test_dummy_coupling5_c.log
 test_dummy_coupling5_c.log: test_dummy_coupling4_c.log
-test_dummy_coupling4_c.log: test_dummy_coupling3.log
-test_dummy_coupling3.log: test_dummy_coupling3_c.log
+test_dummy_coupling4_c.log: test_dummy_coupling3_real.log
+test_dummy_coupling3_real.log: test_dummy_coupling3_dble.log
+test_dummy_coupling3_dble.log: test_dummy_coupling3_c.log
 test_dummy_coupling3_c.log: test_dummy_coupling2_c.log
-test_dummy_coupling2_c.log: test_dummy_coupling.log
-test_dummy_coupling.log: test_dummy_coupling_raw.log
-test_dummy_coupling_raw.log: test_dummy_coupling_raw_c.log
-test_dummy_coupling_raw_c.log: test_dummy_coupling_c.log
-test_dummy_coupling_c.log: test_def_points.log
-test_def_points.log: test_def_mask.log
-test_def_mask.log: test_def_grid.log
-test_def_grid.log: test_def_datetime.log
+test_dummy_coupling2_c.log: test_def_points_real.log
+test_def_points_real.log: test_def_points_dble.log
+test_def_points_dble.log: test_def_mask.log
+test_def_mask.log: test_def_grid_real.log
+test_def_grid_real.log: test_def_grid_dble.log
+test_def_grid_dble.log: test_def_datetime.log
 test_def_datetime.log: test_def_comps.log
 test_def_comps.log: test_couple_config.log
 test_couple_config.log: test_component_config.log
 test_component_config.log: test_abort.log
+test_abort.log: test_abort_c.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 

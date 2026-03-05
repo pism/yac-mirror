@@ -949,29 +949,38 @@ AS_VAR_IF([with_pic], [yes],
 AS_VAR_IF([enable_mci], [yes],
   [AC_CONFIG_FILES([
      tests/mci/test_abort.sh
+     tests/mci/test_abort_c.sh
      tests/mci/test_component_config.sh
      tests/mci/test_couple_config.sh
      tests/mci/test_def_comps.sh
      tests/mci/test_def_datetime.sh
-     tests/mci/test_def_grid.sh
+     tests/mci/test_def_grid_dble.sh
+     tests/mci/test_def_grid_real.sh
      tests/mci/test_def_mask.sh
-     tests/mci/test_def_points.sh
-     tests/mci/test_dummy_coupling.sh
+     tests/mci/test_def_points_dble.sh
+     tests/mci/test_def_points_real.sh
+     tests/mci/test_dummy_coupling_dble.sh
+     tests/mci/test_dummy_coupling_real.sh
      tests/mci/test_dummy_coupling2_c.sh
-     tests/mci/test_dummy_coupling3.sh
+     tests/mci/test_dummy_coupling3_dble.sh
+     tests/mci/test_dummy_coupling3_real.sh
      tests/mci/test_dummy_coupling3_c.sh
      tests/mci/test_dummy_coupling4_c.sh
-     tests/mci/test_dummy_coupling5.sh
+     tests/mci/test_dummy_coupling5_dble.sh
+     tests/mci/test_dummy_coupling5_real.sh
      tests/mci/test_dummy_coupling5_c.sh
-     tests/mci/test_dummy_coupling6.sh
+     tests/mci/test_dummy_coupling6_dble.sh
+     tests/mci/test_dummy_coupling6_real.sh
      tests/mci/test_dummy_coupling6_c.sh
-     tests/mci/test_dummy_coupling7.sh
+     tests/mci/test_dummy_coupling7_dble.sh
+     tests/mci/test_dummy_coupling7_real.sh
      tests/mci/test_dummy_coupling7_c.sh
      tests/mci/test_dummy_coupling8_c.sh
      tests/mci/test_dummy_coupling9.sh
      tests/mci/test_dummy_coupling9_c.sh
      tests/mci/test_dummy_coupling_c.sh
-     tests/mci/test_dummy_coupling_raw.sh
+     tests/mci/test_dummy_coupling_raw_dble.sh
+     tests/mci/test_dummy_coupling_raw_real.sh
      tests/mci/test_dummy_coupling_raw_c.sh
      tests/mci/test_dynamic_config.sh
      tests/mci/test_dynamic_config_c.sh
@@ -986,7 +995,7 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/test_multithreading.sh
      tests/mci/test_query_routines.sh
      tests/mci/test_query_routines_c.sh
-     tests/mci/test_restart.sh
+     tests/mci/test_restart_dble.sh
      tests/mci/test_restart2.sh
      tests/mci/test_restart_c.sh
      tests/mci/test_version.sh

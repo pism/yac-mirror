@@ -73,29 +73,32 @@ if ux_found:
 # ----------------------------------------------------------------------
 # 4. Generate a dummy SCRIP grid, read it back, then clean up files
 # ----------------------------------------------------------------------
-from write_dummy_scrip_grid import write_dummy_scrip_grid_file
-import os
+try:
+    from write_dummy_scrip_grid import write_dummy_scrip_grid_file
+    import os
 
-# Create temporary SCRIP files (grid, mask)
-write_dummy_scrip_grid_file(
-    "dummy_scrip",               # grid name prefix
-    "dummy_scrip.nc",            # output grid file
-    "dummy_scrip_mask.nc",       # output mask file
-    True,                        # generate a mask
-    180,                         # number of longitudes
-    90,                          # number of latitudes
-    (0, 360),                    # longitude bounds
-    (-90, 90)                    # latitude bounds
-)
+    # Create temporary SCRIP files (grid, mask)
+    write_dummy_scrip_grid_file(
+        "dummy_scrip",               # grid name prefix
+        "dummy_scrip.nc",            # output grid file
+        "dummy_scrip_mask.nc",       # output mask file
+        True,                        # generate a mask
+        180,                         # number of longitudes
+        90,                          # number of latitudes
+        (0, 360),                    # longitude bounds
+        (-90, 90)                    # latitude bounds
+    )
 
-# Read the created SCRIP grid into a YAC BasicGrid
-scrip_grid = BasicGrid.read_scrip(
-    "dummy_scrip.nc",
-    "dummy_scrip_mask.nc",
-    "dummy_scrip",
-    "dummy_scrip"
-)
+    # Read the created SCRIP grid into a YAC BasicGrid
+    scrip_grid = BasicGrid.read_scrip(
+        "dummy_scrip.nc",
+        "dummy_scrip_mask.nc",
+        "dummy_scrip",
+        "dummy_scrip"
+    )
 
-# Remove the temporary files
-os.remove("dummy_scrip.nc")
-os.remove("dummy_scrip_mask.nc")
+    # Remove the temporary files
+    os.remove("dummy_scrip.nc")
+    os.remove("dummy_scrip_mask.nc")
+except ImportError:
+    print("Cannot write dummy scrip! Skipping `read_scrip`.")
