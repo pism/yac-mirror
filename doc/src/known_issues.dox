@@ -57,7 +57,7 @@ process and not yet complete), this error can be made non-fatal by setting
 to \c false in the \ref yaml_file "YAML configuration file".
 
 
-\subsection known_issues_yac_bit_reproducible Bit-reproducibitliy of interpolation results
+\subsection known_issues_yac_bit_reproducible Bit-reproducibility of interpolation results
 
 During initialization, YAC computes interpolation weights across all
 processes by redistributing grids between them. This redistribution
