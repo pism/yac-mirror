@@ -26,7 +26,8 @@
 
 // YAC PUBLIC HEADER START
 
-#include <yaxt.h>
+typedef struct Xt_redist_ *Xt_redist;
+
 #include <math.h>
 
 extern double const YAC_FRAC_MASK_NO_VALUE; //!< Value used to indicate that not

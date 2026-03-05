@@ -18,7 +18,7 @@
 #ifndef INTERPOLATION_EXCHANGE_H
 #define INTERPOLATION_EXCHANGE_H
 
-#include <yaxt.h>
+typedef struct Xt_redist_ *Xt_redist;
 
 /** @brief Status of an interpolation exchange. */
 enum YAC_INTERP_EXCH_STATUS {

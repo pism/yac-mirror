@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <limits.h>
 #include <string.h>
 
 #include "interpolation/methods/interp_method_internal.h"

@@ -7,6 +7,7 @@
 #include "config.h"
 #endif
 
+#include <limits.h>
 #include <string.h>
 
 #include "interpolation/methods/interp_method_internal.h"

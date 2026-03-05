@@ -9,6 +9,8 @@
 #include "location.h"
 #include "interpolation/interpolation.h"
 
+#include <mpi.h>
+
 // YAC PUBLIC HEADER START
 
 struct yac_interp_weights_data {

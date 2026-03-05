@@ -8,6 +8,7 @@
 
 #include <math.h>
 #include <string.h>
+#include <limits.h>
 
 #include "geometry.h"
 #include "yac_mpi_internal.h"
