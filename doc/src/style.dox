@@ -24,9 +24,9 @@ for this project to ensure consistency, readability, and maintainability.
 - Text files should be ended with a newline.
 - Always prefer Markdown for documentation.  
   _Especially:_
-  - Prefer `*something*` or `_something_`[^md_emphasis_list] over
+  - Prefer `*something*` or `_something_` over
     `<em>something</em>` (`_something_` is needed when emphasis starts at the
-    beginning of a line in a list. )
+    beginning of a line. )
   - Use two whitespaces instead of `\n`
 
 - HTML and other markup formats may be used instead of Markdown. This can lead
