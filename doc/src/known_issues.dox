@@ -211,6 +211,13 @@ that arrays provided by the user to the Fortran interface can be
 passed to C. This is critical for YAC because it needs to pass data
 from Fortran to C (YAC is written in C).
 
+<b>Configure error message:</b>
+
+\code{.unparsed}
+configure:5697: error: in `[..]/yac':
+configure:5699: error: [..]/OpenMPI/4.1.1-GCC-10.3.0/bin/mpif90 cannot properly detect non-contiguous data
+\endcode
+
 <b>Known affected compilers:</b>
 
 - <b>AMD Optimizing C/C++ and Fortran Compilers (AOCC):</b>
