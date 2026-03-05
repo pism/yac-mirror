@@ -325,7 +325,7 @@ correctly with NVHPC 22.5.
 
 <b>Status:</b>
 
-A fix was implemented and is included in anything newer that \ref version_262.
+A fix was implemented and is included in YAC \ref version_262 and newer.
 This issue was particularly important for ICON integration, as upgrading to
 NVHPC 23.5 was desired for new compiler features and bugfixes.
 
