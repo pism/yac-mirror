@@ -14,6 +14,8 @@ questions
 
 \subsection known_issues_yac_missing_definition Error message: "missing definition"
 
+<b>Problem:</b>
+
 One of the most common ICON-coupling-related issues occurs when users
 encounter a failure during ICON initialization with an error message
 that looks as follows:
@@ -40,6 +42,8 @@ that looks as follows:
    0: --------------------------------------------------------------------------
 \endcode
 
+<b>Explanation:</b>
+
 The cause is that depending on the runscript, the ICON atmosphere
 component has different names (e.g. `atm`, `atmo`, or
 `atmos`). If this does not match the component name specified
@@ -51,6 +55,12 @@ related components. Ensure that all fields referenced in the coupling
 configuration are properly defined in both the source and target
 components before the search phase.
 
+<b>Solution:</b>
+
+Make naming in components and configuration file consistent.
+
+Add missing field definitions in components.
+
 If the missing field definition is expected (e.g. setup is still in development
 process and not yet complete), this error can be made non-fatal by setting
 \ref yaml_missing_definition_is_fatal "missing_definition_is_fatal"
@@ -58,6 +68,8 @@ to \c false in the \ref yaml_file "YAML configuration file".
 
 
 \subsection known_issues_yac_bit_reproducible Bit-reproducibility of interpolation results
+
+<b>Problem:</b>
 
 During initialization, YAC computes interpolation weights across all
 processes by redistributing grids between them. This redistribution
@@ -76,13 +88,15 @@ different executables/programs:
 
 These differences can lead to non-reproducible interpolation results.
 
-<b>Workaround:</b> When using the Intel compiler, adding
-`-fp-model source` to the `CFLAGS` passed to YAC can
-help avoid this issue.
+<b>Workaround:</b>
 
+When using the Intel compiler, adding `-fp-model source` to the `CFLAGS`
+passed to YAC can help avoid this issue.
 
 
 \subsection known_issues_yac_bary_pole Interp method avg (bary) near the pole with Gaussian grid
+
+<b>Problem:</b>
 
 With YAC @ref version_3_10_0 a test case in OASIS3-MCT coupling
 bggd->nogt fails with the following error message:
@@ -95,7 +109,9 @@ Fatal error in /[...]/oasis3-mct/lib/yac/src/core/interp_method_avg.c, line 561:
             (-0.000000e+00; 0.000000e+00; 1.000000e+00))
 \endcode
 
-Was fixed in @ref version_3_13_1.
+<b>Solution:</b>
+
+Upgrade to @ref version_3_13_1 or newer.
 
 \subsection known_issues_yac_compiling Compiling and linking with YAC
 
