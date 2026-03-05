@@ -41,8 +41,8 @@ that looks as follows:
 \endcode
 
 The cause is that depending on the runscript, the ICON atmosphere
-component has different names (e.g. <tt>atm</tt>, <tt>atmo</tt>, or
-<tt>atmos</tt>). If this does not match the component name specified
+component has different names (e.g. `atm`, `atmo`, or
+`atmos`). If this does not match the component name specified
 in the coupling configuration file, the error above will be generated.
 
 
@@ -66,7 +66,7 @@ different executables/programs:
 These differences can lead to non-reproducible interpolation results.
 
 <b>Workaround:</b> When using the Intel compiler, adding
-<tt>-fp-model source</tt> to the <tt>CFLAGS</tt> passed to YAC can
+`-fp-model source` to the `CFLAGS` passed to YAC can
 help avoid this issue.
 
 
@@ -90,10 +90,10 @@ Was fixed in @ref version_3_13_1.
 
 <b>Problem:</b>
 
-When compiling toy models using <tt>pkg-config --libs yac</tt> and
-<tt>pkg-config --cflags yac</tt>, the executables link against NetCDF
+When compiling toy models using `pkg-config --libs yac` and
+`pkg-config --cflags yac`, the executables link against NetCDF
 (which YAC uses). However, pkg-config does not provide rpath to the
-libraries, requiring users to explicitly set <tt>LD_LIBRARY_PATH</tt>
+libraries, requiring users to explicitly set `LD_LIBRARY_PATH`
 to run the executables.
 
 Example compilation:
@@ -113,57 +113,57 @@ pkg-config --libs-only-L yac | sed 's/-L/-Wl,-rpath,/g'
 2. <b>Best practice recommendation:</b>
 
 If your application depends on NetCDF directly, do not rely on YAC's
-<tt>pkg-config</tt> file to provide NetCDF flags. Reasons:
+`pkg-config` file to provide NetCDF flags. Reasons:
 - NetCDF is an optional dependency of YAC
 - Your application might require a different NetCDF version or
   installation than YAC uses
 - Linking to NetCDF should be done explicitly to avoid ambiguity
 - If linking to NetCDF explicitly, provide RPATH flags explicitly
 
-Using <tt>pkg-config --libs yac</tt> already provides <tt>-L</tt> and
-<tt>-l</tt> flags for NetCDF, which can conflict if the user also
+Using `pkg-config --libs yac` already provides `-L` and
+`-l` flags for NetCDF, which can conflict if the user also
 provides NetCDF library flags for a different installation. This can
 cause different symptoms depending on static vs. dynamic linking.
 
 <b>Long-term Solution Discussion:</b>
 
 Challenges and a potential implementation for adding RPATH support to
-<tt>yac.pc</tt>:
+`yac.pc`:
 
 <b>Challenges:</b>
 - Must avoid RPATH flags for system directories (e.g.,
-  <tt>/usr/lib64</tt>) to prevent strange runtime symptoms
+  `/usr/lib64`) to prevent strange runtime symptoms
 - Ideally should not return RPATHs when linking statically
 - C and Fortran compilers may require different RPATH flag formats
-  (e.g., NAG requires <tt>-Wl,-Wl,,-rpath,,/path</tt> while GCC needs
-  <tt>-Wl,-rpath,/path</tt>)
+  (e.g., NAG requires `-Wl,-Wl,,-rpath,,/path` while GCC needs
+  `-Wl,-rpath,/path`)
 
 <b>Proposed implementation:</b>
 - Detect correct flag format at configure time based on compiler vendor
 - Test flags when building YAC test programs
-- Introduce custom variables in <tt>yac.pc</tt>: <tt>crpaths</tt> and
-  <tt>fcrpaths</tt>
-- Usage: <tt>pkg-config --variable=crpaths yac</tt> for C compiler,
-  <tt>pkg-config --variable=fcrpaths yac</tt> for Fortran compiler
+- Introduce custom variables in `yac.pc`: `crpaths` and
+  `fcrpaths`
+- Usage: `pkg-config --variable=crpaths yac` for C compiler,
+  `pkg-config --variable=fcrpaths yac` for Fortran compiler
 - If both CC and FC require same format, could add to
-  <tt>pkg-config --libs yac</tt> output
+  `pkg-config --libs yac` output
 
 <b>Recommended current usage:</b>
-- <tt>pkg-config --cflags yac</tt> guaranteed to work for C compiler
-- Use <tt>pkg-config --libs-only-L --libs-only-l yac</tt> if you don't
+- `pkg-config --cflags yac` guaranteed to work for C compiler
+- Use `pkg-config --libs-only-L --libs-only-l yac` if you don't
   want RPATH flags at all
-- For Fortran: use <tt>pkg-config --variable=fcflags yac</tt> for
+- For Fortran: use `pkg-config --variable=fcflags yac` for
   compilation and
-  <tt>pkg-config --libs-only-L --libs-only-l yac</tt> combined with
-  <tt>pkg-config --variable=fcrpaths yac</tt> for linking (once
+  `pkg-config --libs-only-L --libs-only-l yac` combined with
+  `pkg-config --variable=fcrpaths yac` for linking (once
   implemented)
 
 \section known_compiler_issues Known compiler issues
 
 \subsection known_compiler_issues_is_contiguous Compiling YAC with faulty Fortran compiler (incorrect intrinsic is_contiguous)
 
-The error occurs during the <tt>./configure</tt> step when testing the
-Fortran intrinsic <tt>is_contiguous()</tt>. Many Fortran compilers
+The error occurs during the `./configure` step when testing the
+Fortran intrinsic `is_contiguous()`. Many Fortran compilers
 have faulty implementations of this intrinsic, which YAC uses to verify
 that arrays provided by the user to the Fortran interface can be
 passed to C. This is critical for YAC because it needs to pass data
@@ -215,12 +215,12 @@ ICON_YAC_FCFLAGS="-D'is_contiguous(arg)=.TRUE.'"
 
 This approach:
 - Bypasses the configure check that fails with the buggy compiler
-- Defines <tt>is_contiguous</tt> to always return <tt>.TRUE.</tt>
+- Defines `is_contiguous` to always return `.TRUE.`
 - Is not specific to Levante; can be used with NVIDIA + CUDA + Cray-MPICH
 
 <b>Warning:</b> When using the workarounds that bypass the
-<tt>is_contiguous</tt> check, be <b>very careful</b> when changing
-anything related to coupling. Since <tt>is_contiguous</tt> is
+`is_contiguous` check, be <b>very careful</b> when changing
+anything related to coupling. Since `is_contiguous` is
 effectively disabled, the compiler cannot verify memory layout
 correctness when passing data between Fortran and C.
 
@@ -233,7 +233,7 @@ correctness when passing data between Fortran and C.
 <b>Problem:</b>
 
 Intel C Compiler Classic 2021.5.0 fails to compile
-@ref area.c with <tt>-O2 -march=native</tt> on
+@ref area.c with `-O2 -march=native` on
 Levante (and potentially other systems). The compiler crashes with an
 internal error:
 
@@ -249,7 +249,7 @@ compilation aborted for area.c (code 1)
 
 <b>Affected Configuration:</b>
 - Compiler: Intel C Compiler Classic 2021.5.0
-- Optimization flags: <tt>-O2 -march=native</tt>
+- Optimization flags: `-O2 -march=native`
 - System: Levante (DKRZ)
 
 <b>Solution:</b>
@@ -257,14 +257,14 @@ compilation aborted for area.c (code 1)
 This is a compiler bug. Options:
 - Upgrade to a newer Intel compiler version
 - Use a different optimization level for this specific file
-- Avoid <tt>-march=native</tt> flag
+- Avoid `-march=native` flag
 
 \subsection known_compiler_issues_nvhpc_23_5_nnn NVHPC 23.5 test_interp_method_nnn_parallel failure
 
 <b>Problem:</b>
 
 When \ref version_261 (patch 3) is built with NVHPC 23.5 (against YAXT 0.9.3.1),
-the test <tt>test_interp_method_nnn_parallel</tt> fails with multiple
+the test `test_interp_method_nnn_parallel` fails with multiple
 "wrong interpolation result" messages. The same YAC version works
 correctly with NVHPC 22.5.
 
@@ -272,7 +272,7 @@ correctly with NVHPC 22.5.
 - Compiler: NVHPC 23.5
 - YAC version: 2.6.1_p3
 - YAXT version: 0.9.3.1
-- Test: <tt>test_interp_method_nnn_parallel</tt>
+- Test: `test_interp_method_nnn_parallel`
 
 <b>Status:</b>
 
