@@ -45,6 +45,17 @@ component has different names (e.g. `atm`, `atmo`, or
 `atmos`). If this does not match the component name specified
 in the coupling configuration file, the error above will be generated.
 
+An alternative cause is that a field mentioned in a couple definition
+was not defined (via `yac_def_field` or equivalent) in one of the
+related components. Ensure that all fields referenced in the coupling
+configuration are properly defined in both the source and target
+components before the search phase.
+
+If the missing field definition is expected (e.g. setup is still in development
+process and not yet complete), this error can be made non-fatal by setting
+\ref yaml_missing_definition_is_fatal "missing_definition_is_fatal"
+to \c false in the \ref yaml_file "YAML configuration file".
+
 
 \subsection known_issues_yac_bit_reproducible Bit-reproducibitliy of interpolation results
 
