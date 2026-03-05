@@ -243,6 +243,12 @@ always contiguous in memory, you can skip the configure check:
 ./configure yac_cv_fc_is_contiguous_works=yes [...]
 \endcode
 
+\warning When using the workarounds that bypass the `is_contiguous` check, be
+         <b>very careful</b> when changing anything related to coupling.
+         Since `is_contiguous` is effectively disabled, the compiler cannot
+         verify memory layout correctness when passing data between
+         Fortran and C.
+
 Alternatively, since @ref version_361, you can disable the Fortran interface
 entirely:
 
@@ -266,12 +272,6 @@ This approach:
 - Bypasses the configure check that fails with the buggy compiler
 - Defines `is_contiguous` to always return `.TRUE.`
 - Is not specific to Levante; can be used with NVIDIA + CUDA + Cray-MPICH
-
-<b>Warning:</b> When using the workarounds that bypass the
-`is_contiguous` check, be <b>very careful</b> when changing
-anything related to coupling. Since `is_contiguous` is
-effectively disabled, the compiler cannot verify memory layout
-correctness when passing data between Fortran and C.
 
 \remark It is possible to build yaxt without Fortran interface by passing
         `FC=no` to its `configure`
