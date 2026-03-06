@@ -14,6 +14,8 @@ include:
   - local: ci/templates.yml
   - project: mpim-services/ci-runners
     file: macos-packer.yml
+  - project: mpim-services/ci-runners
+    file: macos-tart.yml
 
 workflow:
   auto_cancel:
@@ -465,7 +467,8 @@ test_levante_gcc_distcheck:
 # A job to test YAC on macOS with GCC.
 test_macos_gcc:
   extends:
-    - .init_build_macos_gcc
+    - .mpim-macos-tart
+    - .init_build
     - .test_generic
   needs:
     - job: check_license
@@ -483,6 +486,15 @@ test_macos_gcc:
     PYTHON: /opt/ci/macports/python/bin/python
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
+    # Prevent pip from injecting -arch flags, which are unimportant and lead to
+    # `warning: this compiler does not support x86`):
+    ARCHFLAGS:
+  before_script:
+    # Print macOS version:
+    - sw_vers
+    - !reference [.init_build, before_script]
+    # Avoid linker warnings when building with pip:
+    - export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)
 
 # A job to test YAC on Debian with GCC and the full set of required Python
 # packages.

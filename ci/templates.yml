@@ -5,8 +5,6 @@
 include:
   - project: anw_dienste/ci-templates
     file: .slurm-ci.yml
-  - project: mpim-services/ci-runners
-    file: macos-tart.yml
 
 # A common template for jobs that build YAC and its dependencies. Sets
 # reasonable defaults for environment variables and defines auxiliary
@@ -180,23 +178,6 @@ include:
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
     - export MKL_CFLAGS=$(pkg-config --cflags mkl-static-lp64-seq)
     - export MKL_CLIBS=$(pkg-config --libs mkl-static-lp64-seq)
-
-# Specialization of .init_build for jobs that run on macOS and build with GCC.
-#
-.init_build_macos_gcc:
-  extends:
-    - .mpim-macos-tart
-    - .init_build
-  variables:
-    # Prevent pip from injecting -arch flags, which are unimportant and lead to
-    # `warning: this compiler does not support x86`):
-    ARCHFLAGS:
-  before_script:
-    # Print macOS version:
-    - sw_vers
-    - !reference [.init_build, before_script]
-    # Avoid linker warnings when building with pip:
-    - export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)
 
 # A common template for jobs that build YAC dependencies.
 #
