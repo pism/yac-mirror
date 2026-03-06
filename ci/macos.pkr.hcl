@@ -27,6 +27,10 @@ variable "fyaml_version" {
   type = string
 }
 
+variable "yaxt_tag" {
+  type = string
+}
+
 source "tart-cli" "tart" {
   vm_base_name = "ghcr.io/cirruslabs/macos-${var.macos_version}-vanilla:latest"
   vm_name = var.vm_name
@@ -125,6 +129,32 @@ build {
 	. "$${HOME}/.macports_zprofile"
 	sudo port select --set gcc mp-gcc${var.gcc_version}
 	sudo port select --set mpi mpich-gcc${var.gcc_version}-fortran
+    EOF
+    ]
+  }
+
+  # Install YAXT:
+  provisioner "shell" {
+    inline = [<<-EOF
+	set -uxo pipefail
+	. "$${HOME}/.macports_zprofile"
+	mkdir -p yaxt
+	(
+	  cd yaxt
+	  curl -fsSL \
+	    https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/${var.yaxt_tag}/yaxt-${var.yaxt_tag}.tar.gz | \
+	    tar xz --strip-components=1
+	  ./configure \
+	    --disable-maintainer-mode \
+	    --disable-static \
+	    --prefix=/opt/ci/macports/yaxt \
+	    --with-on-demand-check-programs \
+	    --without-example-programs \
+	    --without-perf-programs
+	  make -j
+	  sudo make install
+	)
+	rm -rf yaxt
     EOF
     ]
   }

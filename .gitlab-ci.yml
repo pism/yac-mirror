@@ -90,6 +90,7 @@ build_image_macos_gcc:
     PACKERFILE: ${CI_PROJECT_DIR}/ci/macos.pkr.hcl
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos:1
     VM_NAME: ${CI_PROJECT_NAME}-${CI_JOB_ID}
+    YAXT_TAG: release-0.10.0
   stage: prepare
   script:
     - packer init "${PACKERFILE}"
@@ -99,6 +100,7 @@ build_image_macos_gcc:
       -var macos_version='sequoia'
       -var gcc_version='14'
       -var fyaml_version='0.8'
+      -var yaxt_tag="${YAXT_TAG}"
       "${PACKERFILE}"
     - tart push "${VM_NAME}" "${IMAGE_NAME}"
   after_script:
