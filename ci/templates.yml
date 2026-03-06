@@ -197,7 +197,6 @@ include:
     - !reference [.init_build, before_script]
     # Avoid linker warnings when building with pip:
     - export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)
-  image: $CI_REGISTRY_IMAGE/macos-gcc:1  # increase version if you update the image
 
 # A common template for jobs that build YAC dependencies.
 #

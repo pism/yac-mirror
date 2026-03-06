@@ -11,7 +11,7 @@ packer {
   }
 }
 
-variable "image_name" {
+variable "vm_name" {
   type = string
 }
 
@@ -29,7 +29,7 @@ variable "fyaml_version" {
 
 source "tart-cli" "tart" {
   vm_base_name = "ghcr.io/cirruslabs/macos-${var.macos_version}-vanilla:latest"
-  vm_name = var.image_name
+  vm_name = var.vm_name
   ssh_username = "admin"
   ssh_password = "admin"
 }

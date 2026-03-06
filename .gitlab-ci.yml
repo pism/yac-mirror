@@ -12,6 +12,8 @@ spec:
 
 include:
   - local: ci/templates.yml
+  - project: mpim-services/ci-runners
+    file: macos-packer.yml
 
 workflow:
   auto_cancel:
@@ -79,6 +81,32 @@ build_image_debian_gcc_openmpi:
       --build-arg="YAXT_TAG=${YAXT_TAG}"
       --destination="${IMAGE_NAME}"
 
+# A job to build a MacOS-based Tart image for the respective jobs that build
+# YAC with GCC.
+#
+build_image_macos_gcc:
+  extends: .mpim-macos-packer
+  variables:
+    PACKERFILE: ${CI_PROJECT_DIR}/ci/macos.pkr.hcl
+    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos:1
+    VM_NAME: ${CI_PROJECT_NAME}-${CI_JOB_ID}
+  stage: prepare
+  script:
+    - packer init "${PACKERFILE}"
+    - >
+      packer build
+      -var vm_name="${VM_NAME}"
+      -var macos_version='sequoia'
+      -var gcc_version='14'
+      -var fyaml_version='0.8'
+      "${PACKERFILE}"
+    - tart push "${VM_NAME}" "${IMAGE_NAME}"
+  after_script:
+    - tart delete "${VM_NAME}" 2>/dev/null || true
+  rules:
+    - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
+      when: on_success
+
 # A job to build YAC dependencies on Levante with GCC.
 #
 build_externals_levante_gcc:
@@ -120,6 +148,11 @@ build_externals_macos_gcc:
   extends:
     - .init_build_macos_gcc
     - .build_externals
+  needs:
+    - job: build_image_macos_gcc
+      artifacts: false
+      optional: true
+  image: !reference [build_image_macos_gcc, variables, IMAGE_NAME]
 
 # A job to install Python virtual environment required for YAC tests on Levante.
 #
@@ -138,6 +171,11 @@ setup_python_macos:
   extends:
     - .init_build_macos_gcc
     - .setup_python
+  needs:
+    - job: build_image_macos_gcc
+      artifacts: false
+      optional: true
+  image: !reference [build_image_macos_gcc, variables, IMAGE_NAME]
   variables:
     # The wheel version of mpi4py does not contain an LC_RPATH entry pointing to
     # the MacPorts-provided MPICH installation prefix:
@@ -458,6 +496,7 @@ test_macos_gcc:
   extends:
     - .init_build_macos_gcc
     - .test_generic
+  image: !reference [build_image_macos_gcc, variables, IMAGE_NAME]
   variables:
     YAC_ENABLE_PYTHON_BINDINGS: true
     YAC_WITH_EXTERNAL_LAPACK: fortran
