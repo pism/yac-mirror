@@ -109,7 +109,7 @@ build {
 	  curl -fsSL \
 	    https://github.com/pantoniou/libfyaml/releases/download/v${var.fyaml_version}/libfyaml-${var.fyaml_version}.tar.gz | \
 	    tar xz --strip-components=1
-	  ./configure --prefix=/opt/local
+	  ./configure --prefix=/opt/ci/macports/fyaml
 	  make -j
 	  sudo make install
 	)

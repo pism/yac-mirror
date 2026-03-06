@@ -502,7 +502,7 @@ test_macos_gcc:
     YAC_WITH_EXTERNAL_LAPACK: fortran
     YAC_WITH_EXTERNAL_MTIME: true
     NETCDF_ROOT: /opt/local
-    FYAML_ROOT: /opt/local
+    FYAML_ROOT: /opt/ci/macports/fyaml
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
 
