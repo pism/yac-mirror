@@ -221,12 +221,12 @@ void yac_interpolation_execute(
   struct yac_interpolation * interp, double *** src_fields,
   double ** tgt_field);
 
-
 /**
  * @brief Execute interpolation with fractional masks and write results to the target field.
  *
  * @param[in]  interp          Interpolation object.
- * @param[in]  src_fields      Source field data\n
+ * @param[in]  src_fields      Source field data, pre-multiplied by the
+ *                             corresponding fractional mask values\n
  *                             dimensions: [collection_idx][field_idx][local_idx]
  * @param[in]  src_frac_masks  Fractional mask values\n
  *                             dimensions: [collection_idx][field_idx][local_idx]
@@ -253,10 +253,11 @@ void yac_interpolation_execute_put(
  *        execution of interpolation (put phase).
  *
  * @param[in] interp          Interpolation object.
- * @param[in] src_fields      Source field data\n
- *                             dimensions: [collection_idx][field_idx][local_idx]
+ * @param[in] src_fields      Source field data, pre-multiplied by the
+ *                            corresponding fractional mask values\n
+ *                            dimensions: [collection_idx][field_idx][local_idx]
  * @param[in] src_frac_masks  Fractional mask values\n
- *                             dimensions: [collection_idx][field_idx][local_idx]
+ *                            dimensions: [collection_idx][field_idx][local_idx]
  */
 void yac_interpolation_execute_put_frac(
   struct yac_interpolation * interp, double *** src_fields,
