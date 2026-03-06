@@ -25,10 +25,13 @@ for this project to ensure consistency, readability, and maintainability.
 - Always prefer Markdown for documentation.  
   _Especially:_
   - Use two whitespaces instead of `\n`
-  - Prefer `*italics*` or `_italics_` over `<em>italics</em>`.
-  - Prefer `**bold**` or `__bold__` over `<b>bold</b>`.
-  - Remark: Sometimes `*` can be misinterpreted as a list marker. Using 
-    `_italics_`, respectively `__bold__` is unambiguous in such situations.
+  - Prefer `_italics_` over `<em>italics</em>`.
+  - Prefer `__bold__` over `<b>bold</b>`.
+  - Prefer `- item` for lists.
+  - Remark: `*` can be misinterpreted as a list marker. Using 
+    `_italics_`, respectively `__bold__` for font styles and `- item` for
+    lists resolves this ambiguity. Therefore, avoid alternatives such as 
+    `*italics*`, `**bold**`, or `* item`.
 - HTML and other markup formats may be used instead of Markdown. This can lead
   to inconsistencies.  
   _Examples:_
