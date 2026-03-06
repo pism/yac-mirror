@@ -15,24 +15,18 @@ variable "vm_name" {
   type = string
 }
 
-variable "macos_version" {
-  type = string
-}
-
-variable "gcc_version" {
-  type = string
-}
-
-variable "fyaml_version" {
-  type = string
-}
-
 variable "yaxt_tag" {
   type = string
 }
 
+locals {
+  macos_version = "sequoia"
+  macports_gcc_version = "14"
+  macports_fyaml_version = "0.8"
+}
+
 source "tart-cli" "tart" {
-  vm_base_name = "ghcr.io/cirruslabs/macos-${var.macos_version}-vanilla:latest"
+  vm_base_name = "ghcr.io/cirruslabs/macos-${local.macos_version}-vanilla:latest"
   vm_name = var.vm_name
   ssh_username = "admin"
   ssh_password = "admin"
@@ -95,8 +89,8 @@ build {
 	  autoconf \
 	  automake \
 	  cmake \
-	  gcc${var.gcc_version} \
-	  mpich-gcc${var.gcc_version} \
+	  gcc${local.macports_gcc_version} \
+	  mpich-gcc${local.macports_gcc_version} \
 	  netcdf
 	sudo port uninstall -N leaves
     EOF
@@ -111,7 +105,7 @@ build {
 	(
 	  cd libfyaml
 	  curl -fsSL \
-	    https://github.com/pantoniou/libfyaml/releases/download/v${var.fyaml_version}/libfyaml-${var.fyaml_version}.tar.gz | \
+	    https://github.com/pantoniou/libfyaml/releases/download/v${local.macports_fyaml_version}/libfyaml-${local.macports_fyaml_version}.tar.gz | \
 	    tar xz --strip-components=1
 	  ./configure --prefix=/opt/ci/macports/fyaml
 	  make -j
@@ -127,8 +121,8 @@ build {
     inline = [<<-EOF
 	set -uxo pipefail
 	. "$${HOME}/.macports_zprofile"
-	sudo port select --set gcc mp-gcc${var.gcc_version}
-	sudo port select --set mpi mpich-gcc${var.gcc_version}-fortran
+	sudo port select --set gcc mp-gcc${local.macports_gcc_version}
+	sudo port select --set mpi mpich-gcc${local.macports_gcc_version}-fortran
     EOF
     ]
   }

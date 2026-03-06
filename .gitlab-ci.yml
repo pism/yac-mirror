@@ -99,9 +99,6 @@ build_image_macos_gcc:
     - >
       packer build
       -var vm_name="${VM_NAME}"
-      -var macos_version='sequoia'
-      -var gcc_version='14'
-      -var fyaml_version='0.8'
       -var yaxt_tag="${YAXT_TAG}"
       "${PACKERFILE}"
     - tart push "${VM_NAME}" "${IMAGE_NAME}"
