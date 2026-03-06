@@ -158,4 +158,38 @@ build {
     EOF
     ]
   }
+
+  # Install Python environment:
+  provisioner "shell" {
+    inline = [<<-EOF
+	set -uxo pipefail
+	. "$${HOME}/.macports_zprofile"
+	sudo python3 -mvenv /opt/ci/macports/python
+	export PIP_NO_CACHE_DIR=true
+	sudo -E /opt/ci/macports/python/bin/python3 \
+	  -mpip --verbose install --upgrade pip
+	# The wheel version of mpi4py does not contain an LC_RPATH entry pointing to
+	# the custom installation prefix of the MPI library:
+	#   1. The default CFLAGS are meant for clang, but we build with gcc,
+	#      therefore, we drop all clang flags that are not supported by gcc:
+	export CFLAGS='-Wno-unused-result -Wsign-compare -Wunreachable-code -fno-common -dynamic -DNDEBUG -g -fwrapv -O3 -Wall -Werror=implicit-function-declaration -Wno-error=unreachable-code -Wno-error=unused-but-set-variable -Wno-unknown-warning-option'
+	#   2. The default ARCHFLAGS contain '-arch x86_64', which is not supported by
+	#      the gcc in use:
+	export ARCHFLAGS='-arch arm64'
+	#   3. Avoid linker warnings:
+	export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)
+	sudo -E /opt/ci/macports/python/bin/python3 \
+	  -mpip --verbose install --no-binary=mpi4py \
+	  cython \
+	  isodate \
+	  matplotlib \
+	  mpi4py \
+	  netCDF4 \
+	  numpy \
+	  setuptools \
+	  wheel
+	echo 'export PATH="/opt/ci/macports/python/bin:$${PATH}"' >> "$${HOME}/.macports_zprofile"
+    EOF
+    ]
+  }
 }
