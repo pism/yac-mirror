@@ -155,22 +155,6 @@ setup_python_levante:
     # MPI libraries:
     BUILD_MPI4PY: false
 
-# A job to install Python virtual environment required for YAC tests on macOS.
-#
-setup_python_macos:
-  extends:
-    - .init_build_macos_gcc
-    - .setup_python
-  needs:
-    - job: build_image_macos_gcc
-      artifacts: false
-      optional: true
-  image: !reference [build_image_macos_gcc, variables, IMAGE_NAME]
-  variables:
-    # The wheel version of mpi4py does not contain an LC_RPATH entry pointing to
-    # the MacPorts-provided MPICH installation prefix:
-    BUILD_MPI4PY: true
-
 # A job to generate YAC test coverage database.
 #
 gen_cov_data:
@@ -480,11 +464,15 @@ test_levante_gcc_distcheck:
 
 # A job to test YAC on macOS with GCC.
 test_macos_gcc:
-  needs:
-    - setup_python_macos
   extends:
     - .init_build_macos_gcc
     - .test_generic
+  needs:
+    - job: check_license
+      artifacts: false
+    - job: build_image_macos_gcc
+      artifacts: false
+      optional: true
   image: !reference [build_image_macos_gcc, variables, IMAGE_NAME]
   variables:
     YAC_ENABLE_PYTHON_BINDINGS: true
@@ -492,6 +480,7 @@ test_macos_gcc:
     NETCDF_ROOT: /opt/local
     YAXT_ROOT: /opt/ci/macports/yaxt
     FYAML_ROOT: /opt/ci/macports/fyaml
+    PYTHON: /opt/ci/macports/python/bin/python
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
 
