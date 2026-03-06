@@ -144,18 +144,6 @@ build_externals_levante_intel_llvm:
     - .init_build_levante_intel_llvm
     - .build_externals
 
-# A job to build YAC dependencies on macOS with GCC.
-#
-build_externals_macos_gcc:
-  extends:
-    - .init_build_macos_gcc
-    - .build_externals
-  needs:
-    - job: build_image_macos_gcc
-      artifacts: false
-      optional: true
-  image: !reference [build_image_macos_gcc, variables, IMAGE_NAME]
-
 # A job to install Python virtual environment required for YAC tests on Levante.
 #
 setup_python_levante:
@@ -493,7 +481,6 @@ test_levante_gcc_distcheck:
 # A job to test YAC on macOS with GCC.
 test_macos_gcc:
   needs:
-    - build_externals_macos_gcc
     - setup_python_macos
   extends:
     - .init_build_macos_gcc
@@ -502,8 +489,8 @@ test_macos_gcc:
   variables:
     YAC_ENABLE_PYTHON_BINDINGS: true
     YAC_WITH_EXTERNAL_LAPACK: fortran
-    YAC_WITH_EXTERNAL_MTIME: true
     NETCDF_ROOT: /opt/local
+    YAXT_ROOT: /opt/ci/macports/yaxt
     FYAML_ROOT: /opt/ci/macports/fyaml
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
