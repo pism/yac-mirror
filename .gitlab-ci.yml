@@ -149,10 +149,6 @@ setup_python_levante:
   extends:
     - .init_build_levante_gcc
     - .setup_python
-  variables:
-    # We want the wheel version of mpi4py which works for other compilers and
-    # MPI libraries:
-    BUILD_MPI4PY: false
 
 # A job to generate YAC test coverage database.
 #
@@ -489,6 +485,9 @@ test_macos_gcc:
   before_script:
     # Print macOS version:
     - sw_vers
+    # The CI scripts rely on the word splitting, which is not the default for
+    # zsh (see https://zsh.sourceforge.io/FAQ/zshfaq03.html#31):
+    - setopt sh_word_split
     - !reference [.init_build, before_script]
     # Avoid linker warnings when building with pip:
     - export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)

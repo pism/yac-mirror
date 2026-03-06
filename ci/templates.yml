@@ -23,9 +23,6 @@ include:
     FC_VERSION_FLAG: ${CC_VERSION_FLAG}
     MAKEFLAGS: --jobs=8
   before_script:
-    # The CI scripts rely on the word splitting, which is not the default for
-    # zsh (see https://zsh.sourceforge.io/FAQ/zshfaq03.html#31):
-    - test -z "${ZSH_VERSION-}" || setopt sh_word_split
     # A helper shell function that accepts the MPI compiler wrapper command as
     # an argument, extracts the real compilation/linking command line run by the
     # wrapper and splits the command line options into three shell variables:
@@ -198,7 +195,7 @@ include:
     MTIME_EXTRA_CONFIGURE_ARGS: --disable-examples --disable-fortran-hl
     EXTERNALS_BUILD_SUBDIR: .ci_dir/build
     EXTERNALS_INSTALL_SUBDIR: .ci_dir/install
-    CACHE_KEY: externals-${CI_JOB_NAME}-${YAXT_TAG}-${MTIME_TAG}-${CI_RUNNER_ID}-${CI_JOB_IMAGE}
+    CACHE_KEY: externals-${CI_JOB_NAME}-${YAXT_TAG}-${MTIME_TAG}-${CI_RUNNER_ID}
   script:
     - |
       # Installing the externals...
@@ -233,17 +230,6 @@ include:
             eval "url=\$${EXTERNAL}_URL"
             eval "extra_args=\${${EXTERNAL}_EXTRA_CONFIGURE_ARGS-}"
 
-            # Prepare a sed command to patch libtool to prevent it from embeding
-            # the absoulte path to the installation prefix:
-            case $(uname -s) in
-              Darwin)
-                patch_libtool_sed_cmd='s|-install_name \\\$rpath|-install_name @rpath|g'
-                ;;
-              *)
-                patch_libtool_sed_cmd='s|^hardcode_libdir_flag_spec=.*|hardcode_libdir_flag_spec=|'
-                ;;
-            esac
-
             set -x
 
             mkdir -p "${build_dir}"
@@ -259,8 +245,9 @@ include:
               --prefix="${install_dir}" \
               ${extra_args}
 
-            # Proceed even if the libtool patching fails:
-            sed -i~ "${patch_libtool_sed_cmd}" ./libtool || true
+            # Patch libtool to prevent it from embeding the absoulte path to the
+            # installation prefix (proceed even if the patching fails):
+            sed -i 's|^hardcode_libdir_flag_spec=.*|hardcode_libdir_flag_spec=|' ./libtool || true
 
             make install
           )
@@ -304,13 +291,7 @@ include:
   stage: prepare
   variables:
     GIT_STRATEGY: empty
-    # The variable controls whether the mpi4py package is built from sources or
-    # installed from the wheel:
-    #  - true: build from sources;
-    #  - false: install from the wheel (and fail if it is not available);
-    #  - null (or empty): let pip decide what to do.
-    BUILD_MPI4PY: null
-    CACHE_KEY: python-${CI_JOB_NAME}-${BUILD_MPI4PY}-${CI_RUNNER_ID}-${CI_JOB_IMAGE}
+    CACHE_KEY: python-${CI_JOB_NAME}-${CI_RUNNER_ID}
     REQUIREMENTS: python/requirements.txt
     PYTHON_INSTALL_SUBDIR: .ci_dir/venv
   script:
@@ -323,16 +304,6 @@ include:
       filtered_reqs="${CI_PROJECT_DIR}/filtered_requirements.txt"
       expected_cache_key="${CI_PROJECT_DIR}/cache_key"
       actual_cache_key="${install_dir}/cache_key"
-
-      case ${BUILD_MPI4PY} in
-        '') pip_install_extra_args= ;;
-        true) pip_install_extra_args='--no-binary=mpi4py' ;;
-        false) pip_install_extra_args='--only-binary=mpi4py' ;;
-        *)
-          echo "ERROR: unsupported value for BUILD_MPI4PY (\`${BUILD_MPI4PY}\`)" >&2
-          exit 1
-          ;;
-      esac
 
       (
         set -x
@@ -358,8 +329,10 @@ include:
         test -d "${install_dir}" || {
           python3 -mvenv "${install_dir}"
           "${install_dir}/bin/python3" -mpip --no-cache-dir install --upgrade pip
+          # We want the wheel version of mpi4py which works for "any" compiler
+          # and MPI library:
           "${install_dir}/bin/python3" -mpip --verbose --no-cache-dir install \
-            ${pip_install_extra_args-} --requirement "${filtered_reqs}"
+            --only-binary=mpi4py --requirement "${filtered_reqs}"
 
           # Remove unnecessary files from the artifacts:
           find "${install_dir}" '(' \
@@ -370,9 +343,8 @@ include:
           ')' -prune -exec rm -rf '{}' '+'
 
           # Replace shebangs to make the scripts relocatable:
-          install_dir_realpath=$(realpath "${install_dir}")
           find "${install_dir}/bin" -type f -exec perl -i -pe \
-            'if ($. == 1) { s|^#!\s*'"${install_dir_realpath}"'/bin/(python[0-9.]*)$|#!/usr/bin/env $1| }' \
+            'if ($. == 1) { s|^#!\s*'"${install_dir}"'/bin/(python[0-9.]*)$|#!/usr/bin/env $1| }' \
             '{}' ';'
 
           # Make the activate scripts reference the working directories of the
