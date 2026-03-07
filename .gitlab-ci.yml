@@ -93,6 +93,8 @@ build_image_macos_gcc:
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos:1
     VM_NAME: ${CI_PROJECT_NAME}-${CI_JOB_ID}
     YAXT_TAG: release-0.10.0
+    PKR_VAR_cpu_count: ${MPIM_MACOS_CPU_COUNT}
+    PKR_VAR_memory_gb: ${MPIM_MACOS_MEMORY_GB}
   stage: prepare
   script:
     - packer init "${PACKERFILE}"
@@ -479,6 +481,7 @@ test_macos_gcc:
     PYTHON: /opt/ci/macports/python/bin/python
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
+    MAKEFLAGS: --jobs=6
     # Prevent pip from injecting -arch flags, which are unimportant and lead to
     # `warning: this compiler does not support x86`):
     ARCHFLAGS:

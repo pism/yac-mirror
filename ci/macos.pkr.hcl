@@ -15,6 +15,16 @@ variable "vm_name" {
   type = string
 }
 
+variable "cpu_count" {
+  type = number
+  default = 4
+}
+
+variable "memory_gb" {
+  type = number
+  default = 8
+}
+
 variable "yaxt_tag" {
   type = string
 }
@@ -28,6 +38,8 @@ locals {
 source "tart-cli" "tart" {
   vm_base_name = "ghcr.io/cirruslabs/macos-${local.macos_version}-vanilla:latest"
   vm_name = var.vm_name
+  cpu_count = var.cpu_count
+  memory_gb = var.memory_gb
   ssh_username = "admin"
   ssh_password = "admin"
 }
@@ -108,7 +120,7 @@ build {
 	    https://github.com/pantoniou/libfyaml/releases/download/v${local.macports_fyaml_version}/libfyaml-${local.macports_fyaml_version}.tar.gz | \
 	    tar xz --strip-components=1
 	  ./configure --prefix=/opt/ci/macports/fyaml
-	  make -j
+	  make -j ${var.cpu_count}
 	  sudo make install
 	)
 	rm -rf libfyaml
@@ -145,7 +157,7 @@ build {
 	    --with-on-demand-check-programs \
 	    --without-example-programs \
 	    --without-perf-programs
-	  make -j
+	  make -j ${var.cpu_count}
 	  sudo make install
 	)
 	rm -rf yaxt
