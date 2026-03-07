@@ -61,19 +61,16 @@ check_license:
 # YAC with GCC.
 #
 build_image_debian_gcc_openmpi:
+  stage: prepare
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
   variables:
     DOCKERFILE: ${CI_PROJECT_DIR}/ci/debian_gcc_openmpi.dockerfile
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:3  # increase version if you change Dockerfile
     YAXT_TAG: release-0.10.0
   rules:
     - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
-      when: on_success
-  stage: prepare
-  image:
-    name: gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  tags:
-    - docker-any-image, dkrz
   script:
     - >
       /kaniko/executor
@@ -82,21 +79,25 @@ build_image_debian_gcc_openmpi:
       --dockerfile="${DOCKERFILE}"
       --build-arg="YAXT_TAG=${YAXT_TAG}"
       --destination="${IMAGE_NAME}"
+  tags:
+    - docker-any-image, dkrz
 
 # A job to build a MacOS-based Tart image for the respective jobs that build
 # YAC with GCC.
 #
 build_image_macos_gcc:
+  stage: prepare
   extends: .mpim-macos-packer
   variables:
     PACKERFILE: ${CI_PROJECT_DIR}/ci/macos.pkr.hcl
-    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos:1
+    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos:1  # increase version if you change Packer template
     VM_NAME: ${CI_PROJECT_NAME}-${CI_JOB_ID}
     YAXT_TAG: release-0.10.0
     REQUIREMENTS: python/requirements.txt
     PKR_VAR_cpu_count: ${MPIM_MACOS_CPU_COUNT}
     PKR_VAR_memory_gb: ${MPIM_MACOS_MEMORY_GB}
-  stage: prepare
+  rules:
+    - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
   script:
     - packer init "${PACKERFILE}"
     - >
@@ -108,9 +109,6 @@ build_image_macos_gcc:
     - tart push "${VM_NAME}" "${IMAGE_NAME}"
   after_script:
     - tart delete "${VM_NAME}" 2>/dev/null || true
-  rules:
-    - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
-      when: on_success
 
 # A job to build YAC dependencies on Levante with GCC.
 #
@@ -510,12 +508,12 @@ test_debian_gcc_openmpi:
     - job: build_image_debian_gcc_openmpi
       artifacts: false
       optional: true
+  image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   variables:
     YAC_ENABLE_PYTHON_BINDINGS: true
     YAC_WITH_EXTERNAL_LAPACK: fortran
     YAXT_ROOT: /opt/ci/yaxt
     PYTHON: /opt/ci/python/bin/python
-  image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
     - docker-any-image, dkrz
 
