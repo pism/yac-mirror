@@ -67,11 +67,9 @@ XFAIL_TESTS = \
 
 if TEST_MPI
 if !ENABLE_CONCURRENT_MPI_TESTS
-# Run MPI tests one by one - dependencies for main interpolation tests:
+# Run MPI tests one by one:
 #   The following dependencies are generated with
 #   $(top_srcdir)/config/mpi_test_deps.sh.
-test_interp_weights_parallel.log: test_interp_stack_config.log
-test_interp_stack_config.log: test_interpolation_parallel6.log
 test_interpolation_parallel6.log: test_interpolation_parallel5.log
 test_interpolation_parallel5.log: test_interpolation_parallel4.log
 test_interpolation_parallel4.log: test_interpolation_parallel3.log
@@ -80,8 +78,9 @@ test_interpolation_parallel2.log: test_interpolation_parallel1.log
 test_interpolation_parallel1.log: test_interpolation_parallel1_c.log
 test_interpolation_parallel1_c.log: test_interpolation_gen_config.log
 test_interpolation_gen_config.log: test_interpolation_exchange.log
-test_interpolation_exchange.log: test_interp_grid_parallel.log
-
+test_interpolation_exchange.log: test_interp_weights_parallel.log
+test_interp_weights_parallel.log: test_interp_stack_config.log
+test_interp_stack_config.log: test_interp_grid_parallel.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 

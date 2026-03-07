@@ -99,14 +99,14 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
 #   The following dependencies are generated with
 #   $(top_srcdir)/config/mpi_test_deps.sh.
-test_read_exodus_parallel.log: test_read_scrip_parallel.log
 test_read_scrip_parallel.log: test_read_scrip_parallel_c.log
 test_read_scrip_parallel_c.log: test_read_icon_parallel.log
 test_read_icon_parallel.log: test_read_icon_parallel_c.log
-test_read_icon_parallel_c.log: test_duplicate_stencils_parallel.log
+test_read_icon_parallel_c.log: test_read_exodus_parallel.log
+test_read_exodus_parallel.log: test_duplicate_stencils_parallel.log
 test_duplicate_stencils_parallel.log: test_duplicate_stencils_parallel_c.log
-endif
-endif
+endif !ENABLE_CONCURRENT_MPI_TESTS
+endif TEST_MPI
 
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core \

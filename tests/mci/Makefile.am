@@ -173,39 +173,39 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
 #   The following dependencies are generated with
 #   $(top_srcdir)/config/mpi_test_deps.sh.
-test_restart_c.log: test_restart2.log
 test_restart2.log: test_restart.log
-test_restart.log: test_query_routines_c.log
-test_query_routines_c.log: test_query_routines.log
-test_query_routines.log: test_multithreading.log
-test_multithreading.log: test_mpi_handshake_c.log
-test_mpi_handshake_c.log: test_mpi_handshake.log
-test_mpi_handshake.log: test_instance_parallel4.log
+test_restart.log: test_restart_c.log
+test_restart_c.log: test_query_routines.log
+test_query_routines.log: test_query_routines_c.log
+test_query_routines_c.log: test_multithreading.log
+test_multithreading.log: test_mpi_handshake.log
+test_mpi_handshake.log: test_mpi_handshake_c.log
+test_mpi_handshake_c.log: test_instance_parallel4.log
 test_instance_parallel4.log: test_instance_parallel3.log
 test_instance_parallel3.log: test_instance_parallel2.log
 test_instance_parallel2.log: test_instance_parallel1.log
 test_instance_parallel1.log: test_init_final.log
 test_init_final.log: test_init_comm_final.log
-test_init_comm_final.log: test_dynamic_config_c.log
-test_dynamic_config_c.log: test_dynamic_config.log
-test_dynamic_config.log: test_dummy_coupling_raw_c.log
-test_dummy_coupling_raw_c.log: test_dummy_coupling_raw.log
-test_dummy_coupling_raw.log: test_dummy_coupling_c.log
-test_dummy_coupling_c.log: test_dummy_coupling9_c.log
-test_dummy_coupling9_c.log: test_dummy_coupling9.log
-test_dummy_coupling9.log: test_dummy_coupling8_c.log
-test_dummy_coupling8_c.log: test_dummy_coupling7_c.log
-test_dummy_coupling7_c.log: test_dummy_coupling7.log
-test_dummy_coupling7.log: test_dummy_coupling6_c.log
-test_dummy_coupling6_c.log: test_dummy_coupling6.log
-test_dummy_coupling6.log: test_dummy_coupling5_c.log
-test_dummy_coupling5_c.log: test_dummy_coupling5.log
-test_dummy_coupling5.log: test_dummy_coupling4_c.log
-test_dummy_coupling4_c.log: test_dummy_coupling3_c.log
-test_dummy_coupling3_c.log: test_dummy_coupling3.log
-test_dummy_coupling3.log: test_dummy_coupling2_c.log
+test_init_comm_final.log: test_dynamic_config.log
+test_dynamic_config.log: test_dynamic_config_c.log
+test_dynamic_config_c.log: test_dummy_coupling9.log
+test_dummy_coupling9.log: test_dummy_coupling9_c.log
+test_dummy_coupling9_c.log: test_dummy_coupling8_c.log
+test_dummy_coupling8_c.log: test_dummy_coupling7.log
+test_dummy_coupling7.log: test_dummy_coupling7_c.log
+test_dummy_coupling7_c.log: test_dummy_coupling6.log
+test_dummy_coupling6.log: test_dummy_coupling6_c.log
+test_dummy_coupling6_c.log: test_dummy_coupling5.log
+test_dummy_coupling5.log: test_dummy_coupling5_c.log
+test_dummy_coupling5_c.log: test_dummy_coupling4_c.log
+test_dummy_coupling4_c.log: test_dummy_coupling3.log
+test_dummy_coupling3.log: test_dummy_coupling3_c.log
+test_dummy_coupling3_c.log: test_dummy_coupling2_c.log
 test_dummy_coupling2_c.log: test_dummy_coupling.log
-test_dummy_coupling.log: test_def_points.log
+test_dummy_coupling.log: test_dummy_coupling_raw.log
+test_dummy_coupling_raw.log: test_dummy_coupling_raw_c.log
+test_dummy_coupling_raw_c.log: test_dummy_coupling_c.log
+test_dummy_coupling_c.log: test_def_points.log
 test_def_points.log: test_def_mask.log
 test_def_mask.log: test_def_grid.log
 test_def_grid.log: test_def_datetime.log
@@ -213,8 +213,8 @@ test_def_datetime.log: test_def_comps.log
 test_def_comps.log: test_couple_config.log
 test_couple_config.log: test_component_config.log
 test_component_config.log: test_abort.log
-endif
-endif
+endif !ENABLE_CONCURRENT_MPI_TESTS
+endif TEST_MPI
 
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/mci \

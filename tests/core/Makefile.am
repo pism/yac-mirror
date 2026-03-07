@@ -102,7 +102,6 @@ test_mpi_error.log: test_io_config.log
 test_io_config.log: test_group_comm.log
 test_group_comm.log: test_fortran_api.log
 test_fortran_api.log: test_collection_selection.log
-
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 

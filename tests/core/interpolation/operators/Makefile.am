@@ -41,14 +41,13 @@ XFAIL_TESTS = \
 
 if TEST_MPI
 if !ENABLE_CONCURRENT_MPI_TESTS
-# Run MPI tests one by one - dependencies for interpolation operators tests:
+# Run MPI tests one by one:
 #   The following dependencies are generated with
 #   $(top_srcdir)/config/mpi_test_deps.sh.
 test_interp_operator_sum_mvp_at_tgt.log: test_interp_operator_sum_mvp_at_src.log
 test_interp_operator_sum_mvp_at_src.log: test_interp_operator_fixed.log
 test_interp_operator_fixed.log: test_interp_operator_direct.log
 test_interp_operator_direct.log: test_interp_operator_direct_mf.log
-
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 

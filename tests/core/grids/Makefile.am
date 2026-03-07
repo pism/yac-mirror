@@ -45,6 +45,15 @@ XFAIL_TESTS = \
     $(xfail_test_PROGRAMS_) \
     $(xfail_test_SCRIPTS_)
 
+if TEST_MPI
+if !ENABLE_CONCURRENT_MPI_TESTS
+# Run MPI tests one by one:
+#   The following dependencies are generated with
+#   $(top_srcdir)/config/mpi_test_deps.sh.
+test_dist_grid_pair_parallel.log: test_basic_grid_parallel.log
+endif !ENABLE_CONCURRENT_MPI_TESTS
+endif TEST_MPI
+
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core \
     -I$(top_srcdir)/src/utils \

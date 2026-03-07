@@ -31,20 +31,27 @@ test_nc2plot.log: test_noise2nc.log
 test_nc2plot_parallel.log: test_noise2nc_parallel.log
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
+#   1. Temporarily remove the .sh.in templates of the tests that require output
+#      files of the others (see above).
+#   2. Temporarily remove the .sh.in templates of the tests that produce output
+#      files required by the others (see above).
+#   3. Run $(top_srcdir)/config/mpi_test_deps.sh to generate the following
+#      dependencies:
+test_record_replay.log: test_raw_exchange.log
+test_raw_exchange.log: test_noise2plot_parallel.log
 test_noise2plot_parallel.log: test_noise2plot.log
-test_noise2plot.log: test_nc2plot_parallel.log
-test_noise2nc_parallel.log: test_nc2plot.log
-test_noise2nc.log: test_multithreading.log
+test_noise2plot.log: test_multithreading.log
 test_multithreading.log: test_interface.log
-test_interface.log: test_coroutines.log
-test_coroutines.log: test_raw_exchange.log
-test_raw_exchange.log: test_record_replay.log
-test_record_replay.log: test_core.log
-test_core.log: test_core_grids.log
-test_core_grids.log: test_coupling1.log
-test_coupling1.log:
-endif
-endif
+test_interface.log: test_coupling1.log
+test_coupling1.log: test_coroutines.log
+test_coroutines.log: test_core_grids.log
+test_core_grids.log: test_core.log
+#   3. Restore all .sh.in templates that were previously removed.
+#   4. Add the following rules that make the respective tests run one by one
+#      when the concurrent MPI tests are disabled:
+test_noise2nc.log: test_nc2plot_parallel.log
+endif !ENABLE_CONCURRENT_MPI_TESTS
+endif TEST_MPI
 
 EXTRA_DIST = \
     test_coroutines.py \
