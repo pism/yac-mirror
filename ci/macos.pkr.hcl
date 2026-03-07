@@ -194,12 +194,10 @@ build {
 	export ARCHFLAGS='-arch arm64'
 	#   3. Avoid linker warnings:
 	export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)
-	cat requirements.txt | \
-	  grep -v 'uxarray' | grep -v 'scipy' > filtered_requirements.txt
 	sudo -E /opt/ci/macports/python/bin/python3 \
 	  -mpip --verbose install --no-binary=mpi4py \
-	  --requirement=filtered_requirements.txt
-	rm requirements.txt filtered_requirements.txt
+	  --requirement=requirements.txt
+	rm requirements.txt
 	echo 'export PATH="/opt/ci/macports/python/bin:$${PATH}"' >> "$${HOME}/.macports_zprofile"
     EOF
     ]
