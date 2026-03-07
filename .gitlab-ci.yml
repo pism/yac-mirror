@@ -93,6 +93,7 @@ build_image_macos_gcc:
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos:1
     VM_NAME: ${CI_PROJECT_NAME}-${CI_JOB_ID}
     YAXT_TAG: release-0.10.0
+    REQUIREMENTS: python/requirements.txt
     PKR_VAR_cpu_count: ${MPIM_MACOS_CPU_COUNT}
     PKR_VAR_memory_gb: ${MPIM_MACOS_MEMORY_GB}
   stage: prepare
@@ -102,6 +103,7 @@ build_image_macos_gcc:
       packer build
       -var vm_name="${VM_NAME}"
       -var yaxt_tag="${YAXT_TAG}"
+      -var pip_requirements="${CI_PROJECT_DIR}/${REQUIREMENTS}"
       "${PACKERFILE}"
     - tart push "${VM_NAME}" "${IMAGE_NAME}"
   after_script:

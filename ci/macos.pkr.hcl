@@ -29,6 +29,10 @@ variable "yaxt_tag" {
   type = string
 }
 
+variable "pip_requirements" {
+  type = string
+}
+
 locals {
   macos_version = "sequoia"
   macports_gcc_version = "14"
@@ -165,6 +169,12 @@ build {
     ]
   }
 
+  # Copy the requirements:
+  provisioner "file" {
+    source      = var.pip_requirements
+    destination = "requirements.txt"
+  }
+
   # Install Python environment:
   provisioner "shell" {
     inline = [<<-EOF
@@ -184,16 +194,12 @@ build {
 	export ARCHFLAGS='-arch arm64'
 	#   3. Avoid linker warnings:
 	export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)
+	cat requirements.txt | \
+	  grep -v 'uxarray' | grep -v 'scipy' > filtered_requirements.txt
 	sudo -E /opt/ci/macports/python/bin/python3 \
 	  -mpip --verbose install --no-binary=mpi4py \
-	  cython \
-	  isodate \
-	  matplotlib \
-	  mpi4py \
-	  netCDF4 \
-	  numpy \
-	  setuptools \
-	  wheel
+	  --requirement=filtered_requirements.txt
+	rm requirements.txt filtered_requirements.txt
 	echo 'export PATH="/opt/ci/macports/python/bin:$${PATH}"' >> "$${HOME}/.macports_zprofile"
     EOF
     ]
