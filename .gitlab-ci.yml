@@ -561,6 +561,7 @@ cmake_downstream_test_build:
     - make -C build
     - cd ci/downstream_test_project
     - YAC_ROOT="${CI_PROJECT_DIR}/build" cmake -B build .
+    - make -C build
     - make -C build test
 
 cmake_downstream_test_install:
@@ -584,6 +585,7 @@ cmake_downstream_test_install:
     - make -C build install
     - cd ci/downstream_test_project
     - YAC_ROOT="${CI_PROJECT_DIR}/install" cmake -B build .
+    - make -C build
     - make -C build test
 
 # A job to generate HTML pages with the documentation.
