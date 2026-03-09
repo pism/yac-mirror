@@ -1,3 +1,7 @@
+// Copyright (c) 2026 The YAC Authors
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
 #include <yac_core.h>
 
 int main(){
