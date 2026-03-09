@@ -70,7 +70,7 @@ build_image_debian_gcc_openmpi:
     entrypoint: [""]
   variables:
     DOCKERFILE: ${CI_PROJECT_DIR}/ci/debian_gcc_openmpi.dockerfile
-    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:3  # increase version if you change Dockerfile
+    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:4  # increase version if you change Dockerfile
     YAXT_TAG: release-0.10.0
   rules:
     - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
@@ -498,6 +498,7 @@ debian_gcc_openmpi_cmake:
     YAC_INT: "YAC_INT=int"
     LAPACK_INTERFACE: "LAPACK=bundled-clapack"
     yaxt_ROOT: /opt/ci/yaxt
+    CMAKE_GENERATOR: "Makefile"
   parallel:
     # define the configuration to run. (We use this crazy values to have proper job name)
     matrix:
@@ -513,6 +514,7 @@ debian_gcc_openmpi_cmake:
         LAPACK_INTERFACE: "LAPACK=system"
       - YAC_INT: "YAC_INT=long"
       - USE_OPENMP: "OPENMP"
+      - CMAKE_GENERATOR: "Ninja"
   script:
     - mkdir build && cd build
     - |

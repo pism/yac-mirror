@@ -27,6 +27,7 @@ RUN DEBIAN_FRONTEND=noninteractive \
     make \
     python3-dev \
     python3-venv \
+    ninja-build \
  && rm -rf /var/lib/apt/lists/*
 
 RUN python3 -mvenv /opt/ci/python \
