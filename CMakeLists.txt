@@ -123,12 +123,6 @@ if(YAC_ENABLE_FORTRAN)
   enable_language(Fortran)
   include(cmake/Scripts/FortranConfig.cmake)
   set(ENABLE_FORTRAN_BINDINGS_FALSE "#")
-  include_directories("${CMAKE_BINARY_DIR}/include")
-  configure_file(
-    "include/yac_fc_feature_defs.inc.in"
-    "include/yac_fc_feature_defs.inc"
-    @ONLY
-  ) # <- this is empty for CMake
 endif()
 
 find_package(MPI REQUIRED)
