@@ -136,7 +136,8 @@ target_include_directories(
   PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}> # original source headers
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}> # directory containing the
-                                                   # generated yac_core.h
+    # generated yac_core.h
+    $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/src> # needed for yac_config.h
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 

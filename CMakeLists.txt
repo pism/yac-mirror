@@ -203,7 +203,6 @@ if(YAC_ENABLE_NETCDF)
 endif()
 
 configure_file(src/yac_config.h.cmake_in src/yac_config.h)
-include_directories(${CMAKE_CURRENT_BINARY_DIR}/src)
 install(
   FILES ${CMAKE_BINARY_DIR}/src/yac_config.h
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}

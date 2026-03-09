@@ -18,6 +18,7 @@ add_library(
 target_include_directories(
   yac_mci
   PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+         $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/src> # needed for yac_config.h
          $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
