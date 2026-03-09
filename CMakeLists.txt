@@ -262,12 +262,6 @@ endif()
 
 include(CMakePackageConfigHelpers)
 
-export(
-  EXPORT yac_targets
-  NAMESPACE YAC::
-  FILE "${PROJECT_BINARY_DIR}/yac-targets.cmake"
-)
-
 # Install libraries
 install(
   TARGETS yac_core yac_utils
@@ -293,6 +287,12 @@ install(
   FILE yac-targets.cmake
   NAMESPACE YAC::
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/yac
+)
+
+export(
+  EXPORT yac_targets
+  NAMESPACE YAC::
+  FILE "${PROJECT_BINARY_DIR}/yac-targets.cmake"
 )
 
 # Create and install package config files
