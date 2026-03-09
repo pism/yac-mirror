@@ -11,6 +11,8 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}")
 
 include(CMakeFindDependencyMacro)
 
+set(YAC_VERSION "@PROJECT_VERSION@")
+
 # Find required dependencies
 enable_language(C) # needed to find MPI::MPI_C
 find_dependency(MPI REQUIRED)
@@ -50,4 +52,40 @@ set(CMAKE_MODULE_PATH ${_old_module_path})
 # Include the exported targets
 include("${CMAKE_CURRENT_LIST_DIR}/yac-targets.cmake")
 
-check_required_components(yac)
+# Set component found variables based on available targets
+if(TARGET YAC::yac_core)
+  set(YAC_core_FOUND TRUE)
+else()
+  set(YAC_core_FOUND FALSE)
+endif()
+
+if(TARGET YAC::yac_utils)
+  set(YAC_utils_FOUND TRUE)
+else()
+  set(YAC_utils_FOUND FALSE)
+endif()
+
+if(TARGET YAC::yac_mci)
+  set(YAC_mci_FOUND TRUE)
+else()
+  set(YAC_mci_FOUND FALSE)
+endif()
+
+# Build list of missing required components for error message
+set(_yac_missing_components "")
+foreach(_comp ${YAC_FIND_COMPONENTS})
+  if(NOT YAC_${_comp}_FOUND)
+    if(YAC_FIND_REQUIRED_${_comp})
+      list(APPEND _yac_missing_components ${_comp})
+    endif()
+  endif()
+endforeach()
+
+if(_yac_missing_components)
+  set(YAC_NOT_FOUND_MESSAGE "Could NOT find YAC (missing: ${_yac_missing_components})")
+endif()
+
+# Assume package found, check_required_components will set to FALSE if needed
+set(YAC_FOUND TRUE)
+
+check_required_components(YAC)
