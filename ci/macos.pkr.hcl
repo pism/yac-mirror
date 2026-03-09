@@ -37,6 +37,7 @@ locals {
   macos_version = "sequoia"
   macports_gcc_version = "14"
   macports_fyaml_version = "0.8"
+  macports_mpi_name = "mpich"  # mpich or openmpi
 }
 
 source "tart-cli" "tart" {
@@ -106,7 +107,7 @@ build {
 	  automake \
 	  cmake \
 	  gcc${local.macports_gcc_version} \
-	  mpich-gcc${local.macports_gcc_version} \
+	  ${local.macports_mpi_name}-gcc${local.macports_gcc_version} \
 	  netcdf
 	sudo port uninstall -N leaves
     EOF
@@ -138,7 +139,10 @@ build {
 	set -uxo pipefail
 	. "$${HOME}/.macports_zprofile"
 	sudo port select --set gcc mp-gcc${local.macports_gcc_version}
-	sudo port select --set mpi mpich-gcc${local.macports_gcc_version}-fortran
+	sudo port select --set mpi ${local.macports_mpi_name}-gcc${local.macports_gcc_version}-fortran
+	test '${local.macports_mpi_name}' != 'openmpi' || {
+	  echo 'export PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe' >> "$${HOME}/.macports_zprofile"
+        }
     EOF
     ]
   }
