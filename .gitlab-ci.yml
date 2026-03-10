@@ -481,7 +481,6 @@ test_debian_gcc_openmpi:
 
 
 debian_gcc_openmpi_cmake:
-  extends: .dev_rules
   stage: test
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
@@ -547,7 +546,6 @@ debian_gcc_openmpi_cmake:
       junit: build/ctest-results.xml
 
 cmake_downstream_test_build:
-  extends: .dev_rules
   stage: test
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
@@ -573,7 +571,6 @@ cmake_downstream_test_build:
     - make -C build test
 
 cmake_downstream_test_install:
-  extends: .dev_rules
   stage: test
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
