@@ -488,7 +488,10 @@ debian_gcc_openmpi_cmake:
     - docker-any-image, dkrz
   timeout: 1h
   needs:
-    - job: build-debian_gcc_openmpi-image
+    - job: check_license
+      artifacts: false
+    - job: build_image_debian_gcc_openmpi
+      artifacts: false
       optional: true
   variables:
     MAKEFLAGS: --jobs=4
@@ -551,7 +554,10 @@ cmake_downstream_test_build:
     - docker-any-image, dkrz
   timeout: 1h
   needs:
-    - job: build-debian_gcc_openmpi-image
+    - job: check_license
+      artifacts: false
+    - job: build_image_debian_gcc_openmpi
+      artifacts: false
       optional: true
   variables:
     MAKEFLAGS: --jobs=4
@@ -574,7 +580,10 @@ cmake_downstream_test_install:
     - docker-any-image, dkrz
   timeout: 1h
   needs:
-    - job: build-debian_gcc_openmpi-image
+    - job: check_license
+      artifacts: false
+    - job: build_image_debian_gcc_openmpi
+      artifacts: false
       optional: true
   variables:
     MAKEFLAGS: --jobs=4
