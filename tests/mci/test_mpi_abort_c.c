@@ -10,7 +10,7 @@
 #include "yac.h"
 #include "yac_core.h"
 
-/** \file test_abort_c.c
+/** \file test_mpi_abort_c.c
  *  \test
  * This contains an example of how to use yac_abort_message.
  */

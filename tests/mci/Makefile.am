@@ -17,7 +17,6 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
     test_abort.sh \
-    test_abort_c.sh \
     test_component_config.sh \
     test_couple_config.sh \
     test_def_comps.sh \
@@ -58,6 +57,7 @@ test_SCRIPTS_ = \
     test_instance_parallel2.sh \
     test_instance_parallel3.sh \
     test_instance_parallel4.sh \
+    test_mpi_abort_c.sh \
     test_mpi_handshake.sh \
     test_mpi_handshake_c.sh \
     test_multithreading.sh \
@@ -71,7 +71,7 @@ test_SCRIPTS_ = \
 
 # Build programs associated with test scripts:
 check_PROGRAMS += \
-    test_abort_c.x
+    test_mpi_abort_c.x
 
 if ENABLE_FORTRAN_BINDINGS
 check_PROGRAMS += \
@@ -187,7 +187,8 @@ test_query_routines.log: test_query_routines_c.log
 test_query_routines_c.log: test_multithreading.log
 test_multithreading.log: test_mpi_handshake.log
 test_mpi_handshake.log: test_mpi_handshake_c.log
-test_mpi_handshake_c.log: test_instance_parallel4.log
+test_mpi_handshake_c.log: test_mpi_abort_c.log
+test_mpi_abort_c.log: test_instance_parallel4.log
 test_instance_parallel4.log: test_instance_parallel3.log
 test_instance_parallel3.log: test_instance_parallel2.log
 test_instance_parallel2.log: test_instance_parallel1.log
@@ -228,7 +229,6 @@ test_def_datetime.log: test_def_comps.log
 test_def_comps.log: test_couple_config.log
 test_couple_config.log: test_component_config.log
 test_component_config.log: test_abort.log
-test_abort.log: test_abort_c.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 
