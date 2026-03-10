@@ -501,7 +501,7 @@ debian_gcc_openmpi_cmake:
     YAC_INT: "YAC_INT=int"
     LAPACK_INTERFACE: "LAPACK=bundled-clapack"
     yaxt_ROOT: /opt/ci/yaxt
-    CMAKE_GENERATOR: "Makefile"
+    CMAKE_GENERATOR: "Unix Makefiles"
   parallel:
     # define the configuration to run. (We use this crazy values to have proper job name)
     matrix:
