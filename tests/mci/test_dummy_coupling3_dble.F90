@@ -7,6 +7,7 @@
 !! Fortran version of \ref test_dummy_coupling3_c.c
 
 #define TEST_PRECISION SELECTED_REAL_KIND(15, 307)
+#define TEST_SUFFIX "_dble"
 
 PROGRAM test_dummy_coupling3_dble
 

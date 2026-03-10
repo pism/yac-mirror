@@ -54,7 +54,8 @@ EXTRA_DIST = \
     input/coupling_test3_comp_b_comp_c.yaml \
     input/coupling_test3_comp_b_intra.yaml \
     input/coupling_test3_comp_c_intra.yaml \
-    input/coupling_test3_default.yaml \
+    input/coupling_test3_default_dble.yaml \
+    input/coupling_test3_default_real.yaml \
     input/coupling_test3_default_c.yaml \
     input/coupling_test4.yaml \
     input/coupling_test5.yaml \

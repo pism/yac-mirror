@@ -7,6 +7,7 @@
 !! Fortran version of \ref test_dummy_coupling3_c.c
 
 #define TEST_PRECISION SELECTED_REAL_KIND(6, 37)
+#define TEST_SUFFIX "_real"
 
 PROGRAM test_dummy_coupling3_real
 

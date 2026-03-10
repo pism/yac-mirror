@@ -10,6 +10,10 @@
 #error "TEST_PRECISION is not defined"
 #endif
 
+#ifndef TEST_SUFFIX
+#error "TEST_SUFFIX is not defined"
+#endif
+
 #define DUMMY_VALUE (-1337.0)
 
 #include "test_macros.inc"
@@ -221,7 +225,7 @@
   ! initialise default YAC instance
   CALL yac_finit ()
   CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
-  CALL yac_fread_config_yaml(TRIM(config_dir) // "coupling_test3_default.yaml")
+  CALL yac_fread_config_yaml(TRIM(config_dir) // "coupling_test3_default" // TEST_SUFFIX // ".yaml")
 
   ! register local components in default YAC instance
   default_num_comps = num_local_comps
@@ -377,9 +381,9 @@
   CALL yac_fenddef ( )
 
   IF (global_rank == 0) THEN
-    INQUIRE(FILE="coupling_test3_default_enddef.yaml", EXIST=file_exists)
+    INQUIRE(FILE="coupling_test3_default_enddef" // TEST_SUFFIX // ".yaml", EXIST=file_exists)
     CALL test(file_exists)
-    CALL C_UNLINK("coupling_test3_default_enddef.yaml" // c_null_char)
+    CALL C_UNLINK("coupling_test3_default_enddef" // TEST_SUFFIX // ".yaml" // c_null_char)
   END IF
 
   ! setup YAC instances that only couple all component combinations
@@ -727,7 +731,7 @@ CONTAINS
                          field_ids(2) )
   ENDIF
 
-  WRITE ( yaml_filename_sync , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra_sync.yaml'
+  WRITE ( yaml_filename_sync , '(A)' ) 'coupling_test3_' // TRIM(comp_name) // '_intra_sync' // TEST_SUFFIX // '.yaml'
   CALL yac_fset_config_output_file( &
     yac_id, yaml_filename_sync, YAC_CONFIG_OUTPUT_FORMAT_YAML, &
     YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF)
@@ -743,7 +747,7 @@ CONTAINS
   CALL test(yac_fget_start_datetime(yac_id) == '1800-01-01T00:00:00.000')
   CALL test(yac_fget_end_datetime(yac_id) == '2100-01-01T00:00:00.000')
 
-  WRITE ( json_filename_enddef , '(A15,A6,A11)' ) 'coupling_test3_', TRIM(comp_name), '_intra_enddef.json'
+  WRITE ( json_filename_enddef , '(A)' ) 'coupling_test3_' // TRIM(comp_name) // '_intra_enddef' // TEST_SUFFIX // '.json'
   CALL yac_fset_config_output_file( &
     yac_id, json_filename_enddef, YAC_CONFIG_OUTPUT_FORMAT_JSON, &
     YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF, include_definitions=.FALSE.)
