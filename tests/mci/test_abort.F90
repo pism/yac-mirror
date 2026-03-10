@@ -11,6 +11,7 @@ program test_abort
   use yac, only : yac_abort_message
   implicit none
 
+  ! aborts program without initialising MPI
   CALL yac_abort_message("some error message", __FILE__, __LINE__)
 
 end program test_abort

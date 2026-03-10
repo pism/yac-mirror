@@ -8,8 +8,7 @@ TEST_EXTENSIONS = .x .sh
 test_PROGRAMS_ = \
     test_events.x
 
-xfail_test_SCRIPTS_ = \
-    test_abort.sh
+xfail_test_SCRIPTS_ =
 
 xfail_test_PROGRAMS_ =
 
@@ -17,6 +16,7 @@ xfail_test_PROGRAMS_ =
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
+    test_abort.sh \
     test_abort_c.sh \
     test_component_config.sh \
     test_couple_config.sh \
