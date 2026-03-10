@@ -1511,6 +1511,14 @@ int yac_instance_components_are_defined(
   return instance->phase > INSTANCE_DEFINITION_COMP;
 }
 
+static bool check_timedelta_positive(const char* timestep){
+  struct _timedelta *zero = newTimeDelta("PT0S"), *dt = newTimeDelta(timestep);
+  bool result = (compareTimeDelta(zero, dt) == less_than);
+  deallocateTimeDelta(zero);
+  deallocateTimeDelta(dt);
+  return result;
+}
+
 struct coupling_field * yac_instance_add_field(
   struct yac_instance * instance, char const * field_name,
   char const * comp_name, struct yac_basic_grid * grid,
@@ -1536,6 +1544,11 @@ struct coupling_field * yac_instance_add_field(
     "ERROR(yac_instance_add_field): \"%d\" is not a valid collection size "
     "(component \"%s\" grid \"%s\" field \"%s\")",
     collection_size, comp_name, grid_name, field_name)
+
+  YAC_ASSERT_F(
+    check_timedelta_positive(timestep),
+    "ERROR(yac_instance_add_field): timestep must be positive. Got %s",
+    timestep);
 
   // add field to coupling configuration
   yac_couple_config_component_add_field(
