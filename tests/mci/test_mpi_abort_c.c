@@ -53,9 +53,14 @@ int main (void) {
 
   yac_set_abort_handler((yac_abort_func)custom_error_handler);
 
-  yac_abort(ref_comm_world, ref_msg, ref_source, ref_line);
+  int rank;
+  MPI_Comm_rank(ref_comm_world, &rank);
 
-  yac_abort_message(ref_msg, ref_source, ref_line);
+  if (rank == 0) {
+    yac_abort(ref_comm_world, ref_msg, ref_source, ref_line);
+  } else {
+    yac_abort_message(ref_msg, ref_source, ref_line);
+  }
 
   // test should never reach this point
   PUT_ERR("yac_abort_default did not abort program");
@@ -70,6 +75,8 @@ int main (void) {
 
 static void custom_error_handler(
   MPI_Comm comm, const char * msg, const char * source, int line) {
+
+  MPI_Barrier(comm);
 
   int result;
   MPI_Comm_compare(comm, ref_comm_world, &result);
