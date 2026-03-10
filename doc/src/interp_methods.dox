@@ -91,12 +91,12 @@ corners of the matching source cells.
 
 \section avg_yaml YAML example
 
-\code{.yaml}
+```yaml
 interpolation:
   - average:
       weighted: barycentric_coordinate
       partial_coverage: true
-\endcode
+```
 
  */
 
@@ -147,12 +147,12 @@ interpolation methods (e.g. \ref interp_method_avg or \ref interp_method_hcsbb).
 
 \section ncc_yaml YAML example
 
-\code{.yaml}
+```yaml
 interpolation:
   - ncc:
       weighted: distance_weighted
       partial_coverage: true
-\endcode
+```
 
  */
 
@@ -254,14 +254,14 @@ require the usage of coordinate transformations close to the poles.
 
 \section conserv_yaml YAML example
 
-\code{.yaml}
+```yaml
 interpolation:
   - conservative:
       order: 1
       enforced_conservation: false
       partial_coverage: false
       normalisation: fracarea
-\endcode
+```
 
  */
 
@@ -327,13 +327,13 @@ as described here: \ref io_config_detail.
 
 \section file_yaml YAML example
 
-\code{.yaml}
+```yaml
 interpolation:
   - user_file:
       filename: weight_file.nc
       on_missing_file: error
       on_success: stop
-\endcode
+```
 
  */
 
@@ -361,11 +361,11 @@ stack were not able to produce a result.
 
 \section fixed_yaml YAML example
 
-\code{.yaml}
+```yaml
 interpolation:
   - fixed:
       user_value: -1.0
-\endcode
+```
 
  */
 
@@ -408,10 +408,10 @@ HCSBB currently has no option that can be configured by the user.
 
 \section hcsbb_yaml YAML example
 
-\code{.yaml}
+```yaml
 interpolation:
   - bernstein_bezier
-\endcode
+```
 
  */
 
@@ -537,13 +537,13 @@ to be provided in degree.
 
 \section nnn_yaml YAML example
 
-\code{.yaml}
+```yaml
 interpolation:
   - nnn:
       n: 4
       weighted: arithmetic_average
       max_search_distance: 5.0
-\endcode
+```
 
  */
 
@@ -658,31 +658,31 @@ This method is particularly useful when:
 
 Example using default values:
 
-\code{.yaml}
+```yaml
 interpolation:
   - dnn
-\endcode
+```
 
 Example with fixed search distance and weighting using arithmetic average:
 
-\code{.yaml}
+```yaml
 interpolation:
   - dnn:
       weighted: arithmetic_average
       search_distance:
         fixed: 1.0 # 1 degree * 40000km / 360 = 111km
-\endcode
+```
 
 Example with cell area-based search distance and gauss filter based weighting:
 
-\code{.yaml}
+```yaml
 interpolation:
   - dnn:
       weighted: gauss_weighted
       gauss_scale: 1.0
       search_distance:
         cell_area: 2.0
-\endcode
+```
 
  */
 
@@ -747,13 +747,13 @@ the selected radial basis functions.
 
 \section rbf_yaml YAML example
 
-\code{.yaml}
+```yaml
 interpolation:
   - rbf
       n: 4
       rbf_kernel: gauss_kernel
       max_search_distance: 5.0
-\endcode
+```
 
  */
 
@@ -1042,10 +1042,10 @@ to be provided in degree.
 
 Simple example using the default configuration:
 
-\code{.yaml}
+```yaml
 interpolation:
   - source_to_target_map
-\endcode
+```
 
 Complex example, which overwrites serveral default configurations. In addition,
 three overwrite configurations are defined. The first one selects roughly all
@@ -1055,7 +1055,7 @@ second and third overwrite configuration allows us to only select the source
 points around the north and south pole and assigns a special `max_search_distance`,
 respectively `spread_distance`, to them.
 
-\code{.yaml}
+```yaml
 interpolation:
   - source_to_target_map:
       weighted: arithmetic_average
@@ -1094,7 +1094,7 @@ interpolation:
           spread_distance: 0.5
           max_search_distance: 0.6
           weighted: distance_weighted
-\endcode
+```
 
  */
 
@@ -1194,11 +1194,11 @@ leads to obvious differences in the interpolation result.
 
 \section creep_yaml YAML example
 
-\code{.yaml}
+```yaml
 interpolation:
   - creep:
       creep_distance: -1
-\endcode
+```
 
  */
 
@@ -1231,11 +1231,11 @@ also provide a data pointer, which is later passed to the function.
 
 \section callback_yaml YAML example
 
-\code{.yaml}
+```yaml
 interpolation:
   - user_callback:
       func_compute_weights: compute_weights_callback
 
-\endcode
+```
 
  */
