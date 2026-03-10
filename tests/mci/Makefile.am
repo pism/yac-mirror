@@ -57,6 +57,7 @@ test_SCRIPTS_ = \
     test_instance_parallel2.sh \
     test_instance_parallel3.sh \
     test_instance_parallel4.sh \
+    test_mpi_abort.sh \
     test_mpi_abort_c.sh \
     test_mpi_handshake.sh \
     test_mpi_handshake_c.sh \
@@ -76,6 +77,7 @@ check_PROGRAMS += \
 if ENABLE_FORTRAN_BINDINGS
 check_PROGRAMS += \
     test_abort.x \
+    test_mpi_abort.x \
     test_def_comps.x \
     test_def_datetime.x \
     test_def_grid_dble.x \
@@ -187,7 +189,8 @@ test_query_routines.log: test_query_routines_c.log
 test_query_routines_c.log: test_multithreading.log
 test_multithreading.log: test_mpi_handshake.log
 test_mpi_handshake.log: test_mpi_handshake_c.log
-test_mpi_handshake_c.log: test_mpi_abort_c.log
+test_mpi_handshake_c.log: test_mpi_abort.log
+test_mpi_abort.log: test_mpi_abort_c.log
 test_mpi_abort_c.log: test_instance_parallel4.log
 test_instance_parallel4.log: test_instance_parallel3.log
 test_instance_parallel3.log: test_instance_parallel2.log
@@ -398,6 +401,9 @@ test_version.$(OBJEXT): $(utest_FCDEPS) ../../src/yac_config.h
 
 test_abort_x_LDADD = $(FCLDADD)
 test_abort_x_SOURCES = test_abort.F90
+
+test_mpi_abort_x_LDADD = $(FCLDADD)
+test_mpi_abort_x_SOURCES = test_mpi_abort.F90
 
 test_dynamic_config_x_LDADD = $(FCLDADD)
 test_dynamic_config_x_SOURCES = test_dynamic_config.F90
