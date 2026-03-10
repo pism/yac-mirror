@@ -600,7 +600,7 @@ static struct intra_comp_yac_info utest_setup_intra_comp_yac(
   char yaml_filename_sync[256];
   snprintf(
     yaml_filename_sync, sizeof(yaml_filename_sync),
-    "coupling_test3_%s_intra_sync.yaml", comp_name);
+    "coupling_test3_c_%s_intra_sync.yaml", comp_name);
   int include_definitions = 0;
   yac_cset_config_output_file_instance(
     yac_id, yaml_filename_sync, YAC_CONFIG_OUTPUT_FORMAT_YAML,
@@ -627,7 +627,7 @@ static struct intra_comp_yac_info utest_setup_intra_comp_yac(
   char json_filename_enddef[256];
   snprintf(
     json_filename_enddef, sizeof(yaml_filename_sync),
-    "coupling_test3_%s_intra_enddef.json", comp_name);
+    "coupling_test3_c_%s_intra_enddef.json", comp_name);
   yac_cset_config_output_file_instance(
     yac_id, json_filename_enddef, YAC_CONFIG_OUTPUT_FORMAT_JSON,
     YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF, include_definitions);
