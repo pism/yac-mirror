@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 m4_define([yac_version], [3, 14, 0])
+m4_define([yac_core_version], [1, 0, 0])
 
 AC_PREREQ([2.69])
 AC_INIT([yac],
@@ -38,6 +39,19 @@ AC_DEFINE([YAC_VERSION_PATCH], [m4_argn([3], yac_version)], [YAC patch version])
 AC_DEFINE_UNQUOTED([YAC_VERSION_TWEAK],
   ["m4_argn([4], yac_version)"], [YAC tweak version])
 AC_DEFINE_UNQUOTED([YAC_VERSION], ["$PACKAGE_VERSION"], [YAC version])
+AC_DEFINE([YAC_CORE_VERSION_MAJOR], [m4_argn([1], yac_core_version)],
+  [YAC core major version])
+AC_DEFINE([YAC_CORE_VERSION_MINOR], [m4_argn([2], yac_core_version)],
+  [YAC core minor version])
+AC_DEFINE([YAC_CORE_VERSION_PATCH], [m4_argn([3], yac_core_version)],
+  [YAC core patch version])
+AC_DEFINE_UNQUOTED([YAC_CORE_VERSION_TWEAK],
+  ["m4_argn([4], yac_core_version)"], [YAC core tweak version])
+AC_DEFINE_UNQUOTED([YAC_CORE_VERSION],
+  ["m4_argn(1, yac_core_version).m4_argn(2, yac_core_version).m4_argn(3, yac_core_version)m4_argn([4], yac_core_version)"],
+  [YAC core version])
+AC_SUBST([YAC_CORE_VERSION],
+  ["m4_argn(1, yac_core_version).m4_argn(2, yac_core_version).m4_argn(3, yac_core_version)m4_argn([4], yac_core_version)"])
 
 dnl Enable silent rules by default with a workaround for the case when the
 dnl version constraint above is relaxed:
