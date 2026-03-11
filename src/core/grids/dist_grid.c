@@ -5406,6 +5406,10 @@ struct remote_point * yac_dist_grid_get_remote_points(
   struct remote_point_infos * point_infos = dist_grid->owners[location];
 
   for (size_t i = 0; i < count; ++i) {
+    YAC_ASSERT_F(
+      point_infos[points[i]].count > 0,
+      "ERROR(yac_dist_grid_get_remote_points): "
+      "owner count has to be > 0 (got %d)", point_infos[points[i]].count)
     remote_points[i].global_id = global_ids[points[i]];
     remote_points[i].data = point_infos[points[i]];
   }
@@ -6388,6 +6392,10 @@ void yac_dist_grid_pair_determine_orig_owner(
 
     int min_rank;
     int curr_count = curr_orig_owner->count;
+    YAC_ASSERT_F(
+      curr_count > 0,
+      "ERROR(yac_dist_grid_pair_determine_orig_owner): "
+      "owner count has to be > 0 (got %d)", curr_count)
     if (curr_count == 1) {
       min_rank = curr_orig_owner->data.single.rank;
     } else {

@@ -71,6 +71,10 @@ yac_xmap yac_xmap_from_point_infos(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
   for (size_t i = 0; i < count; ++i) {
+    YAC_ASSERT_F(
+      point_infos[i].count > 0,
+      "ERROR(yac_xmap_from_point_infos): "
+      "owner count has to be > 0 (got %d)", point_infos[i].count)
     struct remote_point_info * curr_info =
       (point_infos[i].count > 1)?
         (point_infos[i].data.multi):

@@ -187,6 +187,10 @@ static inline int remote_point_is_valid(
   struct remote_point point, int * rank_is_target) {
 
   const int count = point.data.count;
+  YAC_ASSERT_F(
+    count > 0,
+    "ERROR(remote_point_is_valid): "
+    "owner count has to be > 0 (got %d)", count)
   struct remote_point_info * point_infos =
     (count == 1)?&(point.data.data.single):point.data.data.multi;
 
@@ -201,6 +205,10 @@ static inline struct remote_point copy_remote_point_masked(
   struct remote_point point, int * rank_is_target) {
 
   const int count = point.data.count;
+  YAC_ASSERT_F(
+    count > 0,
+    "ERROR(copy_remote_point_masked): "
+    "owner count has to be > 0 (got %d)", count)
   struct remote_point_info * remote_point_infos =
     (count == 1)?&(point.data.data.single):point.data.data.multi;
 
@@ -929,6 +937,10 @@ static void yac_interp_weights_redist_fixed(
 // a source point may have multiple owners, this routine returns one of them
 static inline struct remote_point_info select_src(
   char const * routine, struct remote_point_infos src, int * rank_is_source) {
+
+  YAC_ASSERT_F(
+    src.count > 0,
+    "ERROR(%s): owner count has to be > 0 (got %d)", routine, src.count)
 
   struct remote_point_info src_point_info = {.rank = -1};
 
