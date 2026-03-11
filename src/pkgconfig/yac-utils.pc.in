@@ -23,4 +23,4 @@ URL: @PACKAGE_URL@
 Version: @VERSION@
 Cflags: ${cflags}
 Libs: ${clibs}
-Requires: yac-core = @VERSION@
+Requires: yac-core = @YAC_CORE_VERSION@

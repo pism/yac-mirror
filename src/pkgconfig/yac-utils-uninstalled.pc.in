@@ -21,4 +21,4 @@ URL: @PACKAGE_URL@
 Version: @VERSION@
 Cflags: ${cflags}
 Libs: ${clibs}
-Requires: yac-core-uninstalled = @VERSION@
+Requires: yac-core-uninstalled = @YAC_CORE_VERSION@

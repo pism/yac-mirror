@@ -18,6 +18,6 @@ fclibs=${yac_fclibs} @LDFLAGS@ @OPENMP_FCLIBS@ @LAPACK_CLIBS@ @NETCDF_CLIBS@ @YA
 Name: YAC Core
 Description: Yet Another Coupler (Core library)
 URL: @PACKAGE_URL@
-Version: @VERSION@
+Version: @YAC_CORE_VERSION@
 Cflags: ${cflags}
 Libs: ${clibs}
