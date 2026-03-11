@@ -46,6 +46,11 @@ static void get_orig_data(
 
   struct remote_point_info const * point_infos = NULL;
 
+  YAC_ASSERT_F(
+    remote_point->data.count > 0,
+    "ERROR(get_orig_data): "
+    "owner count has to be > 0 (got %d)", remote_point->data.count)
+
   if (remote_point->data.count == 1) {
     point_infos = &(remote_point->data.data.single);
   } else {
