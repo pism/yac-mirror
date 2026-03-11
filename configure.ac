@@ -1132,6 +1132,7 @@ AC_CONFIG_FILES([
   tests/core/interpolation/test_interpolation_parallel5.sh
   tests/core/interpolation/test_interpolation_parallel6.sh
   tests/core/test_collection_selection.sh
+  tests/core/test_core_version.sh
   tests/core/test_fortran_api.sh
   tests/core/test_group_comm.sh
   tests/core/test_io_config.sh

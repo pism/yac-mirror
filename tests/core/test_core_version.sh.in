@@ -1,0 +1,14 @@
+#!@SHELL@
+
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
+
+@ENABLE_FORTRAN_BINDINGS_FALSE@exit 77
+
+expected=' YAC Core Version: v@YAC_CORE_VERSION@'
+
+# Filter out VERBOSE output:
+returned=`./test_core_version.x | sed -n '/YAC Core Version/p'`
+
+test x"$expected" = x"$returned" || exit 1

@@ -1496,4 +1496,46 @@ contains
 
   end function yac_collection_selection_new_c
 
+  !----------------------------------
+  ! Core version query
+  !----------------------------------
+
+  function yac_get_core_version_c () result (version_string)
+
+    use, intrinsic :: iso_c_binding, only : c_ptr, c_char, &
+        c_f_pointer, c_size_t
+
+    implicit none
+
+    interface
+      function yac_get_core_version_c_ () &
+        bind ( c, name='yac_get_core_version' )
+        use, intrinsic :: iso_c_binding, only : c_ptr
+        type(c_ptr) :: yac_get_core_version_c_
+      end function yac_get_core_version_c_
+    end interface
+
+    interface
+      function strlen_c(str_ptr) bind ( C, name = "strlen" ) result(len)
+        use, intrinsic :: iso_c_binding
+        type(c_ptr), value      :: str_ptr
+        integer(kind=c_size_t)  :: len
+      end function strlen_c
+    end interface
+
+    type(c_ptr)                    :: c_string_ptr
+    character(len=:), allocatable  :: version_string
+    character(kind=c_char), dimension(:), pointer :: chars
+    integer(kind=c_size_t)         :: i, slen
+
+    c_string_ptr = yac_get_core_version_c_()
+    slen = strlen_c(c_string_ptr)
+    call c_f_pointer(c_string_ptr, chars, [ slen ])
+    allocate(character(len=slen) :: version_string)
+    do i = 1, slen
+      version_string(i:i) = chars(i)
+    end do
+
+  end function yac_get_core_version_c
+
 end module yac_core

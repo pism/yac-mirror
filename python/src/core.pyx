@@ -28,6 +28,9 @@ cdef extern from "config.h":
     # INCLUDES YAC_UTILS_ENABLED for fallback impl.
     pass
 
+cdef extern from "core_version.h":
+    char * yac_get_core_version()
+
 cdef extern from "yac_types.h":
     ctypedef int yac_int;  ### using int here is ok. In the C-File the actual typedef is used
     ctypedef double(*yac_coordinate_pointer)[3];
@@ -374,6 +377,14 @@ cdef extern from "yac_mpi.h":
 cdef extern from "io_utils.h" nogil:
     void yac_get_io_ranks(
         MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);
+
+def core_version():
+    """
+    Returns the YAC core library version string.
+
+    @see yac_get_core_version
+    """
+    return bytes.decode(yac_get_core_version())
 
 def lonlat2xyz(lon, lat):
     clat = _np.cos(lat)

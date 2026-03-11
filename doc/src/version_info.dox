@@ -22,6 +22,14 @@
 
 \subsection core_version_1_0_0 Core-Version 1.0.0
 
+- adds interface for retrieving YAC core version
+  - user interfaces:
+    - associated C interface:\n
+      \ref yac_get_core_version
+    - associated Fortran interfaces: \n
+      \ref yac_core::yac_get_core_version_c
+    - associated Python interfaces: \n
+      \ref src.core.core_version
 - adds support for distance-nearest-neighbour (DNN) interpolation method
   - user interface:
     - associated C interfaces:\n

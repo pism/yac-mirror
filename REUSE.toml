@@ -8,6 +8,7 @@ version = 1
 path = [
   "**/Makefile.am",
   "config/checkdoc/*.txt",
+  "src/core/yac_core_version_check.h",
   "src/mci/yac_version_check.h",
 ]
 SPDX-FileCopyrightText = "2024 The YAC Authors"

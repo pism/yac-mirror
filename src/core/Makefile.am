@@ -29,6 +29,8 @@ libyac_core_a_SOURCES = \
     collection_selection.c \
     collection_selection.h \
     collection_selection_internal.h \
+    core_version.c \
+    core_version.h \
     ensure_array_size.c \
     ensure_array_size.h \
     feenableexcept.h \
@@ -64,6 +66,7 @@ libyac_core_a_SOURCES = \
     yac_lapack_interface.h \
     yac_mpi.c \
     yac_mpi.h \
+    yac_core_version_check.h \
     yac_mpi_common.h \
     yac_mpi_internal.h \
     yac_types.h \
@@ -76,6 +79,8 @@ libyac_core_a_SOURCES += \
 endif ENABLE_FORTRAN_BINDINGS
 
 yac_core_h_headers = \
+    yac_core_version_check.h \
+    core_version.h \
     yac_mpi.h \
     yac_types.h \
     grids/grid_cell.h \
@@ -189,6 +194,8 @@ yac_core.h: $(yac_core_h_headers)
 	echo ''; \
 	echo '#ifndef YAC_CORE_H'; \
 	echo '#define YAC_CORE_H'; \
+	echo ''; \
+	echo '#include "yac_config.h"'; \
 	echo ''; \
 	for f in $(yac_core_h_headers); do \
 	  echo "// $$f"; \

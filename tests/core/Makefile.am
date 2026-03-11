@@ -35,6 +35,7 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
     test_collection_selection.sh \
+    test_core_version.sh \
     test_fortran_api.sh \
     test_group_comm.sh \
     test_io_config.sh \
@@ -51,6 +52,11 @@ xfail_test_SCRIPTS_ = \
 
 check_PROGRAMS += \
     test_openmp.x
+
+if ENABLE_FORTRAN_BINDINGS
+check_PROGRAMS += \
+    test_core_version.x
+endif ENABLE_FORTRAN_BINDINGS
 
 if TEST_MPI
 
@@ -114,6 +120,7 @@ AM_CFLAGS = \
 
 AM_FCFLAGS = \
     $(FCPPINC)$(top_srcdir)/tests/common \
+    $(FCPPINC)$(top_srcdir)/src/core \
     $(FCMODINC)$(top_builddir)/tests/common \
     $(FCMODINC)$(top_builddir)/src/core \
     $(MPI_FCFLAGS)
@@ -144,6 +151,10 @@ endif ENABLE_FORTRAN_BINDINGS
 test_fortran_api_x_LDADD = $(FCLDADD)
 test_fortran_api_x_SOURCES = test_fortran_api.F90
 test_fortran_api.$(OBJEXT): $(utest_FCDEPS)
+
+test_core_version_x_LDADD = $(FCLDADD)
+test_core_version_x_SOURCES = test_core_version.F90
+test_core_version.$(OBJEXT): $(utest_FCDEPS) ../../src/yac_config.h
 
 test_gcxgc_x_SOURCES = test_gcxgc.c test_cxc.c test_cxc.h
 

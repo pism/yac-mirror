@@ -725,10 +725,14 @@ static void create_grid_file(
     str_now_UTC, sizeof(str_now_UTC), "%Y-%m-%dT%H:%M:%SZ",
     gmtime(&now));
   char const * yac_version = YAC_VERSION;
+  char const * yac_core_version = YAC_CORE_VERSION;
   char const * created_by = "Created by YAC";
   char const * grid_type = "curvilinear";
   YAC_HANDLE_ERROR(
     nc_put_att_text(ncid, NC_GLOBAL, "YAC", strlen(yac_version), yac_version));
+  YAC_HANDLE_ERROR(
+    nc_put_att_text(
+      ncid, NC_GLOBAL, "YAC_core", strlen(yac_core_version), yac_core_version));
   YAC_HANDLE_ERROR(
     nc_put_att_text(ncid, NC_GLOBAL, "title", strlen(created_by), created_by));
   YAC_HANDLE_ERROR(
