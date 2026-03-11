@@ -1547,8 +1547,9 @@ struct coupling_field * yac_instance_add_field(
 
   YAC_ASSERT_F(
     check_timedelta_positive(timestep),
-    "ERROR(yac_instance_add_field): timestep must be positive. Got %s",
-    timestep);
+    "ERROR(yac_instance_add_field): timestep must be positive. Got \"%s\" "
+    "(component \"%s\" grid \"%s\" field \"%s\")",
+    timestep, comp_name, grid_name, field_name);
 
   // add field to coupling configuration
   yac_couple_config_component_add_field(
