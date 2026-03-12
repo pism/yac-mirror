@@ -34,9 +34,9 @@ variable "pip_requirements" {
 }
 
 locals {
-  macos_version = "sequoia"
-  macports_gcc_version = "14"
-  macports_fyaml_version = "0.8"
+  macos_version = "tahoe"
+  macports_gcc_version = "15"
+  macports_fyaml_version = "0.9.5"
   macports_mpi_name = "mpich"  # mpich or openmpi
 }
 
