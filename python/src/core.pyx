@@ -378,7 +378,7 @@ cdef extern from "io_utils.h" nogil:
     void yac_get_io_ranks(
         MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);
 
-def core_version():
+def version():
     """
     Returns the YAC core library version string.
 

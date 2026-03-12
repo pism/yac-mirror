@@ -29,7 +29,7 @@
     - associated Fortran interfaces: \n
       \ref yac_core::yac_get_core_version_c
     - associated Python interfaces: \n
-      \ref src.core.core_version
+      \ref src.core.version
 - adds support for distance-nearest-neighbour (DNN) interpolation method
   - user interface:
     - associated C interfaces:\n

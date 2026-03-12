@@ -21,7 +21,7 @@ from yac.core import (BasicGrid,
                       InterpField,
                       InterpolationStack,
                       compute_weights,
-                      core_version,
+                      version,
                       yac_location,
                       yac_weight_file_on_existing,
                       lonlat2xyz,
@@ -35,7 +35,7 @@ import logging
 logging.basicConfig(level=logging.WARNING, format=f'%(name)s rank={rank} - %(levelname)s - %(message)s')
 logging.getLogger("yac.core").setLevel(logging.INFO)
 
-logging.getLogger("yac.core").info(f"YAC core version: {core_version()}")
+logging.getLogger("yac.core").info(f"YAC core version: {version()}")
 
 grid_dir = sys.argv[1]
 
