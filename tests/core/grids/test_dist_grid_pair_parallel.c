@@ -25,6 +25,7 @@
 
 static void utest_icon_grids(int argc, char ** argv);
 static void utest_artificial_grids(MPI_Comm comm);
+static void utest_identical_grids(MPI_Comm comm);
 static void utest_dnn_search(MPI_Comm comm);
 static void utest_degenerated_grids(MPI_Comm comm);
 static void utest_single_proc_basic_grid_data(MPI_Comm comm);
@@ -57,6 +58,9 @@ int main(int argc, char** argv) {
 
     if (do_test) {
       utest_artificial_grids(comm);
+
+      // test with identical grids
+      utest_identical_grids(comm);
     }
 
     MPI_Comm_free(&comm);
@@ -663,6 +667,71 @@ static void utest_artificial_grids(MPI_Comm comm) {
   yac_dist_grid_pair_delete(grid_pair);
   yac_basic_grid_delete(grids[1]);
   yac_basic_grid_delete(grids[0]);
+}
+
+// -----------------------------------------------------------------------------
+// Test yac_dist_grid_pair_new with identical grid pointers
+// This checks that the function can handle the case where grid_a == grid_b.
+static void utest_identical_grids(MPI_Comm comm) {
+
+  int comm_rank, comm_size;
+  MPI_Comm_rank(comm, &comm_rank);
+  MPI_Comm_size(comm, &comm_size);
+
+  YAC_ASSERT(
+    comm_size == 4, "ERROR(utest_identical_grids): invalid comm_size");
+
+  // Use the same artificial grid setup as utest_artificial_grids,
+  // but only one grid
+  double coordinates_x[5] = {0.0, 1.0, 2.0, 3.0, 4.0};
+  double coordinates_y[4] = {0.0, 1.0, 2.0, 3.0};
+  size_t num_cells[2] = {4, 3};
+  size_t local_start[2] = {0, 0};
+  size_t local_count[2] = {4, 3};
+  int core_cell_mask[12] = {0,0,0,0,
+                            0,1,1,0,
+                            0,0,0,0};
+  int core_vertex_mask[20] = {0,0,0,0,0,
+                              0,1,1,1,0,
+                              0,1,1,1,0,
+                              0,0,0,0,0};
+  int core_edge_mask[31] = {0,0,0,0,0,0,0,0,0,
+                            0,0,1,1,1,1,0,1,0,
+                            0,0,1,0,1,0,0,0,0,
+                            0,0,0,0};
+  int with_halo = 0;
+  for (int j = 0; j < 5; ++j) coordinates_x[j] *= YAC_RAD;
+  for (int j = 0; j < 4; ++j) coordinates_y[j] *= YAC_RAD;
+
+  struct yac_basic_grid_data grid_data =
+    yac_generate_basic_grid_data_reg2d(
+      coordinates_x, coordinates_y, num_cells,
+      local_start, local_count, with_halo);
+  for (size_t i = 0; i < grid_data.num_cells; ++i)
+    grid_data.core_cell_mask[i] = core_cell_mask[grid_data.cell_ids[i]];
+  for (size_t i = 0; i < grid_data.num_vertices; ++i)
+    grid_data.core_vertex_mask[i] = core_vertex_mask[grid_data.vertex_ids[i]];
+  for (size_t i = 0; i < grid_data.num_edges; ++i)
+    grid_data.core_edge_mask[i] = core_edge_mask[grid_data.edge_ids[i]];
+
+  const char *grid_name = "identical_artificial_grid";
+  struct yac_basic_grid *grid = yac_basic_grid_new(grid_name, grid_data);
+
+  // Call with both pointers the same
+  struct yac_dist_grid_pair *pair = yac_dist_grid_pair_new(grid, grid, comm);
+  if (!pair) {
+    PUT_ERR("yac_dist_grid_pair_new returned NULL for identical grids");
+  }
+
+  // Optionally, check basic grid data of local part of the grid
+  // (minimal check, as main logic is in utest_artificial_grids)
+  struct yac_const_basic_grid_data *grid_data_ptr =
+    yac_dist_grid_get_basic_grid_data(
+      yac_dist_grid_pair_get_dist_grid(pair, grid_name));
+  if (!grid_data_ptr) PUT_ERR("yac_dist_grid_get_basic_grid_data returned NULL");
+
+  yac_dist_grid_pair_delete(pair);
+  yac_basic_grid_delete(grid);
 }
 
 static void utest_dnn_search(MPI_Comm comm) {

@@ -45,6 +45,7 @@ test_SCRIPTS_ = \
     test_dummy_coupling8_c.sh \
     test_dummy_coupling9.sh \
     test_dummy_coupling9_c.sh \
+    test_dummy_coupling10_c.sh \
     test_dummy_coupling_c.sh \
     test_dummy_coupling_raw_dble.sh \
     test_dummy_coupling_raw_real.sh \
@@ -101,6 +102,7 @@ check_PROGRAMS += \
     test_dummy_coupling7_c.x \
     test_dummy_coupling8_c.x \
     test_dummy_coupling9_c.x \
+    test_dummy_coupling10_c.x \
     test_dummy_coupling_c.x \
     test_dummy_coupling_raw_c.x \
     test_instance_parallel2.x \
@@ -222,7 +224,8 @@ test_dummy_coupling4_c.log: test_dummy_coupling3_real.log
 test_dummy_coupling3_real.log: test_dummy_coupling3_dble.log
 test_dummy_coupling3_dble.log: test_dummy_coupling3_c.log
 test_dummy_coupling3_c.log: test_dummy_coupling2_c.log
-test_dummy_coupling2_c.log: test_def_points_real.log
+test_dummy_coupling2_c.log: test_dummy_coupling10.log
+test_dummy_coupling10.log: test_def_points_real.log
 test_def_points_real.log: test_def_points_dble.log
 test_def_points_dble.log: test_def_mask.log
 test_def_mask.log: test_def_grid_real.log
@@ -232,6 +235,7 @@ test_def_datetime.log: test_def_comps.log
 test_def_comps.log: test_couple_config.log
 test_couple_config.log: test_component_config.log
 test_component_config.log: test_abort.log
+
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 

@@ -19,6 +19,7 @@
       \ref yac::yac_fadd_interp_stack_config_dnn
     - associated Python interfaces: \n
       \ref yac.InterpolationStack.add_dnn
+- adds support for coupling of fields defined on the same grid
 
 \subsection core_version_1_0_0 Core-Version 1.0.0
 

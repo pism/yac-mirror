@@ -27,6 +27,8 @@
 #include "field_data_set.h"
 #include "yac_xmap.h"
 
+static char const yac_dist_grid_dummy_name[] = "yac_dist_grid_dummy";
+
 #define CHECK_LOCATION(caller) \
   YAC_ASSERT_F( \
     (location == YAC_LOC_CELL) || \
@@ -34,6 +36,12 @@
     (location == YAC_LOC_EDGE), \
     "ERROR(%s): \"%d\" is not a invalid location", \
     caller, (int)location)
+
+#define CHECK_GRID_NAME(caller, GRID_NAME) \
+  YAC_ASSERT_F( \
+    strcmp((GRID_NAME), yac_dist_grid_dummy_name), \
+    "ERROR(%s): grid name \"%s\" is a reserved dist-grid internal name", \
+    (caller), (GRID_NAME))
 
 struct single_remote_point {
   yac_int global_id;
@@ -2073,26 +2081,44 @@ struct yac_dist_grid_pair * yac_dist_grid_pair_new(
     grid_b, "ERROR(%s): NULL is not a valid value for parameter grid_b",
     routine)
 
+  char const * grid_name_a = yac_basic_grid_get_name(grid_a);
+  char const * grid_name_b = yac_basic_grid_get_name(grid_b);
+
+  CHECK_GRID_NAME(routine, grid_name_a);
+  CHECK_GRID_NAME(routine, grid_name_b);
+
   YAC_ASSERT_F(
-    strcmp(yac_basic_grid_get_name(grid_a), yac_basic_grid_get_name(grid_b)),
-    "ERROR(%s): identical grid names", routine)
+    (grid_a == grid_b) || strcmp(grid_name_a, grid_name_b),
+    "ERROR(%s): both grids use that same name (\"%s\"), "
+    "but point do different basic grids", routine, grid_name_a);
+
+  // if both grids are identical
+  struct yac_basic_grid * dummy_grid = NULL;
+  if (grid_a == grid_b) {
+
+    // replace one of the two grids with an empty dummy grid
+    dummy_grid = yac_basic_grid_empty_new(yac_dist_grid_dummy_name);
+    grid_b = dummy_grid;
+  }
 
   MPI_Comm comm_copy;
   yac_mpi_call(MPI_Comm_dup(comm, &comm_copy), comm);
   comm = comm_copy;
 
   // ensure same grid ordering on all processes
-  if (strcmp(yac_basic_grid_get_name(grid_a),
-             yac_basic_grid_get_name(grid_b)) > 0) {
+  if (strcmp(grid_name_a, grid_name_b) > 0) {
     struct yac_basic_grid * grid_swap = grid_a;
     grid_a = grid_b;
     grid_b = grid_swap;
+    char const * grid_name_swap = grid_name_a;
+    grid_name_a = grid_name_b;
+    grid_name_b = grid_name_swap;
   }
 
   struct yac_dist_grid_pair * grid_pair = xmalloc(1 * sizeof(*grid_pair));
 
-  grid_pair->grid_names[0] = strdup(yac_basic_grid_get_name(grid_a));
-  grid_pair->grid_names[1] = strdup(yac_basic_grid_get_name(grid_b));
+  grid_pair->grid_names[0] = strdup(grid_name_a);
+  grid_pair->grid_names[1] = strdup(grid_name_b);
   grid_pair->comm = comm;
 
   // generate a decomposition for the distributed grid pair
@@ -2112,6 +2138,11 @@ struct yac_dist_grid_pair * yac_dist_grid_pair_new(
   grid_pair->dist_grid[1] =
     generate_dist_grid(
       grid_pair->proc_sphere_part, vertex_ranks[1], grid_b, comm);
+
+  // if both grids were identical
+  if (dummy_grid != NULL) {
+    yac_basic_grid_delete(dummy_grid);
+  }
 
   // build search data structures for local cells and vertices in
   // distributed grid
@@ -2135,6 +2166,8 @@ MPI_Comm yac_dist_grid_pair_get_MPI_Comm(
 
 struct yac_dist_grid * yac_dist_grid_pair_get_dist_grid(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name) {
+
+  CHECK_GRID_NAME("yac_dist_grid_pair_get_dist_grid", grid_name);
 
   struct yac_dist_grid * dist_grid = NULL;
   for (int i = 0; (i < 2) && (dist_grid == NULL); ++i)
@@ -2389,6 +2422,8 @@ static struct bnd_sphere_part_search * dist_grid_pair_get_cell_sphere_part(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name) {
 
   struct bnd_sphere_part_search * search = NULL;
+
+  CHECK_GRID_NAME("dist_grid_pair_get_cell_sphere_part", grid_name);
 
   for (int i = 0; (i < 2) && (search == NULL); ++i)
     if (!strcmp(grid_name, grid_pair->grid_names[i]))
@@ -3788,6 +3823,8 @@ void yac_dist_grid_pair_do_point_search_(
   int (*coord_in_cell)(
     double coord[3], struct yac_dist_grid * dist_grid, size_t cell_idx,
     struct yac_grid_cell * buffer_cell)) {
+
+  CHECK_GRID_NAME("yac_dist_grid_pair_do_point_search_", grid_name);
 
   char const * routine = "yac_dist_grid_pair_do_point_search_";
 
@@ -6414,6 +6451,9 @@ void yac_dist_grid_pair_relocate_point_pairs(
   char const * grid_name_a, size_t ** points_a, enum yac_location location_a,
   char const * grid_name_b, size_t ** points_b, enum yac_location location_b,
   double ** weights, size_t * count) {
+
+  CHECK_GRID_NAME("yac_dist_grid_pair_relocate_point_pairs", grid_name_a);
+  CHECK_GRID_NAME("yac_dist_grid_pair_relocate_point_pairs", grid_name_b);
 
   size_t count_ = *count;
 

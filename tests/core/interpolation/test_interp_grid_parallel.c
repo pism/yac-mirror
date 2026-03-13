@@ -731,7 +731,44 @@ int main(int argc, char** argv) {
           yac_basic_grid_delete(grids[0]);
         }
       }
-    }
+
+      { // test with identical source and target grid
+        double coordinates_x[5] = {0.0,1.0,2.0,3.0,4.0};
+        double coordinates_y[4] = {0.0,1.0,2.0,3.0};
+        size_t num_cells[2] = {4,3};
+        size_t local_start[4][2] = {{0,0},{1,0},{2,0},{3,0}};
+        size_t local_count[2] = {1,3};
+        int with_halo = 0;
+        for (int j = 0; j < 5; ++j) coordinates_x[j] *= YAC_RAD;
+        for (int j = 0; j < 4; ++j) coordinates_y[j] *= YAC_RAD;
+        struct yac_basic_grid_data grid_data =
+          yac_generate_basic_grid_data_reg2d(
+            coordinates_x, coordinates_y, num_cells,
+            local_start[comm_rank], local_count, with_halo);
+        const char *grid_name = "identical_artificial_grid";
+        struct yac_basic_grid *grid = yac_basic_grid_new(grid_name, grid_data);
+        struct yac_dist_grid_pair *grid_pair =
+          yac_dist_grid_pair_new(grid, grid, comm);
+        struct yac_interp_field src_fields[] =
+          {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX}};
+        size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+        struct yac_interp_field tgt_field =
+          {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX, .masks_idx = SIZE_MAX};
+        struct yac_interp_grid *interp_grid =
+          yac_interp_grid_new(
+            grid_pair, grid_name, grid_name,
+            num_src_fields, src_fields, tgt_field);
+        // Basic checks
+        if (strcmp(yac_interp_grid_get_src_grid_name(interp_grid), grid_name))
+          PUT_ERR("error in identical grid src name");
+        if (strcmp(yac_interp_grid_get_tgt_grid_name(interp_grid), grid_name))
+          PUT_ERR("error in identical grid tgt name");
+        // Clean up
+        yac_interp_grid_delete(interp_grid);
+        yac_dist_grid_pair_delete(grid_pair);
+        yac_basic_grid_delete(grid);
+      }
+    } // do_test
 
     MPI_Comm_free(&comm);
 

@@ -991,6 +991,7 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/test_dummy_coupling8_c.sh
      tests/mci/test_dummy_coupling9.sh
      tests/mci/test_dummy_coupling9_c.sh
+     tests/mci/test_dummy_coupling10_c.sh
      tests/mci/test_dummy_coupling_c.sh
      tests/mci/test_dummy_coupling_raw_dble.sh
      tests/mci/test_dummy_coupling_raw_real.sh
