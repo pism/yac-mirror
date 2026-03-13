@@ -14,8 +14,6 @@ include:
   - local: ci/templates.yml
   - project: mpim-services/ci-runners
     file: macos-packer.yml
-  - project: mpim-services/ci-runners
-    file: macos-tart.yml
 
 workflow:
   auto_cancel:
@@ -82,10 +80,9 @@ build_image_debian_gcc_openmpi:
   tags:
     - docker-any-image, dkrz
 
-# A job to build a MacOS-based Tart image for the respective jobs that build
-# YAC with GCC.
+# A job to build a macOS-based Tart image for the respective jobs.
 #
-build_image_macos_gcc:
+build_image_macos:
   stage: prepare
   extends: .mpim-macos-packer
   variables:
@@ -459,42 +456,6 @@ test_levante_gcc_distcheck:
       - "yac-*/**/config.log"
       - config.log
 
-# A job to test YAC on macOS with GCC.
-test_macos_gcc:
-  extends:
-    - .mpim-macos-tart
-    - .init_build
-    - .test_generic
-  needs:
-    - job: check_license
-      artifacts: false
-    - job: build_image_macos_gcc
-      artifacts: false
-      optional: true
-  image: !reference [build_image_macos_gcc, variables, IMAGE_NAME]
-  variables:
-    YAC_ENABLE_PYTHON_BINDINGS: true
-    YAC_WITH_EXTERNAL_LAPACK: fortran
-    NETCDF_ROOT: /opt/local
-    YAXT_ROOT: /opt/ci/macports/yaxt
-    FYAML_ROOT: /opt/ci/macports/fyaml
-    PYTHON: /opt/ci/macports/python/bin/python
-    CFLAGS: -O2 -g -Wall
-    FCFLAGS: -O2 -g -Wall
-    MAKEFLAGS: --jobs=6
-    # Prevent pip from injecting -arch flags, which are unimportant and lead to
-    # `warning: this compiler does not support x86`):
-    ARCHFLAGS:
-  before_script:
-    # Print macOS version:
-    - sw_vers
-    # The CI scripts rely on the word splitting, which is not the default for
-    # zsh (see https://zsh.sourceforge.io/FAQ/zshfaq03.html#31):
-    - setopt sh_word_split
-    - !reference [.init_build, before_script]
-    # Avoid linker warnings when building with pip:
-    - export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)
-
 # A job to test YAC on Debian with GCC and the full set of required Python
 # packages.
 #
@@ -514,8 +475,41 @@ test_debian_gcc_openmpi:
     YAC_WITH_EXTERNAL_LAPACK: fortran
     YAXT_ROOT: /opt/ci/yaxt
     PYTHON: /opt/ci/python/bin/python
+    MAKEFLAGS: --jobs=8
   tags:
     - docker-any-image, dkrz
+
+# A job to test YAC on macOS with GCC, MPICH and the full set of required Python
+# packages.
+#
+test_macos_gcc_mpich:
+  extends:
+    - .init_build_macos
+    - .test_generic
+  variables:
+    YAC_ENABLE_PYTHON_BINDINGS: true
+    YAC_WITH_EXTERNAL_LAPACK: fortran
+    CFLAGS: -O2 -g -Wall
+    FCFLAGS: -O2 -g -Wall
+  before_script:
+    - !reference [.init_build_macos, before_script]
+    - source "${HOME}/.macports"
+
+# A job to test YAC on macOS with Apple Clang, OpenMPI and the full set of
+# required Python packages.
+#
+test_macos_clang_openmpi:
+  extends:
+    - .init_build_macos
+    - .test_generic
+  variables:
+    YAC_ENABLE_PYTHON_BINDINGS: true
+    YAC_WITH_EXTERNAL_LAPACK: fortran
+    CFLAGS: -O2 -g -Wall
+    FCFLAGS: -O2 -g -Wall
+  before_script:
+    - !reference [.init_build_macos, before_script]
+    - source "${HOME}/.homebrew"
 
 # A job to generate HTML pages with the documentation.
 #

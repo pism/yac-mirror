@@ -5,6 +5,8 @@
 include:
   - project: anw_dienste/ci-templates
     file: .slurm-ci.yml
+  - project: mpim-services/ci-runners
+    file: macos-tart.yml
 
 # A common template for jobs that build YAC and its dependencies. Sets
 # reasonable defaults for environment variables and defines auxiliary
@@ -21,7 +23,6 @@ include:
     FC: mpif90
     FCFLAGS: -O2 -g
     FC_VERSION_FLAG: ${CC_VERSION_FLAG}
-    MAKEFLAGS: --jobs=8
   before_script:
     # A helper shell function that accepts the MPI compiler wrapper command as
     # an argument, extracts the real compilation/linking command line run by the
@@ -175,6 +176,25 @@ include:
       intel-oneapi-mkl/2022.0.1-gcc-11.2.0
     - export MKL_CFLAGS=$(pkg-config --cflags mkl-static-lp64-seq)
     - export MKL_CLIBS=$(pkg-config --libs mkl-static-lp64-seq)
+
+# Specialization of .init_build for jobs that run on macOS.
+#
+.init_build_macos:
+  extends:
+    - .mpim-macos-tart
+    - .init_build
+  needs:
+    - job: check_license
+      artifacts: false
+    - job: build_image_macos
+      artifacts: false
+      optional: true
+  image: !reference [build_image_macos, variables, IMAGE_NAME]
+  before_script:
+    # The CI scripts rely on the word splitting, which is not the default for
+    # zsh (see https://zsh.sourceforge.io/FAQ/zshfaq03.html#31):
+    - setopt sh_word_split
+    - !reference [.init_build, before_script]
 
 # A common template for jobs that build YAC dependencies.
 #
