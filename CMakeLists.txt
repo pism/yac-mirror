@@ -3,9 +3,14 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 cmake_minimum_required(VERSION 3.18)
+
+include(cmake/Scripts/Versioning.cmake)
+set_version(YAC_VERSION 3 14 0 "")
+set_version(YAC_CORE_VERSION 1 0 0 "")
+
 project(
   YAC
-  VERSION 3.12.0
+  VERSION ${YAC_VERSION}
   LANGUAGES C
 )
 

@@ -10,6 +10,7 @@ add_library(
   check_overlap.c
   clipping.c
   collection_selection.c
+  core_version.c
   ensure_array_size.c
   field_data.c
   field_data_set.c
@@ -74,6 +75,7 @@ add_library(
 # Public header aggregation (yac_core.h)
 # ----------------------------------------------------------------------
 set(yac_core_h_headers
+    core_version.h
     yac_mpi.h
     yac_types.h
     grids/grid_cell.h
