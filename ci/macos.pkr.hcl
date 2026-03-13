@@ -35,6 +35,7 @@ variable "pip_requirements" {
 
 locals {
   macos_version = "tahoe"
+  homebrew_mpi_name = "open-mpi"  # mpich or open-mpi
   macports_gcc_version = "15"
   macports_fyaml_version = "0.9.5"
   macports_mpi_name = "mpich"  # mpich or openmpi
@@ -65,9 +66,53 @@ build {
     ]
   }
 
+  # Create the environment initialization scripts:
+  provisioner "shell" {
+    inline = [<<-EOF
+	set -uxo pipefail
+	{
+	  echo 'sw_vers'
+	  echo "export PATH='$${PATH}'"
+	  echo 'export MAKEFLAGS="--jobs=$(sysctl -n hw.ncpu)"'
+	} > "$${HOME}/.homebrew"
+	cp "$${HOME}/.homebrew" "$${HOME}/.macports"
+    EOF
+    ]
+  }
+
+  # Install Homebrew:
+  provisioner "shell" {
+    inline = [<<-EOF
+	source "$${HOME}/.homebrew"
+	set -uxo pipefail
+	/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+	{
+	  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"'
+	  echo 'export HOMEBREW_NO_AUTO_UPDATE=1'
+	  echo 'export HOMEBREW_NO_INSTALL_CLEANUP=1'
+	} >> "$${HOME}/.homebrew"
+    EOF
+    ]
+  }
+
+  # Install and configure packages required for CI integration:
+  provisioner "shell" {
+    inline = [<<-EOF
+	source "$${HOME}/.homebrew"
+	set -uxo pipefail
+	brew install gitlab-runner
+	# Make gitlab-runner available to the executor immediately after login:
+	echo 'export PATH="/opt/homebrew/bin:$${PATH}"' >> "$${HOME}/.zprofile"
+	# Prevent git from accessing the keychain:
+	git config --global --replace-all credential.helper ''
+    EOF
+    ]
+  }
+
   # Install MacPorts:
   provisioner "shell" {
     inline = [<<-EOF
+	source "$${HOME}/.macports"
 	set -uxo pipefail
 	# Get the URL for the latest MacPorts release for the current version of
 	# macOS (there should be an easier way to get it, but we could not find it):
@@ -80,68 +125,98 @@ build {
 	curl -fsSL "$${macports_url}" -o macports.pkg
 	sudo installer -pkg macports.pkg -target /
 	rm macports.pkg
-	echo 'export PATH="/opt/local/bin:/opt/local/sbin:$${PATH}"' > "$${HOME}/.macports_zprofile"
-	echo '. "$${HOME}/.macports_zprofile"' >> "$${HOME}/.zprofile"
+	echo 'export PATH="/opt/local/bin:/opt/local/sbin:$${PATH}"' >> "$${HOME}/.macports"
     EOF
     ]
   }
 
-  # Install packages required for CI integration:
+  # Install building tools and YAC dependencies with Homebrew:
   provisioner "shell" {
     inline = [<<-EOF
+	source "$${HOME}/.homebrew"
 	set -uxo pipefail
-	. "$${HOME}/.macports_zprofile"
-	sudo port -N install \
-	  gitlab-runner
+	brew install \
+	  ${local.homebrew_mpi_name} \
+	  autoconf \
+	  automake \
+	  cmake \
+	  libfyaml \
+	  netcdf
+	brew autoremove
+	{
+	  echo "export FYAML_ROOT='/opt/homebrew'"
+	  echo "export NETCDF_ROOT='/opt/homebrew'"
+	} >> "$${HOME}/.homebrew"
     EOF
     ]
   }
 
-  # Install building tools and YAC dependencies:
+  # Install building tools and YAC dependencies with MacPorts:
   provisioner "shell" {
     inline = [<<-EOF
+	source "$${HOME}/.macports"
 	set -uxo pipefail
-	. "$${HOME}/.macports_zprofile"
 	sudo port -N install \
+	  ${local.macports_mpi_name}-gcc${local.macports_gcc_version} \
 	  autoconf \
 	  automake \
 	  cmake \
 	  gcc${local.macports_gcc_version} \
-	  ${local.macports_mpi_name}-gcc${local.macports_gcc_version} \
 	  netcdf
 	sudo port uninstall -N leaves
+	echo "export NETCDF_ROOT='/opt/local'" >> "$${HOME}/.macports"
     EOF
     ]
   }
 
-  # Install libfyaml, which is currently not available via MacPorts:
+  # Install libfyaml, which is not available via MacPorts:
   provisioner "shell" {
     inline = [<<-EOF
+	source "$${HOME}/.macports"
 	set -uxo pipefail
-	mkdir -p libfyaml
+	mkdir libfyaml
 	(
 	  cd libfyaml
 	  curl -fsSL \
 	    https://github.com/pantoniou/libfyaml/releases/download/v${local.macports_fyaml_version}/libfyaml-${local.macports_fyaml_version}.tar.gz | \
 	    tar xz --strip-components=1
-	  ./configure --prefix=/opt/ci/macports/fyaml
-	  make -j ${var.cpu_count}
+	  ./configure \
+	    --disable-dependency-tracking \
+	    --disable-shave \
+	    --disable-silent-rules \
+	    --disable-static \
+	    --enable-option-checking=fatal \
+	    --enable-shared \
+	    --prefix=/opt/ci/macports/fyaml
+	  make
 	  sudo make install
 	)
 	rm -rf libfyaml
+	echo "export FYAML_ROOT='/opt/ci/macports/fyaml'" >> "$${HOME}/.macports"
     EOF
     ]
   }
 
-  # Select the compiler and MPI compiler wrappers:
+  # Select the MacPorts-prvided compiler and MPI compiler wrappers:
+  provisioner "shell" {
+    inline = [<<-EOF
+	source "$${HOME}/.macports"
+	set -uxo pipefail
+	sudo port select --set gcc mp-gcc${local.macports_gcc_version}
+	sudo port select --set mpi ${local.macports_mpi_name}-gcc${local.macports_gcc_version}-fortran
+    EOF
+    ]
+  }
+
+  # Export MPI-specific environment variables:
   provisioner "shell" {
     inline = [<<-EOF
 	set -uxo pipefail
-	. "$${HOME}/.macports_zprofile"
-	sudo port select --set gcc mp-gcc${local.macports_gcc_version}
-	sudo port select --set mpi ${local.macports_mpi_name}-gcc${local.macports_gcc_version}-fortran
+	test '${local.homebrew_mpi_name}' != 'open-mpi' || {
+	  echo 'export PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe' >> "$${HOME}/.homebrew"
+        }
 	test '${local.macports_mpi_name}' != 'openmpi' || {
-	  echo 'export PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe' >> "$${HOME}/.macports_zprofile"
+	  echo 'export PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe' >> "$${HOME}/.macports"
         }
     EOF
     ]
@@ -151,24 +226,54 @@ build {
   provisioner "shell" {
     inline = [<<-EOF
 	set -uxo pipefail
-	. "$${HOME}/.macports_zprofile"
-	mkdir -p yaxt
+	mkdir yaxt
 	(
 	  cd yaxt
 	  curl -fsSL \
 	    https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/${var.yaxt_tag}/yaxt-${var.yaxt_tag}.tar.gz | \
 	    tar xz --strip-components=1
-	  ./configure \
-	    --disable-maintainer-mode \
-	    --disable-static \
-	    --prefix=/opt/ci/macports/yaxt \
-	    --with-on-demand-check-programs \
-	    --without-example-programs \
-	    --without-perf-programs
-	  make -j ${var.cpu_count}
-	  sudo make install
+	  for provider in homebrew macports; do
+	    mkdir "$${provider}"
+	    (
+	      cd "$${provider}"
+	      { set +x; source "$${HOME}/.$${provider}"; set -x; } 2>/dev/null
+	      ../configure \
+	        --disable-dependency-tracking \
+	        --disable-maintainer-mode \
+	        --disable-silent-rules \
+	        --disable-static \
+	        --enable-option-checking=fatal \
+	        --enable-shared \
+	        --prefix="/opt/ci/$${provider}/yaxt" \
+	        --with-on-demand-check-programs \
+	        --without-example-programs \
+	        --without-perf-programs
+	      make
+	      sudo make install
+	      echo "export YAXT_ROOT='/opt/ci/$${provider}/yaxt'" >> "$${HOME}/.$${provider}"
+	    )
+	  done
 	)
 	rm -rf yaxt
+    EOF
+    ]
+  }
+
+  # Create Python virtual environments:
+  provisioner "shell" {
+    inline = [<<-EOF
+	set -uxo pipefail
+	for provider in homebrew macports; do
+	  sudo python3 -mvenv "/opt/ci/$${provider}/python"
+	  PYTHON="/opt/ci/$${provider}/python/bin/python"
+	  sudo -H "$${PYTHON}" -mpip --no-cache-dir install --upgrade pip
+	  {
+	    echo "export PYTHON='$${PYTHON}'"
+	    # Avoid linker warnings when building Python extensions:
+	    echo "export MACOSX_DEPLOYMENT_TARGET='$(sw_vers -productVersion)'"
+	    echo "export ARCHFLAGS='-arch arm64'"
+	  } >> "$${HOME}/.$${provider}"
+	done
     EOF
     ]
   }
@@ -179,30 +284,40 @@ build {
     destination = "requirements.txt"
   }
 
-  # Install Python environment:
+  # Install the requirements to work with Homebrew-provided software:
+  provisioner "shell" {
+    inline = [<<-EOF
+	source "$${HOME}/.homebrew"
+	set -uxo pipefail
+	sudo -H "$${PYTHON}" -mpip --no-cache-dir install \
+	  --requirement=requirements.txt
+    EOF
+    ]
+  }
+
+  # Install the requirements to work with MacPorts-provided software:
+  provisioner "shell" {
+    inline = [<<-EOF
+	source "$${HOME}/.macports"
+	set -uxo pipefail
+	# The wheel version of mpi4py does not contain an LC_RPATH entry pointing to
+	# the installation prefix of the MacPorts-provided MPI library. Therefore, we
+	# build the module from the source files. However, the default CFLAGS are meant
+	# for clang. To build with gcc, we have to drop all unsupported flags:
+	export CFLAGS='-Wno-unused-result -Wsign-compare -Wunreachable-code -fno-common -dynamic -DNDEBUG -g -fwrapv -O3 -Wall -Werror=implicit-function-declaration -Wno-error=unreachable-code -Wno-error=unused-but-set-variable -Wno-unknown-warning-option'
+	sudo -HE "$${PYTHON}" -mpip --verbose --no-cache-dir install \
+	  --no-binary=mpi4py --requirement=requirements.txt
+    EOF
+    ]
+  }
+
+  # Clean up and show the environment initialization scripts:
   provisioner "shell" {
     inline = [<<-EOF
 	set -uxo pipefail
-	. "$${HOME}/.macports_zprofile"
-	sudo python3 -mvenv /opt/ci/macports/python
-	export PIP_NO_CACHE_DIR=true
-	sudo -E /opt/ci/macports/python/bin/python3 \
-	  -mpip --verbose install --upgrade pip
-	# The wheel version of mpi4py does not contain an LC_RPATH entry pointing to
-	# the custom installation prefix of the MPI library:
-	#   1. The default CFLAGS are meant for clang, but we build with gcc,
-	#      therefore, we drop all clang flags that are not supported by gcc:
-	export CFLAGS='-Wno-unused-result -Wsign-compare -Wunreachable-code -fno-common -dynamic -DNDEBUG -g -fwrapv -O3 -Wall -Werror=implicit-function-declaration -Wno-error=unreachable-code -Wno-error=unused-but-set-variable -Wno-unknown-warning-option'
-	#   2. The default ARCHFLAGS contain '-arch x86_64', which is not supported by
-	#      the gcc in use:
-	export ARCHFLAGS='-arch arm64'
-	#   3. Avoid linker warnings:
-	export MACOSX_DEPLOYMENT_TARGET=$(sw_vers -productVersion)
-	sudo -E /opt/ci/macports/python/bin/python3 \
-	  -mpip --verbose install --no-binary=mpi4py \
-	  --requirement=requirements.txt
 	rm requirements.txt
-	echo 'export PATH="/opt/ci/macports/python/bin:$${PATH}"' >> "$${HOME}/.macports_zprofile"
+	cat "$${HOME}/.homebrew" >&2
+	cat "$${HOME}/.macports" >&2
     EOF
     ]
   }
