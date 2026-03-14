@@ -88,24 +88,19 @@ build_image_macos:
   variables:
     PACKERFILE: ${CI_PROJECT_DIR}/ci/macos.pkr.hcl
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos:1  # increase version if you change Packer template
-    VM_NAME: ${CI_PROJECT_NAME}-${CI_JOB_ID}
-    YAXT_TAG: release-0.10.0
-    REQUIREMENTS: python/requirements.txt
+    PKR_VAR_vm_name: ${CI_PROJECT_NAME}-${CI_JOB_ID}
     PKR_VAR_cpu_count: ${MPIM_MACOS_CPU_COUNT}
     PKR_VAR_memory_gb: ${MPIM_MACOS_MEMORY_GB}
+    PKR_VAR_yaxt_tag: release-0.10.0
+    PKR_VAR_pip_requirements: python/requirements.txt
   rules:
     - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
   script:
     - packer init "${PACKERFILE}"
-    - >
-      packer build
-      -var vm_name="${VM_NAME}"
-      -var yaxt_tag="${YAXT_TAG}"
-      -var pip_requirements="${CI_PROJECT_DIR}/${REQUIREMENTS}"
-      "${PACKERFILE}"
-    - tart push "${VM_NAME}" "${IMAGE_NAME}"
+    - packer build "${PACKERFILE}"
+    - tart push "${PKR_VAR_vm_name}" "${IMAGE_NAME}"
   after_script:
-    - tart delete "${VM_NAME}" 2>/dev/null || true
+    - tart delete "${PKR_VAR_vm_name}" 2>/dev/null || true
 
 # A job to build YAC dependencies on Levante with GCC.
 #
