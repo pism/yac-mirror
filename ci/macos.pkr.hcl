@@ -53,6 +53,19 @@ source "tart-cli" "tart" {
 build {
   sources = ["source.tart-cli.tart"]
 
+  # Print VM system information to the log:
+  provisioner "shell" {
+    inline = [<<-EOF
+	cat > "$${HOME}/.init" <<\_EOF
+	sw_vers
+	echo "CPU cores:\t\t$(sysctl -n hw.ncpu)"
+	echo "Memory GB:\t\t$(( $(sysctl -n hw.memsize)/1024/1024/1024 ))"
+	_EOF
+	source "$${HOME}/.init"
+    EOF
+    ]
+  }
+
   # Install Comman Line Tools:
   provisioner "shell" {
     inline = [<<-EOF
@@ -71,11 +84,11 @@ build {
     inline = [<<-EOF
 	set -uxo pipefail
 	{
-	  echo 'sw_vers'
 	  echo "export PATH='$${PATH}'"
 	  echo 'export MAKEFLAGS="--jobs=$(sysctl -n hw.ncpu)"'
-	} > "$${HOME}/.homebrew"
-	cp "$${HOME}/.homebrew" "$${HOME}/.macports"
+	} >> "$${HOME}/.init"
+	cp "$${HOME}/.init" "$${HOME}/.homebrew"
+	mv "$${HOME}/.init" "$${HOME}/.macports"
     EOF
     ]
   }
