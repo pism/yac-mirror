@@ -46,6 +46,9 @@ test_core_grids.log: test_core.log
 #   4. Add the following rules that make the respective tests run one by one
 #      when the concurrent MPI tests are disabled:
 test_noise2nc.log: test_nc2plot_parallel.log
+#   5. Add a rule that makes the topologically first test from 3. run after the
+#      topologically last test from 1.:
+test_core.log: test_nc2plot.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 
