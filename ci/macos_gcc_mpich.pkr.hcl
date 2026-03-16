@@ -60,14 +60,6 @@ build {
     ]
   }
 
-  # Set the recommended maximum number of concurrent build processes:
-  provisioner "shell" {
-    inline = [<<-EOF
-	echo 'export MAKEFLAGS="--jobs=$(sysctl -n hw.ncpu)"' >> "$${HOME}/.zprofile"
-    EOF
-    ]
-  }
-
   # Install building tools and YAC dependencies with MacPorts:
   provisioner "shell" {
     inline = [<<-EOF
@@ -82,7 +74,6 @@ build {
 	  mpich-gcc${local.gcc_version} \
 	  netcdf
 	sudo port uninstall -N leaves
-	echo "export NETCDF_ROOT='/opt/local'" >> "$${HOME}/.zprofile"
     EOF
     ]
   }
@@ -106,11 +97,10 @@ build {
 	    --enable-option-checking=fatal \
 	    --enable-shared \
 	    --prefix=/opt/ci/fyaml
-	  make
+	  make "-j$(sysctl -n hw.ncpu)"
 	  sudo make install
 	)
 	rm -rf libfyaml
-	echo "export FYAML_ROOT='/opt/ci/fyaml'" >> "$${HOME}/.zprofile"
     EOF
     ]
   }
@@ -144,13 +134,12 @@ build {
 	    --disable-static \
 	    --enable-option-checking=fatal \
 	    --enable-shared \
-	    --prefix='/opt/ci/yaxt' \
+	    --prefix=/opt/ci/yaxt \
 	    --with-on-demand-check-programs \
 	    --without-example-programs \
 	    --without-perf-programs
-	  make
+	  make "-j$(sysctl -n hw.ncpu)"
 	  sudo make install
-	  echo "export YAXT_ROOT='/opt/ci/yaxt'" >> "$${HOME}/.zprofile"
 	)
 	rm -rf yaxt
     EOF
@@ -162,15 +151,8 @@ build {
     inline = [<<-EOF
 	source "$${HOME}/.zprofile"
 	set -uxo pipefail
-	sudo python3 -mvenv '/opt/ci/python'
-	PYTHON='/opt/ci/python/bin/python'
-	sudo -H "$${PYTHON}" -mpip --no-cache-dir install --upgrade pip
-	{
-	  echo "export PYTHON='$${PYTHON}'"
-	  # Avoid linker warnings when building Python extensions:
-	  echo "export MACOSX_DEPLOYMENT_TARGET='$(sw_vers -productVersion)'"
-	  echo "export ARCHFLAGS='-arch arm64'"
-	} >> "$${HOME}/.zprofile"
+	sudo python3 -mvenv /opt/ci/python
+	sudo -H /opt/ci/python/bin/python -mpip --no-cache-dir install --upgrade pip
     EOF
     ]
   }
@@ -191,7 +173,10 @@ build {
 	# build the module from the source files. However, the default CFLAGS are meant
 	# for clang. To build with gcc, we have to drop all unsupported flags:
 	export CFLAGS='-Wno-unused-result -Wsign-compare -Wunreachable-code -fno-common -dynamic -DNDEBUG -g -fwrapv -O3 -Wall -Werror=implicit-function-declaration -Wno-error=unreachable-code -Wno-error=unused-but-set-variable -Wno-unknown-warning-option'
-	sudo -HE "$${PYTHON}" -mpip --verbose --no-cache-dir install \
+	# Avoid linker warnings:
+	export MACOSX_DEPLOYMENT_TARGET="$(sw_vers -productVersion)"
+	export ARCHFLAGS='-arch arm64'
+	sudo -HE /opt/ci/python/bin/python -mpip --verbose --no-cache-dir install \
 	  --no-binary=mpi4py --requirement=requirements.txt
 	rm requirements.txt
     EOF

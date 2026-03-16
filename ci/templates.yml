@@ -209,6 +209,10 @@ include:
       sw_vers
       echo "CPU cores:\t\t$(sysctl -n hw.ncpu)"
       echo "Memory GB:\t\t$(( $(sysctl -n hw.memsize)/1024/1024/1024 ))"
+    - export MAKEFLAGS="${MAKEFLAGS-} --jobs=$(sysctl -n hw.ncpu)"
+    # Avoid compiler linker warnings when building Python extensions:
+    - export MACOSX_DEPLOYMENT_TARGET="$(sw_vers -productVersion)"
+    - export ARCHFLAGS='-arch arm64'
     # The CI scripts rely on the word splitting, which is not the default for
     # zsh (see https://zsh.sourceforge.io/FAQ/zshfaq03.html#31):
     - setopt sh_word_split
@@ -685,3 +689,37 @@ include:
     YAC_WITH_EXTERNAL_LAPACK: mkl
     CFLAGS: -O2 -g -Wall -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+
+# Specialization of .test_generic for jobs that run on macOS.
+#
+.test_macos:
+  extends: .test_generic
+  variables:
+    YAC_ENABLE_PYTHON_BINDINGS: true
+    YAC_WITH_EXTERNAL_LAPACK: fortran
+    YAXT_ROOT: /opt/ci/yaxt
+    PYTHON: /opt/ci/python/bin/python
+    CFLAGS: -O2 -g -Wall
+    FCFLAGS: -O2 -g -Wall
+
+# Specialization of .test_macos for jobs that build against the
+# MacPorts-provided software stack.
+#
+.test_macos_macports:
+  extends:
+    - .init_build_macos
+    - .test_macos
+  variables:
+    FYAML_ROOT: /opt/ci/fyaml
+    NETCDF_ROOT: /opt/local
+
+# Specialization of .test_macos for jobs that build against the
+# Homebrew-provided software stack.
+#
+.test_macos_homebrew:
+  extends:
+    - .init_build_macos
+    - .test_macos
+  variables:
+    FYAML_ROOT: /opt/homebrew
+    NETCDF_ROOT: /opt/homebrew

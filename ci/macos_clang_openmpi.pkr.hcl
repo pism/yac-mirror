@@ -55,14 +55,6 @@ build {
     ]
   }
 
-  # Set the recommended maximum number of concurrent build processes:
-  provisioner "shell" {
-    inline = [<<-EOF
-	echo 'export MAKEFLAGS="--jobs=$(sysctl -n hw.ncpu)"' >> "$${HOME}/.zprofile"
-    EOF
-    ]
-  }
-
   # Install building tools and YAC dependencies with Homebrew:
   provisioner "shell" {
     inline = [<<-EOF
@@ -77,11 +69,7 @@ build {
 	  netcdf \
 	  open-mpi
 	brew autoremove
-	{
-	  echo "export FYAML_ROOT='/opt/homebrew'"
-	  echo "export NETCDF_ROOT='/opt/homebrew'"
-	  echo 'export PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe'
-	} >> "$${HOME}/.zprofile"
+	echo 'export PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe' >> "$${HOME}/.zprofile"
     EOF
     ]
   }
@@ -104,13 +92,12 @@ build {
 	    --disable-static \
 	    --enable-option-checking=fatal \
 	    --enable-shared \
-	    --prefix='/opt/ci/yaxt' \
+	    --prefix=/opt/ci/yaxt \
 	    --with-on-demand-check-programs \
 	    --without-example-programs \
 	    --without-perf-programs
-	  make
+	  make "-j$(sysctl -n hw.ncpu)"
 	  sudo make install
-	  echo "export YAXT_ROOT='/opt/ci/yaxt'" >> "$${HOME}/.zprofile"
 	)
 	rm -rf yaxt
     EOF
@@ -122,15 +109,8 @@ build {
     inline = [<<-EOF
 	source "$${HOME}/.zprofile"
 	set -uxo pipefail
-	sudo python3 -mvenv '/opt/ci/python'
-	PYTHON='/opt/ci/python/bin/python'
-	sudo -H "$${PYTHON}" -mpip --no-cache-dir install --upgrade pip
-	{
-	  echo "export PYTHON='$${PYTHON}'"
-	  # Avoid linker warnings when building Python extensions:
-	  echo "export MACOSX_DEPLOYMENT_TARGET='$(sw_vers -productVersion)'"
-	  echo "export ARCHFLAGS='-arch arm64'"
-	} >> "$${HOME}/.zprofile"
+	sudo python3 -mvenv /opt/ci/python
+	sudo -H /opt/ci/python/bin/python -mpip --no-cache-dir install --upgrade pip
     EOF
     ]
   }
@@ -146,7 +126,7 @@ build {
     inline = [<<-EOF
 	source "$${HOME}/.zprofile"
 	set -uxo pipefail
-	sudo -H "$${PYTHON}" -mpip --no-cache-dir install \
+	sudo -H /opt/ci/python/bin/python -mpip --no-cache-dir install \
 	  --requirement=requirements.txt
 	rm requirements.txt
     EOF

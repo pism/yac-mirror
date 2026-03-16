@@ -476,9 +476,7 @@ test_debian_gcc_openmpi:
 # packages.
 #
 test_macos_gcc_mpich:
-  extends:
-    - .init_build_macos
-    - .test_generic
+  extends: .test_macos_macports
   needs:
     - job: check_license
       artifacts: false
@@ -486,19 +484,12 @@ test_macos_gcc_mpich:
       artifacts: false
       optional: true
   image: !reference [build_image_macos_gcc_mpich, variables, IMAGE_NAME]
-  variables:
-    YAC_ENABLE_PYTHON_BINDINGS: true
-    YAC_WITH_EXTERNAL_LAPACK: fortran
-    CFLAGS: -O2 -g -Wall
-    FCFLAGS: -O2 -g -Wall
 
 # A job to test YAC on macOS with Apple Clang, OpenMPI and the full set of
 # required Python packages.
 #
 test_macos_clang_openmpi:
-  extends:
-    - .init_build_macos
-    - .test_generic
+  extends: .test_macos_homebrew
   needs:
     - job: check_license
       artifacts: false
@@ -506,11 +497,6 @@ test_macos_clang_openmpi:
       artifacts: false
       optional: true
   image: !reference [build_image_macos_clang_openmpi, variables, IMAGE_NAME]
-  variables:
-    YAC_ENABLE_PYTHON_BINDINGS: true
-    YAC_WITH_EXTERNAL_LAPACK: fortran
-    CFLAGS: -O2 -g -Wall
-    FCFLAGS: -O2 -g -Wall
 
 # A job to generate HTML pages with the documentation.
 #
