@@ -42,8 +42,8 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 #   $(top_srcdir)/config/mpi_test_deps.sh.
 test_interp_operator_sum_mvp_at_tgt.log: test_interp_operator_sum_mvp_at_src.log
 test_interp_operator_sum_mvp_at_src.log: test_interp_operator_fixed.log
-test_interp_operator_fixed.log: test_interp_operator_direct.log
-test_interp_operator_direct.log: test_interp_operator_direct_mf.log
+test_interp_operator_fixed.log: test_interp_operator_direct_mf.log
+test_interp_operator_direct_mf.log: test_interp_operator_direct.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 
