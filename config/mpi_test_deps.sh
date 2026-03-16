@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+export LC_ALL=C
+
 prev_log_name=
 
 for template_name in \
