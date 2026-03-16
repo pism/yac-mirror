@@ -74,6 +74,8 @@ build {
 	  mpich-gcc${local.gcc_version} \
 	  netcdf
 	sudo port uninstall -N leaves
+	sudo port select --set gcc mp-gcc${local.gcc_version}
+	sudo port select --set mpi mpich-gcc${local.gcc_version}-fortran
     EOF
     ]
   }
@@ -101,17 +103,6 @@ build {
 	  sudo make install
 	)
 	rm -rf libfyaml
-    EOF
-    ]
-  }
-
-  # Select the MacPorts-prvided compiler and MPI compiler wrappers:
-  provisioner "shell" {
-    inline = [<<-EOF
-	source "$${HOME}/.zprofile"
-	set -uxo pipefail
-	sudo port select --set gcc mp-gcc${local.gcc_version}
-	sudo port select --set mpi mpich-gcc${local.gcc_version}-fortran
     EOF
     ]
   }
