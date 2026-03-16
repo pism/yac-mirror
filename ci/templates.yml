@@ -6,7 +6,27 @@ include:
   - project: anw_dienste/ci-templates
     file: .slurm-ci.yml
   - project: mpim-services/ci-runners
+    file: macos-packer.yml
+  - project: mpim-services/ci-runners
     file: macos-tart.yml
+
+# A common template for jobs that build macOS-based Tart images.
+#
+.build_image_macos:
+  stage: prepare
+  extends: .mpim-macos-packer
+  variables:
+    PKR_VAR_vm_name: ${CI_PROJECT_NAME}-${CI_JOB_ID}
+    PKR_VAR_cpu_count: ${MPIM_MACOS_CPU_COUNT}
+    PKR_VAR_memory_gb: ${MPIM_MACOS_MEMORY_GB}
+    PKR_VAR_yaxt_tag: release-0.10.0
+    PKR_VAR_pip_requirements: python/requirements.txt
+  script:
+    - packer init "${PKR_TEMPLATE}"
+    - packer build "${PKR_TEMPLATE}"
+    - tart push "${PKR_VAR_vm_name}" "${IMAGE_NAME}"
+  after_script:
+    - tart delete "${PKR_VAR_vm_name}" 2>/dev/null || true
 
 # A common template for jobs that build YAC and its dependencies. Sets
 # reasonable defaults for environment variables and defines auxiliary
@@ -183,14 +203,12 @@ include:
   extends:
     - .mpim-macos-tart
     - .init_build
-  needs:
-    - job: check_license
-      artifacts: false
-    - job: build_image_macos
-      artifacts: false
-      optional: true
-  image: !reference [build_image_macos, variables, IMAGE_NAME]
   before_script:
+    - |
+      # VM system information:
+      sw_vers
+      echo "CPU cores:\t\t$(sysctl -n hw.ncpu)"
+      echo "Memory GB:\t\t$(( $(sysctl -n hw.memsize)/1024/1024/1024 ))"
     # The CI scripts rely on the word splitting, which is not the default for
     # zsh (see https://zsh.sourceforge.io/FAQ/zshfaq03.html#31):
     - setopt sh_word_split

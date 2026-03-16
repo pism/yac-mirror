@@ -12,8 +12,6 @@ spec:
 
 include:
   - local: ci/templates.yml
-  - project: mpim-services/ci-runners
-    file: macos-packer.yml
 
 workflow:
   auto_cancel:
@@ -80,27 +78,27 @@ build_image_debian_gcc_openmpi:
   tags:
     - docker-any-image, dkrz
 
-# A job to build a macOS-based Tart image for the respective jobs.
+# A job to build a macOS-based Tart image for the respective jobs that build
+# YAC with GCC and MPICH.
 #
-build_image_macos:
-  stage: prepare
-  extends: .mpim-macos-packer
+build_image_macos_gcc_mpich:
+  extends: .build_image_macos
   variables:
-    PACKERFILE: ${CI_PROJECT_DIR}/ci/macos.pkr.hcl
-    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos:1  # increase version if you change Packer template
-    PKR_VAR_vm_name: ${CI_PROJECT_NAME}-${CI_JOB_ID}
-    PKR_VAR_cpu_count: ${MPIM_MACOS_CPU_COUNT}
-    PKR_VAR_memory_gb: ${MPIM_MACOS_MEMORY_GB}
-    PKR_VAR_yaxt_tag: release-0.10.0
-    PKR_VAR_pip_requirements: python/requirements.txt
+    PKR_TEMPLATE: ${CI_PROJECT_DIR}/ci/macos_gcc_mpich.pkr.hcl
+    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos-gcc-mpich:1  # increase version if you change Packer template
   rules:
     - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
-  script:
-    - packer init "${PACKERFILE}"
-    - packer build "${PACKERFILE}"
-    - tart push "${PKR_VAR_vm_name}" "${IMAGE_NAME}"
-  after_script:
-    - tart delete "${PKR_VAR_vm_name}" 2>/dev/null || true
+
+# A job to build a macOS-based Tart image for the respective jobs that build
+# YAC with Apple Clang and OpenMPI.
+#
+build_image_macos_clang_openmpi:
+  extends: .build_image_macos
+  variables:
+    PKR_TEMPLATE: ${CI_PROJECT_DIR}/ci/macos_clang_openmpi.pkr.hcl
+    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos-clang-openmpi:1  # increase version if you change Packer template
+  rules:
+    - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
 
 # A job to build YAC dependencies on Levante with GCC.
 #
@@ -481,14 +479,18 @@ test_macos_gcc_mpich:
   extends:
     - .init_build_macos
     - .test_generic
+  needs:
+    - job: check_license
+      artifacts: false
+    - job: build_image_macos_gcc_mpich
+      artifacts: false
+      optional: true
+  image: !reference [build_image_macos_gcc_mpich, variables, IMAGE_NAME]
   variables:
     YAC_ENABLE_PYTHON_BINDINGS: true
     YAC_WITH_EXTERNAL_LAPACK: fortran
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
-  before_script:
-    - !reference [.init_build_macos, before_script]
-    - source "${HOME}/.macports"
 
 # A job to test YAC on macOS with Apple Clang, OpenMPI and the full set of
 # required Python packages.
@@ -497,14 +499,18 @@ test_macos_clang_openmpi:
   extends:
     - .init_build_macos
     - .test_generic
+  needs:
+    - job: check_license
+      artifacts: false
+    - job: build_image_macos_clang_openmpi
+      artifacts: false
+      optional: true
+  image: !reference [build_image_macos_clang_openmpi, variables, IMAGE_NAME]
   variables:
     YAC_ENABLE_PYTHON_BINDINGS: true
     YAC_WITH_EXTERNAL_LAPACK: fortran
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
-  before_script:
-    - !reference [.init_build_macos, before_script]
-    - source "${HOME}/.homebrew"
 
 # A job to generate HTML pages with the documentation.
 #
