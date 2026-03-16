@@ -210,9 +210,6 @@ include:
       echo "CPU cores:\t\t$(sysctl -n hw.ncpu)"
       echo "Memory GB:\t\t$(( $(sysctl -n hw.memsize)/1024/1024/1024 ))"
     - export MAKEFLAGS="${MAKEFLAGS-} --jobs=$(sysctl -n hw.ncpu)"
-    # Avoid compiler linker warnings when building Python extensions:
-    - export MACOSX_DEPLOYMENT_TARGET="$(sw_vers -productVersion)"
-    - export ARCHFLAGS='-arch arm64'
     # The CI scripts rely on the word splitting, which is not the default for
     # zsh (see https://zsh.sourceforge.io/FAQ/zshfaq03.html#31):
     - setopt sh_word_split

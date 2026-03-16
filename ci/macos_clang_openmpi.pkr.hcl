@@ -67,7 +67,8 @@ build {
 	  cmake \
 	  libfyaml \
 	  netcdf \
-	  open-mpi
+	  open-mpi \
+	  python
 	brew autoremove
 	echo 'export PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe' >> "$${HOME}/.zprofile"
     EOF

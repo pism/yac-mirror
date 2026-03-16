@@ -36,6 +36,7 @@ variable "pip_requirements" {
 locals {
   gcc_version = "15"
   fyaml_version = "0.9.5"
+  python_version = "314"
 }
 
 source "tart-cli" "tart" {
@@ -72,10 +73,13 @@ build {
 	  cmake \
 	  gcc${local.gcc_version} \
 	  mpich-gcc${local.gcc_version} \
-	  netcdf
+	  netcdf \
+	  python${local.python_version}
 	sudo port uninstall -N leaves
 	sudo port select --set gcc mp-gcc${local.gcc_version}
 	sudo port select --set mpi mpich-gcc${local.gcc_version}-fortran
+	sudo port select --set python python${local.python_version}
+	sudo port select --set python3 python${local.python_version}
     EOF
     ]
   }
@@ -161,13 +165,8 @@ build {
 	set -uxo pipefail
 	# The wheel version of mpi4py does not contain an LC_RPATH entry pointing to
 	# the installation prefix of the MacPorts-provided MPI library. Therefore, we
-	# build the module from the source files. However, the default CFLAGS are meant
-	# for clang. To build with gcc, we have to drop all unsupported flags:
-	export CFLAGS='-Wno-unused-result -Wsign-compare -Wunreachable-code -fno-common -dynamic -DNDEBUG -g -fwrapv -O3 -Wall -Werror=implicit-function-declaration -Wno-error=unreachable-code -Wno-error=unused-but-set-variable -Wno-unknown-warning-option'
-	# Avoid linker warnings:
-	export MACOSX_DEPLOYMENT_TARGET="$(sw_vers -productVersion)"
-	export ARCHFLAGS='-arch arm64'
-	sudo -HE /opt/ci/python/bin/python -mpip --verbose --no-cache-dir install \
+	# build the module from the source files:
+	sudo -H /opt/ci/python/bin/python -mpip --verbose --no-cache-dir install \
 	  --no-binary=mpi4py --requirement=requirements.txt
 	rm requirements.txt
     EOF
