@@ -8,10 +8,17 @@ spec:
       type: boolean
       default: false
       description: "whether to rebuild container images"
+    verbose-logs:
+      type: boolean
+      default: false
+      description: "enable verbose logging in CI jobs"
+
 ---
 
 include:
   - local: ci/templates.yml
+    inputs:
+      verbose-logs: "$[[ inputs.verbose-logs ]]"
 
 workflow:
   auto_cancel:

@@ -2,6 +2,14 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
+spec:
+  inputs:
+    verbose-logs:
+      type: boolean
+      description: "enable verbose logging in CI jobs"
+
+---
+
 include:
   - project: anw_dienste/ci-templates
     file: .slurm-ci.yml
@@ -536,6 +544,7 @@ include:
         }
         test true = "${YAC_ENABLE_FORTRAN_BINDINGS}" && args="${args} --enable-fortran-bindings" || args="${args} --disable-fortran-bindings"
         test true = "${YAC_ENABLE_PYTHON_BINDINGS}" && args="${args} --enable-python-bindings" || args="${args} --disable-python-bindings"
+        test true = "$[[ inputs.verbose-logs ]]" && args="${args} --disable-silent-rules" || args="${args} --enable-silent-rules"
         case ${YAC_WITH_EXTERNAL_LAPACK} in
           false) args="${args} --without-external-lapack" ;;
           mkl|lapacke|atlas|clapack|fortran) args="${args} --with-external-lapack='${YAC_WITH_EXTERNAL_LAPACK}'" ;;
