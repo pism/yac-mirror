@@ -17,6 +17,14 @@ enum yac_interp_ncc_weight_type {
 #define YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT (0)
 #define YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT (0)
 
+/**
+ * Configuration for nearest corner cell interpolation method
+ */
+struct yac_interp_method_ncc_config {
+  enum yac_interp_ncc_weight_type weight_type;
+  int partial_coverage;
+};
+
 struct interp_method * yac_interp_method_ncc_new(
   enum yac_interp_ncc_weight_type weight_type,
   int partial_coverage);

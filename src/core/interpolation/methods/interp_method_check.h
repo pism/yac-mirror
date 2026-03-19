@@ -16,6 +16,14 @@ typedef void (*func_constructor)(void * user_data);
 typedef void (*func_do_search)(yac_int const * global_ids,
   double const (*coordinates_xyz)[3], size_t count, void * user_data);
 
+// Modular config struct for vtable-based config system
+struct yac_interp_method_check_config {
+  func_constructor constructor_callback;
+  void * constructor_user_data;
+  func_do_search do_search_callback;
+  void * do_search_user_data;
+};
+
 /**
  * constructor for an interpolation method of type interp_method_check
  * @param[in] constructor_callback  pointer to routine that is called in

@@ -11,6 +11,13 @@
 
 #define YAC_INTERP_FIXED_VALUE_DEFAULT (DBL_MAX)
 
+/**
+ * Configuration for fixed value interpolation method
+ */
+struct yac_interp_method_fixed_config {
+  double value;
+};
+
 struct interp_method * yac_interp_method_fixed_new(double value);
 
 // YAC PUBLIC HEADER STOP

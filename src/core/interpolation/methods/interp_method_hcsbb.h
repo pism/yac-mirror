@@ -9,6 +9,13 @@
 
 // YAC PUBLIC HEADER START
 
+/**
+ * Configuration for HCSBB interpolation method (no parameters)
+ */
+struct yac_interp_method_hcsbb_config {
+  /* empty */
+};
+
 struct interp_method * yac_interp_method_hcsbb_new();
 
 // YAC PUBLIC HEADER STOP

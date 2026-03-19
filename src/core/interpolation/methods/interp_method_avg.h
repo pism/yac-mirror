@@ -18,6 +18,14 @@ enum yac_interp_avg_weight_type {
 #define YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT (0)
 #define YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT (0)
 
+/**
+ * Configuration for average interpolation method
+ */
+struct yac_interp_method_avg_config {
+  enum yac_interp_avg_weight_type weight_type;
+  int partial_coverage;
+};
+
 struct interp_method * yac_interp_method_avg_new(
   enum yac_interp_avg_weight_type weight_type,
   int partial_coverage);

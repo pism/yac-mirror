@@ -28,6 +28,16 @@ enum yac_interp_method_conserv_normalisation {
 #define YAC_INTERP_CONSERV_NORMALISATION_DEFAULT (0)
 
 /**
+ * Configuration for conservative interpolation method
+ */
+struct yac_interp_method_conserv_config {
+  int order;
+  int enforced_conserv;
+  int partial_coverage;
+  enum yac_interp_method_conserv_normalisation normalisation;
+};
+
+/**
  * constructor for an interpolation method of type interp_method_conserv
  * @param[in] order            1st or 2nd order remapping
  * @param[in] enforced_conserv enforce conservation by correcting truncation errors

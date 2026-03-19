@@ -34,6 +34,12 @@ enum yac_interp_spmap_cell_area_provider {
 };
 
 struct yac_interp_spmap_config;
+
+// Modular config struct for vtable-based config system
+struct yac_interp_method_spmap_config {
+  struct yac_interp_spmap_config const * default_config;
+  struct yac_spmap_overwrite_config const * const * overwrite_configs;
+};
 struct yac_spmap_overwrite_config;
 struct yac_spmap_scale_config;
 struct yac_spmap_cell_area_config;

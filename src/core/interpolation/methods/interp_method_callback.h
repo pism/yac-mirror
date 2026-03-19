@@ -22,6 +22,14 @@ typedef void (*yac_func_compute_weights)(
 #define YAC_INTERP_CALLBACK_COMPUTE_WEIGHTS_KEY_DEFAULT (NULL)
 
 /**
+ * Configuration for callback interpolation method
+ */
+struct yac_interp_method_callback_config {
+  yac_func_compute_weights compute_weights_callback;
+  void *user_data;
+};
+
+/**
  * constructor for an interpolation method of type interp_method_callback
  * @param[in] compute_weights_callback pointer to routine that is used by YAC to
  *                                     compute the weights

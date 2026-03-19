@@ -11,6 +11,13 @@
 
 #define YAC_INTERP_CREEP_DISTANCE_DEFAULT (-1)
 
+/**
+ * Configuration for creep interpolation method
+ */
+struct yac_interp_method_creep_config {
+	int creep_distance;
+};
+
 struct interp_method * yac_interp_method_creep_new(int creep_distance);
 
 // YAC PUBLIC HEADER STOP

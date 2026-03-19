@@ -28,6 +28,15 @@ enum yac_interp_file_on_success {
 #define YAC_INTERP_FILE_ON_SUCCESS_DEFAULT (YAC_INTERP_FILE_SUCCESS_CONT)
 
 /**
+ * Configuration for file-based interpolation method
+ */
+struct yac_interp_method_file_config {
+  const char *weight_file_name;
+  enum yac_interp_file_on_missing_file on_missing_file;
+  enum yac_interp_file_on_success on_success;
+};
+
+/**
  * Construtor for an interpolation method that reads in a weight file
  * @param[in] weight_file_name name of the weight file
  * @param[in] on_missing_file  specifies how YAC should behave if no file was
