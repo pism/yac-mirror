@@ -17,7 +17,8 @@ test_SCRIPTS_ = \
     test_interp_method_nnn_parallel.sh \
     test_interp_method_parallel.sh \
     test_interp_method_rbf_parallel.sh \
-    test_interp_method_spmap_parallel.sh
+    test_interp_method_spmap_parallel.sh \
+    test_interp_method_config.sh
 
 if TEST_MPI
 
@@ -30,7 +31,8 @@ check_PROGRAMS = \
     test_interp_method_ncc_parallel.x \
     test_interp_method_nnn_parallel.x \
     test_interp_method_rbf_parallel.x \
-    test_interp_method_conserv_parallel.x
+    test_interp_method_conserv_parallel.x \
+    test_interp_method_config.x
 
 if HAVE_NETCDF
 
@@ -67,7 +69,8 @@ test_interp_method_hcsbb_parallel.log: test_interp_method_file_parallel.log
 test_interp_method_file_parallel.log: test_interp_method_dnn_parallel.log
 test_interp_method_dnn_parallel.log: test_interp_method_creep_parallel.log
 test_interp_method_creep_parallel.log: test_interp_method_conserv_parallel.log
-test_interp_method_conserv_parallel.log: test_interp_method_callback_parallel.log
+test_interp_method_conserv_parallel.log: test_interp_method_config.log
+test_interp_method_config.log: test_interp_method_callback_parallel.log
 test_interp_method_callback_parallel.log: test_interp_method_avg_parallel.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI

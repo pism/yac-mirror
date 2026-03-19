@@ -1,6 +1,9 @@
 noinst_LIBRARIES = libyac_core_interp_methods.a
 
 libyac_core_interp_methods_a_SOURCES = \
+    interp_method_config.c \
+    interp_method_config.h \
+    interp_method_config_internal.h \
     interp_method.c \
     interp_method.h \
     interp_method_avg.c \

@@ -20,6 +20,7 @@ set(yac_core_h_headers
     interpolation/methods/interp_method.h
     interpolation/methods/interp_method_avg.h
     interpolation/methods/interp_method_check.h
+    interpolation/methods/interp_method_config.h
     interpolation/methods/interp_method_conserv.h
     interpolation/methods/interp_method_creep.h
     interpolation/methods/interp_method_ncc.h
@@ -96,6 +97,7 @@ add_library(
   interpolation/methods/interp_method_avg.c
   interpolation/methods/interp_method_callback.c
   interpolation/methods/interp_method_check.c
+  interpolation/methods/interp_method_config.c
   interpolation/methods/interp_method_conserv.c
   interpolation/methods/interp_method_creep.c
   interpolation/methods/interp_method_dnn.c

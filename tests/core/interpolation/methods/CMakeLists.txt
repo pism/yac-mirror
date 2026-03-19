@@ -64,3 +64,8 @@ yac_add_test(
   LINK yaxt::yaxt_c NetCDF::NetCDF_C
   MPI_PROCS 6
 )
+yac_add_test(
+  NAME "test_interp_method_config"
+  LINK yaxt::yaxt_c
+  MPI_PROCS 1
+)

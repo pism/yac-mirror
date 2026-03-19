@@ -1,0 +1,90 @@
+// Copyright (c) 2026 The YAC Authors
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+#ifndef INTERP_METHOD_CONFIG_H
+#define INTERP_METHOD_CONFIG_H
+
+#include "interp_method.h"
+
+
+/**
+ * Opaque type for interpolation method configuration.
+ * This struct is implemented privately and only accessible via the
+ * provided interface functions.
+ */
+struct interp_method_config;
+
+/**
+ * Delete (deallocate) an interp_method_config instance.
+ * @param config Pointer to config to delete.
+ */
+void interp_method_config_delete(struct interp_method_config *config);
+
+/**
+ * Copy an interp_method_config instance.
+ * @param config Pointer to config to copy.
+ * @return Newly allocated copy.
+ */
+struct interp_method_config *interp_method_config_copy(
+	const struct interp_method_config *config);
+
+/**
+ * Compare two interp_method_config instances.
+ * @param a First config.
+ * @param b Second config.
+ * @return -1, 0, or 1 as in memcmp.
+ */
+int interp_method_config_compare(
+	struct interp_method_config const *a,
+	struct interp_method_config const *b);
+
+/**
+ * Get the size (in bytes) required to pack this config with MPI_Pack.
+ * @param config Pointer to config.
+ * @param comm MPI communicator (for MPI_Pack_size).
+ * @return Size in bytes required for packing.
+ */
+size_t interp_method_config_get_pack_size(
+	struct interp_method_config const *config, MPI_Comm comm);
+
+/**
+ * Pack config into MPI buffer.
+ * @param config Pointer to config.
+ * @param buffer Buffer to pack into.
+ * @param buffer_size Size of buffer.
+ * @param position Position in buffer (as in MPI_Pack).
+ * @param comm MPI communicator.
+ */
+void interp_method_config_pack(
+	struct interp_method_config const *config,
+	void *buffer, int buffer_size, int *position, MPI_Comm comm);
+
+/**
+ * Unpack config from MPI buffer.
+ * @param buffer Buffer to unpack from.
+ * @param buffer_size Size of buffer.
+ * @param position Position in buffer (as in MPI_Unpack).
+ * @param comm MPI communicator.
+ * @return Newly allocated config.
+ */
+struct interp_method_config *interp_method_config_unpack(
+	void *buffer, int buffer_size, int *position, MPI_Comm comm);
+
+/**
+ * Extract method-specific config data.
+ * @param config Pointer to config.
+ * @param out_struct Output struct for extracted data.
+ */
+void interp_method_config_get(
+	struct interp_method_config const *config, void *out_struct);
+
+/**
+ * Generate interp_method instance from config.
+ * @param config Pointer to config.
+ * @return Newly allocated interp_method instance.
+ */
+struct interp_method *interp_method_config_generate(
+	struct interp_method_config const *config);
+
+#endif // INTERP_METHOD_CONFIG_H
