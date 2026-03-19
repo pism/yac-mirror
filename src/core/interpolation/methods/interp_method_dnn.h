@@ -52,7 +52,7 @@ enum yac_interp_dnn_search_distance_type {
 /**
  * Configuration for distance-nearest-neighbour interpolation
  */
-struct yac_dnn_config {
+struct yac_interp_method_dnn_config {
   //! weighting type
   enum yac_interp_dnn_weight_type type;
   //! method for determining the search distance
@@ -93,7 +93,7 @@ struct yac_dnn_config {
  * @remarks When using YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA, the target field
  *          location must be YAC_LOC_CELL.
  */
-struct interp_method * yac_interp_method_dnn_new(struct yac_dnn_config config);
+struct interp_method * yac_interp_method_dnn_new(struct yac_interp_method_dnn_config config);
 
 // YAC PUBLIC HEADER STOP
 

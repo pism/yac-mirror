@@ -73,7 +73,7 @@ union yac_interp_stack_config_entry {
   } nearest_corner_cells;
   struct {
     enum yac_interpolation_list type;
-    struct yac_dnn_config config;
+    struct yac_interp_method_dnn_config config;
   } distance_nearest_neighbor;
 };
 

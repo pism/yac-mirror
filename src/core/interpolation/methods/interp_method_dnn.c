@@ -262,7 +262,7 @@ static size_t do_search_dnn(struct interp_method * method,
   return result_count;
 }
 
-struct interp_method * yac_interp_method_dnn_new(struct yac_dnn_config config) {
+struct interp_method * yac_interp_method_dnn_new(struct yac_interp_method_dnn_config config) {
 
   struct interp_method_dnn * method = xmalloc(1 * sizeof(*method));
 

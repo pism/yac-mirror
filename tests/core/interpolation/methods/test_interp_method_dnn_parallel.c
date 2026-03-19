@@ -24,7 +24,7 @@
  */
 
 static void utest_compute_reference_result(
-  struct yac_dnn_config const dnn_config,
+  struct yac_interp_method_dnn_config const dnn_config,
   double const * src_coordinates_x, double const * src_coordinates_y,
   int const * src_global_mask, size_t const src_size_x, size_t const src_size_y,
   double const * tgt_coordinates_x, double const * tgt_coordinates_y,
@@ -199,7 +199,7 @@ int main (void) {
         num_src_fields, src_fields, tgt_field);
 
     // Test different DNN configurations:
-    struct yac_dnn_config dnn_configs[] = {
+    struct yac_interp_method_dnn_config dnn_configs[] = {
       // Fixed search distance (1.3 degrees in radians), AVG weighting
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
        .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
@@ -644,7 +644,7 @@ static void inverse(double * A, size_t n) {
 }
 
 static void utest_compute_reference_result(
-  struct yac_dnn_config const dnn_config,
+  struct yac_interp_method_dnn_config const dnn_config,
   double const * src_coordinates_x, double const * src_coordinates_y,
   int const * src_global_mask, size_t const src_size_x, size_t const src_size_y,
   double const * tgt_coordinates_x, double const * tgt_coordinates_y,
