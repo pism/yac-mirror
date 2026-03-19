@@ -11,6 +11,9 @@
 
 // YAC PUBLIC HEADER START
 
+#define YAC_MAX_ROUTINE_NAME_LENGTH (256)
+#define YAC_MAX_FILE_NAME_LENGTH (512)
+
 struct interp_method;
 
 struct yac_interp_weights * yac_interp_method_do_search(

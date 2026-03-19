@@ -6,6 +6,7 @@
 #define INTERP_METHOD_CONFIG_INTERNAL_H
 
 #include <mpi.h>
+#include "interpolation/interp_stack_config.h"
 
 struct interp_method_config;
 struct interp_method;
@@ -59,22 +60,18 @@ struct interp_method_config_vtable {
     void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
   /**
-   * Unpack config from MPI buffer.
-   * @param buffer Buffer to unpack from.
-   * @param buffer_size Size of buffer.
-   * @param position Position in buffer (as in MPI_Unpack).
-   * @param comm MPI communicator.
-   * @return Newly allocated config.
-   */
-  struct interp_method_config *(*unpack)(
-    void *buffer, int buffer_size, int *position, MPI_Comm comm);
-
-  /**
    * Extract method-specific config data.
    * @param config Pointer to config.
    * @param out_struct Output struct for extracted data.
    */
   void (*get)(struct interp_method_config const *config, void *out_struct);
+
+  /**
+   * Get the type identifier for this config.
+   * @param config Pointer to config.
+   * @return Interpolation method type identifier.
+   */
+  enum yac_interpolation_list (*get_type)();
 
   /**
    * Generate interp_method instance from config.
@@ -83,5 +80,38 @@ struct interp_method_config_vtable {
    */
   struct interp_method *(*generate)(struct interp_method_config const *config);
 };
+
+struct interp_method_config {
+  struct interp_method_config_vtable const * vtable;
+};
+
+// Comparison helper macros
+#define CHECK_BASIC(FIELD) \
+  if ((a->FIELD) != (b->FIELD)) \
+    return ((a->FIELD) > (b->FIELD)) - ((a->FIELD) < (b->FIELD))
+
+#define CHECK_INT CHECK_BASIC
+#define CHECK_DOUBLE CHECK_BASIC
+#define CHECK_ENUM CHECK_BASIC
+
+#define CHECK_ANGLE(FIELD) \
+  if (fabs((a->FIELD) - (b->FIELD)) > yac_angle_tol) \
+    return ((a->FIELD) > (b->FIELD)) - ((a->FIELD) < (b->FIELD))
+
+#define RETURN_ON_DIFFERENT(expr) \
+  do { int ret; if ((ret = (expr))) return ret; } while(0)
+
+// Use memcmp for correct handling of NaNs in fixed values
+#define CHECK_DOUBLE_NAN(FIELD) \
+  RETURN_ON_DIFFERENT(memcmp(&(a->FIELD), &(b->FIELD), sizeof(a->FIELD)))
+
+#define CHECK_STRING(FIELD) \
+  RETURN_ON_DIFFERENT(strncmp(a->FIELD, b->FIELD, sizeof(a->FIELD)))
+
+#define CHECK_STRUCT(PTR_FIELD, CMP_ROUTINE) \
+  RETURN_ON_DIFFERENT(CMP_ROUTINE(a->PTR_FIELD, b->PTR_FIELD))
+
+#define CHECK_NULL_POINTER(FIELD) \
+  RETURN_ON_DIFFERENT((a->FIELD == NULL) - (b->FIELD == NULL))
 
 #endif // INTERP_METHOD_CONFIG_INTERNAL_H

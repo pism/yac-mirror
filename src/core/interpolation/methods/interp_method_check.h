@@ -16,14 +16,6 @@ typedef void (*func_constructor)(void * user_data);
 typedef void (*func_do_search)(yac_int const * global_ids,
   double const (*coordinates_xyz)[3], size_t count, void * user_data);
 
-// Modular config struct for vtable-based config system
-struct yac_interp_method_check_config {
-  func_constructor constructor_callback;
-  void * constructor_user_data;
-  func_do_search do_search_callback;
-  void * do_search_user_data;
-};
-
 /**
  * constructor for an interpolation method of type interp_method_check
  * @param[in] constructor_callback  pointer to routine that is called in
@@ -93,5 +85,34 @@ void yac_interp_method_check_get_do_search_callback(
 void yac_interp_method_check_buf_free();
 
 // YAC PUBLIC HEADER STOP
+
+// Modular config struct for vtable-based config system
+struct yac_interp_method_check_config {
+  char constructor_key[YAC_MAX_ROUTINE_NAME_LENGTH];
+  char do_search_key[YAC_MAX_ROUTINE_NAME_LENGTH];
+};
+
+// Modular config constructor for vtable-based config system
+
+/**
+ * @brief Creates a new check interpolation method configuration.
+ *
+ * @param[in] config Pointer to the check interpolation method config structure
+ * @return Pointer to the created interp_method_config structure
+ */
+struct interp_method_config * yac_interp_method_config_check_new(
+  struct yac_interp_method_check_config const *config);
+
+/**
+ * @brief Unpacks a check interpolation method configuration from a buffer.
+ *
+ * @param[in] buffer      Buffer containing the packed configuration data
+ * @param[in] buffer_size Size of the buffer
+ * @param[in,out] position Current position in the buffer (will be updated)
+ * @param[in] comm        MPI communicator for parallel unpacking
+ * @return Pointer to the unpacked interp_method_config structure
+ */
+struct interp_method_config *interp_method_config_check_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 #endif // INTERP_METHOD_CHECK_H

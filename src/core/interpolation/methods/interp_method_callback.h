@@ -22,14 +22,6 @@ typedef void (*yac_func_compute_weights)(
 #define YAC_INTERP_CALLBACK_COMPUTE_WEIGHTS_KEY_DEFAULT (NULL)
 
 /**
- * Configuration for callback interpolation method
- */
-struct yac_interp_method_callback_config {
-  yac_func_compute_weights compute_weights_callback;
-  void *user_data;
-};
-
-/**
  * constructor for an interpolation method of type interp_method_callback
  * @param[in] compute_weights_callback pointer to routine that is used by YAC to
  *                                     compute the weights
@@ -72,5 +64,36 @@ void yac_interp_method_callback_get_compute_weights_callback(
 void yac_interp_method_callback_buf_free();
 
 // YAC PUBLIC HEADER STOP
+
+// Modular config constructor for vtable-based config system
+
+/**
+ * Configuration for callback interpolation method
+ */
+struct yac_interp_method_callback_config {
+  char func_compute_weights_key[YAC_MAX_ROUTINE_NAME_LENGTH];
+  void *user_data;
+};
+
+/**
+ * @brief Creates a new callback interpolation method configuration.
+ *
+ * @param[in] config Pointer to the callback interpolation method config structure
+ * @return Pointer to the created interp_method_config structure
+ */
+struct interp_method_config * yac_interp_method_config_callback_new(
+  struct yac_interp_method_callback_config const *config);
+
+/**
+ * @brief Unpacks a callback interpolation method configuration from a buffer.
+ *
+ * @param[in] buffer      Buffer containing the packed configuration data
+ * @param[in] buffer_size Size of the buffer
+ * @param[in,out] position Current position in the buffer (will be updated)
+ * @param[in] comm        MPI communicator for parallel unpacking
+ * @return Pointer to the unpacked interp_method_config structure
+ */
+struct interp_method_config *interp_method_config_callback_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 #endif // INTERP_METHOD_CALLBACK_H

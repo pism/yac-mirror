@@ -6,10 +6,12 @@
 #include <string.h>
 
 #include "interpolation/methods/interp_method_internal.h"
+#include "interpolation/methods/interp_method_config_internal.h"
 #include "interpolation/methods/interp_method_file.h"
 #include "../../grids/dist_grid.h"
 #include "yac_mpi_internal.h"
 #include "io_utils.h"
+#include "yac_mpi_common.h"
 
 static size_t do_search_file(struct interp_method * method,
                               struct yac_interp_grid * interp_grid,
@@ -1606,4 +1608,145 @@ static void delete_file(struct interp_method * method) {
     (struct interp_method_file *)method;
   free((void*)(method_file->weight_file_name));
   free(method_file);
+}
+
+// --- Modular config struct and vtable for CHECK method ---
+
+struct yac_interp_method_config_file {
+  struct interp_method_config_vtable const *vtable;
+  struct yac_interp_method_file_config config;
+};
+
+static void interp_method_config_file_delete(
+  struct interp_method_config *config) {
+  free(config);
+}
+
+static struct interp_method_config *
+interp_method_config_file_copy(const struct interp_method_config *config) {
+  const struct yac_interp_method_config_file *src =
+    (const struct yac_interp_method_config_file *)config;
+  struct yac_interp_method_config_file *dst =
+    xmalloc(sizeof(*dst));
+  dst->vtable = src->vtable;
+  dst->config = src->config;
+  return (struct interp_method_config *)dst;
+}
+
+static int interp_method_config_file_compare(
+  void const *a_, void const *b_) {
+  struct yac_interp_method_config_file const *a =
+    (struct yac_interp_method_config_file const *)a_;
+  struct yac_interp_method_config_file const *b =
+    (struct yac_interp_method_config_file const *)b_;
+  // Compare user file interpolation options:
+  // 1. on_missing_file: behavior if file is missing (error/continue)
+  CHECK_ENUM(config.on_missing_file);
+  // 2. on_success: behavior if file is successfully read (stop/continue)
+  CHECK_ENUM(config.on_success);
+  // 3. filename: path to the weight file (lexical comparison)
+  CHECK_STRING(config.filename);
+  return 0;
+}
+
+// Returns the MPI pack size for a file config
+static size_t interp_method_config_file_get_pack_size(
+  struct interp_method_config const *config, MPI_Comm comm) {
+  const struct yac_interp_method_config_file *file_config =
+    (const struct yac_interp_method_config_file *)config;
+  int int_pack_size = 0;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
+  size_t filename_pack_size = yac_string_get_pack_size(
+    "interp_method_config_file_get_pack_size",
+    file_config->config.filename, comm, 0);
+  // on_missing_file (int), on_success (int), filename (string)
+  return 2 * (size_t)int_pack_size + filename_pack_size;
+}
+
+// Packs a file config into a buffer
+static void interp_method_config_file_pack(
+  struct interp_method_config const *config,
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  const struct yac_interp_method_config_file *file_config =
+    (const struct yac_interp_method_config_file *)config;
+  int on_missing_file = (int)file_config->config.on_missing_file;
+  yac_mpi_call(
+    MPI_Pack(
+      &on_missing_file, 1, MPI_INT, buffer, buffer_size, position,
+      comm), comm);
+  int on_success = (int)file_config->config.on_success;
+  yac_mpi_call(
+    MPI_Pack(
+      &on_success, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+  yac_string_pack(
+    "interp_method_config_file_pack",
+    file_config->config.filename, buffer, buffer_size, position, comm, 0);
+}
+
+// Copies the internal config struct to out_struct
+static void interp_method_config_file_get(
+  struct interp_method_config const *config, void *out_struct) {
+  const struct yac_interp_method_config_file *file_config =
+    (const struct yac_interp_method_config_file *)config;
+  *(struct yac_interp_method_file_config *)out_struct = file_config->config;
+}
+
+// Gets interpolation method typed_config_hcsbb_get_type
+static enum yac_interpolation_list interp_method_config_file_get_type() {
+  return YAC_USER_FILE;
+}
+
+static struct interp_method * interp_method_config_file_generate(
+  struct interp_method_config const *config) {
+  const struct yac_interp_method_config_file *config_file =
+    (const struct yac_interp_method_config_file *)config;
+  return yac_interp_method_file_new(
+    config_file->config.filename,
+    config_file->config.on_missing_file,
+    config_file->config.on_success);
+}
+
+static struct interp_method_config_vtable interp_method_config_vtable_file = {
+  .delete = interp_method_config_file_delete,
+  .copy = interp_method_config_file_copy,
+  .compare = interp_method_config_file_compare,
+  .get_pack_size = interp_method_config_file_get_pack_size,
+  .pack = interp_method_config_file_pack,
+  .get = interp_method_config_file_get,
+  .get_type = interp_method_config_file_get_type,
+  .generate = interp_method_config_file_generate
+};
+
+struct interp_method_config * yac_interp_method_config_file_new(
+  struct yac_interp_method_file_config const *config) {
+  struct yac_interp_method_config_file * config_file =
+    xmalloc(1 * sizeof(*config_file));
+  config_file->vtable = &interp_method_config_vtable_file;
+  config_file->config = *config;
+  return (struct interp_method_config *)config_file;
+}
+
+// Unpacks a file config from a buffer
+struct interp_method_config *interp_method_config_file_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  struct yac_interp_method_config_file *file_config =
+    xmalloc(sizeof(*file_config));
+  file_config->vtable = &interp_method_config_vtable_file;
+  int on_missing_file;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &on_missing_file, 1, MPI_INT,
+      comm), comm);
+  file_config->config.on_missing_file =
+    (enum yac_interp_file_on_missing_file)on_missing_file;
+  int on_success;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &on_success, 1, MPI_INT, comm), comm);
+  file_config->config.on_success = (enum yac_interp_file_on_success)on_success;
+  yac_string_n_unpack(
+    "interp_method_config_file_unpack",
+    buffer, buffer_size, position, file_config->config.filename,
+    YAC_MAX_FILE_NAME_LENGTH, comm);
+  return (struct interp_method_config *)file_config;
 }

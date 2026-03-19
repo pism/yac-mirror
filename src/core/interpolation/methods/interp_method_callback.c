@@ -11,10 +11,12 @@
 #include <string.h>
 
 #include "interpolation/methods/interp_method_internal.h"
+#include "interpolation/methods/interp_method_config_internal.h"
 #include "utils_core.h"
-#include "yac_mpi_internal.h"
 #include "ensure_array_size.h"
 #include "interpolation/methods/interp_method_callback.h"
+#include "yac_mpi_common.h"
+#include "yac_mpi_internal.h"
 
 struct tgt_request_data {
   uint64_t src_orig_pos;
@@ -536,4 +538,123 @@ void yac_interp_method_callback_get_compute_weights_callback(
   *compute_weights_callback = NULL;
   *user_data = NULL;
   return;
+}
+
+// --- Modular config struct and vtable for CHECK method ---
+
+struct yac_interp_method_config_callback {
+  struct interp_method_config_vtable const *vtable;
+  struct yac_interp_method_callback_config config;
+};
+
+static void interp_method_config_callback_delete(
+  struct interp_method_config *config) {
+  free(config);
+}
+
+static struct interp_method_config *
+interp_method_config_callback_copy(const struct interp_method_config *config) {
+  const struct yac_interp_method_config_callback *src =
+    (const struct yac_interp_method_config_callback *)config;
+  struct yac_interp_method_config_callback *dst =
+    xmalloc(sizeof(*dst));
+  dst->vtable = src->vtable;
+  dst->config = src->config;
+  return (struct interp_method_config *)dst;
+}
+
+static int interp_method_config_callback_compare(
+  void const *a_, void const *b_) {
+  struct yac_interp_method_config_callback const *a =
+    (struct yac_interp_method_config_callback const *)a_;
+  struct yac_interp_method_config_callback const *b =
+    (struct yac_interp_method_config_callback const *)b_;
+  // Compare user callback interpolation:
+  // func_compute_weights_key: string key for user weight callback
+  CHECK_STRING(config.func_compute_weights_key);
+  return 0;
+}
+
+// Returns the MPI pack size for a callback config
+static size_t interp_method_config_callback_get_pack_size(
+  struct interp_method_config const *config, MPI_Comm comm) {
+  const struct yac_interp_method_config_callback *config_callback =
+    (const struct yac_interp_method_config_callback *)config;
+  return yac_string_get_pack_size(
+    "interp_method_config_callback_get_pack_size",
+    config_callback->config.func_compute_weights_key, comm, 0);
+}
+
+// Packs a callback config into a buffer
+static void interp_method_config_callback_pack(
+  struct interp_method_config const *config,
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  const struct yac_interp_method_config_callback *config_callback =
+    (const struct yac_interp_method_config_callback *)config;
+  yac_string_pack(
+    "interp_method_config_callback_pack",
+    config_callback->config.func_compute_weights_key, buffer, buffer_size,
+    position, comm, 0);
+}
+
+// Copies a callback config to out_struct
+static void interp_method_config_callback_get(
+  struct interp_method_config const *config, void *out_struct) {
+  const struct yac_interp_method_config_callback *config_callback =
+    (const struct yac_interp_method_config_callback *)config;
+  *(struct yac_interp_method_callback_config *)out_struct =
+    config_callback->config;
+}
+
+// Gets interpolation method type
+static enum yac_interpolation_list interp_method_config_callback_get_type() {
+  return YAC_USER_CALLBACK;
+}
+
+static struct interp_method * interp_method_config_callback_generate(
+  struct interp_method_config const *config) {
+  const struct yac_interp_method_config_callback *config_callback =
+    (const struct yac_interp_method_config_callback *)config;
+  yac_func_compute_weights compute_weights_callback;
+  void *user_data;
+  yac_interp_method_callback_get_compute_weights_callback(
+    config_callback->config.func_compute_weights_key,
+    &compute_weights_callback, &user_data);
+  return yac_interp_method_callback_new(compute_weights_callback, user_data);
+}
+
+static struct interp_method_config_vtable
+  interp_method_config_vtable_callback = {
+  .delete = interp_method_config_callback_delete,
+  .copy = interp_method_config_callback_copy,
+  .compare = interp_method_config_callback_compare,
+  .get_pack_size = interp_method_config_callback_get_pack_size,
+  .pack = interp_method_config_callback_pack,
+  .get = interp_method_config_callback_get,
+  .get_type = interp_method_config_callback_get_type,
+  .generate = interp_method_config_callback_generate
+};
+
+struct interp_method_config * yac_interp_method_config_callback_new(
+  struct yac_interp_method_callback_config const *config) {
+    struct yac_interp_method_config_callback * config_callback =
+      xmalloc(1 * sizeof(*config_callback));
+    config_callback->vtable = &interp_method_config_vtable_callback;
+    config_callback->config = *config;
+    return (struct interp_method_config *)config_callback;
+}
+
+// Unpacks a callback config from a buffer
+struct interp_method_config *interp_method_config_callback_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  struct yac_interp_method_config_callback *config_callback =
+    xmalloc(sizeof(*config_callback));
+  config_callback->vtable = &interp_method_config_vtable_callback;
+  yac_string_n_unpack(
+    "interp_method_config_callback_unpack",
+    buffer, buffer_size, position,
+    config_callback->config.func_compute_weights_key,
+    YAC_MAX_ROUTINE_NAME_LENGTH, comm);
+  // set vtable pointer here if needed
+  return (struct interp_method_config *)config_callback;
 }

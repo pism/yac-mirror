@@ -28,15 +28,6 @@ enum yac_interp_file_on_success {
 #define YAC_INTERP_FILE_ON_SUCCESS_DEFAULT (YAC_INTERP_FILE_SUCCESS_CONT)
 
 /**
- * Configuration for file-based interpolation method
- */
-struct yac_interp_method_file_config {
-  const char *weight_file_name;
-  enum yac_interp_file_on_missing_file on_missing_file;
-  enum yac_interp_file_on_success on_success;
-};
-
-/**
  * Construtor for an interpolation method that reads in a weight file
  * @param[in] weight_file_name name of the weight file
  * @param[in] on_missing_file  specifies how YAC should behave if no file was
@@ -50,5 +41,37 @@ struct interp_method * yac_interp_method_file_new(
   enum yac_interp_file_on_success on_success);
 
 // YAC PUBLIC HEADER STOP
+
+// Modular config constructor for vtable-based config system
+
+/**
+ * Configuration for file-based interpolation method
+ */
+struct yac_interp_method_file_config {
+  char filename[YAC_MAX_FILE_NAME_LENGTH];
+  enum yac_interp_file_on_missing_file on_missing_file;
+  enum yac_interp_file_on_success on_success;
+};
+
+/**
+ * @brief Creates a new file-based interpolation method configuration.
+ *
+ * @param[in] config Pointer to the file-based interpolation method config structure
+ * @return Pointer to the created interp_method_config structure
+ */
+struct interp_method_config * yac_interp_method_config_file_new(
+  struct yac_interp_method_file_config const *config);
+
+/**
+ * @brief Unpacks a file-based interpolation method configuration from a buffer.
+ *
+ * @param[in] buffer      Buffer containing the packed configuration data
+ * @param[in] buffer_size Size of the buffer
+ * @param[in,out] position Current position in the buffer (will be updated)
+ * @param[in] comm        MPI communicator for parallel unpacking
+ * @return Pointer to the unpacked interp_method_config structure
+ */
+struct interp_method_config *interp_method_config_file_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 #endif // INTERP_METHOD_FILE_H

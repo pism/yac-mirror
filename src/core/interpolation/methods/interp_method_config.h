@@ -7,6 +7,7 @@
 
 #include "interp_method.h"
 
+// YAC PUBLIC HEADER START
 
 /**
  * Opaque type for interpolation method configuration.
@@ -80,11 +81,20 @@ void interp_method_config_get(
 	struct interp_method_config const *config, void *out_struct);
 
 /**
+ * Get the type identifier for this config.
+ * @param config Pointer to config.
+ * @return Interpolation method type identifier.
+ */
+enum yac_interpolation_list interp_method_config_get_type();
+
+/**
  * Generate interp_method instance from config.
  * @param config Pointer to config.
  * @return Newly allocated interp_method instance.
  */
 struct interp_method *interp_method_config_generate(
 	struct interp_method_config const *config);
+
+// YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_CONFIG_H

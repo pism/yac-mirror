@@ -12,6 +12,7 @@
 #include <string.h>
 
 #include "interpolation/methods/interp_method_internal.h"
+#include "interpolation/methods/interp_method_config_internal.h"
 #include "interpolation/methods/interp_method_utils.h"
 #include "interpolation/methods/interp_method_spmap.h"
 #include "ensure_array_size.h"
@@ -19,6 +20,7 @@
 #include "io_utils.h"
 #include "point_selection.h"
 #include "yac_mpi_internal.h"
+#include "yac_mpi_common.h"
 
 static size_t do_search_spmap(struct interp_method * method,
                               struct yac_interp_grid * interp_grid,
@@ -1989,4 +1991,150 @@ void yac_spmap_overwrite_configs_unpack(
   for (size_t i = 0; i < overwrite_config_count; ++i)
     (*overwrite_configs)[i] =
       yac_spmap_overwrite_config_unpack(buffer, buffer_size, position, comm);
+}
+
+// --- Modular config struct and vtable for CHECK method ---
+
+struct yac_interp_method_config_spmap {
+  struct interp_method_config_vtable const *vtable;
+  struct yac_interp_method_spmap_config config;
+};
+
+static void interp_method_config_spmap_delete(
+  struct interp_method_config *config) {
+  free(config);
+}
+
+static struct interp_method_config *
+interp_method_config_spmap_copy(const struct interp_method_config *config) {
+  const struct yac_interp_method_config_spmap *src =
+    (const struct yac_interp_method_config_spmap *)config;
+  struct yac_interp_method_config_spmap *dst =
+    xmalloc(sizeof(*dst));
+  dst->vtable = src->vtable;
+  dst->config.default_config =
+    (struct yac_interp_spmap_config const *)
+      yac_interp_spmap_config_copy(src->config.default_config);
+  dst->config.overwrite_configs =
+    (struct yac_spmap_overwrite_config const * const *)
+      yac_spmap_overwrite_configs_copy(
+        (struct yac_spmap_overwrite_config const * const *)
+          src->config.overwrite_configs);
+  return (struct interp_method_config *)dst;
+}
+
+static int interp_method_config_spmap_compare(
+  void const *a_, void const *b_) {
+  struct yac_interp_method_config_spmap const *a =
+    (struct yac_interp_method_config_spmap const *)a_;
+  struct yac_interp_method_config_spmap const *b =
+    (struct yac_interp_method_config_spmap const *)b_;
+  // 1. Compare the default configuration for source-to-target mapping
+  CHECK_STRUCT(config.default_config, yac_interp_spmap_config_compare);
+  // 2. Compare presence/absence of overwrite config lists
+  //    (NULL means no overwrites defined)
+  CHECK_NULL_POINTER(config.overwrite_configs);
+  // 3. If overwrite configs exist, compare each entry in order
+  if (a->config.overwrite_configs != NULL) {
+    for (size_t i = 0;
+         (a->config.overwrite_configs[i] != NULL) ||
+         (b->config.overwrite_configs[i] != NULL); ++i) {
+      // Compare presence/absence of each overwrite config
+      CHECK_NULL_POINTER(config.overwrite_configs[i]);
+      // Compare the actual overwrite config content
+      CHECK_STRUCT(config.overwrite_configs[i],
+                   yac_spmap_overwrite_config_compare);
+    }
+  }
+  return 0;
+}
+
+// Returns the MPI pack size for a spmap config
+static size_t interp_method_config_spmap_get_pack_size(
+  struct interp_method_config const *config, MPI_Comm comm) {
+  const struct yac_interp_method_config_spmap *config_spmap =
+    (const struct yac_interp_method_config_spmap *)config;
+  size_t default_config_pack_size =
+    yac_interp_spmap_config_get_pack_size(
+      config_spmap->config.default_config, comm);
+  size_t overwrite_configs_pack_size =
+    yac_spmap_overwrite_configs_get_pack_size(
+      (struct yac_spmap_overwrite_config const * const *)
+        config_spmap->config.overwrite_configs, comm);
+  return default_config_pack_size + overwrite_configs_pack_size;
+}
+
+// Packs a spmap config into a buffer
+static void interp_method_config_spmap_pack(
+  struct interp_method_config const *config,
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  const struct yac_interp_method_config_spmap *config_spmap =
+    (const struct yac_interp_method_config_spmap *)config;
+  yac_interp_spmap_config_pack(
+    config_spmap->config.default_config, buffer, buffer_size, position, comm);
+  yac_spmap_overwrite_configs_pack(
+    (struct yac_spmap_overwrite_config const * const *)
+      config_spmap->config.overwrite_configs,
+      buffer, buffer_size, position, comm);
+}
+
+// Copies the internal config struct to out_struct
+static void interp_method_config_spmap_get(
+  struct interp_method_config const *config, void *out_struct) {
+  const struct yac_interp_method_config_spmap *config_spmap =
+    (const struct yac_interp_method_config_spmap *)config;
+  *(struct yac_interp_method_spmap_config *)out_struct = config_spmap->config;
+}
+
+// Gets interpolation method typed_config_hcsbb_get_type
+static enum yac_interpolation_list interp_method_config_spmap_get_type() {
+  return YAC_SOURCE_TO_TARGET_MAP;
+}
+
+static struct interp_method * interp_method_config_spmap_generate(
+  struct interp_method_config const *config) {
+  const struct yac_interp_method_config_spmap *config_spmap =
+    (const struct yac_interp_method_config_spmap *)config;
+  return yac_interp_method_spmap_new(
+    config_spmap->config.default_config,
+    config_spmap->config.overwrite_configs);
+}
+
+static struct interp_method_config_vtable interp_method_config_vtable_spmap = {
+  .delete = interp_method_config_spmap_delete,
+  .copy = interp_method_config_spmap_copy,
+  .compare = interp_method_config_spmap_compare,
+  .get_pack_size = interp_method_config_spmap_get_pack_size,
+  .pack = interp_method_config_spmap_pack,
+  .get = interp_method_config_spmap_get,
+  .get_type = interp_method_config_spmap_get_type,
+  .generate = interp_method_config_spmap_generate
+};
+
+struct interp_method_config * yac_interp_method_config_spmap_new(
+  struct yac_interp_method_spmap_config const *config) {
+  struct yac_interp_method_config_spmap * config_spmap =
+    xmalloc(1 * sizeof(*config_spmap));
+  config_spmap->vtable = &interp_method_config_vtable_spmap;
+  config_spmap->config = *config;
+  return (struct interp_method_config *)config_spmap;
+}
+
+// Unpacks a spmap config from a buffer
+struct interp_method_config *interp_method_config_spmap_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  struct yac_interp_method_config_spmap *config_spmap =
+    xmalloc(sizeof(*config_spmap));
+  config_spmap->vtable = &interp_method_config_vtable_spmap;
+  struct yac_interp_spmap_config * default_config;
+  yac_interp_spmap_config_unpack(
+    buffer, buffer_size, position, &default_config, comm);
+  struct yac_spmap_overwrite_config ** overwrite_configs;
+  yac_spmap_overwrite_configs_unpack(
+    buffer, buffer_size, position, &overwrite_configs, comm);
+  config_spmap->config.default_config =
+    (struct yac_interp_spmap_config const *)default_config;
+  config_spmap->config.overwrite_configs =
+    (struct yac_spmap_overwrite_config const * const *)overwrite_configs;
+  return (struct interp_method_config *)config_spmap;
 }

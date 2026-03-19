@@ -93,8 +93,32 @@ struct yac_interp_method_dnn_config {
  * @remarks When using YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA, the target field
  *          location must be YAC_LOC_CELL.
  */
-struct interp_method * yac_interp_method_dnn_new(struct yac_interp_method_dnn_config config);
+struct interp_method * yac_interp_method_dnn_new(
+  struct yac_interp_method_dnn_config config);
 
 // YAC PUBLIC HEADER STOP
+
+// Modular config constructor for vtable-based config system
+
+/**
+ * @brief Creates a new distance-to-nearest-neighbor interpolation method configuration.
+ *
+ * @param[in] config Pointer to the dnn interpolation method config structure
+ * @return Pointer to the created interp_method_config structure
+ */
+struct interp_method_config * yac_interp_method_config_dnn_new(
+  struct yac_interp_method_dnn_config const *config);
+
+/**
+ * @brief Unpacks a distance-to-nearest-neighbor interpolation method configuration from a buffer.
+ *
+ * @param[in] buffer      Buffer containing the packed configuration data
+ * @param[in] buffer_size Size of the buffer
+ * @param[in,out] position Current position in the buffer (will be updated)
+ * @param[in] comm        MPI communicator for parallel unpacking
+ * @return Pointer to the unpacked interp_method_config structure
+ */
+struct interp_method_config *interp_method_config_dnn_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 #endif // INTERP_METHOD_DNN_H

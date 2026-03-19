@@ -5,86 +5,99 @@
 #include "interpolation/methods/interp_method_config.h"
 #include "interpolation/methods/interp_method_config_internal.h"
 #include "tests.h"
+#include "interpolation/methods/interp_method_avg.h"
 
-static struct interp_method_config *interp_method_config_dummy_create(void);
+/**
+ * \file
+ * \brief Unit tests for interp_method_config
+ *        (interpolation method configuration)
+ *
+ * \test
+ *   Basic test for interp_method_config.
+ */
 
 int main(void) {
-  struct interp_method_config *config =
-    interp_method_config_dummy_create();
-  if (!config) PUT_ERR("dummy_create failed");
 
-  // Test vtable dispatch
-  struct interp_method_config *copy = interp_method_config_copy(config);
-  if (!copy) PUT_ERR("copy failed");
+  MPI_Init(NULL, NULL);
 
-  if (interp_method_config_compare(config, copy) != 0)
-    PUT_ERR("compare failed");
-  if (interp_method_config_get_pack_size(config, MPI_COMM_NULL) != 0)
-    PUT_ERR("get_pack_size failed");
-  interp_method_config_pack(config, NULL, 0, NULL, MPI_COMM_NULL);
-  interp_method_config_get(config, NULL);
-  if (interp_method_config_generate(config) != NULL)
-    PUT_ERR("generate should return NULL");
+  { // Basic test with average interpolation method configuration
+    struct yac_interp_method_avg_config avg_cfg = {
+      .weight_type = YAC_INTERP_AVG_ARITHMETIC,
+      .partial_coverage = 0
+    };
+    struct interp_method_config *config =
+      yac_interp_method_config_avg_new(&avg_cfg);
+    if (!config) PUT_ERR("avg_create failed");
 
-  interp_method_config_delete(copy);
-  interp_method_config_delete(config);
+    // Test copy
+    struct interp_method_config *copy = interp_method_config_copy(config);
+    if (!copy) PUT_ERR("copy failed");
 
-  printf("interp_method_config dummy test passed.\n");
+    // Test compare (identical)
+    if (interp_method_config_compare(config, copy) != 0)
+      PUT_ERR("compare failed");
+
+    // Test compare (different partial_coverage)
+    struct yac_interp_method_avg_config avg_cfg2 = {
+      .weight_type = YAC_INTERP_AVG_ARITHMETIC,
+      .partial_coverage = 1
+    };
+    struct interp_method_config *config2 =
+      yac_interp_method_config_avg_new(&avg_cfg2);
+    if (!config2) PUT_ERR("avg_create failed (config2)");
+    if (interp_method_config_compare(config, config2) == 0)
+      PUT_ERR("compare should detect difference");
+    interp_method_config_delete(config2);
+
+
+    // Extract config and compare to avg_cfg
+    struct yac_interp_method_avg_config extracted_cfg;
+    interp_method_config_get(config, &extracted_cfg);
+    if (extracted_cfg.weight_type != avg_cfg.weight_type ||
+        extracted_cfg.partial_coverage != avg_cfg.partial_coverage)
+      PUT_ERR("config_get did not return expected values");
+
+    struct interp_method * interp_stack[2] =
+      {interp_method_config_generate(config), NULL};
+    if (interp_stack[0] == NULL) PUT_ERR("generate should not return NULL");
+
+    yac_interp_method_delete(interp_stack);
+    interp_method_config_delete(copy);
+    interp_method_config_delete(config);
+  }
+
+  { // Basic test for pack/unpack with average config
+    struct yac_interp_method_avg_config avg_cfg = {
+      .weight_type = YAC_INTERP_AVG_ARITHMETIC,
+      .partial_coverage = 0
+    };
+    struct interp_method_config *send_config =
+      yac_interp_method_config_avg_new(&avg_cfg);
+    if (!send_config) PUT_ERR("avg_create failed");
+    size_t pack_size =
+      interp_method_config_get_pack_size(send_config, MPI_COMM_SELF);
+    int mpi_pack_size = (int)pack_size;
+    void *sendbuf = malloc(mpi_pack_size);
+    void *recvbuf = malloc(mpi_pack_size);
+    int pos = 0;
+    interp_method_config_pack(
+      send_config, sendbuf, mpi_pack_size, &pos, MPI_COMM_SELF);
+    MPI_Sendrecv(
+      sendbuf, mpi_pack_size, MPI_PACKED, 0, 0,
+      recvbuf, mpi_pack_size, MPI_PACKED, 0, 0,
+      MPI_COMM_SELF, MPI_STATUS_IGNORE);
+    int rpos = 0;
+    struct interp_method_config *recv_config =
+      interp_method_config_unpack(recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
+    if (!recv_config) PUT_ERR("avg_unpack failed");
+    if (interp_method_config_compare(send_config, recv_config) != 0)
+      PUT_ERR("compare failed");
+    free(sendbuf);
+    free(recvbuf);
+    interp_method_config_delete(send_config);
+    interp_method_config_delete(recv_config);
+  }
+
+  MPI_Finalize();
   return TEST_EXIT_CODE;
 }
-
-// Dummy vtable and constructor for test
-static void dummy_delete(struct interp_method_config *config);
-static struct interp_method_config *dummy_copy(
-  struct interp_method_config const *config);
-static int dummy_compare(const void *a, const void *b);
-static size_t dummy_get_pack_size(
-  struct interp_method_config const *config, MPI_Comm comm);
-static void dummy_pack(
-  struct interp_method_config const *config, void *buffer, int buffer_size,
-  int *position, MPI_Comm comm);
-static struct interp_method_config *dummy_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm);
-static void dummy_get(
-  struct interp_method_config const *config, void *out_struct);
-static struct interp_method *dummy_generate(
-  struct interp_method_config const *config);
-static const struct interp_method_config_vtable dummy_vtable = {
-  .delete = dummy_delete,
-  .copy = dummy_copy,
-  .compare = dummy_compare,
-  .get_pack_size = dummy_get_pack_size,
-  .pack = dummy_pack,
-  .unpack = dummy_unpack,
-  .get = dummy_get,
-  .generate = dummy_generate
-};
-struct interp_method_config_dummy {
-  struct interp_method_config_vtable const * vtable;
-};
-static struct interp_method_config *interp_method_config_dummy_create(void) {
-  struct interp_method_config_dummy *config = malloc(sizeof(*config));
-  config->vtable = &dummy_vtable;
-  return (struct interp_method_config *)config;
-}
-static void dummy_delete(struct interp_method_config *config) {
-  free((void*)config);
-}
-static struct interp_method_config *dummy_copy(
-  struct interp_method_config const *config) {
-  struct interp_method_config_dummy *copy = malloc(sizeof(*copy));
-  copy->vtable = &dummy_vtable;
-  return (struct interp_method_config*)copy;
-}
-static int dummy_compare(const void *a, const void *b) { return 0; }
-static size_t dummy_get_pack_size(
-  struct interp_method_config const *config, MPI_Comm comm) {return 0; }
-static void dummy_pack(
-  struct interp_method_config const *config, void *buffer, int buffer_size,
-  int *position, MPI_Comm comm) {}
-static struct interp_method_config *dummy_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) { return NULL; }
-static void dummy_get(
-  struct interp_method_config const *config, void *out_struct) {}
-static struct interp_method *dummy_generate(
-  struct interp_method_config const *config) { return NULL; }

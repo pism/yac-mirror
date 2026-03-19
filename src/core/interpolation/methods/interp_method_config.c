@@ -2,64 +2,130 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "interp_method_config.h"
 #include "interp_method_config_internal.h"
+#include "interp_method_avg.h"
+#include "interp_method_check.h"
+#include "interp_method_conserv.h"
+#include "interp_method_creep.h"
+#include "interp_method_ncc.h"
+#include "interp_method_nnn.h"
+#include "interp_method_dnn.h"
+#include "interp_method_fixed.h"
+#include "interp_method_file.h"
+#include "interp_method_hcsbb.h"
+#include "interp_method_spmap.h"
+#include "interp_method_callback.h"
+#include "yac_assert.h"
 #include <stdlib.h>
 
-struct interp_method_config {
-  struct interp_method_config_vtable const *vtable;
-  // method-specific config data follows (opaque)
-};
+#define YAC_ASSERT_VTABLE_FUNC(CONFIG, FUNC) \
+  YAC_ASSERT((CONFIG)->vtable, \
+    "ERROR(interp_method_config_" #FUNC "): vtable is NULL"); \
+  YAC_ASSERT((CONFIG)->vtable->FUNC, \
+    "ERROR(interp_method_config_" #FUNC "): " #FUNC " function pointer is NULL")
 
 void interp_method_config_delete(struct interp_method_config *config) {
-  if (config && config->vtable && config->vtable->delete)
+  if (config) {
+    YAC_ASSERT_VTABLE_FUNC(config, delete);
     config->vtable->delete(config);
+  }
 }
 
 struct interp_method_config *interp_method_config_copy(
     const struct interp_method_config *config) {
-  if (config && config->vtable && config->vtable->copy)
+  if (config) {
+    YAC_ASSERT_VTABLE_FUNC(config, copy);
     return config->vtable->copy(config);
+  }
   return NULL;
 }
 
 int interp_method_config_compare(
     const struct interp_method_config *a,
     const struct interp_method_config *b) {
-  if (a && b && a->vtable && b->vtable && a->vtable->compare)
-    return a->vtable->compare(a, b);
-  return 0;
+  YAC_ASSERT(
+    a && b, "ERROR(interp_method_config_compare): a or b is undefined");
+  YAC_ASSERT_VTABLE_FUNC(a, get_type);
+  YAC_ASSERT_VTABLE_FUNC(b, get_type);
+  enum yac_interpolation_list a_type = a->vtable->get_type(a);
+  enum yac_interpolation_list b_type = a->vtable->get_type(b);
+  if (a_type != b_type) {
+    return ((a_type > b_type) - (a_type < b_type));
+  }
+  YAC_ASSERT_VTABLE_FUNC(a, compare);
+  YAC_ASSERT_VTABLE_FUNC(b, compare);
+  return a->vtable->compare(a, b);
 }
 
 size_t interp_method_config_get_pack_size(
     const struct interp_method_config *config, MPI_Comm comm) {
-  if (config && config->vtable && config->vtable->get_pack_size)
-    return config->vtable->get_pack_size(config, comm);
-  return 0;
+  int type_size = 0;
+  MPI_Pack_size(1, MPI_INT, comm, &type_size);
+  if (config) {
+    YAC_ASSERT_VTABLE_FUNC(config, get_pack_size);
+    return (size_t)type_size + config->vtable->get_pack_size(config, comm);
+  }
+  return (size_t)type_size;
 }
 
 void interp_method_config_pack(
     const struct interp_method_config *config,
     void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  if (config && config->vtable && config->vtable->pack)
+  int type;
+  if (config) {
+    YAC_ASSERT_VTABLE_FUNC(config, get_type);
+    type = (int)config->vtable->get_type(config);
+  } else {
+    type = YAC_UNDEFINED;
+  }
+  MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm);
+  if (config) {
+    YAC_ASSERT_VTABLE_FUNC(config, pack);
     config->vtable->pack(config, buffer, buffer_size, position, comm);
+  }
 }
 
 struct interp_method_config *interp_method_config_unpack(
     void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  // This must be dispatched by method type externally
-  return NULL;
+  int type;
+  MPI_Unpack(buffer, buffer_size, position, &type, 1, MPI_INT, comm);
+  switch ((enum yac_interpolation_list)type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(interp_method_config_unpack): invalid method type");
+#define YAC_INTERP_METHOD_DISPATCH(ENUM_TYPE, TYPE) \
+    case (ENUM_TYPE): \
+      return interp_method_config_ ## TYPE ## _unpack( \
+               buffer, buffer_size, position, comm);
+    YAC_INTERP_METHOD_DISPATCH(YAC_CONSERVATIVE, conserv)
+    YAC_INTERP_METHOD_DISPATCH(YAC_AVERAGE, avg)
+    YAC_INTERP_METHOD_DISPATCH(YAC_USER_CALLBACK, callback)
+    YAC_INTERP_METHOD_DISPATCH(YAC_CHECK, check)
+    YAC_INTERP_METHOD_DISPATCH(YAC_CREEP, creep)
+    YAC_INTERP_METHOD_DISPATCH(YAC_DISTANCE_NEAREST_NEIGHBOR, dnn)
+    YAC_INTERP_METHOD_DISPATCH(YAC_USER_FILE, file)
+    YAC_INTERP_METHOD_DISPATCH(YAC_FIXED_VALUE, fixed)
+    YAC_INTERP_METHOD_DISPATCH(YAC_BERNSTEIN_BEZIER, hcsbb)
+    YAC_INTERP_METHOD_DISPATCH(YAC_NEAREST_CORNER_CELLS, ncc)
+    YAC_INTERP_METHOD_DISPATCH(YAC_N_NEAREST_NEIGHBOR, nnn)
+    YAC_INTERP_METHOD_DISPATCH(YAC_SOURCE_TO_TARGET_MAP, spmap)
+#undef YAC_INTERP_METHOD_DISPATCH
+    case (YAC_UNDEFINED): return NULL;
+  }
 }
 
 void interp_method_config_get(
     const struct interp_method_config *config, void *out_struct) {
-  if (config && config->vtable && config->vtable->get)
+  if (config) {
+    YAC_ASSERT_VTABLE_FUNC(config, get);
     config->vtable->get(config, out_struct);
+  }
 }
 
 struct interp_method *interp_method_config_generate(
     const struct interp_method_config *config) {
-  if (config && config->vtable && config->vtable->generate)
+  if (config) {
+    YAC_ASSERT_VTABLE_FUNC(config, generate);
     return config->vtable->generate(config);
+  }
   return NULL;
 }

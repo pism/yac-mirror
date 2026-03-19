@@ -28,16 +28,6 @@ enum yac_interp_method_conserv_normalisation {
 #define YAC_INTERP_CONSERV_NORMALISATION_DEFAULT (0)
 
 /**
- * Configuration for conservative interpolation method
- */
-struct yac_interp_method_conserv_config {
-  int order;
-  int enforced_conserv;
-  int partial_coverage;
-  enum yac_interp_method_conserv_normalisation normalisation;
-};
-
-/**
  * constructor for an interpolation method of type interp_method_conserv
  * @param[in] order            1st or 2nd order remapping
  * @param[in] enforced_conserv enforce conservation by correcting truncation errors
@@ -55,5 +45,38 @@ struct interp_method * yac_interp_method_conserv_new(
   enum yac_interp_method_conserv_normalisation normalisation);
 
 // YAC PUBLIC HEADER STOP
+
+// Modular config constructor for vtable-based config system
+
+/**
+ * Configuration for conservative interpolation method
+ */
+struct yac_interp_method_conserv_config {
+  int order;
+  int enforced_conserv;
+  int partial_coverage;
+  enum yac_interp_method_conserv_normalisation normalisation;
+};
+
+/**
+ * @brief Creates a new conservative interpolation method configuration.
+ *
+ * @param[in] config Pointer to the conservative interpolation method config structure
+ * @return Pointer to the created interp_method_config structure
+ */
+struct interp_method_config * yac_interp_method_config_conserv_new(
+  struct yac_interp_method_conserv_config const *config);
+
+/**
+ * @brief Unpacks a conservative interpolation method configuration from a buffer.
+ *
+ * @param[in] buffer      Buffer containing the packed configuration data
+ * @param[in] buffer_size Size of the buffer
+ * @param[in,out] position Current position in the buffer (will be updated)
+ * @param[in] comm        MPI communicator for parallel unpacking
+ * @return Pointer to the unpacked interp_method_config structure
+ */
+struct interp_method_config *interp_method_config_conserv_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 #endif // INTERP_METHOD_CONSERV_H

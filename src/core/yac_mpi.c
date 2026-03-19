@@ -719,6 +719,33 @@ char * yac_string_unpack(
   return string;
 }
 
+// Unpack a string of known maximum length from an MPI buffer
+void yac_string_n_unpack(
+  const char *caller,
+  void * buffer, int buffer_size, int * position,
+  char * string, int max_string_len, MPI_Comm comm) {
+
+  int string_len;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &string_len, 1, MPI_INT, comm), comm);
+
+  YAC_ASSERT_F(
+    string_len >= 0,
+    "ERROR(%s): invalid string length", caller);
+
+  YAC_ASSERT_F(
+    string_len < max_string_len,
+    "ERROR(%s): string length too long", caller);
+
+  if (string_len > 0)
+    yac_mpi_call(
+      MPI_Unpack(
+        buffer, buffer_size, position, string, string_len, MPI_CHAR, comm),
+      comm);
+  string[string_len] = '\0';
+}
+
 /*
  * Local Variables:
  * c-basic-offset: 2

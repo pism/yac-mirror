@@ -10,9 +10,12 @@
 #include <string.h>
 
 #include "interpolation/methods/interp_method_internal.h"
+#include "interpolation/methods/interp_method_config_internal.h"
 #include "utils_core.h"
 #include "ensure_array_size.h"
 #include "interpolation/methods/interp_method_check.h"
+#include "yac_mpi_common.h"
+#include "yac_mpi_internal.h"
 
 static size_t do_search_check(struct interp_method * method,
                               struct yac_interp_grid * interp_grid,
@@ -184,4 +187,141 @@ void yac_interp_method_check_buf_free() {
   callback_lookup_table = NULL;
   callback_lookup_table_array_size = 0;
   callback_lookup_table_size = 0;
+}
+
+// --- Modular config struct and vtable for CHECK method ---
+
+struct yac_interp_method_config_check {
+  struct interp_method_config_vtable const *vtable;
+  struct yac_interp_method_check_config config;
+};
+
+static void interp_method_config_check_delete(
+  struct interp_method_config *config) {
+    free(config);
+}
+
+static struct interp_method_config *
+interp_method_config_check_copy(const struct interp_method_config *config) {
+  const struct yac_interp_method_config_check *src =
+    (const struct yac_interp_method_config_check *)config;
+  struct yac_interp_method_config_check *dst =
+    xmalloc(sizeof(*dst));
+  dst->vtable = src->vtable;
+  dst->config = src->config;
+  return (struct interp_method_config *)dst;
+}
+
+static int interp_method_config_check_compare(
+  void const *a_, void const *b_) {
+  struct yac_interp_method_config_check const *a =
+    (struct yac_interp_method_config_check const *)a_;
+  struct yac_interp_method_config_check const *b =
+    (struct yac_interp_method_config_check const *)b_;
+  // Compare check method configuration:
+  // 1. constructor_key: identifies the constructor callback
+  CHECK_STRING(config.constructor_key);
+  // 2. do_search_key: identifies the do_search callback
+  CHECK_STRING(config.do_search_key);
+  return 0;
+}
+
+// Returns the MPI pack size for a check config
+static size_t interp_method_config_check_get_pack_size(
+  struct interp_method_config const *config, MPI_Comm comm) {
+  const struct yac_interp_method_config_check *config_check =
+    (const struct yac_interp_method_config_check *)config;
+  size_t constructor_key_pack_size = yac_string_get_pack_size(
+    "interp_method_config_check_get_pack_size",
+    config_check->config.constructor_key, comm, 0);
+  size_t do_search_key_pack_size = yac_string_get_pack_size(
+    "interp_method_config_check_get_pack_size",
+    config_check->config.do_search_key, comm, 0);
+  return constructor_key_pack_size + do_search_key_pack_size;
+}
+
+// Packs a check config into a buffer
+static void interp_method_config_check_pack(
+  struct interp_method_config const *config,
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  const struct yac_interp_method_config_check *config_check =
+    (const struct yac_interp_method_config_check *)config;
+  yac_string_pack(
+    "interp_method_config_check_pack",
+    config_check->config.constructor_key,
+    buffer, buffer_size, position, comm, 0);
+  yac_string_pack(
+    "interp_method_config_check_pack",
+    config_check->config.do_search_key,
+    buffer, buffer_size, position, comm, 0);
+}
+
+// Copies the internal config struct to out_struct
+static void interp_method_config_check_get(
+  struct interp_method_config const *config, void *out_struct) {
+  const struct yac_interp_method_config_check *config_check =
+    (const struct yac_interp_method_config_check *)config;
+  *(struct yac_interp_method_check_config *)out_struct = config_check->config;
+}
+
+// Gets interpolation method typed_config_hcsbb_get_type(
+static enum yac_interpolation_list interp_method_config_check_get_type() {
+  return YAC_CHECK;
+}
+
+static struct interp_method * interp_method_config_check_generate(
+  struct interp_method_config const *config) {
+  const struct yac_interp_method_config_check *config_check =
+    (const struct yac_interp_method_config_check *)config;
+  func_constructor constructor_callback;
+  void *constructor_user_data;
+  func_do_search do_search_callback;
+  void *do_search_user_data;
+  yac_interp_method_check_get_constructor_callback(
+    config_check->config.constructor_key,
+    &constructor_callback, &constructor_user_data);
+  yac_interp_method_check_get_do_search_callback(
+    config_check->config.do_search_key,
+    &do_search_callback, &do_search_user_data);
+  return yac_interp_method_check_new(
+    constructor_callback, constructor_user_data,
+    do_search_callback, do_search_user_data);
+}
+
+static struct interp_method_config_vtable interp_method_config_vtable_check = {
+  .delete = interp_method_config_check_delete,
+  .copy = interp_method_config_check_copy,
+  .compare = interp_method_config_check_compare,
+  .get_pack_size = interp_method_config_check_get_pack_size,
+  .pack = interp_method_config_check_pack,
+  .get = interp_method_config_check_get,
+  .get_type = interp_method_config_check_get_type,
+  .generate = interp_method_config_check_generate
+};
+
+struct interp_method_config * yac_interp_method_config_check_new(
+  struct yac_interp_method_check_config const *config) {
+    struct yac_interp_method_config_check * config_check =
+      xmalloc(1 * sizeof(*config_check));
+    config_check->vtable = &interp_method_config_vtable_check;
+    config_check->config = *config;
+    return (struct interp_method_config *)config_check;
+}
+
+// Unpacks a check config from a buffer
+struct interp_method_config *interp_method_config_check_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  struct yac_interp_method_config_check *config_check =
+    xmalloc(sizeof(*config_check));
+  config_check->vtable = &interp_method_config_vtable_check;
+  yac_string_n_unpack(
+    "interp_method_config_check_unpack",
+    buffer, buffer_size, position, config_check->config.constructor_key,
+    YAC_MAX_ROUTINE_NAME_LENGTH, comm);
+  yac_string_n_unpack(
+    "interp_method_config_check_unpack",
+    buffer, buffer_size, position, config_check->config.do_search_key,
+    YAC_MAX_ROUTINE_NAME_LENGTH, comm);
+  // set vtable pointer here if needed
+  return (struct interp_method_config *)config_check;
 }

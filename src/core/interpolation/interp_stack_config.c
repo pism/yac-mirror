@@ -849,30 +849,7 @@ void yac_interp_stack_config_pack(
       interp_stack->config + i, buffer, buffer_size, position, comm);
 }
 
-static void yac_interp_stack_config_unpack_n_string(
-  void * buffer, int buffer_size, int * position,
-  char * string, int max_string_len, MPI_Comm comm) {
 
-  int string_len;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &string_len, 1, MPI_INT, comm), comm);
-
-  YAC_ASSERT(
-    string_len >= 0,
-    "ERROR(yac_interp_stack_config_unpack_n_string): invalid string length")
-
-  YAC_ASSERT(
-    string_len < max_string_len,
-    "ERROR(yac_interp_stack_config_unpack_n_string): string length to long")
-
-  if (string_len > 0)
-    yac_mpi_call(
-      MPI_Unpack(
-        buffer, buffer_size, position, string, string_len, MPI_CHAR, comm),
-      comm);
-  string[string_len] = '\0';
-}
 
 static void yac_interp_stack_config_unpack_entry(
   void * buffer, int buffer_size, int * position,
@@ -989,16 +966,19 @@ static void yac_interp_stack_config_unpack_entry(
         comm);
       entry->user_file.on_success =
         (enum yac_interp_file_on_success)on_success;
-      yac_interp_stack_config_unpack_n_string(
+      yac_string_n_unpack(
+        "yac_interp_stack_config_unpack_entry",
         buffer, buffer_size, position,
         entry->user_file.filename, YAC_MAX_FILE_NAME_LENGTH, comm);
       break;
     }
     case (YAC_CHECK): {
-      yac_interp_stack_config_unpack_n_string(
+      yac_string_n_unpack(
+        "yac_interp_stack_config_unpack_entry",
         buffer, buffer_size, position,
         entry->check.constructor_key, YAC_MAX_ROUTINE_NAME_LENGTH, comm);
-      yac_interp_stack_config_unpack_n_string(
+      yac_string_n_unpack(
+        "yac_interp_stack_config_unpack_entry",
         buffer, buffer_size, position,
         entry->check.do_search_key, YAC_MAX_ROUTINE_NAME_LENGTH, comm);
       break;
@@ -1011,7 +991,8 @@ static void yac_interp_stack_config_unpack_entry(
       break;
     }
     case (YAC_USER_CALLBACK): {
-      yac_interp_stack_config_unpack_n_string(
+      yac_string_n_unpack(
+        "yac_interp_stack_config_unpack_entry",
         buffer, buffer_size, position,
         entry->user_callback.func_compute_weights_key,
         YAC_MAX_ROUTINE_NAME_LENGTH, comm);

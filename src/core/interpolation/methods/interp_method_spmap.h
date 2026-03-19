@@ -35,11 +35,6 @@ enum yac_interp_spmap_cell_area_provider {
 
 struct yac_interp_spmap_config;
 
-// Modular config struct for vtable-based config system
-struct yac_interp_method_spmap_config {
-  struct yac_interp_spmap_config const * default_config;
-  struct yac_spmap_overwrite_config const * const * overwrite_configs;
-};
 struct yac_spmap_overwrite_config;
 struct yac_spmap_scale_config;
 struct yac_spmap_cell_area_config;
@@ -322,6 +317,35 @@ struct yac_interp_spmap_config const *
     struct yac_spmap_overwrite_config const * overwrite_config);
 
 // YAC PUBLIC HEADER STOP
+
+// Modular config constructor for vtable-based config system
+
+// Modular config struct for vtable-based config system
+struct yac_interp_method_spmap_config {
+  struct yac_interp_spmap_config const * default_config;
+  struct yac_spmap_overwrite_config const * const * overwrite_configs;
+};
+
+/**
+ * @brief Creates a new spmap interpolation method configuration.
+ *
+ * @param[in] config Pointer to the spmap interpolation method config structure
+ * @return Pointer to the created interp_method_config structure
+ */
+struct interp_method_config * yac_interp_method_config_spmap_new(
+  struct yac_interp_method_spmap_config const *config);
+
+/**
+ * @brief Unpacks a spmap interpolation method configuration from a buffer.
+ *
+ * @param[in] buffer      Buffer containing the packed configuration data
+ * @param[in] buffer_size Size of the buffer
+ * @param[in,out] position Current position in the buffer (will be updated)
+ * @param[in] comm        MPI communicator for parallel unpacking
+ * @return Pointer to the unpacked interp_method_config structure
+ */
+struct interp_method_config *interp_method_config_spmap_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 //------------------------------------------------------------------------------
 // some utility rouines for datatypes associated with spmap

@@ -11,9 +11,11 @@
 #include <float.h>
 
 #include "interpolation/methods/interp_method_internal.h"
+#include "interpolation/methods/interp_method_config_internal.h"
 #include "interpolation/methods/interp_method_dnn.h"
 #include "interpolation/methods/interp_method_utils.h"
 #include "area.h"
+#include "yac_mpi_common.h"
 
 static size_t do_search_dnn(struct interp_method * method,
                             struct yac_interp_grid * interp_grid,
@@ -331,4 +333,227 @@ struct interp_method * yac_interp_method_dnn_new(struct yac_interp_method_dnn_co
 
 static void delete_dnn(struct interp_method * method) {
   free(method);
+}
+
+// --- Modular config struct and vtable for CHECK method ---
+
+struct yac_interp_method_config_dnn {
+  struct interp_method_config_vtable const *vtable;
+  struct yac_interp_method_dnn_config config;
+};
+
+static void interp_method_config_dnn_delete(
+  struct interp_method_config *config) {
+  free(config);
+}
+
+static struct interp_method_config *
+interp_method_config_dnn_copy(const struct interp_method_config *config) {
+  const struct yac_interp_method_config_dnn *src =
+    (const struct yac_interp_method_config_dnn *)config;
+  struct yac_interp_method_config_dnn *dst =
+    xmalloc(sizeof(*dst));
+  dst->vtable = src->vtable;
+  dst->config = src->config;
+  return (struct interp_method_config *)dst;
+}
+
+static int interp_method_config_dnn_compare(
+  void const *a_, void const *b_) {
+  struct yac_interp_method_config_dnn const *a =
+    (struct yac_interp_method_config_dnn const *)a_;
+  struct yac_interp_method_config_dnn const *b =
+    (struct yac_interp_method_config_dnn const *)b_;
+  // Compare distance-based nearest neighbor interpolation options:
+  // 1. Weighting type (AVG, DIST, GAUSS, RBF, ...)
+  CHECK_ENUM(config.type);
+  // 2. Search distance type (fixed or cell-area scaled)
+  CHECK_ENUM(config.search_distance_type);
+  // 3. Compare search distance value (fixed or scale, with tolerance)
+  switch (a->config.search_distance_type) {
+        YAC_UNREACHABLE_DEFAULT(
+          "ERROR(interp_method_config_dnn_compare): "
+          "invalid distance-nearest-neighbour search distance type");
+    case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
+      CHECK_ANGLE(config.search_distance.fixed);
+      break;
+    case YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA:
+      CHECK_ANGLE(config.search_distance.scale);
+      break;
+  }
+  // 4. Compare scale parameter for GAUSS/RBF types
+  switch (a->config.type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(interp_method_config_dnn_compare): "
+      "invalid distance-nearest-neighbour search distance type");
+    case YAC_INTERP_DNN_WEIGHT_GAUSS:
+      CHECK_DOUBLE(config.scale.gauss);
+      break;
+    case YAC_INTERP_DNN_WEIGHT_RBF:
+      CHECK_DOUBLE(config.scale.rbf);
+      break;
+    case YAC_INTERP_DNN_WEIGHT_AVG: {__attribute__((fallthrough));}
+    case YAC_INTERP_DNN_WEIGHT_DIST:
+      // nothing to compare
+      break;
+  }
+  return 0;
+}
+
+// Returns the MPI pack size for a dnn config
+static size_t interp_method_config_dnn_get_pack_size(
+  struct interp_method_config const *config, MPI_Comm comm) {
+  UNUSED(config);
+  int int_pack_size, dbl_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
+  yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &dbl_pack_size), comm);
+  // type (int), search_distance_type (int),
+  // search_distance (double), scale (double)
+  return 2 * (size_t)int_pack_size + 2 * (size_t)dbl_pack_size;
+}
+
+// Packs a dnn config into a buffer
+static void interp_method_config_dnn_pack(
+  struct interp_method_config const *config,
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  const struct yac_interp_method_config_dnn *config_dnn =
+    (const struct yac_interp_method_config_dnn *)config;
+  int type = (int)config_dnn->config.type;
+  yac_mpi_call(
+    MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+  int search_distance_type = (int)config_dnn->config.search_distance_type;
+  yac_mpi_call(
+    MPI_Pack(
+      &search_distance_type, 1, MPI_INT, buffer, buffer_size, position,
+      comm), comm);
+  double search_distance_value;
+  switch (config_dnn->config.search_distance_type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(interp_method_config_dnn_pack): "
+      "invalid search distance type");
+    case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
+      search_distance_value = config_dnn->config.search_distance.fixed;
+      break;
+    case YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA:
+      search_distance_value = config_dnn->config.search_distance.scale;
+      break;
+  }
+  yac_mpi_call(
+    MPI_Pack(
+      &search_distance_value, 1, MPI_DOUBLE, buffer, buffer_size, position,
+      comm), comm);
+  double scale_value;
+  switch (config_dnn->config.type) {
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(interp_method_config_dnn_pack): invalid weight type");
+    case YAC_INTERP_DNN_WEIGHT_AVG: {__attribute__((fallthrough));}
+    case YAC_INTERP_DNN_WEIGHT_DIST:
+      scale_value = 0.0;
+      break;
+    case YAC_INTERP_DNN_WEIGHT_GAUSS:
+      scale_value = config_dnn->config.scale.gauss;
+      break;
+    case YAC_INTERP_DNN_WEIGHT_RBF:
+      scale_value = config_dnn->config.scale.rbf;
+      break;
+  }
+  yac_mpi_call(
+    MPI_Pack(
+      &scale_value, 1, MPI_DOUBLE, buffer, buffer_size, position,
+      comm), comm);
+}
+
+// Copies the internal config struct to out_struct
+static void interp_method_config_dnn_get(
+  struct interp_method_config const *config, void *out_struct) {
+  const struct yac_interp_method_config_dnn *config_dnn =
+    (const struct yac_interp_method_config_dnn *)config;
+  *(struct yac_interp_method_dnn_config *)out_struct = config_dnn->config;
+}
+
+// Gets interpolation method typed_config_hcsbb_get_type
+static enum yac_interpolation_list interp_method_config_dnn_get_type() {
+  return YAC_DISTANCE_NEAREST_NEIGHBOR;
+}
+
+static struct interp_method * interp_method_config_dnn_generate(
+  struct interp_method_config const *config) {
+  const struct yac_interp_method_config_dnn *config_dnn =
+    (const struct yac_interp_method_config_dnn *)config;
+  return yac_interp_method_dnn_new(config_dnn->config);
+}
+
+static struct interp_method_config_vtable interp_method_config_vtable_dnn = {
+  .delete = interp_method_config_dnn_delete,
+  .copy = interp_method_config_dnn_copy,
+  .compare = interp_method_config_dnn_compare,
+  .get_pack_size = interp_method_config_dnn_get_pack_size,
+  .pack = interp_method_config_dnn_pack,
+  .get = interp_method_config_dnn_get,
+  .get_type = interp_method_config_dnn_get_type,
+  .generate = interp_method_config_dnn_generate
+};
+
+struct interp_method_config * yac_interp_method_config_dnn_new(
+  struct yac_interp_method_dnn_config const *config) {
+    struct yac_interp_method_config_dnn * config_dnn =
+      xmalloc(1 * sizeof(*config_dnn));
+    config_dnn->vtable = &interp_method_config_vtable_dnn;
+    config_dnn->config = *config;
+    return (struct interp_method_config *)config_dnn;
+}
+
+// Unpacks a dnn config from a buffer
+struct interp_method_config *interp_method_config_dnn_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  struct yac_interp_method_config_dnn *config_dnn =
+    xmalloc(sizeof(*config_dnn));
+  config_dnn->vtable = &interp_method_config_vtable_dnn;
+  int type;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &type, 1, MPI_INT, comm), comm);
+  config_dnn->config.type = (enum yac_interp_dnn_weight_type)type;
+  int search_distance_type;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &search_distance_type, 1, MPI_INT,
+      comm), comm);
+  config_dnn->config.search_distance_type =
+    (enum yac_interp_dnn_search_distance_type)search_distance_type;
+  double search_distance_value;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &search_distance_value, 1, MPI_DOUBLE,
+      comm), comm);
+  switch (config_dnn->config.search_distance_type) {
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(interp_method_config_dnn_pack): invalid search distance type");
+    case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
+      config_dnn->config.search_distance.fixed = search_distance_value;
+      break;
+    case YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA:
+      config_dnn->config.search_distance.scale = search_distance_value;
+      break;
+  }
+  double scale_value;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &scale_value, 1, MPI_DOUBLE,
+      comm), comm);
+  switch (config_dnn->config.type) {
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(interp_method_config_dnn_pack): invalid weight type");
+    case YAC_INTERP_DNN_WEIGHT_AVG: {__attribute__((fallthrough));}
+    case YAC_INTERP_DNN_WEIGHT_DIST:
+      config_dnn->config.scale.rbf = YAC_INTERP_DNN_DUMMY_SCALE;
+      break;
+    case YAC_INTERP_DNN_WEIGHT_GAUSS:
+      config_dnn->config.scale.gauss = scale_value;
+      break;
+    case YAC_INTERP_DNN_WEIGHT_RBF:
+      config_dnn->config.scale.rbf = scale_value;
+      break;
+  }
+  return (struct interp_method_config *)config_dnn;
 }

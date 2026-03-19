@@ -20,9 +20,6 @@
 
 // YAC PUBLIC HEADER START
 
-#define YAC_MAX_ROUTINE_NAME_LENGTH (256)
-#define YAC_MAX_FILE_NAME_LENGTH (512)
-
 enum yac_interpolation_list {
    YAC_UNDEFINED                 = 0,
    YAC_AVERAGE                   = 1,

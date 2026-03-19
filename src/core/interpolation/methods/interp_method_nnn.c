@@ -11,9 +11,11 @@
 #include <string.h>
 
 #include "interpolation/methods/interp_method_internal.h"
+#include "interpolation/methods/interp_method_config_internal.h"
 #include "interpolation/methods/interp_method_nnn.h"
 #include "interpolation/methods/interp_method_utils.h"
 #include "yac_mpi_internal.h"
+#include "yac_mpi_common.h"
 
 static size_t do_search_nnn(struct interp_method * method,
                             struct yac_interp_grid * interp_grid,
@@ -395,4 +397,184 @@ struct interp_method * yac_interp_method_nnn_new(
 
 static void delete_nnn(struct interp_method * method) {
   free(method);
+}
+
+// --- Modular config struct and vtable for CHECK method ---
+
+struct yac_interp_method_config_nnn {
+  struct interp_method_config_vtable const *vtable;
+  struct yac_interp_method_nnn_config config;
+};
+
+static void interp_method_config_nnn_delete(
+  struct interp_method_config *config) {
+  free(config);
+}
+
+static struct interp_method_config *
+interp_method_config_nnn_copy(const struct interp_method_config *config) {
+  const struct yac_interp_method_config_nnn *src =
+    (const struct yac_interp_method_config_nnn *)config;
+  struct yac_interp_method_config_nnn *dst =
+    xmalloc(sizeof(*dst));
+  dst->vtable = src->vtable;
+  dst->config = src->config;
+  return (struct interp_method_config *)dst;
+}
+
+static int interp_method_config_nnn_compare(
+  void const *a_, void const *b_) {
+  struct yac_interp_method_config_nnn const *a =
+    (struct yac_interp_method_config_nnn const *)a_;
+  struct yac_interp_method_config_nnn const *b =
+    (struct yac_interp_method_config_nnn const *)b_;
+  // Compare number of neighbors
+  CHECK_INT(config.n);
+  // Compare max_search_distance with tolerance
+  CHECK_ANGLE(config.max_search_distance);
+  // Compare weighting type
+  CHECK_ENUM(config.type);
+  // Compare type-specific scale parameter
+  switch (a->config.type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(interp_method_config_nnn_compare): "
+      "invalid n-nearest-neighbour weight type");
+    case YAC_INTERP_NNN_GAUSS:
+      CHECK_DOUBLE(config.data.gauss_scale);
+      break;
+    case YAC_INTERP_NNN_RBF:
+      CHECK_DOUBLE(config.data.rbf_scale);
+      break;
+    case YAC_INTERP_NNN_AVG:
+    case YAC_INTERP_NNN_DIST:
+    case YAC_INTERP_NNN_ZERO:
+      // For other types, no further parameter to compare
+      break;
+  }
+  return 0;
+}
+
+// Returns the MPI pack size for a nnn config
+static size_t interp_method_config_nnn_get_pack_size(
+  struct interp_method_config const *config, MPI_Comm comm) {
+  UNUSED(config);
+  int int_pack_size, dbl_pack_size;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
+  yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &dbl_pack_size), comm);
+  // n (int), max_search_distance (double), type (int), scale (double)
+  return 2 * (size_t)int_pack_size + 2 * (size_t)dbl_pack_size;
+}
+
+// Packs a nnn config into a buffer
+static void interp_method_config_nnn_pack(
+  struct interp_method_config const *config,
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  const struct yac_interp_method_config_nnn *config_nnn =
+    (const struct yac_interp_method_config_nnn *)config;
+  int n = (int)config_nnn->config.n;
+  YAC_ASSERT(
+    config_nnn->config.n <= INT_MAX,
+    "ERROR(interp_method_config_nnn_pack): "
+    "n_nearest_neighbor.config.n bigger than INT_MAX")
+  yac_mpi_call(
+    MPI_Pack(&n, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+  yac_mpi_call(
+    MPI_Pack(
+      &config_nnn->config.max_search_distance, 1, MPI_DOUBLE, buffer, buffer_size,
+      position, comm), comm);
+  int type = (int)config_nnn->config.type;
+  yac_mpi_call(
+    MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+  double scale_value = 0.0;
+  switch (config_nnn->config.type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(interp_method_config_nnn_pack): "
+      "invalid n-nearest-neighbour weight type");
+    case YAC_INTERP_NNN_GAUSS:
+      scale_value = config_nnn->config.data.gauss_scale;
+      break;
+    case YAC_INTERP_NNN_RBF:
+      scale_value = config_nnn->config.data.rbf_scale;
+      break;
+  }
+  yac_mpi_call(
+    MPI_Pack(
+      &scale_value, 1, MPI_DOUBLE, buffer, buffer_size, position, comm), comm);
+}
+
+// Copies the internal config struct to out_struct
+static void interp_method_config_nnn_get(
+  struct interp_method_config const *config, void *out_struct) {
+  const struct yac_interp_method_config_nnn *config_nnn =
+    (const struct yac_interp_method_config_nnn *)config;
+  *(struct yac_interp_method_nnn_config *)out_struct = config_nnn->config;
+}
+
+// Gets interpolation method typed_config_hcsbb_get_type
+static enum yac_interpolation_list interp_method_config_nnn_get_type() {
+  return YAC_N_NEAREST_NEIGHBOR;
+}
+
+static struct interp_method * interp_method_config_nnn_generate(
+  struct interp_method_config const *config) {
+  const struct yac_interp_method_config_nnn *config_nnn =
+    (const struct yac_interp_method_config_nnn *)config;
+  return yac_interp_method_nnn_new(config_nnn->config);
+}
+
+static struct interp_method_config_vtable interp_method_config_vtable_nnn = {
+  .delete = interp_method_config_nnn_delete,
+  .copy = interp_method_config_nnn_copy,
+  .compare = interp_method_config_nnn_compare,
+  .get_pack_size = interp_method_config_nnn_get_pack_size,
+  .pack = interp_method_config_nnn_pack,
+  .get = interp_method_config_nnn_get,
+  .get_type = interp_method_config_nnn_get_type,
+  .generate = interp_method_config_nnn_generate
+};
+
+struct interp_method_config * yac_interp_method_config_nnn_new(
+  struct yac_interp_method_nnn_config const *config) {
+  struct yac_interp_method_config_nnn * config_nnn =
+    xmalloc(1 * sizeof(*config_nnn));
+  config_nnn->vtable = &interp_method_config_vtable_nnn;
+  config_nnn->config = *config;
+  return (struct interp_method_config *)config_nnn;
+}
+
+// Unpacks a nnn config from a buffer
+struct interp_method_config *interp_method_config_nnn_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+  struct yac_interp_method_config_nnn *config_nnn =
+    xmalloc(sizeof(*config_nnn));
+  config_nnn->vtable = &interp_method_config_vtable_nnn;
+  int n;
+  yac_mpi_call(
+    MPI_Unpack(buffer, buffer_size, position, &n, 1, MPI_INT, comm), comm);
+  YAC_ASSERT(n >= 0, "ERROR(interp_method_config_nnn_unpack): invalid n")
+  config_nnn->config.n = (size_t)n;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position,
+      &config_nnn->config.max_search_distance, 1, MPI_DOUBLE, comm), comm);
+  int type;
+  yac_mpi_call(
+    MPI_Unpack(buffer, buffer_size, position, &type, 1, MPI_INT, comm), comm);
+  config_nnn->config.type = (enum yac_interp_nnn_weight_type)type;
+  double scale_value;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &scale_value, 1, MPI_DOUBLE, comm), comm);
+  switch (config_nnn->config.type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(interp_method_config_nnn_unpack): "
+      "invalid n-nearest-neighbour weight type");
+    case YAC_INTERP_NNN_GAUSS:
+      config_nnn->config.data.gauss_scale = scale_value;
+      break;
+    case YAC_INTERP_NNN_RBF:
+      config_nnn->config.data.rbf_scale = scale_value;
+      break;
+  }
+  return (struct interp_method_config *)config_nnn;
 }
