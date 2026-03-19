@@ -170,7 +170,7 @@ static void utest_source_main(MPI_Comm source_comm) {
 
   struct interp_method * method_stack[2] =
     {yac_interp_method_nnn_new(
-       (struct yac_nnn_config){
+       (struct yac_interp_method_nnn_config){
          .type = YAC_INTERP_NNN_RBF, .n = 9,
           .max_search_distance = YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
          .data.rbf_scale = YAC_INTERP_RBF_SCALE_DEFAULT}),
@@ -280,7 +280,7 @@ static void utest_target_main(MPI_Comm target_comm) {
 
   struct interp_method * method_stack[2] =
     {yac_interp_method_nnn_new(
-       (struct yac_nnn_config){
+       (struct yac_interp_method_nnn_config){
          .type = YAC_INTERP_NNN_RBF, .n = 9,
           .max_search_distance = YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
          .data.rbf_scale = YAC_INTERP_RBF_SCALE_DEFAULT}),

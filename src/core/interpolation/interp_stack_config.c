@@ -25,7 +25,7 @@ union yac_interp_stack_config_entry {
   } average;
   struct {
     enum yac_interpolation_list type;
-    struct yac_nnn_config config;
+    struct yac_interp_method_nnn_config config;
   } n_nearest_neighbor,
     radial_basis_function;
   struct {
@@ -1298,14 +1298,14 @@ void yac_interp_stack_config_add_nnn(
   if (type == YAC_INTERP_NNN_RBF) {
     entry->radial_basis_function.type = YAC_RADIAL_BASIS_FUNCTION;
     entry->radial_basis_function.config =
-      (struct yac_nnn_config){
+      (struct yac_interp_method_nnn_config){
         .type = YAC_INTERP_NNN_RBF, .n = n,
         .max_search_distance = max_search_distance,
         .data.rbf_scale = scale};
   } else {
     entry->n_nearest_neighbor.type = YAC_N_NEAREST_NEIGHBOR;
     entry->n_nearest_neighbor.config =
-      (struct yac_nnn_config){
+      (struct yac_interp_method_nnn_config){
         .type = type, .n = n, .max_search_distance = max_search_distance,
         .data.rbf_scale = scale};
   }

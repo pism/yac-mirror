@@ -243,7 +243,7 @@ int main(int argc, char** argv) {
           YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT,
         YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT),
       yac_interp_method_nnn_new(
-        (struct yac_nnn_config) {
+        (struct yac_interp_method_nnn_config) {
           .type =
             (enum yac_interp_nnn_weight_type)YAC_INTERP_NNN_WEIGHTED_DEFAULT,
           .n = YAC_INTERP_NNN_N_DEFAULT,

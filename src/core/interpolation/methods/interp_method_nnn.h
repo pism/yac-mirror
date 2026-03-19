@@ -27,7 +27,7 @@ enum yac_interp_nnn_weight_type {
 #define YAC_INTERP_RBF_SCALE_DEFAULT (1.487973e+01)
 #define YAC_INTERP_RBF_KERNEL_DEFAULT (0)
 
-struct yac_nnn_config {
+struct yac_interp_method_nnn_config {
   enum yac_interp_nnn_weight_type type;
   size_t n;
   double max_search_distance;
@@ -37,7 +37,8 @@ struct yac_nnn_config {
   } data;
 };
 
-struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config);
+struct interp_method * yac_interp_method_nnn_new(
+  struct yac_interp_method_nnn_config config);
 
 // YAC PUBLIC HEADER STOP
 

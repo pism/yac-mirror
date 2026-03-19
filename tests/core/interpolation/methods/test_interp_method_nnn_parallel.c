@@ -188,38 +188,38 @@ static void utest_source_main(MPI_Comm source_comm) {
     size_t num_stacks = 7;
     struct interp_method * method_stack[7][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 1,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 5,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_DIST, .n = 5,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_GAUSS, .n = 5,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
           .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_ZERO, .n = 1,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 1,
           .max_search_distance = 0.4 * YAC_RAD}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 5, .max_search_distance = 1.3 * YAC_RAD}),
        yac_interp_method_fixed_new(-1), NULL}};
 
@@ -426,7 +426,7 @@ static void utest_source_main(MPI_Comm source_comm) {
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
       NULL};
@@ -507,7 +507,7 @@ static void utest_source_main(MPI_Comm source_comm) {
     enum {NUM_STACKS = 1};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_DIST, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL}};
@@ -602,12 +602,12 @@ static void utest_source_main(MPI_Comm source_comm) {
     enum {NUM_STACKS = 2};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_DIST, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_GAUSS, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
           .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
@@ -719,7 +719,7 @@ static void utest_source_main(MPI_Comm source_comm) {
     enum {NUM_STACKS = 1};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL}};
@@ -948,38 +948,38 @@ static void utest_target_main(MPI_Comm target_comm) {
     size_t num_stacks = 7;
     struct interp_method * method_stack[7][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 1,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 5,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_DIST, .n = 5,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_GAUSS, .n = 5,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
           .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_ZERO, .n = 1,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 1,
           .max_search_distance = 0.4 * YAC_RAD}),
        yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 5,
           .max_search_distance = 1.3 * YAC_RAD}),
        yac_interp_method_fixed_new(-1), NULL}};
@@ -1278,7 +1278,7 @@ static void utest_target_main(MPI_Comm target_comm) {
 
     struct interp_method * method_stack[2] = {
       yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}), NULL};
 
@@ -1382,7 +1382,7 @@ static void utest_target_main(MPI_Comm target_comm) {
     enum {NUM_STACKS = 1};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_DIST, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL}};
@@ -1497,12 +1497,12 @@ static void utest_target_main(MPI_Comm target_comm) {
     enum {NUM_STACKS = 2};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_DIST, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL},
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_GAUSS, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
           .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
@@ -1619,7 +1619,7 @@ static void utest_target_main(MPI_Comm target_comm) {
     enum {NUM_STACKS = 1};
     struct interp_method * method_stack[NUM_STACKS][3] = {
       {yac_interp_method_nnn_new(
-        (struct yac_nnn_config){
+        (struct yac_interp_method_nnn_config){
           .type = YAC_INTERP_NNN_AVG, .n = 4,
           .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT}),
       yac_interp_method_fixed_new(-1), NULL}};

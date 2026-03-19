@@ -306,7 +306,8 @@ static size_t do_search_zero(struct interp_method * method,
   return count;
 }
 
-struct interp_method * yac_interp_method_nnn_new(struct yac_nnn_config config) {
+struct interp_method * yac_interp_method_nnn_new(
+  struct yac_interp_method_nnn_config config) {
 
   YAC_ASSERT_F(
     (config.max_search_distance >= 0.0) &&
