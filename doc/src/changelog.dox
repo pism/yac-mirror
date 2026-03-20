@@ -9,6 +9,10 @@
 
 \section develop Development
 
+- adds assertions for Fortran getters for timestep and collection size to
+  improve error if trying to get timestep/collection size for declared but not
+  fully defined field (i.e., lacking timestep/collection size).
+  ([merge request 525](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/525))
 - fixes dynamic fractional masking formula for interpolation methods whose
   weights do not sum to `1.0` (see \ref frac_mask_desc)
   ([merge request 543](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/543))

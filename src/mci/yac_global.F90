@@ -9,6 +9,22 @@ module mo_yac_iso_c_helpers
   private
   public :: yac_internal_cptr2char
   public :: yac_dble2cptr
+  public :: YAC_COMPONENT_HAS_METADATA_HINT
+  public :: YAC_GRID_HAS_METADATA_HINT
+  public :: YAC_FIELD_HAS_METADATA_HINT
+
+  character(len=*), parameter :: YAC_COMPONENT_HAS_METADATA_HINT = &
+    "(use yac_fcomponent_has_metadata to check for the existence of " // &
+    "metadata before calling yac_fget_component_metadata)"
+
+  character(len=*), parameter :: YAC_GRID_HAS_METADATA_HINT = &
+    "(use yac_fgrid_has_metadata to check for the existence of " // &
+    "metadata before calling yac_fget_grid_metadata)"
+
+  character(len=*), parameter :: YAC_FIELD_HAS_METADATA_HINT = &
+    "(use yac_ffield_has_metadata to check for the existence of " // &
+    "metadata before calling yac_fget_field_metadata)"
+
 
   contains
 
@@ -10772,7 +10788,7 @@ function yac_fget_field_timestep ( comp_name, grid_name, field_name ) &
 
   use yac, dummy => yac_fget_field_timestep
   use mo_yac_iso_c_helpers
-  use, intrinsic :: iso_c_binding, only: c_ptr, c_null_char
+  use, intrinsic :: iso_c_binding, only: c_ptr, c_null_char, c_associated
 
   implicit none
 
@@ -10804,7 +10820,9 @@ function yac_fget_field_timestep ( comp_name, grid_name, field_name ) &
       TRIM(grid_name) // c_null_char,  &
       TRIM(field_name) // c_null_char)
 
+  YAC_FASSERT(c_associated(c_char_ptr), "ERROR(yac_fget_field_timestep): no timestep defined for field " // TRIM(comp_name) // "::" // TRIM(grid_name) // "::" // TRIM(field_name))
   timestep = yac_internal_cptr2char(c_char_ptr)
+
 end function  yac_fget_field_timestep
 
 function yac_fget_field_timestep_instance ( &
@@ -10813,7 +10831,7 @@ function yac_fget_field_timestep_instance ( &
 
   use yac, dummy => yac_fget_field_timestep_instance
   use mo_yac_iso_c_helpers
-  use, intrinsic :: iso_c_binding, only: c_ptr, c_null_char
+  use, intrinsic :: iso_c_binding, only: c_ptr, c_null_char, c_associated
 
   implicit none
 
@@ -10826,7 +10844,7 @@ function yac_fget_field_timestep_instance ( &
 
       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
 
-      integer( kind=c_int ), intent(in), value :: yac_instance_id
+      integer( kind=c_int ), intent(in), value          :: yac_instance_id
       character( kind=c_char), dimension(*), intent(in) :: comp_name
       character( kind=c_char), dimension(*), intent(in) :: grid_name
       character( kind=c_char), dimension(*), intent(in) :: field_name
@@ -10836,23 +10854,24 @@ function yac_fget_field_timestep_instance ( &
 
   end interface
 
-  integer, intent(in) :: yac_instance_id
-  character(len=*), intent(in) :: comp_name
-  character(len=*), intent(in) :: grid_name
-  character(len=*), intent(in) :: field_name
+  integer, intent(in)           :: yac_instance_id
+  character(len=*), intent(in)  :: comp_name
+  character(len=*), intent(in)  :: grid_name
+  character(len=*), intent(in)  :: field_name
   character(len=:), allocatable :: timestep
-  type(c_ptr)                  :: c_char_ptr
+  type(c_ptr)                   :: c_char_ptr
 
   c_char_ptr =                           &
     yac_cget_field_timestep_instance_c ( &
-       yac_instance_id,                  &
-       TRIM(comp_name) // c_null_char,   &
-       TRIM(grid_name) // c_null_char,   &
-       TRIM(field_name) // c_null_char)
+      yac_instance_id,                   &
+      TRIM(comp_name) // c_null_char,    &
+      TRIM(grid_name) // c_null_char,    &
+      TRIM(field_name) // c_null_char)
 
+  YAC_FASSERT(c_associated(c_char_ptr), "ERROR(yac_fget_field_timestep_instance): no timestep defined for field " // TRIM(comp_name) // "::" // TRIM(grid_name) // "::" // TRIM(field_name))
   timestep = yac_internal_cptr2char(c_char_ptr)
 
-end function   yac_fget_field_timestep_instance
+end function yac_fget_field_timestep_instance
 
 ! ---------------------------------------------------------------------
 
@@ -11107,6 +11126,8 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
      TRIM(grid_name) // c_null_char,        &
      TRIM(field_name) // c_null_char )
 
+   YAC_FASSERT(res >= 0, "ERROR(yac_fget_field_collection_size): collection size undefined for field " // TRIM(comp_name) // "::" // TRIM(grid_name) // "::" // TRIM(field_name))
+
  end function yac_fget_field_collection_size
 
  function yac_fget_field_collection_size_instance ( yac_instance_id, comp_name, grid_name, field_name )
@@ -11148,6 +11169,8 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
         TRIM(comp_name) // c_null_char,          &
         TRIM(grid_name) // c_null_char,          &
         TRIM(field_name) // c_null_char )
+
+   YAC_FASSERT(yac_fget_field_collection_size_instance >= 0, "ERROR(yac_fget_field_collection_size_instance): collection size undefined for field " // TRIM(comp_name) // "::" // TRIM(grid_name) // "::" // TRIM(field_name))
 
  end function yac_fget_field_collection_size_instance
 
@@ -11503,7 +11526,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    character(len=:), allocatable :: metadata
    type(c_ptr) :: c_metadata
    c_metadata = yac_cget_component_metadata_c(TRIM(comp_name) // c_null_char)
-   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_component_metadata): no metadata defined for component " // TRIM(comp_name))
+   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_component_metadata): no metadata defined for component " // TRIM(comp_name) // YAC_COMPONENT_HAS_METADATA_HINT )
    metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_component_metadata
 
@@ -11533,7 +11556,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    c_metadata =                              &
      yac_cget_component_metadata_instance_c( &
        yac_instance_id, TRIM(comp_name) // c_null_char)
-   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_component_metadata_instance): no metadata defined for component " // TRIM(comp_name))
+   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_component_metadata_instance): no metadata defined for component " // TRIM(comp_name) // YAC_COMPONENT_HAS_METADATA_HINT )
    metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_component_metadata_instance
 
@@ -11555,7 +11578,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    character(len=:), allocatable :: metadata
    type(c_ptr) :: c_metadata
    c_metadata = yac_cget_grid_metadata_c(TRIM(grid_name) // c_null_char)
-   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_grid_metadata): no metadata defined for grid " // TRIM(grid_name))
+   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_grid_metadata): no metadata defined for grid " // TRIM(grid_name) // YAC_GRID_HAS_METADATA_HINT )
    metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_grid_metadata
 
@@ -11585,7 +11608,7 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    c_metadata =                         &
      yac_cget_grid_metadata_instance_c( &
        yac_instance_id, TRIM(grid_name) // c_null_char)
-   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_grid_metadata_instance): no metadata defined for grid " // TRIM(grid_name))
+   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_grid_metadata_instance): no metadata defined for grid " // TRIM(grid_name) // YAC_GRID_HAS_METADATA_HINT )
    metadata = yac_internal_cptr2char(c_metadata)
  end function yac_fget_grid_metadata_instance
 
@@ -11612,13 +11635,15 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    character(len=*), intent(in) :: field_name
    character(len=:), allocatable :: metadata
    type(c_ptr) :: c_metadata
+
    c_metadata =                         &
     yac_cget_field_metadata_c(          &
         TRIM(comp_name) // c_null_char, &
         TRIM(grid_name) // c_null_char, &
         TRIM(field_name) // c_null_char)
-   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_field_metadata): no metadata defined for field " // TRIM(comp_name) // "::" // TRIM(grid_name) // "::" // TRIM(field_name))
+   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_field_metadata): no metadata defined for field " // TRIM(comp_name) // "::" // TRIM(grid_name) // "::" // TRIM(field_name) // YAC_FIELD_HAS_METADATA_HINT )
    metadata = yac_internal_cptr2char(c_metadata)
+
  end function yac_fget_field_metadata
 
  function yac_fget_field_metadata_instance(yac_instance_id, comp_name, &
@@ -11650,14 +11675,16 @@ function yac_fget_collection_size_from_field_id ( field_id ) &
    character(len=*), intent(in) :: field_name
    character(len=:), allocatable :: metadata
    type(c_ptr) :: c_metadata
+
    c_metadata =                         &
     yac_cget_field_metadata_instance_c( &
         yac_instance_id,                &
         TRIM(comp_name) // c_null_char, &
         TRIM(grid_name) // c_null_char, &
         TRIM(field_name) // c_null_char)
-   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_field_metadata_instance): no metadata defined for field " // TRIM(comp_name) // "::" // TRIM(grid_name) // "::" // TRIM(field_name))
+   YAC_FASSERT(c_associated(c_metadata), "ERROR(yac_fget_field_metadata_instance): no metadata defined for field " // TRIM(comp_name) // "::" // TRIM(grid_name) // "::" // TRIM(field_name) // YAC_FIELD_HAS_METADATA_HINT )
    metadata = yac_internal_cptr2char(c_metadata)
+
  end function yac_fget_field_metadata_instance
 
  ! ---------------------------------------------------------------------
