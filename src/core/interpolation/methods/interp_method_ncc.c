@@ -502,12 +502,12 @@ static void interp_method_config_ncc_pack(
       position, comm), comm);
 }
 
-// Copies the internal config struct to out_struct
-static void interp_method_config_ncc_get(
-  struct interp_method_config const *config, void *out_struct) {
+// Returns a pointer to the internal config struct (const)
+static void const *interp_method_config_ncc_get(
+  struct interp_method_config const *config) {
   const struct yac_interp_method_config_ncc *config_ncc =
     (const struct yac_interp_method_config_ncc *)config;
-  *(struct yac_interp_method_ncc_config *)out_struct = config_ncc->config;
+  return &config_ncc->config;
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type

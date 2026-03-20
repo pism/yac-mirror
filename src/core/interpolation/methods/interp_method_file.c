@@ -1683,12 +1683,12 @@ static void interp_method_config_file_pack(
     file_config->config.filename, buffer, buffer_size, position, comm, 0);
 }
 
-// Copies the internal config struct to out_struct
-static void interp_method_config_file_get(
-  struct interp_method_config const *config, void *out_struct) {
+// Returns a pointer to the internal config struct (const)
+static void const *interp_method_config_file_get(
+  struct interp_method_config const *config) {
   const struct yac_interp_method_config_file *file_config =
     (const struct yac_interp_method_config_file *)config;
-  *(struct yac_interp_method_file_config *)out_struct = file_config->config;
+  return &file_config->config;
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type

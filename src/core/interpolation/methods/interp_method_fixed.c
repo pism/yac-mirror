@@ -120,12 +120,12 @@ static void interp_method_config_fixed_pack(
       comm), comm);
 }
 
-// Copies the internal config struct to out_struct
-static void interp_method_config_fixed_get(
-  struct interp_method_config const *config, void *out_struct) {
+// Returns a pointer to the internal config struct (const)
+static void const *interp_method_config_fixed_get(
+  struct interp_method_config const *config) {
   const struct yac_interp_method_config_fixed *config_fixed =
     (const struct yac_interp_method_config_fixed *)config;
-  *(struct yac_interp_method_fixed_config *)out_struct = config_fixed->config;
+  return &config_fixed->config;
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type

@@ -2002,6 +2002,13 @@ struct yac_interp_method_config_spmap {
 
 static void interp_method_config_spmap_delete(
   struct interp_method_config *config) {
+  const struct yac_interp_method_config_spmap *config_spmap =
+    (const struct yac_interp_method_config_spmap *)config;
+  yac_interp_spmap_config_delete(
+    (struct yac_interp_spmap_config *)config_spmap->config.default_config);
+  yac_spmap_overwrite_configs_delete(
+    (struct yac_spmap_overwrite_config **)
+      config_spmap->config.overwrite_configs);
   free(config);
 }
 
@@ -2078,12 +2085,12 @@ static void interp_method_config_spmap_pack(
       buffer, buffer_size, position, comm);
 }
 
-// Copies the internal config struct to out_struct
-static void interp_method_config_spmap_get(
-  struct interp_method_config const *config, void *out_struct) {
+// Returns a pointer to the internal config struct (const)
+static void const *interp_method_config_spmap_get(
+  struct interp_method_config const *config) {
   const struct yac_interp_method_config_spmap *config_spmap =
     (const struct yac_interp_method_config_spmap *)config;
-  *(struct yac_interp_method_spmap_config *)out_struct = config_spmap->config;
+  return &config_spmap->config;
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type

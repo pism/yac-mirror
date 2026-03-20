@@ -2323,12 +2323,12 @@ static void interp_method_config_hcsbb_pack(
   UNUSED(comm);
 }
 
-// Copies the internal config struct to out_struct (no-op for hcsbb)
-static void interp_method_config_hcsbb_get(
-  struct interp_method_config const *config, void *out_struct) {
+// Returns a pointer to the internal config struct (const)
+static void const *interp_method_config_hcsbb_get(
+  struct interp_method_config const *config) {
   const struct yac_interp_method_config_hcsbb *config_hcsbb =
     (const struct yac_interp_method_config_hcsbb *)config;
-  *(struct yac_interp_method_hcsbb_config *)out_struct = config_hcsbb->config;
+  return &config_hcsbb->config;
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type

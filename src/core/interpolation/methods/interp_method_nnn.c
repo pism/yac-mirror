@@ -485,11 +485,15 @@ static void interp_method_config_nnn_pack(
   int type = (int)config_nnn->config.type;
   yac_mpi_call(
     MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
-  double scale_value = 0.0;
+  double scale_value;
   switch (config_nnn->config.type) {
     YAC_UNREACHABLE_DEFAULT(
       "ERROR(interp_method_config_nnn_pack): "
       "invalid n-nearest-neighbour weight type");
+    // use gauss as fallback
+    case YAC_INTERP_NNN_AVG: {__attribute__((fallthrough));}
+    case YAC_INTERP_NNN_DIST: {__attribute__((fallthrough));}
+    case YAC_INTERP_NNN_ZERO: {__attribute__((fallthrough));}
     case YAC_INTERP_NNN_GAUSS:
       scale_value = config_nnn->config.data.gauss_scale;
       break;
@@ -502,17 +506,21 @@ static void interp_method_config_nnn_pack(
       &scale_value, 1, MPI_DOUBLE, buffer, buffer_size, position, comm), comm);
 }
 
-// Copies the internal config struct to out_struct
-static void interp_method_config_nnn_get(
-  struct interp_method_config const *config, void *out_struct) {
+// Returns a pointer to the internal config struct (const)
+static void const *interp_method_config_nnn_get(
+  struct interp_method_config const *config) {
   const struct yac_interp_method_config_nnn *config_nnn =
     (const struct yac_interp_method_config_nnn *)config;
-  *(struct yac_interp_method_nnn_config *)out_struct = config_nnn->config;
+  return &config_nnn->config;
 }
 
-// Gets interpolation method typed_config_hcsbb_get_type
+// Gets interpolation method
 static enum yac_interpolation_list interp_method_config_nnn_get_type() {
   return YAC_N_NEAREST_NEIGHBOR;
+}
+
+static enum yac_interpolation_list interp_method_config_rbf_get_type() {
+  return YAC_RADIAL_BASIS_FUNCTION;
 }
 
 static struct interp_method * interp_method_config_nnn_generate(
@@ -533,11 +541,25 @@ static struct interp_method_config_vtable interp_method_config_vtable_nnn = {
   .generate = interp_method_config_nnn_generate
 };
 
+static struct interp_method_config_vtable interp_method_config_vtable_rbf = {
+  .delete = interp_method_config_nnn_delete,
+  .copy = interp_method_config_nnn_copy,
+  .compare = interp_method_config_nnn_compare,
+  .get_pack_size = interp_method_config_nnn_get_pack_size,
+  .pack = interp_method_config_nnn_pack,
+  .get = interp_method_config_nnn_get,
+  .get_type = interp_method_config_rbf_get_type,
+  .generate = interp_method_config_nnn_generate
+};
+
 struct interp_method_config * yac_interp_method_config_nnn_new(
   struct yac_interp_method_nnn_config const *config) {
   struct yac_interp_method_config_nnn * config_nnn =
     xmalloc(1 * sizeof(*config_nnn));
-  config_nnn->vtable = &interp_method_config_vtable_nnn;
+  if (config->type == YAC_INTERP_NNN_RBF)
+    config_nnn->vtable = &interp_method_config_vtable_rbf;
+  else
+    config_nnn->vtable = &interp_method_config_vtable_nnn;
   config_nnn->config = *config;
   return (struct interp_method_config *)config_nnn;
 }
@@ -547,7 +569,6 @@ struct interp_method_config *interp_method_config_nnn_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_nnn *config_nnn =
     xmalloc(sizeof(*config_nnn));
-  config_nnn->vtable = &interp_method_config_vtable_nnn;
   int n;
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position, &n, 1, MPI_INT, comm), comm);
@@ -569,12 +590,21 @@ struct interp_method_config *interp_method_config_nnn_unpack(
     YAC_UNREACHABLE_DEFAULT(
       "ERROR(interp_method_config_nnn_unpack): "
       "invalid n-nearest-neighbour weight type");
+    // fall back to gauss in order to avoid uninitialised value
+    case YAC_INTERP_NNN_AVG: {__attribute__((fallthrough));}
+    case YAC_INTERP_NNN_DIST: {__attribute__((fallthrough));}
+    case YAC_INTERP_NNN_ZERO: {__attribute__((fallthrough));}
     case YAC_INTERP_NNN_GAUSS:
       config_nnn->config.data.gauss_scale = scale_value;
       break;
     case YAC_INTERP_NNN_RBF:
       config_nnn->config.data.rbf_scale = scale_value;
       break;
+  }
+  if (config_nnn->config.type == YAC_INTERP_NNN_RBF) {
+    config_nnn->vtable = &interp_method_config_vtable_rbf;
+  } else {
+    config_nnn->vtable = &interp_method_config_vtable_nnn;
   }
   return (struct interp_method_config *)config_nnn;
 }

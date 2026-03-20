@@ -51,10 +51,10 @@ int main(void) {
 
 
     // Extract config and compare to avg_cfg
-    struct yac_interp_method_avg_config extracted_cfg;
-    interp_method_config_get(config, &extracted_cfg);
-    if (extracted_cfg.weight_type != avg_cfg.weight_type ||
-        extracted_cfg.partial_coverage != avg_cfg.partial_coverage)
+    const struct yac_interp_method_avg_config *extracted_cfg =
+      interp_method_config_get(config);
+    if (extracted_cfg->weight_type != avg_cfg.weight_type ||
+        extracted_cfg->partial_coverage != avg_cfg.partial_coverage)
       PUT_ERR("config_get did not return expected values");
 
     struct interp_method * interp_stack[2] =

@@ -43,7 +43,6 @@ struct yac_interp_method_avg_config {
 struct interp_method_config * yac_interp_method_config_avg_new(
   struct yac_interp_method_avg_config const *config);
 
-
 /**
  * @brief Unpacks an average interpolation method configuration from a buffer.
  *

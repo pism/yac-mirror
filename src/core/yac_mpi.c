@@ -731,19 +731,18 @@ void yac_string_n_unpack(
       buffer, buffer_size, position, &string_len, 1, MPI_INT, comm), comm);
 
   YAC_ASSERT_F(
-    string_len >= 0,
-    "ERROR(%s): invalid string length", caller);
+    string_len >= 0, "ERROR(%s): invalid string length", caller);
 
   YAC_ASSERT_F(
-    string_len < max_string_len,
-    "ERROR(%s): string length too long", caller);
+    string_len < max_string_len, "ERROR(%s): string length too long", caller);
 
-  if (string_len > 0)
+  memset(string, '\0', (size_t)max_string_len);
+  if (string_len > 0) {
     yac_mpi_call(
       MPI_Unpack(
         buffer, buffer_size, position, string, string_len, MPI_CHAR, comm),
       comm);
-  string[string_len] = '\0';
+  }
 }
 
 /*

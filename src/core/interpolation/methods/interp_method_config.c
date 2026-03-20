@@ -47,8 +47,8 @@ int interp_method_config_compare(
     a && b, "ERROR(interp_method_config_compare): a or b is undefined");
   YAC_ASSERT_VTABLE_FUNC(a, get_type);
   YAC_ASSERT_VTABLE_FUNC(b, get_type);
-  enum yac_interpolation_list a_type = a->vtable->get_type(a);
-  enum yac_interpolation_list b_type = a->vtable->get_type(b);
+  enum yac_interpolation_list a_type = a->vtable->get_type();
+  enum yac_interpolation_list b_type = b->vtable->get_type();
   if (a_type != b_type) {
     return ((a_type > b_type) - (a_type < b_type));
   }
@@ -74,7 +74,7 @@ void interp_method_config_pack(
   int type;
   if (config) {
     YAC_ASSERT_VTABLE_FUNC(config, get_type);
-    type = (int)config->vtable->get_type(config);
+    type = (int)config->vtable->get_type();
   } else {
     type = YAC_UNDEFINED;
   }
@@ -106,6 +106,7 @@ struct interp_method_config *interp_method_config_unpack(
     YAC_INTERP_METHOD_DISPATCH(YAC_FIXED_VALUE, fixed)
     YAC_INTERP_METHOD_DISPATCH(YAC_BERNSTEIN_BEZIER, hcsbb)
     YAC_INTERP_METHOD_DISPATCH(YAC_NEAREST_CORNER_CELLS, ncc)
+    YAC_INTERP_METHOD_DISPATCH(YAC_RADIAL_BASIS_FUNCTION, nnn)
     YAC_INTERP_METHOD_DISPATCH(YAC_N_NEAREST_NEIGHBOR, nnn)
     YAC_INTERP_METHOD_DISPATCH(YAC_SOURCE_TO_TARGET_MAP, spmap)
 #undef YAC_INTERP_METHOD_DISPATCH
@@ -113,16 +114,27 @@ struct interp_method_config *interp_method_config_unpack(
   }
 }
 
-void interp_method_config_get(
-    const struct interp_method_config *config, void *out_struct) {
+void const *interp_method_config_get(
+  const struct interp_method_config *config) {
   if (config) {
     YAC_ASSERT_VTABLE_FUNC(config, get);
-    config->vtable->get(config, out_struct);
+    return config->vtable->get(config);
   }
+  return NULL;
+}
+
+enum yac_interpolation_list interp_method_config_get_type(
+  struct interp_method_config const *config) {
+
+  if (config) {
+    YAC_ASSERT_VTABLE_FUNC(config, get_type);
+    return config->vtable->get_type();
+  }
+  return YAC_UNDEFINED;
 }
 
 struct interp_method *interp_method_config_generate(
-    const struct interp_method_config *config) {
+  const struct interp_method_config *config) {
   if (config) {
     YAC_ASSERT_VTABLE_FUNC(config, generate);
     return config->vtable->generate(config);

@@ -73,19 +73,20 @@ struct interp_method_config *interp_method_config_unpack(
 	void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 /**
- * Extract method-specific config data.
+ * Get pointer to method-specific config data (internal object).
  * @param config Pointer to config.
- * @param out_struct Output struct for extracted data.
+ * @return Pointer to internal config object (const).
  */
-void interp_method_config_get(
-	struct interp_method_config const *config, void *out_struct);
+void const *interp_method_config_get(
+	struct interp_method_config const *config);
 
 /**
  * Get the type identifier for this config.
  * @param config Pointer to config.
  * @return Interpolation method type identifier.
  */
-enum yac_interpolation_list interp_method_config_get_type();
+enum yac_interpolation_list interp_method_config_get_type(
+  struct interp_method_config const *config);
 
 /**
  * Generate interp_method instance from config.

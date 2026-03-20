@@ -463,12 +463,12 @@ static void interp_method_config_dnn_pack(
       comm), comm);
 }
 
-// Copies the internal config struct to out_struct
-static void interp_method_config_dnn_get(
-  struct interp_method_config const *config, void *out_struct) {
+// Returns a pointer to the internal config struct (const)
+static void const *interp_method_config_dnn_get(
+  struct interp_method_config const *config) {
   const struct yac_interp_method_config_dnn *config_dnn =
     (const struct yac_interp_method_config_dnn *)config;
-  *(struct yac_interp_method_dnn_config *)out_struct = config_dnn->config;
+  return &config_dnn->config;
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type

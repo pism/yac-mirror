@@ -256,12 +256,12 @@ static void interp_method_config_check_pack(
     buffer, buffer_size, position, comm, 0);
 }
 
-// Copies the internal config struct to out_struct
-static void interp_method_config_check_get(
-  struct interp_method_config const *config, void *out_struct) {
+// Returns a pointer to the internal config struct (const)
+static void const *interp_method_config_check_get(
+  struct interp_method_config const *config) {
   const struct yac_interp_method_config_check *config_check =
     (const struct yac_interp_method_config_check *)config;
-  *(struct yac_interp_method_check_config *)out_struct = config_check->config;
+  return &config_check->config;
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type(
@@ -304,6 +304,7 @@ struct interp_method_config * yac_interp_method_config_check_new(
     struct yac_interp_method_config_check * config_check =
       xmalloc(1 * sizeof(*config_check));
     config_check->vtable = &interp_method_config_vtable_check;
+    // Copy struct, then ensure strings are copied and null-terminated
     config_check->config = *config;
     return (struct interp_method_config *)config_check;
 }

@@ -597,13 +597,12 @@ static void interp_method_config_callback_pack(
     position, comm, 0);
 }
 
-// Copies a callback config to out_struct
-static void interp_method_config_callback_get(
-  struct interp_method_config const *config, void *out_struct) {
+// Returns a pointer to the internal config struct (const)
+static void const *interp_method_config_callback_get(
+  struct interp_method_config const *config) {
   const struct yac_interp_method_config_callback *config_callback =
     (const struct yac_interp_method_config_callback *)config;
-  *(struct yac_interp_method_callback_config *)out_struct =
-    config_callback->config;
+  return &config_callback->config;
 }
 
 // Gets interpolation method type

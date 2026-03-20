@@ -1073,12 +1073,12 @@ static void interp_method_config_avg_pack(
       buffer_size, position, comm), comm);
 }
 
-// Copies the internal config struct to out_struct
-static void interp_method_config_avg_get(
-  struct interp_method_config const *config, void *out_struct) {
+// Returns a pointer to the internal config struct (const)
+static void const *interp_method_config_avg_get(
+  struct interp_method_config const *config) {
   const struct yac_interp_method_config_avg *config_avg =
     (const struct yac_interp_method_config_avg *)config;
-  *(struct yac_interp_method_avg_config *)out_struct = config_avg->config;
+  return &config_avg->config;
 }
 
 // Gets interpolation method type

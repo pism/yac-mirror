@@ -1339,13 +1339,12 @@ static void interp_method_config_conserv_pack(
       &normalisation, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
 }
 
-// Copies the internal config struct to out_struct
-static void interp_method_config_conserv_get(
-  struct interp_method_config const *config, void *out_struct) {
+// Returns a pointer to the internal config struct (const)
+static void const *interp_method_config_conserv_get(
+  struct interp_method_config const *config) {
   const struct yac_interp_method_config_conserv *config_conserv =
     (const struct yac_interp_method_config_conserv *)config;
-  *(struct yac_interp_method_conserv_config *)out_struct =
-    config_conserv->config;
+  return &config_conserv->config;
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type
