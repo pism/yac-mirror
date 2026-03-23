@@ -20,6 +20,8 @@ add_library(
   vtk_output.c
 )
 
+target_compile_features(yac_utils PRIVATE c_std_99 c_restrict c_variadic_macros)
+
 target_include_directories(
   yac_utils
   PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>

@@ -15,6 +15,8 @@ add_library(
   yac.c
 )
 
+target_compile_features(yac_mci PRIVATE c_std_99 c_restrict c_variadic_macros)
+
 target_include_directories(
   yac_mci
   PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>

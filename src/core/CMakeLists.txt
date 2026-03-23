@@ -2,6 +2,66 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+# ----------------------------------------------------------------------
+# Public header aggregation (yac_core.h)
+# ----------------------------------------------------------------------
+set(yac_core_h_headers
+    core_version.h
+    yac_mpi.h
+    yac_types.h
+    grids/grid_cell.h
+    grids/basic_grid_data.h
+    location.h
+    field_data.h
+    grids/basic_grid.h
+    grids/dist_grid.h
+    interpolation/interp_grid.h
+    point_selection.h
+    interpolation/methods/interp_method.h
+    interpolation/methods/interp_method_avg.h
+    interpolation/methods/interp_method_check.h
+    interpolation/methods/interp_method_conserv.h
+    interpolation/methods/interp_method_creep.h
+    interpolation/methods/interp_method_ncc.h
+    interpolation/methods/interp_method_nnn.h
+    interpolation/methods/interp_method_dnn.h
+    interpolation/methods/interp_method_fixed.h
+    interpolation/methods/interp_method_file.h
+    interpolation/methods/interp_method_hcsbb.h
+    interpolation/methods/interp_method_spmap.h
+    interpolation/methods/interp_method_callback.h
+    interpolation/interp_stack_config.h
+    interpolation/interpolation.h
+    interpolation/interp_weights.h
+    interpolation/interpolation_gen_config.h
+    collection_selection.h
+    yac_assert.h
+    io_utils.h
+    ppm/symprefix.h
+    ppm/core.h
+)
+
+# Path of the generated aggregated header.
+set(YAC_CORE_H "${CMAKE_CURRENT_BINARY_DIR}/yac_core.h")
+
+# ----------------------------------------------------------------------
+# Generate yac_core.h using the common script
+# ----------------------------------------------------------------------
+add_custom_command(
+  OUTPUT ${YAC_CORE_H}
+  COMMAND
+    ${CMAKE_COMMAND} "-D OUTPUT_FILE=${YAC_CORE_H}"
+    "-D HEADER_FILES=${yac_core_h_headers}" "-D HEADER_GUARD=YAC_CORE_H"
+    "-P ${CMAKE_SOURCE_DIR}/cmake/Scripts/generate_yac_public_header.cmake"
+  DEPENDS ${yac_core_h_headers}
+  COMMENT "Generating aggregated public header yac_core.h"
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  VERBATIM
+)
+
+# Ensure the header is generated before the core library is built.
+add_custom_target(yac_core_h ALL DEPENDS ${YAC_CORE_H})
+
 add_library(
   yac_core
   area.c
@@ -71,65 +131,8 @@ add_library(
   yac_xmap.c
 )
 
-# ----------------------------------------------------------------------
-# Public header aggregation (yac_core.h)
-# ----------------------------------------------------------------------
-set(yac_core_h_headers
-    core_version.h
-    yac_mpi.h
-    yac_types.h
-    grids/grid_cell.h
-    grids/basic_grid_data.h
-    location.h
-    field_data.h
-    grids/basic_grid.h
-    grids/dist_grid.h
-    interpolation/interp_grid.h
-    point_selection.h
-    interpolation/methods/interp_method.h
-    interpolation/methods/interp_method_avg.h
-    interpolation/methods/interp_method_check.h
-    interpolation/methods/interp_method_conserv.h
-    interpolation/methods/interp_method_creep.h
-    interpolation/methods/interp_method_ncc.h
-    interpolation/methods/interp_method_nnn.h
-    interpolation/methods/interp_method_dnn.h
-    interpolation/methods/interp_method_fixed.h
-    interpolation/methods/interp_method_file.h
-    interpolation/methods/interp_method_hcsbb.h
-    interpolation/methods/interp_method_spmap.h
-    interpolation/methods/interp_method_callback.h
-    interpolation/interp_stack_config.h
-    interpolation/interpolation.h
-    interpolation/interp_weights.h
-    interpolation/interpolation_gen_config.h
-    collection_selection.h
-    yac_assert.h
-    io_utils.h
-    ppm/symprefix.h
-    ppm/core.h
-)
+target_compile_features(yac_core PRIVATE c_std_99 c_restrict c_variadic_macros)
 
-# Path of the generated aggregated header.
-set(YAC_CORE_H "${CMAKE_CURRENT_BINARY_DIR}/yac_core.h")
-
-# ----------------------------------------------------------------------
-# Generate yac_core.h using the common script
-# ----------------------------------------------------------------------
-add_custom_command(
-  OUTPUT ${YAC_CORE_H}
-  COMMAND
-    ${CMAKE_COMMAND} "-D OUTPUT_FILE=${YAC_CORE_H}"
-    "-D HEADER_FILES=${yac_core_h_headers}" "-D HEADER_GUARD=YAC_CORE_H"
-    "-P ${CMAKE_SOURCE_DIR}/cmake/Scripts/generate_yac_public_header.cmake"
-  DEPENDS ${yac_core_h_headers}
-  COMMENT "Generating aggregated public header yac_core.h"
-  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-  VERBATIM
-)
-
-# Ensure the header is generated before the core library is built.
-add_custom_target(yac_core_h ALL DEPENDS ${YAC_CORE_H})
 add_dependencies(yac_core yac_core_h)
 
 # Make the generated header visible to any target that links against core.
