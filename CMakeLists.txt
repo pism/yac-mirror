@@ -20,9 +20,6 @@ set(CMAKE_MODULE_PATH
     ${CMAKE_MODULE_PATH} "${PROJECT_SOURCE_DIR}/cmake/Modules/"
 )
 
-set(CMAKE_BUILD_RPATH_USE_ORIGIN ON)
-set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
-
 option(CMAKE_POSITION_INDEPENDENT_CODE "Build with PIC" ON)
 
 option(BUILD_SHARED_LIBS "Build libraries as shared libraries" ON)
