@@ -20,8 +20,6 @@ set(CMAKE_MODULE_PATH
     ${CMAKE_MODULE_PATH} "${PROJECT_SOURCE_DIR}/cmake/Modules/"
 )
 
-option(CMAKE_POSITION_INDEPENDENT_CODE "Build with PIC" ON)
-
 option(BUILD_SHARED_LIBS "Build libraries as shared libraries" ON)
 
 # Set install RPATH to allow installed libraries to find each other
@@ -86,14 +84,6 @@ if(YAC_ENABLE_EXAMPLES AND NOT YAC_ENABLE_MCI)
   message(
     FATAL_ERROR
       "EXAMPLES require the MCI. Either set YAC_ENABLE_MCI=ON or YAC_ENABLE_EXAMPLES=OFF"
-  )
-endif()
-
-if(YAC_ENABLE_PYTHON AND NOT CMAKE_POSITION_INDEPENDENT_CODE)
-  message(
-    FATAL_ERROR
-      "Python bindings require position independent code."
-      "Either set CMAKE_POSITION_INDEPENDENT_CODE=ON or YAC_ENABLE_PYTHON=OFF"
   )
 endif()
 

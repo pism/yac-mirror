@@ -96,6 +96,9 @@ target_include_directories(
          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/INCLUDE>
          $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
+
+set_target_properties(yac_clapack PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
+
 add_library(LAPACK::LAPACK ALIAS yac_clapack)
 
 # Install library

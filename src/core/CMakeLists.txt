@@ -133,6 +133,8 @@ add_library(
 
 target_compile_features(yac_core PRIVATE c_std_99 c_restrict c_variadic_macros)
 
+set_target_properties(yac_core PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
+
 add_dependencies(yac_core yac_core_h)
 
 # Make the generated header visible to any target that links against core.
