@@ -54,5 +54,7 @@ if(YAC_ENABLE_OPENMP)
   target_link_libraries(test_openmp.x OpenMP::OpenMP_C)
 endif()
 
+yac_add_test(NAME "test_core_version")
+
 add_subdirectory(grids)
 add_subdirectory(interpolation)
