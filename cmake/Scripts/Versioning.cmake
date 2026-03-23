@@ -6,7 +6,7 @@
 SetVersion
 ------------
 
-Provides a function to set version veriables
+Provides a function to set version variables
 
 .. command:: set_version
 
