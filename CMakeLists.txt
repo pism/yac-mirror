@@ -178,7 +178,7 @@ if(YAC_LAPACK_INTERFACE STREQUAL "system")
       "#ifndef YAC_FC_HEADER_INCLUDED
       #define YAC_FC_HEADER_INCLUDED
 
-      # we assume default name mangling:
+      // we assume default name mangling:
       #define YAC_FC_GLOBAL(name,NAME) name##_
       #endif"
     )
