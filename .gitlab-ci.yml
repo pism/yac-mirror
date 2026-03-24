@@ -588,7 +588,7 @@ cmake_downstream_test_install:
     OMPI_MCA_mpi_yield_when_idle: true
     yaxt_ROOT: /opt/ci/yaxt
   script:
-    - cmake -B build -DCMAKE_PREFIX="${CI_PROJECT_DIR}/install" .
+    - cmake -B build -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/install" .
     - make -C build
     - make -C build install
     - cd ci/downstream_test_project
