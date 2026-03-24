@@ -72,6 +72,11 @@ set_property(
   CACHE YAC_LAPACK_INTERFACE PROPERTY STRINGS "bundled-clapack" "system"
 )
 
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH
+    ON
+    CACHE BOOL "Add paths to linker search and installed rpath."
+)
+
 # Check options
 if(YAC_ENABLE_TOOLS AND NOT YAC_ENABLE_MCI)
   message(
