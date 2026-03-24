@@ -20,6 +20,8 @@
     - associated Python interfaces: \n
       \ref yac.InterpolationStack.add_dnn
 - adds support for coupling of fields defined on the same grid
+- add support for CMake build system.
+  ([merge request 468](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/468))
 
 \subsection core_version_1_0_0 Core-Version 1.0.0
 
@@ -98,8 +100,6 @@
 - fix bug when building Python core bindings with --disable-utils
   ([merge request 458](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/458))
 - replaces `--with-global-id-type` with precious environment variable `YAC_INT`
-- add support for CMake build system.
-  ([merge request 468](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/468))
 
 \section version_3_12_0 Version 3.12.0 (Nov 2025)
 
