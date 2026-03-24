@@ -78,6 +78,11 @@ symprefix(xfclose)(FILE *fp, const char *source, int line);
 
 #define xfclose(fp) symprefix(xfclose)(fp, __FILE__, __LINE__)
 
+char *
+symprefix(xstrdup)(const char *s, const char *source, int line);
+
+#define xstrdup(s) symprefix(xstrdup)((s), __FILE__, __LINE__)
+
 #endif
 /*
  * Local Variables:

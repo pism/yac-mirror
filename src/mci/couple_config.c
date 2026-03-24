@@ -155,7 +155,7 @@ struct yac_couple_config * yac_couple_config_new() {
 }
 
 static char * string_dup(char const * string) {
-  return (string != NULL)?strdup(string):NULL;
+  return (string != NULL)?xstrdup(string):NULL;
 }
 
 static void yac_couple_config_field_free(void * field_){
@@ -799,7 +799,7 @@ static size_t yac_couple_config_add_component_(
       couple_config->num_components * sizeof(*(couple_config->components)));
   couple_config->components[component_idx].fields = NULL;
   couple_config->components[component_idx].num_fields = 0;
-  couple_config->components[component_idx].name = strdup(name);
+  couple_config->components[component_idx].name = xstrdup(name);
   couple_config->components[component_idx].metadata = NULL;
   return component_idx;
 }
@@ -816,7 +816,7 @@ void yac_couple_config_component_set_metadata(
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
   free(couple_config->components[comp_idx].metadata);
   couple_config->components[comp_idx].metadata
-    = metadata==NULL?NULL:strdup(metadata);
+    = metadata==NULL?NULL:xstrdup(metadata);
 }
 
 void yac_couple_config_grid_set_output_filename(
@@ -837,7 +837,7 @@ void yac_couple_config_grid_set_output_filename(
     "\"%s\" has already been set (\"%s\" != \"%s\")",
     grid_name, couple_config->grids[grid_idx].output_filename, output_filename);
   if (couple_config->grids[grid_idx].output_filename == NULL)
-    couple_config->grids[grid_idx].output_filename = strdup(output_filename);
+    couple_config->grids[grid_idx].output_filename = xstrdup(output_filename);
 }
 
 void yac_couple_config_grid_set_metadata(
@@ -848,7 +848,7 @@ void yac_couple_config_grid_set_metadata(
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
   free(couple_config->grids[grid_idx].metadata);
   couple_config->grids[grid_idx].metadata
-    = metadata==NULL?NULL:strdup(metadata);
+    = metadata==NULL?NULL:xstrdup(metadata);
 }
 
 void yac_couple_config_field_set_metadata(
@@ -861,7 +861,7 @@ void yac_couple_config_field_set_metadata(
     comp_idx, grid_idx, field_name);
   free(couple_config->components[comp_idx].fields[field_idx].metadata);
   couple_config->components[comp_idx].fields[field_idx].metadata
-    = metadata==NULL?NULL:strdup(metadata);
+    = metadata==NULL?NULL:xstrdup(metadata);
 }
 
 const char* yac_couple_config_component_get_metadata(
@@ -933,7 +933,7 @@ static size_t yac_couple_config_component_add_field_(
        (component->fields[i].grid_idx == grid_idx)) {
       // if no timestep is defined for the field
       if (!component->fields[i].timestep && timestep)
-        component->fields[i].timestep = strdup(timestep);
+        component->fields[i].timestep = xstrdup(timestep);
       // if no collection size is defined for the field
       if (component->fields[i].collection_size == SIZE_MAX)
         component->fields[i].collection_size = collection_size;
@@ -964,9 +964,9 @@ static size_t yac_couple_config_component_add_field_(
   struct yac_couple_config_field * field =
     component->fields + field_idx;
 
-  field->name = strdup(name);
+  field->name = xstrdup(name);
   field->grid_idx = grid_idx;
-  field->timestep = timestep?strdup(timestep):NULL;
+  field->timestep = timestep?xstrdup(timestep):NULL;
   field->metadata = NULL;
   field->frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE;
   field->collection_size = collection_size;
@@ -1645,7 +1645,7 @@ char * yac_couple_config_get_start_datetime(
   char datetime_buffer[MAX_DATETIME_STR_LEN];
 
   return
-    strdup(datetimeToString(couple_config->start_datetime, datetime_buffer));
+    xstrdup(datetimeToString(couple_config->start_datetime, datetime_buffer));
 }
 
 char * yac_couple_config_get_end_datetime(
@@ -1658,7 +1658,7 @@ char * yac_couple_config_get_end_datetime(
   char datetime_buffer[MAX_DATETIME_STR_LEN];
 
   return
-    strdup(datetimeToString(couple_config->end_datetime, datetime_buffer));
+    xstrdup(datetimeToString(couple_config->end_datetime, datetime_buffer));
 }
 
 char const * yac_couple_config_get_grid_name(
@@ -2457,13 +2457,13 @@ void yac_couple_config_def_couple(
   field_couple.target.component_idx = tgt_comp_idx;
   field_couple.target.field_idx = tgt_field_idx;
   field_couple.target.lag = tgt_lag;
-  field_couple.coupling_period = strdup(coupling_period);
+  field_couple.coupling_period = xstrdup(coupling_period);
   field_couple.coupling_period_operation =
     (enum yac_reduction_type)time_reduction;
   field_couple.interp_stack = yac_interp_stack_config_copy(interp_stack);
   field_couple.mapping_on_source = mapping_on_source;
   field_couple.weight_file_name =
-    weight_file_name?strdup(weight_file_name):NULL;
+    weight_file_name?xstrdup(weight_file_name):NULL;
   field_couple.scale_factor = scale_factor;
   field_couple.scale_summand = scale_summand;
   field_couple.enforce_write_weight_file = weight_file_name != NULL;
@@ -2474,7 +2474,7 @@ void yac_couple_config_def_couple(
     field_couple.src_mask_names =
       xmalloc(num_src_mask_names * sizeof(*src_mask_names));
     for (size_t i = 0; i < num_src_mask_names; ++i)
-      field_couple.src_mask_names[i] = strdup(src_mask_names[i]);
+      field_couple.src_mask_names[i] = xstrdup(src_mask_names[i]);
   } else {
     field_couple.src_mask_names = NULL;
   }
@@ -2512,7 +2512,7 @@ static void couple_config_sync_datetime(
   char * str_datetime = datetimeToString(*datetime, datetime_buffer);
 
   // copy from static to dynamic memory
-  if (str_datetime != NULL) str_datetime = strdup(str_datetime);
+  if (str_datetime != NULL) str_datetime = xstrdup(str_datetime);
 
   // delete old datetime
   deallocateDateTime(*datetime);
@@ -2833,11 +2833,11 @@ void yac_couple_config_set_config_output_filename(
       sizeof(*(couple_config->config_outputs)));
 
   couple_config->config_outputs[
-    couple_config->num_config_outputs].name = strdup(filename);
+    couple_config->num_config_outputs].name = xstrdup(filename);
   couple_config->config_outputs[
     couple_config->num_config_outputs].type = filetype;
   couple_config->config_outputs[
-    couple_config->num_config_outputs].ref = strdup(ref);
+    couple_config->num_config_outputs].ref = xstrdup(ref);
   couple_config->config_outputs[
     couple_config->num_config_outputs].include_definitions =
       (enum flag_value)(include_definitions != 0);

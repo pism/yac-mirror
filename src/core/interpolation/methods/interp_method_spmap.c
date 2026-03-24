@@ -1266,8 +1266,8 @@ struct yac_spmap_cell_area_config * yac_spmap_cell_area_config_file_new(
     xmalloc(1 * sizeof(*cell_area_config));
 
   cell_area_config->type = YAC_INTERP_SPMAP_CELL_AREA_FILE;
-  cell_area_config->file_config.filename = strdup(filename);
-  cell_area_config->file_config.varname = strdup(varname);
+  cell_area_config->file_config.filename = xstrdup(filename);
+  cell_area_config->file_config.varname = xstrdup(varname);
   cell_area_config->file_config.min_global_id = min_global_id;
 
   return cell_area_config;

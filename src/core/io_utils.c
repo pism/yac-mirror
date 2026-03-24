@@ -41,7 +41,7 @@ static void read_rank_list(
       for (char * curr_char = rank_list_str + 1; *curr_char != '\0'; ++curr_char)
         if (*curr_char == ',') ++temp_num_ranks;
 
-      char * rank_list_copy = strdup(rank_list_str);
+      char * rank_list_copy = xstrdup(rank_list_str);
       num_ranks = 0;
       int * world_ranks = xmalloc(temp_num_ranks * sizeof(*world_ranks));
       int world_size;

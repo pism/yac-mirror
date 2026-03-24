@@ -61,7 +61,7 @@ struct yac_component_config * yac_component_config_new(
   comp_config->num_comps = num_global_components;
   for (size_t i = 0; i < num_global_components; ++i)
     comp_config->comps[i].name =
-      strdup(yac_couple_config_get_component_name(couple_config, i));
+      xstrdup(yac_couple_config_get_component_name(couple_config, i));
 
   // sort global components by name --> ensure identical processing
   // order on all processes

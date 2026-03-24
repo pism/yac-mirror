@@ -110,7 +110,7 @@ static struct yac_interpolation_exchange * yac_interpolation_exchange_new_(
 
   struct yac_interpolation_exchange * exchange = xmalloc(1 * sizeof(*exchange));
 
-  exchange->name = strdup(name);
+  exchange->name = xstrdup(name);
 
   exchange->ref_count = 1;
 

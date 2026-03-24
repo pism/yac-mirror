@@ -4680,7 +4680,7 @@ static Xt_config get_redist_config(
     if (exchanger_name_len > 0) {
 
       if (rank == 0)
-        env_exchanger_name = strdup(env_exchanger_name);
+        env_exchanger_name = xstrdup(env_exchanger_name);
       else
         env_exchanger_name =
           xmalloc((exchanger_name_len + 1) * sizeof(*env_exchanger_name));

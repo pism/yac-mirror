@@ -1371,7 +1371,7 @@ static size_t do_search_file(struct interp_method * method,
     }
     free(fixed->tgt);
   }
-  free(fixed);  
+  free(fixed);
 
   size_t num_link_tgt = 0;
   if (num_links > 0) {
@@ -1593,7 +1593,7 @@ struct interp_method * yac_interp_method_file_new(
   struct interp_method_file * method = xmalloc(1 * sizeof(*method));
 
   method->vtable = &interp_method_file_vtable;
-  method->weight_file_name = strdup(weight_file_name);
+  method->weight_file_name = xstrdup(weight_file_name);
   method->on_missing_file = on_missing_file;
   method->on_success = on_success;
 

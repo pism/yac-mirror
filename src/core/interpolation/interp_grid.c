@@ -37,8 +37,8 @@ struct yac_interp_grid * yac_interp_grid_new(
   struct yac_interp_grid * interp_grid =
     xmalloc(1 * sizeof(*interp_grid) + num_src_fields * sizeof(*src_fields));
 
-  interp_grid->src_grid_name = strdup(src_grid_name);
-  interp_grid->tgt_grid_name = strdup(tgt_grid_name);
+  interp_grid->src_grid_name = xstrdup(src_grid_name);
+  interp_grid->tgt_grid_name = xstrdup(tgt_grid_name);
   interp_grid->grid_pair = grid_pair;
   interp_grid->num_src_fields = num_src_fields;
   memcpy(&interp_grid->tgt_field, &tgt_field, 1 * sizeof(tgt_field));

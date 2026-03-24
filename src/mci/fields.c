@@ -67,12 +67,12 @@ yac_coupling_field_new(char const * field_name, char const * component_name,
 
   cpl_field->name              = xmalloc((strlen(field_name) + 1));
   strcpy(cpl_field->name, field_name);
-  cpl_field->component_name    = component_name?strdup(component_name):NULL;
+  cpl_field->component_name    = component_name?xstrdup(component_name):NULL;
   cpl_field->grid              = grid;
   cpl_field->interp_fields     = NULL;
   cpl_field->num_interp_fields = (size_t)num_interp_fields;
   cpl_field->collection_size   = collection_size;
-  cpl_field->timestep          = strdup(timestep);
+  cpl_field->timestep          = xstrdup(timestep);
   cpl_field->exchange_type     = NOTHING;
 
   if (num_interp_fields != 0) {

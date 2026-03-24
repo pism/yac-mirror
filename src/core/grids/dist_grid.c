@@ -2117,8 +2117,8 @@ struct yac_dist_grid_pair * yac_dist_grid_pair_new(
 
   struct yac_dist_grid_pair * grid_pair = xmalloc(1 * sizeof(*grid_pair));
 
-  grid_pair->grid_names[0] = strdup(grid_name_a);
-  grid_pair->grid_names[1] = strdup(grid_name_b);
+  grid_pair->grid_names[0] = xstrdup(grid_name_a);
+  grid_pair->grid_names[1] = xstrdup(grid_name_b);
   grid_pair->comm = comm;
 
   // generate a decomposition for the distributed grid pair

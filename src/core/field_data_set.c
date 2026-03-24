@@ -75,7 +75,7 @@ size_t yac_field_data_set_add_mask(
   memcpy(mask_cpy, mask, count * sizeof(*mask));
 
   char * mask_name_cpy =
-    (mask_name != NULL)?strdup(mask_name):NULL;
+    (mask_name != NULL)?xstrdup(mask_name):NULL;
 
   return
     yac_field_data_set_add_mask_nocpy(

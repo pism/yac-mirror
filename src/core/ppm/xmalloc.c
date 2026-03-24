@@ -93,6 +93,14 @@ symprefix(xrealloc)(void *ptr, size_t size, const char *source, int line)
   return p;
 }
 
+char *
+symprefix(xstrdup)(const char *s, const char *source, int line)
+{
+  char *p = strdup(s);
+  TEST_POINTER(s && *s)
+  return p;
+}
+
 /*
  * Local Variables:
  * license-project-url: "https://www.dkrz.de/redmine/projects/scales-ppm"

@@ -92,7 +92,7 @@ struct yac_interpolation_gen_config * yac_interpolation_gen_config_copy(
   copy->collection_selection =
     yac_collection_selection_copy(src->collection_selection);
   if (src->yaxt_exchanger_name != NULL) {
-    copy->yaxt_exchanger_name = strdup(src->yaxt_exchanger_name);
+    copy->yaxt_exchanger_name = xstrdup(src->yaxt_exchanger_name);
   }
 
   return copy;
@@ -226,7 +226,7 @@ void yac_interpolation_gen_config_set_yaxt_exchanger_name(
     "config is NULL");
 
   free(config->yaxt_exchanger_name);
-  config->yaxt_exchanger_name = (name == NULL)?NULL:strdup(name);
+  config->yaxt_exchanger_name = (name == NULL)?NULL:xstrdup(name);
 }
 
 void yac_interpolation_gen_config_set_yaxt_exchanger_name_f2c(

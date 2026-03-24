@@ -1465,7 +1465,7 @@ static char const * yaml_parse_timestep_value(
     timestep_iso, "valid to convert timestep \"%s\" to ISO 8601 format",
     timestep);
 
-  return strdup(timestep_iso);
+  return xstrdup(timestep_iso);
 }
 
 static enum yac_time_unit_type yaml_parse_timestep_unit_value(

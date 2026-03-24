@@ -55,7 +55,7 @@ struct yac_basic_grid * yac_basic_grid_new(
 
   struct yac_basic_grid * grid = xmalloc(1 * sizeof(*grid));
 
-  grid->name = strdup(name);
+  grid->name = xstrdup(name);
   grid->is_empty = 0;
   grid->field_data_set = yac_field_data_set_empty_new();
   grid->data = grid_data;

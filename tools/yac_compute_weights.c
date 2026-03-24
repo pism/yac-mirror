@@ -346,7 +346,7 @@ static double parse_double(char const * double_string) {
 static char const * get_next_token(char const * token_name) {
   char const * token = strtok(NULL, ",");
   YAC_ASSERT_F(token, "missing %s", token_name);
-  return strdup(token);
+  return xstrdup(token);
 }
 
 size_t read_netcdf_dimension(char const * filename, char const * dim_name) {
@@ -482,7 +482,7 @@ static struct grid_config parse_grid_config(
 
   struct grid_config grid_config = {.type = UNDEFINED_GRID};
 
-  char * grid_config_string = strdup(grid_config_string_);
+  char * grid_config_string = xstrdup(grid_config_string_);
   char const * grid_type_string = strtok(grid_config_string, ",");
   if (!strcmp("exodus", grid_type_string))
     grid_config = parse_grid_config_exodus();

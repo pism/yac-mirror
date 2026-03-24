@@ -970,7 +970,7 @@ void yac_cpredef_comp_instance(
 
   components[num_components] = xmalloc(1 * sizeof(**components));
   components[num_components]->instance = instance;
-  components[num_components]->name = strdup(name);
+  components[num_components]->name = xstrdup(name);
   *comp_id = yac_pointer_to_unique_id(components[num_components]);
   num_components++;
 }
@@ -1588,7 +1588,7 @@ void yac_cset_ext_couple_config_weight_file_(
   char const * weight_file) {
   free(ext_couple_config->weight_file);
   ext_couple_config->weight_file =
-    (weight_file != NULL)?strdup(weight_file):NULL;
+    (weight_file != NULL)?xstrdup(weight_file):NULL;
 }
 
 void yac_cset_ext_couple_config_weight_file(int ext_couple_config_id,
@@ -1720,7 +1720,7 @@ void yac_cset_ext_couple_config_src_mask_names_(
     ext_couple_config->src_mask_names =
       xmalloc(num_src_mask_names * sizeof(*src_mask_names));
     for (size_t i = 0; i < num_src_mask_names; ++i)
-      ext_couple_config->src_mask_names[i] = strdup(src_mask_names[i]);
+      ext_couple_config->src_mask_names[i] = xstrdup(src_mask_names[i]);
   } else ext_couple_config->src_mask_names = NULL;
 }
 
@@ -1746,7 +1746,7 @@ void yac_cset_ext_couple_config_tgt_mask_name_(
   char const * tgt_mask_name) {
   free(ext_couple_config->tgt_mask_name);
   ext_couple_config->tgt_mask_name =
-    (tgt_mask_name != NULL)?strdup(tgt_mask_name):NULL;
+    (tgt_mask_name != NULL)?xstrdup(tgt_mask_name):NULL;
 }
 
 void yac_cset_ext_couple_config_tgt_mask_name(
@@ -1768,7 +1768,7 @@ void yac_cset_ext_couple_config_yaxt_exchanger_name_(
   char const * yaxt_exchanger_name) {
   free(ext_couple_config->yaxt_exchanger_name);
   ext_couple_config->yaxt_exchanger_name =
-    (yaxt_exchanger_name != NULL)?strdup(yaxt_exchanger_name):NULL;
+    (yaxt_exchanger_name != NULL)?xstrdup(yaxt_exchanger_name):NULL;
 }
 
 void yac_cset_ext_couple_config_yaxt_exchanger_name(
@@ -5474,9 +5474,9 @@ void yac_cset_ext_spmap_config_src_cell_area_config_file(
   ext_spmap_config->src_cell_area_config.type =
     YAC_INTERP_SPMAP_CELL_AREA_FILE;
   ext_spmap_config->src_cell_area_config.data.file.filename =
-    strdup(filename);
+    xstrdup(filename);
   ext_spmap_config->src_cell_area_config.data.file.varname =
-    strdup(varname);
+    xstrdup(varname);
   ext_spmap_config->src_cell_area_config.data.file.min_global_id =
     min_global_id;
 }
@@ -5508,9 +5508,9 @@ void yac_cset_ext_spmap_config_tgt_cell_area_config_file(
   ext_spmap_config->tgt_cell_area_config.type =
     YAC_INTERP_SPMAP_CELL_AREA_FILE;
   ext_spmap_config->tgt_cell_area_config.data.file.filename =
-    strdup(filename);
+    xstrdup(filename);
   ext_spmap_config->tgt_cell_area_config.data.file.varname =
-    strdup(varname);
+    xstrdup(varname);
   ext_spmap_config->tgt_cell_area_config.data.file.min_global_id =
     min_global_id;
 }
