@@ -485,6 +485,12 @@ debian_gcc_openmpi_cmake:
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
     - docker-any-image, dkrz
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+      when: always
+    - if: $ENABLE_MCI == "DEFAULT"
+      when: always
+    - when: manual
   timeout: 1h
   needs:
     - job: check_license
