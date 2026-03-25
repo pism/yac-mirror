@@ -482,6 +482,7 @@ void yac_interp_stack_config_add_hcsbb(
   struct yac_interp_stack_config * interp_stack_config) {
 
   struct yac_interp_method_hcsbb_config config_hcsbb;
+  config_hcsbb._dummy = '\0';
   yac_interp_stack_config_add(
     interp_stack_config, yac_interp_method_config_hcsbb_new(&config_hcsbb));
 }

@@ -20,6 +20,7 @@ struct interp_method * yac_interp_method_hcsbb_new();
  */
 struct yac_interp_method_hcsbb_config {
   /* empty */
+  char _dummy;
 };
 
 /**
