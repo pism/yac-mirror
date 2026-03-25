@@ -48,5 +48,10 @@ YAC_ENABLE_PYTHON = "ON"
 YAC_ENABLE_MCI = {env="YAC_ENABLE_MCI", default="ON"}
 YAC_ENABLE_FORTRAN = "OFF"
 YAC_ENABLE_TOOLS = {env="YAC_ENABLE_MCI", default="ON"}
+YAC_ENABLE_EXAMPLES = "OFF"
 BUILD_TESTING = "OFF"
 BUILD_SHARED_LIBS = "OFF"
+
+[tool.scikit-build.editable]
+verbose = false
+rebuild = true
