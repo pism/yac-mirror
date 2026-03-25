@@ -2324,12 +2324,14 @@ static void interp_method_config_hcsbb_pack(
 }
 
 // Returns a pointer to the internal config struct (const)
+/* currently unused
 static void const *interp_method_config_hcsbb_get(
   struct interp_method_config const *config) {
   const struct yac_interp_method_config_hcsbb *config_hcsbb =
     (const struct yac_interp_method_config_hcsbb *)config;
   return &config_hcsbb->config;
 }
+*/
 
 // Gets interpolation method typed_config_hcsbb_get_type
 static enum yac_interpolation_list interp_method_config_hcsbb_get_type() {
@@ -2348,7 +2350,7 @@ static struct interp_method_config_vtable interp_method_config_vtable_hcsbb = {
   .compare = interp_method_config_hcsbb_compare,
   .get_pack_size = interp_method_config_hcsbb_get_pack_size,
   .pack = interp_method_config_hcsbb_pack,
-  .get = interp_method_config_hcsbb_get,
+  .get = NULL/*interp_method_config_hcsbb_get*/,
   .get_type = interp_method_config_hcsbb_get_type,
   .generate = interp_method_config_hcsbb_generate
 };
