@@ -640,6 +640,12 @@ struct interp_method_config * yac_interp_method_config_callback_new(
       xmalloc(1 * sizeof(*config_callback));
     config_callback->vtable = &interp_method_config_vtable_callback;
     config_callback->config = *config;
+    YAC_ASSERT(
+      memchr(
+        config_callback->config.func_compute_weights_key, '\0',
+        YAC_MAX_ROUTINE_NAME_LENGTH),
+      "ERROR(yac_interp_method_config_callback_new): "
+      "func_compute_weights_key must be null-terminated");
     return (struct interp_method_config *)config_callback;
 }
 
@@ -654,6 +660,12 @@ struct interp_method_config *interp_method_config_callback_unpack(
     buffer, buffer_size, position,
     config_callback->config.func_compute_weights_key,
     YAC_MAX_ROUTINE_NAME_LENGTH, comm);
+  YAC_ASSERT(
+    memchr(
+      config_callback->config.func_compute_weights_key, '\0',
+      YAC_MAX_ROUTINE_NAME_LENGTH),
+    "ERROR(interp_method_config_callback_unpack): "
+    "func_compute_weights_key must be null-terminated after unpack");
   // set vtable pointer here if needed
   return (struct interp_method_config *)config_callback;
 }
