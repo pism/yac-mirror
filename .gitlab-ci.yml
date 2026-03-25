@@ -487,10 +487,9 @@ debian_gcc_openmpi_cmake:
     - docker-any-image, dkrz
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
-      when: always
     - if: $ENABLE_MCI == "DEFAULT"
-      when: always
     - when: manual
+      allow_failure: true
   timeout: 1h
   needs:
     - job: check_license
