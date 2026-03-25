@@ -551,32 +551,8 @@ debian_gcc_openmpi_cmake:
     reports:
       junit: build/ctest-results.xml
 
-cmake_downstream_test_build:
-  stage: test
-  image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
-  tags:
-    - docker-any-image, dkrz
-  timeout: 1h
-  needs:
-    - job: check_license
-      artifacts: false
-    - job: build_image_debian_gcc_openmpi
-      artifacts: false
-      optional: true
-  variables:
-    MAKEFLAGS: --jobs=4
-    OMP_NUM_THREADS: 2
-    OMPI_MCA_mpi_yield_when_idle: true
-    yaxt_ROOT: /opt/ci/yaxt
-  script:
-    - cmake -B build .
-    - make -C build
-    - cd ci/downstream_test_project
-    - YAC_ROOT="${CI_PROJECT_DIR}/build" cmake -B build .
-    - make -C build
-    - make -C build test
 
-cmake_downstream_test_install:
+cmake_downstream_test:
   stage: test
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
@@ -598,9 +574,12 @@ cmake_downstream_test_install:
     - make -C build
     - make -C build install
     - cd ci/downstream_test_project
-    - YAC_ROOT="${CI_PROJECT_DIR}/install" cmake -B build .
-    - make -C build
-    - make -C build test
+    - YAC_ROOT="${CI_PROJECT_DIR}/build" cmake -B build_using_yac_build .
+    - make -C build_using_yac_build
+    - make -C build_using_yac_build test
+    - YAC_ROOT="${CI_PROJECT_DIR}/install" cmake -B build_using_yac_install .
+    - make -C build_using_yac_install
+    - make -C build_using_yac_install test
 
 # A job to generate HTML pages with the documentation.
 #
