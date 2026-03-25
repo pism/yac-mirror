@@ -9,10 +9,9 @@
 For a module reference see @ref yac.
 
 This package provides Python bindings for the YAC coupler. They are
-generated using [cython](https://cython.org/) and can be enabled with the
-`--enable-python-bindings` configure flag. This enables the configure checks,
-the compilation of the Python extension module (.so file) and the
-corresponding tests.
+generated using [cython](https://cython.org/) and are automatically built when
+installing YAC via pip. The Python extension module (.so file) and tests are
+compiled during the installation process.
 Hard dependencies for the Python bindings are the packages
 - [`cython`](https://cython.org/)
 - [`numpy`](https://numpy.org/)
@@ -34,29 +33,42 @@ Python bindings of `mtime`
 ([https://gitlab.dkrz.de/icon-libraries/libmtime](https://gitlab.dkrz.de/icon-libraries/libmtime)). All
 packages (except `mtime`) can be installed using `pip`.
 
-To use the Python bindings in a Python program, add the path containing the
-Python extension module file to the `PYTHONPATH` environment variable. To
-install yac into a virtual environment set the `--prefix` during configuration
-(`./configure`) to the directory of the `venv` and execute `make install`. E.g.\
-to setup a fresh venv, install all Python dependencies and install yac you can
-use the following snippet:
+To install the Python bindings, use `pip install` with the path to the YAC
+source directory. The following example shows how to set up a virtual
+environment and install YAC:
 
 \code{.sh}
-#setup venv
+# setup venv
 python3 -m venv <path_to_your_venv>  # user-defined path where the venv will be created
 source <path_to_your_venv>/bin/activate
-pip install setuptools wheel uxarray scipy matplotlib netcdf4 cython numpy
 
-# build and install yac
+# clone and install yac with all optional dependencies
 git clone git@gitlab.dkrz.de:YAC/YAC-dev.git
-cd YAC-dev/
-./autogen.sh
-mkdir build
-cd build
-../configure CC=mpicc FC=mpif90 --prefix=<path_to_your_venv> --enable-python-bindings \
-  --with-yaxt-root=<yaxt_inst_dir>
-make
-make install
+pip install ./YAC-dev[full]
+\endcode
+
+This will install YAC along with all recommended optional dependencies
+(uxarray, scipy, matplotlib, netCDF4, mpi4py). To install only the minimal
+required dependencies (cython, numpy), omit the `[full]` extra:
+
+\code{.sh}
+pip install ./YAC-dev
+\endcode
+
+By default, `pip install` will automatically detect available MPI compilers and
+build YAC with Python bindings. To customize the build configuration, set CMake
+options via the `CMAKE_ARGS` environment variable:
+
+\code{.sh}
+export CMAKE_ARGS="-DCMAKE_C_COMPILER=mpicc -DCMAKE_Fortran_COMPILER=mpif90 -DYAXT_ROOT=<yaxt_inst_dir>"
+pip install ./YAC-dev
+\endcode
+
+For development, you can use an editable install which allows you to modify the
+source without reinstalling:
+
+\code{.sh}
+pip install -e ./YAC-dev
 \endcode
 
 The bindings are designed to build a thin layer between Python and
@@ -114,8 +126,8 @@ asyncio.run(main())
 \endcode
 
 Note that the code does not need to know anything about the
-timestepping. Both fields are processed independendly from each
-other. Effectively the event loop of ayncio spinns between the two
+timestepping. Both fields are processed independently from each
+other. Effectively the event loop of asyncio spins between the two
 coroutines and proceeds where possible.
 
 Note: The Python binding coroutines do not depend on `asyncio` and can
@@ -140,12 +152,11 @@ logging.getLogger("yac").setLevel(logging.DEBUG)
 This will print warnings from all packages and all logging messages from the `yac` module.
 
 \section mpi4py Using mpi4py with yac
-Installing `mpi4py` can be challenging, so we recommend against installing it
-when using YAC. However, if you require manual MPI communication, you can
-utilize `mpi4py`. To do this, it’s crucial to build `mpi4py` using the same MPI
-implementation as YAC. Within a virtual environment (venv), this can be
-accomplished by configuring the necessary compilers (e.g., loading a module or
-spack package) and then installing `mpi4py` with pip. For example, on Levante:
+If you need manual MPI communication in your code, you can use `mpi4py`.
+However, it's important to build `mpi4py` using the same MPI implementation as
+YAC. Within a virtual environment (venv), this can be accomplished by
+configuring the necessary compilers (e.g., loading a module or spack package)
+and then installing `mpi4py` from source with pip. For example, on Levante:
 
 ```sh
 spack load openmpi/mnm
