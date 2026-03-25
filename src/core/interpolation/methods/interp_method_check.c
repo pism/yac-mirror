@@ -301,12 +301,24 @@ static struct interp_method_config_vtable interp_method_config_vtable_check = {
 
 struct interp_method_config * yac_interp_method_config_check_new(
   struct yac_interp_method_check_config const *config) {
-    struct yac_interp_method_config_check * config_check =
-      xmalloc(1 * sizeof(*config_check));
-    config_check->vtable = &interp_method_config_vtable_check;
-    // Copy struct, then ensure strings are copied and null-terminated
-    config_check->config = *config;
-    return (struct interp_method_config *)config_check;
+  struct yac_interp_method_config_check * config_check =
+    xmalloc(1 * sizeof(*config_check));
+  config_check->vtable = &interp_method_config_vtable_check;
+  // Copy struct, then ensure strings are copied and null-terminated
+  config_check->config = *config;
+  YAC_ASSERT(
+    memchr(
+      config_check->config.constructor_key, '\0',
+      YAC_MAX_ROUTINE_NAME_LENGTH),
+    "ERROR(yac_interp_method_config_check_new): "
+    "constructor_key must be null-terminated");
+  YAC_ASSERT(
+    memchr(
+      config_check->config.do_search_key, '\0',
+      YAC_MAX_ROUTINE_NAME_LENGTH),
+    "ERROR(yac_interp_method_config_check_new): "
+    "do_search_key must be null-terminated");
+  return (struct interp_method_config *)config_check;
 }
 
 // Unpacks a check config from a buffer
@@ -323,6 +335,18 @@ struct interp_method_config *interp_method_config_check_unpack(
     "interp_method_config_check_unpack",
     buffer, buffer_size, position, config_check->config.do_search_key,
     YAC_MAX_ROUTINE_NAME_LENGTH, comm);
+  YAC_ASSERT(
+    memchr(
+      config_check->config.constructor_key, '\0',
+      YAC_MAX_ROUTINE_NAME_LENGTH),
+    "ERROR(interp_method_config_check_unpack): "
+    "constructor_key is not null-terminated");
+  YAC_ASSERT(
+    memchr(
+      config_check->config.do_search_key, '\0',
+      YAC_MAX_ROUTINE_NAME_LENGTH),
+    "ERROR(interp_method_config_check_unpack): "
+    "do_search_key is not null-terminated");
   // set vtable pointer here if needed
   return (struct interp_method_config *)config_check;
 }
