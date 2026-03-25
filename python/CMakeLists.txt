@@ -141,12 +141,12 @@ endforeach()
 # scikit-build-core
 if(DEFINED SKBUILD)
   # When built via pip/scikit-build-core
-  set(PYTHON_INSTALL_DIR ${SKBUILD_PLATLIB_DIR}/yac)
+  set(PYTHON_INSTALL_DIR yac/)
 else()
   # When built directly via CMake - install to
   # prefix/lib/pythonX.Y/site-packages
   set(PYTHON_INSTALL_DIR
-      ${CMAKE_INSTALL_PREFIX}/lib/python${PYTHON_VERSION_MAJOR_MINOR}/site-packages/yac
+      lib/python${PYTHON_VERSION_MAJOR_MINOR}/site-packages/yac/
   )
 endif()
 
