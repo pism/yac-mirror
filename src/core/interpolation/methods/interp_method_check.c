@@ -94,10 +94,15 @@ enum callback_type {
   CONSTRUCTOR,
   DO_SEARCH,
 };
-typedef void (*func_dummy)(void);
+typedef union {
+  func_constructor constructor;
+  func_do_search do_search;
+  void *ptr;
+} callback_union;
+
 static struct {
   struct {
-    func_dummy callback;
+    callback_union callback;
     void * user_data;
   } value;
   enum callback_type type;
@@ -107,7 +112,7 @@ static size_t callback_lookup_table_array_size = 0;
 static size_t callback_lookup_table_size = 0;
 
 static void interp_method_check_add_callback(
-  func_dummy callback, enum callback_type type, void * user_data,
+  callback_union callback, enum callback_type type, void * user_data,
   char const * key) {
 
   // ensure that the lookup table does already contain an entry with the same
@@ -133,14 +138,14 @@ static void interp_method_check_add_callback(
 }
 
 static void interp_method_get_callback(
-  char const * key, func_dummy * callback, enum callback_type type,
+  char const * key, callback_union * callback, enum callback_type type,
   void ** user_data) {
 
-  *callback = NULL;
+  callback->ptr = NULL;
   *user_data = NULL;
   for (size_t i = 0;
       (i < callback_lookup_table_size) &&
-      (*callback == NULL) && (*user_data == NULL); ++i) {
+      (callback->ptr == NULL) && (*user_data == NULL); ++i) {
     if ((!strcmp(callback_lookup_table[i].key, key)) &&
         (callback_lookup_table[i].type == type)) {
       *callback = callback_lookup_table[i].value.callback;
@@ -153,30 +158,34 @@ static void interp_method_get_callback(
 void yac_interp_method_check_add_constructor_callback(
   func_constructor constructor_callback, void * user_data, char const * key) {
 
-  interp_method_check_add_callback(
-    (func_dummy)constructor_callback, CONSTRUCTOR, user_data, key);
+  callback_union cb;
+  cb.constructor = constructor_callback;
+  interp_method_check_add_callback(cb, CONSTRUCTOR, user_data, key);
 }
 
 void yac_interp_method_check_get_constructor_callback(
   char const * key, func_constructor * constructor_callback,
   void ** user_data) {
 
-  interp_method_get_callback(
-    key, (func_dummy*)constructor_callback, CONSTRUCTOR, user_data);
+  callback_union cb;
+  interp_method_get_callback(key, &cb, CONSTRUCTOR, user_data);
+  *constructor_callback = cb.constructor;
 }
 
 void yac_interp_method_check_add_do_search_callback(
   func_do_search do_search_callback, void * user_data, char const * key) {
 
-  interp_method_check_add_callback(
-    (func_dummy)do_search_callback, DO_SEARCH, user_data, key);
+  callback_union cb;
+  cb.do_search = do_search_callback;
+  interp_method_check_add_callback(cb, DO_SEARCH, user_data, key);
 }
 
 void yac_interp_method_check_get_do_search_callback(
   char const * key, func_do_search * do_search_callback, void ** user_data) {
 
-  interp_method_get_callback(
-    key, (func_dummy*)do_search_callback, DO_SEARCH, user_data);
+  callback_union cb;
+  interp_method_get_callback(key, &cb, DO_SEARCH, user_data);
+  *do_search_callback = cb.do_search;
 }
 
 void yac_interp_method_check_buf_free() {
