@@ -566,20 +566,14 @@ void yac_interp_stack_config_add_check(
     "(has to be smaller than %d)", do_search_key, YAC_MAX_ROUTINE_NAME_LENGTH);
 
   struct yac_interp_method_check_config config_check;
-  if (constructor_key) {
-    strncpy(
-      config_check.constructor_key, constructor_key,
-      YAC_MAX_ROUTINE_NAME_LENGTH-1);
-    config_check.constructor_key[YAC_MAX_ROUTINE_NAME_LENGTH-1] = '\0';
-  } else {
-    memset(config_check.constructor_key, '\0', sizeof(config_check.constructor_key));
-  }
-  if (do_search_key) {
-    strncpy(config_check.do_search_key, do_search_key, YAC_MAX_ROUTINE_NAME_LENGTH-1);
-    config_check.do_search_key[YAC_MAX_ROUTINE_NAME_LENGTH-1] = '\0';
-  } else {
-    memset(config_check.do_search_key, '\0', sizeof(config_check.do_search_key));
-  }
+  strncpy(
+    config_check.constructor_key, constructor_key?constructor_key:"",
+    YAC_MAX_ROUTINE_NAME_LENGTH-1);
+  config_check.constructor_key[YAC_MAX_ROUTINE_NAME_LENGTH-1] = '\0';
+  strncpy(
+    config_check.do_search_key, do_search_key?do_search_key:"",
+    YAC_MAX_ROUTINE_NAME_LENGTH-1);
+  config_check.do_search_key[YAC_MAX_ROUTINE_NAME_LENGTH-1] = '\0';
   yac_interp_stack_config_add(
     interp_stack_config, yac_interp_method_config_check_new(&config_check));
 }
