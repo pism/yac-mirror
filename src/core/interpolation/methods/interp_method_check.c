@@ -273,10 +273,10 @@ static struct interp_method * interp_method_config_check_generate(
   struct interp_method_config const *config) {
   const struct yac_interp_method_config_check *config_check =
     (const struct yac_interp_method_config_check *)config;
-  func_constructor constructor_callback;
-  void *constructor_user_data;
-  func_do_search do_search_callback;
-  void *do_search_user_data;
+  func_constructor constructor_callback = NULL;
+  void *constructor_user_data = NULL;
+  func_do_search do_search_callback = NULL;
+  void *do_search_user_data = NULL;
   yac_interp_method_check_get_constructor_callback(
     config_check->config.constructor_key,
     &constructor_callback, &constructor_user_data);
