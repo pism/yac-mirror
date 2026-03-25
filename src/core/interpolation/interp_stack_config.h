@@ -5,6 +5,7 @@
 #ifndef INTERP_STACK_CONFIG_H
 #define INTERP_STACK_CONFIG_H
 
+#include "methods/interp_method.h"
 #include "methods/interp_method_avg.h"
 #include "methods/interp_method_check.h"
 #include "methods/interp_method_conserv.h"
@@ -19,23 +20,6 @@
 #include "methods/interp_method_callback.h"
 
 // YAC PUBLIC HEADER START
-
-enum yac_interpolation_list {
-   YAC_UNDEFINED                 = 0,
-   YAC_AVERAGE                   = 1,
-   YAC_N_NEAREST_NEIGHBOR        = 2,
-   YAC_CONSERVATIVE              = 3,
-   YAC_SOURCE_TO_TARGET_MAP      = 4,
-   YAC_FIXED_VALUE               = 5,
-   YAC_USER_FILE                 = 6,
-   YAC_CHECK                     = 7,
-   YAC_BERNSTEIN_BEZIER          = 8,
-   YAC_RADIAL_BASIS_FUNCTION     = 9,
-   YAC_CREEP                     = 10,
-   YAC_USER_CALLBACK             = 11,
-   YAC_NEAREST_CORNER_CELLS      = 12,
-   YAC_DISTANCE_NEAREST_NEIGHBOR = 13,
-};
 
 struct yac_interp_stack_config;
 union yac_interp_stack_config_entry;
