@@ -1300,13 +1300,13 @@ struct yac_interp_method_config_creep {
   struct yac_interp_method_creep_config config;
 };
 
-static void interp_method_config_creep_delete(
+static void config_creep_delete(
   struct interp_method_config *config) {
   free(config);
 }
 
-static struct interp_method_config *
-interp_method_config_creep_copy(const struct interp_method_config *config) {
+static struct interp_method_config * config_creep_copy(
+  const struct interp_method_config *config) {
   const struct yac_interp_method_config_creep *src =
     (const struct yac_interp_method_config_creep *)config;
   struct yac_interp_method_config_creep *dst =
@@ -1316,7 +1316,7 @@ interp_method_config_creep_copy(const struct interp_method_config *config) {
   return (struct interp_method_config *)dst;
 }
 
-static int interp_method_config_creep_compare(
+static int config_creep_compare(
   void const *a_, void const *b_) {
   struct yac_interp_method_config_creep const *a =
     (struct yac_interp_method_config_creep const *)a_;
@@ -1329,7 +1329,7 @@ static int interp_method_config_creep_compare(
 }
 
 // Returns the MPI pack size for a creep config
-static size_t interp_method_config_creep_get_pack_size(
+static size_t config_creep_get_pack_size(
   struct interp_method_config const *config, MPI_Comm comm) {
   UNUSED(config);
   int int_pack_size;
@@ -1338,7 +1338,7 @@ static size_t interp_method_config_creep_get_pack_size(
 }
 
 // Packs a creep config into a buffer
-static void interp_method_config_creep_pack(
+static void config_creep_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   const struct yac_interp_method_config_creep *creep_config =
@@ -1350,7 +1350,7 @@ static void interp_method_config_creep_pack(
 }
 
 // Returns a pointer to the internal config struct (const)
-static void const *interp_method_config_creep_get(
+static void const *config_creep_get(
   struct interp_method_config const *config) {
   const struct yac_interp_method_config_creep *creep_config =
     (const struct yac_interp_method_config_creep *)config;
@@ -1358,11 +1358,11 @@ static void const *interp_method_config_creep_get(
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type
-static enum yac_interpolation_list interp_method_config_creep_get_type() {
+static enum yac_interpolation_list config_creep_get_type() {
   return YAC_CREEP;
 }
 
-static struct interp_method * interp_method_config_creep_generate(
+static struct interp_method * config_creep_generate(
   struct interp_method_config const *config) {
   const struct yac_interp_method_config_creep *config_creep =
     (const struct yac_interp_method_config_creep *)config;
@@ -1370,14 +1370,14 @@ static struct interp_method * interp_method_config_creep_generate(
 }
 
 static struct interp_method_config_vtable interp_method_config_vtable_creep = {
-  .delete = interp_method_config_creep_delete,
-  .copy = interp_method_config_creep_copy,
-  .compare = interp_method_config_creep_compare,
-  .get_pack_size = interp_method_config_creep_get_pack_size,
-  .pack = interp_method_config_creep_pack,
-  .get = interp_method_config_creep_get,
-  .get_type = interp_method_config_creep_get_type,
-  .generate = interp_method_config_creep_generate
+  .delete = config_creep_delete,
+  .copy = config_creep_copy,
+  .compare = config_creep_compare,
+  .get_pack_size = config_creep_get_pack_size,
+  .pack = config_creep_pack,
+  .get = config_creep_get,
+  .get_type = config_creep_get_type,
+  .generate = config_creep_generate
 };
 
 struct interp_method_config * yac_interp_method_config_creep_new(

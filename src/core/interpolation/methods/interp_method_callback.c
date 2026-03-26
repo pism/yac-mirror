@@ -558,13 +558,13 @@ struct yac_interp_method_config_callback {
   struct yac_interp_method_callback_config config;
 };
 
-static void interp_method_config_callback_delete(
+static void config_callback_delete(
   struct interp_method_config *config) {
   free(config);
 }
 
-static struct interp_method_config *
-interp_method_config_callback_copy(const struct interp_method_config *config) {
+static struct interp_method_config * config_callback_copy(
+  const struct interp_method_config *config) {
   const struct yac_interp_method_config_callback *src =
     (const struct yac_interp_method_config_callback *)config;
   struct yac_interp_method_config_callback *dst =
@@ -574,7 +574,7 @@ interp_method_config_callback_copy(const struct interp_method_config *config) {
   return (struct interp_method_config *)dst;
 }
 
-static int interp_method_config_callback_compare(
+static int config_callback_compare(
   void const *a_, void const *b_) {
   struct yac_interp_method_config_callback const *a =
     (struct yac_interp_method_config_callback const *)a_;
@@ -587,7 +587,7 @@ static int interp_method_config_callback_compare(
 }
 
 // Returns the MPI pack size for a callback config
-static size_t interp_method_config_callback_get_pack_size(
+static size_t config_callback_get_pack_size(
   struct interp_method_config const *config, MPI_Comm comm) {
   const struct yac_interp_method_config_callback *config_callback =
     (const struct yac_interp_method_config_callback *)config;
@@ -597,7 +597,7 @@ static size_t interp_method_config_callback_get_pack_size(
 }
 
 // Packs a callback config into a buffer
-static void interp_method_config_callback_pack(
+static void config_callback_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   const struct yac_interp_method_config_callback *config_callback =
@@ -609,7 +609,7 @@ static void interp_method_config_callback_pack(
 }
 
 // Returns a pointer to the internal config struct (const)
-static void const *interp_method_config_callback_get(
+static void const *config_callback_get(
   struct interp_method_config const *config) {
   const struct yac_interp_method_config_callback *config_callback =
     (const struct yac_interp_method_config_callback *)config;
@@ -617,11 +617,11 @@ static void const *interp_method_config_callback_get(
 }
 
 // Gets interpolation method type
-static enum yac_interpolation_list interp_method_config_callback_get_type() {
+static enum yac_interpolation_list config_callback_get_type() {
   return YAC_USER_CALLBACK;
 }
 
-static struct interp_method * interp_method_config_callback_generate(
+static struct interp_method * config_callback_generate(
   struct interp_method_config const *config) {
   const struct yac_interp_method_config_callback *config_callback =
     (const struct yac_interp_method_config_callback *)config;
@@ -635,14 +635,14 @@ static struct interp_method * interp_method_config_callback_generate(
 
 static struct interp_method_config_vtable
   interp_method_config_vtable_callback = {
-  .delete = interp_method_config_callback_delete,
-  .copy = interp_method_config_callback_copy,
-  .compare = interp_method_config_callback_compare,
-  .get_pack_size = interp_method_config_callback_get_pack_size,
-  .pack = interp_method_config_callback_pack,
-  .get = interp_method_config_callback_get,
-  .get_type = interp_method_config_callback_get_type,
-  .generate = interp_method_config_callback_generate
+  .delete = config_callback_delete,
+  .copy = config_callback_copy,
+  .compare = config_callback_compare,
+  .get_pack_size = config_callback_get_pack_size,
+  .pack = config_callback_pack,
+  .get = config_callback_get,
+  .get_type = config_callback_get_type,
+  .generate = config_callback_generate
 };
 
 struct interp_method_config * yac_interp_method_config_callback_new(

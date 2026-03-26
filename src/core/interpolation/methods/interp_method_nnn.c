@@ -417,13 +417,13 @@ struct yac_interp_method_config_nnn {
   struct yac_interp_method_nnn_config config;
 };
 
-static void interp_method_config_nnn_delete(
+static void config_nnn_delete(
   struct interp_method_config *config) {
   free(config);
 }
 
-static struct interp_method_config *
-interp_method_config_nnn_copy(const struct interp_method_config *config) {
+static struct interp_method_config * config_nnn_copy(
+  const struct interp_method_config *config) {
   const struct yac_interp_method_config_nnn *src =
     (const struct yac_interp_method_config_nnn *)config;
   struct yac_interp_method_config_nnn *dst =
@@ -433,7 +433,7 @@ interp_method_config_nnn_copy(const struct interp_method_config *config) {
   return (struct interp_method_config *)dst;
 }
 
-static int interp_method_config_nnn_compare(
+static int config_nnn_compare(
   void const *a_, void const *b_) {
   struct yac_interp_method_config_nnn const *a =
     (struct yac_interp_method_config_nnn const *)a_;
@@ -466,7 +466,7 @@ static int interp_method_config_nnn_compare(
 }
 
 // Returns the MPI pack size for a nnn config
-static size_t interp_method_config_nnn_get_pack_size(
+static size_t config_nnn_get_pack_size(
   struct interp_method_config const *config, MPI_Comm comm) {
   UNUSED(config);
   int int_pack_size, dbl_pack_size;
@@ -477,7 +477,7 @@ static size_t interp_method_config_nnn_get_pack_size(
 }
 
 // Packs a nnn config into a buffer
-static void interp_method_config_nnn_pack(
+static void config_nnn_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   const struct yac_interp_method_config_nnn *config_nnn =
@@ -518,7 +518,7 @@ static void interp_method_config_nnn_pack(
 }
 
 // Returns a pointer to the internal config struct (const)
-static void const *interp_method_config_nnn_get(
+static void const *config_nnn_get(
   struct interp_method_config const *config) {
   const struct yac_interp_method_config_nnn *config_nnn =
     (const struct yac_interp_method_config_nnn *)config;
@@ -526,15 +526,15 @@ static void const *interp_method_config_nnn_get(
 }
 
 // Gets interpolation method
-static enum yac_interpolation_list interp_method_config_nnn_get_type() {
+static enum yac_interpolation_list config_nnn_get_type() {
   return YAC_N_NEAREST_NEIGHBOR;
 }
 
-static enum yac_interpolation_list interp_method_config_rbf_get_type() {
+static enum yac_interpolation_list config_rbf_get_type() {
   return YAC_RADIAL_BASIS_FUNCTION;
 }
 
-static struct interp_method * interp_method_config_nnn_generate(
+static struct interp_method * config_nnn_generate(
   struct interp_method_config const *config) {
   const struct yac_interp_method_config_nnn *config_nnn =
     (const struct yac_interp_method_config_nnn *)config;
@@ -542,25 +542,25 @@ static struct interp_method * interp_method_config_nnn_generate(
 }
 
 static struct interp_method_config_vtable interp_method_config_vtable_nnn = {
-  .delete = interp_method_config_nnn_delete,
-  .copy = interp_method_config_nnn_copy,
-  .compare = interp_method_config_nnn_compare,
-  .get_pack_size = interp_method_config_nnn_get_pack_size,
-  .pack = interp_method_config_nnn_pack,
-  .get = interp_method_config_nnn_get,
-  .get_type = interp_method_config_nnn_get_type,
-  .generate = interp_method_config_nnn_generate
+  .delete = config_nnn_delete,
+  .copy = config_nnn_copy,
+  .compare = config_nnn_compare,
+  .get_pack_size = config_nnn_get_pack_size,
+  .pack = config_nnn_pack,
+  .get = config_nnn_get,
+  .get_type = config_nnn_get_type,
+  .generate = config_nnn_generate
 };
 
 static struct interp_method_config_vtable interp_method_config_vtable_rbf = {
-  .delete = interp_method_config_nnn_delete,
-  .copy = interp_method_config_nnn_copy,
-  .compare = interp_method_config_nnn_compare,
-  .get_pack_size = interp_method_config_nnn_get_pack_size,
-  .pack = interp_method_config_nnn_pack,
-  .get = interp_method_config_nnn_get,
-  .get_type = interp_method_config_rbf_get_type,
-  .generate = interp_method_config_nnn_generate
+  .delete = config_nnn_delete,
+  .copy = config_nnn_copy,
+  .compare = config_nnn_compare,
+  .get_pack_size = config_nnn_get_pack_size,
+  .pack = config_nnn_pack,
+  .get = config_nnn_get,
+  .get_type = config_rbf_get_type,
+  .generate = config_nnn_generate
 };
 
 struct interp_method_config * yac_interp_method_config_nnn_new(

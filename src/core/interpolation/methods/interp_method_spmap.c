@@ -2011,7 +2011,7 @@ struct yac_interp_method_config_spmap {
   struct yac_interp_method_spmap_config config;
 };
 
-static void interp_method_config_spmap_delete(
+static void config_spmap_delete(
   struct interp_method_config *config) {
   const struct yac_interp_method_config_spmap *config_spmap =
     (const struct yac_interp_method_config_spmap *)config;
@@ -2023,8 +2023,8 @@ static void interp_method_config_spmap_delete(
   free(config);
 }
 
-static struct interp_method_config *
-interp_method_config_spmap_copy(const struct interp_method_config *config) {
+static struct interp_method_config * config_spmap_copy(
+  const struct interp_method_config *config) {
   const struct yac_interp_method_config_spmap *src =
     (const struct yac_interp_method_config_spmap *)config;
   struct yac_interp_method_config_spmap *dst =
@@ -2041,7 +2041,7 @@ interp_method_config_spmap_copy(const struct interp_method_config *config) {
   return (struct interp_method_config *)dst;
 }
 
-static int interp_method_config_spmap_compare(
+static int config_spmap_compare(
   void const *a_, void const *b_) {
   struct yac_interp_method_config_spmap const *a =
     (struct yac_interp_method_config_spmap const *)a_;
@@ -2068,7 +2068,7 @@ static int interp_method_config_spmap_compare(
 }
 
 // Returns the MPI pack size for a spmap config
-static size_t interp_method_config_spmap_get_pack_size(
+static size_t config_spmap_get_pack_size(
   struct interp_method_config const *config, MPI_Comm comm) {
   const struct yac_interp_method_config_spmap *config_spmap =
     (const struct yac_interp_method_config_spmap *)config;
@@ -2083,7 +2083,7 @@ static size_t interp_method_config_spmap_get_pack_size(
 }
 
 // Packs a spmap config into a buffer
-static void interp_method_config_spmap_pack(
+static void config_spmap_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   const struct yac_interp_method_config_spmap *config_spmap =
@@ -2097,7 +2097,7 @@ static void interp_method_config_spmap_pack(
 }
 
 // Returns a pointer to the internal config struct (const)
-static void const *interp_method_config_spmap_get(
+static void const *config_spmap_get(
   struct interp_method_config const *config) {
   const struct yac_interp_method_config_spmap *config_spmap =
     (const struct yac_interp_method_config_spmap *)config;
@@ -2105,11 +2105,11 @@ static void const *interp_method_config_spmap_get(
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type
-static enum yac_interpolation_list interp_method_config_spmap_get_type() {
+static enum yac_interpolation_list config_spmap_get_type() {
   return YAC_SOURCE_TO_TARGET_MAP;
 }
 
-static struct interp_method * interp_method_config_spmap_generate(
+static struct interp_method * config_spmap_generate(
   struct interp_method_config const *config) {
   const struct yac_interp_method_config_spmap *config_spmap =
     (const struct yac_interp_method_config_spmap *)config;
@@ -2119,14 +2119,14 @@ static struct interp_method * interp_method_config_spmap_generate(
 }
 
 static struct interp_method_config_vtable interp_method_config_vtable_spmap = {
-  .delete = interp_method_config_spmap_delete,
-  .copy = interp_method_config_spmap_copy,
-  .compare = interp_method_config_spmap_compare,
-  .get_pack_size = interp_method_config_spmap_get_pack_size,
-  .pack = interp_method_config_spmap_pack,
-  .get = interp_method_config_spmap_get,
-  .get_type = interp_method_config_spmap_get_type,
-  .generate = interp_method_config_spmap_generate
+  .delete = config_spmap_delete,
+  .copy = config_spmap_copy,
+  .compare = config_spmap_compare,
+  .get_pack_size = config_spmap_get_pack_size,
+  .pack = config_spmap_pack,
+  .get = config_spmap_get,
+  .get_type = config_spmap_get_type,
+  .generate = config_spmap_generate
 };
 
 struct interp_method_config * yac_interp_method_config_spmap_new(

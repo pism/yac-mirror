@@ -2292,12 +2292,12 @@ struct yac_interp_method_config_hcsbb {
   struct yac_interp_method_hcsbb_config config;
 };
 
-static void interp_method_config_hcsbb_delete(
+static void config_hcsbb_delete(
   struct interp_method_config *config) {
   free(config);
 }
 
-static struct interp_method_config * interp_method_config_hcsbb_copy(
+static struct interp_method_config * config_hcsbb_copy(
   struct interp_method_config const *config) {
   struct yac_interp_method_config_hcsbb const *src =
     (struct yac_interp_method_config_hcsbb const *)config;
@@ -2306,7 +2306,7 @@ static struct interp_method_config * interp_method_config_hcsbb_copy(
   return (struct interp_method_config *)dst;
 }
 
-static int interp_method_config_hcsbb_compare(
+static int config_hcsbb_compare(
   void const *a_, void const *b_) {
   // No parameters to compare for this method
   UNUSED(a_);
@@ -2316,7 +2316,7 @@ static int interp_method_config_hcsbb_compare(
 }
 
 // Returns the MPI pack size for a hcsbb config (always zero)
-static size_t interp_method_config_hcsbb_get_pack_size(
+static size_t config_hcsbb_get_pack_size(
   struct interp_method_config const *config, MPI_Comm comm) {
   UNUSED(config);
   UNUSED(comm);
@@ -2324,7 +2324,7 @@ static size_t interp_method_config_hcsbb_get_pack_size(
 }
 
 // Packs a hcsbb config into a buffer (no-op)
-static void interp_method_config_hcsbb_pack(
+static void config_hcsbb_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   UNUSED(config);
@@ -2336,7 +2336,7 @@ static void interp_method_config_hcsbb_pack(
 
 // Returns a pointer to the internal config struct (const)
 /* currently unused
-static void const *interp_method_config_hcsbb_get(
+static void const *config_hcsbb_get(
   struct interp_method_config const *config) {
   const struct yac_interp_method_config_hcsbb *config_hcsbb =
     (const struct yac_interp_method_config_hcsbb *)config;
@@ -2345,25 +2345,25 @@ static void const *interp_method_config_hcsbb_get(
 */
 
 // Gets interpolation method typed_config_hcsbb_get_type
-static enum yac_interpolation_list interp_method_config_hcsbb_get_type() {
+static enum yac_interpolation_list config_hcsbb_get_type() {
   return YAC_BERNSTEIN_BEZIER;
 }
 
-static struct interp_method * interp_method_config_hcsbb_generate(
+static struct interp_method * config_hcsbb_generate(
   struct interp_method_config const *config) {
   UNUSED(config);
   return yac_interp_method_hcsbb_new();
 }
 
 static struct interp_method_config_vtable interp_method_config_vtable_hcsbb = {
-  .delete = interp_method_config_hcsbb_delete,
-  .copy = interp_method_config_hcsbb_copy,
-  .compare = interp_method_config_hcsbb_compare,
-  .get_pack_size = interp_method_config_hcsbb_get_pack_size,
-  .pack = interp_method_config_hcsbb_pack,
-  .get = NULL/*interp_method_config_hcsbb_get*/,
-  .get_type = interp_method_config_hcsbb_get_type,
-  .generate = interp_method_config_hcsbb_generate
+  .delete = config_hcsbb_delete,
+  .copy = config_hcsbb_copy,
+  .compare = config_hcsbb_compare,
+  .get_pack_size = config_hcsbb_get_pack_size,
+  .pack = config_hcsbb_pack,
+  .get = NULL/*config_hcsbb_get*/,
+  .get_type = config_hcsbb_get_type,
+  .generate = config_hcsbb_generate
 };
 
 struct interp_method_config * yac_interp_method_config_hcsbb_new(
