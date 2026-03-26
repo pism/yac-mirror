@@ -25,6 +25,7 @@ provider = "scikit_build_core.metadata.regex"
 input = "CMakeLists.txt"
 regex = 'set_version\(YAC_VERSION (?P<major>\d+) (?P<minor>\d+) (?P<patch>\d+) \"(?P<dev>[0-9a-zA-Z]*)\"\)'
 result = "{major}.{minor}.{patch}+{dev}"
+remove = "\\+$"
 
 [project.optional-dependencies]
 full = ["mpi4py",
