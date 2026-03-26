@@ -513,6 +513,7 @@ debian_gcc_openmpi_cmake:
       - ENABLE_FORTRAN: "NO_FORTRAN"
       - ENABLE_PYTHON: "NO_PYTHON"
       - LIB_TYPE: "STATIC" # static linking
+        ENABLE_EXAMPLES_TESTS: "TEST_EXAMPLES"
       - ENABLE_MCI: "NO_MCI" # core only
         ENABLE_TOOLS: "NO_TOOLS"
       - ENABLE_TOOLS: "NO_TOOLS" # MCI but no tools
@@ -530,7 +531,7 @@ debian_gcc_openmpi_cmake:
       -DYAC_ENABLE_MCI=$([ "$ENABLE_MCI" = 'NO_MCI' ] && echo 'OFF' || echo 'ON') \
       -DYAC_ENABLE_TOOLS=$([ "$ENABLE_TOOLS" = 'NO_TOOLS' ] && echo 'OFF' || echo 'ON') \
       -DYAC_ENABLE_EXAMPLES=$([ "$ENABLE_MCI" = 'NO_MCI' ] && echo 'OFF' || echo 'ON') \
-      -DYAC_ENABLE_EXAMPLES_TESTS=$([ "$ENABLE_MCI" = 'NO_MCI' ] && echo 'OFF' || echo 'ON') \
+      -DYAC_ENABLE_EXAMPLES_TESTS=$([ "$ENABLE_EXAMPLES_TESTS" = 'TEST_EXAMPLES' ] && echo 'ON' || echo 'OFF') \
       -DYAC_ENABLE_FORTRAN=$([ "$ENABLE_FORTRAN" = 'NO_FORTRAN' ] && echo 'OFF' || echo 'ON') \
       -DYAC_ENABLE_PYTHON=$([ "$ENABLE_PYTHON" = 'NO_PYTHON' ] && echo 'OFF' || echo 'ON') \
       -DYAC_ENABLE_NETCDF=$([ "$USE_NETCDF" = 'NO_NETCDF' ] && echo 'OFF' || echo 'ON') \
