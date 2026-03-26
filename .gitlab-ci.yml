@@ -542,7 +542,9 @@ debian_gcc_openmpi_cmake:
     - echo $CMAKE_CMD
     - eval "$CMAKE_CMD"
     - cmake --build .
-    - ctest --output-on-failure --output-junit ctest-results.xml -j`nproc`
+    - procs=$([ "${USE_OPENMP:-}" = "OPENMP" ] && echo $(( $(nproc)/2 )) || nproc)
+    - echo "testing on $procs processors"
+    - ctest --output-on-failure --output-junit ctest-results.xml -j$procs
   artifacts:
     when: always
     paths:
