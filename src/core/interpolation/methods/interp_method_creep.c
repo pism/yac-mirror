@@ -1293,7 +1293,7 @@ static void delete_creep(struct interp_method * method) {
  * This struct provides the method-specific configuration for the creep
  * interpolation method.
  */
-struct yac_interp_method_config_creep {
+struct interp_method_config_creep {
   //!> vtable pointer, must be first entry
   struct interp_method_config_vtable const *vtable;
   //!> method-specific configuration
@@ -1307,9 +1307,9 @@ static void config_creep_delete(
 
 static struct interp_method_config * config_creep_copy(
   const struct interp_method_config *config) {
-  const struct yac_interp_method_config_creep *src =
-    (const struct yac_interp_method_config_creep *)config;
-  struct yac_interp_method_config_creep *dst =
+  const struct interp_method_config_creep *src =
+    (const struct interp_method_config_creep *)config;
+  struct interp_method_config_creep *dst =
     xmalloc(sizeof(*dst));
   dst->vtable = src->vtable;
   dst->config = src->config;
@@ -1318,10 +1318,10 @@ static struct interp_method_config * config_creep_copy(
 
 static int config_creep_compare(
   void const *a_, void const *b_) {
-  struct yac_interp_method_config_creep const *a =
-    (struct yac_interp_method_config_creep const *)a_;
-  struct yac_interp_method_config_creep const *b =
-    (struct yac_interp_method_config_creep const *)b_;
+  struct interp_method_config_creep const *a =
+    (struct interp_method_config_creep const *)a_;
+  struct interp_method_config_creep const *b =
+    (struct interp_method_config_creep const *)b_;
   // Compare creep fill interpolation parameter:
   // creep_distance: number of iterations for extrapolation
   CHECK_INT(config.creep_distance);
@@ -1341,8 +1341,8 @@ static size_t config_creep_get_pack_size(
 static void config_creep_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  const struct yac_interp_method_config_creep *creep_config =
-    (const struct yac_interp_method_config_creep *)config;
+  const struct interp_method_config_creep *creep_config =
+    (const struct interp_method_config_creep *)config;
   yac_mpi_call(
     MPI_Pack(
       &creep_config->config.creep_distance, 1, MPI_INT, buffer, buffer_size,
@@ -1352,8 +1352,8 @@ static void config_creep_pack(
 // Returns a pointer to the internal config struct (const)
 static void const *config_creep_get(
   struct interp_method_config const *config) {
-  const struct yac_interp_method_config_creep *creep_config =
-    (const struct yac_interp_method_config_creep *)config;
+  const struct interp_method_config_creep *creep_config =
+    (const struct interp_method_config_creep *)config;
   return &creep_config->config;
 }
 
@@ -1364,8 +1364,8 @@ static enum yac_interpolation_list config_creep_get_type() {
 
 static struct interp_method * config_creep_generate(
   struct interp_method_config const *config) {
-  const struct yac_interp_method_config_creep *config_creep =
-    (const struct yac_interp_method_config_creep *)config;
+  const struct interp_method_config_creep *config_creep =
+    (const struct interp_method_config_creep *)config;
   return yac_interp_method_creep_new(config_creep->config.creep_distance);
 }
 
@@ -1382,7 +1382,7 @@ static struct interp_method_config_vtable interp_method_config_vtable_creep = {
 
 struct interp_method_config * yac_interp_method_config_creep_new(
   struct yac_interp_method_creep_config const *config) {
-  struct yac_interp_method_config_creep * config_creep =
+  struct interp_method_config_creep * config_creep =
     xmalloc(1 * sizeof(*config_creep));
   config_creep->vtable = &interp_method_config_vtable_creep;
   config_creep->config = *config;
@@ -1392,7 +1392,7 @@ struct interp_method_config * yac_interp_method_config_creep_new(
 // Unpacks a creep config from a buffer
 struct interp_method_config *interp_method_config_creep_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct yac_interp_method_config_creep *creep_config =
+  struct interp_method_config_creep *creep_config =
     xmalloc(sizeof(*creep_config));
   creep_config->vtable = &interp_method_config_vtable_creep;
   yac_mpi_call(

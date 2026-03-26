@@ -76,7 +76,7 @@ static void delete_fixed(struct interp_method * method) {
  * This struct provides the method-specific configuration for the fixed
  * value interpolation method.
  */
-struct yac_interp_method_config_fixed {
+struct interp_method_config_fixed {
 
   //!> vtable pointer, must be first entry
   struct interp_method_config_vtable const *vtable;
@@ -91,9 +91,9 @@ static void config_fixed_delete(
 
 static struct interp_method_config * config_fixed_copy(
   const struct interp_method_config *config) {
-  const struct yac_interp_method_config_fixed *src =
-    (const struct yac_interp_method_config_fixed *)config;
-  struct yac_interp_method_config_fixed *dst =
+  const struct interp_method_config_fixed *src =
+    (const struct interp_method_config_fixed *)config;
+  struct interp_method_config_fixed *dst =
     xmalloc(sizeof(*dst));
   dst->vtable = src->vtable;
   dst->config = src->config;
@@ -102,10 +102,10 @@ static struct interp_method_config * config_fixed_copy(
 
 static int config_fixed_compare(
   void const *a_, void const *b_) {
-  struct yac_interp_method_config_fixed const *a =
-    (struct yac_interp_method_config_fixed const *)a_;
-  struct yac_interp_method_config_fixed const *b =
-    (struct yac_interp_method_config_fixed const *)b_;
+  struct interp_method_config_fixed const *a =
+    (struct interp_method_config_fixed const *)a_;
+  struct interp_method_config_fixed const *b =
+    (struct interp_method_config_fixed const *)b_;
     // Use memcmp for correct handling of NaNs in fixed values
   CHECK_DOUBLE_NAN(config.value);
   return 0;
@@ -124,8 +124,8 @@ static size_t config_fixed_get_pack_size(
 static void config_fixed_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  const struct yac_interp_method_config_fixed *config_fixed =
-    (const struct yac_interp_method_config_fixed *)config;
+  const struct interp_method_config_fixed *config_fixed =
+    (const struct interp_method_config_fixed *)config;
   yac_mpi_call(
     MPI_Pack(
       &config_fixed->config.value, 1, MPI_DOUBLE, buffer, buffer_size, position,
@@ -135,8 +135,8 @@ static void config_fixed_pack(
 // Returns a pointer to the internal config struct (const)
 static void const *config_fixed_get(
   struct interp_method_config const *config) {
-  const struct yac_interp_method_config_fixed *config_fixed =
-    (const struct yac_interp_method_config_fixed *)config;
+  const struct interp_method_config_fixed *config_fixed =
+    (const struct interp_method_config_fixed *)config;
   return &config_fixed->config;
 }
 
@@ -148,8 +148,8 @@ static enum yac_interpolation_list config_fixed_get_type() {
 static struct interp_method * config_fixed_generate(
   struct interp_method_config const *config)
 {
-  const struct yac_interp_method_config_fixed *config_fixed =
-    (const struct yac_interp_method_config_fixed *)config;
+  const struct interp_method_config_fixed *config_fixed =
+    (const struct interp_method_config_fixed *)config;
   return yac_interp_method_fixed_new(config_fixed->config.value);
 }
 
@@ -166,7 +166,7 @@ static struct interp_method_config_vtable interp_method_config_vtable_fixed = {
 
 struct interp_method_config * yac_interp_method_config_fixed_new(
   struct yac_interp_method_fixed_config const *config) {
-  struct yac_interp_method_config_fixed * config_fixed =
+  struct interp_method_config_fixed * config_fixed =
     xmalloc(1 * sizeof(*config_fixed));
   config_fixed->vtable = &interp_method_config_vtable_fixed;
   config_fixed->config = *config;
@@ -176,7 +176,7 @@ struct interp_method_config * yac_interp_method_config_fixed_new(
 // Unpacks a fixed config from a buffer
 struct interp_method_config *interp_method_config_fixed_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct yac_interp_method_config_fixed *config_fixed =
+  struct interp_method_config_fixed *config_fixed =
     xmalloc(sizeof(*config_fixed));
   config_fixed->vtable = &interp_method_config_vtable_fixed;
   yac_mpi_call(

@@ -1270,7 +1270,7 @@ static void delete_conserv(struct interp_method * method) {
  * This struct provides the method-specific configuration for the conservative
  * interpolation method.
  */
-struct yac_interp_method_config_conserv {
+struct interp_method_config_conserv {
   //!> vtable pointer, must be first entry
   struct interp_method_config_vtable const *vtable;
   //!> method-specific configuration
@@ -1284,9 +1284,9 @@ static void config_conserv_delete(
 
 static struct interp_method_config * config_conserv_copy(
   const struct interp_method_config *config) {
-  const struct yac_interp_method_config_conserv *src =
-    (const struct yac_interp_method_config_conserv *)config;
-  struct yac_interp_method_config_conserv *dst =
+  const struct interp_method_config_conserv *src =
+    (const struct interp_method_config_conserv *)config;
+  struct interp_method_config_conserv *dst =
     xmalloc(sizeof(*dst));
   dst->vtable = src->vtable;
   dst->config = src->config;
@@ -1295,10 +1295,10 @@ static struct interp_method_config * config_conserv_copy(
 
 static int config_conserv_compare(
   void const *a_, void const *b_) {
-  struct yac_interp_method_config_conserv const *a =
-    (struct yac_interp_method_config_conserv const *)a_;
-  struct yac_interp_method_config_conserv const *b =
-    (struct yac_interp_method_config_conserv const *)b_;
+  struct interp_method_config_conserv const *a =
+    (struct interp_method_config_conserv const *)a_;
+  struct interp_method_config_conserv const *b =
+    (struct interp_method_config_conserv const *)b_;
   // Compare conservative interpolation parameters in order of significance
   // 1. Order of the conservative method (1=first order, 2=second order)
   CHECK_INT(config.order);
@@ -1330,8 +1330,8 @@ static size_t config_conserv_get_pack_size(
 static void config_conserv_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  const struct yac_interp_method_config_conserv *config_conserv =
-    (const struct yac_interp_method_config_conserv *)config;
+  const struct interp_method_config_conserv *config_conserv =
+    (const struct interp_method_config_conserv *)config;
   yac_mpi_call(
     MPI_Pack(
       &config_conserv->config.order, 1, MPI_INT, buffer, buffer_size, position,
@@ -1353,8 +1353,8 @@ static void config_conserv_pack(
 // Returns a pointer to the internal config struct (const)
 static void const *config_conserv_get(
   struct interp_method_config const *config) {
-  const struct yac_interp_method_config_conserv *config_conserv =
-    (const struct yac_interp_method_config_conserv *)config;
+  const struct interp_method_config_conserv *config_conserv =
+    (const struct interp_method_config_conserv *)config;
   return &config_conserv->config;
 }
 
@@ -1365,8 +1365,8 @@ static enum yac_interpolation_list config_conserv_get_type() {
 
 static struct interp_method * config_conserv_generate(
   struct interp_method_config const *config) {
-  const struct yac_interp_method_config_conserv *config_conserv =
-    (const struct yac_interp_method_config_conserv *)config;
+  const struct interp_method_config_conserv *config_conserv =
+    (const struct interp_method_config_conserv *)config;
   return yac_interp_method_conserv_new(
     config_conserv->config.order,
     config_conserv->config.enforced_conserv,
@@ -1387,7 +1387,7 @@ static struct interp_method_config_vtable interp_method_config_vtable_conserv = 
 
 struct interp_method_config * yac_interp_method_config_conserv_new(
   struct yac_interp_method_conserv_config const *config) {
-    struct yac_interp_method_config_conserv * config_conserv =
+    struct interp_method_config_conserv * config_conserv =
       xmalloc(1 * sizeof(*config_conserv));
     config_conserv->vtable = &interp_method_config_vtable_conserv;
     config_conserv->config = *config;
@@ -1397,7 +1397,7 @@ struct interp_method_config * yac_interp_method_config_conserv_new(
 // Unpacks a conserv config from a buffer
 struct interp_method_config *interp_method_config_conserv_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct yac_interp_method_config_conserv *config_conserv =
+  struct interp_method_config_conserv *config_conserv =
     xmalloc(sizeof(*config_conserv));
   config_conserv->vtable = &interp_method_config_vtable_conserv;
   yac_mpi_call(
