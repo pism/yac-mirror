@@ -10,6 +10,35 @@
 // YAC PUBLIC HEADER START
 
 /**
+ * \file interp_method_config.h
+ * @brief Defines the interface for interpolation method configuration
+ *        "base class" in YAC.
+ *
+ * This header provides the public API for managing interpolation method
+ * configurations, including copying, comparison, packing/unpacking for
+ * MPI communication, and generating interpolation method instances from
+ * configurations.
+ *
+ * The actual structure of interp_method_config is opaque to users and is
+ * managed internally by the YAC library. Users interact with it through
+ * the provided interface functions.
+ *
+ * The purpose of an interpolation method configuration class is to enable
+ * the exchange and comparison of method configurations between processes
+ * during initialization (for example, when a configuration file is read by
+ * only a subset of processes). Interpolation stack configurations
+ * (see \ref interp_stack_config.h) hold abstract representations of
+ * interpolation method configurations, without requiring knowledge of the
+ * specifics of each individual method. When an actual interpolation method
+ * instance is needed, it can be generated from the abstract configuration
+ * using the generic interface.
+ *
+ * Concrete constructors for interpolation method configurations can be found
+ * in the method-specific header files (e.g.,
+ * \ref yac_interp_method_config_avg_new in \ref interp_method_avg.h).
+ */
+
+/**
  * Opaque type for interpolation method configuration.
  * This struct is implemented privately and only accessible via the
  * provided interface functions.
