@@ -34,4 +34,6 @@ distclean-local:
 	-rm -f $(icon_grids)
 
 EXTRA_DIST = \
-    GR30_lsm.nc
+    GR30_lsm.nc \
+    icon_grid_R02B01.nc \
+    icon_grid_R03B01.nc
