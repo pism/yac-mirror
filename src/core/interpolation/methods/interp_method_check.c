@@ -90,33 +90,73 @@ static void delete_check(struct interp_method * method) {
   free(method);
 }
 
+//------------------------------------------------------------------------------
+// Structures and routines for callback function pointer handling
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Type of callback function for the check interpolation method.
+ *
+ * Used to distinguish between constructor and do_search callbacks in the
+ * lookup table.
+ */
 enum callback_type {
-  CONSTRUCTOR,
-  DO_SEARCH,
+  CONSTRUCTOR, /**< Constructor callback type */
+  DO_SEARCH    /**< Do-search callback type */
 };
+
+/**
+ * @brief Union for storing different callback function pointers.
+ *
+ * Allows storing either a constructor or do_search callback, or a
+ * generic pointer.
+ *
+ * (Function pointers cannot safely cast to data pointer ("void*"). Casting
+ *  into some other basic function pointers in order to avoid this union has
+ *  caused issues in some special cases.)
+ */
 typedef union {
-  func_constructor constructor;
-  func_do_search do_search;
-  void *ptr;
+  func_constructor constructor; /**< Constructor callback function pointer */
+  func_do_search do_search;     /**< Do-search callback function pointer */
+  void *ptr;                    /**< Generic pointer for lookup */
 } callback_union;
 
+/**
+ * @brief Callback pointer lookup table.
+ *
+ * Associates a callback function and user data with a unique key and
+ * callback type.
+ */
 static struct {
   struct {
-    callback_union callback;
-    void * user_data;
+    callback_union callback; /**< Registered callback function */
+    void * user_data;        /**< Associated user data */
   } value;
-  enum callback_type type;
-  char * key;
+  enum callback_type type;   /**< Callback type (CONSTRUCTOR or DO_SEARCH) */
+  char * key;                /**< Unique string identifier for the callback */
 } * callback_lookup_table = NULL;
 static size_t callback_lookup_table_array_size = 0;
 static size_t callback_lookup_table_size = 0;
 
+/**
+ * @brief Register a callback function and user data for the check
+ *        interpolation method.
+ *
+ * Adds a new entry to the callback lookup table, associating the callback and
+ * user data with a unique key and callback type. Ensures that no duplicate
+ * (key, type) pair exists.
+ *
+ * @param callback   Callback function pointer (union)
+ * @param type       Callback type (CONSTRUCTOR or DO_SEARCH)
+ * @param user_data  Pointer to user data to associate with the callback
+ * @param key        Unique string identifier for the callback
+ */
 static void interp_method_check_add_callback(
   callback_union callback, enum callback_type type, void * user_data,
   char const * key) {
 
-  // ensure that the lookup table does already contain an entry with the same
-  // key and type
+  // ensure that the lookup table does not already contain an entry with the
+  // same key and type
   for (size_t i = 0; i < callback_lookup_table_size; ++i)
     YAC_ASSERT_F(
       strcmp(callback_lookup_table[i].key, key) ||
@@ -137,20 +177,38 @@ static void interp_method_check_add_callback(
   callback_lookup_table_size++;
 }
 
+/**
+ * @brief Retrieve a registered callback and its user data by key and type.
+ *
+ * Searches the callback lookup table for an entry matching the given key and
+ * callback type. If found, sets the callback and user_data pointers to the
+ * registered values.
+ *
+ * @param key        Unique string identifier for the callback
+ * @param callback   Output: union to receive the callback function pointer
+ * @param type       Type of callback (CONSTRUCTOR or DO_SEARCH)
+ * @param user_data  Output: pointer to receive the associated user data
+ */
 static void interp_method_get_callback(
   char const * key, callback_union * callback, enum callback_type type,
   void ** user_data) {
 
+  // initialise return values
   callback->ptr = NULL;
   *user_data = NULL;
+
+  // for all lookup table entries or until a match was found
   for (size_t i = 0;
       (i < callback_lookup_table_size) &&
       (callback->ptr == NULL) && (*user_data == NULL); ++i) {
+
+    // if we found a matching lookup table entry
+    // (matching key and callback type)
     if ((!strcmp(callback_lookup_table[i].key, key)) &&
         (callback_lookup_table[i].type == type)) {
+
       *callback = callback_lookup_table[i].value.callback;
       *user_data = callback_lookup_table[i].value.user_data;
-      return;
     }
   }
 }
