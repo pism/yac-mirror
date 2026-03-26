@@ -1284,13 +1284,12 @@ static void config_conserv_delete(
 
 static struct interp_method_config * config_conserv_copy(
   const struct interp_method_config *config) {
-  const struct interp_method_config_conserv *src =
-    (const struct interp_method_config_conserv *)config;
-  struct interp_method_config_conserv *dst =
-    xmalloc(sizeof(*dst));
-  dst->vtable = src->vtable;
-  dst->config = src->config;
-  return (struct interp_method_config *)dst;
+  DEF_INTERP_METHOD_CONFIG_TYPE(conserv)
+  struct interp_method_config_conserv *copy =
+    xmalloc(sizeof(*copy));
+  copy->vtable = config_conserv->vtable;
+  copy->config = config_conserv->config;
+  return (struct interp_method_config *)copy;
 }
 
 static int config_conserv_compare(
@@ -1330,8 +1329,7 @@ static size_t config_conserv_get_pack_size(
 static void config_conserv_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  const struct interp_method_config_conserv *config_conserv =
-    (const struct interp_method_config_conserv *)config;
+  DEF_INTERP_METHOD_CONFIG_TYPE(conserv)
   yac_mpi_call(
     MPI_Pack(
       &config_conserv->config.order, 1, MPI_INT, buffer, buffer_size, position,

@@ -281,13 +281,12 @@ static void config_check_delete(
 
 static struct interp_method_config * config_check_copy(
   const struct interp_method_config *config) {
-  const struct interp_method_config_check *src =
-    (const struct interp_method_config_check *)config;
-  struct interp_method_config_check *dst =
-    xmalloc(sizeof(*dst));
-  dst->vtable = src->vtable;
-  dst->config = src->config;
-  return (struct interp_method_config *)dst;
+  DEF_INTERP_METHOD_CONFIG_TYPE(check)
+  struct interp_method_config_check *copy =
+    xmalloc(sizeof(*copy));
+  copy->vtable = config_check->vtable;
+  copy->config = config_check->config;
+  return (struct interp_method_config *)copy;
 }
 
 static int config_check_compare(
@@ -307,8 +306,7 @@ static int config_check_compare(
 // Returns the MPI pack size for a check config
 static size_t config_check_get_pack_size(
   struct interp_method_config const *config, MPI_Comm comm) {
-  const struct interp_method_config_check *config_check =
-    (const struct interp_method_config_check *)config;
+  DEF_INTERP_METHOD_CONFIG_TYPE(check)
   size_t constructor_key_pack_size = yac_string_get_pack_size(
     "interp_method_config_check_get_pack_size",
     config_check->config.constructor_key, comm, 0);

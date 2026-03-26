@@ -424,13 +424,12 @@ static void config_nnn_delete(
 
 static struct interp_method_config * config_nnn_copy(
   const struct interp_method_config *config) {
-  const struct interp_method_config_nnn *src =
-    (const struct interp_method_config_nnn *)config;
-  struct interp_method_config_nnn *dst =
-    xmalloc(sizeof(*dst));
-  dst->vtable = src->vtable;
-  dst->config = src->config;
-  return (struct interp_method_config *)dst;
+  DEF_INTERP_METHOD_CONFIG_TYPE(nnn)
+  struct interp_method_config_nnn *copy =
+    xmalloc(sizeof(*copy));
+  copy->vtable = config_nnn->vtable;
+  copy->config = config_nnn->config;
+  return (struct interp_method_config *)copy;
 }
 
 static int config_nnn_compare(
@@ -480,8 +479,7 @@ static size_t config_nnn_get_pack_size(
 static void config_nnn_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  const struct interp_method_config_nnn *config_nnn =
-    (const struct interp_method_config_nnn *)config;
+  DEF_INTERP_METHOD_CONFIG_TYPE(nnn)
   int n = (int)config_nnn->config.n;
   YAC_ASSERT(
     config_nnn->config.n <= INT_MAX,

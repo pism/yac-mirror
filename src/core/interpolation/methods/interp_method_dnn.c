@@ -360,13 +360,12 @@ static void config_dnn_delete(
 
 static struct interp_method_config * config_dnn_copy(
   const struct interp_method_config *config) {
-  const struct interp_method_config_dnn *src =
-    (const struct interp_method_config_dnn *)config;
-  struct interp_method_config_dnn *dst =
-    xmalloc(sizeof(*dst));
-  dst->vtable = src->vtable;
-  dst->config = src->config;
-  return (struct interp_method_config *)dst;
+  DEF_INTERP_METHOD_CONFIG_TYPE(dnn)
+  struct interp_method_config_dnn *copy =
+    xmalloc(sizeof(*copy));
+  copy->vtable = config_dnn->vtable;
+  copy->config = config_dnn->config;
+  return (struct interp_method_config *)copy;
 }
 
 static int config_dnn_compare(
@@ -427,8 +426,7 @@ static size_t config_dnn_get_pack_size(
 static void config_dnn_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  const struct interp_method_config_dnn *config_dnn =
-    (const struct interp_method_config_dnn *)config;
+  DEF_INTERP_METHOD_CONFIG_TYPE(dnn)
   int type = (int)config_dnn->config.type;
   yac_mpi_call(
     MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);

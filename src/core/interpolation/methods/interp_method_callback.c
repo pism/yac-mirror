@@ -565,13 +565,12 @@ static void config_callback_delete(
 
 static struct interp_method_config * config_callback_copy(
   const struct interp_method_config *config) {
-  const struct interp_method_config_callback *src =
-    (const struct interp_method_config_callback *)config;
-  struct interp_method_config_callback *dst =
-    xmalloc(sizeof(*dst));
-  dst->vtable = src->vtable;
-  dst->config = src->config;
-  return (struct interp_method_config *)dst;
+  DEF_INTERP_METHOD_CONFIG_TYPE(callback)
+  struct interp_method_config_callback *copy =
+    xmalloc(sizeof(*copy));
+  copy->vtable = config_callback->vtable;
+  copy->config = config_callback->config;
+  return (struct interp_method_config *)copy;
 }
 
 static int config_callback_compare(
@@ -589,8 +588,7 @@ static int config_callback_compare(
 // Returns the MPI pack size for a callback config
 static size_t config_callback_get_pack_size(
   struct interp_method_config const *config, MPI_Comm comm) {
-  const struct interp_method_config_callback *config_callback =
-    (const struct interp_method_config_callback *)config;
+  DEF_INTERP_METHOD_CONFIG_TYPE(callback)
   return yac_string_get_pack_size(
     "interp_method_config_callback_get_pack_size",
     config_callback->config.func_compute_weights_key, comm, 0);

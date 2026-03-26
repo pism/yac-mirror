@@ -1635,13 +1635,12 @@ static void config_file_delete(
 
 static struct interp_method_config * config_file_copy(
   const struct interp_method_config *config) {
-  const struct interp_method_config_file *src =
-    (const struct interp_method_config_file *)config;
-  struct interp_method_config_file *dst =
-    xmalloc(sizeof(*dst));
-  dst->vtable = src->vtable;
-  dst->config = src->config;
-  return (struct interp_method_config *)dst;
+  DEF_INTERP_METHOD_CONFIG_TYPE(file)
+  struct interp_method_config_file *copy =
+    xmalloc(sizeof(*copy));
+  copy->vtable = config_file->vtable;
+  copy->config = config_file->config;
+  return (struct interp_method_config *)copy;
 }
 
 static int config_file_compare(
@@ -1663,13 +1662,12 @@ static int config_file_compare(
 // Returns the MPI pack size for a file config
 static size_t config_file_get_pack_size(
   struct interp_method_config const *config, MPI_Comm comm) {
-  const struct interp_method_config_file *file_config =
-    (const struct interp_method_config_file *)config;
+  DEF_INTERP_METHOD_CONFIG_TYPE(file)
   int int_pack_size = 0;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
   size_t filename_pack_size = yac_string_get_pack_size(
     "interp_method_config_file_get_pack_size",
-    file_config->config.filename, comm, 0);
+    config_file->config.filename, comm, 0);
   // on_missing_file (int), on_success (int), filename (string)
   return 2 * (size_t)int_pack_size + filename_pack_size;
 }

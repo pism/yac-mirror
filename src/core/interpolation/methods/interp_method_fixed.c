@@ -91,13 +91,12 @@ static void config_fixed_delete(
 
 static struct interp_method_config * config_fixed_copy(
   const struct interp_method_config *config) {
-  const struct interp_method_config_fixed *src =
-    (const struct interp_method_config_fixed *)config;
-  struct interp_method_config_fixed *dst =
-    xmalloc(sizeof(*dst));
-  dst->vtable = src->vtable;
-  dst->config = src->config;
-  return (struct interp_method_config *)dst;
+  DEF_INTERP_METHOD_CONFIG_TYPE(fixed)
+  struct interp_method_config_fixed *copy =
+    xmalloc(sizeof(*copy));
+  copy->vtable = config_fixed->vtable;
+  copy->config = config_fixed->config;
+  return (struct interp_method_config *)copy;
 }
 
 static int config_fixed_compare(
@@ -124,8 +123,7 @@ static size_t config_fixed_get_pack_size(
 static void config_fixed_pack(
   struct interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  const struct interp_method_config_fixed *config_fixed =
-    (const struct interp_method_config_fixed *)config;
+  DEF_INTERP_METHOD_CONFIG_TYPE(fixed)
   yac_mpi_call(
     MPI_Pack(
       &config_fixed->config.value, 1, MPI_DOUBLE, buffer, buffer_size, position,

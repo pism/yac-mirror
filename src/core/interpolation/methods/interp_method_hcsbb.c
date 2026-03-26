@@ -2299,11 +2299,10 @@ static void config_hcsbb_delete(
 
 static struct interp_method_config * config_hcsbb_copy(
   struct interp_method_config const *config) {
-  struct interp_method_config_hcsbb const *src =
-    (struct interp_method_config_hcsbb const *)config;
-  struct interp_method_config_hcsbb *dst = xmalloc(1 * sizeof(*dst));
-  dst->vtable = src->vtable;
-  return (struct interp_method_config *)dst;
+  DEF_INTERP_METHOD_CONFIG_TYPE(hcsbb)
+  struct interp_method_config_hcsbb *copy = xmalloc(1 * sizeof(*copy));
+  copy->vtable = config_hcsbb->vtable;
+  return (struct interp_method_config *)copy;
 }
 
 static int config_hcsbb_compare(
@@ -2338,8 +2337,7 @@ static void config_hcsbb_pack(
 /* currently unused
 static void const *config_hcsbb_get(
   struct interp_method_config const *config) {
-  const struct interp_method_config_hcsbb *config_hcsbb =
-    (const struct interp_method_config_hcsbb *)config;
+  DEF_INTERP_METHOD_CONFIG_TYPE(hcsbb)
   return &config_hcsbb->config;
 }
 */

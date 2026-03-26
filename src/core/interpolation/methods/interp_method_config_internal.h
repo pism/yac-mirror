@@ -114,4 +114,8 @@ struct interp_method_config {
 #define CHECK_NULL_POINTER(FIELD) \
   RETURN_ON_DIFFERENT((a->FIELD == NULL) - (b->FIELD == NULL))
 
+#define DEF_INTERP_METHOD_CONFIG_TYPE(TYPE) \
+  const struct interp_method_config_ ## TYPE *config_ ## TYPE = \
+    (const struct interp_method_config_ ## TYPE *)config;
+
 #endif // INTERP_METHOD_CONFIG_INTERNAL_H

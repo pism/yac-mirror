@@ -2013,8 +2013,7 @@ struct interp_method_config_spmap {
 
 static void config_spmap_delete(
   struct interp_method_config *config) {
-  const struct interp_method_config_spmap *config_spmap =
-    (const struct interp_method_config_spmap *)config;
+  DEF_INTERP_METHOD_CONFIG_TYPE(spmap)
   yac_interp_spmap_config_delete(
     (struct yac_interp_spmap_config *)config_spmap->config.default_config);
   yac_spmap_overwrite_configs_delete(
@@ -2025,20 +2024,19 @@ static void config_spmap_delete(
 
 static struct interp_method_config * config_spmap_copy(
   const struct interp_method_config *config) {
-  const struct interp_method_config_spmap *src =
-    (const struct interp_method_config_spmap *)config;
-  struct interp_method_config_spmap *dst =
-    xmalloc(sizeof(*dst));
-  dst->vtable = src->vtable;
-  dst->config.default_config =
+  DEF_INTERP_METHOD_CONFIG_TYPE(spmap)
+  struct interp_method_config_spmap *copy =
+    xmalloc(sizeof(*copy));
+  copy->vtable = config_spmap->vtable;
+  copy->config.default_config =
     (struct yac_interp_spmap_config const *)
-      yac_interp_spmap_config_copy(src->config.default_config);
-  dst->config.overwrite_configs =
+      yac_interp_spmap_config_copy(config_spmap->config.default_config);
+  copy->config.overwrite_configs =
     (struct yac_spmap_overwrite_config const * const *)
       yac_spmap_overwrite_configs_copy(
         (struct yac_spmap_overwrite_config const * const *)
-          src->config.overwrite_configs);
-  return (struct interp_method_config *)dst;
+          config_spmap->config.overwrite_configs);
+  return (struct interp_method_config *)copy;
 }
 
 static int config_spmap_compare(
@@ -2070,8 +2068,7 @@ static int config_spmap_compare(
 // Returns the MPI pack size for a spmap config
 static size_t config_spmap_get_pack_size(
   struct interp_method_config const *config, MPI_Comm comm) {
-  const struct interp_method_config_spmap *config_spmap =
-    (const struct interp_method_config_spmap *)config;
+  DEF_INTERP_METHOD_CONFIG_TYPE(spmap)
   size_t default_config_pack_size =
     yac_interp_spmap_config_get_pack_size(
       config_spmap->config.default_config, comm);
