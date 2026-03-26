@@ -1612,8 +1612,19 @@ static void delete_file(struct interp_method * method) {
 
 // --- Modular config struct and vtable for CHECK method ---
 
+/**
+ * @brief Concrete implementation of \ref interp_method_config for the file
+ *        method.
+ *
+ * The first entry must be a pointer to the vtable
+ * (\ref interp_method_config_vtable `struct interp_method_config_vtable const *vtable;`).
+ * This struct provides the method-specific configuration for the file
+ * interpolation method.
+ */
 struct yac_interp_method_config_file {
+  //!> vtable pointer, must be first entry
   struct interp_method_config_vtable const *vtable;
+  //!> method-specific configuration
   struct yac_interp_method_file_config config;
 };
 

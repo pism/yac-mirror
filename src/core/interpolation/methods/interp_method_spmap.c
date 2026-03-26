@@ -1995,8 +1995,19 @@ void yac_spmap_overwrite_configs_unpack(
 
 // --- Modular config struct and vtable for CHECK method ---
 
+/**
+ * @brief Concrete implementation of \ref interp_method_config for the
+ *        SPMAP method.
+ *
+ * The first entry must be a pointer to the vtable
+ * (\ref interp_method_config_vtable `struct interp_method_config_vtable const *vtable;`).
+ * This struct provides the method-specific configuration for the SPMAP
+ * interpolation method.
+ */
 struct yac_interp_method_config_spmap {
+  //!> vtable pointer, must be first entry
   struct interp_method_config_vtable const *vtable;
+  //!> method-specific configuration
   struct yac_interp_method_spmap_config config;
 };
 

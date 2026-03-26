@@ -441,8 +441,19 @@ static void delete_ncc(struct interp_method * method) {
 
 // --- Modular config struct and vtable for NCC method ---
 
+/**
+ * @brief Concrete implementation of \ref interp_method_config for the
+ *        NCC method.
+ *
+ * The first entry must be a pointer to the vtable
+ * (\ref interp_method_config_vtable `struct interp_method_config_vtable const *vtable;`).
+ * This struct provides the method-specific configuration for the NCC
+ * interpolation method.
+ */
 struct yac_interp_method_config_ncc {
+  //!> vtable pointer, must be first entry
   struct interp_method_config_vtable const *vtable;
+  //!> method-specific configuration
   struct yac_interp_method_ncc_config config;
 };
 

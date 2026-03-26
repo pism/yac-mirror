@@ -200,8 +200,19 @@ void yac_interp_method_check_buf_free() {
 
 // --- Modular config struct and vtable for CHECK method ---
 
+/**
+ * @brief Concrete implementation of \ref interp_method_config for the
+ *        check method.
+ *
+ * The first entry must be a pointer to the vtable
+ * (\ref interp_method_config_vtable `struct interp_method_config_vtable const *vtable;`).
+ * This struct provides the method-specific configuration for the check
+ * interpolation method.
+ */
 struct yac_interp_method_config_check {
+  //!> vtable pointer, must be first entry
   struct interp_method_config_vtable const *vtable;
+  //!> method-specific configuration
   struct yac_interp_method_check_config config;
 };
 

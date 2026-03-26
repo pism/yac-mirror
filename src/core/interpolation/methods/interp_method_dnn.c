@@ -337,8 +337,19 @@ static void delete_dnn(struct interp_method * method) {
 
 // --- Modular config struct and vtable for CHECK method ---
 
+/**
+ * @brief Concrete implementation of \ref interp_method_config for the
+ *        DNN method.
+ *
+ * The first entry must be a pointer to the vtable
+ * (\ref interp_method_config_vtable `struct interp_method_config_vtable const *vtable;`).
+ * This struct provides the method-specific configuration for the DNN
+ * interpolation method.
+ */
 struct yac_interp_method_config_dnn {
+  //!> vtable pointer, must be first entry
   struct interp_method_config_vtable const *vtable;
+  //!> method-specific configuration
   struct yac_interp_method_dnn_config config;
 };
 

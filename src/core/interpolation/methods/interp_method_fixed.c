@@ -67,8 +67,20 @@ static void delete_fixed(struct interp_method * method) {
 
 // --- Modular config struct and vtable for CHECK method ---
 
+/**
+ * @brief Concrete implementation of \ref interp_method_config
+ *        for the fixed value method.
+ *
+ * The first entry must be a pointer to the vtable
+ * (\ref interp_method_config_vtable `struct interp_method_config_vtable const *vtable;`).
+ * This struct provides the method-specific configuration for the fixed
+ * value interpolation method.
+ */
 struct yac_interp_method_config_fixed {
+
+  //!> vtable pointer, must be first entry
   struct interp_method_config_vtable const *vtable;
+  //!> method-specific configuration
   struct yac_interp_method_fixed_config config;
 };
 
