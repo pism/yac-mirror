@@ -2041,10 +2041,7 @@ static struct interp_method_config * config_spmap_copy(
 
 static int config_spmap_compare(
   void const *a_, void const *b_) {
-  struct interp_method_config_spmap const *a =
-    (struct interp_method_config_spmap const *)a_;
-  struct interp_method_config_spmap const *b =
-    (struct interp_method_config_spmap const *)b_;
+  DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(spmap)
   // 1. Compare the default configuration for source-to-target mapping
   CHECK_STRUCT(config.default_config, yac_interp_spmap_config_compare);
   // 2. Compare presence/absence of overwrite config lists

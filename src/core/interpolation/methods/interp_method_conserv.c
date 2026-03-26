@@ -1294,10 +1294,7 @@ static struct interp_method_config * config_conserv_copy(
 
 static int config_conserv_compare(
   void const *a_, void const *b_) {
-  struct interp_method_config_conserv const *a =
-    (struct interp_method_config_conserv const *)a_;
-  struct interp_method_config_conserv const *b =
-    (struct interp_method_config_conserv const *)b_;
+  DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(conserv)
   // Compare conservative interpolation parameters in order of significance
   // 1. Order of the conservative method (1=first order, 2=second order)
   CHECK_INT(config.order);

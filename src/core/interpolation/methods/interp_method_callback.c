@@ -575,10 +575,7 @@ static struct interp_method_config * config_callback_copy(
 
 static int config_callback_compare(
   void const *a_, void const *b_) {
-  struct interp_method_config_callback const *a =
-    (struct interp_method_config_callback const *)a_;
-  struct interp_method_config_callback const *b =
-    (struct interp_method_config_callback const *)b_;
+  DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(callback)
   // Compare user callback interpolation:
   // func_compute_weights_key: string key for user weight callback
   CHECK_STRING(config.func_compute_weights_key);

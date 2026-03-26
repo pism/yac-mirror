@@ -1317,10 +1317,7 @@ static struct interp_method_config * config_creep_copy(
 
 static int config_creep_compare(
   void const *a_, void const *b_) {
-  struct interp_method_config_creep const *a =
-    (struct interp_method_config_creep const *)a_;
-  struct interp_method_config_creep const *b =
-    (struct interp_method_config_creep const *)b_;
+  DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(creep)
   // Compare creep fill interpolation parameter:
   // creep_distance: number of iterations for extrapolation
   CHECK_INT(config.creep_distance);

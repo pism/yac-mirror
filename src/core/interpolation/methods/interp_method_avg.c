@@ -1045,10 +1045,7 @@ static struct interp_method_config *config_avg_copy(
 
 static int config_avg_compare(
   void const *a_, void const *b_) {
-  struct interp_method_config_avg const *a =
-    (struct interp_method_config_avg const *)a_;
-  struct interp_method_config_avg const *b =
-    (struct interp_method_config_avg const *)b_;
+  DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(avg)
   // Compare weight_type first
   CHECK_ENUM(config.weight_type);
   // Then compare partial_coverage flag

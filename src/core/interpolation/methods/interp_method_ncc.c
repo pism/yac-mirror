@@ -474,10 +474,7 @@ static struct interp_method_config * config_ncc_copy(
 
 static int config_ncc_compare(
   void const *a_, void const *b_) {
-  struct interp_method_config_ncc const *a =
-    (struct interp_method_config_ncc const *)a_;
-  struct interp_method_config_ncc const *b =
-    (struct interp_method_config_ncc const *)b_;
+  DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(ncc)
   // Compare nearest corner cells interpolation options:
   // 1. weight_type: averaging/weighting method
   CHECK_ENUM(config.weight_type);

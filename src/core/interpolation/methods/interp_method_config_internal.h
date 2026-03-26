@@ -118,4 +118,10 @@ struct interp_method_config {
   const struct interp_method_config_ ## TYPE *config_ ## TYPE = \
     (const struct interp_method_config_ ## TYPE *)config;
 
+#define DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(TYPE) \
+  const struct interp_method_config_ ## TYPE *a = \
+    (const struct interp_method_config_ ## TYPE *)a_; \
+  const struct interp_method_config_ ## TYPE *b = \
+    (const struct interp_method_config_ ## TYPE *)b_;
+
 #endif // INTERP_METHOD_CONFIG_INTERNAL_H

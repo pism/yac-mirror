@@ -1645,10 +1645,7 @@ static struct interp_method_config * config_file_copy(
 
 static int config_file_compare(
   void const *a_, void const *b_) {
-  struct interp_method_config_file const *a =
-    (struct interp_method_config_file const *)a_;
-  struct interp_method_config_file const *b =
-    (struct interp_method_config_file const *)b_;
+  DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(file)
   // Compare user file interpolation options:
   // 1. on_missing_file: behavior if file is missing (error/continue)
   CHECK_ENUM(config.on_missing_file);

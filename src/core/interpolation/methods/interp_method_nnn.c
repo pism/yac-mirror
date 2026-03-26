@@ -434,10 +434,7 @@ static struct interp_method_config * config_nnn_copy(
 
 static int config_nnn_compare(
   void const *a_, void const *b_) {
-  struct interp_method_config_nnn const *a =
-    (struct interp_method_config_nnn const *)a_;
-  struct interp_method_config_nnn const *b =
-    (struct interp_method_config_nnn const *)b_;
+  DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(nnn)
   // Compare number of neighbors
   CHECK_INT(config.n);
   // Compare max_search_distance with tolerance

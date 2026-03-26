@@ -370,10 +370,7 @@ static struct interp_method_config * config_dnn_copy(
 
 static int config_dnn_compare(
   void const *a_, void const *b_) {
-  struct interp_method_config_dnn const *a =
-    (struct interp_method_config_dnn const *)a_;
-  struct interp_method_config_dnn const *b =
-    (struct interp_method_config_dnn const *)b_;
+  DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(dnn)
   // Compare distance-based nearest neighbor interpolation options:
   // 1. Weighting type (AVG, DIST, GAUSS, RBF, ...)
   CHECK_ENUM(config.type);

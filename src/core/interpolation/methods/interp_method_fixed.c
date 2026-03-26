@@ -101,10 +101,7 @@ static struct interp_method_config * config_fixed_copy(
 
 static int config_fixed_compare(
   void const *a_, void const *b_) {
-  struct interp_method_config_fixed const *a =
-    (struct interp_method_config_fixed const *)a_;
-  struct interp_method_config_fixed const *b =
-    (struct interp_method_config_fixed const *)b_;
+  DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(fixed)
     // Use memcmp for correct handling of NaNs in fixed values
   CHECK_DOUBLE_NAN(config.value);
   return 0;
