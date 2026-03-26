@@ -57,6 +57,16 @@ function(set_version prefix MAJOR MINOR PATCH TWEAK)
   set(version_string "${MAJOR}.${MINOR}.${PATCH}")
   if(TWEAK)
     set(version_string "${version_string}${TWEAK}")
+    string(REGEX MATCH "[0-9]+" TWEAK_NUMBER ${TWEAK})
+    set(${prefix}_TWEAK_NUMBER
+        ${TWEAK_NUMBER}
+        PARENT_SCOPE
+    )
+  else()
+    set(${prefix}_TWEAK_NUMBER
+        0
+        PARENT_SCOPE
+    )
   endif()
 
   # Set the main version variable in parent scope
