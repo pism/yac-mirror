@@ -45,5 +45,9 @@ if(YAC_ENABLE_FORTRAN)
   )
 endif()
 
+if(YAC_ENABLE_OPENMP)
+  target_link_libraries(yac_mci PRIVATE OpenMP::OpenMP_C)
+endif()
+
 # Install public headers
 install(FILES yac.h yac_version_check.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
