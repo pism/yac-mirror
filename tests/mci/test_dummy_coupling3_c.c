@@ -786,7 +786,7 @@ static struct grid_data utest_generate_icon_grid_data(
   char * grid_filename =
     strcat(
       strcpy(
-        malloc(strlen(grid_dir) + 32), grid_dir), "icon_grid_0030_R02B03_G.nc");
+        malloc(strlen(grid_dir) + 32), grid_dir), "icon_grid_R02B01.nc");
 
   yac_read_part_icon_grid_information(
     grid_filename, &grid_data.nbr_vertices, &grid_data.nbr_cells,

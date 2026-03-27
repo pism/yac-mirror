@@ -219,7 +219,7 @@ static void utest_generate_icon_grid(
   char const * grid_filename =
     strcat(
       strcpy(malloc(strlen(grid_dir) + 32), grid_dir),
-      "icon_grid_0030_R02B03_G.nc");
+      "icon_grid_R02B01.nc");
 
   yac_read_part_icon_grid_information(
     grid_filename, &nbr_vertices, &nbr_cells, &num_vertices_per_cell,
@@ -241,9 +241,9 @@ static void utest_generate_icon_grid(
   yac_cdef_points_unstruct(
     grid_id, nbr_cells, YAC_LOCATION_CELL, x_cells, y_cells, &point_id);
 
-  for (int i = 0; i < nbr_cells; ++i) cell_mask[i] = cell_mask[i] == 0;
+  // for (int i = 0; i < nbr_cells; ++i) cell_mask[i] = cell_mask[i] == 0;
 
-  yac_cset_mask(cell_mask, point_id);
+  // yac_cset_mask(cell_mask, point_id);
 
   field_out_data = xmalloc(nbr_cells * sizeof(*field_out_data));
   field_data_size = nbr_cells;

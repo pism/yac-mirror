@@ -52,7 +52,7 @@ int main (int argc, char *argv[]) {
   xt_initialize(MPI_COMM_WORLD);
 
   char const * configFilename = "toy_callback.yaml"; // default configuration file
-  char const * gridFilename = "icon_grid_0043_R02B04_G.nc"; // default grid file
+  char const * gridFilename = "icon_grid_R02B01.nc"; // default grid file
   parse_arguments(argc, argv, &configFilename, &gridFilename);
   yac_cinit ();
   yac_cread_config_yaml(configFilename);

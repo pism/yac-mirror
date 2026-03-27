@@ -53,7 +53,7 @@ int main (int argc, char *argv[]) {
   tic=MPI_Wtime();
 
   char const * configFilename = "toy_atm_ocn.yaml"; // default configuration file
-  char const * gridFilename = "icon_grid_0036_R02B04_O.nc";
+  char const * gridFilename = "icon_grid_R03B01.nc";
   parse_arguments(argc, argv, &configFilename, &gridFilename);
   yac_cinit ();
   yac_cread_config_yaml(configFilename);

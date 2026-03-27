@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <stdio.h>
-#include <unistd.h> 
+#include <unistd.h>
 #include <stdlib.h>
 #include <libgen.h>
 #include <string.h>
@@ -102,7 +102,7 @@ int main (int argc, char* argv[]) {
 
     {
       char const * format =
-        "%s -S m -T i -s %sGR30_lsm.nc -t %sicon_grid_0030_R02B03_G.nc -w %s -o %s";
+        "%s -S m -T i -s %sGR30_lsm.nc -t %sicon_grid_R02B01.nc -w %s -o %s";
       char * cmd =
         malloc(strlen(format) + strlen(weights2vtk_exec) + 2 * strlen(argv[2]) +
                strlen(weight_file_name) + strlen(vtk_file_name));

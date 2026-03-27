@@ -36,7 +36,7 @@ elif rank == 1:
         NetCDF_Writer(
             "test_noise2nc_parallel.noise.nc",
             timestep=timedelta(hours=1),
-            gridfile="@top_builddir@/grids/icon_grid_0030_R02B03_G.nc",
+            gridfile="@top_srcdir@/grids/icon_grid_R02B01.nc",
             variables=[("noisegenerator", "noise_grid", "noise")],
         )
     )

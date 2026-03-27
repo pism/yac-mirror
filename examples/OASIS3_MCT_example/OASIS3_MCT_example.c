@@ -37,23 +37,23 @@ struct {
 } grid_config[] = {{.field_names = {"A_1", "D_1", "E_1", "J_1",
                                     "A_2", "D_2", "E_2", "J_2"},
                     .num_fields = 8,
-                    .file_name = "icon_grid_0030_R02B03_G.nc"},
+                    .file_name = "icon_grid_R02B01.nc"},
                    {.field_names = {"A_1", "B_1", "F_1", "I_1",
                                     "A_2", "B_2", "F_2", "I_2"},
                     .num_fields = 8,
-                    .file_name = "icon_grid_0030_R02B03_G.nc"},
+                    .file_name = "icon_grid_R02B01.nc"},
                    {.field_names = {"B_1", "C_1", "D_1", "G_1",
                                     "B_2", "C_2", "D_2", "G_2"},
                     .num_fields = 8,
-                    .file_name = "icon_grid_0036_R02B04_O.nc"},
+                    .file_name = "icon_grid_R03B01.nc"},
                    {.field_names = {"C_1", "E_1", "F_1", "H_1",
                                     "C_2", "E_2", "F_2", "H_2"},
                     .num_fields = 8,
-                    .file_name = "icon_grid_0030_R02B03_G.nc"},
+                    .file_name = "icon_grid_R02B01.nc"},
                    {.field_names = {"G_1", "H_1", "I_1", "J_1",
                                     "G_2", "H_2", "I_2", "J_2"},
                     .num_fields = 8,
-                    .file_name = "icon_grid_0043_R02B04_G.nc"}};
+                    .file_name = "icon_grid_R02B01.nc"}};
 
 /* -------------------------------------------------------------------- */
 

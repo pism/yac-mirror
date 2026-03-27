@@ -14,6 +14,6 @@
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
 export PYTHONPATH
 
-GRID_DIR=@top_builddir@/grids/
+GRID_DIR=@top_srcdir@/grids/
 
 exec @MPI_LAUNCH@ -n 1 @PYTHON@ '@srcdir@/test_core_grids.py' $GRID_DIR

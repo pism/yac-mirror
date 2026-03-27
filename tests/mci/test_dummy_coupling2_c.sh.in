@@ -8,7 +8,7 @@
 @HAVE_NETCDF_FALSE@exit 77
 
 CONFIG_DIR=@top_srcdir@/input/
-GRID_DIR=@top_builddir@/grids/
+GRID_DIR=@top_srcdir@/grids/
 
 @MPI_LAUNCH@ -n 3 ./test_dummy_coupling2_c.x $CONFIG_DIR $GRID_DIR
 

@@ -198,7 +198,7 @@ static void utest_icon_grids(int argc, char ** argv) {
 
   char * filenames[2];
   char * grid_filenames[] =
-    {"icon_grid_0030_R02B03_G.nc", "icon_grid_0043_R02B04_G.nc"};
+    {"icon_grid_R02B01.nc", "icon_grid_R03B01.nc"};
   for (int i = 0; i < 2; ++i)
     filenames[i] =
       strcat(

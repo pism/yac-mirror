@@ -10,7 +10,7 @@
 @TEST_MPI_FALSE@exit 77
 
 CONFIG_FILE=@top_srcdir@/input/perf_toy.yaml
-GRID_FILE=@top_builddir@/grids/icon_grid_0030_R02B03_G.nc
+GRID_FILE=@top_srcdir@/grids/icon_grid_R02B01.nc
 
 @TEST_MPI_TRUE@@MPI_LAUNCH@ \
   -n 2 ./perf_toy_icon.x -c $CONFIG_FILE -g $GRID_FILE : \

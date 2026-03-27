@@ -26,7 +26,7 @@ int main(int argc, char** argv) {
    char * grid_filename =
       strcat(
          strcpy(
-           malloc(strlen(argv[1]) + 32), argv[1]), "icon_grid_0030_R02B03_G.nc");
+           malloc(strlen(argv[1]) + 32), argv[1]), "icon_grid_R02B01.nc");
 
    if (!yac_file_exists(grid_filename))
       return EXIT_SKIP_TEST;
@@ -35,7 +35,7 @@ int main(int argc, char** argv) {
       struct yac_basic_grid_data icon_grid =
          yac_read_icon_basic_grid_data(grid_filename);
 
-      if (icon_grid.num_cells != 5120)
+      if (icon_grid.num_cells != 320)
          PUT_ERR("wrong number of grid cells");
 
 // #define WRITE_VTK_GRID_FILE
@@ -49,7 +49,7 @@ int main(int argc, char** argv) {
    {
       struct yac_basic_grid * icon_grid =
          yac_read_icon_basic_grid(grid_filename, "icon_grid");
-      if (yac_basic_grid_get_data_size(icon_grid, YAC_LOC_CELL) != 5120)
+      if (yac_basic_grid_get_data_size(icon_grid, YAC_LOC_CELL) != 320)
          PUT_ERR("wrong number of grid cells");
       yac_basic_grid_delete(icon_grid);
    }

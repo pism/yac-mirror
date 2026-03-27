@@ -1083,7 +1083,7 @@ SUBROUTINE generate_icon_grid_data ( comm, grid, grid_dir )
   grid%name = "icon_grid";
 
   CALL yac_read_part_icon_grid_information (         &
-    TRIM(grid_dir) // "icon_grid_0030_R02B03_G.nc",  &
+    TRIM(grid_dir) // "icon_grid_R02B01.nc",  &
     grid%nbr_vertices, grid%nbr_cells,               &
     grid%num_vertices_per_cell, grid%cell_to_vertex, &
     x_vertices, y_vertices, x_cells, y_cells,        &

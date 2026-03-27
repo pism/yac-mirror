@@ -42,7 +42,7 @@ int main (int argc, char *argv[]) {
   MPI_Init (0, NULL);
 
   char const * configFilename = "toy_icon_runoff.yaml"; // default configuration file
-  char const * gridFilename = "icon_grid_0036_R02B04_O.nc";
+  char const * gridFilename = "icon_grid_R03B01.nc";
   parse_arguments(argc, argv, &configFilename, &gridFilename);
 
   /* The initialisation phase includes the reading of the configuration file */

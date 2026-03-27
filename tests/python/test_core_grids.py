@@ -49,7 +49,7 @@ reg_grid = BasicGrid.reg_2d_new(
 # 2. Load the ICON grid from NetCDF files
 # ----------------------------------------------------------------------
 icon_grid, icon_cell_field = BasicGrid.read_icon(
-    grid_dir + "icon_grid_0030_R02B03_G.nc",
+    grid_dir + "icon_grid_R02B01.nc",
     "icon"
 )
 
@@ -58,7 +58,7 @@ icon_grid, icon_cell_field = BasicGrid.read_icon(
 # ----------------------------------------------------------------------
 if ux_found:
     # Open the same NetCDF file with UXArray
-    ux_grid = ux.open_grid(grid_dir + "icon_grid_0030_R02B03_G.nc")
+    ux_grid = ux.open_grid(grid_dir + "icon_grid_R02B01.nc")
 
     # Convert to a YAC BasicGrid (edges are not defined here)
     icon_uxgrid = BasicGrid.from_uxgrid("icon_uxgrid", ux_grid, def_edges=False)

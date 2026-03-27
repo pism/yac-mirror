@@ -57,7 +57,7 @@ reg_grid.to_file("reg_grid.nc", comm)
 coords = reg_grid.add_coordinates(yac_location.YAC_LOC_CORNER)
 src_field = InterpField(coords)
 
-icon_grid, icon_cell_field = BasicGrid.read_icon(grid_dir+"icon_grid_0030_R02B03_G.nc",
+icon_grid, icon_cell_field = BasicGrid.read_icon(grid_dir+"icon_grid_R02B01.nc",
                                                  "icon", comm=comm)
 
 interp_stack = InterpolationStack.from_list([("nnn", {"n": 3, "max_search_distance": 2.}),

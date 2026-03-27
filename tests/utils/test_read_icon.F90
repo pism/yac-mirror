@@ -41,7 +41,7 @@ PROGRAM main
 
   IF (0_c_int == &
     yac_file_exists_c( &
-      TRIM(grid_dir)//"icon_grid_0030_R02B03_G.nc"//c_null_char)) THEN
+      TRIM(grid_dir)//"icon_grid_R02B01.nc"//c_null_char)) THEN
 
     STOP EXIT_SKIP_TEST
   END IF
@@ -54,10 +54,10 @@ PROGRAM main
 
     icon_grid = &
       yac_read_icon_basic_grid_c( &
-        TRIM(grid_dir)//"icon_grid_0030_R02B03_G.nc"//c_null_char, &
+        TRIM(grid_dir)//"icon_grid_R02B01.nc"//c_null_char, &
         "icon_grid")
 
-    CALL test(yac_basic_grid_get_data_size_c(icon_grid, YAC_LOC_CELL) == 5120)
+    CALL test(yac_basic_grid_get_data_size_c(icon_grid, YAC_LOC_CELL) == 320)
 
     CALL yac_basic_grid_delete_c(icon_grid)
   END BLOCK

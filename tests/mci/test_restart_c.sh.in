@@ -9,6 +9,6 @@ set -e
 @TEST_MPI_FALSE@exit 77
 @HAVE_NETCDF_FALSE@exit 77
 
-GRID_DIR=@top_builddir@/grids/
+GRID_DIR=@top_srcdir@/grids/
 
 @MPI_LAUNCH@ -n 3 ./test_restart_c.x $GRID_DIR

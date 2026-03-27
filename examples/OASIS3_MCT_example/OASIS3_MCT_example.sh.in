@@ -10,6 +10,6 @@
 @TEST_MPI_FALSE@exit 77
 
 CONFIG_FILE=@top_srcdir@/input/toy_OASIS3_MCT.yaml
-GRID_DIR=@top_builddir@/grids/
+GRID_DIR=@top_srcdir@/grids/
 
 @TEST_MPI_TRUE@@MPI_LAUNCH@ -n 38 ./OASIS3_MCT_example.x -c $CONFIG_FILE -g $GRID_DIR

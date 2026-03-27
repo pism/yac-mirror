@@ -12,7 +12,7 @@ set -e
 @TEST_YAXT_FC_FALSE@exit 77
 
 CONFIG_DIR=@top_srcdir@/input/
-ICON_GRID_DIR=@top_builddir@/grids/
+ICON_GRID_DIR=@top_srcdir@/grids/
 MPIOM_GRID_DIR=@top_srcdir@/grids/
 
 @MPI_LAUNCH@ -n 10 ./test_dummy_coupling3_dble.x $CONFIG_DIR $ICON_GRID_DIR $MPIOM_GRID_DIR

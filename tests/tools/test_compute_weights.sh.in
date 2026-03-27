@@ -13,7 +13,7 @@ set -e
 
 COMP_WEIGHTS=@top_builddir@/tools/yac_compute_weights.x
 EXODUS_GRID_FILE=exodus_grid_file.nc
-ICON_GRID_FILE=@top_builddir@/grids/icon_grid_0030_R02B03_G.nc
+ICON_GRID_FILE=@top_srcdir@/grids/icon_grid_R02B01.nc
 SCRIP_GRID_NAME=scrip
 SCRIP_GRID_FILE=${SCRIP_GRID_NAME}_grids.nc
 SCRIP_MASK_FILE=${SCRIP_GRID_NAME}_masks.nc

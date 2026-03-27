@@ -10,8 +10,8 @@
 @TEST_MPI_FALSE@exit 77
 
 CONFIG_FILE=@top_srcdir@/input/toy_callback.yaml
-GRID_DIR=@top_builddir@/grids
+GRID_DIR=@top_srcdir@/grids
 
 @TEST_MPI_TRUE@@MPI_LAUNCH@ \
   -n 2 ./toy_cube_callback.x -c $CONFIG_FILE : \
-  -n 3 ./toy_icon_callback.x -c $CONFIG_FILE -g $GRID_DIR/icon_grid_0043_R02B04_G.nc
+  -n 3 ./toy_icon_callback.x -c $CONFIG_FILE -g $GRID_DIR/icon_grid_R02B01.nc
