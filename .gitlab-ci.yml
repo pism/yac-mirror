@@ -83,7 +83,7 @@ build_image_debian_gcc_openmpi:
       --build-arg="YAXT_TAG=${YAXT_TAG}"
       --destination="${IMAGE_NAME}"
   tags:
-    - docker-any-image, dkrz
+    - docker-any-image-long, dkrz
 
 # A job to build a macOS-based Tart image for the respective jobs that build
 # YAC with GCC and MPICH.
@@ -477,14 +477,14 @@ test_debian_gcc_openmpi:
     PYTHON: /opt/ci/python/bin/python
     MAKEFLAGS: --jobs=8
   tags:
-    - docker-any-image, dkrz
+    - docker-any-image-long, dkrz
 
 
 debian_gcc_openmpi_cmake:
   stage: test
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
-    - docker-any-image, dkrz
+    - docker-any-image-long, dkrz
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
     - if: $ENABLE_MCI == "DEFAULT"
@@ -558,7 +558,7 @@ cmake_downstream_test:
   stage: test
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
-    - docker-any-image, dkrz
+    - docker-any-image-long, dkrz
   timeout: 1h
   needs:
     - job: check_license
