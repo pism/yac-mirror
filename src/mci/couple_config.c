@@ -161,8 +161,11 @@ static char * string_dup(char const * string) {
 static void yac_couple_config_field_free(void * field_){
   struct yac_couple_config_field * field = field_;
   free((void*)field->name);
+  field->name = NULL;
   free((void*)field->timestep);
+  field->timestep = NULL;
   free(field->metadata);
+  field->metadata = NULL;
 }
 
 static void yac_couple_config_component_free(void * component_) {
@@ -172,22 +175,36 @@ static void yac_couple_config_component_free(void * component_) {
   for (size_t i = 0; i < component->num_fields; ++i)
     yac_couple_config_field_free(component->fields + i);
   free(component->fields);
+  component->fields = NULL;
+  component->num_fields = 0;
   free((void*)(component->name));
+  component->name = NULL;
   free(component->metadata);
+  component->metadata = NULL;
 }
 
 static void yac_couple_config_field_couple_free(void * field_couple_) {
 
   struct yac_couple_config_field_couple * field_couple = field_couple_;
   yac_interp_stack_config_delete(field_couple->interp_stack);
+  field_couple->interp_stack = NULL;
   free((void*)field_couple->coupling_period);
+  field_couple->coupling_period = NULL;
   free((void*)field_couple->weight_file_name);
-  for (size_t i = 0; i < field_couple->num_src_mask_names; ++i)
+  field_couple->weight_file_name = NULL;
+  for (size_t i = 0; i < field_couple->num_src_mask_names; ++i) {
     free((void*)field_couple->src_mask_names[i]);
+    field_couple->src_mask_names[i] = NULL;
+  }
   free(field_couple->src_mask_names);
+  field_couple->src_mask_names = NULL;
+  field_couple->num_src_mask_names = 0;
   free(field_couple->tgt_mask_name);
+  field_couple->tgt_mask_name = NULL;
   free(field_couple->yaxt_exchanger_name);
+  field_couple->yaxt_exchanger_name = NULL;
   yac_collection_selection_delete(field_couple->collection_selection);
+  field_couple->collection_selection = NULL;
 }
 
 static void yac_couple_config_couple_free(void * couple_) {
@@ -205,8 +222,11 @@ static void yac_couple_config_grid_free(void * grid_) {
   struct yac_couple_config_grid * grid = grid_;
 
   free((void*)grid->name);
+  grid->name = NULL;
   free((void*)grid->output_filename);
+  grid->output_filename = NULL;
   free(grid->metadata);
+  grid->metadata = NULL;
 }
 
 static void yac_couple_config_config_output_free(
@@ -215,7 +235,9 @@ static void yac_couple_config_config_output_free(
   struct yac_couple_config_config_output * config_output = config_output_;
 
   free((void*)config_output->name);
+  config_output->name = NULL;
   free((void*)config_output->ref);
+  config_output->ref = NULL;
 }
 
 static int yac_couple_config_grid_compare(void const * a, void const * b) {
