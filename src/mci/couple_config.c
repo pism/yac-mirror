@@ -1652,8 +1652,8 @@ char * yac_couple_config_get_end_datetime(
   struct yac_couple_config * couple_config) {
 
   YAC_ASSERT(couple_config->end_datetime,
-    "ERROR(yac_couple_config_get_start_datetime): "
-    "start_datetime not yet defined");
+    "ERROR(yac_couple_config_get_end_datetime): "
+    "end_datetime not yet defined");
 
   char datetime_buffer[MAX_DATETIME_STR_LEN];
 
