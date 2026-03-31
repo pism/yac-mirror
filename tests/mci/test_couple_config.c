@@ -285,6 +285,35 @@ int main(int argc, char** argv) {
     yac_couple_config_delete(couple_config);
   }
 
+  { // tests that the role of fields with identical names on source and
+    //target component is correctly set to source and target, respectively
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+    struct yac_interp_stack_config * interp_stack_config =
+      yac_interp_stack_config_new();
+    yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
+    struct yac_collection_selection * collection_selection = NULL;
+    yac_couple_config_def_couple(
+      couple_config, "comp_a", "grid_a", "field",
+      "comp_a", "grid_b", "field", "1", YAC_REDUCTION_TIME_NONE,
+      interp_stack_config, 0, 0, NULL,
+      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, collection_selection, 0);
+    yac_interp_stack_config_delete(interp_stack_config);
+    yac_couple_config_sync(couple_config, MPI_COMM_WORLD, NULL);
+    if (yac_couple_config_get_num_couples(couple_config) != 1)
+      PUT_ERR("ERROR in yac_couple_config_get_num_couples\n");
+    const int src_role = yac_couple_config_get_field_role(
+      couple_config, "comp_a", "grid_a", "field");
+    const int tgt_role = yac_couple_config_get_field_role(
+      couple_config, "comp_a", "grid_b", "field");
+
+    if (src_role != YAC_EXCHANGE_TYPE_SOURCE)
+      PUT_ERR("ERROR in src field role");
+    if (tgt_role != YAC_EXCHANGE_TYPE_TARGET)
+      PUT_ERR("ERROR in tgt field role");
+    yac_couple_config_delete(couple_config);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
