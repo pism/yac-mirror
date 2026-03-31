@@ -71,14 +71,17 @@ respective components are being ignored.
           filetype: json
       \endcode
 
-      The configuration file can also include the user definitions
-      (information about defined components, grids, and fields): \anchor yaml_include_definitions
+      The output file can also be configured to include all "coupling definitions": \anchor yaml_include_definitions
 
       \code{.yaml}
         enddef:
           filename: coupling_config_after_enddef.json
           include_definitions: true
       \endcode
+
+      They will be stored under the key `coupling_definitions` in the resulting
+      output file. You can find the internal coupling configuration state of YAC
+      after synchronisation below `coupling_definitions`.
 
   - **output_grids** \anchor yaml_file_desc_output_grids
 
@@ -101,6 +104,7 @@ respective components are being ignored.
 
     Determines whether YAC aborts if for a defined couple at least one
     associated field was not defined by the user
+
 
 - **coupling**
 
@@ -309,9 +313,16 @@ respective components are being ignored.
 
     Enables usage of \ref page_raw_exchange for the couple
 
-- \b *
 
-  Any unknown root key will be ignored by YAC.
+\remark Any unknown root key not mentioned in the list above will be ignored by
+YAC. See \ref yaml_file_simplifying_coupling_config "Simplifying Coupling Configurations with YAML"
+for an example of how this functionality is commonly used to simplify the
+configuration file.
+
+\remark The key \c coupling_definitions is used by YAC in output files (see
+\ref yaml_include_definitions "include_definitions").
+However, since it is not one of the input keys listed above it is ignored
+consistently when present in an input configuration file.
 
 \section yaml_file_example Example
 
@@ -357,14 +368,29 @@ coupling:
 
 \endcode
 
-\section yaml_file_yaml_features YAML Features
+\section yaml_file_simplifying_coupling_config Simplifying Coupling Configurations with YAML
 
 YAC uses <a href="https://pantoniou.github.io/libfyaml/">libfyaml</a> to
 read its YAML configuration files. This library fully supports YAML
 Version 1.2.
 
-Therefore, features like anchhors, aliases, and merge keys
+Therefore, features like anchors (`&`), aliases (`*`), and merge keys (`<<`)
 can be used in the configuration file.
+
+In YAC setups, these YAML features are commonly used to simplify coupling
+configurations by defining reusable fragments and referencing them via
+anchors/aliases.
+
+In this documentation and the examples below, `definitions` is used as a
+convenient naming convention (as commonly done in ICON setups) for these
+reusable input fragments.
+
+\note The input key name is not fixed by YAC. `definitions` is a convention.
+Any unknown root key not interpreted by YAC is ignored, as described above.
+
+\note This convention must not be mixed up with the key `coupling_definitions`
+that is used if `include_definitions` is active in the debug output file. See
+\ref yaml_include_definitions "here".
 
 \subsection yaml_file_yaml_features_example Example
 
