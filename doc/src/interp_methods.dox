@@ -1047,7 +1047,7 @@ interpolation:
   - source_to_target_map
 ```
 
-Complex example, which overwrites serveral default configurations. In addition,
+Complex example, which overwrites several default configurations. In addition,
 three overwrite configurations are defined. The first one selects roughly all
 source point located in the Amazon Delta and increases their spread distance.
 This can help to avoid an "overflow" of the ocean cells in this region. The
