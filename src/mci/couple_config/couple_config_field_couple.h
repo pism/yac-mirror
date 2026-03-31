@@ -109,4 +109,19 @@ int yac_couple_config_field_couple_get_field_role(
   struct yac_couple_config_field_couple const * field_couple,
   char const * field_name, char const * grid_name, char const * component_name);
 
+// Initializer for yac_couple_config_field_couple
+void yac_couple_config_field_couple_init(
+  struct yac_couple_config_field_couple * field_couple,
+  size_t src_comp_idx, size_t src_field_idx, int src_lag,
+  size_t tgt_comp_idx, size_t tgt_field_idx, int tgt_lag,
+  const char * coupling_period, enum yac_reduction_type time_reduction,
+  struct yac_interp_stack_config * interp_stack,
+  int mapping_on_source, const char * weight_file_name, double scale_factor,
+  double scale_summand,
+  enum yac_weight_file_on_existing weight_file_on_existing,
+  size_t num_src_mask_names, char const * const * src_mask_names,
+  char const * tgt_mask_name, const char * yaxt_exchanger_name,
+  struct yac_collection_selection const * collection_selection,
+  int use_raw_exchange);
+
 #endif // COUPLE_CONFIG_FIELD_COUPLE_H

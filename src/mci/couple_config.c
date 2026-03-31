@@ -1346,38 +1346,17 @@ void yac_couple_config_def_couple(
       tgt_field_name, NULL, SIZE_MAX);
 
   struct yac_couple_config_field_couple field_couple;
-  field_couple.source.component_idx = src_comp_idx;
-  field_couple.source.field_idx = src_field_idx;
-  field_couple.source.lag = src_lag;
-  field_couple.target.component_idx = tgt_comp_idx;
-  field_couple.target.field_idx = tgt_field_idx;
-  field_couple.target.lag = tgt_lag;
-  field_couple.coupling_period = xstrdup(coupling_period);
-  field_couple.coupling_period_operation =
-    (enum yac_reduction_type)time_reduction;
-  field_couple.interp_stack = yac_interp_stack_config_copy(interp_stack);
-  field_couple.mapping_on_source = mapping_on_source;
-  field_couple.weight_file_name =
-    weight_file_name?xstrdup(weight_file_name):NULL;
-  field_couple.scale_factor = scale_factor;
-  field_couple.scale_summand = scale_summand;
-  field_couple.enforce_write_weight_file = weight_file_name != NULL;
-  field_couple.weight_file_on_existing =
-    (enum yac_weight_file_on_existing)weight_file_on_existing;
-  field_couple.num_src_mask_names = num_src_mask_names;
-  if (num_src_mask_names > 0) {
-    field_couple.src_mask_names =
-      xmalloc(num_src_mask_names * sizeof(*src_mask_names));
-    for (size_t i = 0; i < num_src_mask_names; ++i)
-      field_couple.src_mask_names[i] = xstrdup(src_mask_names[i]);
-  } else {
-    field_couple.src_mask_names = NULL;
-  }
-  field_couple.tgt_mask_name = string_dup(tgt_mask_name);
-  field_couple.yaxt_exchanger_name = string_dup(yaxt_exchanger_name);
-  field_couple.collection_selection =
-    yac_collection_selection_copy(collection_selection);
-  field_couple.use_raw_exchange = use_raw_exchange != 0;
+  yac_couple_config_field_couple_init(
+    &field_couple,
+    src_comp_idx, src_field_idx, src_lag,
+    tgt_comp_idx, tgt_field_idx, tgt_lag,
+    coupling_period, (enum yac_reduction_type)time_reduction,
+    interp_stack, mapping_on_source, weight_file_name,
+    scale_factor, scale_summand,
+    (enum yac_weight_file_on_existing)weight_file_on_existing,
+    num_src_mask_names, src_mask_names,
+    tgt_mask_name, yaxt_exchanger_name,
+    collection_selection, use_raw_exchange);
 
   // check if field_couple exists
   int found_flag = 0;
