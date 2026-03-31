@@ -70,7 +70,7 @@ struct yac_couple_config_field *
 int yac_couple_config_field_couple_has_source(
   struct yac_couple_config * couple_config,
   struct yac_couple_config_field_couple const * field_couple,
-  char const * field_name, char const * component_name);
+  char const * field_name, char const * grid_name, char const * component_name);
 
 /**
  * Get target component of a field couple.
@@ -94,7 +94,7 @@ struct yac_couple_config_field *
 int yac_couple_config_field_couple_has_target(
   struct yac_couple_config * couple_config,
   struct yac_couple_config_field_couple const * field_couple,
-  char const * field_name, char const * component_name);
+  char const * field_name, char const * grid_name, char const * component_name);
 
 /**
  * Check if field couple matches given field and component names and return
@@ -107,6 +107,6 @@ int yac_couple_config_field_couple_has_target(
 int yac_couple_config_field_couple_get_field_role(
   struct yac_couple_config * couple_config,
   struct yac_couple_config_field_couple const * field_couple,
-  char const * field_name, char const * component_name);
+  char const * field_name, char const * grid_name, char const * component_name);
 
 #endif // COUPLE_CONFIG_FIELD_COUPLE_H

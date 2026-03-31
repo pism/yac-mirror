@@ -2,9 +2,10 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "couple_config_field_couple.h"
-#include "couple_config_field.h"
 #include "couple_config_component.h"
+#include "couple_config_field.h"
+#include "couple_config_field_couple.h"
+#include "couple_config_grid.h"
 #include "couple_config_internal.h"
 
 #include "yac_mpi_common.h"
@@ -517,7 +518,8 @@ struct yac_couple_config_field *
 int yac_couple_config_field_couple_has_source(
   struct yac_couple_config * couple_config,
   struct yac_couple_config_field_couple const * field_couple,
-  char const * field_name, char const * component_name) {
+  char const * field_name, char const * grid_name,
+  char const * component_name) {
 
   struct yac_couple_config_component * src_component =
     yac_couple_config_field_couple_get_source_component(
@@ -527,7 +529,11 @@ int yac_couple_config_field_couple_has_source(
     yac_couple_config_field_couple_get_source_field(
       couple_config, field_couple);
 
+  struct yac_couple_config_grid * src_grid =
+    couple_config->grids + src_field->grid_idx;
+
   return !strcmp(src_component->name, component_name) &&
+    !strcmp(src_grid->name, grid_name) &&
     !strcmp(src_field->name, field_name);
 }
 
@@ -556,7 +562,7 @@ struct yac_couple_config_field *
 int yac_couple_config_field_couple_has_target(
   struct yac_couple_config * couple_config,
   struct yac_couple_config_field_couple const * field_couple,
-  char const * field_name, char const * component_name) {
+  char const * field_name, char const * grid_name, char const * component_name) {
 
   struct yac_couple_config_component * tgt_component =
     yac_couple_config_field_couple_get_target_component(
@@ -566,21 +572,25 @@ int yac_couple_config_field_couple_has_target(
     yac_couple_config_field_couple_get_target_field(
       couple_config, field_couple);
 
+  struct yac_couple_config_grid * tgt_grid =
+    couple_config->grids + tgt_field->grid_idx;
+
   return !strcmp(tgt_component->name, component_name) &&
+    !strcmp(tgt_grid->name, grid_name) &&
     !strcmp(tgt_field->name, field_name);
 }
 
 int yac_couple_config_field_couple_get_field_role(
   struct yac_couple_config * couple_config,
   struct yac_couple_config_field_couple const * field_couple,
-  char const * field_name, char const * component_name) {
+  char const * field_name, char const *  grid_name, char const * component_name) {
 
   int field_role = YAC_EXCHANGE_TYPE_NONE;
 
   const int role_is_source = yac_couple_config_field_couple_has_source(
-    couple_config, field_couple, field_name, component_name);
+    couple_config, field_couple, field_name, grid_name, component_name);
   const int role_is_target = yac_couple_config_field_couple_has_target(
-    couple_config, field_couple, field_name, component_name);
+    couple_config, field_couple, field_name, grid_name, component_name);
 
   YAC_ASSERT_F(
     !(role_is_source && role_is_target),

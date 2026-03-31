@@ -635,9 +635,6 @@ int yac_couple_config_get_field_role(
   size_t const component_idx =
     yac_couple_config_get_component_idx(couple_config, component_name);
 
-  // TODO: remove grid_name? Currently unused. But is this correct?
-  UNUSED(grid_name);
-
   int field_role = YAC_EXCHANGE_TYPE_NONE;
 
   size_t nbr_couples = couple_config->num_couples;
@@ -663,7 +660,7 @@ int yac_couple_config_get_field_role(
           couple->field_couples + field_couple_idx;
 
           field_role = yac_couple_config_field_couple_get_field_role(
-            couple_config, field_couple, field_name, component_name
+            couple_config, field_couple, field_name, grid_name, component_name
           );
       }
     }
