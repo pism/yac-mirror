@@ -185,7 +185,7 @@ of the [YAC integration into OASIS3-MCT](https://cerfacs.fr/wp-content/uploads/2
     which interpolates most target points matching with the source grid
 -# \ref interp_method_ncc interpolates target points falling into edges cases
    along mask or grid boundaries
--# \ref interp_method_nnn assignes the closest source point to all remaining
+-# \ref interp_method_nnn assigns the closest source point to all remaining
    target points
 
 \code
@@ -220,7 +220,7 @@ of the [YAC integration into OASIS3-MCT](https://cerfacs.fr/wp-content/uploads/2
    source grid
 -# \ref interp_method_ncc interpolates target points falling into edges cases
    along mask or grid boundaries
--# \ref interp_method_nnn assignes the closest source point to all remaining
+-# \ref interp_method_nnn assigns the closest source point to all remaining
    target points
 
 \code
@@ -247,7 +247,7 @@ of the [YAC integration into OASIS3-MCT](https://cerfacs.fr/wp-content/uploads/2
 
 -# \ref interp_method_conserv interpolates target cells overlapping with
    the source grid
--# \ref interp_method_fixed assignes all remaining target cells a fixed
+-# \ref interp_method_fixed assigns all remaining target cells a fixed
    user-defined value (`-1.0` in this case)
 
 \code
@@ -274,7 +274,7 @@ of the [YAC integration into OASIS3-MCT](https://cerfacs.fr/wp-content/uploads/2
 
 -# \ref interp_method_conserv interpolates target cells overlapping with
    the source grid
--# \ref interp_method_fixed assignes all remaining target cells a fixed
+-# \ref interp_method_fixed assigns all remaining target cells a fixed
    user-defined value (`-1.0` in this case)
 
 \code

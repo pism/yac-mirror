@@ -803,16 +803,16 @@ desirable to apply a higher spread to regions with high runoff and lower to
 no spreading to remaining source points. This can be achieved with the
 extended configuration. It allows the definition of
 \ref interp_method_spmap_overwrite "overwrite configurations" (also see
-\ref spmap_yaml). For each overwrite configuration the user select regions and
-assignes a dedicated configuration, which is applied to all source points
+\ref spmap_yaml). For each overwrite configuration the user selects regions and
+assigns a dedicated configuration, which is applied to all source points
 matching this region.
 
 \section spmap_opt Options
 
-Remark: Here distances between two points on the surface of a unit sphere
-are defined as the angle between two vectors that point from the center of
-the sphere to the two points. In the configuration file, these distances have
-to be provided in degree.
+Remark: Here, distances between two points on the surface of a unit sphere
+are defined as the angle between two vectors from the center of the sphere to
+each of the two points. In the configuration file, these distances have
+to be provided in degrees.
 
 - Spread distance in degree (default: `spread_distance: 0.0`)
 
