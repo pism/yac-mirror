@@ -1672,11 +1672,16 @@ void yac_couple_config_set_config_output_filename(
   couple_config->num_config_outputs++;
 }
 
-void yac_couple_config_get_field_source(
+/**
+ * returns the first field couple with the provided target field, or NULL if no
+ * such field couple exists; if multiple field couples with the same target
+ * field exist, an assertion failure occurs
+ */
+static struct yac_couple_config_field_couple *
+yac_couple_config_get_field_couple_with_target(
   struct yac_couple_config * couple_config,
-  char const * tgt_component_name, char const * tgt_grid_name,
-  char const * tgt_field_name, char const ** src_component_name,
-  char const ** src_grid_name, char const ** src_field_name) {
+  const char * tgt_component_name, const char * tgt_grid_name,
+  const char * tgt_field_name) {
 
   size_t tgt_comp_idx =
     yac_couple_config_get_component_idx(couple_config, tgt_component_name);
@@ -1689,36 +1694,40 @@ void yac_couple_config_get_field_source(
   struct yac_couple_config_field_couple * field_couple = NULL;
   for (size_t couple_idx = 0; couple_idx < couple_config->num_couples;
        ++couple_idx) {
-
-    struct yac_couple_config_couple * couple =
-      couple_config->couples + couple_idx;
-
+    struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
     if ((couple->component_indices[0] != tgt_comp_idx) &&
         (couple->component_indices[1] != tgt_comp_idx))
       continue;
-
     for (size_t temp_field_couple_idx = 0;
          temp_field_couple_idx < couple->num_field_couples;
          ++temp_field_couple_idx) {
-
       struct yac_couple_config_field_couple * temp_field_couple =
         couple->field_couples + temp_field_couple_idx;
-
       if ((temp_field_couple->target.component_idx == tgt_comp_idx) &&
           (temp_field_couple->target.field_idx == tgt_field_idx)) {
-
         YAC_ASSERT_F(
           field_couple == NULL,
-          "ERROR(yac_couple_config_get_field_source): "
+          "ERROR(yac_couple_config_get_field_couple_with_target): "
           "multiple couples with the same target field is not supported by "
           "this routine (target component: \"%s\" target grid: \"%s\""
           "target field: \"%s\")", tgt_component_name, tgt_grid_name,
           tgt_field_name);
-
         field_couple = temp_field_couple;
       }
     }
   }
+  return field_couple;
+}
+
+void yac_couple_config_get_field_source(
+  struct yac_couple_config * couple_config,
+  char const * tgt_component_name, char const * tgt_grid_name,
+  char const * tgt_field_name, char const ** src_component_name,
+  char const ** src_grid_name, char const ** src_field_name) {
+
+  struct yac_couple_config_field_couple * field_couple =
+    yac_couple_config_get_field_couple_with_target(
+      couple_config, tgt_component_name, tgt_grid_name, tgt_field_name);
 
   YAC_ASSERT_F(
     field_couple != NULL,
