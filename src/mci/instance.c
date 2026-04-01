@@ -202,9 +202,10 @@ int compare_comp_grid_config(const void * a, const void * b) {
   struct comp_grid_config * a_ = (struct comp_grid_config *)a,
                           * b_ = (struct comp_grid_config *)b;
 
-  int ret;
-  if ((ret = strcmp(a_->comp_name, b_->comp_name))) return ret;
-  else return strcmp(a_->grid_name, b_->grid_name);
+  int ret = 0;
+  if (!ret) ret = strcmp(a_->comp_name, b_->comp_name);
+  if (!ret) ret = strcmp(a_->grid_name, b_->grid_name);
+  return ret;
 }
 
 static struct coupling_field * get_coupling_field(
@@ -228,18 +229,22 @@ static struct coupling_field * get_coupling_field(
 static int compare_field_config_interpolation_build_config(
   struct field_config * a, struct field_config * b) {
 
-  int ret;
+  int ret = 0;
 
-  if ((ret = yac_interpolation_gen_config_compare(
-               a->interp_gen_config, b->interp_gen_config))) return ret;
-  if ((ret = (a->use_raw_exchange > b->use_raw_exchange) -
-             (a->use_raw_exchange < b->use_raw_exchange))) return ret;
-  if ((ret = (a->src_interp_config.avail_config_id -
-              b->src_interp_config.avail_config_id))) return ret;
-  if ((ret = (a->tgt_interp_config.avail_config_id -
-              b->tgt_interp_config.avail_config_id))) return ret;
+  if (!ret)
+    ret = yac_interpolation_gen_config_compare(
+      a->interp_gen_config, b->interp_gen_config);
+  if (!ret)
+    ret = (a->use_raw_exchange > b->use_raw_exchange) -
+          (a->use_raw_exchange < b->use_raw_exchange);
+  if (!ret)
+    ret = a->src_interp_config.avail_config_id -
+          b->src_interp_config.avail_config_id;
+  if (!ret)
+    ret = a->tgt_interp_config.avail_config_id -
+          b->tgt_interp_config.avail_config_id;
 
-  return 0;
+  return ret;
 }
 
 static struct field_config_event_data get_event_data(
@@ -882,39 +887,42 @@ static void get_field_configuration(
 static int compare_interp_field(
   struct yac_interp_field * a, struct yac_interp_field * b) {
 
-  int ret;
-  if ((ret = (a->location > b->location) - (a->location < b->location)))
-    return ret;
-  if ((ret =
-         (a->coordinates_idx > b->coordinates_idx) -
-         (a->coordinates_idx < b->coordinates_idx)))
-    return ret;
-  return (a->masks_idx > b->masks_idx) - (a->masks_idx < b->masks_idx);
+  int ret = 0;
+  if (!ret)
+    ret = (a->location > b->location) - (a->location < b->location);
+  if (!ret)
+    ret = (a->coordinates_idx > b->coordinates_idx) -
+          (a->coordinates_idx < b->coordinates_idx);
+  if (!ret)
+    ret = (a->masks_idx > b->masks_idx) - (a->masks_idx < b->masks_idx);
+  return ret;
 }
 
 static int compare_field_config_interp_fields(
   struct field_config * a, struct field_config * b) {
 
-  int ret;
-  if ((ret = strcmp(a->comp_grid_pair.config[a->src_comp_idx].grid_name,
-                    b->comp_grid_pair.config[b->src_comp_idx].grid_name)))
-    return ret;
-  if ((ret = strcmp(a->comp_grid_pair.config[a->src_comp_idx^1].grid_name,
-                    b->comp_grid_pair.config[b->src_comp_idx^1].grid_name)))
-    return ret;
-  if ((ret =
-         (a->src_interp_config.num_interp_fields >
-          b->src_interp_config.num_interp_fields) -
-         (a->src_interp_config.num_interp_fields <
-          b->src_interp_config.num_interp_fields))) return ret;
-  for (size_t i = 0; i < a->src_interp_config.num_interp_fields; ++i)
-    if ((ret =
-           compare_interp_field(
-             a->src_interp_config.interp_fields + i,
-             b->src_interp_config.interp_fields + i))) return ret;
-  return
-    compare_interp_field(
+  int ret = 0;
+  if (!ret)
+    ret = strcmp(a->comp_grid_pair.config[a->src_comp_idx].grid_name,
+                 b->comp_grid_pair.config[b->src_comp_idx].grid_name);
+  if (!ret)
+    ret = strcmp(a->comp_grid_pair.config[a->src_comp_idx^1].grid_name,
+                 b->comp_grid_pair.config[b->src_comp_idx^1].grid_name);
+  if (!ret)
+    ret =
+      (a->src_interp_config.num_interp_fields >
+       b->src_interp_config.num_interp_fields) -
+      (a->src_interp_config.num_interp_fields <
+       b->src_interp_config.num_interp_fields);
+  for (size_t i = 0; (i < a->src_interp_config.num_interp_fields) && !ret;
+       ++i)
+    ret = compare_interp_field(
+      a->src_interp_config.interp_fields + i,
+      b->src_interp_config.interp_fields + i);
+  if (!ret)
+    ret = compare_interp_field(
       a->tgt_interp_config.interp_field, b->tgt_interp_config.interp_field);
+  return ret;
 }
 
 static
@@ -923,32 +931,42 @@ int compare_field_config(const void * a, const void * b) {
   struct field_config * a_ = (struct field_config *)a,
                       * b_ = (struct field_config *)b;
 
-  int ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[0].grid_name,
-                    b_->comp_grid_pair.config[0].grid_name))) return ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[1].grid_name,
-                    b_->comp_grid_pair.config[1].grid_name))) return ret;
-  if ((ret = compare_field_config_interp_fields(a_, b_))) return ret;
-  if ((ret = yac_interp_stack_config_compare(
-               a_->src_interp_config.interp_stack,
-               b_->src_interp_config.interp_stack))) return ret;
-  if ((ret = (int)(a_->src_interp_config.weight_file_name == NULL) -
-             (int)(b_->src_interp_config.weight_file_name == NULL))) return ret;
-  if ((a_->src_interp_config.weight_file_name != NULL) &&
-      (ret = strcmp(a_->src_interp_config.weight_file_name,
-                    b_->src_interp_config.weight_file_name))) return ret;
-  if ((a_->src_interp_config.weight_file_name != NULL) &&
-      (ret = (int)(a_->src_interp_config.weight_file_on_existing) -
-             (int)(b_->src_interp_config.weight_file_on_existing))) return ret;
-  if ((ret = compare_field_config_interpolation_build_config(a_, b_))) return ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
-                    b_->comp_grid_pair.config[0].comp_name))) return ret;
-  if ((ret = strcmp(a_->comp_grid_pair.config[1].comp_name,
-                    b_->comp_grid_pair.config[1].comp_name))) return ret;
-  if ((ret = strcmp(a_->src_interp_config.name,
-                    b_->src_interp_config.name))) return ret;
-  if ((ret = strcmp(a_->tgt_interp_config.name,
-                    b_->tgt_interp_config.name))) return ret;
+  int ret = 0;
+  if (!ret)
+    ret = strcmp(a_->comp_grid_pair.config[0].grid_name,
+                 b_->comp_grid_pair.config[0].grid_name);
+  if (!ret)
+    ret = strcmp(a_->comp_grid_pair.config[1].grid_name,
+                 b_->comp_grid_pair.config[1].grid_name);
+  if (!ret)
+    ret = compare_field_config_interp_fields(a_, b_);
+  if (!ret)
+    ret = yac_interp_stack_config_compare(
+      a_->src_interp_config.interp_stack,
+      b_->src_interp_config.interp_stack);
+  if (!ret)
+    ret = (int)(a_->src_interp_config.weight_file_name == NULL) -
+          (int)(b_->src_interp_config.weight_file_name == NULL);
+  if (!ret && (a_->src_interp_config.weight_file_name != NULL))
+    ret = strcmp(a_->src_interp_config.weight_file_name,
+                 b_->src_interp_config.weight_file_name);
+  if (!ret && (a_->src_interp_config.weight_file_name != NULL))
+    ret = (int)(a_->src_interp_config.weight_file_on_existing) -
+          (int)(b_->src_interp_config.weight_file_on_existing);
+  if (!ret)
+    ret = compare_field_config_interpolation_build_config(a_, b_);
+  if (!ret)
+    ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
+                 b_->comp_grid_pair.config[0].comp_name);
+  if (!ret)
+    ret = strcmp(a_->comp_grid_pair.config[1].comp_name,
+                 b_->comp_grid_pair.config[1].comp_name);
+  if (!ret)
+    ret = strcmp(a_->src_interp_config.name,
+                 b_->src_interp_config.name);
+  if (!ret)
+    ret = strcmp(a_->tgt_interp_config.name,
+                 b_->tgt_interp_config.name);
   YAC_ASSERT_F(
     ret, "ERROR(compare_field_config): "
     "duplicated coupling field configuration detected:\n"
@@ -968,7 +986,7 @@ int compare_field_config(const void * a, const void * b) {
     a_->src_interp_config.name,
     a_->tgt_interp_config.name);
 
-  return 0;
+  return ret;
 }
 
 static struct yac_interp_weights * generate_interp_weights(
