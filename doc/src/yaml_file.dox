@@ -82,7 +82,8 @@ respective components are being ignored.
       \endcode
 
       Under the key `debug_definitions` in the resulting output file you can
-      find a list of all definitions known to YAC.
+      find a list of all definitions known to YAC (e.g. defined components,
+      grids, and fields).
 
   - **output_grids** \anchor yaml_file_desc_output_grids
 
