@@ -10,7 +10,7 @@
 \section version_3_15_0 Version 3.15.0 (Apr 2026)
 
 - changes the emitted debug output key from `definitions` to
-  `coupling_definitions` for clarity if `include_definitions: true` is set (see
+  `debug_definitions` for clarity if `include_definitions: true` is set (see
   \ref yaml_include_definitions) and clarified related information in
   documentation (see \ref yaml_include_definitions and
   \ref yaml_file_simplifying_coupling_config)
