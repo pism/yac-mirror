@@ -58,6 +58,7 @@ test_SCRIPTS_ = \
     test_instance_parallel2.sh \
     test_instance_parallel3.sh \
     test_instance_parallel4.sh \
+    test_instance_parallel5.sh \
     test_mpi_abort.sh \
     test_mpi_abort_c.sh \
     test_mpi_handshake.sh \
@@ -108,6 +109,7 @@ check_PROGRAMS += \
     test_instance_parallel2.x \
     test_instance_parallel3.x \
     test_instance_parallel4.x \
+    test_instance_parallel5.x \
     test_mpi_handshake_c.x \
     test_query_routines_c.x \
     test_restart2.x
@@ -193,7 +195,8 @@ test_multithreading.log: test_mpi_handshake_c.log
 test_mpi_handshake_c.log: test_mpi_handshake.log
 test_mpi_handshake.log: test_mpi_abort_c.log
 test_mpi_abort_c.log: test_mpi_abort.log
-test_mpi_abort.log: test_instance_parallel4.log
+test_mpi_abort.log: test_instance_parallel5.log
+test_instance_parallel5.log: test_instance_parallel4.log
 test_instance_parallel4.log: test_instance_parallel3.log
 test_instance_parallel3.log: test_instance_parallel2.log
 test_instance_parallel2.log: test_instance_parallel1.log

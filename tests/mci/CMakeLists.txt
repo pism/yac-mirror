@@ -150,6 +150,11 @@ yac_add_test(
   LINK yaxt::yaxt_c
 )
 yac_add_test(
+  NAME "test_instance_parallel5"
+  LINK yac_mtime
+  MPI_PROCS 4
+)
+yac_add_test(
   NAME "test_mpi_handshake_c"
   MPI_PROCS 6
   LINK yaxt::yaxt_c

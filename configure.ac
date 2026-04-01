@@ -1004,6 +1004,7 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/test_instance_parallel2.sh
      tests/mci/test_instance_parallel3.sh
      tests/mci/test_instance_parallel4.sh
+     tests/mci/test_instance_parallel5.sh
      tests/mci/test_mpi_abort.sh
      tests/mci/test_mpi_abort_c.sh
      tests/mci/test_mpi_handshake.sh

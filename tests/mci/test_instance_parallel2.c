@@ -166,7 +166,7 @@ int main (void) {
       for (int comp_offset = -1; comp_offset <= 1; comp_offset += 2) {
         int other_comp_idx = (local_comp_idx  + comp_offset + 3)%3;
         for (int direction = 0; direction < 2; ++direction)
-          if ((check_constructor_call_count[direction][other_comp_idx] != 
+          if ((check_constructor_call_count[direction][other_comp_idx] !=
                 check_do_search_call_count[direction][other_comp_idx]) ||
               (check_constructor_call_count[direction][other_comp_idx] !=
                utest_get_num_unique_configurations(

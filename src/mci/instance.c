@@ -943,6 +943,8 @@ int compare_field_config(const void * a, const void * b) {
   if ((ret = compare_field_config_interpolation_build_config(a_, b_))) return ret;
   if ((ret = strcmp(a_->comp_grid_pair.config[0].comp_name,
                     b_->comp_grid_pair.config[0].comp_name))) return ret;
+  if ((ret = strcmp(a_->comp_grid_pair.config[1].comp_name,
+                    b_->comp_grid_pair.config[1].comp_name))) return ret;
   if ((ret = strcmp(a_->src_interp_config.name,
                     b_->src_interp_config.name))) return ret;
   if ((ret = strcmp(a_->tgt_interp_config.name,
