@@ -486,6 +486,8 @@ debian_gcc_openmpi_cmake:
   tags:
     - docker-any-image-long, dkrz
   rules:
+    - if: $CI_PROJECT_ID != "413"
+      when: never
     - if: $CI_COMMIT_BRANCH == "master"
     - if: $ENABLE_MCI == "DEFAULT"
     - when: manual
@@ -559,6 +561,9 @@ cmake_downstream_test:
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
     - docker-any-image-long, dkrz
+  rules:
+    - if: $CI_PROJECT_ID != "413"
+      when: never
   timeout: 1h
   needs:
     - job: check_license
