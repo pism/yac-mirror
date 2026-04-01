@@ -242,7 +242,7 @@ static int compare_field_config_interpolation_build_config(
   return 0;
 }
 
-struct field_config_event_data get_event_data(
+static struct field_config_event_data get_event_data(
   struct yac_instance * instance, int couple_idx, int field_couple_idx,
   enum field_type field_type) {
 
