@@ -71,7 +71,8 @@ respective components are being ignored.
           filetype: json
       \endcode
 
-      The output file can also be configured to include all "coupling definitions": \anchor yaml_include_definitions
+      The output file can also be configured to include all
+      "coupling definitions": \anchor yaml_include_definitions
 
       \code{.yaml}
         enddef:
