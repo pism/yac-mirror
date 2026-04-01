@@ -72,7 +72,8 @@ respective components are being ignored.
       \endcode
 
       The output file can also be configured to include YAC's internal
-      configuration after the synchronisation point specified above:
+      configuration (e.g. defined components, grids, and fields) after
+      the synchronisation point specified above:
       \anchor yaml_include_definitions
 
       \code{.yaml}
