@@ -72,7 +72,7 @@ To help identify the cause, you can configure YAC to write out
 its internal coupling configuration to a file using the
 \ref yaml_file_desc_global_config "global_config" debug option. Inspecting
 the generated file (optionally
-\ref yaml_include_definitions "including user definitions")
+\ref yaml_include_definitions "including coupling definitions")
 allows you to verify which components, grids, and fields were actually
 defined and compare them against the coupling configuration.
 

@@ -285,8 +285,8 @@ typedef YAC_INT yac_int;
                                     (YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP,
                                     YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF, or
                                     YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF)
-     @param[in] include_definitions include user definitions (components, grids,
-                                    and fields)
+     @param[in] include_definitions include coupling definitions (components,
+                                    grids, and fields)
 */
      void yac_cset_config_output_file_instance( int yac_instance_id,
                                                 const char * filename,
@@ -304,8 +304,8 @@ typedef YAC_INT yac_int;
                                     (YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP,
                                     YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF, or
                                     YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF)
-     @param[in] include_definitions include user definitions (components, grids,
-                                    and fields)
+     @param[in] include_definitions include coupling definitions (components,
+                                    grids, and fields)
 */
      void yac_cset_config_output_file( const char * filename,
                                        int fileformat,

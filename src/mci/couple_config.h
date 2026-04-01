@@ -274,8 +274,8 @@ void yac_couple_config_sync(
  * @param[in] ref                 reference, which has to be provided to
  *                                \ref yac_couple_config_sync in order to select
  *                                the filename
- * @param[in] include_definitions include user definitions (components, grids,
- *                                and fields) in the output file
+ * @param[in] include_definitions include coupling definitions (components,
+ *                                grids, and fields) in the output file
  */
 void yac_couple_config_set_config_output_filename(
   struct yac_couple_config * couple_config,

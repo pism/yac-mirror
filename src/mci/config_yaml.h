@@ -31,8 +31,8 @@ void yac_yaml_read_coupling(
  * @param[in] couple_config coupling configuration
  * @param[in] emit_flags    flags to be used for emitting the
  *                          coupling configuration
- * @param[in] include_definitions include user definitions (components, grids,
- *                                and fields) in the output file
+ * @param[in] include_definitions include coupling definitions (components,
+ *                                grids, and fields) in the output file
  * @return string containing coupling configuration
  */
 char * yac_yaml_emit_coupling(
