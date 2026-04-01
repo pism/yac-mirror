@@ -27,6 +27,37 @@ void yac_couple_config_field_init(
   field->collection_size = collection_size;
 }
 
+void yac_couple_config_field_set_timestep(
+  struct yac_couple_config_field * field,
+  char const * timestep) {
+
+  if ((field->timestep == NULL) && (timestep != NULL)) {
+    field->timestep = xstrdup(timestep);
+  }
+
+  YAC_ASSERT_F(
+    (timestep == NULL) || !strcmp(timestep, field->timestep),
+    "ERROR(yac_couple_config_field_set_timestep): "
+    "inconsistent timestep definition (\"%s\" != \"%s\")",
+    timestep, field->timestep);
+}
+
+void yac_couple_config_field_set_collection_size(
+  struct yac_couple_config_field * field,
+  size_t collection_size) {
+
+  if (field->collection_size == SIZE_MAX) {
+    field->collection_size = collection_size;
+  }
+
+  YAC_ASSERT_F(
+    (collection_size == SIZE_MAX) ||
+    (collection_size == field->collection_size),
+    "ERROR(yac_couple_config_field_set_collection_size): "
+    "inconsistent collection_size definition (%zu != %zu)",
+    collection_size, field->collection_size);
+}
+
 static size_t yac_couple_config_get_field_pack_size(
   void * field_, MPI_Comm comm) {
 
@@ -251,8 +282,7 @@ static void yac_couple_config_field_merge(
   }
 }
 
-static void yac_couple_config_field_free(void * field_){
-  struct yac_couple_config_field * field = field_;
+void yac_couple_config_field_free(struct yac_couple_config_field * field){
   free((void*)field->name);
   field->name = NULL;
   free((void*)field->timestep);
@@ -268,8 +298,32 @@ struct yac_dist_merge_vtable
      .unpack = yac_couple_config_unpack_field,
      .compare = yac_couple_config_field_compare,
      .merge = yac_couple_config_field_merge,
-     .free_data = yac_couple_config_field_free};
+     .free_data = (void (*)(void *))yac_couple_config_field_free};
 
-struct yac_dist_merge_vtable yac_couple_config_field_vtable() {
-  return dist_merge_vtable_field;
+void yac_couple_config_fields_merge(
+  size_t * num_fields,
+  struct yac_couple_config_field ** fields,
+  MPI_Comm comm,
+  size_t ** old_to_new_idx) {
+
+  void * p_fields = *fields;
+  yac_dist_merge(
+    num_fields, &p_fields, sizeof(**fields),
+    comm, &dist_merge_vtable_field, old_to_new_idx);
+  *fields = p_fields;
+}
+
+struct yac_couple_config_field * yac_couple_config_field_find(
+  size_t num_fields,
+  struct yac_couple_config_field * fields,
+  struct yac_couple_config_field const * field) {
+
+  struct yac_couple_config_field * found_field = NULL;
+  for (size_t i = 0; (i < num_fields) && (found_field == NULL); ++i) {
+    if (!yac_couple_config_field_compare(fields + i, field)) {
+      found_field = fields + i;
+    }
+  }
+
+  return found_field;
 }

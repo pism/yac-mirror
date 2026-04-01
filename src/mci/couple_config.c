@@ -28,7 +28,6 @@
 #include "mtime_calendar.h"
 #include "utils_common.h"
 #include "config_yaml.h"
-#include "dist_merge.h"
 #include "mtime_datetime.h"
 #include "interpolation/interpolation_internal.h"
 #include "interpolation/interpolation_gen_config.h"
@@ -130,28 +129,10 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
   deallocateDateTime((void*)couple_config->start_datetime);
   deallocateDateTime((void*)couple_config->end_datetime);
 
-  for (size_t i = 0; i < couple_config->num_config_outputs; ++i) {
-    yac_couple_config_config_output_vtable().free_data(
-      couple_config->config_outputs + i);
-  }
-  free((void*)couple_config->config_outputs);
-
-  for (size_t i = 0; i < couple_config->num_grids; ++i){
-    yac_couple_config_grid_vtable().free_data(couple_config->grids + i);
-  }
-  free(couple_config->grids);
-
-  for (size_t i = 0; i < couple_config->num_components; ++i) {
-    yac_couple_config_component_vtable().free_data(
-      couple_config->components + i);
-  }
-  free(couple_config->components);
-
-  for (size_t couple_idx = 0; couple_idx < couple_config->num_couples;
-       ++couple_idx)
-    yac_couple_config_couple_vtable().free_data(
-      couple_config->couples + couple_idx);
-  free(couple_config->couples);
+  yac_couple_config_config_outputs_free_all(couple_config);
+  yac_couple_config_grids_free_all(couple_config);
+  yac_couple_config_components_free_all(couple_config);
+  yac_couple_config_couples_free_all(couple_config);
   free(couple_config);
 }
 
@@ -322,7 +303,7 @@ static void check_grid_idx(
 
 static size_t yac_couple_config_component_add_field_(
   struct yac_couple_config * couple_config,
-  size_t comp_idx, size_t grid_idx, char const * name,
+  size_t comp_idx, size_t grid_idx, char const * field_name,
   char const * timestep, size_t collection_size) {
 
   check_component_idx(
@@ -335,45 +316,25 @@ static size_t yac_couple_config_component_add_field_(
   // check whether the field already exists
   struct yac_couple_config_component * component =
     couple_config->components + comp_idx;
-  for (size_t i = 0; i < component->num_fields; i++) {
-    if((strcmp(component->fields[i].name, name) == 0) &&
-       (component->fields[i].grid_idx == grid_idx)) {
-      // if no timestep is defined for the field
-      if (!component->fields[i].timestep && timestep)
-        component->fields[i].timestep = xstrdup(timestep);
-      // if no collection size is defined for the field
-      if (component->fields[i].collection_size == SIZE_MAX)
-        component->fields[i].collection_size = collection_size;
-      YAC_ASSERT_F(
-        !timestep ||
-        !strcmp(timestep, component->fields[i].timestep),
-        "ERROR(yac_couple_config_component_add_field): "
-        "inconsistent timestep definition (\"%s\" != \"%s\")",
-        timestep, component->fields[i].timestep);
-      YAC_ASSERT_F(
-        collection_size == SIZE_MAX ||
-        collection_size == component->fields[i].collection_size,
-        "ERROR(yac_couple_config_component_add_field): "
-        "inconsistent collection_size definition (%zu != %zu)",
-        collection_size, component->fields[i].collection_size);
-      return i;
-    }
+
+  struct yac_couple_config_field * field =
+    yac_couple_config_component_find_field(component, grid_idx, field_name);
+
+  size_t field_idx = SIZE_MAX;
+
+  if (field != NULL) {  // field already exists in component
+    yac_couple_config_field_set_timestep(field, timestep);
+    yac_couple_config_field_set_collection_size(field, collection_size);
+    field_idx = (size_t)(field - component->fields);
+  } else {
+    field_idx = yac_couple_config_component_append_field(
+      component, field_name, grid_idx, timestep, collection_size);
   }
 
-  size_t field_idx = component->num_fields;
-  component->num_fields++;
-
-  component->fields =
-    xrealloc(
-      component->fields,
-      component->num_fields *
-      sizeof(*(component->fields)));
-  struct yac_couple_config_field * field =
-    component->fields + field_idx;
-
-  yac_couple_config_field_init(
-    field, xstrdup(name), grid_idx,
-    timestep ? xstrdup(timestep) : NULL, collection_size);
+  YAC_ASSERT(
+    field_idx != SIZE_MAX,
+    "ERROR(yac_couple_config_component_add_field): "
+    "field index is invalid (field_idx == SIZE_MAX)");
 
   return field_idx;
 }
@@ -1235,6 +1196,25 @@ int yac_couple_config_get_use_raw_exchange(
           use_raw_exchange;
 }
 
+struct yac_couple_config_field_couple * yac_couple_config_find_field_couple(
+  struct yac_couple_config * couple_config,
+  struct yac_couple_config_field_couple * field_couple) {
+
+  struct yac_couple_config_field_couple * found_field_couple = NULL;
+
+  for (size_t couple_idx = 0;
+       (couple_idx < couple_config->num_couples) &&
+       (found_field_couple == NULL);
+       ++couple_idx) {
+    struct yac_couple_config_couple * couple =
+      couple_config->couples + couple_idx;
+    found_field_couple =
+      yac_couple_config_couple_find_field_couple(couple, field_couple);
+  }
+
+  return found_field_couple;
+}
+
 int yac_couple_config_contains_grid_name(
   struct yac_couple_config * couple_config, char const * grid_name) {
 
@@ -1358,24 +1338,9 @@ void yac_couple_config_def_couple(
     tgt_mask_name, yaxt_exchanger_name,
     collection_selection, use_raw_exchange);
 
-  // check if field_couple exists
-  int found_flag = 0;
-  for(size_t i = 0; (i < couple->num_field_couples) && !found_flag; ++i) {
-    if (!yac_couple_config_field_couple_vtable().compare(
-           couple->field_couples + i, &field_couple)) {
-      yac_couple_config_field_couple_vtable().merge(
-        couple->field_couples + i, &field_couple, MPI_COMM_SELF);
-      yac_couple_config_field_couple_vtable().free_data(&field_couple);
-      found_flag = 1;
-    }
-  }
-
-  if (!found_flag) {
-    couple->field_couples = xrealloc(couple->field_couples,
-      (couple->num_field_couples + 1) * sizeof(*couple->field_couples));
-    couple->field_couples[couple->num_field_couples] = field_couple;
-    couple->num_field_couples++;
-  }
+  yac_couple_config_field_couples_append_or_merge(
+    &couple->num_field_couples, &couple->field_couples,
+    &field_couple, MPI_COMM_SELF);
 }
 
 static void couple_config_sync_datetime(
@@ -1410,142 +1375,6 @@ static void couple_config_sync_time(
     "end_datetime", &(couple_config->end_datetime), comm);
 }
 
-static void merge_grids(
-  struct yac_couple_config * couple_config, MPI_Comm comm) {
-
-  size_t* old_to_new_idx;
-  void * p_grids = couple_config->grids;
-  struct yac_dist_merge_vtable vtable = yac_couple_config_grid_vtable();
-  yac_dist_merge(
-    &couple_config->num_grids, &p_grids,
-      sizeof(couple_config->grids[0]),
-      comm, &vtable, &old_to_new_idx);
-  couple_config->grids = p_grids;
-
-  // set new grid_idx in fields
-  for(size_t comp_idx = 0; comp_idx < couple_config->num_components;
-      ++comp_idx) {
-    struct yac_couple_config_component * component =
-      couple_config->components + comp_idx;
-    for(size_t field_idx = 0; field_idx < component->num_fields; ++field_idx)
-      component->fields[field_idx].grid_idx =
-        old_to_new_idx[component->fields[field_idx].grid_idx];
-  }
-
-  free(old_to_new_idx);
-}
-
-static void merge_fields(
-  struct yac_couple_config * couple_config, size_t comp_idx, MPI_Comm comm) {
-
-  struct yac_couple_config_component * component =
-    couple_config->components + comp_idx;
-
-  size_t* old_to_new_idx;
-  void * p_fields = component->fields;
-  struct yac_dist_merge_vtable vtable = yac_couple_config_field_vtable();
-  yac_dist_merge(
-    &component->num_fields, &p_fields,
-    sizeof(component->fields[0]),
-    comm, &vtable, &old_to_new_idx);
-  component->fields = p_fields;
-
-  // set new field_idx in all field_couples
-  for(size_t couple_idx = 0; couple_idx < couple_config->num_couples;
-      ++couple_idx) {
-    struct yac_couple_config_couple * couple =
-      couple_config->couples + couple_idx;
-    for(size_t field_couple_idx = 0;
-        field_couple_idx < couple->num_field_couples; ++field_couple_idx){
-      struct yac_couple_config_field_couple * field_couple =
-        couple->field_couples + field_couple_idx;
-      if(field_couple->source.component_idx == comp_idx)
-        field_couple->source.field_idx =
-          old_to_new_idx[field_couple->source.field_idx];
-      if(field_couple->target.component_idx == comp_idx)
-        field_couple->target.field_idx =
-          old_to_new_idx[field_couple->target.field_idx];
-    }
-  }
-
-  free(old_to_new_idx);
-}
-
-static void merge_components(
-  struct yac_couple_config * couple_config, MPI_Comm comm) {
-
-  // distribute and merge basic component information while keeping the
-  // individual fields
-  size_t* old_to_new_idx;
-  void * p_components = couple_config->components;
-  struct yac_dist_merge_vtable vtable = yac_couple_config_component_vtable();
-
-  yac_dist_merge(
-    &couple_config->num_components, &p_components,
-      sizeof(couple_config->components[0]),
-      comm, &vtable, &old_to_new_idx);
-  couple_config->components = p_components;
-
-  // set new component_idx in couples
-  for(size_t couple_idx = 0; couple_idx < couple_config->num_couples;
-      ++couple_idx) {
-    struct yac_couple_config_couple * couple =
-      couple_config->couples + couple_idx;
-    couple->component_indices[0] = old_to_new_idx[couple->component_indices[0]];
-    couple->component_indices[1] = old_to_new_idx[couple->component_indices[1]];
-    if (couple->component_indices[1] < couple->component_indices[0]) {
-      size_t temp_component_index = couple->component_indices[0];
-      couple->component_indices[0] = couple->component_indices[1];
-      couple->component_indices[1] = temp_component_index;
-    }
-    for(size_t field_couple_idx = 0;
-        field_couple_idx < couple->num_field_couples; ++field_couple_idx) {
-      couple->field_couples[field_couple_idx].source.component_idx =
-        old_to_new_idx[
-          couple->field_couples[field_couple_idx].source.component_idx];
-      couple->field_couples[field_couple_idx].target.component_idx =
-        old_to_new_idx[
-          couple->field_couples[field_couple_idx].target.component_idx];
-    }
-  }
-  free(old_to_new_idx);
-
-  // merge the fields of each component
-  for (size_t comp_idx = 0; comp_idx < couple_config->num_components; ++comp_idx)
-    merge_fields(couple_config, comp_idx, comm);
-}
-
-static void merge_couples(
-  struct yac_couple_config * couple_config, MPI_Comm comm) {
-
-  // distribute and merge basic couple information while keeping the
-  // individual field couples
-  void * p_couples = couple_config->couples;
-  struct yac_dist_merge_vtable vtable = yac_couple_config_couple_vtable();
-
-  yac_dist_merge(
-    &couple_config->num_couples, &p_couples,
-    sizeof(couple_config->couples[0]),
-    comm, &vtable, NULL);
-  couple_config->couples = p_couples;
-}
-
-static void merge_config_output(
-  struct yac_couple_config * couple_config, MPI_Comm comm) {
-
-  // distribute and merge basic couple information while keeping the
-  // individual field couples
-  void * p_config_outputs = couple_config->config_outputs;
-  struct yac_dist_merge_vtable vtable =
-    yac_couple_config_config_output_vtable();
-
-  yac_dist_merge(
-    &couple_config->num_config_outputs, &p_config_outputs,
-    sizeof(couple_config->config_outputs[0]),
-    comm, &vtable, NULL);
-  couple_config->config_outputs = p_config_outputs;
-}
-
 void yac_couple_config_sync(
   struct yac_couple_config * couple_config, MPI_Comm comm,
   char const * output_ref){
@@ -1553,10 +1382,10 @@ void yac_couple_config_sync(
   // sync time stuff
   couple_config_sync_time(couple_config, comm);
 
-  merge_config_output(couple_config, comm);
-  merge_grids(couple_config, comm);
-  merge_components(couple_config, comm);
-  merge_couples(couple_config, comm);
+  yac_couple_config_merge_config_output(couple_config, comm);
+  yac_couple_config_merge_grids(couple_config, comm);
+  yac_couple_config_merge_components(couple_config, comm);
+  yac_couple_config_merge_couples(couple_config, comm);
 
   couple_config_sync_flag_value(
     "missing_definition_is_fatal",

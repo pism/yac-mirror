@@ -6,6 +6,7 @@
 
 #include "couple_config_couple.h"
 #include "couple_config_field_couple.h"
+#include "couple_config_internal.h"
 
 #include "utils_common.h"
 #include "dist_merge.h"
@@ -82,14 +83,7 @@ static int yac_couple_config_couple_compare(
 static void merge_field_couples(
   size_t * num_field_couples,
   struct yac_couple_config_field_couple ** field_couples, MPI_Comm comm) {
-
-  struct yac_dist_merge_vtable vtable = yac_couple_config_field_couple_vtable();
-
-  void * p_field_couples = *field_couples;
-  yac_dist_merge(
-    num_field_couples, &p_field_couples, sizeof(**field_couples),
-    comm, &vtable, NULL);
-  *field_couples = p_field_couples;
+  yac_couple_config_field_couples_merge(num_field_couples, field_couples, comm);
 }
 
 static void yac_couple_config_couple_merge(
@@ -109,14 +103,11 @@ static void yac_couple_config_couple_merge(
   merge_field_couples(&(a->num_field_couples), &(a->field_couples), comm);
 }
 
-static void yac_couple_config_couple_free(void * couple_) {
-
-  struct yac_dist_merge_vtable vtable = yac_couple_config_field_couple_vtable();
-
-  struct yac_couple_config_couple * couple = couple_;
+static void yac_couple_config_couple_free(
+  struct yac_couple_config_couple * couple) {
   for (size_t i = 0; i < couple->num_field_couples; ++i) {
     struct yac_couple_config_field_couple * field_couple = couple->field_couples + i;
-    vtable.free_data(field_couple);
+    yac_couple_config_field_couple_free(field_couple);
   }
   free(couple->field_couples);
   couple->field_couples = NULL;
@@ -130,8 +121,34 @@ struct yac_dist_merge_vtable
      .unpack = yac_couple_config_unpack_couple,
      .compare = yac_couple_config_couple_compare,
      .merge = yac_couple_config_couple_merge,
-     .free_data = yac_couple_config_couple_free};
+     .free_data = (void (*)(void *))yac_couple_config_couple_free};
 
-struct yac_dist_merge_vtable yac_couple_config_couple_vtable() {
-  return dist_merge_vtable_couple;
+void yac_couple_config_merge_couples(
+  struct yac_couple_config * couple_config, MPI_Comm comm) {
+
+  void * p_couples = couple_config->couples;
+  yac_dist_merge(
+    &couple_config->num_couples, &p_couples,
+    sizeof(couple_config->couples[0]),
+    comm, &dist_merge_vtable_couple, NULL);
+  couple_config->couples = p_couples;
+}
+
+void yac_couple_config_couples_free_all(
+  struct yac_couple_config * couple_config) {
+
+  for (size_t i = 0; i < couple_config->num_couples; ++i)
+    yac_couple_config_couple_free(couple_config->couples + i);
+
+  free(couple_config->couples);
+  couple_config->couples = NULL;
+  couple_config->num_couples = 0;
+}
+
+struct yac_couple_config_field_couple * yac_couple_config_couple_find_field_couple(
+  struct yac_couple_config_couple const * couple,
+  struct yac_couple_config_field_couple const * field_couple) {
+
+  return yac_couple_config_field_couple_find(
+    couple->num_field_couples, couple->field_couples, field_couple);
 }

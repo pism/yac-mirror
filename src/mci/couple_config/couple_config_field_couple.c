@@ -169,9 +169,8 @@ static void yac_couple_config_pack_field_couple(
     field_couple->collection_selection, buffer, buffer_size, position, comm);
 }
 
-static void yac_couple_config_field_couple_free(void * field_couple_) {
-
-  struct yac_couple_config_field_couple * field_couple = field_couple_;
+void yac_couple_config_field_couple_free(
+  struct yac_couple_config_field_couple * field_couple) {
   yac_interp_stack_config_delete(field_couple->interp_stack);
   field_couple->interp_stack = NULL;
   free((void*)field_couple->coupling_period);
@@ -300,7 +299,7 @@ static void yac_couple_config_unpack_field_couple(
       buffer, buffer_size, position, comm);
 }
 
-static int yac_couple_config_field_couple_compare(void const * a_, void const * b_) {
+int yac_couple_config_field_couple_compare(void const * a_, void const * b_) {
   struct yac_couple_config_field_couple const * a = a_;
   struct yac_couple_config_field_couple const * b = b_;
   int ret;
@@ -440,10 +439,57 @@ struct yac_dist_merge_vtable
      .unpack = yac_couple_config_unpack_field_couple,
      .compare = yac_couple_config_field_couple_compare,
      .merge = yac_couple_config_field_couple_merge,
-     .free_data = yac_couple_config_field_couple_free};
+     .free_data = (void (*)(void *))yac_couple_config_field_couple_free};
 
-struct yac_dist_merge_vtable yac_couple_config_field_couple_vtable() {
-  return dist_merge_vtable_field_couple;
+void yac_couple_config_field_couples_merge(
+  size_t * num_field_couples,
+  struct yac_couple_config_field_couple ** field_couples,
+  MPI_Comm comm) {
+
+  void * p_field_couples = *field_couples;
+  yac_dist_merge(
+    num_field_couples, &p_field_couples, sizeof(**field_couples),
+    comm, &dist_merge_vtable_field_couple, NULL);
+  *field_couples = p_field_couples;
+}
+
+struct yac_couple_config_field_couple * yac_couple_config_field_couple_find(
+  size_t num_field_couples,
+  struct yac_couple_config_field_couple * field_couples,
+  struct yac_couple_config_field_couple const * field_couple) {
+
+  struct yac_couple_config_field_couple * found_field_couple = NULL;
+  for (size_t i = 0; (i < num_field_couples) && (found_field_couple == NULL);
+       ++i) {
+    if (!yac_couple_config_field_couple_compare(
+          field_couples + i, field_couple)) {
+      found_field_couple = field_couples + i;
+    }
+  }
+  return found_field_couple;
+}
+
+void yac_couple_config_field_couples_append_or_merge(
+  size_t * num_field_couples,
+  struct yac_couple_config_field_couple ** field_couples,
+  struct yac_couple_config_field_couple * field_couple,
+  MPI_Comm comm) {
+
+  struct yac_couple_config_field_couple * found_field_couple =
+    yac_couple_config_field_couple_find(
+      *num_field_couples, *field_couples, field_couple);
+
+  if (found_field_couple != NULL) {
+    yac_couple_config_field_couple_merge(
+      found_field_couple, field_couple, comm);
+    yac_couple_config_field_couple_free(field_couple);
+  } else {
+    *field_couples =
+      xrealloc(
+        *field_couples, (*num_field_couples + 1) * sizeof(**field_couples));
+    (*field_couples)[*num_field_couples] = *field_couple;
+    (*num_field_couples)++;
+  }
 }
 
 void yac_couple_config_field_couple_init(

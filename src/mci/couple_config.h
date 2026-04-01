@@ -47,6 +47,7 @@ enum yac_text_filetype {
 #define MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE (1)
 
 struct yac_couple_config;
+struct yac_couple_config_field_couple;
 
 // general couple config routines
 struct yac_couple_config * yac_couple_config_new();
@@ -248,6 +249,18 @@ struct yac_interpolation_gen_config *
   yac_couple_config_get_interpolation_gen_config(
     struct yac_couple_config * couple_config,
     size_t couple_idx, size_t field_couple_idx);
+
+/**
+ * Search a matching field couple in the coupling configuration.
+ *
+ * @param[in] couple_config Coupling configuration.
+ * @param[in] field_couple  Field couple to search for.
+ *
+ * @return Pointer to matching field couple, or NULL if none was found.
+ */
+struct yac_couple_config_field_couple * yac_couple_config_find_field_couple(
+  struct yac_couple_config * couple_config,
+  struct yac_couple_config_field_couple * field_couple);
 
 /**
  * synchronises the coupling configuration across all processes in comm

@@ -20,8 +20,21 @@ struct yac_couple_config_config_output {
 };
 
 /**
- * Returns the vtable for a config output.
+ * Free all config outputs and their dynamic data from a coupling
+ * configuration.
+ *
+ * @param[in,out] couple_config Coupling configuration.
  */
-struct yac_dist_merge_vtable yac_couple_config_config_output_vtable();
+void yac_couple_config_config_outputs_free_all(
+  struct yac_couple_config * couple_config);
+
+/**
+ * Synchronize and merge all config output entries across ranks.
+ *
+ * @param[in,out] couple_config Coupling configuration.
+ * @param[in]     comm          MPI communicator.
+ */
+void yac_couple_config_merge_config_output(
+  struct yac_couple_config * couple_config, MPI_Comm comm);
 
 #endif // YAC_COUPLE_CONFIG_CONFIG_OUTPUT_H

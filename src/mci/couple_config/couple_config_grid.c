@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "couple_config_grid.h"
+#include "couple_config_component.h"
+#include "couple_config_field.h"
 #include "couple_config_internal.h"
 
 #include "yac_mpi_common.h"
@@ -69,10 +71,7 @@ static void yac_couple_config_grid_merge(
   couple_config_sync_string("grid metadata", (char **)&(a->metadata), comm);
 }
 
-static void yac_couple_config_grid_free(void * grid_) {
-
-  struct yac_couple_config_grid * grid = grid_;
-
+static void yac_couple_config_grid_free(struct yac_couple_config_grid * grid) {
   free((void*)grid->name);
   grid->name = NULL;
   free((void*)grid->output_filename);
@@ -88,8 +87,38 @@ struct yac_dist_merge_vtable
      .unpack = yac_couple_config_unpack_grid,
      .compare = yac_couple_config_grid_compare,
      .merge = yac_couple_config_grid_merge,
-     .free_data = yac_couple_config_grid_free};
+     .free_data = (void (*)(void *))yac_couple_config_grid_free};
 
-struct yac_dist_merge_vtable yac_couple_config_grid_vtable() {
-  return dist_merge_vtable_grid;
+void yac_couple_config_merge_grids(
+  struct yac_couple_config * couple_config, MPI_Comm comm) {
+
+  size_t * old_to_new_idx;
+  void * p_grids = couple_config->grids;
+  yac_dist_merge(
+    &couple_config->num_grids, &p_grids,
+      sizeof(couple_config->grids[0]),
+      comm, &dist_merge_vtable_grid, &old_to_new_idx);
+  couple_config->grids = p_grids;
+
+  for (size_t comp_idx = 0; comp_idx < couple_config->num_components;
+       ++comp_idx) {
+    struct yac_couple_config_component * component =
+      couple_config->components + comp_idx;
+    for (size_t field_idx = 0; field_idx < component->num_fields; ++field_idx)
+      component->fields[field_idx].grid_idx =
+        old_to_new_idx[component->fields[field_idx].grid_idx];
+  }
+
+  free(old_to_new_idx);
+}
+
+void yac_couple_config_grids_free_all(
+  struct yac_couple_config * couple_config) {
+
+  for (size_t i = 0; i < couple_config->num_grids; ++i)
+    yac_couple_config_grid_free(couple_config->grids + i);
+
+  free(couple_config->grids);
+  couple_config->grids = NULL;
+  couple_config->num_grids = 0;
 }

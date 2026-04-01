@@ -6,6 +6,9 @@
 #define YAC_COUPLE_CONFIG_GRID_H
 
 #include <stddef.h>
+#include <mpi.h>
+
+struct yac_couple_config;
 
 /**
  * Describes a grid in the coupling configuration.
@@ -17,8 +20,21 @@ struct yac_couple_config_grid {
 };
 
 /**
- * Returns the vtable for a grid.
+ * Free all grids and their dynamic data from a coupling configuration.
+ *
+ * @param[in,out] couple_config Coupling configuration.
  */
-struct yac_dist_merge_vtable yac_couple_config_grid_vtable();
+void yac_couple_config_grids_free_all(
+  struct yac_couple_config * couple_config);
+
+/**
+ * Synchronize and merge all grids across ranks.
+ *
+ * @param[in,out] couple_config Coupling configuration.
+ * @param[in]     comm          MPI communicator.
+ */
+void yac_couple_config_merge_grids(
+  struct yac_couple_config * couple_config,
+  MPI_Comm comm);
 
 #endif // YAC_COUPLE_CONFIG_GRID_H

@@ -23,13 +23,71 @@ struct yac_couple_config_field {
 };
 
 /**
- * Returns the vtable for a field.
+ * Free all dynamic data owned by a field.
+ *
+ * @param[in,out] field Field.
  */
-struct yac_dist_merge_vtable yac_couple_config_field_vtable();
+void yac_couple_config_field_free(struct yac_couple_config_field * field);
 
-// Initializer for yac_couple_config_field
+/**
+ * Synchronize and merge fields across ranks.
+ *
+ * @param[in,out] num_fields      Number of fields.
+ * @param[in,out] fields          Array of fields.
+ * @param[in]     comm            MPI communicator.
+ * @param[out]    old_to_new_idx  Mapping from old to new field indices.
+ */
+void yac_couple_config_fields_merge(
+  size_t * num_fields,
+  struct yac_couple_config_field ** fields,
+  MPI_Comm comm,
+  size_t ** old_to_new_idx);
+
+/**
+ * Search for a matching field in an array.
+ *
+ * @param[in] num_fields Number of fields.
+ * @param[in] fields     Array of fields to search in.
+ * @param[in] field      Field to search for.
+ *
+ * @return Pointer to matching field, or NULL if not found.
+ */
+struct yac_couple_config_field * yac_couple_config_field_find(
+  size_t num_fields,
+  struct yac_couple_config_field * fields,
+  struct yac_couple_config_field const * field);
+
+/**
+ * Initialize a yac_couple_config_field.
+ *
+ * @param[in,out] field           Field.
+ * @param[in]     name            Field name.
+ * @param[in]     grid_idx        Grid index.
+ * @param[in]     timestep        Timestep string.
+ * @param[in]     collection_size Collection size.
+ */
 void yac_couple_config_field_init(
   struct yac_couple_config_field * field,
   char * name, size_t grid_idx, char * timestep, size_t collection_size);
+
+/**
+ * Set or validate the timestep of a field.
+ *
+ * @param[in,out] field    Field.
+ * @param[in]     timestep Timestep string.
+ */
+void yac_couple_config_field_set_timestep(
+  struct yac_couple_config_field * field,
+  char const * timestep);
+
+/**
+ * Set or validate the collection size of a field.
+ *
+ * @param[in,out] field           Field.
+ * @param[in]     collection_size Collection size.
+ */
+void yac_couple_config_field_set_collection_size(
+  struct yac_couple_config_field * field,
+  size_t collection_size);
 
 #endif // COUPLE_CONFIG_FIELD_H

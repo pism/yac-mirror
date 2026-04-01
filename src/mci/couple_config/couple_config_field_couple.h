@@ -44,9 +44,63 @@ struct yac_couple_config_field_couple {
 };
 
 /**
- * Returns the vtable for field couples.
+ * Free all dynamic data owned by a field couple.
+ *
+ * @param[in,out] field_couple Field couple.
  */
-struct yac_dist_merge_vtable yac_couple_config_field_couple_vtable();
+void yac_couple_config_field_couple_free(
+  struct yac_couple_config_field_couple * field_couple);
+
+/**
+ * Synchronize and merge field couples across ranks.
+ *
+ * @param[in,out] num_field_couples Number of field couples.
+ * @param[in,out] field_couples     Array of field couples.
+ * @param[in]     comm              MPI communicator.
+ */
+void yac_couple_config_field_couples_merge(
+  size_t * num_field_couples,
+  struct yac_couple_config_field_couple ** field_couples,
+  MPI_Comm comm);
+
+/**
+ * Search for a matching field couple in an array.
+ *
+ * @param[in] num_field_couples Number of field couples.
+ * @param[in] field_couples     Array of field couples to search in.
+ * @param[in] field_couple      Field couple to search for.
+ *
+ * @return Pointer to matching field couple, or NULL if not found.
+ */
+struct yac_couple_config_field_couple * yac_couple_config_field_couple_find(
+  size_t num_field_couples,
+  struct yac_couple_config_field_couple * field_couples,
+  struct yac_couple_config_field_couple const * field_couple);
+
+/**
+ * Insert a new field couple or merge it into an existing one.
+ *
+ * @param[in,out] num_field_couples Number of field couples.
+ * @param[in,out] field_couples     Array of field couples.
+ * @param[in,out] field_couple      Field couple to insert/merge.
+ * @param[in]     comm              MPI communicator.
+ */
+void yac_couple_config_field_couples_append_or_merge(
+  size_t * num_field_couples,
+  struct yac_couple_config_field_couple ** field_couples,
+  struct yac_couple_config_field_couple * field_couple,
+  MPI_Comm comm);
+
+/**
+ * Compare two field couples.
+ *
+ * @param[in] a First field couple.
+ * @param[in] b Second field couple.
+ *
+ * @return 0 if both field couples are equal, non-zero otherwise.
+ */
+int yac_couple_config_field_couple_compare(
+  void const * a, void const * b);
 
 /**
  * Get source component of a field couple.

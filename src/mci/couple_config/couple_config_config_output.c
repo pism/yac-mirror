@@ -108,9 +108,7 @@ static void yac_couple_config_config_output_merge(
 }
 
 static void yac_couple_config_config_output_free(
-  void * config_output_) {
-
-  struct yac_couple_config_config_output * config_output = config_output_;
+  struct yac_couple_config_config_output * config_output) {
 
   free((void*)config_output->name);
   config_output->name = NULL;
@@ -125,8 +123,27 @@ struct yac_dist_merge_vtable
      .unpack = yac_couple_config_unpack_config_output,
      .compare = yac_couple_config_config_output_compare,
      .merge = yac_couple_config_config_output_merge,
-     .free_data = yac_couple_config_config_output_free};
+     .free_data = (void (*)(void *))yac_couple_config_config_output_free};
 
-struct yac_dist_merge_vtable yac_couple_config_config_output_vtable() {
-  return dist_merge_vtable_config_output;
+void yac_couple_config_merge_config_output(
+  struct yac_couple_config * couple_config, MPI_Comm comm) {
+
+  void * p_config_outputs = couple_config->config_outputs;
+
+  yac_dist_merge(
+    &couple_config->num_config_outputs, &p_config_outputs,
+    sizeof(couple_config->config_outputs[0]),
+    comm, &dist_merge_vtable_config_output, NULL);
+  couple_config->config_outputs = p_config_outputs;
+}
+
+void yac_couple_config_config_outputs_free_all(
+  struct yac_couple_config * couple_config) {
+
+  for (size_t i = 0; i < couple_config->num_config_outputs; ++i)
+    yac_couple_config_config_output_free(couple_config->config_outputs + i);
+
+  free((void*)couple_config->config_outputs);
+  couple_config->config_outputs = NULL;
+  couple_config->num_config_outputs = 0;
 }
