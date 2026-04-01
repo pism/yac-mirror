@@ -4325,10 +4325,10 @@ static fy_node_t yac_yaml_create_couple_config_nodes(
       yaml_base_keys, num_yaml_base_keys, DEBUG),
     yac_yaml_create_debug_node(document, couple_config));
 
-  // add user definitions (components, grids, and fields)
+  // add coupling definitions (components and grids)
   if (include_definitions)
     yac_yaml_map_append(
-      root_node, "definitions",
+      root_node, "coupling_definitions",
       yac_yaml_create_definitions_node(document, couple_config));
 
   // add start datetime
