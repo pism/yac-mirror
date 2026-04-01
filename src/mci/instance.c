@@ -728,7 +728,8 @@ static void generate_coupling_field_avail_config_ids(
       flags_num_blocks * sizeof(*field_is_available_flags));
     for (size_t field_idx = 0; field_idx < num_fields; ++field_idx)
       if (field_configs[field_idx].src_interp_config.field != NULL)
-        field_is_available_flags[field_idx/64] |= (1 << (field_idx%64));
+        field_is_available_flags[field_idx/64] |=
+          (((uint64_t)1) << (field_idx % 64));
 
     generate_dist_flag_config_ids(
       field_is_available_flags, num_fields, all_field_is_available_flags,
@@ -747,7 +748,8 @@ static void generate_coupling_field_avail_config_ids(
       flags_num_blocks * sizeof(*field_is_available_flags));
     for (size_t field_idx = 0; field_idx < num_fields; ++field_idx)
       if (field_configs[field_idx].tgt_interp_config.field != NULL)
-        field_is_available_flags[field_idx/64] |= (1 << (field_idx%64));
+        field_is_available_flags[field_idx/64] |=
+          (((uint64_t)1) << (field_idx % 64));
 
     generate_dist_flag_config_ids(
       field_is_available_flags, num_fields, all_field_is_available_flags,
