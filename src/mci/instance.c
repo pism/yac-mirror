@@ -476,7 +476,7 @@ static void get_interp_fields_from_coupling_field(
           grid, interp_fields_[i].location, mask_name);
     }
 
-    uint64_t data[num_fields_][3];
+    uint64_t (*data)[3] = xmalloc(num_fields_ * sizeof(*data));
 
     for (size_t i = 0; i < num_fields_; ++i) {
       data[i][0] = (uint64_t)interp_fields_[i].location;
@@ -503,6 +503,8 @@ static void get_interp_fields_from_coupling_field(
         "masks index mismatch")
     }
 
+      free(data);
+
   } else {
 
     uint64_t zero_counts[2] = {0,0};
@@ -516,7 +518,7 @@ static void get_interp_fields_from_coupling_field(
     num_fields_ = (size_t)(counts[0]);
     interp_fields_ = xmalloc(num_fields_ * sizeof(*interp_fields_));
 
-    uint64_t data[num_fields_][3];
+    uint64_t (*data)[3] = xmalloc(num_fields_ * sizeof(*data));
 
     for (size_t i = 0; i < num_fields_; ++i) {
       data[i][0] = (uint64_t)YAC_LOC_UNDEFINED;
@@ -534,6 +536,8 @@ static void get_interp_fields_from_coupling_field(
       interp_fields_[i].coordinates_idx = (size_t)data[i][1];
       interp_fields_[i].masks_idx = (size_t)data[i][2];
     }
+
+    free(data);
   }
 
   *interp_fields = interp_fields_;
