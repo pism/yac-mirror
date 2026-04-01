@@ -106,7 +106,6 @@ respective components are being ignored.
     Determines whether YAC aborts if for a defined couple at least one
     associated field was not defined by the user
 
-
 - **coupling**
 
   List of fields to be coupled and their configuration.\n
