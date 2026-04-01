@@ -22,6 +22,9 @@
 - adds support for coupling of fields defined on the same grid
 - add support for CMake build system.
   ([merge request 468](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/468))
+- fixes serious bug that caused failues in highly complex setups that involved
+  high numbers of output process components
+  ([merge request 540](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/540))
 
 \subsection core_version_1_0_0 Core-Version 1.0.0
 
