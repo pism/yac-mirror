@@ -243,9 +243,9 @@ static int compare_field_config_interpolation_build_config(
              (a->scale_summand < b->scale_summand))) return ret;
   if ((ret = (int)(a->yaxt_exchanger_name == NULL) -
              (int)(b->yaxt_exchanger_name == NULL))) return ret;
-  if ((ret = (a->yaxt_exchanger_name != NULL) &&
-             strcmp(a->yaxt_exchanger_name, b->yaxt_exchanger_name)))
-    return ret;
+  if (a->yaxt_exchanger_name != NULL &&
+      (ret = strcmp(
+               a->yaxt_exchanger_name, b->yaxt_exchanger_name))) return ret;
   if ((ret = (a->use_raw_exchange > b->use_raw_exchange) -
              (a->use_raw_exchange < b->use_raw_exchange))) return ret;
   if ((ret = memcmp(
