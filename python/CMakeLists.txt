@@ -89,6 +89,7 @@ if(YAC_ENABLE_MCI)
   target_link_libraries(
     yac_python_mci PRIVATE yac_mci Python3::Module Python3::NumPy
   )
+  target_compile_definitions(yac_python_mci PRIVATE YAC_CYTHON)
 endif()
 
 # Copy Python source files to build directory
