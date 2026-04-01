@@ -685,7 +685,7 @@ static void generate_dist_flag_config_ids(
 
 static void generate_coupling_field_avail_config_ids(
   struct field_config * field_configs, size_t num_fields,
-  int * is_valid_field_configuration, MPI_Comm comm) {
+  MPI_Comm comm) {
 
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -727,8 +727,7 @@ static void generate_coupling_field_avail_config_ids(
       field_is_available_flags, 0,
       flags_num_blocks * sizeof(*field_is_available_flags));
     for (size_t field_idx = 0; field_idx < num_fields; ++field_idx)
-      if (is_valid_field_configuration[field_idx] &&
-          (field_configs[field_idx].src_interp_config.field != NULL))
+      if (field_configs[field_idx].src_interp_config.field != NULL)
         field_is_available_flags[field_idx/64] |= (1 << (field_idx%64));
 
     generate_dist_flag_config_ids(
@@ -747,8 +746,7 @@ static void generate_coupling_field_avail_config_ids(
       field_is_available_flags, 0,
       flags_num_blocks * sizeof(*field_is_available_flags));
     for (size_t field_idx = 0; field_idx < num_fields; ++field_idx)
-      if (is_valid_field_configuration[field_idx] &&
-          (field_configs[field_idx].tgt_interp_config.field != NULL))
+      if (field_configs[field_idx].tgt_interp_config.field != NULL)
         field_is_available_flags[field_idx/64] |= (1 << (field_idx%64));
 
     generate_dist_flag_config_ids(
@@ -871,7 +869,7 @@ static void get_field_configuration(
   // computes unique ids for availability configuration of source and target
   // coupling fields
   generate_coupling_field_avail_config_ids(
-    field_configs, total_num_fields, is_valid_field_configuration, comm);
+    field_configs, total_num_fields, comm);
 
   free(is_valid_field_configuration);
 
