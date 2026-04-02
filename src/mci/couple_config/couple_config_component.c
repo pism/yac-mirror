@@ -201,6 +201,24 @@ size_t yac_couple_config_component_get_field_idx(
   return (size_t)(field - component->fields);
 }
 
+size_t yac_couple_config_component_append_field(
+  struct yac_couple_config_component * component,
+  char const * field_name, size_t grid_idx,
+  char const * timestep, size_t collection_size) {
+
+  size_t field_idx = component->num_fields;
+  component->num_fields++;
+  component->fields =
+    xrealloc(
+      component->fields,
+      component->num_fields * sizeof(*component->fields));
+  yac_couple_config_field_init(
+    component->fields + field_idx,
+    xstrdup(field_name), grid_idx,
+    string_dup(timestep), collection_size);
+  return field_idx;
+}
+
 struct yac_couple_config_field * yac_couple_config_component_find_field(
   const struct yac_couple_config_component * component,
   size_t grid_idx, char const * field_name) {
@@ -216,26 +234,4 @@ struct yac_couple_config_field * yac_couple_config_component_find_field(
 
   return yac_couple_config_field_find(
     component->num_fields, component->fields, &search_field);
-}
-
-size_t yac_couple_config_component_append_field(
-  struct yac_couple_config_component * component,
-  char const * field_name, size_t grid_idx,
-  char const * timestep, size_t collection_size) {
-
-  size_t field_idx = component->num_fields;
-  component->num_fields++;
-
-  component->fields =
-    xrealloc(
-      component->fields,
-      component->num_fields * sizeof(*(component->fields)));
-
-  struct yac_couple_config_field * field = component->fields + field_idx;
-
-  yac_couple_config_field_init(
-    field, xstrdup(field_name), grid_idx,
-    timestep ? xstrdup(timestep) : NULL, collection_size);
-
-  return field_idx;
 }

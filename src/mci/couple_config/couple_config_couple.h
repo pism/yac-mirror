@@ -23,6 +23,20 @@ struct yac_couple_config_couple {
 };
 
 /**
+ * Initialize a couple.
+ *
+ * The component index convention is enforced internally:
+ * `component_indices[0] <= component_indices[1]`.
+ *
+ * @param[in,out] couple          Couple.
+ * @param[in]     component_idx_a First component index.
+ * @param[in]     component_idx_b Second component index.
+ */
+void yac_couple_config_couple_init(
+  struct yac_couple_config_couple * couple,
+  size_t component_idx_a, size_t component_idx_b);
+
+/**
  * Free all couples and their dynamic data from a coupling configuration.
  *
  * @param[in,out] couple_config Coupling configuration.
@@ -38,6 +52,33 @@ void yac_couple_config_couples_free_all(
  */
 void yac_couple_config_merge_couples(
   struct yac_couple_config * couple_config, MPI_Comm comm);
+
+/**
+ * Append a new couple to the coupling configuration.
+ *
+ * @param[in,out] couple_config    Coupling configuration.
+ * @param[in]     component_idx_a  First component index.
+ * @param[in]     component_idx_b  Second component index.
+ *
+ * @return Index of the appended couple.
+ */
+size_t yac_couple_config_couples_append(
+  struct yac_couple_config * couple_config,
+  size_t component_idx_a, size_t component_idx_b);
+
+/**
+ * Search for a couple with matching component indices.
+ *
+ * @param[in] num_couples Number of couples in the array.
+ * @param[in] couples     Array of couples to search in.
+ * @param[in] couple      Couple to search for (matched by component_indices).
+ *
+ * @return Pointer to matching couple, or NULL if not found.
+ */
+struct yac_couple_config_couple * yac_couple_config_couple_find(
+  size_t num_couples,
+  struct yac_couple_config_couple const * couples,
+  struct yac_couple_config_couple const * couple);
 
 /**
  * Search for a matching field couple in a couple.

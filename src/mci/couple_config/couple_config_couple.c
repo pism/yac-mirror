@@ -145,6 +145,51 @@ void yac_couple_config_couples_free_all(
   couple_config->num_couples = 0;
 }
 
+void yac_couple_config_couple_init(
+  struct yac_couple_config_couple * couple,
+  size_t component_idx_a, size_t component_idx_b) {
+
+  // Invariant: component_indices are stored in ascending order.
+  couple->component_indices[0] =
+    (component_idx_a < component_idx_b) ? component_idx_a : component_idx_b;
+  couple->component_indices[1] =
+    (component_idx_a < component_idx_b) ? component_idx_b : component_idx_a;
+  couple->num_field_couples = 0;
+  couple->field_couples = NULL;
+}
+
+size_t yac_couple_config_couples_append(
+  struct yac_couple_config * couple_config,
+  size_t component_idx_a, size_t component_idx_b) {
+
+  size_t couple_idx = couple_config->num_couples;
+  couple_config->num_couples++;
+  couple_config->couples =
+    xrealloc(
+      couple_config->couples,
+      couple_config->num_couples * sizeof(*couple_config->couples));
+  yac_couple_config_couple_init(
+    couple_config->couples + couple_idx, component_idx_a, component_idx_b);
+  return couple_idx;
+}
+
+struct yac_couple_config_couple * yac_couple_config_couple_find(
+  size_t num_couples,
+  struct yac_couple_config_couple const * couples,
+  struct yac_couple_config_couple const * couple) {
+
+  struct yac_couple_config_couple const * found_couple = NULL;
+  for (size_t i = 0; (i < num_couples) && (found_couple == NULL); ++i) {
+    // TODO: possible to use yac_couple_config_couple_compare(...)?
+    if ((couples[i].component_indices[0] == couple->component_indices[0]) &&
+        (couples[i].component_indices[1] == couple->component_indices[1])) {
+      found_couple = couples + i;
+    }
+  }
+
+  return (struct yac_couple_config_couple *)found_couple;
+}
+
 struct yac_couple_config_field_couple * yac_couple_config_couple_find_field_couple(
   struct yac_couple_config_couple const * couple,
   struct yac_couple_config_field_couple const * field_couple) {

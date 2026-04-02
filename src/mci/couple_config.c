@@ -1229,6 +1229,32 @@ int yac_couple_config_contains_grid_name(
   return 0;
 }
 
+static size_t yac_couple_config_add_couple_(
+  struct yac_couple_config * couple_config,
+  size_t src_comp_idx, size_t tgt_comp_idx) {
+
+  struct yac_couple_config_couple search_couple;
+  yac_couple_config_couple_init(&search_couple, src_comp_idx, tgt_comp_idx);
+
+  struct yac_couple_config_couple * couple =
+    yac_couple_config_couple_find(
+      couple_config->num_couples, couple_config->couples, &search_couple);
+
+  size_t couple_idx = SIZE_MAX;
+  if (couple != NULL) {
+    couple_idx = (size_t)(couple - couple_config->couples);
+  } else {
+    couple_idx =
+      yac_couple_config_couples_append(
+        couple_config, src_comp_idx, tgt_comp_idx);
+  }
+  YAC_ASSERT_F(
+    couple_idx != SIZE_MAX,
+    "ERROR(yac_couple_config_add_couple_): failed to add couple "
+    "(component indices: %zu, %zu)", src_comp_idx, tgt_comp_idx);
+  return couple_idx;
+}
+
 void yac_couple_config_def_couple(
   struct yac_couple_config * couple_config,
   char const * src_comp_name, char const * src_grid_name, char const * src_field_name,
@@ -1290,34 +1316,10 @@ void yac_couple_config_def_couple(
   size_t tgt_grid_idx =
     yac_couple_config_add_grid_(couple_config, tgt_grid_name);
 
-  // check if couple exists
-  size_t component_indices[2];
-  if(src_comp_idx < tgt_comp_idx){
-    component_indices[0] = src_comp_idx;
-    component_indices[1] = tgt_comp_idx;
-  }else{
-    component_indices[0] = tgt_comp_idx;
-    component_indices[1] = src_comp_idx;
-  }
-  struct yac_couple_config_couple * couple = NULL;
-  for(size_t i = 0; (i < couple_config->num_couples) && !couple; ++i)
-    if(couple_config->couples[i].component_indices[0] == component_indices[0] &&
-       couple_config->couples[i].component_indices[1] == component_indices[1])
-      couple = &couple_config->couples[i];
-
-  // create if couple does not exists
-  if(!couple){
-    couple_config->couples =
-      xrealloc(
-        couple_config->couples,
-        (couple_config->num_couples + 1) * sizeof(*couple_config->couples));
-    couple = &couple_config->couples[couple_config->num_couples];
-    couple_config->num_couples++;
-    couple->component_indices[0] = component_indices[0];
-    couple->component_indices[1] = component_indices[1];
-    couple->num_field_couples = 0;
-    couple->field_couples = NULL;
-  }
+  // get or create couple
+  size_t couple_idx =
+    yac_couple_config_add_couple_(couple_config, src_comp_idx, tgt_comp_idx);
+  struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
 
   // get field indices
   size_t src_field_idx =
