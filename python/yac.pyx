@@ -1302,7 +1302,7 @@ class Grid:
 
         # Check expected size
         expected_size = yac_cget_grid_size(location.value, self.grid_id)
-        assert len(global_index_arr) == expected_size, \
+        assert len(global_index_arr) == int(expected_size), \
             f"Wrong number of indices provided: expected {expected_size}, got {len(global_index_arr)}"
 
         # Convert to appropriate dtype based on yac_int size
