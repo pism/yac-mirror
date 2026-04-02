@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: CC-BY-4.0
 #
-# Content partially generated with the assistance of ChatGPT.
+# Content partially generated with the assistance of AI tools.
 
 /**
 \page style_guide Style Guide
@@ -42,6 +42,9 @@ for this project to ensure consistency, readability, and maintainability.
 - Use the prefix `yac_` for exported symbols (`yac_c` for C, `yac_f` for
   Fortran).  
   _Example:_ `yac_cinit()`
+- Messages in `YAC_ASSERT(...)`, `YAC_ASSERT_F(...)`, and
+  `YAC_FASSERT(...)` must start with `ERROR(function_name): ...`.
+  _Example:_ `"ERROR(yac_couple_config_component_add_field): ..."`
 
 \subsection style_C_coding_conventions C
 - Use `snake_case` per default (for naming variables, functions...).
