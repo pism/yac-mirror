@@ -1200,7 +1200,15 @@ int yac_couple_config_get_use_raw_exchange(
           use_raw_exchange;
 }
 
-struct yac_couple_config_field_couple * yac_couple_config_find_field_couple(
+/**
+ * Search a matching field couple in the coupling configuration.
+ *
+ * @param[in] couple_config Coupling configuration.
+ * @param[in] field_couple  Field couple to search for.
+ *
+ * @return Pointer to matching field couple, or NULL if none was found.
+ */
+static struct yac_couple_config_field_couple * yac_couple_config_find_field_couple(
   struct yac_couple_config * couple_config,
   struct yac_couple_config_field_couple * field_couple) {
 

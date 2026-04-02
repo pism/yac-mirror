@@ -251,18 +251,6 @@ struct yac_interpolation_gen_config *
     size_t couple_idx, size_t field_couple_idx);
 
 /**
- * Search a matching field couple in the coupling configuration.
- *
- * @param[in] couple_config Coupling configuration.
- * @param[in] field_couple  Field couple to search for.
- *
- * @return Pointer to matching field couple, or NULL if none was found.
- */
-struct yac_couple_config_field_couple * yac_couple_config_find_field_couple(
-  struct yac_couple_config * couple_config,
-  struct yac_couple_config_field_couple * field_couple);
-
-/**
  * synchronises the coupling configuration across all processes in comm
  * @param[in] couple_config coupling configuration
  * @param[in] comm          MPI communicator
