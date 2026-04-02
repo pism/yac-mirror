@@ -1200,33 +1200,6 @@ int yac_couple_config_get_use_raw_exchange(
           use_raw_exchange;
 }
 
-/**
- * Search a matching field couple in the coupling configuration.
- *
- * @param[in] couple_config Coupling configuration.
- * @param[in] field_couple  Field couple to search for.
- *
- * @return Pointer to matching field couple, or NULL if none was found.
- */
-static struct yac_couple_config_field_couple * yac_couple_config_find_field_couple(
-  struct yac_couple_config * couple_config,
-  struct yac_couple_config_field_couple * field_couple) {
-
-  struct yac_couple_config_field_couple * found_field_couple = NULL;
-
-  for (size_t couple_idx = 0;
-       (couple_idx < couple_config->num_couples) &&
-       (found_field_couple == NULL);
-       ++couple_idx) {
-    struct yac_couple_config_couple * couple =
-      couple_config->couples + couple_idx;
-    found_field_couple =
-      yac_couple_config_couple_find_field_couple(couple, field_couple);
-  }
-
-  return found_field_couple;
-}
-
 int yac_couple_config_contains_grid_name(
   struct yac_couple_config * couple_config, char const * grid_name) {
 

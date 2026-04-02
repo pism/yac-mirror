@@ -212,11 +212,3 @@ struct yac_couple_config_couple * yac_couple_config_couple_find(
 
   return (struct yac_couple_config_couple *)found_couple;
 }
-
-struct yac_couple_config_field_couple * yac_couple_config_couple_find_field_couple(
-  struct yac_couple_config_couple const * couple,
-  struct yac_couple_config_field_couple const * field_couple) {
-
-  return yac_couple_config_field_couple_find(
-    couple->num_field_couples, couple->field_couples, field_couple);
-}

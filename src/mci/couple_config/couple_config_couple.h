@@ -101,16 +101,4 @@ struct yac_couple_config_couple * yac_couple_config_couple_find(
   struct yac_couple_config_couple const * couples,
   struct yac_couple_config_couple const * couple);
 
-/**
- * Search for a matching field couple in a couple.
- *
- * @param[in] couple       Couple to search in.
- * @param[in] field_couple Field couple to search for.
- *
- * @return Pointer to matching field couple, or NULL if not found.
- */
-struct yac_couple_config_field_couple * yac_couple_config_couple_find_field_couple(
-  struct yac_couple_config_couple const * couple,
-  struct yac_couple_config_field_couple const * field_couple);
-
 #endif // YAC_COUPLE_CONFIG_COUPLE_H
