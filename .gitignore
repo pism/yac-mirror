@@ -110,6 +110,7 @@ yac-*.tar.gz
 
 # Python artifacts
 __pycache__
+.venv
 
 # CI/CD artifacts and caches (see .gitlab-ci.yml):
 /.ci_dir/
