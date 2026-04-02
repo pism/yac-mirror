@@ -1295,6 +1295,7 @@ class Grid:
         """
         # Declare all cdef variables at function start
         cdef size_t yac_int_size
+        cdef size_t expected_size
         cdef const int[::1] global_index_view32
         cdef const long long[::1] global_index_view64
 
@@ -1302,7 +1303,7 @@ class Grid:
 
         # Check expected size
         expected_size = yac_cget_grid_size(location.value, self.grid_id)
-        assert len(global_index_arr) == int(expected_size), \
+        assert <size_t>len(global_index_arr) == expected_size, \
             f"Wrong number of indices provided: expected {expected_size}, got {len(global_index_arr)}"
 
         # Convert to appropriate dtype based on yac_int size
