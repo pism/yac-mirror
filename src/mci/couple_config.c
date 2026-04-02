@@ -662,31 +662,19 @@ int yac_couple_config_get_field_role(
       couple, component_idx);
 
     if(couple_has_component) {
-      size_t const nbr_field_couples = couple->num_field_couples;
-      for(
-        size_t field_couple_idx = 0;
-        (field_couple_idx < nbr_field_couples) &&
-          (field_role == YAC_EXCHANGE_TYPE_NONE);
-        ++field_couple_idx)
-      {
-          struct yac_couple_config_field_couple * field_couple =
-          couple->field_couples + field_couple_idx;
+      int const field_role_temp =
+        yac_couple_config_couple_get_field_role_idx(
+          couple, component_idx, field_idx);
 
-          int const field_role_temp =
-            yac_couple_config_field_couple_get_field_role_idx(
-            field_couple, component_idx, field_idx);
+      YAC_ASSERT_F(
+        field_role_temp != YAC_EXCHANGE_TYPE_INVALID,
+        "ERROR(yac_couple_config_get_field_role): "
+        "field cannot be source and target at the same time "
+        "(component: \"%s\" grid: \"%s\" field: \"%s\" "
+        "couple_idx: %zu)",
+        component_name, grid_name, field_name, couple_idx);
 
-          YAC_ASSERT_F(
-            field_role_temp != YAC_EXCHANGE_TYPE_INVALID,
-            "ERROR(yac_couple_config_get_field_role): "
-            "field cannot be source and target at the same time "
-            "(component: \"%s\" grid: \"%s\" field: \"%s\" "
-            "couple_idx: %zu field_couple_idx: %zu)",
-            component_name, grid_name, field_name,
-            couple_idx, field_couple_idx);
-
-          field_role = field_role_temp;
-      }
+      field_role = field_role_temp;
     }
   }
 
