@@ -78,18 +78,14 @@ struct yac_couple_config_field_couple * yac_couple_config_field_couple_find(
   struct yac_couple_config_field_couple const * field_couple);
 
 /**
- * Insert a new field couple or merge it into an existing one.
+ * Merge field couple b into field couple a and validate consistency.
  *
- * @param[in,out] num_field_couples Number of field couples.
- * @param[in,out] field_couples     Array of field couples.
- * @param[in,out] field_couple      Field couple to insert/merge.
- * @param[in]     comm              MPI communicator.
+ * @param[in,out] a    Destination field couple.
+ * @param[in,out] b    Source field couple.
+ * @param[in]     comm MPI communicator.
  */
-void yac_couple_config_field_couples_append_or_merge(
-  size_t * num_field_couples,
-  struct yac_couple_config_field_couple ** field_couples,
-  struct yac_couple_config_field_couple * field_couple,
-  MPI_Comm comm);
+void yac_couple_config_field_couple_merge(
+  void * a, void * b, MPI_Comm comm);
 
 /**
  * Compare two field couples.

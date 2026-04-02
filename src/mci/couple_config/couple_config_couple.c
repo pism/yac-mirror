@@ -84,6 +84,29 @@ static void merge_field_couples(
   yac_couple_config_field_couples_merge(num_field_couples, field_couples, comm);
 }
 
+/**
+ * Append a field couple to a couple.
+ *
+ * @param[in,out] couple       Couple to modify.
+ * @param[in]     field_couple Field couple to append.
+ *
+ * @return Index of the appended field couple.
+ */
+static size_t yac_couple_config_couple_append_field_couple(
+  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_field_couple const * field_couple) {
+
+  size_t field_couple_idx = couple->num_field_couples;
+  couple->field_couples =
+    xrealloc(
+      couple->field_couples,
+      (couple->num_field_couples + 1) * sizeof(*couple->field_couples));
+  couple->field_couples[field_couple_idx] = *field_couple;
+  couple->num_field_couples++;
+
+  return field_couple_idx;
+}
+
 static void yac_couple_config_couple_merge(
   void * a_, void * b_, MPI_Comm comm) {
 
@@ -211,4 +234,51 @@ struct yac_couple_config_couple * yac_couple_config_couple_find(
   }
 
   return (struct yac_couple_config_couple *)found_couple;
+}
+
+void yac_couple_config_couple_append_or_merge_field_couple(
+  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_field_couple * field_couple) {
+
+  struct yac_couple_config_field_couple * found_field_couple =
+    yac_couple_config_field_couple_find(
+      couple->num_field_couples, couple->field_couples, field_couple);
+
+  if (found_field_couple != NULL) {
+    yac_couple_config_field_couple_merge(
+      found_field_couple, field_couple, MPI_COMM_SELF);
+    yac_couple_config_field_couple_free(field_couple);
+  } else {
+    yac_couple_config_couple_append_field_couple(couple, field_couple);
+  }
+}
+
+void yac_couple_config_couple_append_or_merge_field_couple_from_definition(
+  struct yac_couple_config_couple * couple,
+  size_t src_comp_idx, size_t src_field_idx, int src_lag,
+  size_t tgt_comp_idx, size_t tgt_field_idx, int tgt_lag,
+  char const * coupling_period, int time_reduction,
+  struct yac_interp_stack_config * interp_stack,
+  int mapping_on_source, const char * weight_file_name,
+  double scale_factor, double scale_summand,
+  int weight_file_on_existing,
+  size_t num_src_mask_names, char const * const * src_mask_names,
+  char const * tgt_mask_name, char const * yaxt_exchanger_name,
+  struct yac_collection_selection const * collection_selection,
+  int use_raw_exchange) {
+
+  struct yac_couple_config_field_couple field_couple;
+  yac_couple_config_field_couple_init(
+    &field_couple,
+    src_comp_idx, src_field_idx, src_lag,
+    tgt_comp_idx, tgt_field_idx, tgt_lag,
+    coupling_period, (enum yac_reduction_type)time_reduction,
+    interp_stack, mapping_on_source, weight_file_name,
+    scale_factor, scale_summand,
+    (enum yac_weight_file_on_existing)weight_file_on_existing,
+    num_src_mask_names, src_mask_names,
+    tgt_mask_name, yaxt_exchanger_name,
+    collection_selection, use_raw_exchange);
+
+  yac_couple_config_couple_append_or_merge_field_couple(couple, &field_couple);
 }

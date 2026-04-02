@@ -316,7 +316,7 @@ int yac_couple_config_field_couple_compare(void const * a_, void const * b_) {
          (a->target.field_idx < b->target.field_idx);
 }
 
-static void yac_couple_config_field_couple_merge(void * a_, void * b_, MPI_Comm comm) {
+void yac_couple_config_field_couple_merge(void * a_, void * b_, MPI_Comm comm) {
 
   UNUSED(comm);
 
@@ -467,29 +467,6 @@ struct yac_couple_config_field_couple * yac_couple_config_field_couple_find(
     }
   }
   return found_field_couple;
-}
-
-void yac_couple_config_field_couples_append_or_merge(
-  size_t * num_field_couples,
-  struct yac_couple_config_field_couple ** field_couples,
-  struct yac_couple_config_field_couple * field_couple,
-  MPI_Comm comm) {
-
-  struct yac_couple_config_field_couple * found_field_couple =
-    yac_couple_config_field_couple_find(
-      *num_field_couples, *field_couples, field_couple);
-
-  if (found_field_couple != NULL) {
-    yac_couple_config_field_couple_merge(
-      found_field_couple, field_couple, comm);
-    yac_couple_config_field_couple_free(field_couple);
-  } else {
-    *field_couples =
-      xrealloc(
-        *field_couples, (*num_field_couples + 1) * sizeof(**field_couples));
-    (*field_couples)[*num_field_couples] = *field_couple;
-    (*num_field_couples)++;
-  }
 }
 
 void yac_couple_config_field_couple_init(

@@ -101,4 +101,53 @@ struct yac_couple_config_couple * yac_couple_config_couple_find(
   struct yac_couple_config_couple const * couples,
   struct yac_couple_config_couple const * couple);
 
+/**
+ * Append a field couple to a couple or merge into an existing matching one.
+ *
+ * @param[in,out] couple       Couple to modify.
+ * @param[in,out] field_couple Field couple to append or merge.
+ */
+void yac_couple_config_couple_append_or_merge_field_couple(
+  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_field_couple * field_couple);
+
+/**
+ * Construct a field couple from parameters and append/merge it into a couple.
+ *
+ * @param[in,out] couple                   Couple to modify.
+ * @param[in]     src_comp_idx             Source component index.
+ * @param[in]     src_field_idx            Source field index.
+ * @param[in]     src_lag                  Source lag.
+ * @param[in]     tgt_comp_idx             Target component index.
+ * @param[in]     tgt_field_idx            Target field index.
+ * @param[in]     tgt_lag                  Target lag.
+ * @param[in]     coupling_period          Coupling period string.
+ * @param[in]     time_reduction           Time reduction type.
+ * @param[in]     interp_stack             Interpolation stack.
+ * @param[in]     mapping_on_source        Mapping flag.
+ * @param[in]     weight_file_name         Weight file name.
+ * @param[in]     scale_factor             Scale factor.
+ * @param[in]     scale_summand            Scale summand.
+ * @param[in]     weight_file_on_existing  Existing weight-file handling.
+ * @param[in]     num_src_mask_names       Number of source mask names.
+ * @param[in]     src_mask_names           Source mask names.
+ * @param[in]     tgt_mask_name            Target mask name.
+ * @param[in]     yaxt_exchanger_name      YAxT exchanger name.
+ * @param[in]     collection_selection     Collection selection.
+ * @param[in]     use_raw_exchange         Raw exchange flag.
+ */
+void yac_couple_config_couple_append_or_merge_field_couple_from_definition(
+  struct yac_couple_config_couple * couple,
+  size_t src_comp_idx, size_t src_field_idx, int src_lag,
+  size_t tgt_comp_idx, size_t tgt_field_idx, int tgt_lag,
+  char const * coupling_period, int time_reduction,
+  struct yac_interp_stack_config * interp_stack,
+  int mapping_on_source, const char * weight_file_name,
+  double scale_factor, double scale_summand,
+  int weight_file_on_existing,
+  size_t num_src_mask_names, char const * const * src_mask_names,
+  char const * tgt_mask_name, char const * yaxt_exchanger_name,
+  struct yac_collection_selection const * collection_selection,
+  int use_raw_exchange);
+
 #endif // YAC_COUPLE_CONFIG_COUPLE_H

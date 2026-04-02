@@ -1229,10 +1229,12 @@ static size_t yac_couple_config_add_couple_(
       yac_couple_config_couples_append(
         couple_config, src_comp_idx, tgt_comp_idx);
   }
+
   YAC_ASSERT_F(
     couple_idx != SIZE_MAX,
     "ERROR(yac_couple_config_add_couple_): failed to add couple "
     "(component indices: %zu, %zu)", src_comp_idx, tgt_comp_idx);
+
   return couple_idx;
 }
 
@@ -1288,46 +1290,45 @@ void yac_couple_config_def_couple(
     "ERROR(yac_couple_config_def_couple): invalid parameter: weight_file_on_existing");
 
   // get component indices
-  size_t src_comp_idx =
+  size_t const src_comp_idx =
     yac_couple_config_add_component_(couple_config, src_comp_name);
-  size_t tgt_comp_idx =
+  size_t const tgt_comp_idx =
     yac_couple_config_add_component_(couple_config, tgt_comp_name);
-  size_t src_grid_idx =
+  size_t const src_grid_idx =
     yac_couple_config_add_grid_(couple_config, src_grid_name);
-  size_t tgt_grid_idx =
+  size_t const tgt_grid_idx =
     yac_couple_config_add_grid_(couple_config, tgt_grid_name);
 
-  // get or create couple
-  size_t couple_idx =
-    yac_couple_config_add_couple_(couple_config, src_comp_idx, tgt_comp_idx);
-  struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
-
   // get field indices
-  size_t src_field_idx =
+  size_t const src_field_idx =
     yac_couple_config_component_add_field_(
       couple_config, src_comp_idx, src_grid_idx,
       src_field_name, NULL, SIZE_MAX);
-  size_t tgt_field_idx =
+  size_t const tgt_field_idx =
     yac_couple_config_component_add_field_(
       couple_config, tgt_comp_idx, tgt_grid_idx,
       tgt_field_name, NULL, SIZE_MAX);
 
-  struct yac_couple_config_field_couple field_couple;
-  yac_couple_config_field_couple_init(
-    &field_couple,
+  // get or create raw couple
+  size_t couple_idx =
+    yac_couple_config_add_couple_(
+      couple_config, src_comp_idx, tgt_comp_idx);
+
+  // append/merge field couple into (possibly new) couple
+  struct yac_couple_config_couple * const couple =
+    couple_config->couples + couple_idx;
+  yac_couple_config_couple_append_or_merge_field_couple_from_definition(
+    couple,
     src_comp_idx, src_field_idx, src_lag,
     tgt_comp_idx, tgt_field_idx, tgt_lag,
-    coupling_period, (enum yac_reduction_type)time_reduction,
-    interp_stack, mapping_on_source, weight_file_name,
+    coupling_period, time_reduction,
+    interp_stack,
+    mapping_on_source, weight_file_name,
     scale_factor, scale_summand,
-    (enum yac_weight_file_on_existing)weight_file_on_existing,
+    weight_file_on_existing,
     num_src_mask_names, src_mask_names,
     tgt_mask_name, yaxt_exchanger_name,
     collection_selection, use_raw_exchange);
-
-  yac_couple_config_field_couples_append_or_merge(
-    &couple->num_field_couples, &couple->field_couples,
-    &field_couple, MPI_COMM_SELF);
 }
 
 static void couple_config_sync_datetime(
