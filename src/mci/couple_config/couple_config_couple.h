@@ -150,4 +150,118 @@ void yac_couple_config_couple_append_or_merge_field_couple_from_definition(
   struct yac_collection_selection const * collection_selection,
   int use_raw_exchange);
 
+/**
+ * Get interpolation stack for a field couple of this couple.
+ */
+struct yac_interp_stack_config * yac_couple_config_couple_get_interp_stack(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get mapping-on-source flag for a field couple of this couple.
+ */
+int yac_couple_config_couple_mapping_on_source(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get source lag for a field couple of this couple.
+ */
+int yac_couple_config_couple_get_source_lag(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get target lag for a field couple of this couple.
+ */
+int yac_couple_config_couple_get_target_lag(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get coupling period string for a field couple of this couple.
+ */
+char const * yac_couple_config_couple_get_coupling_period(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get coupling period reduction operation for a field couple of this couple.
+ */
+enum yac_reduction_type yac_couple_config_couple_get_coupling_period_operation(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Check whether writing a weight file is enforced for a field couple.
+ */
+int yac_couple_config_couple_enforce_write_weight_file(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get weight file name for a field couple of this couple.
+ */
+char const * yac_couple_config_couple_get_weight_file_name(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get weight-file-on-existing policy for a field couple of this couple.
+ */
+enum yac_weight_file_on_existing yac_couple_config_couple_get_weight_file_on_existing(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get scaling factor for a field couple of this couple.
+ */
+double yac_couple_config_couple_get_scale_factor(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get scaling summand for a field couple of this couple.
+ */
+double yac_couple_config_couple_get_scale_summand(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get source mask names for a field couple of this couple.
+ */
+void yac_couple_config_couple_get_src_mask_names(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx,
+  char const * const ** mask_names, size_t * num_mask_names);
+
+/**
+ * Get target mask name for a field couple of this couple.
+ */
+char const * yac_couple_config_couple_get_tgt_mask_name(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get YAxT exchanger name for a field couple of this couple.
+ */
+char const * yac_couple_config_couple_get_yaxt_exchanger_name(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get collection selection for a field couple of this couple.
+ */
+struct yac_collection_selection const *
+  yac_couple_config_couple_get_collection_selection(
+    struct yac_couple_config_couple * couple,
+    size_t field_couple_idx);
+
+/**
+ * Get raw-exchange flag for a field couple of this couple.
+ */
+int yac_couple_config_couple_get_use_raw_exchange(
+  struct yac_couple_config_couple * couple,
+  size_t field_couple_idx);
+
 #endif // YAC_COUPLE_CONFIG_COUPLE_H
