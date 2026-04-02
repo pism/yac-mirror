@@ -15,8 +15,8 @@ struct yac_couple_config_config_output {
   char const * ref;                    //< name of the synchronization location
                                        //< at which this file is to be written
                                        //< out
-  enum flag_value include_definitions; //< include user definitions (components,
-                                       //< grids, and fields)
+  enum flag_value include_definitions; //< include debug definitions
+                                       //< (components, grids, and fields)
 };
 
 /**
