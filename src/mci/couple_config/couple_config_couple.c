@@ -62,10 +62,8 @@ static void yac_couple_config_unpack_couple(
     (component_indices[0] >= 0) && (component_indices[1] >= 0),
     "ERROR(yac_couple_config_unpack_couple): invalid component indices")
 
-  couple->component_indices[0] = (size_t)(component_indices[0]);
-  couple->component_indices[1] = (size_t)(component_indices[1]);
-  couple->num_field_couples = 0;
-  couple->field_couples = NULL;
+  yac_couple_config_couple_init(
+    couple, (size_t)(component_indices[0]), (size_t)(component_indices[1]));
 }
 
 static int yac_couple_config_couple_compare(
@@ -156,6 +154,31 @@ void yac_couple_config_couple_init(
     (component_idx_a < component_idx_b) ? component_idx_b : component_idx_a;
   couple->num_field_couples = 0;
   couple->field_couples = NULL;
+}
+
+void yac_couple_config_couple_normalize_component_indices(
+  struct yac_couple_config_couple * couple) {
+
+  if (couple->component_indices[1] < couple->component_indices[0]) {
+    size_t temp_component_index = couple->component_indices[0];
+    couple->component_indices[0] = couple->component_indices[1];
+    couple->component_indices[1] = temp_component_index;
+  }
+}
+
+void yac_couple_config_couple_update_component_indices(
+  struct yac_couple_config_couple * couple,
+  size_t const * old_to_new_idx) {
+
+  couple->component_indices[0] = old_to_new_idx[couple->component_indices[0]];
+  couple->component_indices[1] = old_to_new_idx[couple->component_indices[1]];
+  yac_couple_config_couple_normalize_component_indices(couple);
+
+  for (size_t field_couple_idx = 0;
+       field_couple_idx < couple->num_field_couples; ++field_couple_idx) {
+    yac_couple_config_field_couple_update_component_indices(
+      couple->field_couples + field_couple_idx, old_to_new_idx);
+  }
 }
 
 size_t yac_couple_config_couples_append(

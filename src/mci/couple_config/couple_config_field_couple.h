@@ -163,6 +163,16 @@ int yac_couple_config_field_couple_get_field_role(
   struct yac_couple_config_field_couple const * field_couple,
   char const * field_name, char const * grid_name, char const * component_name);
 
+/**
+ * Update source/target component indices using a remapping table.
+ *
+ * @param[in,out] field_couple   Field couple.
+ * @param[in]     old_to_new_idx Mapping from old to new component index.
+ */
+void yac_couple_config_field_couple_update_component_indices(
+  struct yac_couple_config_field_couple * field_couple,
+  size_t const * old_to_new_idx);
+
 // Initializer for yac_couple_config_field_couple
 void yac_couple_config_field_couple_init(
   struct yac_couple_config_field_couple * field_couple,

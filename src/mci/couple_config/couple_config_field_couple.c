@@ -656,3 +656,13 @@ int yac_couple_config_field_couple_get_field_role(
 
   return field_role;
 }
+
+void yac_couple_config_field_couple_update_component_indices(
+  struct yac_couple_config_field_couple * field_couple,
+  size_t const * old_to_new_idx) {
+
+  field_couple->source.component_idx =
+    old_to_new_idx[field_couple->source.component_idx];
+  field_couple->target.component_idx =
+    old_to_new_idx[field_couple->target.component_idx];
+}

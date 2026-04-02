@@ -37,6 +37,27 @@ void yac_couple_config_couple_init(
   size_t component_idx_a, size_t component_idx_b);
 
 /**
+ * Normalize component index order for an existing couple.
+ *
+ * Ensures `component_indices[0] <= component_indices[1]` without modifying
+ * `field_couples` or `num_field_couples`.
+ *
+ * @param[in,out] couple Couple.
+ */
+void yac_couple_config_couple_normalize_component_indices(
+  struct yac_couple_config_couple * couple);
+
+/**
+ * Update component indices of a couple and all contained field couples.
+ *
+ * @param[in,out] couple          Couple.
+ * @param[in]     old_to_new_idx  Mapping from old to new component index.
+ */
+void yac_couple_config_couple_update_component_indices(
+  struct yac_couple_config_couple * couple,
+  size_t const * old_to_new_idx);
+
+/**
  * Free all couples and their dynamic data from a coupling configuration.
  *
  * @param[in,out] couple_config Coupling configuration.

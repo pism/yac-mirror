@@ -150,22 +150,7 @@ void yac_couple_config_merge_components(
        ++couple_idx) {
     struct yac_couple_config_couple * couple =
       couple_config->couples + couple_idx;
-    couple->component_indices[0] = old_to_new_idx[couple->component_indices[0]];
-    couple->component_indices[1] = old_to_new_idx[couple->component_indices[1]];
-    if (couple->component_indices[1] < couple->component_indices[0]) {
-      size_t temp_component_index = couple->component_indices[0];
-      couple->component_indices[0] = couple->component_indices[1];
-      couple->component_indices[1] = temp_component_index;
-    }
-    for (size_t field_couple_idx = 0;
-         field_couple_idx < couple->num_field_couples; ++field_couple_idx) {
-      couple->field_couples[field_couple_idx].source.component_idx =
-        old_to_new_idx[
-          couple->field_couples[field_couple_idx].source.component_idx];
-      couple->field_couples[field_couple_idx].target.component_idx =
-        old_to_new_idx[
-          couple->field_couples[field_couple_idx].target.component_idx];
-    }
+    yac_couple_config_couple_update_component_indices(couple, old_to_new_idx);
   }
   free(old_to_new_idx);
 
