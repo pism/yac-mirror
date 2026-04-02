@@ -69,9 +69,11 @@ static struct yac_couple_config_component * yac_couple_config_get_component(
     yac_couple_config_get_component_idx(couple_config, component_name);
 
   YAC_ASSERT(couple_config->components != NULL,
+    "ERROR(yac_couple_config_get_component): "
     "couple_config->components is NULL");
 
   YAC_ASSERT_F(component_idx < couple_config->num_components,
+    "ERROR(yac_couple_config_get_component): "
     "invalid component index %zu (number of components: %zu)",
     component_idx, couple_config->num_components);
 
@@ -97,9 +99,11 @@ static struct yac_couple_config_field * yac_couple_config_get_field(
       component, curr_grid_idx, field_name);
 
   YAC_ASSERT(component->fields != NULL,
+    "ERROR(yac_couple_config_get_field): "
     "component->fields is NULL");
 
   YAC_ASSERT_F(curr_field_idx < component->num_fields,
+    "ERROR(yac_couple_config_get_field): "
     "invalid field index %zu (number of fields: %zu)",
     curr_field_idx, component->num_fields);
 
