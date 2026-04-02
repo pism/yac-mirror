@@ -62,7 +62,10 @@ target_link_libraries(
   PRIVATE yac_core yac_utils Python3::Module Python3::NumPy MPI::MPI_C
 )
 
-target_compile_options(yac_python_core PRIVATE -Wno-pedantic)
+target_compile_options(
+  yac_python_core
+  PRIVATE $<$<C_COMPILER_ID:GNU,Clang,AppleClang>:-Wno-pedantic>
+)
 
 # Build MCI extension if enabled
 if(YAC_ENABLE_MCI)
@@ -92,7 +95,10 @@ if(YAC_ENABLE_MCI)
     yac_python_mci PRIVATE yac_mci Python3::Module Python3::NumPy
   )
   target_compile_definitions(yac_python_mci PRIVATE YAC_CYTHON)
-  target_compile_options(yac_python_mci PRIVATE -Wno-pedantic)
+  target_compile_options(
+    yac_python_mci
+    PRIVATE $<$<C_COMPILER_ID:GNU,Clang,AppleClang>:-Wno-pedantic>
+  )
 
 endif()
 
