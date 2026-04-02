@@ -47,7 +47,6 @@ enum yac_text_filetype {
 #define MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE (1)
 
 struct yac_couple_config;
-struct yac_couple_config_field_couple;
 
 // general couple config routines
 struct yac_couple_config * yac_couple_config_new();

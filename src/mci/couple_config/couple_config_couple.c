@@ -236,6 +236,34 @@ struct yac_couple_config_couple * yac_couple_config_couple_find(
   return (struct yac_couple_config_couple *)found_couple;
 }
 
+int yac_couple_config_couple_has_component(
+  struct yac_couple_config_couple const * couple,
+  size_t component_idx) {
+
+  return (couple->component_indices[0] == component_idx) ||
+         (couple->component_indices[1] == component_idx);
+}
+
+int yac_couple_config_couple_get_field_role_idx(
+  struct yac_couple_config_couple const * couple,
+  size_t component_idx, size_t field_idx) {
+
+  int field_role = YAC_EXCHANGE_TYPE_NONE;
+
+  for (size_t field_couple_idx = 0;
+       (field_couple_idx < couple->num_field_couples) &&
+       (field_role == YAC_EXCHANGE_TYPE_NONE);
+       ++field_couple_idx) {
+    int const field_role_temp =
+      yac_couple_config_field_couple_get_field_role_idx(
+        couple->field_couples + field_couple_idx,
+        component_idx, field_idx);
+    field_role = field_role_temp;
+  }
+
+  return field_role;
+}
+
 void yac_couple_config_couple_append_or_merge_field_couple(
   struct yac_couple_config_couple * couple,
   struct yac_couple_config_field_couple * field_couple) {

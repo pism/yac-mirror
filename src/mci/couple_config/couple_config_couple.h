@@ -102,6 +102,31 @@ struct yac_couple_config_couple * yac_couple_config_couple_find(
   struct yac_couple_config_couple const * couple);
 
 /**
+ * Check whether a couple contains a given component index.
+ *
+ * @param[in] couple        Couple.
+ * @param[in] component_idx Component index.
+ *
+ * @return Non-zero if the component is part of the couple.
+ */
+int yac_couple_config_couple_has_component(
+  struct yac_couple_config_couple const * couple,
+  size_t component_idx);
+
+/**
+ * Determine field role for a given field index pair within a couple.
+ *
+ * Scans field couples of the given couple and returns the first non-NONE role
+ * for the provided component/field indices.
+ *
+ * Returns YAC_EXCHANGE_TYPE_INVALID if source and target match at once within
+ * a single field couple.
+ */
+int yac_couple_config_couple_get_field_role_idx(
+  struct yac_couple_config_couple const * couple,
+  size_t component_idx, size_t field_idx);
+
+/**
  * Append a field couple to a couple or merge into an existing matching one.
  *
  * @param[in,out] couple       Couple to modify.

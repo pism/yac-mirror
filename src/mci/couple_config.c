@@ -34,6 +34,14 @@
 #include "yac_mpi_internal.h"
 #include "collection_selection_internal.h"
 
+static size_t yac_couple_config_get_component_idx_unsafe(
+  struct yac_couple_config * couple_config, char const * component_name);
+static size_t yac_couple_config_get_grid_idx_unsafe(
+  struct yac_couple_config * couple_config, char const * grid_name);
+static size_t yac_couple_config_get_field_idx_unsafe(
+  struct yac_couple_config * couple_config, size_t component_idx,
+  size_t grid_idx, char const * field_name);
+
 struct yac_couple_config * yac_couple_config_new() {
 
   struct yac_couple_config * couple_config =
@@ -464,11 +472,8 @@ size_t yac_couple_config_get_num_fields(
 size_t yac_couple_config_get_component_idx(
   struct yac_couple_config * couple_config, char const * component_name) {
 
-  size_t component_idx = SIZE_MAX;
-  for (size_t i = 0; (i < couple_config->num_components) &&
-                     (component_idx == SIZE_MAX); ++i)
-    if (!strcmp(couple_config->components[i].name, component_name))
-      component_idx = i;
+  size_t const component_idx =
+    yac_couple_config_get_component_idx_unsafe(couple_config, component_name);
 
   YAC_ASSERT_F(
     component_idx != SIZE_MAX,
@@ -479,19 +484,44 @@ size_t yac_couple_config_get_component_idx(
   return component_idx;
 }
 
+static size_t yac_couple_config_get_component_idx_unsafe(
+  struct yac_couple_config * couple_config, char const * component_name) {
+
+  size_t component_idx = SIZE_MAX;
+  for (size_t i = 0; (i < couple_config->num_components) &&
+                     (component_idx == SIZE_MAX); ++i) {
+    if (!strcmp(couple_config->components[i].name, component_name)) {
+      component_idx = i;
+    }
+  }
+
+  return component_idx;
+}
+
 size_t yac_couple_config_get_grid_idx(
   struct yac_couple_config * couple_config, char const * grid_name) {
 
-  size_t grid_idx = SIZE_MAX;
-  for (size_t i = 0;
-       (i < couple_config->num_grids) && (grid_idx == SIZE_MAX); ++i)
-    if (!strcmp(couple_config->grids[i].name, grid_name))
-      grid_idx = i;
+  size_t const grid_idx =
+    yac_couple_config_get_grid_idx_unsafe(couple_config, grid_name);
 
   YAC_ASSERT_F(
     grid_idx != SIZE_MAX,
     "ERROR(yac_couple_config_get_grid_idx): "
     "grid name \"%s\" not in list of grids", grid_name)
+
+  return grid_idx;
+}
+
+static size_t yac_couple_config_get_grid_idx_unsafe(
+  struct yac_couple_config * couple_config, char const * grid_name) {
+
+  size_t grid_idx = SIZE_MAX;
+  for (size_t i = 0;
+       (i < couple_config->num_grids) && (grid_idx == SIZE_MAX); ++i) {
+    if (!strcmp(couple_config->grids[i].name, grid_name)) {
+      grid_idx = i;
+    }
+  }
 
   return grid_idx;
 }
@@ -503,11 +533,29 @@ size_t yac_couple_config_get_field_idx(
     couple_config, component_idx,
     "yac_couple_config_get_component_name", __LINE__);
 
+  size_t const field_idx = yac_couple_config_get_field_idx_unsafe(
+    couple_config, component_idx, grid_idx, field_name);
+
+  YAC_ASSERT_F(
+    field_idx != SIZE_MAX,
+    "ERROR(yac_couple_config_get_field_idx): "
+    "field \"%s\" for grid_idx %zu not found in component_idx %zu",
+    field_name, grid_idx, component_idx);
+
+  return field_idx;
+}
+
+static size_t yac_couple_config_get_field_idx_unsafe(
+  struct yac_couple_config * couple_config, size_t component_idx,
+  size_t grid_idx, char const * field_name) {
+
   struct yac_couple_config_component * component =
     couple_config->components + component_idx;
 
-  return yac_couple_config_component_get_field_idx(
-    component, grid_idx, field_name);
+  struct yac_couple_config_field * field =
+    yac_couple_config_component_find_field(component, grid_idx, field_name);
+
+  return (field == NULL) ? SIZE_MAX : (size_t)(field - component->fields);
 }
 
 char const * yac_couple_config_get_component_name(
@@ -568,28 +616,18 @@ char const * yac_couple_config_get_field_timestep(
   char const * component_name, char const * grid_name,
   char const * field_name) {
 
-  size_t component_idx =
-    yac_couple_config_get_component_idx(couple_config, component_name);
-  size_t grid_idx =
-    yac_couple_config_get_grid_idx(couple_config, grid_name);
-  size_t field_idx =
-    yac_couple_config_get_field_idx(
-      couple_config, component_idx, grid_idx, field_name);
+  size_t const component_idx = yac_couple_config_get_component_idx(
+    couple_config, component_name);
+  size_t const grid_idx = yac_couple_config_get_grid_idx(
+    couple_config, grid_name);
+  size_t const field_idx = yac_couple_config_get_field_idx(
+    couple_config, component_idx, grid_idx, field_name);
 
   struct yac_couple_config_field * field =
     couple_config->components[component_idx].fields +
     field_idx;
 
   return field->timestep;
-}
-
-/**
- * Check if a couple contains given component as source or target.
- */
-static int yac_couple_config_couple_has_component(
-  struct yac_couple_config_couple * couple, size_t component_idx) {
-    return (couple->component_indices[0] == component_idx) ||
-           (couple->component_indices[1] == component_idx);
 }
 
 int yac_couple_config_get_field_role(
@@ -602,7 +640,17 @@ int yac_couple_config_get_field_role(
 
   int field_role = YAC_EXCHANGE_TYPE_NONE;
 
-  size_t nbr_couples = couple_config->num_couples;
+  size_t field_idx = SIZE_MAX;
+  size_t const grid_idx =
+    yac_couple_config_get_grid_idx_unsafe(couple_config, grid_name);
+  if (grid_idx != SIZE_MAX) {
+    field_idx = yac_couple_config_get_field_idx_unsafe(
+      couple_config, component_idx, grid_idx, field_name);
+  }
+
+  if (field_idx == SIZE_MAX) return field_role;
+
+  size_t const nbr_couples = couple_config->num_couples;
 
   for(size_t couple_idx = 0;
       (couple_idx<nbr_couples) && (field_role == YAC_EXCHANGE_TYPE_NONE);
@@ -610,11 +658,11 @@ int yac_couple_config_get_field_role(
   {
     struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
 
-    const int couple_has_component = yac_couple_config_couple_has_component(
+    int const couple_has_component = yac_couple_config_couple_has_component(
       couple, component_idx);
 
     if(couple_has_component) {
-      size_t nbr_field_couples = couple->num_field_couples;
+      size_t const nbr_field_couples = couple->num_field_couples;
       for(
         size_t field_couple_idx = 0;
         (field_couple_idx < nbr_field_couples) &&
@@ -624,9 +672,20 @@ int yac_couple_config_get_field_role(
           struct yac_couple_config_field_couple * field_couple =
           couple->field_couples + field_couple_idx;
 
-          field_role = yac_couple_config_field_couple_get_field_role(
-            couple_config, field_couple, field_name, grid_name, component_name
-          );
+          int const field_role_temp =
+            yac_couple_config_field_couple_get_field_role_idx(
+            field_couple, component_idx, field_idx);
+
+          YAC_ASSERT_F(
+            field_role_temp != YAC_EXCHANGE_TYPE_INVALID,
+            "ERROR(yac_couple_config_get_field_role): "
+            "field cannot be source and target at the same time "
+            "(component: \"%s\" grid: \"%s\" field: \"%s\" "
+            "couple_idx: %zu field_couple_idx: %zu)",
+            component_name, grid_name, field_name,
+            couple_idx, field_couple_idx);
+
+          field_role = field_role_temp;
       }
     }
   }
@@ -1492,28 +1551,23 @@ yac_couple_config_get_field_couple_with_target(
   const char * tgt_component_name, const char * tgt_grid_name,
   const char * tgt_field_name) {
 
-  size_t tgt_comp_idx =
+  size_t const tgt_comp_idx =
     yac_couple_config_get_component_idx(couple_config, tgt_component_name);
-  size_t tgt_grid_idx =
-    yac_couple_config_get_grid_idx(couple_config, tgt_grid_name);
-  size_t tgt_field_idx =
-    yac_couple_config_get_field_idx(
-      couple_config, tgt_comp_idx, tgt_grid_idx, tgt_field_name);
 
   struct yac_couple_config_field_couple * field_couple = NULL;
   for (size_t couple_idx = 0; couple_idx < couple_config->num_couples;
        ++couple_idx) {
     struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
-    if ((couple->component_indices[0] != tgt_comp_idx) &&
-        (couple->component_indices[1] != tgt_comp_idx))
+    if (!yac_couple_config_couple_has_component(couple, tgt_comp_idx))
       continue;
     for (size_t temp_field_couple_idx = 0;
          temp_field_couple_idx < couple->num_field_couples;
          ++temp_field_couple_idx) {
       struct yac_couple_config_field_couple * temp_field_couple =
         couple->field_couples + temp_field_couple_idx;
-      if ((temp_field_couple->target.component_idx == tgt_comp_idx) &&
-          (temp_field_couple->target.field_idx == tgt_field_idx)) {
+      if (yac_couple_config_field_couple_has_target(
+            couple_config, temp_field_couple,
+            tgt_field_name, tgt_grid_name, tgt_component_name)) {
         YAC_ASSERT_F(
           field_couple == NULL,
           "ERROR(yac_couple_config_get_field_couple_with_target): "

@@ -604,30 +604,24 @@ int yac_couple_config_field_couple_has_target(
     !strcmp(tgt_field->name, field_name);
 }
 
-int yac_couple_config_field_couple_get_field_role(
-  struct yac_couple_config * couple_config,
+int yac_couple_config_field_couple_get_field_role_idx(
   struct yac_couple_config_field_couple const * field_couple,
-  char const * field_name, char const *  grid_name, char const * component_name) {
+  size_t component_idx, size_t field_idx) {
 
   int field_role = YAC_EXCHANGE_TYPE_NONE;
 
-  const int role_is_source = yac_couple_config_field_couple_has_source(
-    couple_config, field_couple, field_name, grid_name, component_name);
-  const int role_is_target = yac_couple_config_field_couple_has_target(
-    couple_config, field_couple, field_name, grid_name, component_name);
+  int const role_is_source =
+    (field_couple->source.component_idx == component_idx) &&
+    (field_couple->source.field_idx == field_idx);
+  int const role_is_target =
+    (field_couple->target.component_idx == component_idx) &&
+    (field_couple->target.field_idx == field_idx);
 
-  YAC_ASSERT_F(
-    !(role_is_source && role_is_target),
-    "ERROR(yac_couple_config_field_couple_get_field_role): "
-    "field cannot be source and target at the same time "
-    "(component: \"%s\" field: \"%s\")",
-    component_name, field_name);
-
-  if (role_is_source) {
-    // found match, field_role != YAC_EXCHANGE_TYPE_NONE ends search
+  if (role_is_source && role_is_target) {
+    field_role = YAC_EXCHANGE_TYPE_INVALID;
+  } else if (role_is_source) {
     field_role = YAC_EXCHANGE_TYPE_SOURCE;
   } else if (role_is_target) {
-    // found match, field_role != YAC_EXCHANGE_TYPE_NONE ends search
     field_role = YAC_EXCHANGE_TYPE_TARGET;
   }
 

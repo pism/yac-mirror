@@ -12,6 +12,10 @@
 #include "couple_config_internal.h"
 #include "yac.h"
 
+enum {
+  YAC_EXCHANGE_TYPE_INVALID = -1,
+};
+
 /**
  * Describes a coupling between two fields in the coupling configuration.
  *
@@ -147,17 +151,18 @@ int yac_couple_config_field_couple_has_target(
   char const * field_name, char const * grid_name, char const * component_name);
 
 /**
- * Check if field couple matches given field and component names and return
- * field role.
+ * Check if field couple matches given field indices and return field role.
  *
  * If any of the source/target fields of the couple is not DEFINED, the field
  * role is set to YAC_EXCHANGE_TYPE_NONE, even if the field couple matches the
- * given field and component names.
+ * given field and component idx.
+ *
+ * Returns YAC_EXCHANGE_TYPE_INVALID if the given field index pair matches
+ * both source and target of the same field couple.
  */
-int yac_couple_config_field_couple_get_field_role(
-  struct yac_couple_config * couple_config,
+int yac_couple_config_field_couple_get_field_role_idx(
   struct yac_couple_config_field_couple const * field_couple,
-  char const * field_name, char const * grid_name, char const * component_name);
+  size_t component_idx, size_t field_idx);
 
 /**
  * Update source/target component indices using a remapping table.
