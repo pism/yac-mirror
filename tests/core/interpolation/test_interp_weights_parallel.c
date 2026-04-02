@@ -3296,6 +3296,7 @@ static void apply_interp_weights_data(
       for (size_t j = 0; j < interp_weights_data.num_wgt_tgt; ++j) {
         double tgt_value = 0.0;
         double frac_weight_sum = 0.0;
+        double weight_sum = 0.0;
 #if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 24)
 // NVHPC has problems compiling the following code
 #pragma novector
@@ -3315,13 +3316,15 @@ static void apply_interp_weights_data(
               interp_weights_data.src_field_idx[wgt_offset]]
               [interp_weights_data.src_idx[wgt_offset]] *
             interp_weights_data.weights[wgt_offset];
+          weight_sum += interp_weights_data.weights[wgt_offset];
         }
 #if defined __NVCOMPILER && (__NVCOMPILER_MAJOR__ <= 24)
 #pragma vector
 #endif
         tgt_field[i][interp_weights_data.wgt_tgt_idx[j]] =
           (fabs(frac_weight_sum) > FRAC_MASK_TOL)?
-          (interp_weights_data.scaling_factor * (tgt_value / frac_weight_sum) +
+          (interp_weights_data.scaling_factor *
+          (tgt_value / frac_weight_sum * weight_sum) +
           interp_weights_data.scaling_summand):
           interp_weights_data.frac_mask_fallback_value;
       }
