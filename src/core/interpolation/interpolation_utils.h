@@ -120,7 +120,55 @@ static inline void compute_tgt_field_wgt(
 
 #define FRAC_MASK_TOL (1e-12)
 
-#define COMPUTE_TGT_FIELD_WGT_FRAC_(TGT_POS, WEIGHT, SCALE) \
+/* Weighted frac: tracks weight_sum so that when all frac==1 the result
+ * equals the plain weighted sum Σ(src·w), even when Σ(w) ≠ 1. */
+#define COMPUTE_TGT_FIELD_WGT_FRAC_W_(TGT_POS, WEIGHT, SCALE) \
+  { \
+    for (size_t l = 0; l < collection_size; ++l) { \
+      double const * restrict * curr_local_field_data = \
+        src_fields?src_fields[l]:NULL; \
+      double const * restrict * curr_local_frac_mask_data = \
+        src_frac_masks?src_frac_masks[l]:NULL; \
+      double const * restrict curr_remote_field_data = \
+        remote_src_fields[l * num_src_fields]; \
+      double const * restrict curr_remote_frac_mask_data = \
+        remote_src_frac_masks[l * num_src_fields]; \
+      double * restrict curr_tgt_field = tgt_field[l]; \
+      YAC_OMP_PARALLEL \
+      { \
+        YAC_OMP_FOR \
+        for (size_t i = 0; i < tgt_count; ++i) { \
+          double result = 0.0; \
+          double frac_weight_sum = 0.0; \
+          double weight_sum = 0.0; \
+          size_t const k_bound = prefix_num_src_per_tgt[i+1]; \
+          for (size_t k = prefix_num_src_per_tgt[i]; k < k_bound; ++k) { \
+            double const * restrict frac_mask_data; \
+            double const * restrict src_field_data; \
+            if (src_field_idx[k] == SIZE_MAX) { \
+              frac_mask_data = curr_remote_frac_mask_data; \
+              src_field_data = curr_remote_field_data; \
+            } else { \
+              frac_mask_data = \
+                curr_local_frac_mask_data[src_field_idx[k]]; \
+              src_field_data = curr_local_field_data[src_field_idx[k]]; \
+            } \
+            result += src_field_data[src_idx[k]] * (WEIGHT); \
+            frac_weight_sum += frac_mask_data[src_idx[k]] * (WEIGHT); \
+            weight_sum += (WEIGHT); \
+          } \
+          curr_tgt_field[(TGT_POS)] = \
+            (fabs(frac_weight_sum) > FRAC_MASK_TOL)? \
+              (SCALE(result / frac_weight_sum * weight_sum)): \
+              frac_mask_fallback_value; \
+        } \
+      } \
+    } \
+  }
+
+/* Unweighted frac (implicit w=1): computes fractional average of sources.
+ * No weight_sum normalization — this is the correct NNN-style behavior. */
+#define COMPUTE_TGT_FIELD_WGT_FRAC_NW_(TGT_POS, WEIGHT, SCALE) \
   { \
     for (size_t l = 0; l < collection_size; ++l) { \
       double const * restrict * curr_local_field_data = \
@@ -203,7 +251,19 @@ static inline void compute_tgt_field_wgt(
   }
 
 #define COMPUTE_TGT_FIELD_WGT_FRAC(SCALE) \
-  COMPUTE_TGT_FIELD_WGT(COMPUTE_TGT_FIELD_WGT_FRAC_, SCALE)
+  { \
+    if (weights != NULL) { \
+      if (tgt_pos != NULL) \
+        COMPUTE_TGT_FIELD_WGT_FRAC_W_(tgt_pos[i], weights[k], SCALE) \
+      else \
+        COMPUTE_TGT_FIELD_WGT_FRAC_W_(i, weights[k], SCALE) \
+    } else { \
+      if (tgt_pos != NULL) \
+        COMPUTE_TGT_FIELD_WGT_FRAC_NW_(tgt_pos[i], 1.0, SCALE) \
+      else \
+        COMPUTE_TGT_FIELD_WGT_FRAC_NW_(i, 1.0, SCALE) \
+    } \
+  }
 
 #define COMPUTE_TGT_FIELD_WGT_NOFRAC(SCALE) \
   COMPUTE_TGT_FIELD_WGT(COMPUTE_TGT_FIELD_WGT_NOFRAC_, SCALE)
@@ -239,7 +299,8 @@ static inline void compute_tgt_field_wgt(
 #undef COMPUTE_TGT_FIELD_WGT
 #undef COMPUTE_TGT_FIELD_WGT_FRAC
 #undef COMPUTE_TGT_FIELD_WGT_NOFRAC
-#undef COMPUTE_TGT_FIELD_WGT_FRAC_
+#undef COMPUTE_TGT_FIELD_WGT_FRAC_W_
+#undef COMPUTE_TGT_FIELD_WGT_FRAC_NW_
 #undef COMPUTE_TGT_FIELD_WGT_NOFRAC_
 }
 
