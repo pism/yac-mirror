@@ -77,18 +77,21 @@ size_t yac_couple_config_couples_append(
   size_t component_idx_a, size_t component_idx_b);
 
 /**
- * Search for a couple with matching component indices.
+ * Find the first couple whose component indices match the pattern.
  *
- * @param[in] num_couples Number of couples in the array.
- * @param[in] couples     Array of couples to search in.
- * @param[in] couple      Couple to search for (matched by component_indices).
+ * Only the @c component_indices of @p pattern are compared;
+ * its other fields are ignored.
  *
- * @return Pointer to matching couple, or NULL if not found.
+ * @param[in] num_couples Number of couples in @p couples.
+ * @param[in] couples     Array of couples to search.
+ * @param[in] pattern     Couple with the component indices to match.
+ *
+ * @return Pointer to the matching couple, or NULL if none found.
  */
 struct yac_couple_config_couple * yac_couple_config_couple_find(
   size_t num_couples,
   struct yac_couple_config_couple const * couples,
-  struct yac_couple_config_couple const * couple);
+  struct yac_couple_config_couple const * pattern);
 
 /**
  * Check whether a couple contains a given component index.

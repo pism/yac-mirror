@@ -230,14 +230,13 @@ size_t yac_couple_config_couples_append(
 struct yac_couple_config_couple * yac_couple_config_couple_find(
   size_t num_couples,
   struct yac_couple_config_couple const * couples,
-  struct yac_couple_config_couple const * couple) {
+  struct yac_couple_config_couple const * pattern) {
 
   struct yac_couple_config_couple const * found_couple = NULL;
   for (size_t i = 0; (i < num_couples) && (found_couple == NULL); ++i) {
-    // TODO: possible to use yac_couple_config_couple_compare(...)?
-    if ((couples[i].component_indices[0] == couple->component_indices[0]) &&
-        (couples[i].component_indices[1] == couple->component_indices[1])) {
-      found_couple = couples + i;
+    struct yac_couple_config_couple const * candidate = couples + i;
+    if (!yac_couple_config_couple_compare(candidate, pattern)) {
+      found_couple = candidate;
     }
   }
 
