@@ -262,10 +262,11 @@ int yac_couple_config_couple_get_field_role_idx(
        (field_couple_idx < couple->num_field_couples) &&
        (field_role == YAC_EXCHANGE_TYPE_NONE);
        ++field_couple_idx) {
+    struct yac_couple_config_field_couple const * field_couple =
+      couple->field_couples + field_couple_idx;
     int const field_role_temp =
-      yac_couple_config_field_couple_get_field_role_idx(
-        couple->field_couples + field_couple_idx,
-        component_idx, field_idx);
+      yac_couple_config_field_couple_get_field_role_from_field_idx(
+        field_couple, component_idx, field_idx);
     field_role = field_role_temp;
   }
 

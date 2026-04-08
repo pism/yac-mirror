@@ -160,7 +160,7 @@ int yac_couple_config_field_couple_has_target(
  * Returns YAC_EXCHANGE_TYPE_INVALID if the given field index pair matches
  * both source and target of the same field couple.
  */
-int yac_couple_config_field_couple_get_field_role_idx(
+int yac_couple_config_field_couple_get_field_role_from_field_idx(
   struct yac_couple_config_field_couple const * field_couple,
   size_t component_idx, size_t field_idx);
 
