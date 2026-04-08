@@ -979,23 +979,6 @@ void yac_couple_config_field_enable_frac_mask(
     yac_couple_config_get_component(couple_config, comp_name);
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
 
-  double old_frac_mask_fallback_value =
-    yac_couple_config_component_get_field_frac_mask_fallback_value(
-      component, grid_idx, field_name);
-
-  // (use memcmp for comparison, because it can be nan)
-  YAC_ASSERT_F(
-    !YAC_FRAC_MASK_VALUE_IS_VALID(old_frac_mask_fallback_value) ||
-    !memcmp(
-      &old_frac_mask_fallback_value, &frac_mask_fallback_value,
-      sizeof(frac_mask_fallback_value)),
-    "ERROR(yac_couple_config_field_enable_frac_mask): "
-    "fractional mask fallback value was already set:\n"
-    "\told value \"%lf\" new value \"%lf\" "
-    "(component: \"%s\" grid: \"%s\" field \"%s\")",
-    old_frac_mask_fallback_value, frac_mask_fallback_value,
-    comp_name, grid_name, field_name);
-
   yac_couple_config_component_set_field_frac_mask_fallback_value(
     component, grid_idx, field_name, frac_mask_fallback_value);
 }
@@ -1012,13 +995,6 @@ double yac_couple_config_get_frac_mask_fallback_value(
   double frac_mask_fallback_value =
     yac_couple_config_component_get_field_frac_mask_fallback_value(
       component, grid_idx, field_name);
-
-  YAC_ASSERT_F(
-    YAC_FRAC_MASK_VALUE_IS_SET(frac_mask_fallback_value),
-    "ERROR(yac_couple_config_get_frac_mask_fallback_value): "
-    "no valid fractional mask fallback value defined "
-    "(component: \"%s\" grid: \"%s\" field \"%s\")",
-    component_name, grid_name, field_name);
 
   return frac_mask_fallback_value;
 }
@@ -1615,13 +1591,8 @@ struct yac_interpolation_gen_config *
     field_couple->mapping_on_source?YAC_MAPPING_ON_SRC:YAC_MAPPING_ON_TGT);
 
   // set fractional masking fallback value
-  double frac_mask_fallback_value = src_field->frac_mask_fallback_value;
-  YAC_ASSERT_F(
-    YAC_FRAC_MASK_VALUE_IS_SET(frac_mask_fallback_value),
-    "ERROR(yac_couple_config_get_interpolation_gen_config): "
-    "no valid fractional mask fallback value defined "
-    "(component: \"%s\" grid: \"%s\" field \"%s\")",
-    src_comp->name, src_grid->name, src_field->name);
+  double frac_mask_fallback_value =
+    yac_couple_config_field_get_frac_mask_fallback_value(src_field);
   // if it is not NO_VALUE
   if (YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value)) {
     yac_interpolation_gen_config_set_frac_mask_fallback_value(
