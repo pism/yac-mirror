@@ -158,11 +158,11 @@ static int default_instance_id = INT_MAX;
 
 static int yac_instance_count = 0;
 
-void ** pointer_lookup_table = NULL;
+static void ** pointer_lookup_table = NULL;
 static int pointer_lookup_table_size = 0;
 
-struct yac_basic_grid ** grids = NULL;
-size_t num_grids = 0;
+static struct yac_basic_grid ** grids = NULL;
+static size_t num_grids = 0;
 
 static struct user_input_data_component ** components = NULL;
 static size_t num_components = 0;
@@ -429,7 +429,7 @@ static void yac_check_yac_int(MPI_Comm comm) {
     yac_int_size_local, yac_int_size_root)
 }
 
-void check_mpi_initialised(char const * routine_name) {
+static void check_mpi_initialised(char const * routine_name) {
 
   YAC_ASSERT_F(
     yac_mpi_is_initialised(),
