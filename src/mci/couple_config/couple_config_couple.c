@@ -166,19 +166,6 @@ void yac_couple_config_couples_free_all(
   couple_config->num_couples = 0;
 }
 
-void yac_couple_config_couple_init(
-  struct yac_couple_config_couple * couple,
-  size_t component_idx_a, size_t component_idx_b) {
-
-  // Invariant: component_indices are stored in ascending order.
-  couple->component_indices[0] =
-    (component_idx_a < component_idx_b) ? component_idx_a : component_idx_b;
-  couple->component_indices[1] =
-    (component_idx_a < component_idx_b) ? component_idx_b : component_idx_a;
-  couple->num_field_couples = 0;
-  couple->field_couples = NULL;
-}
-
 /**
  * Normalize component index order for an existing couple.
  *
@@ -196,6 +183,18 @@ static void yac_couple_config_couple_normalize_component_indices(
     couple->component_indices[0] = couple->component_indices[1];
     couple->component_indices[1] = temp_component_index;
   }
+}
+
+void yac_couple_config_couple_init(
+  struct yac_couple_config_couple * couple,
+  size_t component_idx_a, size_t component_idx_b) {
+
+  // Invariant: component_indices are stored in ascending order.
+  couple->component_indices[0] = component_idx_a;
+  couple->component_indices[1] = component_idx_b;
+  yac_couple_config_couple_normalize_component_indices(couple);
+  couple->num_field_couples = 0;
+  couple->field_couples = NULL;
 }
 
 void yac_couple_config_couple_update_component_indices(
