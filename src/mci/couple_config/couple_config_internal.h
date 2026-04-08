@@ -48,6 +48,4 @@ void couple_config_sync_string(
 void couple_config_sync_flag_value(
   char const * flag_value_name, enum flag_value * flag, MPI_Comm comm);
 
-char * string_dup(char const * string);
-
 #endif

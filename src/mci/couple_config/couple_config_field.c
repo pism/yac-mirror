@@ -58,6 +58,24 @@ void yac_couple_config_field_set_collection_size(
     collection_size, field->collection_size);
 }
 
+double yac_couple_config_field_get_frac_mask_fallback_value(
+  struct yac_couple_config_field const * field) {
+
+  return field->frac_mask_fallback_value;
+}
+
+void yac_couple_config_field_set_frac_mask_fallback_value(
+  struct yac_couple_config_field * field, double value) {
+
+  field->frac_mask_fallback_value = value;
+}
+
+size_t yac_couple_config_field_get_collection_size(
+  struct yac_couple_config_field const * field) {
+
+  return field->collection_size;
+}
+
 static size_t yac_couple_config_get_field_pack_size(
   void * field_, MPI_Comm comm) {
 

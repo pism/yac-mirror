@@ -248,6 +248,17 @@ static inline void yac_flag_sort_size_t(
   }
 }
 
+/**
+ * duplicate a string by allocating new memory and copying the content of the
+ * original string into it.
+ *
+ * \note The returned string must be freed by the caller.
+ *
+ * @param[in] string string to duplicate
+ * @return pointer to the duplicated string
+ */
+char * yac_string_dup(char const * string);
+
 #define ASSERT(c) \
 if (!(c)) {\
    fprintf(stderr, "### Assertion violation: %s in %s:%d\n",\

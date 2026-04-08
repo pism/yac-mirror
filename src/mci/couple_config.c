@@ -88,27 +88,6 @@ static struct yac_couple_config_component * yac_couple_config_get_component(
   return couple_config->components + component_idx;
 }
 
-/**
- * Returns the field with the given name belonging to the specified component
- * and grid from the coupling configuration.
- */
-static struct yac_couple_config_field * yac_couple_config_get_field(
-  struct yac_couple_config * couple_config,
-  char const * component_name, char const * grid_name,
-  char const * field_name) {
-
-  const struct yac_couple_config_component * component =
-    yac_couple_config_get_component(couple_config, component_name);
-
-  size_t curr_grid_idx =
-    yac_couple_config_get_grid_idx(couple_config, grid_name);
-  size_t curr_field_idx =
-    yac_couple_config_component_get_field_idx(
-      component, curr_grid_idx, field_name);
-
-  return yac_couple_config_component_get_field(component, curr_field_idx);
-}
-
 static void couple_config_sync_calendar(MPI_Comm comm) {
 
   int calendar = (int)getCalendarType();
@@ -156,7 +135,7 @@ static size_t yac_couple_config_add_grid_(
     xrealloc(
       couple_config->grids,
       couple_config->num_grids * sizeof(*(couple_config->grids)));
-  couple_config->grids[grid_idx].name = string_dup(name);
+  couple_config->grids[grid_idx].name = yac_string_dup(name);
   couple_config->grids[grid_idx].output_filename = NULL;
   couple_config->grids[grid_idx].metadata = NULL;
   return grid_idx;
@@ -996,12 +975,13 @@ void yac_couple_config_field_enable_frac_mask(
     "(component: \"%s\" grid: \"%s\" field \"%s\")",
     frac_mask_fallback_value, comp_name, grid_name, field_name);
 
-  struct yac_couple_config_field * field =
-    yac_couple_config_get_field(
-      couple_config, comp_name, grid_name, field_name);
+  struct yac_couple_config_component * component =
+    yac_couple_config_get_component(couple_config, comp_name);
+  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
 
   double old_frac_mask_fallback_value =
-    field->frac_mask_fallback_value;
+    yac_couple_config_component_get_field_frac_mask_fallback_value(
+      component, grid_idx, field_name);
 
   // (use memcmp for comparison, because it can be nan)
   YAC_ASSERT_F(
@@ -1016,7 +996,8 @@ void yac_couple_config_field_enable_frac_mask(
     old_frac_mask_fallback_value, frac_mask_fallback_value,
     comp_name, grid_name, field_name);
 
-  field->frac_mask_fallback_value = frac_mask_fallback_value;
+  yac_couple_config_component_set_field_frac_mask_fallback_value(
+    component, grid_idx, field_name, frac_mask_fallback_value);
 }
 
 double yac_couple_config_get_frac_mask_fallback_value(
@@ -1024,18 +1005,22 @@ double yac_couple_config_get_frac_mask_fallback_value(
   char const * component_name, char const * grid_name,
   char const * field_name) {
 
-  struct yac_couple_config_field * field =
-    yac_couple_config_get_field(
-      couple_config, component_name, grid_name, field_name);
+  struct yac_couple_config_component const * component =
+    yac_couple_config_get_component(couple_config, component_name);
+  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
+
+  double frac_mask_fallback_value =
+    yac_couple_config_component_get_field_frac_mask_fallback_value(
+      component, grid_idx, field_name);
 
   YAC_ASSERT_F(
-    YAC_FRAC_MASK_VALUE_IS_SET(field->frac_mask_fallback_value),
+    YAC_FRAC_MASK_VALUE_IS_SET(frac_mask_fallback_value),
     "ERROR(yac_couple_config_get_frac_mask_fallback_value): "
     "no valid fractional mask fallback value defined "
     "(component: \"%s\" grid: \"%s\" field \"%s\")",
-    component_name, grid_name, field->name);
+    component_name, grid_name, field_name);
 
-  return field->frac_mask_fallback_value;
+  return frac_mask_fallback_value;
 }
 
 size_t yac_couple_config_get_field_collection_size(
@@ -1043,11 +1028,12 @@ size_t yac_couple_config_get_field_collection_size(
   char const * component_name, char const * grid_name,
   char const * field_name) {
 
-  struct yac_couple_config_field * field =
-    yac_couple_config_get_field(
-      couple_config, component_name, grid_name, field_name);
+  struct yac_couple_config_component const * component =
+    yac_couple_config_get_component(couple_config, component_name);
+  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
 
-  return field->collection_size;
+  return yac_couple_config_component_get_field_collection_size(
+    component, grid_idx, field_name);
 }
 
 void yac_couple_config_get_field_couple_component_names(

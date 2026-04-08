@@ -90,4 +90,33 @@ void yac_couple_config_field_set_collection_size(
   struct yac_couple_config_field * field,
   size_t collection_size);
 
+/**
+ * Return the fractional mask fallback value of a field.
+ *
+ * @param[in] field Field.
+ *
+ * @return Fractional mask fallback value.
+ */
+double yac_couple_config_field_get_frac_mask_fallback_value(
+  struct yac_couple_config_field const * field);
+
+/**
+ * Set the fractional mask fallback value of a field.
+ *
+ * @param[in,out] field Field.
+ * @param[in]     value Fractional mask fallback value to set.
+ */
+void yac_couple_config_field_set_frac_mask_fallback_value(
+  struct yac_couple_config_field * field, double value);
+
+/**
+ * Return the collection size of a field.
+ *
+ * @param[in] field Field.
+ *
+ * @return Collection size.
+ */
+size_t yac_couple_config_field_get_collection_size(
+  struct yac_couple_config_field const * field);
+
 #endif // COUPLE_CONFIG_FIELD_H

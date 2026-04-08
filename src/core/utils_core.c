@@ -32,3 +32,7 @@ int yac_name_type_pair_get_type(
       if (!strcmp(pairs[i].name, name)) type = pairs[i].type;
   return type;
 }
+
+char * yac_string_dup(char const * string) {
+  return (string != NULL)?xstrdup(string):NULL;
+}

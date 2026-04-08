@@ -78,7 +78,3 @@ void couple_config_sync_flag_value(
   // update flag
   *flag = (enum flag_value)int_flag;
 }
-
-char * string_dup(char const * string) {
-  return (string != NULL)?xstrdup(string):NULL;
-}

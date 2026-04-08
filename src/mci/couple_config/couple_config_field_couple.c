@@ -510,8 +510,8 @@ void yac_couple_config_field_couple_init(
   } else {
     field_couple->src_mask_names = NULL;
   }
-  field_couple->tgt_mask_name = string_dup(tgt_mask_name);
-  field_couple->yaxt_exchanger_name = string_dup(yaxt_exchanger_name);
+  field_couple->tgt_mask_name = yac_string_dup(tgt_mask_name);
+  field_couple->yaxt_exchanger_name = yac_string_dup(yaxt_exchanger_name);
   field_couple->collection_selection =
     yac_collection_selection_copy(collection_selection);
   field_couple->use_raw_exchange = use_raw_exchange != 0;

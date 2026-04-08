@@ -38,30 +38,6 @@ void yac_couple_config_merge_components(
   struct yac_couple_config * couple_config, MPI_Comm comm);
 
 /**
- * Returns the field idx for a given name belonging to the specified component
- * and grid from the coupling configuration.
- *
- * @param[in] component  Component.
- * @param[in] grid_idx   Grid index.
- * @param[in] field_name Field name.
- */
-size_t yac_couple_config_component_get_field_idx(
-  struct yac_couple_config_component const * component, size_t grid_idx,
-  char const * field_name);
-
-/**
- * Return a field by index from a component.
- *
- * @param[in] component Component.
- * @param[in] field_idx Field index.
- *
- * @return Pointer to the field.
- */
-struct yac_couple_config_field * yac_couple_config_component_get_field(
-  struct yac_couple_config_component const * component,
-  size_t field_idx);
-
-/**
  * Return the metadata for a field identified by grid index and field name.
  *
  * @param[in] component  Component.
@@ -71,6 +47,44 @@ struct yac_couple_config_field * yac_couple_config_component_get_field(
  * @return Field metadata string, or NULL if metadata is not set.
  */
 char const * yac_couple_config_component_get_field_metadata(
+  struct yac_couple_config_component const * component,
+  size_t grid_idx, char const * field_name);
+
+/**
+ * Return the fractional mask fallback value of a field.
+ *
+ * @param[in] component  Component.
+ * @param[in] grid_idx   Grid index.
+ * @param[in] field_name Field name.
+ *
+ * @return Fractional mask fallback value.
+ */
+double yac_couple_config_component_get_field_frac_mask_fallback_value(
+  struct yac_couple_config_component const * component,
+  size_t grid_idx, char const * field_name);
+
+/**
+ * Set the fractional mask fallback value of a field.
+ *
+ * @param[in,out] component  Component.
+ * @param[in]     grid_idx   Grid index.
+ * @param[in]     field_name Field name.
+ * @param[in]     value      Fractional mask fallback value to set.
+ */
+void yac_couple_config_component_set_field_frac_mask_fallback_value(
+  struct yac_couple_config_component * component,
+  size_t grid_idx, char const * field_name, double value);
+
+/**
+ * Return the collection size of a field.
+ *
+ * @param[in] component  Component.
+ * @param[in] grid_idx   Grid index.
+ * @param[in] field_name Field name.
+ *
+ * @return Collection size.
+ */
+size_t yac_couple_config_component_get_field_collection_size(
   struct yac_couple_config_component const * component,
   size_t grid_idx, char const * field_name);
 
