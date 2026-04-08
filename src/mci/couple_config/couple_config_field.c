@@ -31,33 +31,31 @@ void yac_couple_config_field_set_timestep(
   struct yac_couple_config_field * field,
   char const * timestep) {
 
-  YAC_ASSERT_F(
-    (timestep == NULL) || (field->timestep == NULL) ||
-    !strcmp(timestep, field->timestep),
-    "ERROR(yac_couple_config_field_set_timestep): "
-    "inconsistent timestep definition (\"%s\" != \"%s\")",
-    timestep, field->timestep);
-
   if ((field->timestep == NULL) && (timestep != NULL)) {
     field->timestep = xstrdup(timestep);
   }
+
+  YAC_ASSERT_F(
+    (timestep == NULL) || !strcmp(timestep, field->timestep),
+    "ERROR(yac_couple_config_field_set_timestep): "
+    "inconsistent timestep definition (\"%s\" != \"%s\")",
+    timestep, field->timestep);
 }
 
 void yac_couple_config_field_set_collection_size(
   struct yac_couple_config_field * field,
   size_t collection_size) {
 
+  if (field->collection_size == SIZE_MAX) {
+    field->collection_size = collection_size;
+  }
+
   YAC_ASSERT_F(
     (collection_size == SIZE_MAX) ||
-    (field->collection_size == SIZE_MAX) || 
     (collection_size == field->collection_size),
     "ERROR(yac_couple_config_field_set_collection_size): "
     "inconsistent collection_size definition (%zu != %zu)",
     collection_size, field->collection_size);
-
-  if (field->collection_size == SIZE_MAX) {
-    field->collection_size = collection_size;
-  }
 }
 
 char const * yac_couple_config_field_get_metadata(
