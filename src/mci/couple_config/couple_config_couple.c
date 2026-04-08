@@ -179,9 +179,18 @@ void yac_couple_config_couple_init(
   couple->field_couples = NULL;
 }
 
-void yac_couple_config_couple_normalize_component_indices(
+/**
+ * Normalize component index order for an existing couple.
+ *
+ * Ensures `component_indices[0] <= component_indices[1]` without modifying
+ * `field_couples` or `num_field_couples`.
+ *
+ * @param[in,out] couple Couple.
+ */
+static void yac_couple_config_couple_normalize_component_indices(
   struct yac_couple_config_couple * couple) {
 
+  // Invariant: component_indices are stored in ascending order.
   if (couple->component_indices[1] < couple->component_indices[0]) {
     size_t temp_component_index = couple->component_indices[0];
     couple->component_indices[0] = couple->component_indices[1];
