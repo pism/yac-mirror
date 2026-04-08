@@ -935,32 +935,33 @@ void yac_couple_config_get_field_grid_names(
     couple_config, couple_idx, field_couple_idx,
     "yac_couple_config_get_field_grid_names", __LINE__);
 
-  size_t src_component_idx =
-    couple_config->couples[couple_idx].
-      field_couples[field_couple_idx].
-        source.component_idx;
-  size_t src_field_idx =
-    couple_config->couples[couple_idx].
-      field_couples[field_couple_idx].
-        source.field_idx;
+  struct yac_couple_config_couple const * couple =
+    couple_config->couples + couple_idx;
 
-  size_t tgt_component_idx =
-    couple_config->couples[couple_idx].
-      field_couples[field_couple_idx].
-        target.component_idx;
-  size_t tgt_field_idx =
-    couple_config->couples[couple_idx].
-      field_couples[field_couple_idx].
-        target.field_idx;
+  struct yac_couple_config_field_couple const * field_couple =
+    couple->field_couples + field_couple_idx;
 
-  *src_grid_name =
-    couple_config->grids[
-      couple_config->components[src_component_idx].
-        fields[src_field_idx].grid_idx].name;
-  *tgt_grid_name =
-    couple_config->grids[
-      couple_config->components[tgt_component_idx].
-        fields[tgt_field_idx].grid_idx].name;
+  size_t src_component_idx = field_couple->source.component_idx;
+  size_t src_field_idx = field_couple->source.field_idx;
+
+  size_t tgt_component_idx = field_couple->target.component_idx;
+  size_t tgt_field_idx = field_couple->target.field_idx;
+
+  struct yac_couple_config_component const * src_component =
+    couple_config->components + src_component_idx;
+  struct yac_couple_config_component const * tgt_component =
+    couple_config->components + tgt_component_idx;
+
+  struct yac_couple_config_field const * src_field =
+    src_component->fields + src_field_idx;
+  struct yac_couple_config_field const * tgt_field =
+    tgt_component->fields + tgt_field_idx;
+
+  size_t src_grid_idx = src_field->grid_idx;
+  size_t tgt_grid_idx = tgt_field->grid_idx;
+
+  *src_grid_name = couple_config->grids[src_grid_idx].name;
+  *tgt_grid_name = couple_config->grids[tgt_grid_idx].name;
 }
 
 void yac_couple_config_field_enable_frac_mask(
