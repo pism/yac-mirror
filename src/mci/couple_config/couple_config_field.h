@@ -91,6 +91,16 @@ void yac_couple_config_field_set_collection_size(
   size_t collection_size);
 
 /**
+ * Return the metadata of a field.
+ *
+ * @param[in] field Field.
+ *
+ * @return Metadata string, or NULL if metadata is not set.
+ */
+char const * yac_couple_config_field_get_metadata(
+  struct yac_couple_config_field const * field);
+
+/**
  * Return the fractional mask fallback value of a field.
  *
  * @param[in] field Field.

@@ -1133,10 +1133,10 @@ static void utest_check_couple_config_no_delete(
     char const * field_name = ref_field_data[i].name;
 
     if (utest_compare_string(
-          yac_couple_config_field_get_metadata(
+          yac_couple_config_get_field_metadata(
             couple_config, field_comp_name, field_grid_name, field_name),
           ref_field_data[i].metadata))
-      PUT_ERR("ERROR in yac_couple_config_field_get_metadata");
+      PUT_ERR("ERROR in yac_couple_config_get_field_metadata");
 
     // use memcmp to compare the values because they can be nan
     double frac_mask_fallback_value =

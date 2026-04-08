@@ -1528,7 +1528,7 @@ const char* yac_cget_field_metadata_instance(int yac_instance_id,
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config = yac_instance_get_couple_config(instance);
-  return yac_couple_config_field_get_metadata(couple_config, comp_name, grid_name,
+  return yac_couple_config_get_field_metadata(couple_config, comp_name, grid_name,
     field_name);
 }
 

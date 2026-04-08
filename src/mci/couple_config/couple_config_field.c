@@ -58,6 +58,12 @@ void yac_couple_config_field_set_collection_size(
     collection_size, field->collection_size);
 }
 
+char const * yac_couple_config_field_get_metadata(
+  struct yac_couple_config_field const * field) {
+
+  return field->metadata;
+}
+
 double yac_couple_config_field_get_frac_mask_fallback_value(
   struct yac_couple_config_field const * field) {
 

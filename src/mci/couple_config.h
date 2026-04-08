@@ -115,7 +115,7 @@ void yac_couple_config_field_set_metadata(
   struct yac_couple_config * couple_config,
   char const * comp_name, char const * grid_name, char const * field_name,
   const char* metadata);
-const char * yac_couple_config_field_get_metadata(
+const char * yac_couple_config_get_field_metadata(
   struct yac_couple_config * couple_config,
   char const * comp_name, char const * grid_name, char const * field_name);
 size_t yac_couple_config_get_field_idx(

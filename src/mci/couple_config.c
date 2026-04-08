@@ -253,7 +253,7 @@ const char* yac_couple_config_grid_get_metadata(
   return couple_config->grids[grid_idx].metadata;
 }
 
-const char* yac_couple_config_field_get_metadata(
+const char* yac_couple_config_get_field_metadata(
   struct yac_couple_config * couple_config,
     const char* comp_name, const char * grid_name, const char* field_name) {
   struct yac_couple_config_component * component =

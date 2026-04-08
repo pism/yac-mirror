@@ -2644,7 +2644,7 @@ static fy_node_t yac_yaml_create_field_node(
     yac_couple_config_get_field_grid_name(
       couple_config, component_idx, field_idx);
   char const * metadata =
-    yac_couple_config_field_get_metadata(
+    yac_couple_config_get_field_metadata(
       couple_config, component_name, grid_name, field_name);
   size_t collection_size =
     yac_couple_config_get_field_collection_size(

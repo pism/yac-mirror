@@ -201,7 +201,7 @@ char const * yac_couple_config_component_get_field_metadata(
   struct yac_couple_config_field const * field =
     yac_couple_config_component_get_field(component, grid_idx, field_name);
 
-  return field->metadata;
+  return yac_couple_config_field_get_metadata(field);
 }
 
 double yac_couple_config_component_get_field_frac_mask_fallback_value(
