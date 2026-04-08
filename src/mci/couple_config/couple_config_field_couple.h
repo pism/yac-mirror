@@ -104,6 +104,11 @@ int yac_couple_config_field_couple_compare(
 
 /**
  * Get source component of a field couple.
+ *
+ * @param[in] couple_config Coupling configuration.
+ * @param[in] field_couple  Field couple.
+ *
+ * @return Source component.
  */
 struct yac_couple_config_component *
   yac_couple_config_field_couple_get_source_component(
@@ -112,6 +117,11 @@ struct yac_couple_config_component *
 
 /**
  * Get source field of a field couple.
+ *
+ * @param[in] couple_config Coupling configuration.
+ * @param[in] field_couple  Field couple.
+ *
+ * @return Source field.
  */
 struct yac_couple_config_field *
   yac_couple_config_field_couple_get_source_field(
@@ -120,6 +130,14 @@ struct yac_couple_config_field *
 
 /**
  * Check if source of a field couple matches given field and component names.
+ *
+ * @param[in] couple_config Coupling configuration.
+ * @param[in] field_couple  Field couple.
+ * @param[in] field_name    Field name.
+ * @param[in] grid_name     Grid name.
+ * @param[in] component_name Component name.
+ *
+ * @return Non-zero if the source matches.
  */
 int yac_couple_config_field_couple_has_source(
   struct yac_couple_config * couple_config,
@@ -128,6 +146,11 @@ int yac_couple_config_field_couple_has_source(
 
 /**
  * Get target component of a field couple.
+ *
+ * @param[in] couple_config Coupling configuration.
+ * @param[in] field_couple  Field couple.
+ *
+ * @return Target component.
  */
 struct yac_couple_config_component *
   yac_couple_config_field_couple_get_target_component(
@@ -136,6 +159,11 @@ struct yac_couple_config_component *
 
 /**
  * Get target field of a field couple.
+ *
+ * @param[in] couple_config Coupling configuration.
+ * @param[in] field_couple  Field couple.
+ *
+ * @return Target field.
  */
 struct yac_couple_config_field *
   yac_couple_config_field_couple_get_target_field(
@@ -144,6 +172,14 @@ struct yac_couple_config_field *
 
 /**
  * Check if target of a field couple matches given field, grid, and component name.
+ *
+ * @param[in] couple_config  Coupling configuration.
+ * @param[in] field_couple   Field couple.
+ * @param[in] field_name     Field name.
+ * @param[in] grid_name      Grid name.
+ * @param[in] component_name Component name.
+ *
+ * @return Non-zero if the target matches.
  */
 int yac_couple_config_field_couple_has_target(
   struct yac_couple_config * couple_config,
@@ -159,6 +195,12 @@ int yac_couple_config_field_couple_has_target(
  *
  * Returns YAC_EXCHANGE_TYPE_INVALID if the given field index pair matches
  * both source and target of the same field couple.
+ *
+ * @param[in] field_couple  Field couple.
+ * @param[in] component_idx Component index.
+ * @param[in] field_idx     Field index.
+ *
+ * @return Field role.
  */
 int yac_couple_config_field_couple_get_field_role_from_field_idx(
   struct yac_couple_config_field_couple const * field_couple,
@@ -174,7 +216,31 @@ void yac_couple_config_field_couple_update_component_indices(
   struct yac_couple_config_field_couple * field_couple,
   size_t const * old_to_new_idx);
 
-// Initializer for yac_couple_config_field_couple
+/**
+ * Initialize a field couple.
+ *
+ * @param[in,out] field_couple          Field couple.
+ * @param[in]     src_comp_idx          Source component index.
+ * @param[in]     src_field_idx         Source field index.
+ * @param[in]     src_lag               Source lag.
+ * @param[in]     tgt_comp_idx          Target component index.
+ * @param[in]     tgt_field_idx         Target field index.
+ * @param[in]     tgt_lag               Target lag.
+ * @param[in]     coupling_period       Coupling period string.
+ * @param[in]     time_reduction        Time reduction type.
+ * @param[in]     interp_stack          Interpolation stack.
+ * @param[in]     mapping_on_source     Mapping flag.
+ * @param[in]     weight_file_name      Weight file name.
+ * @param[in]     scale_factor          Scale factor.
+ * @param[in]     scale_summand         Scale summand.
+ * @param[in]     weight_file_on_existing Existing weight-file handling.
+ * @param[in]     num_src_mask_names    Number of source mask names.
+ * @param[in]     src_mask_names        Source mask names.
+ * @param[in]     tgt_mask_name         Target mask name.
+ * @param[in]     yaxt_exchanger_name   YAxT exchanger name.
+ * @param[in]     collection_selection  Collection selection.
+ * @param[in]     use_raw_exchange      Raw exchange flag.
+ */
 void yac_couple_config_field_couple_init(
   struct yac_couple_config_field_couple * field_couple,
   size_t src_comp_idx, size_t src_field_idx, int src_lag,

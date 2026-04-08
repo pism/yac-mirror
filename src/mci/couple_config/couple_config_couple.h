@@ -110,6 +110,12 @@ int yac_couple_config_couple_has_component(
  *
  * Returns YAC_EXCHANGE_TYPE_INVALID if source and target match at once within
  * a single field couple.
+ *
+ * @param[in] couple        Couple.
+ * @param[in] component_idx Component index.
+ * @param[in] field_idx     Field index.
+ *
+ * @return Field role.
  */
 int yac_couple_config_couple_get_field_role_from_field_idx(
   struct yac_couple_config_couple const * couple,
@@ -166,6 +172,11 @@ void yac_couple_config_couple_append_or_merge_field_couple_from_definition(
 
 /**
  * Get interpolation stack for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Interpolation stack configuration.
  */
 struct yac_interp_stack_config * yac_couple_config_couple_get_interp_stack(
   struct yac_couple_config_couple * couple,
@@ -173,6 +184,11 @@ struct yac_interp_stack_config * yac_couple_config_couple_get_interp_stack(
 
 /**
  * Get mapping-on-source flag for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Mapping-on-source flag.
  */
 int yac_couple_config_couple_mapping_on_source(
   struct yac_couple_config_couple * couple,
@@ -180,6 +196,11 @@ int yac_couple_config_couple_mapping_on_source(
 
 /**
  * Get source lag for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Source lag.
  */
 int yac_couple_config_couple_get_source_lag(
   struct yac_couple_config_couple * couple,
@@ -187,6 +208,11 @@ int yac_couple_config_couple_get_source_lag(
 
 /**
  * Get target lag for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Target lag.
  */
 int yac_couple_config_couple_get_target_lag(
   struct yac_couple_config_couple * couple,
@@ -194,6 +220,11 @@ int yac_couple_config_couple_get_target_lag(
 
 /**
  * Get coupling period string for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Coupling period string.
  */
 char const * yac_couple_config_couple_get_coupling_period(
   struct yac_couple_config_couple * couple,
@@ -201,6 +232,11 @@ char const * yac_couple_config_couple_get_coupling_period(
 
 /**
  * Get coupling period reduction operation for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Reduction type.
  */
 enum yac_reduction_type yac_couple_config_couple_get_coupling_period_operation(
   struct yac_couple_config_couple * couple,
@@ -208,6 +244,11 @@ enum yac_reduction_type yac_couple_config_couple_get_coupling_period_operation(
 
 /**
  * Check whether writing a weight file is enforced for a field couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Non-zero if weight file writing is enforced.
  */
 int yac_couple_config_couple_enforce_write_weight_file(
   struct yac_couple_config_couple * couple,
@@ -215,6 +256,11 @@ int yac_couple_config_couple_enforce_write_weight_file(
 
 /**
  * Get weight file name for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Weight file name.
  */
 char const * yac_couple_config_couple_get_weight_file_name(
   struct yac_couple_config_couple * couple,
@@ -222,6 +268,11 @@ char const * yac_couple_config_couple_get_weight_file_name(
 
 /**
  * Get weight-file-on-existing policy for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Weight-file-on-existing policy.
  */
 enum yac_weight_file_on_existing yac_couple_config_couple_get_weight_file_on_existing(
   struct yac_couple_config_couple * couple,
@@ -229,6 +280,11 @@ enum yac_weight_file_on_existing yac_couple_config_couple_get_weight_file_on_exi
 
 /**
  * Get scaling factor for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Scale factor.
  */
 double yac_couple_config_couple_get_scale_factor(
   struct yac_couple_config_couple * couple,
@@ -236,6 +292,11 @@ double yac_couple_config_couple_get_scale_factor(
 
 /**
  * Get scaling summand for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Scale summand.
  */
 double yac_couple_config_couple_get_scale_summand(
   struct yac_couple_config_couple * couple,
@@ -243,6 +304,11 @@ double yac_couple_config_couple_get_scale_summand(
 
 /**
  * Get source mask names for a field couple of this couple.
+ *
+ * @param[in]  couple           Couple.
+ * @param[in]  field_couple_idx Field couple index.
+ * @param[out] mask_names       Returned array of source mask names.
+ * @param[out] num_mask_names   Returned number of source mask names.
  */
 void yac_couple_config_couple_get_src_mask_names(
   struct yac_couple_config_couple * couple,
@@ -251,6 +317,11 @@ void yac_couple_config_couple_get_src_mask_names(
 
 /**
  * Get target mask name for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Target mask name.
  */
 char const * yac_couple_config_couple_get_tgt_mask_name(
   struct yac_couple_config_couple * couple,
@@ -258,6 +329,11 @@ char const * yac_couple_config_couple_get_tgt_mask_name(
 
 /**
  * Get YAxT exchanger name for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return yaxt exchanger name.
  */
 char const * yac_couple_config_couple_get_yaxt_exchanger_name(
   struct yac_couple_config_couple * couple,
@@ -265,6 +341,11 @@ char const * yac_couple_config_couple_get_yaxt_exchanger_name(
 
 /**
  * Get collection selection for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Collection selection.
  */
 struct yac_collection_selection const *
   yac_couple_config_couple_get_collection_selection(
@@ -273,6 +354,11 @@ struct yac_collection_selection const *
 
 /**
  * Get raw-exchange flag for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Raw-exchange flag.
  */
 int yac_couple_config_couple_get_use_raw_exchange(
   struct yac_couple_config_couple * couple,
