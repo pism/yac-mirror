@@ -46,8 +46,33 @@ void yac_couple_config_merge_components(
  * @param[in] field_name Field name.
  */
 size_t yac_couple_config_component_get_field_idx(
-  const struct yac_couple_config_component * component, size_t grid_idx,
+  struct yac_couple_config_component const * component, size_t grid_idx,
   char const * field_name);
+
+/**
+ * Return a field by index from a component.
+ *
+ * @param[in] component Component.
+ * @param[in] field_idx Field index.
+ *
+ * @return Pointer to the field.
+ */
+struct yac_couple_config_field * yac_couple_config_component_get_field(
+  struct yac_couple_config_component const * component,
+  size_t field_idx);
+
+/**
+ * Return the metadata for a field identified by grid index and field name.
+ *
+ * @param[in] component  Component.
+ * @param[in] grid_idx   Grid index.
+ * @param[in] field_name Field name.
+ *
+ * @return Field metadata string, or NULL if metadata is not set.
+ */
+char const * yac_couple_config_component_get_field_metadata(
+  struct yac_couple_config_component const * component,
+  size_t grid_idx, char const * field_name);
 
 /**
  * Search for a field by grid index and name within a component.
@@ -59,7 +84,7 @@ size_t yac_couple_config_component_get_field_idx(
  * @return Pointer to the matching field, or NULL if not found.
  */
 struct yac_couple_config_field * yac_couple_config_component_find_field(
-  const struct yac_couple_config_component * component,
+  struct yac_couple_config_component const * component,
   size_t grid_idx, char const * field_name);
 
 /**

@@ -106,16 +106,7 @@ static struct yac_couple_config_field * yac_couple_config_get_field(
     yac_couple_config_component_get_field_idx(
       component, curr_grid_idx, field_name);
 
-  YAC_ASSERT(component->fields != NULL,
-    "ERROR(yac_couple_config_get_field): "
-    "component->fields is NULL");
-
-  YAC_ASSERT_F(curr_field_idx < component->num_fields,
-    "ERROR(yac_couple_config_get_field): "
-    "invalid field index %zu (number of fields: %zu)",
-    curr_field_idx, component->num_fields);
-
-  return component->fields + curr_field_idx;
+  return yac_couple_config_component_get_field(component, curr_field_idx);
 }
 
 static void couple_config_sync_calendar(MPI_Comm comm) {
@@ -288,11 +279,12 @@ const char* yac_couple_config_field_get_metadata(
     const char* comp_name, const char * grid_name, const char* field_name) {
   struct yac_couple_config_component * component =
     yac_couple_config_get_component(couple_config, comp_name);
-  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  size_t field_idx = yac_couple_config_component_get_field_idx(
-    component, grid_idx, field_name);
 
-  return component->fields[field_idx].metadata;
+  size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
+
+  return yac_couple_config_component_get_field_metadata(
+    component, grid_idx, field_name
+  );
 }
 
 static void check_component_idx(

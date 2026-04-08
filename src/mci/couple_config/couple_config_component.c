@@ -170,7 +170,7 @@ void yac_couple_config_components_free_all(
 }
 
 size_t yac_couple_config_component_get_field_idx(
-  const struct yac_couple_config_component * component, size_t grid_idx,
+  struct yac_couple_config_component const * component, size_t grid_idx,
   char const * field_name) {
 
   struct yac_couple_config_field * field =
@@ -184,6 +184,35 @@ size_t yac_couple_config_component_get_field_idx(
     grid_idx, field_name);
 
   return (size_t)(field - component->fields);
+}
+
+struct yac_couple_config_field * yac_couple_config_component_get_field(
+  struct yac_couple_config_component const * component,
+  size_t field_idx) {
+
+  YAC_ASSERT(component->fields != NULL,
+    "ERROR(yac_couple_config_component_get_field): "
+    "component->fields is NULL");
+
+  YAC_ASSERT_F(
+    field_idx < component->num_fields,
+    "ERROR(yac_couple_config_component_get_field): "
+    "invalid field_idx %zu (number of fields: %zu)",
+    field_idx, component->num_fields);
+
+  return component->fields + field_idx;
+}
+
+char const * yac_couple_config_component_get_field_metadata(
+  struct yac_couple_config_component const * component,
+  size_t grid_idx, char const * field_name) {
+
+  size_t field_idx = yac_couple_config_component_get_field_idx(
+    component, grid_idx, field_name);
+  struct yac_couple_config_field * field =
+    yac_couple_config_component_get_field(component, field_idx);
+
+  return field->metadata;
 }
 
 size_t yac_couple_config_component_append_field(
@@ -205,7 +234,7 @@ size_t yac_couple_config_component_append_field(
 }
 
 struct yac_couple_config_field * yac_couple_config_component_find_field(
-  const struct yac_couple_config_component * component,
+  struct yac_couple_config_component const * component,
   size_t grid_idx, char const * field_name) {
 
   struct yac_couple_config_field search_field = {
