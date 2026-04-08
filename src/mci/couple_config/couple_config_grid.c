@@ -66,9 +66,9 @@ static void yac_couple_config_grid_merge(
     b->metadata = NULL;
   }
 
-  couple_config_sync_string(
+  yac_couple_config_sync_string(
     "grid output_filename", (char **)&(a->output_filename), comm);
-  couple_config_sync_string("grid metadata", (char **)&(a->metadata), comm);
+  yac_couple_config_sync_string("grid metadata", (char **)&(a->metadata), comm);
 }
 
 static void yac_couple_config_grid_free(struct yac_couple_config_grid * grid) {

@@ -103,7 +103,7 @@ static void yac_couple_config_config_output_merge(
     a->include_definitions = b->include_definitions;
   }
 
-  couple_config_sync_flag_value(
+  yac_couple_config_sync_flag_value(
     "include definitions", &(a->include_definitions), comm);
 }
 

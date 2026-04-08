@@ -13,7 +13,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-void couple_config_sync_string(
+void yac_couple_config_sync_string(
   char const * string_name, char ** string, MPI_Comm comm) {
 
   int rank;
@@ -25,7 +25,7 @@ void couple_config_sync_string(
   size_t len = (*string != NULL)?(strlen(*string) + 1):0;
   YAC_ASSERT_F(
     len <= INT_MAX,
-    "ERROR(couple_config_sync_string): \"%s\" too long", string_name);
+    "ERROR(yac_couple_config_sync_string): \"%s\" too long", string_name);
   data_pair.len = (int)len;
   data_pair.rank = rank;
 
@@ -49,13 +49,13 @@ void couple_config_sync_string(
     YAC_ASSERT_F(
       (string_bak == NULL) ||
       !strcmp(string_bak, *string),
-      "ERROR(couple_config_sync_string): inconsistent \"%s\" definition "
+      "ERROR(yac_couple_config_sync_string): inconsistent \"%s\" definition "
       "(\"%s\" != \"%s\")", string_name, string_bak, *string);
     free((void*)string_bak);
   }
 }
 
-void couple_config_sync_flag_value(
+void yac_couple_config_sync_flag_value(
   char const * flag_value_name, enum flag_value * flag, MPI_Comm comm) {
 
   int int_flag = (*flag == FLAG_UNSET)?INT_MAX:((int)*flag);
@@ -71,7 +71,7 @@ void couple_config_sync_flag_value(
   // check for consistency
   YAC_ASSERT_F(
     (*flag == FLAG_UNSET) || ((int)(*flag) == int_flag),
-    "ERROR(couple_config_sync_flag_value): inconsistent \"%s\"-flag definition "
+    "ERROR(yac_couple_config_sync_flag_value): inconsistent \"%s\"-flag definition "
     "(%s != %s)", flag_value_name, ((int_flag == FLAG_TRUE)?"TRUE":"FALSE"),
     ((*flag == FLAG_TRUE)?"TRUE":"FALSE"));
 

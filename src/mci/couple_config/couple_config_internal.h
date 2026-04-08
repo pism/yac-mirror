@@ -42,10 +42,10 @@ struct yac_couple_config {
   enum flag_value missing_definition_is_fatal;
 };
 
-void couple_config_sync_string(
+void yac_couple_config_sync_string(
   char const * string_name, char ** string, MPI_Comm comm);
 
-void couple_config_sync_flag_value(
+void yac_couple_config_sync_flag_value(
   char const * flag_value_name, enum flag_value * flag, MPI_Comm comm);
 
 #endif

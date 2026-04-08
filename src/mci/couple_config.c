@@ -1317,7 +1317,7 @@ static void couple_config_sync_datetime(
   deallocateDateTime(*datetime);
 
   // synchronize datetime string across processes
-  couple_config_sync_string(type_datetime, &str_datetime, comm);
+  yac_couple_config_sync_string(type_datetime, &str_datetime, comm);
 
   // convert datetime string to _datetime struct
   *datetime = newDateTime(str_datetime);
@@ -1347,7 +1347,7 @@ void yac_couple_config_sync(
   yac_couple_config_merge_components(couple_config, comm);
   yac_couple_config_merge_couples(couple_config, comm);
 
-  couple_config_sync_flag_value(
+  yac_couple_config_sync_flag_value(
     "missing_definition_is_fatal",
     &(couple_config->missing_definition_is_fatal), comm);
 

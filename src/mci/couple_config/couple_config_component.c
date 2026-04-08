@@ -76,7 +76,7 @@ static void yac_couple_config_component_merge(
     b->metadata = NULL;
   }
 
-  couple_config_sync_string(
+  yac_couple_config_sync_string(
     "component metadata", (char **)&(a->metadata), comm);
 }
 
