@@ -629,8 +629,8 @@ int yac_couple_config_get_field_role(
 
     if(couple_has_component) {
       int const field_role_temp =
-        yac_couple_config_couple_get_field_role_idx(
-          couple, component_idx, field_idx);
+        yac_couple_config_couple_get_field_role_from_field_idx(
+           couple, component_idx, field_idx);
 
       YAC_ASSERT_F(
         field_role_temp != YAC_EXCHANGE_TYPE_INVALID,

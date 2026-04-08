@@ -252,7 +252,7 @@ int yac_couple_config_couple_has_component(
          (couple->component_indices[1] == component_idx);
 }
 
-int yac_couple_config_couple_get_field_role_idx(
+int yac_couple_config_couple_get_field_role_from_field_idx(
   struct yac_couple_config_couple const * couple,
   size_t component_idx, size_t field_idx) {
 
