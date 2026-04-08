@@ -300,6 +300,16 @@ size_t yac_couple_config_component_get_field_grid_idx(
   return component->fields[field_idx].grid_idx;
 }
 
+void yac_couple_config_component_update_all_grid_idx(
+  struct yac_couple_config_component * component,
+  size_t const * old_to_new_idx) {
+
+  for (size_t field_idx = 0; field_idx < component->num_fields; ++field_idx) {
+    component->fields[field_idx].grid_idx =
+      old_to_new_idx[component->fields[field_idx].grid_idx];
+  }
+}
+
 int yac_couple_config_component_field_is_valid(
   struct yac_couple_config_component const * component,
   size_t field_idx) {

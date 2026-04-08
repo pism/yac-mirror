@@ -4,7 +4,6 @@
 
 #include "couple_config_grid.h"
 #include "couple_config_component.h"
-#include "couple_config_field.h"
 #include "couple_config_internal.h"
 
 #include "yac_mpi_common.h"
@@ -104,9 +103,8 @@ void yac_couple_config_merge_grids(
        ++comp_idx) {
     struct yac_couple_config_component * component =
       couple_config->components + comp_idx;
-    for (size_t field_idx = 0; field_idx < component->num_fields; ++field_idx)
-      component->fields[field_idx].grid_idx =
-        old_to_new_idx[component->fields[field_idx].grid_idx];
+    yac_couple_config_component_update_all_grid_idx(
+      component, old_to_new_idx);
   }
 
   free(old_to_new_idx);

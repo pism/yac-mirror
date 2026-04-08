@@ -171,6 +171,16 @@ size_t yac_couple_config_component_get_field_grid_idx(
   size_t field_idx);
 
 /**
+ * Update all fields' grid indices using an old-to-new grid index mapping.
+ *
+ * @param[in,out] component      Component.
+ * @param[in]     old_to_new_idx Mapping from old to new grid indices.
+ */
+void yac_couple_config_component_update_all_grid_idx(
+  struct yac_couple_config_component * component,
+  size_t const * old_to_new_idx);
+
+/**
  * Return the timestep of a field identified by grid index and field name.
  *
  * @param[in] component  Component.
