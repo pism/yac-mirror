@@ -5,9 +5,7 @@
 #ifndef YAC_COUPLE_CONFIG_CONFIG_OUTPUT_H
 #define YAC_COUPLE_CONFIG_CONFIG_OUTPUT_H
 
-#include <stddef.h>
 #include "couple_config_internal.h"
-
 
 struct yac_couple_config_config_output {
   char const * name;                   //< name of the file

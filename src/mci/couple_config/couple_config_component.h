@@ -29,8 +29,8 @@ void yac_couple_config_components_free_all(
   struct yac_couple_config * couple_config);
 
 /**
- * Synchronize and merge all components (including their fields) across ranks.
- *
+ * Synchronize and merge all components (including their fields) across ranks
+ * in the provided communicator.
  * @param[in,out] couple_config Coupling configuration.
  * @param[in]     comm          MPI communicator.
  */

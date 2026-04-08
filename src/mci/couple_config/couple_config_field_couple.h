@@ -143,7 +143,7 @@ struct yac_couple_config_field *
     struct yac_couple_config_field_couple const * field_couple);
 
 /**
- * Check if target of a field couple matches given field and component names.
+ * Check if target of a field couple matches given field, grid, and component name.
  */
 int yac_couple_config_field_couple_has_target(
   struct yac_couple_config * couple_config,

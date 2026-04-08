@@ -17,7 +17,7 @@
  * between individual fields of the respective components.
  */
 struct yac_couple_config_couple {
-  size_t component_indices[2];
+  size_t component_indices[2]; // Has to be stored in ascending order
   struct yac_couple_config_field_couple * field_couples;
   size_t num_field_couples;
 };

@@ -320,15 +320,11 @@ void yac_couple_config_couple_append_or_merge_field_couple_from_definition(
   yac_couple_config_couple_append_or_merge_field_couple(couple, &field_couple);
 }
 
-static void check_field_couple_idx(
-  struct yac_couple_config_couple * couple,
-  size_t field_couple_idx, char const * routine_name, int line) {
-
-  YAC_ASSERT_F(
-    field_couple_idx < couple->num_field_couples,
-    "ERROR(%s:%d:%s): invalid field_couple_idx",
-    __FILE__, line, routine_name)
-}
+#define CHECK_FIELD_COUPLE_IDX(COUPLE, FIELD_COUPLE_IDX, ROUTINE) \
+  YAC_ASSERT_F( \
+    (FIELD_COUPLE_IDX) < (COUPLE)->num_field_couples, \
+    "ERROR(%s:%d:%s): invalid field_couple_idx", \
+    __FILE__, __LINE__, routine_name)
 
 struct yac_interp_stack_config * yac_couple_config_couple_get_interp_stack(
   struct yac_couple_config_couple * couple,
