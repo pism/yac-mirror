@@ -22,7 +22,6 @@
 #include "couple_config/couple_config_grid.h"
 #include "couple_config/couple_config_internal.h"
 #include "couple_config/couple_config_field_couple.h"
-#include "couple_config/couple_config_field.h"
 #include "yac_mpi_common.h"
 #include "yac.h"
 #include "mtime_calendar.h"
@@ -224,12 +223,11 @@ void yac_couple_config_field_set_metadata(
     const char* comp_name, const char * grid_name, const char* field_name,
     const char* metadata) {
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
+  struct yac_couple_config_component * component =
+    couple_config->components + comp_idx;
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  size_t field_idx = yac_couple_config_get_field_idx(couple_config,
-    comp_idx, grid_idx, field_name);
-  free(couple_config->components[comp_idx].fields[field_idx].metadata);
-  couple_config->components[comp_idx].fields[field_idx].metadata
-    = metadata==NULL?NULL:xstrdup(metadata);
+  yac_couple_config_component_set_field_metadata(
+    component, grid_idx, field_name, metadata);
 }
 
 const char* yac_couple_config_component_get_metadata(
@@ -300,26 +298,8 @@ static size_t yac_couple_config_component_add_field_(
   struct yac_couple_config_component * component =
     couple_config->components + comp_idx;
 
-  struct yac_couple_config_field * field =
-    yac_couple_config_component_find_field(component, grid_idx, field_name);
-
-  size_t field_idx = SIZE_MAX;
-
-  if (field != NULL) {  // field already exists in component
-    yac_couple_config_field_set_timestep(field, timestep);
-    yac_couple_config_field_set_collection_size(field, collection_size);
-    field_idx = (size_t)(field - component->fields);
-  } else {
-    field_idx = yac_couple_config_component_append_field(
-      component, field_name, grid_idx, timestep, collection_size);
-  }
-
-  YAC_ASSERT(
-    field_idx != SIZE_MAX,
-    "ERROR(yac_couple_config_component_add_field): "
-    "field index is invalid (field_idx == SIZE_MAX)");
-
-  return field_idx;
+  return yac_couple_config_component_update_or_append_field(
+    component, field_name, grid_idx, timestep, collection_size);
 }
 
 void yac_couple_config_component_add_field(
@@ -582,18 +562,13 @@ char const * yac_couple_config_get_field_timestep(
   char const * component_name, char const * grid_name,
   char const * field_name) {
 
-  size_t const component_idx = yac_couple_config_get_component_idx(
-    couple_config, component_name);
+  struct yac_couple_config_component const * component =
+    yac_couple_config_get_component(couple_config, component_name);
   size_t const grid_idx = yac_couple_config_get_grid_idx(
     couple_config, grid_name);
-  size_t const field_idx = yac_couple_config_get_field_idx(
-    couple_config, component_idx, grid_idx, field_name);
 
-  struct yac_couple_config_field * field =
-    couple_config->components[component_idx].fields +
-    field_idx;
-
-  return field->timestep;
+  return yac_couple_config_component_get_field_timestep(
+    component, grid_idx, field_name);
 }
 
 int yac_couple_config_get_field_role(
@@ -1041,15 +1016,15 @@ void yac_couple_config_get_field_names(
   struct yac_couple_config_field_couple * field_couple =
     couple->field_couples + field_couple_idx;
 
-  struct yac_couple_config_field * src_field =
-    yac_couple_config_field_couple_get_source_field(
-      couple_config, field_couple);
-  struct yac_couple_config_field * tgt_field =
-    yac_couple_config_field_couple_get_target_field(
-      couple_config, field_couple);
+  struct yac_couple_config_component const * src_component =
+    couple_config->components + field_couple->source.component_idx;
+  struct yac_couple_config_component const * tgt_component =
+    couple_config->components + field_couple->target.component_idx;
 
-  *src_field_name = src_field->name;
-  *tgt_field_name = tgt_field->name;
+  *src_field_name = yac_couple_config_component_get_field_name(
+    src_component, field_couple->source.field_idx);
+  *tgt_field_name = yac_couple_config_component_get_field_name(
+    tgt_component, field_couple->target.field_idx);
 }
 
 char const * yac_couple_config_get_source_timestep(
@@ -1070,21 +1045,19 @@ char const * yac_couple_config_get_source_timestep(
   struct yac_couple_config_field_couple * field_couple =
     couple->field_couples + field_couple_idx;
 
-  struct yac_couple_config_field * source_field =
-    yac_couple_config_field_couple_get_source_field(
-      couple_config, field_couple);
+  struct yac_couple_config_component const * source_component =
+    couple_config->components + field_couple->source.component_idx;
 
-  struct yac_couple_config_component * source_component =
-    yac_couple_config_field_couple_get_source_component(
-      couple_config, field_couple);
-
-  char const * timestep = source_field->timestep;
+  char const * timestep = yac_couple_config_component_get_field_timestep_by_idx(
+    source_component, field_couple->source.field_idx);
 
   YAC_ASSERT_F(
     timestep,
     "ERROR(yac_couple_config_get_source_timestep): "
     "no valid timestep defined (component: \"%s\" field \"%s\")",
-    source_component->name, source_field->name);
+    source_component->name,
+    yac_couple_config_component_get_field_name(
+      source_component, field_couple->source.field_idx));
 
   return timestep;
 }
@@ -1107,21 +1080,19 @@ char const * yac_couple_config_get_target_timestep(
   struct yac_couple_config_field_couple * field_couple =
     couple->field_couples + field_couple_idx;
 
-  struct yac_couple_config_field * target_field =
-    yac_couple_config_field_couple_get_target_field(
-      couple_config, field_couple);
+  struct yac_couple_config_component const * target_component =
+    couple_config->components + field_couple->target.component_idx;
 
-  struct yac_couple_config_component * target_component =
-    yac_couple_config_field_couple_get_target_component(
-      couple_config, field_couple);
-
-  char const * timestep = target_field->timestep;
+  char const * timestep = yac_couple_config_component_get_field_timestep_by_idx(
+    target_component, field_couple->target.field_idx);
 
   YAC_ASSERT_F(
     timestep,
     "ERROR(yac_couple_config_get_target_timestep): "
     "no valid timestep defined (component: \"%s\" field \"%s\")",
-    target_component->name, target_field->name);
+    target_component->name,
+    yac_couple_config_component_get_field_name(
+      target_component, field_couple->target.field_idx));
 
   return timestep;
 }

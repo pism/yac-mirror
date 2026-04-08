@@ -118,6 +118,35 @@ size_t yac_couple_config_component_append_field(
   char const * timestep, size_t collection_size);
 
 /**
+ * Set the metadata of a field identified by grid index and field name.
+ *
+ * @param[in,out] component  Component.
+ * @param[in]     grid_idx   Grid index.
+ * @param[in]     field_name Field name.
+ * @param[in]     metadata   Metadata string (NULL clears it).
+ */
+void yac_couple_config_component_set_field_metadata(
+  struct yac_couple_config_component * component,
+  size_t grid_idx, char const * field_name, char const * metadata);
+
+/**
+ * Update an existing field's timestep and collection size, or append it if it
+ * does not yet exist.
+ *
+ * @param[in,out] component       Component.
+ * @param[in]     field_name      Field name.
+ * @param[in]     grid_idx        Grid index.
+ * @param[in]     timestep        Timestep string.
+ * @param[in]     collection_size Collection size.
+ *
+ * @return Index of the updated or appended field.
+ */
+size_t yac_couple_config_component_update_or_append_field(
+  struct yac_couple_config_component * component,
+  char const * field_name, size_t grid_idx,
+  char const * timestep, size_t collection_size);
+
+/**
  * Return the name of a field identified by index.
  *
  * @param[in] component Component.
@@ -138,6 +167,31 @@ char const * yac_couple_config_component_get_field_name(
  * @return Grid index.
  */
 size_t yac_couple_config_component_get_field_grid_idx(
+  struct yac_couple_config_component const * component,
+  size_t field_idx);
+
+/**
+ * Return the timestep of a field identified by grid index and field name.
+ *
+ * @param[in] component  Component.
+ * @param[in] grid_idx   Grid index.
+ * @param[in] field_name Field name.
+ *
+ * @return Timestep string, or NULL if not yet set.
+ */
+char const * yac_couple_config_component_get_field_timestep(
+  struct yac_couple_config_component const * component,
+  size_t grid_idx, char const * field_name);
+
+/**
+ * Return the timestep of a field identified by index.
+ *
+ * @param[in] component Component.
+ * @param[in] field_idx Field index.
+ *
+ * @return Timestep string, or NULL if not yet set.
+ */
+char const * yac_couple_config_component_get_field_timestep_by_idx(
   struct yac_couple_config_component const * component,
   size_t field_idx);
 

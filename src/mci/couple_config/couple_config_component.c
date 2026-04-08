@@ -314,3 +314,51 @@ int yac_couple_config_component_field_is_valid(
   return (field->collection_size != SIZE_MAX) &&
          (field->timestep != NULL);
 }
+
+char const * yac_couple_config_component_get_field_timestep(
+  struct yac_couple_config_component const * component,
+  size_t grid_idx, char const * field_name) {
+
+  return yac_couple_config_component_get_field(
+    component, grid_idx, field_name)->timestep;
+}
+
+char const * yac_couple_config_component_get_field_timestep_by_idx(
+  struct yac_couple_config_component const * component,
+  size_t field_idx) {
+
+  check_field_idx(
+    component, field_idx,
+    "yac_couple_config_component_get_field_timestep_by_idx", __LINE__);
+
+  return component->fields[field_idx].timestep;
+}
+
+void yac_couple_config_component_set_field_metadata(
+  struct yac_couple_config_component * component,
+  size_t grid_idx, char const * field_name, char const * metadata) {
+
+  struct yac_couple_config_field * field =
+    yac_couple_config_component_get_field(component, grid_idx, field_name);
+
+  free(field->metadata);
+  field->metadata = (metadata == NULL) ? NULL : xstrdup(metadata);
+}
+
+size_t yac_couple_config_component_update_or_append_field(
+  struct yac_couple_config_component * component,
+  char const * field_name, size_t grid_idx,
+  char const * timestep, size_t collection_size) {
+
+  struct yac_couple_config_field * field =
+    yac_couple_config_component_find_field(component, grid_idx, field_name);
+
+  if (field != NULL) {
+    yac_couple_config_field_set_timestep(field, timestep);
+    yac_couple_config_field_set_collection_size(field, collection_size);
+    return (size_t)(field - component->fields);
+  } else {
+    return yac_couple_config_component_append_field(
+      component, field_name, grid_idx, timestep, collection_size);
+  }
+}
