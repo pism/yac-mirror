@@ -59,7 +59,20 @@ for this project to ensure consistency, readability, and maintainability.
 - Each file should include all necessary header files.
   (Exception: For header-source file pairs, the source file does not need
   to include the header’s includes again). This simplifies dependency tracking.
+- When a function or macro call does not fit on a single line, break after the
+  opening parenthesis and indent the arguments. Pack as many arguments as fit
+  within 80 characters per line rather than placing each argument on its own
+  line.  
+  _Example:_  
+  \code{.c}
+  CHECK_FIELD_COUPLE_IDX(
+    couple, field_couple_idx, "routine_name");
 
+  YAC_ASSERT_F(
+    condition,
+    "ERROR(routine_name): message %s %d",
+    string_arg, int_arg);
+  \endcode
 
 \subsection style_F_coding_conventions Fortran
 - Use lowercase for keywords such as `subroutine`, `implicit none`, etc.
