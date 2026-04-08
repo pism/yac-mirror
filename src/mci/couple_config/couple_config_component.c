@@ -8,6 +8,7 @@
 #include "couple_config_internal.h"
 
 #include "yac_mpi_common.h"
+#include "yac_mpi_internal.h"
 #include "dist_merge.h"
 
 #include <stdint.h>
