@@ -8,10 +8,7 @@
 #include "couple_config_internal.h"
 
 #include "yac_mpi_common.h"
-#include "collection_selection_internal.h"
 #include "dist_merge.h"
-
-#include "interpolation/interpolation_internal.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -213,17 +210,7 @@ double yac_couple_config_component_get_field_frac_mask_fallback_value(
   struct yac_couple_config_field const * field =
     yac_couple_config_component_get_field(component, grid_idx, field_name);
 
-  const double frac_mask_fallback_value =
-    yac_couple_config_field_get_frac_mask_fallback_value(field);
-
-  YAC_ASSERT_F(
-    YAC_FRAC_MASK_VALUE_IS_SET(frac_mask_fallback_value),
-    "ERROR(yac_couple_config_component_get_field_frac_mask_fallback_value): "
-    "no valid fractional mask fallback value defined "
-    "(component: \"%s\" grid: \"%zu\" field \"%s\")",
-    component->name, grid_idx, field_name);
-
-  return frac_mask_fallback_value;
+  return yac_couple_config_field_get_frac_mask_fallback_value(field);
 }
 
 void yac_couple_config_component_set_field_frac_mask_fallback_value(
@@ -232,21 +219,6 @@ void yac_couple_config_component_set_field_frac_mask_fallback_value(
 
   struct yac_couple_config_field * field =
     yac_couple_config_component_get_field(component, grid_idx, field_name);
-
-  double old_value = field->frac_mask_fallback_value;
-
-  // (use memcmp for comparison, because it can be nan)
-  YAC_ASSERT_F(
-    !YAC_FRAC_MASK_VALUE_IS_VALID(old_value) ||
-    !memcmp(
-      &old_value, &value,
-      sizeof(value)),
-    "ERROR(yac_couple_config_component_set_field_frac_mask_fallback_value): "
-    "fractional mask fallback value was already set:\n"
-    "\told value \"%lf\" new value \"%lf\" "
-    "(component: \"%s\" grid: \"%zu\" field \"%s\")",
-    old_value, value,
-    component->name, grid_idx, field_name);
 
   yac_couple_config_field_set_frac_mask_fallback_value(field, value);
 }

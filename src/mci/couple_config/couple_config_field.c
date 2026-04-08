@@ -69,11 +69,31 @@ char const * yac_couple_config_field_get_metadata(
 double yac_couple_config_field_get_frac_mask_fallback_value(
   struct yac_couple_config_field const * field) {
 
-  return field->frac_mask_fallback_value;
+  double const frac_mask_fallback_value = field->frac_mask_fallback_value;
+
+  YAC_ASSERT_F(
+    YAC_FRAC_MASK_VALUE_IS_SET(frac_mask_fallback_value),
+    "ERROR(yac_couple_config_field_get_frac_mask_fallback_value): "
+    "no valid fractional mask fallback value defined"
+    "(field: \"%s\", grid_idx: %zu)",
+    field->name, field->grid_idx);
+
+  return frac_mask_fallback_value;
 }
 
 void yac_couple_config_field_set_frac_mask_fallback_value(
   struct yac_couple_config_field * field, double value) {
+
+  double old_value = field->frac_mask_fallback_value;
+
+  // use memcmp for comparison because values can be NaN
+  YAC_ASSERT_F(
+    !YAC_FRAC_MASK_VALUE_IS_VALID(old_value) ||
+    !memcmp(&old_value, &value, sizeof(value)),
+    "ERROR(yac_couple_config_field_set_frac_mask_fallback_value): "
+    "inconsistent fractional mask fallback value"
+    "(old: %lf, new: %lf, field: \"%s\", grid_idx: %zu)",
+    old_value, value, field->name, field->grid_idx);
 
   field->frac_mask_fallback_value = value;
 }
