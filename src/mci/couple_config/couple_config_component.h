@@ -117,4 +117,41 @@ size_t yac_couple_config_component_append_field(
   char const * field_name, size_t grid_idx,
   char const * timestep, size_t collection_size);
 
+/**
+ * Return the name of a field identified by index.
+ *
+ * @param[in] component Component.
+ * @param[in] field_idx Field index.
+ *
+ * @return Field name.
+ */
+char const * yac_couple_config_component_get_field_name(
+  struct yac_couple_config_component const * component,
+  size_t field_idx);
+
+/**
+ * Return the grid index of a field identified by index.
+ *
+ * @param[in] component Component.
+ * @param[in] field_idx Field index.
+ *
+ * @return Grid index.
+ */
+size_t yac_couple_config_component_get_field_grid_idx(
+  struct yac_couple_config_component const * component,
+  size_t field_idx);
+
+/**
+ * Check whether a field identified by index is fully defined (has a timestep
+ * and a collection size).
+ *
+ * @param[in] component Component.
+ * @param[in] field_idx Field index.
+ *
+ * @return Non-zero if the field is valid.
+ */
+int yac_couple_config_component_field_is_valid(
+  struct yac_couple_config_component const * component,
+  size_t field_idx);
+
 #endif // COUPLE_CONFIG_COMPONENT_H

@@ -539,47 +539,42 @@ char const * yac_couple_config_get_component_name(
   return couple_config->components[component_idx].name;
 }
 
-static void check_field_idx(
-  struct yac_couple_config * couple_config, size_t component_idx,
-  size_t field_idx, char const * routine_name, int line) {
-
-  check_component_idx(
-    couple_config, component_idx, routine_name, __LINE__);
-
-  YAC_ASSERT_F(
-    field_idx <
-      couple_config->components[component_idx].num_fields,
-    "ERROR(%s:%d:%s): invalid field_idx", __FILE__,
-    line, routine_name)
-}
-
 char const * yac_couple_config_get_field_grid_name(
   struct yac_couple_config * couple_config, size_t component_idx,
   size_t field_idx) {
 
-  check_field_idx(
-    couple_config, component_idx, field_idx,
+  check_component_idx(
+    couple_config, component_idx,
     "yac_couple_config_get_field_grid_name", __LINE__);
 
-  return
-    couple_config->grids[
-      couple_config->
-        components[component_idx].
-        fields[field_idx].grid_idx].name;
+  struct yac_couple_config_component const * component =
+    couple_config->components + component_idx;
+
+  size_t const grid_idx =
+    yac_couple_config_component_get_field_grid_idx(component, field_idx);
+
+  check_grid_idx(
+    couple_config, grid_idx,
+    "yac_couple_config_get_field_grid_name", __LINE__);
+
+  struct yac_couple_config_grid const * grid =
+    couple_config->grids + grid_idx;
+
+  return grid->name;
 }
 
 char const * yac_couple_config_get_field_name(
   struct yac_couple_config * couple_config, size_t component_idx,
   size_t field_idx) {
 
-  check_field_idx(
-    couple_config, component_idx, field_idx,
+  check_component_idx(
+    couple_config, component_idx,
     "yac_couple_config_get_field_name", __LINE__);
 
-  return
-      couple_config->
-        components[component_idx].
-        fields[field_idx].name;
+  struct yac_couple_config_component const * component =
+    couple_config->components + component_idx;
+
+  return yac_couple_config_component_get_field_name(component, field_idx);
 }
 
 char const * yac_couple_config_get_field_timestep(
@@ -656,19 +651,13 @@ int yac_couple_config_field_is_valid(
   struct yac_couple_config * couple_config,
   size_t component_idx, size_t field_idx) {
 
-  check_component_idx(
-    couple_config, component_idx,
-      "yac_couple_config_field_is_valid", __LINE__);
-  check_field_idx(
-    couple_config, component_idx, field_idx,
-      "yac_couple_config_field_is_valid", __LINE__);
+  check_component_idx(couple_config, component_idx,
+    "yac_couple_config_field_is_valid", __LINE__);
 
-  struct yac_couple_config_field * field =
-    couple_config->components[component_idx].fields +
-    field_idx;
+  struct yac_couple_config_component const * component =
+    couple_config->components + component_idx;
 
-  return (field->collection_size != SIZE_MAX) &&
-         (field->timestep != NULL);
+  return yac_couple_config_component_field_is_valid(component, field_idx);
 }
 
 static void check_field_couple_idx(
