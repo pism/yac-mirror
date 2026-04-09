@@ -110,9 +110,9 @@ int yac_couple_config_field_couple_compare(
  *
  * @return Source component.
  */
-struct yac_couple_config_component *
+struct yac_couple_config_component const *
   yac_couple_config_field_couple_get_source_component(
-    struct yac_couple_config * couple_config,
+    struct yac_couple_config const * couple_config,
     struct yac_couple_config_field_couple const * field_couple);
 
 /**
@@ -123,9 +123,9 @@ struct yac_couple_config_component *
  *
  * @return Source field.
  */
-struct yac_couple_config_field *
+struct yac_couple_config_field const *
   yac_couple_config_field_couple_get_source_field(
-    struct yac_couple_config * couple_config,
+    struct yac_couple_config const * couple_config,
     struct yac_couple_config_field_couple const * field_couple);
 
 /**
@@ -140,7 +140,7 @@ struct yac_couple_config_field *
  * @return Non-zero if the source matches.
  */
 int yac_couple_config_field_couple_has_source(
-  struct yac_couple_config * couple_config,
+  struct yac_couple_config const * couple_config,
   struct yac_couple_config_field_couple const * field_couple,
   char const * field_name, char const * grid_name, char const * component_name);
 
@@ -152,9 +152,9 @@ int yac_couple_config_field_couple_has_source(
  *
  * @return Target component.
  */
-struct yac_couple_config_component *
+struct yac_couple_config_component const *
   yac_couple_config_field_couple_get_target_component(
-    struct yac_couple_config * couple_config,
+    struct yac_couple_config const * couple_config,
     struct yac_couple_config_field_couple const * field_couple);
 
 /**
@@ -165,9 +165,9 @@ struct yac_couple_config_component *
  *
  * @return Target field.
  */
-struct yac_couple_config_field *
+struct yac_couple_config_field const *
   yac_couple_config_field_couple_get_target_field(
-    struct yac_couple_config * couple_config,
+    struct yac_couple_config const * couple_config,
     struct yac_couple_config_field_couple const * field_couple);
 
 /**
@@ -182,7 +182,7 @@ struct yac_couple_config_field *
  * @return Non-zero if the target matches.
  */
 int yac_couple_config_field_couple_has_target(
-  struct yac_couple_config * couple_config,
+  struct yac_couple_config const * couple_config,
   struct yac_couple_config_field_couple const * field_couple,
   char const * field_name, char const * grid_name, char const * component_name);
 

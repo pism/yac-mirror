@@ -517,21 +517,21 @@ void yac_couple_config_field_couple_init(
   field_couple->use_raw_exchange = use_raw_exchange != 0;
 }
 
-struct yac_couple_config_component *
+struct yac_couple_config_component const *
   yac_couple_config_field_couple_get_source_component(
-    struct yac_couple_config * couple_config,
+    struct yac_couple_config const * couple_config,
     struct yac_couple_config_field_couple const * field_couple) {
 
   size_t src_component_idx = field_couple->source.component_idx;
   return couple_config->components + src_component_idx;
 }
 
-struct yac_couple_config_field *
+struct yac_couple_config_field const *
   yac_couple_config_field_couple_get_source_field(
-    struct yac_couple_config * couple_config,
+    struct yac_couple_config const * couple_config,
     struct yac_couple_config_field_couple const * field_couple) {
 
-  struct yac_couple_config_component * src_component =
+  struct yac_couple_config_component const * src_component =
     yac_couple_config_field_couple_get_source_component(
       couple_config, field_couple);
 
@@ -540,20 +540,20 @@ struct yac_couple_config_field *
 }
 
 int yac_couple_config_field_couple_has_source(
-  struct yac_couple_config * couple_config,
+  struct yac_couple_config const * couple_config,
   struct yac_couple_config_field_couple const * field_couple,
   char const * field_name, char const * grid_name,
   char const * component_name) {
 
-  struct yac_couple_config_component * src_component =
+  struct yac_couple_config_component const * src_component =
     yac_couple_config_field_couple_get_source_component(
       couple_config, field_couple);
 
-  struct yac_couple_config_field * src_field =
+  struct yac_couple_config_field const * src_field =
     yac_couple_config_field_couple_get_source_field(
       couple_config, field_couple);
 
-  struct yac_couple_config_grid * src_grid =
+  struct yac_couple_config_grid const * src_grid =
     couple_config->grids + src_field->grid_idx;
 
   return !strcmp(src_component->name, component_name) &&
@@ -561,21 +561,21 @@ int yac_couple_config_field_couple_has_source(
     !strcmp(src_field->name, field_name);
 }
 
-struct yac_couple_config_component *
+struct yac_couple_config_component const *
   yac_couple_config_field_couple_get_target_component(
-    struct yac_couple_config * couple_config,
+    struct yac_couple_config const * couple_config,
     struct yac_couple_config_field_couple const * field_couple) {
 
   size_t tgt_component_idx = field_couple->target.component_idx;
   return couple_config->components + tgt_component_idx;
 }
 
-struct yac_couple_config_field *
+struct yac_couple_config_field const *
   yac_couple_config_field_couple_get_target_field(
-    struct yac_couple_config * couple_config,
+    struct yac_couple_config const * couple_config,
     struct yac_couple_config_field_couple const * field_couple) {
 
-  struct yac_couple_config_component * tgt_component =
+  struct yac_couple_config_component const * tgt_component =
     yac_couple_config_field_couple_get_target_component(
       couple_config, field_couple);
 
@@ -584,19 +584,19 @@ struct yac_couple_config_field *
 }
 
 int yac_couple_config_field_couple_has_target(
-  struct yac_couple_config * couple_config,
+  struct yac_couple_config const * couple_config,
   struct yac_couple_config_field_couple const * field_couple,
   char const * field_name, char const * grid_name, char const * component_name) {
 
-  struct yac_couple_config_component * tgt_component =
+  struct yac_couple_config_component const * tgt_component =
     yac_couple_config_field_couple_get_target_component(
       couple_config, field_couple);
 
-  struct yac_couple_config_field * tgt_field =
+  struct yac_couple_config_field const * tgt_field =
     yac_couple_config_field_couple_get_target_field(
       couple_config, field_couple);
 
-  struct yac_couple_config_grid * tgt_grid =
+  struct yac_couple_config_grid const * tgt_grid =
     couple_config->grids + tgt_field->grid_idx;
 
   return !strcmp(tgt_component->name, component_name) &&

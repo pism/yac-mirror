@@ -326,7 +326,7 @@ void yac_couple_config_couple_append_or_merge_field_couple_from_definition(
     __FILE__, __LINE__, (ROUTINE))
 
 struct yac_interp_stack_config * yac_couple_config_couple_get_interp_stack(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -339,7 +339,7 @@ struct yac_interp_stack_config * yac_couple_config_couple_get_interp_stack(
 }
 
 int yac_couple_config_couple_mapping_on_source(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -352,7 +352,7 @@ int yac_couple_config_couple_mapping_on_source(
 }
 
 int yac_couple_config_couple_get_source_lag(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -365,7 +365,7 @@ int yac_couple_config_couple_get_source_lag(
 }
 
 int yac_couple_config_couple_get_target_lag(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -378,7 +378,7 @@ int yac_couple_config_couple_get_target_lag(
 }
 
 char const * yac_couple_config_couple_get_coupling_period(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -391,7 +391,7 @@ char const * yac_couple_config_couple_get_coupling_period(
 }
 
 enum yac_reduction_type yac_couple_config_couple_get_coupling_period_operation(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -405,7 +405,7 @@ enum yac_reduction_type yac_couple_config_couple_get_coupling_period_operation(
 }
 
 int yac_couple_config_couple_enforce_write_weight_file(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -418,7 +418,7 @@ int yac_couple_config_couple_enforce_write_weight_file(
 }
 
 char const * yac_couple_config_couple_get_weight_file_name(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -435,7 +435,7 @@ char const * yac_couple_config_couple_get_weight_file_name(
 }
 
 enum yac_weight_file_on_existing yac_couple_config_couple_get_weight_file_on_existing(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -448,7 +448,7 @@ enum yac_weight_file_on_existing yac_couple_config_couple_get_weight_file_on_exi
 }
 
 double yac_couple_config_couple_get_scale_factor(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -461,7 +461,7 @@ double yac_couple_config_couple_get_scale_factor(
 }
 
 double yac_couple_config_couple_get_scale_summand(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -474,7 +474,7 @@ double yac_couple_config_couple_get_scale_summand(
 }
 
 void yac_couple_config_couple_get_src_mask_names(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx,
   char const * const ** mask_names, size_t * num_mask_names) {
 
@@ -489,7 +489,7 @@ void yac_couple_config_couple_get_src_mask_names(
 }
 
 char const * yac_couple_config_couple_get_tgt_mask_name(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -502,7 +502,7 @@ char const * yac_couple_config_couple_get_tgt_mask_name(
 }
 
 char const * yac_couple_config_couple_get_yaxt_exchanger_name(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -516,7 +516,7 @@ char const * yac_couple_config_couple_get_yaxt_exchanger_name(
 
 struct yac_collection_selection const *
   yac_couple_config_couple_get_collection_selection(
-    struct yac_couple_config_couple * couple,
+    struct yac_couple_config_couple const * couple,
     size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
@@ -529,7 +529,7 @@ struct yac_collection_selection const *
 }
 
 int yac_couple_config_couple_get_use_raw_exchange(
-  struct yac_couple_config_couple * couple,
+  struct yac_couple_config_couple const * couple,
   size_t field_couple_idx) {
 
   CHECK_FIELD_COUPLE_IDX(
