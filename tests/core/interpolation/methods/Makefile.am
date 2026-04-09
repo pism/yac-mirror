@@ -5,6 +5,12 @@ endif
 
 TEST_EXTENSIONS = .x .sh
 
+test_PROGRAMS_ = \
+    test_interp_method_config_param.x
+
+# Build test programs:
+check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
+
 test_SCRIPTS_ = \
     test_interp_method_avg_parallel.sh \
     test_interp_method_callback_parallel.sh \
@@ -23,7 +29,7 @@ test_SCRIPTS_ = \
 
 if TEST_MPI
 
-check_PROGRAMS = \
+check_PROGRAMS += \
     test_interp_method_avg_parallel.x \
     test_interp_method_callback_parallel.x \
     test_interp_method_creep_parallel.x \

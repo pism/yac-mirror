@@ -4,6 +4,29 @@ libyac_core_interp_methods_a_SOURCES = \
     interp_method_config.c \
     interp_method_config.h \
     interp_method_config_internal.h \
+    config/interp_method_config_param.c \
+    config/interp_method_config_param.h \
+    config/interp_method_config_param_internal.h \
+    config/interp_method_config_param_bool.c \
+    config/interp_method_config_param_bool.h \
+    config/interp_method_config_param_dble.c \
+    config/interp_method_config_param_dble.h \
+    config/interp_method_config_param_angle.c \
+    config/interp_method_config_param_angle.h \
+    config/interp_method_config_param_distance.c \
+    config/interp_method_config_param_distance.h \
+    config/interp_method_config_param_enum.c \
+    config/interp_method_config_param_enum.h \
+    config/interp_method_config_param_int.c \
+    config/interp_method_config_param_int.h \
+    config/interp_method_config_param_list.c \
+    config/interp_method_config_param_list.h \
+    config/interp_method_config_param_oneof.c \
+    config/interp_method_config_param_oneof.h \
+    config/interp_method_config_param_str.c \
+    config/interp_method_config_param_str.h \
+    config/interp_method_config_param_struct.c \
+    config/interp_method_config_param_struct.h \
     interp_method.c \
     interp_method.h \
     interp_method_avg.c \
