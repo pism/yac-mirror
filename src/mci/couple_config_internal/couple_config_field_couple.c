@@ -616,7 +616,7 @@ int yac_couple_config_field_couple_get_field_role_from_field_idx(
     (field_couple->target.field_idx == field_idx);
 
   int field_role = YAC_EXCHANGE_TYPE_INVALID;
-  switch ((role_is_source << 0) && (role_is_target << 1)) {
+  switch ((role_is_source << 0) | (role_is_target << 1)) {
     case (0): // NONE = neither SOURCE nor TARGET
       field_role = YAC_EXCHANGE_TYPE_NONE;
       break;
@@ -626,7 +626,7 @@ int yac_couple_config_field_couple_get_field_role_from_field_idx(
     case (2): // TARGET
       field_role = YAC_EXCHANGE_TYPE_TARGET;
       break;
-    default: __attribute__((fallthrough)); // SOURCE and TARGET
+    default: break; // SOURCE and TARGET
   }
 
   return field_role;
