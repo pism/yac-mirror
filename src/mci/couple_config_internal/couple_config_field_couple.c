@@ -608,21 +608,25 @@ int yac_couple_config_field_couple_get_field_role_from_field_idx(
   struct yac_couple_config_field_couple const * field_couple,
   size_t component_idx, size_t field_idx) {
 
-  int field_role = YAC_EXCHANGE_TYPE_NONE;
-
-  int const role_is_source =
+  unsigned const role_is_source =
     (field_couple->source.component_idx == component_idx) &&
     (field_couple->source.field_idx == field_idx);
-  int const role_is_target =
+  unsigned const role_is_target =
     (field_couple->target.component_idx == component_idx) &&
     (field_couple->target.field_idx == field_idx);
 
-  if (role_is_source && role_is_target) {
-    field_role = YAC_EXCHANGE_TYPE_INVALID;
-  } else if (role_is_source) {
-    field_role = YAC_EXCHANGE_TYPE_SOURCE;
-  } else if (role_is_target) {
-    field_role = YAC_EXCHANGE_TYPE_TARGET;
+  int field_role = YAC_EXCHANGE_TYPE_INVALID;
+  switch ((role_is_source << 0) && (role_is_target << 1)) {
+    case (0): // NONE = neither SOURCE nor TARGET
+      field_role = YAC_EXCHANGE_TYPE_NONE;
+      break;
+    case (1): // SOURCE
+      field_role = YAC_EXCHANGE_TYPE_SOURCE;
+      break;
+    case (2): // TARGET
+      field_role = YAC_EXCHANGE_TYPE_TARGET;
+      break;
+    default: __attribute__((fallthrough)); // SOURCE and TARGET
   }
 
   return field_role;
