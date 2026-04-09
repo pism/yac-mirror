@@ -270,8 +270,10 @@ int yac_couple_config_couple_get_field_role_from_field_idx(
   }
 
   /**
-   * TODO: Add low level assertion, but this would shadow high level error in
-   *       couple_config.c call-site of this function
+   * TODO: Add lower level assertion here.
+   *       Until https://gitlab.dkrz.de/YAC/YAC-dev/-/issues/187 is resolved
+   *       this would shadow higher-level error in couple_config.c calling this
+   *       function.
    */
   // YAC_ASSERT_F(
   //   field_role_temp != YAC_EXCHANGE_TYPE_INVALID,
