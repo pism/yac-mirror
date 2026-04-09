@@ -99,48 +99,6 @@ int yac_couple_config_field_couple_compare(
   void const * a, void const * b);
 
 /**
- * Get source component of a field couple.
- *
- * @param[in] couple_config Coupling configuration.
- * @param[in] field_couple  Field couple.
- *
- * @return Source component.
- */
-struct yac_couple_config_component const *
-  yac_couple_config_field_couple_get_source_component(
-    struct yac_couple_config const * couple_config,
-    struct yac_couple_config_field_couple const * field_couple);
-
-/**
- * Get source field of a field couple.
- *
- * @param[in] couple_config Coupling configuration.
- * @param[in] field_couple  Field couple.
- *
- * @return Source field.
- */
-struct yac_couple_config_field const *
-  yac_couple_config_field_couple_get_source_field(
-    struct yac_couple_config const * couple_config,
-    struct yac_couple_config_field_couple const * field_couple);
-
-/**
- * Check if source of a field couple matches given field and component names.
- *
- * @param[in] couple_config Coupling configuration.
- * @param[in] field_couple  Field couple.
- * @param[in] field_name    Field name.
- * @param[in] grid_name     Grid name.
- * @param[in] component_name Component name.
- *
- * @return Non-zero if the source matches.
- */
-int yac_couple_config_field_couple_has_source(
-  struct yac_couple_config const * couple_config,
-  struct yac_couple_config_field_couple const * field_couple,
-  char const * field_name, char const * grid_name, char const * component_name);
-
-/**
  * Get target component of a field couple.
  *
  * @param[in] couple_config Coupling configuration.
