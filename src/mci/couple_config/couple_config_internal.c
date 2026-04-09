@@ -56,9 +56,10 @@ void yac_couple_config_sync_string(
 }
 
 void yac_couple_config_sync_flag_value(
-  char const * flag_value_name, enum flag_value * flag, MPI_Comm comm) {
+  char const * flag_value_name, enum yac_couple_config_flag_value * flag,
+  MPI_Comm comm) {
 
-  int int_flag = (*flag == FLAG_UNSET)?INT_MAX:((int)*flag);
+  int int_flag = (*flag == YAC_COUPLE_CONFIG_FLAG_UNSET)?INT_MAX:((int)*flag);
 
   // broadcast flag value
   yac_mpi_call(
@@ -70,11 +71,13 @@ void yac_couple_config_sync_flag_value(
 
   // check for consistency
   YAC_ASSERT_F(
-    (*flag == FLAG_UNSET) || ((int)(*flag) == int_flag),
-    "ERROR(yac_couple_config_sync_flag_value): inconsistent \"%s\"-flag definition "
-    "(%s != %s)", flag_value_name, ((int_flag == FLAG_TRUE)?"TRUE":"FALSE"),
-    ((*flag == FLAG_TRUE)?"TRUE":"FALSE"));
+    (*flag == YAC_COUPLE_CONFIG_FLAG_UNSET) || ((int)(*flag) == int_flag),
+    "ERROR(yac_couple_config_sync_flag_value): "
+    "inconsistent \"%s\"-flag definition (%s != %s)",
+    flag_value_name,
+    ((int_flag == YAC_COUPLE_CONFIG_FLAG_TRUE)?"TRUE":"FALSE"),
+    ((*flag == YAC_COUPLE_CONFIG_FLAG_TRUE)?"TRUE":"FALSE"));
 
   // update flag
-  *flag = (enum flag_value)int_flag;
+  *flag = (enum yac_couple_config_flag_value)int_flag;
 }

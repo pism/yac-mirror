@@ -67,7 +67,7 @@ static void yac_couple_config_unpack_config_output(
   config_output->type = (enum yac_text_filetype)filetype_int;
   config_output->ref =
     yac_string_unpack(buffer, buffer_size, position, comm);
-  config_output->include_definitions = FLAG_UNSET;
+  config_output->include_definitions = YAC_COUPLE_CONFIG_FLAG_UNSET;
 }
 
 static int yac_couple_config_config_output_compare(
@@ -125,11 +125,13 @@ struct yac_dist_merge_vtable
      .merge = yac_couple_config_config_output_merge,
      .free_data = (void (*)(void *))yac_couple_config_config_output_free};
 
-enum flag_value yac_couple_config_config_output_get_include_definitions(
+enum yac_couple_config_flag_value yac_couple_config_config_output_get_include_definitions(
   struct yac_couple_config_config_output const * config_output) {
-  enum flag_value include_definitions = FLAG_FALSE; // default value
-  if (config_output->include_definitions != FLAG_UNSET)
+  enum yac_couple_config_flag_value include_definitions =
+    YAC_COUPLE_CONFIG_FLAG_FALSE; // default value
+  if (config_output->include_definitions != YAC_COUPLE_CONFIG_FLAG_UNSET) {
     include_definitions = config_output->include_definitions;
+  }
   return include_definitions;
 }
 

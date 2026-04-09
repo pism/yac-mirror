@@ -10,10 +10,10 @@
 #include "couple_config.h"
 #include "yac.h"
 
-enum flag_value {
-  FLAG_FALSE = 0,
-  FLAG_TRUE = 1,
-  FLAG_UNSET,
+enum yac_couple_config_flag_value {
+  YAC_COUPLE_CONFIG_FLAG_FALSE = 0,
+  YAC_COUPLE_CONFIG_FLAG_TRUE = 1,
+  YAC_COUPLE_CONFIG_FLAG_UNSET,
 };
 
 /**
@@ -39,7 +39,7 @@ struct yac_couple_config {
   struct yac_couple_config_couple * couples;
   size_t num_couples;
 
-  enum flag_value missing_definition_is_fatal;
+  enum yac_couple_config_flag_value missing_definition_is_fatal;
 };
 
 /**
@@ -60,6 +60,7 @@ void yac_couple_config_sync_string(
  * @param[in]     comm            MPI communicator.
  */
 void yac_couple_config_sync_flag_value(
-  char const * flag_value_name, enum flag_value * flag, MPI_Comm comm);
+  char const * flag_value_name, enum yac_couple_config_flag_value * flag,
+  MPI_Comm comm);
 
 #endif

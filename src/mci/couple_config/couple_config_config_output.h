@@ -13,7 +13,8 @@ struct yac_couple_config_config_output {
   char const * ref;                    //< name of the synchronization location
                                        //< at which this file is to be written
                                        //< out
-  enum flag_value include_definitions; //< include debug definitions
+  enum yac_couple_config_flag_value
+                  include_definitions; //< include debug definitions
                                        //< (components, grids, and fields)
 };
 
@@ -28,13 +29,14 @@ void yac_couple_config_config_outputs_free_all(
 
 /**
  * Get the include_definitions flag from a config output entry,
- * returning FLAG_FALSE as the default when the flag is unset.
+ * returning YAC_COUPLE_CONFIG_FLAG_FALSE as the default when the flag is unset.
  *
  * @param[in] config_output Config output entry.
  * @return include_definitions flag value.
  */
-enum flag_value yac_couple_config_config_output_get_include_definitions(
-  struct yac_couple_config_config_output const * config_output);
+enum yac_couple_config_flag_value
+  yac_couple_config_config_output_get_include_definitions(
+    struct yac_couple_config_config_output const * config_output);
 
 /**
  * Synchronize and merge all config output entries across ranks.

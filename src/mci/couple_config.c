@@ -60,7 +60,7 @@ struct yac_couple_config * yac_couple_config_new() {
   couple_config->couples = NULL;
   couple_config->num_couples = 0;
 
-  couple_config->missing_definition_is_fatal = FLAG_UNSET;
+  couple_config->missing_definition_is_fatal = YAC_COUPLE_CONFIG_FLAG_UNSET;
 
   return couple_config;
 }
@@ -315,10 +315,14 @@ int yac_couple_config_get_missing_definition_is_fatal(
   struct yac_couple_config const * couple_config) {
 
   switch(couple_config->missing_definition_is_fatal) {
-    case(FLAG_FALSE): return 0;
-    case(FLAG_TRUE): return 1;
+    case(YAC_COUPLE_CONFIG_FLAG_FALSE):
+      return 0;
+    case(YAC_COUPLE_CONFIG_FLAG_TRUE):
+      return 1;
     default:
-    case(FLAG_UNSET): return MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE;
+      __attribute__((fallthrough));
+    case(YAC_COUPLE_CONFIG_FLAG_UNSET):
+      return MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE;
   }
 }
 
@@ -326,17 +330,21 @@ void yac_couple_config_set_missing_definition_is_fatal(
   struct yac_couple_config * couple_config,
   int missing_definition_is_fatal) {
 
-  enum flag_value user_value =
-    (missing_definition_is_fatal != 0)?FLAG_TRUE:FLAG_FALSE;
+  enum yac_couple_config_flag_value user_value =
+    (missing_definition_is_fatal != 0)
+      ? YAC_COUPLE_CONFIG_FLAG_TRUE
+      : YAC_COUPLE_CONFIG_FLAG_FALSE;
 
   YAC_ASSERT_F(
-    (couple_config->missing_definition_is_fatal == FLAG_UNSET) ||
+    (couple_config->missing_definition_is_fatal ==
+       YAC_COUPLE_CONFIG_FLAG_UNSET) ||
     (couple_config->missing_definition_is_fatal == user_value),
     "ERROR(yac_couple_config_set_missing_definition_is_fatal): "
     "inconsistent setting of \"missing_definition_is_fatal\"-flag "
     "(old: %s new: %s)",
-    (couple_config->missing_definition_is_fatal == FLAG_TRUE)?"TRUE":"FALSE",
-    (user_value == FLAG_TRUE)?"TRUE":"FALSE");
+    (couple_config->missing_definition_is_fatal == YAC_COUPLE_CONFIG_FLAG_TRUE)
+      ? "TRUE" : "FALSE",
+    (user_value == YAC_COUPLE_CONFIG_FLAG_TRUE) ? "TRUE" : "FALSE");
 
   couple_config->missing_definition_is_fatal = user_value;
 }
@@ -1345,7 +1353,7 @@ void yac_couple_config_sync(
           break;
       }
 
-      enum flag_value include_definitions =
+      enum yac_couple_config_flag_value include_definitions =
         yac_couple_config_config_output_get_include_definitions(config_output);
       char * str_couple_config =
         yac_yaml_emit_coupling(
@@ -1409,7 +1417,7 @@ void yac_couple_config_set_config_output_filename(
     couple_config->num_config_outputs].ref = xstrdup(ref);
   couple_config->config_outputs[
     couple_config->num_config_outputs].include_definitions =
-      (enum flag_value)(include_definitions != 0);
+      (enum yac_couple_config_flag_value)(include_definitions != 0);
   couple_config->num_config_outputs++;
 }
 
