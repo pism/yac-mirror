@@ -322,6 +322,31 @@ int yac_couple_config_component_field_is_valid(
          (field->timestep != NULL);
 }
 
+size_t yac_couple_config_component_get_field_collection_size_by_idx(
+  struct yac_couple_config_component const * component,
+  size_t field_idx) {
+
+  CHECK_FIELD_IDX(
+    component, field_idx,
+    "yac_couple_config_component_get_field_collection_size_by_idx");
+
+  return component->fields[field_idx].collection_size;
+}
+
+double
+  yac_couple_config_component_get_field_frac_mask_fallback_value_by_idx(
+    struct yac_couple_config_component const * component,
+    size_t field_idx) {
+
+  CHECK_FIELD_IDX(
+    component, field_idx,
+    "yac_couple_config_component_"
+    "get_field_frac_mask_fallback_value_by_idx");
+
+  return yac_couple_config_field_get_frac_mask_fallback_value(
+    component->fields + field_idx);
+}
+
 char const * yac_couple_config_component_get_field_timestep(
   struct yac_couple_config_component const * component,
   size_t grid_idx, char const * field_name) {

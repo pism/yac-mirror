@@ -218,4 +218,29 @@ int yac_couple_config_component_field_is_valid(
   struct yac_couple_config_component const * component,
   size_t field_idx);
 
+/**
+ * Return the collection size of a field identified by index.
+ *
+ * @param[in] component Component.
+ * @param[in] field_idx Field index.
+ *
+ * @return Collection size.
+ */
+size_t yac_couple_config_component_get_field_collection_size_by_idx(
+  struct yac_couple_config_component const * component,
+  size_t field_idx);
+
+/**
+ * Return the fractional mask fallback value of a field identified by index.
+ *
+ * @param[in] component Component.
+ * @param[in] field_idx Field index.
+ *
+ * @return Fractional mask fallback value.
+ */
+double
+  yac_couple_config_component_get_field_frac_mask_fallback_value_by_idx(
+    struct yac_couple_config_component const * component,
+    size_t field_idx);
+
 #endif // COUPLE_CONFIG_COMPONENT_H

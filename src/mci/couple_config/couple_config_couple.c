@@ -540,3 +540,86 @@ int yac_couple_config_couple_get_use_raw_exchange(
 
   return field_couple->use_raw_exchange;
 }
+
+size_t yac_couple_config_couple_get_source_component_idx(
+  struct yac_couple_config_couple const * couple,
+  size_t field_couple_idx) {
+
+  CHECK_FIELD_COUPLE_IDX(
+    couple, field_couple_idx,
+    "yac_couple_config_couple_get_source_component_idx");
+
+  struct yac_couple_config_field_couple const * field_couple =
+    couple->field_couples + field_couple_idx;
+
+  return field_couple->source.component_idx;
+}
+
+size_t yac_couple_config_couple_get_source_field_idx(
+  struct yac_couple_config_couple const * couple,
+  size_t field_couple_idx) {
+
+  CHECK_FIELD_COUPLE_IDX(
+    couple, field_couple_idx,
+    "yac_couple_config_couple_get_source_field_idx");
+
+  struct yac_couple_config_field_couple const * field_couple =
+    couple->field_couples + field_couple_idx;
+
+  return field_couple->source.field_idx;
+}
+
+size_t yac_couple_config_couple_get_target_component_idx(
+  struct yac_couple_config_couple const * couple,
+  size_t field_couple_idx) {
+
+  CHECK_FIELD_COUPLE_IDX(
+    couple, field_couple_idx,
+    "yac_couple_config_couple_get_target_component_idx");
+
+  struct yac_couple_config_field_couple const * field_couple =
+    couple->field_couples + field_couple_idx;
+
+  return field_couple->target.component_idx;
+}
+
+size_t yac_couple_config_couple_get_target_field_idx(
+  struct yac_couple_config_couple const * couple,
+  size_t field_couple_idx) {
+
+  CHECK_FIELD_COUPLE_IDX(
+    couple, field_couple_idx,
+    "yac_couple_config_couple_get_target_field_idx");
+
+  struct yac_couple_config_field_couple const * field_couple =
+    couple->field_couples + field_couple_idx;
+
+  return field_couple->target.field_idx;
+}
+
+size_t yac_couple_config_couple_find_field_couple_with_target(
+  struct yac_couple_config_couple const * couple,
+  struct yac_couple_config const * couple_config,
+  char const * tgt_field_name, char const * tgt_grid_name,
+  char const * tgt_comp_name) {
+
+  size_t result = SIZE_MAX;
+  for (size_t i = 0; i < couple->num_field_couples; ++i) {
+    struct yac_couple_config_field_couple const * field_couple =
+      couple->field_couples + i;
+    if (yac_couple_config_field_couple_has_target(
+          couple_config, field_couple,
+          tgt_field_name, tgt_grid_name, tgt_comp_name)) {
+      YAC_ASSERT_F(
+        result == SIZE_MAX,
+        "ERROR(yac_couple_config_couple_"
+        "find_field_couple_with_target): "
+        "multiple field couples with the same target "
+        "(component: \"%s\" grid: \"%s\" "
+        "field: \"%s\")",
+        tgt_comp_name, tgt_grid_name, tgt_field_name);
+      result = i;
+    }
+  }
+  return result;
+}

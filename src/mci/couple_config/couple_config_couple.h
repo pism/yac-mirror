@@ -367,4 +367,72 @@ int yac_couple_config_couple_get_use_raw_exchange(
   struct yac_couple_config_couple const * couple,
   size_t field_couple_idx);
 
+/**
+ * Get source component index for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Source component index.
+ */
+size_t yac_couple_config_couple_get_source_component_idx(
+  struct yac_couple_config_couple const * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get source field index for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Source field index.
+ */
+size_t yac_couple_config_couple_get_source_field_idx(
+  struct yac_couple_config_couple const * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get target component index for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Target component index.
+ */
+size_t yac_couple_config_couple_get_target_component_idx(
+  struct yac_couple_config_couple const * couple,
+  size_t field_couple_idx);
+
+/**
+ * Get target field index for a field couple of this couple.
+ *
+ * @param[in] couple           Couple.
+ * @param[in] field_couple_idx Field couple index.
+ *
+ * @return Target field index.
+ */
+size_t yac_couple_config_couple_get_target_field_idx(
+  struct yac_couple_config_couple const * couple,
+  size_t field_couple_idx);
+
+/**
+ * Find a field couple within a couple whose target matches the given
+ * field, grid, and component names. Returns SIZE_MAX if no match is found.
+ *
+ * Asserts that at most one field couple matches.
+ *
+ * @param[in] couple         Couple to search in.
+ * @param[in] couple_config  Coupling configuration.
+ * @param[in] tgt_field_name Target field name.
+ * @param[in] tgt_grid_name  Target grid name.
+ * @param[in] tgt_comp_name  Target component name.
+ *
+ * @return Field couple index, or SIZE_MAX if not found.
+ */
+size_t yac_couple_config_couple_find_field_couple_with_target(
+  struct yac_couple_config_couple const * couple,
+  struct yac_couple_config const * couple_config,
+  char const * tgt_field_name, char const * tgt_grid_name,
+  char const * tgt_comp_name);
+
 #endif // YAC_COUPLE_CONFIG_COUPLE_H
