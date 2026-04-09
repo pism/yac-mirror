@@ -320,7 +320,6 @@ int yac_couple_config_get_missing_definition_is_fatal(
     case(YAC_COUPLE_CONFIG_FLAG_TRUE):
       return 1;
     default:
-      __attribute__((fallthrough));
     case(YAC_COUPLE_CONFIG_FLAG_UNSET):
       return MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE;
   }
