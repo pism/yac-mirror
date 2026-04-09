@@ -36,9 +36,10 @@ int const YAC_LOCATION_CELL   = YAC_LOC_CELL;
 int const YAC_LOCATION_CORNER = YAC_LOC_CORNER;
 int const YAC_LOCATION_EDGE   = YAC_LOC_EDGE;
 
-int const YAC_EXCHANGE_TYPE_NONE   = NOTHING;
-int const YAC_EXCHANGE_TYPE_SOURCE = SOURCE;
-int const YAC_EXCHANGE_TYPE_TARGET = TARGET;
+int const YAC_EXCHANGE_TYPE_INVALID = INVALID;
+int const YAC_EXCHANGE_TYPE_NONE    = NOTHING;
+int const YAC_EXCHANGE_TYPE_SOURCE  = SOURCE;
+int const YAC_EXCHANGE_TYPE_TARGET  = TARGET;
 
 int const YAC_ACTION_NONE               = NONE;
 int const YAC_ACTION_REDUCTION          = REDUCTION;
@@ -2683,6 +2684,13 @@ void yac_get_raw_frac ( int const field_id,
     yac_unique_id_to_pointer(field_id, "field_id");
   enum yac_field_exchange_type field_role =
     yac_get_coupling_field_exchange_type(cpl_field);
+
+  YAC_ASSERT_F(
+    field_role != INVALID,
+    "ERROR(yac_get_raw_frac): invalid field exchange type for field \"%s\"",
+    yac_get_coupling_field_name(cpl_field)
+  )
+
   if (field_role == NOTHING) return;
 
   YAC_ASSERT_F(

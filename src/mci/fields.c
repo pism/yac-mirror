@@ -73,7 +73,7 @@ yac_coupling_field_new(char const * field_name, char const * component_name,
   cpl_field->num_interp_fields = (size_t)num_interp_fields;
   cpl_field->collection_size   = collection_size;
   cpl_field->timestep          = xstrdup(timestep);
-  cpl_field->exchange_type     = NOTHING;
+  cpl_field->exchange_type     = NOTHING;  // TODO: or INVALID?
 
   if (num_interp_fields != 0) {
 

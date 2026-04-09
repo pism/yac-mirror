@@ -15,6 +15,7 @@ extern int const YAC_LOCATION_CELL;
 extern int const YAC_LOCATION_CORNER;
 extern int const YAC_LOCATION_EDGE;
 
+extern int const YAC_EXCHANGE_TYPE_INVALID;
 extern int const YAC_EXCHANGE_TYPE_NONE;
 extern int const YAC_EXCHANGE_TYPE_SOURCE;
 extern int const YAC_EXCHANGE_TYPE_TARGET;

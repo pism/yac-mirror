@@ -10,6 +10,7 @@
 // general coupling field struct
 
 enum yac_field_exchange_type {
+  INVALID = -1,
   NOTHING = 0,
   SOURCE  = 1,
   TARGET  = 2,

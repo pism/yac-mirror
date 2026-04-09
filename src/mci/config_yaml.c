@@ -288,6 +288,7 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(target, TARGET),
   DEF_NAME_TYPE_PAIR(source, SOURCE),
   DEF_NAME_TYPE_PAIR(nothing, NOTHING))
+  // TODO: add INVALID?
 
 DEF_NAME_TYPE_PAIRS(
   yaml_comp_grid_names_keys,
