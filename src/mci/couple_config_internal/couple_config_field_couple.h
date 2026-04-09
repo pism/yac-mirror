@@ -12,10 +12,6 @@
 #include "couple_config_internal.h"
 #include "yac.h"
 
-enum {
-  YAC_EXCHANGE_TYPE_INVALID = -1,
-};
-
 /**
  * Describes a coupling between two fields in the coupling configuration.
  *
