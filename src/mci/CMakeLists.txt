@@ -5,13 +5,13 @@
 add_library(
   yac_mci
   component.c
-  couple_config/couple_config_component.c
-  couple_config/couple_config_config_output.c
-  couple_config/couple_config_couple.c
-  couple_config/couple_config_field_couple.c
-  couple_config/couple_config_field.c
-  couple_config/couple_config_grid.c
-  couple_config/couple_config_internal.c
+  couple_config_internal/couple_config_component.c
+  couple_config_internal/couple_config_config_output.c
+  couple_config_internal/couple_config_couple.c
+  couple_config_internal/couple_config_field_couple.c
+  couple_config_internal/couple_config_field.c
+  couple_config_internal/couple_config_grid.c
+  couple_config_internal/couple_config_internal.c
   config_yaml.c
   couple_config.c
   dist_merge.c

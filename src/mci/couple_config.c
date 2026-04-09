@@ -16,11 +16,11 @@
 #include <mpi.h>
 
 #include "couple_config.h"
-#include "couple_config/couple_config_component.h"
-#include "couple_config/couple_config_config_output.h"
-#include "couple_config/couple_config_couple.h"
-#include "couple_config/couple_config_grid.h"
-#include "couple_config/couple_config_internal.h"
+#include "couple_config_internal/couple_config_component.h"
+#include "couple_config_internal/couple_config_config_output.h"
+#include "couple_config_internal/couple_config_couple.h"
+#include "couple_config_internal/couple_config_grid.h"
+#include "couple_config_internal/couple_config_internal.h"
 #include "yac_mpi_common.h"
 #include "yac.h"
 #include "mtime_calendar.h"

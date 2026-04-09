@@ -73,6 +73,13 @@ for this project to ensure consistency, readability, and maintainability.
     "ERROR(routine_name): message %s %d",
     string_arg, int_arg);
   \endcode
+- When a module uses a subfolder for internal implementation
+  files, the folder should be named with an `_internal` suffix
+  (e.g. `couple_config_internal/`). Headers inside such a
+  folder are implicitly internal and must only be included by
+  other files within the same folder or by the module's own
+  source files directly above it. They must not be included
+  from outside the module.
 
 \subsection style_F_coding_conventions Fortran
 - Use lowercase for keywords such as `subroutine`, `implicit none`, etc.
