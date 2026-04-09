@@ -27,6 +27,16 @@ void yac_couple_config_config_outputs_free_all(
   struct yac_couple_config * couple_config);
 
 /**
+ * Get the include_definitions flag from a config output entry,
+ * returning FLAG_FALSE as the default when the flag is unset.
+ *
+ * @param[in] config_output Config output entry.
+ * @return include_definitions flag value.
+ */
+enum flag_value yac_couple_config_config_output_get_include_definitions(
+  struct yac_couple_config_config_output const * config_output);
+
+/**
  * Synchronize and merge all config output entries across ranks.
  *
  * @param[in,out] couple_config Coupling configuration.

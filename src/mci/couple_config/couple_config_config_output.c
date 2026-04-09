@@ -125,6 +125,14 @@ struct yac_dist_merge_vtable
      .merge = yac_couple_config_config_output_merge,
      .free_data = (void (*)(void *))yac_couple_config_config_output_free};
 
+enum flag_value yac_couple_config_config_output_get_include_definitions(
+  struct yac_couple_config_config_output const * config_output) {
+  enum flag_value include_definitions = FLAG_FALSE; // default value
+  if (config_output->include_definitions != FLAG_UNSET)
+    include_definitions = config_output->include_definitions;
+  return include_definitions;
+}
+
 void yac_couple_config_merge_config_output(
   struct yac_couple_config * couple_config, MPI_Comm comm) {
 

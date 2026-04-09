@@ -1345,9 +1345,8 @@ void yac_couple_config_sync(
           break;
       }
 
-      enum flag_value include_definitions = FLAG_FALSE; // default value
-      if (config_output->include_definitions != FLAG_UNSET)
-        include_definitions = config_output->include_definitions;
+      enum flag_value include_definitions =
+        yac_couple_config_config_output_get_include_definitions(config_output);
       char * str_couple_config =
         yac_yaml_emit_coupling(
           couple_config, emit_flags, (int)include_definitions);
