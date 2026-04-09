@@ -269,6 +269,16 @@ int yac_couple_config_couple_get_field_role_from_field_idx(
     field_role = field_role_temp;
   }
 
+  /**
+   * TODO: Add low level assertion, but this would shadow high level error in
+   *       couple_config.c call-site of this function
+   */
+  // YAC_ASSERT_F(
+  //   field_role_temp != YAC_EXCHANGE_TYPE_INVALID,
+  //   "ERROR(yac_couple_config_couple_get_field_role_from_field_idx): "
+  //   "field cannot be source and target at the same time "
+  //   "(component_idx: %zu, field_idx: %zu)", component_idx, field_idx)
+
   return field_role;
 }
 
