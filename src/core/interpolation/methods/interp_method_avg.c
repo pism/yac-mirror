@@ -1013,34 +1013,34 @@ static void delete_avg(struct interp_method * method) {
 // --- Modular config struct and vtable for CHECK method ---
 
 /**
- * @brief Concrete implementation of \ref interp_method_config for the
+ * @brief Concrete implementation of \ref yac_interp_method_config for the
  *        AVG method.
  *
  * The first entry must be a pointer to the vtable
- * (\ref interp_method_config_vtable `struct interp_method_config_vtable const *vtable;`).
+ * (\ref interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
  * This struct provides the method-specific configuration for the AVG
  * interpolation method.
  */
-struct interp_method_config_avg {
+struct yac_interp_method_config_avg {
   //!> vtable pointer, must be first entry
-  struct interp_method_config_vtable const *vtable;
+  struct yac_interp_method_config_vtable const *vtable;
   //!> method-specific configuration
   struct yac_interp_method_avg_config config;
 };
 
 static void config_avg_delete(
-  struct interp_method_config *config) {
+  struct yac_interp_method_config *config) {
   free(config);
 }
 
-static struct interp_method_config *config_avg_copy(
-  const struct interp_method_config *config) {
+static struct yac_interp_method_config *config_avg_copy(
+  const struct yac_interp_method_config *config) {
   DEF_INTERP_METHOD_CONFIG_TYPE(avg)
-  struct interp_method_config_avg *copy =
+  struct yac_interp_method_config_avg *copy =
     xmalloc(sizeof(*copy));
   copy->vtable = config_avg->vtable;
   copy->config = config_avg->config;
-  return (struct interp_method_config *)copy;
+  return (struct yac_interp_method_config *)copy;
 }
 
 static int config_avg_compare(
@@ -1055,7 +1055,7 @@ static int config_avg_compare(
 
 // Returns the MPI pack size for an avg config
 static size_t config_avg_get_pack_size(
-  struct interp_method_config const *config, MPI_Comm comm) {
+  struct yac_interp_method_config const *config, MPI_Comm comm) {
   UNUSED(config);
   int int_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
@@ -1065,7 +1065,7 @@ static size_t config_avg_get_pack_size(
 
 // Packs an avg config into a buffer
 static void config_avg_pack(
-  struct interp_method_config const *config,
+  struct yac_interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   DEF_INTERP_METHOD_CONFIG_TYPE(avg)
   int weight_type = (int)config_avg->config.weight_type;
@@ -1081,7 +1081,7 @@ static void config_avg_pack(
 
 // Returns a pointer to the internal config struct (const)
 static void const *config_avg_get(
-  struct interp_method_config const *config) {
+  struct yac_interp_method_config const *config) {
   DEF_INTERP_METHOD_CONFIG_TYPE(avg)
   return &config_avg->config;
 }
@@ -1093,14 +1093,14 @@ static enum yac_interpolation_list config_avg_get_type() {
 
 // Generate interp_method instance from config
 static struct interp_method * config_avg_generate(
-  struct interp_method_config const *config) {
+  struct yac_interp_method_config const *config) {
   DEF_INTERP_METHOD_CONFIG_TYPE(avg)
   return yac_interp_method_avg_new(
     config_avg->config.weight_type,
     config_avg->config.partial_coverage);
 }
 
-static struct interp_method_config_vtable interp_method_config_vtable_avg = {
+static struct yac_interp_method_config_vtable interp_method_config_vtable_avg = {
   .delete = config_avg_delete,
   .copy = config_avg_copy,
   .compare = config_avg_compare,
@@ -1111,19 +1111,19 @@ static struct interp_method_config_vtable interp_method_config_vtable_avg = {
   .generate = config_avg_generate
 };
 
-struct interp_method_config * yac_interp_method_config_avg_new(
+struct yac_interp_method_config * yac_interp_method_config_avg_new(
   struct yac_interp_method_avg_config const *config) {
-  struct interp_method_config_avg * config_avg =
+  struct yac_interp_method_config_avg * config_avg =
     xmalloc(1 * sizeof(*config_avg));
   config_avg->vtable = &interp_method_config_vtable_avg;
   config_avg->config = *config;
-  return (struct interp_method_config *)config_avg;
+  return (struct yac_interp_method_config *)config_avg;
 }
 
 // Unpacks an avg config from a buffer
-struct interp_method_config *interp_method_config_avg_unpack(
+struct yac_interp_method_config *interp_method_config_avg_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct interp_method_config_avg *config_avg =
+  struct yac_interp_method_config_avg *config_avg =
     xmalloc(sizeof(*config_avg));
   config_avg->vtable = &interp_method_config_vtable_avg;
   int weight_type;
@@ -1136,6 +1136,6 @@ struct interp_method_config *interp_method_config_avg_unpack(
     MPI_Unpack(
       buffer, buffer_size, position, &config_avg->config.partial_coverage, 1,
       MPI_INT, comm), comm);
-  return (struct interp_method_config *)config_avg;
+  return (struct yac_interp_method_config *)config_avg;
 }
 

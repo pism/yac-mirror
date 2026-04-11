@@ -442,34 +442,34 @@ static void delete_ncc(struct interp_method * method) {
 // --- Modular config struct and vtable for NCC method ---
 
 /**
- * @brief Concrete implementation of \ref interp_method_config for the
+ * @brief Concrete implementation of \ref yac_interp_method_config for the
  *        NCC method.
  *
  * The first entry must be a pointer to the vtable
- * (\ref interp_method_config_vtable `struct interp_method_config_vtable const *vtable;`).
+ * (\ref interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
  * This struct provides the method-specific configuration for the NCC
  * interpolation method.
  */
-struct interp_method_config_ncc {
+struct yac_interp_method_config_ncc {
   //!> vtable pointer, must be first entry
-  struct interp_method_config_vtable const *vtable;
+  struct yac_interp_method_config_vtable const *vtable;
   //!> method-specific configuration
   struct yac_interp_method_ncc_config config;
 };
 
 static void config_ncc_delete(
-  struct interp_method_config *config) {
+  struct yac_interp_method_config *config) {
   free(config);
 }
 
-static struct interp_method_config * config_ncc_copy(
-  const struct interp_method_config *config) {
+static struct yac_interp_method_config * config_ncc_copy(
+  const struct yac_interp_method_config *config) {
   DEF_INTERP_METHOD_CONFIG_TYPE(ncc)
-  struct interp_method_config_ncc *copy =
+  struct yac_interp_method_config_ncc *copy =
     xmalloc(sizeof(*copy));
   copy->vtable = config_ncc->vtable;
   copy->config = config_ncc->config;
-  return (struct interp_method_config *)copy;
+  return (struct yac_interp_method_config *)copy;
 }
 
 static int config_ncc_compare(
@@ -485,7 +485,7 @@ static int config_ncc_compare(
 
 // Returns the MPI pack size for an ncc config
 static size_t config_ncc_get_pack_size(
-  struct interp_method_config const *config, MPI_Comm comm) {
+  struct yac_interp_method_config const *config, MPI_Comm comm) {
   UNUSED(config);
   int int_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
@@ -495,7 +495,7 @@ static size_t config_ncc_get_pack_size(
 
 // Packs an ncc config into a buffer
 static void config_ncc_pack(
-  struct interp_method_config const *config,
+  struct yac_interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   DEF_INTERP_METHOD_CONFIG_TYPE(ncc)
   int weight_type = (int)config_ncc->config.weight_type;
@@ -510,7 +510,7 @@ static void config_ncc_pack(
 
 // Returns a pointer to the internal config struct (const)
 static void const *config_ncc_get(
-  struct interp_method_config const *config) {
+  struct yac_interp_method_config const *config) {
   DEF_INTERP_METHOD_CONFIG_TYPE(ncc)
   return &config_ncc->config;
 }
@@ -521,15 +521,15 @@ static enum yac_interpolation_list config_ncc_get_type() {
 }
 
 static struct interp_method * config_ncc_generate(
-  struct interp_method_config const *config) {
-  const struct interp_method_config_ncc *config_ncc =
-    (const struct interp_method_config_ncc *)config;
+  struct yac_interp_method_config const *config) {
+  const struct yac_interp_method_config_ncc *config_ncc =
+    (const struct yac_interp_method_config_ncc *)config;
   return yac_interp_method_ncc_new(
     config_ncc->config.weight_type,
     config_ncc->config.partial_coverage);
 }
 
-static struct interp_method_config_vtable interp_method_config_vtable_ncc = {
+static struct yac_interp_method_config_vtable interp_method_config_vtable_ncc = {
   .delete = config_ncc_delete,
   .copy = config_ncc_copy,
   .compare = config_ncc_compare,
@@ -540,19 +540,19 @@ static struct interp_method_config_vtable interp_method_config_vtable_ncc = {
   .generate = config_ncc_generate
 };
 
-struct interp_method_config * yac_interp_method_config_ncc_new(
+struct yac_interp_method_config * yac_interp_method_config_ncc_new(
   struct yac_interp_method_ncc_config const *config) {
-  struct interp_method_config_ncc * config_ncc =
+  struct yac_interp_method_config_ncc * config_ncc =
     xmalloc(1 * sizeof(*config_ncc));
   config_ncc->vtable = &interp_method_config_vtable_ncc;
   config_ncc->config = *config;
-  return (struct interp_method_config *)config_ncc;
+  return (struct yac_interp_method_config *)config_ncc;
 }
 
 // Unpacks an ncc config from a buffer
-struct interp_method_config *interp_method_config_ncc_unpack(
+struct yac_interp_method_config *interp_method_config_ncc_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct interp_method_config_ncc *config_ncc =
+  struct yac_interp_method_config_ncc *config_ncc =
     xmalloc(sizeof(*config_ncc));
   config_ncc->vtable = &interp_method_config_vtable_ncc;
   int weight_type;
@@ -564,5 +564,5 @@ struct interp_method_config *interp_method_config_ncc_unpack(
     MPI_Unpack(
       buffer, buffer_size, position, &config_ncc->config.partial_coverage, 1,
       MPI_INT, comm), comm);
-  return (struct interp_method_config *)config_ncc;
+  return (struct yac_interp_method_config *)config_ncc;
 }

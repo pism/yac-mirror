@@ -8,27 +8,27 @@
 #include <mpi.h>
 #include "interpolation/interp_stack_config.h"
 
-struct interp_method_config;
+struct yac_interp_method_config;
 struct interp_method;
 
 /**
  * Virtual table for interpolation method config operations.
  * Each interpolation method must provide an implementation for all entries.
  */
-struct interp_method_config_vtable {
+struct yac_interp_method_config_vtable {
   /**
    * Delete (deallocate) a config instance.
    * @param config Pointer to config to delete.
    */
-  void (*delete)(struct interp_method_config *config);
+  void (*delete)(struct yac_interp_method_config *config);
 
   /**
    * Copy a config instance.
    * @param config Pointer to config to copy.
    * @return Newly allocated copy.
    */
-  struct interp_method_config *(*copy)
-    (struct interp_method_config const *config);
+  struct yac_interp_method_config *(*copy)
+    (struct yac_interp_method_config const *config);
 
   /**
    * Compare two config instances.
@@ -45,7 +45,7 @@ struct interp_method_config_vtable {
    * @return Size in bytes required for packing.
    */
   size_t (*get_pack_size)(
-    struct interp_method_config const *config, MPI_Comm comm);
+    struct yac_interp_method_config const *config, MPI_Comm comm);
 
   /**
    * Pack config into MPI buffer.
@@ -56,7 +56,7 @@ struct interp_method_config_vtable {
    * @param comm MPI communicator.
    */
   void (*pack)(
-    struct interp_method_config const *config,
+    struct yac_interp_method_config const *config,
     void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
   /**
@@ -64,7 +64,7 @@ struct interp_method_config_vtable {
    * @param config Pointer to config.
    * @return Pointer to internal config object (const).
    */
-  void const *(*get)(struct interp_method_config const *config);
+  void const *(*get)(struct yac_interp_method_config const *config);
 
   /**
    * Get the type identifier for this config.
@@ -78,11 +78,11 @@ struct interp_method_config_vtable {
    * @param config Pointer to config.
    * @return Newly allocated interp_method instance.
    */
-  struct interp_method *(*generate)(struct interp_method_config const *config);
+  struct interp_method *(*generate)(struct yac_interp_method_config const *config);
 };
 
-struct interp_method_config {
-  struct interp_method_config_vtable const * vtable;
+struct yac_interp_method_config {
+  struct yac_interp_method_config_vtable const * vtable;
 };
 
 // Comparison helper macros
@@ -115,13 +115,13 @@ struct interp_method_config {
   RETURN_ON_DIFFERENT((a->FIELD == NULL) - (b->FIELD == NULL))
 
 #define DEF_INTERP_METHOD_CONFIG_TYPE(TYPE) \
-  const struct interp_method_config_ ## TYPE *config_ ## TYPE = \
-    (const struct interp_method_config_ ## TYPE *)config;
+  const struct yac_interp_method_config_ ## TYPE *config_ ## TYPE = \
+    (const struct yac_interp_method_config_ ## TYPE *)config;
 
 #define DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(TYPE) \
-  const struct interp_method_config_ ## TYPE *a = \
-    (const struct interp_method_config_ ## TYPE *)a_; \
-  const struct interp_method_config_ ## TYPE *b = \
-    (const struct interp_method_config_ ## TYPE *)b_;
+  const struct yac_interp_method_config_ ## TYPE *a = \
+    (const struct yac_interp_method_config_ ## TYPE *)a_; \
+  const struct yac_interp_method_config_ ## TYPE *b = \
+    (const struct yac_interp_method_config_ ## TYPE *)b_;
 
 #endif // INTERP_METHOD_CONFIG_INTERNAL_H

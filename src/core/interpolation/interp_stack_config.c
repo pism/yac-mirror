@@ -28,11 +28,11 @@
 #include "methods/interp_method_config.h"
 
 union yac_interp_stack_config_entry {
- struct interp_method_config *config;
+ struct yac_interp_method_config *config;
 };
 
 struct yac_interp_stack_config {
-  struct interp_method_config **config;
+  struct yac_interp_method_config **config;
   size_t size;
 };
 
@@ -156,7 +156,7 @@ void yac_interp_stack_config_delete(
 
 static void yac_interp_stack_config_add(
   struct yac_interp_stack_config * interp_stack_config,
-  struct interp_method_config * method_config) {
+  struct yac_interp_method_config * method_config) {
   interp_stack_config->size++;
   interp_stack_config->config =
     xrealloc(
@@ -631,8 +631,8 @@ union yac_interp_stack_config_entry const *
 enum yac_interpolation_list yac_interp_stack_config_entry_get_type(
   union yac_interp_stack_config_entry const * interp_stack_entry) {
 
-  struct interp_method_config const * config =
-    (struct interp_method_config const *)interp_stack_entry;
+  struct yac_interp_method_config const * config =
+    (struct yac_interp_method_config const *)interp_stack_entry;
   return interp_method_config_get_type(config);
 }
 
@@ -641,8 +641,8 @@ void yac_interp_stack_config_entry_get_average(
   enum yac_interp_avg_weight_type * reduction_type,
   int * partial_coverage) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_AVERAGE,
     "ERROR(yac_interp_stack_config_entry_get_average): "
@@ -658,8 +658,8 @@ void yac_interp_stack_config_entry_get_ncc(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_ncc_weight_type * type, int * partial_coverage) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_NEAREST_CORNER_CELLS,
     "ERROR(yac_interp_stack_config_entry_get_ncc): "
@@ -677,8 +677,8 @@ void yac_interp_stack_config_entry_get_dnn(
   enum yac_interp_dnn_search_distance_type * search_distance_type,
   double * search_distance, double * scale) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_DISTANCE_NEAREST_NEIGHBOR,
     "ERROR(yac_interp_stack_config_entry_get_dnn): "
@@ -721,8 +721,8 @@ void yac_interp_stack_config_entry_get_nnn(
   enum yac_interp_nnn_weight_type * type, size_t * n,
   double * max_search_distance, double * scale) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_N_NEAREST_NEIGHBOR ||
     interp_method_config_get_type(config) == YAC_RADIAL_BASIS_FUNCTION,
@@ -740,8 +740,8 @@ void yac_interp_stack_config_entry_get_rbf(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   size_t * n, double * max_search_distance, double * scale) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_RADIAL_BASIS_FUNCTION,
     "ERROR(yac_interp_stack_config_entry_get_rbf): "
@@ -758,8 +758,8 @@ void yac_interp_stack_config_entry_get_conservative(
   int * order, int * enforced_conserv, int * partial_coverage,
   enum yac_interp_method_conserv_normalisation * normalisation) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_CONSERVATIVE,
     "ERROR(yac_interp_stack_config_entry_get_conservative): "
@@ -777,8 +777,8 @@ void yac_interp_stack_config_entry_get_spmap_ext(
   struct yac_interp_spmap_config const ** default_config,
   struct yac_spmap_overwrite_config const *** overwrite_configs) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_SOURCE_TO_TARGET_MAP,
     "ERROR(yac_interp_stack_config_entry_get_spmap_ext): "
@@ -830,8 +830,8 @@ void yac_interp_stack_config_entry_get_spmap(
   double * tgt_sphere_radius, char const ** tgt_filename,
   char const ** tgt_varname, int * tgt_min_global_id) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
 
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_SOURCE_TO_TARGET_MAP,
@@ -877,8 +877,8 @@ void yac_interp_stack_config_entry_get_user_file(
   enum yac_interp_file_on_missing_file * on_missing_file,
   enum yac_interp_file_on_success * on_success) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_USER_FILE,
     "ERROR(yac_interp_stack_config_entry_get_user_file): "
@@ -895,8 +895,8 @@ void yac_interp_stack_config_entry_get_fixed(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   double * value) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_FIXED_VALUE,
     "ERROR(yac_interp_stack_config_entry_get_fixed): "
@@ -911,8 +911,8 @@ void yac_interp_stack_config_entry_get_check(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   char const ** constructor_key, char const ** do_search_key) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_CHECK,
     "ERROR(yac_interp_stack_config_entry_get_check): "
@@ -928,8 +928,8 @@ void yac_interp_stack_config_entry_get_creep(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   int * creep_distance) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_CREEP,
     "ERROR(yac_interp_stack_config_entry_get_creep): "
@@ -944,8 +944,8 @@ void yac_interp_stack_config_entry_get_user_callback(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   char const ** func_compute_weights_key) {
 
-  const struct interp_method_config *config =
-    (const struct interp_method_config *)interp_stack_entry;
+  const struct yac_interp_method_config *config =
+    (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
     interp_method_config_get_type(config) == YAC_USER_CALLBACK,
     "ERROR(yac_interp_stack_config_entry_get_user_callback): "

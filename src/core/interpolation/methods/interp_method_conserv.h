@@ -62,9 +62,9 @@ struct yac_interp_method_conserv_config {
  * @brief Creates a new conservative interpolation method configuration.
  *
  * @param[in] config Pointer to the conservative interpolation method config structure
- * @return Pointer to the created interp_method_config structure
+ * @return Pointer to the created yac_interp_method_config structure
  */
-struct interp_method_config * yac_interp_method_config_conserv_new(
+struct yac_interp_method_config * yac_interp_method_config_conserv_new(
   struct yac_interp_method_conserv_config const *config);
 
 /**
@@ -74,9 +74,9 @@ struct interp_method_config * yac_interp_method_config_conserv_new(
  * @param[in] buffer_size Size of the buffer
  * @param[in,out] position Current position in the buffer (will be updated)
  * @param[in] comm        MPI communicator for parallel unpacking
- * @return Pointer to the unpacked interp_method_config structure
+ * @return Pointer to the unpacked yac_interp_method_config structure
  */
-struct interp_method_config *interp_method_config_conserv_unpack(
+struct yac_interp_method_config *interp_method_config_conserv_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 #endif // INTERP_METHOD_CONSERV_H

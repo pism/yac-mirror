@@ -25,16 +25,16 @@
   YAC_ASSERT((CONFIG)->vtable->FUNC, \
     "ERROR(interp_method_config_" #FUNC "): " #FUNC " function pointer is NULL")
 
-void interp_method_config_delete(struct interp_method_config *config) {
+void interp_method_config_delete(struct yac_interp_method_config *config) {
   if (config) {
     YAC_ASSERT_VTABLE_FUNC(config, delete);
     config->vtable->delete(config);
   }
 }
 
-struct interp_method_config *interp_method_config_copy(
-    const struct interp_method_config *config) {
-  struct interp_method_config * copy = NULL;
+struct yac_interp_method_config *interp_method_config_copy(
+    const struct yac_interp_method_config *config) {
+  struct yac_interp_method_config * copy = NULL;
   if (config) {
     YAC_ASSERT_VTABLE_FUNC(config, copy);
     copy = config->vtable->copy(config);
@@ -50,8 +50,8 @@ static int interp_method_config_undefined_compare(
 }
 
 int interp_method_config_compare(
-    const struct interp_method_config *a,
-    const struct interp_method_config *b) {
+    const struct yac_interp_method_config *a,
+    const struct yac_interp_method_config *b) {
   enum yac_interpolation_list a_type = YAC_UNDEFINED;
   enum yac_interpolation_list b_type = YAC_UNDEFINED;
   int (*compare)(void const *, void const *) =
@@ -73,7 +73,7 @@ int interp_method_config_compare(
 }
 
 size_t interp_method_config_get_pack_size(
-    const struct interp_method_config *config, MPI_Comm comm) {
+    const struct yac_interp_method_config *config, MPI_Comm comm) {
   int type_size = 0;
   MPI_Pack_size(1, MPI_INT, comm, &type_size);
   size_t config_pack_size = 0;
@@ -85,7 +85,7 @@ size_t interp_method_config_get_pack_size(
 }
 
 void interp_method_config_pack(
-    const struct interp_method_config *config,
+    const struct yac_interp_method_config *config,
     void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   int type = YAC_UNDEFINED;
   if (config) {
@@ -99,11 +99,11 @@ void interp_method_config_pack(
   }
 }
 
-struct interp_method_config *interp_method_config_unpack(
+struct yac_interp_method_config *interp_method_config_unpack(
     void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   int type;
   MPI_Unpack(buffer, buffer_size, position, &type, 1, MPI_INT, comm);
-  struct interp_method_config * config = NULL;
+  struct yac_interp_method_config * config = NULL;
   switch ((enum yac_interpolation_list)type) {
     YAC_UNREACHABLE_DEFAULT(
       "ERROR(interp_method_config_unpack): invalid method type");
@@ -135,7 +135,7 @@ struct interp_method_config *interp_method_config_unpack(
 }
 
 void const *interp_method_config_get(
-  const struct interp_method_config *config) {
+  const struct yac_interp_method_config *config) {
   void const * config_data = NULL;
   if (config) {
     YAC_ASSERT_VTABLE_FUNC(config, get);
@@ -145,7 +145,7 @@ void const *interp_method_config_get(
 }
 
 enum yac_interpolation_list interp_method_config_get_type(
-  struct interp_method_config const *config) {
+  struct yac_interp_method_config const *config) {
 
   enum yac_interpolation_list type = YAC_UNDEFINED;
   if (config) {
@@ -156,7 +156,7 @@ enum yac_interpolation_list interp_method_config_get_type(
 }
 
 struct interp_method *interp_method_config_generate(
-  const struct interp_method_config *config) {
+  const struct yac_interp_method_config *config) {
   struct interp_method * method = NULL;
   if (config) {
     YAC_ASSERT_VTABLE_FUNC(config, generate);

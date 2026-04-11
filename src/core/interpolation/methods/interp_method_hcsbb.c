@@ -2277,32 +2277,32 @@ static void delete_hcsbb(struct interp_method * method) {
 // --- Modular config struct and vtable for CHECK method ---
 
 /**
- * @brief Concrete implementation of \ref interp_method_config for the
+ * @brief Concrete implementation of \ref yac_interp_method_config for the
  *        HCSBB method.
  *
  * The first entry must be a pointer to the vtable
- * (\ref interp_method_config_vtable `struct interp_method_config_vtable const *vtable;`).
+ * (\ref interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
  * This struct provides the method-specific configuration for the HCSBB
  * interpolation method.
  */
-struct interp_method_config_hcsbb {
+struct yac_interp_method_config_hcsbb {
   //!> vtable pointer, must be first entry
-  struct interp_method_config_vtable const *vtable;
+  struct yac_interp_method_config_vtable const *vtable;
   //!> method-specific configuration
   struct yac_interp_method_hcsbb_config config;
 };
 
 static void config_hcsbb_delete(
-  struct interp_method_config *config) {
+  struct yac_interp_method_config *config) {
   free(config);
 }
 
-static struct interp_method_config * config_hcsbb_copy(
-  struct interp_method_config const *config) {
+static struct yac_interp_method_config * config_hcsbb_copy(
+  struct yac_interp_method_config const *config) {
   DEF_INTERP_METHOD_CONFIG_TYPE(hcsbb)
-  struct interp_method_config_hcsbb *copy = xmalloc(1 * sizeof(*copy));
+  struct yac_interp_method_config_hcsbb *copy = xmalloc(1 * sizeof(*copy));
   copy->vtable = config_hcsbb->vtable;
-  return (struct interp_method_config *)copy;
+  return (struct yac_interp_method_config *)copy;
 }
 
 static int config_hcsbb_compare(
@@ -2316,7 +2316,7 @@ static int config_hcsbb_compare(
 
 // Returns the MPI pack size for a hcsbb config (always zero)
 static size_t config_hcsbb_get_pack_size(
-  struct interp_method_config const *config, MPI_Comm comm) {
+  struct yac_interp_method_config const *config, MPI_Comm comm) {
   UNUSED(config);
   UNUSED(comm);
   return 0;
@@ -2324,7 +2324,7 @@ static size_t config_hcsbb_get_pack_size(
 
 // Packs a hcsbb config into a buffer (no-op)
 static void config_hcsbb_pack(
-  struct interp_method_config const *config,
+  struct yac_interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   UNUSED(config);
   UNUSED(buffer);
@@ -2336,7 +2336,7 @@ static void config_hcsbb_pack(
 // Returns a pointer to the internal config struct (const)
 /* currently unused
 static void const *config_hcsbb_get(
-  struct interp_method_config const *config) {
+  struct yac_interp_method_config const *config) {
   DEF_INTERP_METHOD_CONFIG_TYPE(hcsbb)
   return &config_hcsbb->config;
 }
@@ -2348,12 +2348,12 @@ static enum yac_interpolation_list config_hcsbb_get_type() {
 }
 
 static struct interp_method * config_hcsbb_generate(
-  struct interp_method_config const *config) {
+  struct yac_interp_method_config const *config) {
   UNUSED(config);
   return yac_interp_method_hcsbb_new();
 }
 
-static struct interp_method_config_vtable interp_method_config_vtable_hcsbb = {
+static struct yac_interp_method_config_vtable interp_method_config_vtable_hcsbb = {
   .delete = config_hcsbb_delete,
   .copy = config_hcsbb_copy,
   .compare = config_hcsbb_compare,
@@ -2364,24 +2364,24 @@ static struct interp_method_config_vtable interp_method_config_vtable_hcsbb = {
   .generate = config_hcsbb_generate
 };
 
-struct interp_method_config * yac_interp_method_config_hcsbb_new(
+struct yac_interp_method_config * yac_interp_method_config_hcsbb_new(
   struct yac_interp_method_hcsbb_config const *config) {
-  struct interp_method_config_hcsbb * config_hcsbb =
+  struct yac_interp_method_config_hcsbb * config_hcsbb =
     xmalloc(1 * sizeof(*config_hcsbb));
   config_hcsbb->vtable = &interp_method_config_vtable_hcsbb;
   config_hcsbb->config = *config;
-  return (struct interp_method_config *)config_hcsbb;
+  return (struct yac_interp_method_config *)config_hcsbb;
 }
 
 // Unpacks a hcsbb config from a buffer (no-op)
-struct interp_method_config *interp_method_config_hcsbb_unpack(
+struct yac_interp_method_config *interp_method_config_hcsbb_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   UNUSED(buffer);
   UNUSED(buffer_size);
   UNUSED(position);
   UNUSED(comm);
-  struct interp_method_config_hcsbb *config_hcsbb =
+  struct yac_interp_method_config_hcsbb *config_hcsbb =
     xmalloc(sizeof(*config_hcsbb));
   config_hcsbb->vtable = &interp_method_config_vtable_hcsbb;
-  return (struct interp_method_config *)config_hcsbb;
+  return (struct yac_interp_method_config *)config_hcsbb;
 }

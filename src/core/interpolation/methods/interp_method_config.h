@@ -19,7 +19,7 @@
  * MPI communication, and generating interpolation method instances from
  * configurations.
  *
- * The actual structure of interp_method_config is opaque to users and is
+ * The actual structure of yac_interp_method_config is opaque to users and is
  * managed internally by the YAC library. Users interact with it through
  * the provided interface functions.
  *
@@ -43,31 +43,31 @@
  * This struct is implemented privately and only accessible via the
  * provided interface functions.
  */
-struct interp_method_config;
+struct yac_interp_method_config;
 
 /**
- * Delete (deallocate) an interp_method_config instance.
+ * Delete (deallocate) an yac_interp_method_config instance.
  * @param config Pointer to config to delete.
  */
-void interp_method_config_delete(struct interp_method_config *config);
+void interp_method_config_delete(struct yac_interp_method_config *config);
 
 /**
- * Copy an interp_method_config instance.
+ * Copy an yac_interp_method_config instance.
  * @param config Pointer to config to copy.
  * @return Newly allocated copy.
  */
-struct interp_method_config *interp_method_config_copy(
-	const struct interp_method_config *config);
+struct yac_interp_method_config *interp_method_config_copy(
+	const struct yac_interp_method_config *config);
 
 /**
- * Compare two interp_method_config instances.
+ * Compare two yac_interp_method_config instances.
  * @param a First config.
  * @param b Second config.
  * @return -1, 0, or 1 as in memcmp.
  */
 int interp_method_config_compare(
-	struct interp_method_config const *a,
-	struct interp_method_config const *b);
+	struct yac_interp_method_config const *a,
+	struct yac_interp_method_config const *b);
 
 /**
  * Get the size (in bytes) required to pack this config with MPI_Pack.
@@ -76,7 +76,7 @@ int interp_method_config_compare(
  * @return Size in bytes required for packing.
  */
 size_t interp_method_config_get_pack_size(
-	struct interp_method_config const *config, MPI_Comm comm);
+	struct yac_interp_method_config const *config, MPI_Comm comm);
 
 /**
  * Pack config into MPI buffer.
@@ -87,7 +87,7 @@ size_t interp_method_config_get_pack_size(
  * @param comm MPI communicator.
  */
 void interp_method_config_pack(
-	struct interp_method_config const *config,
+	struct yac_interp_method_config const *config,
 	void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 /**
@@ -98,7 +98,7 @@ void interp_method_config_pack(
  * @param comm MPI communicator.
  * @return Newly allocated config.
  */
-struct interp_method_config *interp_method_config_unpack(
+struct yac_interp_method_config *interp_method_config_unpack(
 	void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 /**
@@ -107,7 +107,7 @@ struct interp_method_config *interp_method_config_unpack(
  * @return Pointer to internal config object (const).
  */
 void const *interp_method_config_get(
-	struct interp_method_config const *config);
+	struct yac_interp_method_config const *config);
 
 /**
  * Get the type identifier for this config.
@@ -115,7 +115,7 @@ void const *interp_method_config_get(
  * @return Interpolation method type identifier.
  */
 enum yac_interpolation_list interp_method_config_get_type(
-  struct interp_method_config const *config);
+  struct yac_interp_method_config const *config);
 
 /**
  * Generate interp_method instance from config.
@@ -123,7 +123,7 @@ enum yac_interpolation_list interp_method_config_get_type(
  * @return Newly allocated interp_method instance.
  */
 struct interp_method *interp_method_config_generate(
-	struct interp_method_config const *config);
+	struct yac_interp_method_config const *config);
 
 // YAC PUBLIC HEADER STOP
 

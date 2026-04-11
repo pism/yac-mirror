@@ -25,12 +25,12 @@ int main(void) {
       .weight_type = YAC_INTERP_AVG_ARITHMETIC,
       .partial_coverage = 0
     };
-    struct interp_method_config *config =
+    struct yac_interp_method_config *config =
       yac_interp_method_config_avg_new(&avg_cfg);
     if (!config) PUT_ERR("avg_create failed");
 
     // Test copy
-    struct interp_method_config *copy = interp_method_config_copy(config);
+    struct yac_interp_method_config *copy = interp_method_config_copy(config);
     if (!copy) PUT_ERR("copy failed");
 
     // Test compare (identical)
@@ -42,7 +42,7 @@ int main(void) {
       .weight_type = YAC_INTERP_AVG_ARITHMETIC,
       .partial_coverage = 1
     };
-    struct interp_method_config *config2 =
+    struct yac_interp_method_config *config2 =
       yac_interp_method_config_avg_new(&avg_cfg2);
     if (!config2) PUT_ERR("avg_create failed (config2)");
     if (interp_method_config_compare(config, config2) == 0)
@@ -71,7 +71,7 @@ int main(void) {
       .weight_type = YAC_INTERP_AVG_ARITHMETIC,
       .partial_coverage = 0
     };
-    struct interp_method_config *send_config =
+    struct yac_interp_method_config *send_config =
       yac_interp_method_config_avg_new(&avg_cfg);
     if (!send_config) PUT_ERR("avg_create failed");
     size_t pack_size =
@@ -87,7 +87,7 @@ int main(void) {
       recvbuf, mpi_pack_size, MPI_PACKED, 0, 0,
       MPI_COMM_SELF, MPI_STATUS_IGNORE);
     int rpos = 0;
-    struct interp_method_config *recv_config =
+    struct yac_interp_method_config *recv_config =
       interp_method_config_unpack(recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
     if (!recv_config) PUT_ERR("avg_unpack failed");
     if (interp_method_config_compare(send_config, recv_config) != 0)
@@ -116,7 +116,7 @@ int main(void) {
       .weight_type = YAC_INTERP_AVG_ARITHMETIC,
       .partial_coverage = 0
     };
-    struct interp_method_config *valid_config =
+    struct yac_interp_method_config *valid_config =
       yac_interp_method_config_avg_new(&avg_cfg);
     if (interp_method_config_compare(NULL, valid_config) != -1)
       PUT_ERR("compare(NULL, valid) should return -1");
@@ -125,7 +125,7 @@ int main(void) {
     interp_method_config_delete(valid_config);
 
     // packing/unpacking
-    struct interp_method_config *send_config = NULL;
+    struct yac_interp_method_config *send_config = NULL;
     size_t pack_size =
       interp_method_config_get_pack_size(send_config, MPI_COMM_SELF);
     int mpi_pack_size = (int)pack_size;
@@ -139,7 +139,7 @@ int main(void) {
       recvbuf, mpi_pack_size, MPI_PACKED, 0, 0,
       MPI_COMM_SELF, MPI_STATUS_IGNORE);
     int rpos = 0;
-    struct interp_method_config *recv_config =
+    struct yac_interp_method_config *recv_config =
       interp_method_config_unpack(recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
     if (recv_config) PUT_ERR("undefined_unpack failed");
     if (interp_method_config_compare(send_config, recv_config) != 0)

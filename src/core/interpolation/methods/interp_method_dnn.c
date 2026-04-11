@@ -338,34 +338,34 @@ static void delete_dnn(struct interp_method * method) {
 // --- Modular config struct and vtable for CHECK method ---
 
 /**
- * @brief Concrete implementation of \ref interp_method_config for the
+ * @brief Concrete implementation of \ref yac_interp_method_config for the
  *        DNN method.
  *
  * The first entry must be a pointer to the vtable
- * (\ref interp_method_config_vtable `struct interp_method_config_vtable const *vtable;`).
+ * (\ref interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
  * This struct provides the method-specific configuration for the DNN
  * interpolation method.
  */
-struct interp_method_config_dnn {
+struct yac_interp_method_config_dnn {
   //!> vtable pointer, must be first entry
-  struct interp_method_config_vtable const *vtable;
+  struct yac_interp_method_config_vtable const *vtable;
   //!> method-specific configuration
   struct yac_interp_method_dnn_config config;
 };
 
 static void config_dnn_delete(
-  struct interp_method_config *config) {
+  struct yac_interp_method_config *config) {
   free(config);
 }
 
-static struct interp_method_config * config_dnn_copy(
-  const struct interp_method_config *config) {
+static struct yac_interp_method_config * config_dnn_copy(
+  const struct yac_interp_method_config *config) {
   DEF_INTERP_METHOD_CONFIG_TYPE(dnn)
-  struct interp_method_config_dnn *copy =
+  struct yac_interp_method_config_dnn *copy =
     xmalloc(sizeof(*copy));
   copy->vtable = config_dnn->vtable;
   copy->config = config_dnn->config;
-  return (struct interp_method_config *)copy;
+  return (struct yac_interp_method_config *)copy;
 }
 
 static int config_dnn_compare(
@@ -409,7 +409,7 @@ static int config_dnn_compare(
 
 // Returns the MPI pack size for a dnn config
 static size_t config_dnn_get_pack_size(
-  struct interp_method_config const *config, MPI_Comm comm) {
+  struct yac_interp_method_config const *config, MPI_Comm comm) {
   UNUSED(config);
   int int_pack_size, dbl_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
@@ -421,7 +421,7 @@ static size_t config_dnn_get_pack_size(
 
 // Packs a dnn config into a buffer
 static void config_dnn_pack(
-  struct interp_method_config const *config,
+  struct yac_interp_method_config const *config,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   DEF_INTERP_METHOD_CONFIG_TYPE(dnn)
   int type = (int)config_dnn->config.type;
@@ -471,9 +471,9 @@ static void config_dnn_pack(
 
 // Returns a pointer to the internal config struct (const)
 static void const *config_dnn_get(
-  struct interp_method_config const *config) {
-  const struct interp_method_config_dnn *config_dnn =
-    (const struct interp_method_config_dnn *)config;
+  struct yac_interp_method_config const *config) {
+  const struct yac_interp_method_config_dnn *config_dnn =
+    (const struct yac_interp_method_config_dnn *)config;
   return &config_dnn->config;
 }
 
@@ -483,13 +483,13 @@ static enum yac_interpolation_list config_dnn_get_type() {
 }
 
 static struct interp_method * config_dnn_generate(
-  struct interp_method_config const *config) {
-  const struct interp_method_config_dnn *config_dnn =
-    (const struct interp_method_config_dnn *)config;
+  struct yac_interp_method_config const *config) {
+  const struct yac_interp_method_config_dnn *config_dnn =
+    (const struct yac_interp_method_config_dnn *)config;
   return yac_interp_method_dnn_new(config_dnn->config);
 }
 
-static struct interp_method_config_vtable interp_method_config_vtable_dnn = {
+static struct yac_interp_method_config_vtable interp_method_config_vtable_dnn = {
   .delete = config_dnn_delete,
   .copy = config_dnn_copy,
   .compare = config_dnn_compare,
@@ -500,19 +500,19 @@ static struct interp_method_config_vtable interp_method_config_vtable_dnn = {
   .generate = config_dnn_generate
 };
 
-struct interp_method_config * yac_interp_method_config_dnn_new(
+struct yac_interp_method_config * yac_interp_method_config_dnn_new(
   struct yac_interp_method_dnn_config const *config) {
-    struct interp_method_config_dnn * config_dnn =
+    struct yac_interp_method_config_dnn * config_dnn =
       xmalloc(1 * sizeof(*config_dnn));
     config_dnn->vtable = &interp_method_config_vtable_dnn;
     config_dnn->config = *config;
-    return (struct interp_method_config *)config_dnn;
+    return (struct yac_interp_method_config *)config_dnn;
 }
 
 // Unpacks a dnn config from a buffer
-struct interp_method_config *interp_method_config_dnn_unpack(
+struct yac_interp_method_config *interp_method_config_dnn_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct interp_method_config_dnn *config_dnn =
+  struct yac_interp_method_config_dnn *config_dnn =
     xmalloc(sizeof(*config_dnn));
   config_dnn->vtable = &interp_method_config_vtable_dnn;
   int type;
@@ -561,5 +561,5 @@ struct interp_method_config *interp_method_config_dnn_unpack(
       config_dnn->config.scale.rbf = scale_value;
       break;
   }
-  return (struct interp_method_config *)config_dnn;
+  return (struct yac_interp_method_config *)config_dnn;
 }
