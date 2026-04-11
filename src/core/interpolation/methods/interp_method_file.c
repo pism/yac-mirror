@@ -1733,7 +1733,7 @@ struct yac_interp_method_config * yac_interp_method_config_file_new(
 }
 
 // Unpacks a file config from a buffer
-struct yac_interp_method_config *interp_method_config_file_unpack(
+struct yac_interp_method_config *yac_interp_method_config_file_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_file *file_config =
     xmalloc(sizeof(*file_config));
@@ -1751,7 +1751,7 @@ struct yac_interp_method_config *interp_method_config_file_unpack(
       buffer, buffer_size, position, &on_success, 1, MPI_INT, comm), comm);
   file_config->config.on_success = (enum yac_interp_file_on_success)on_success;
   yac_string_n_unpack(
-    "interp_method_config_file_unpack",
+    "yac_interp_method_config_file_unpack",
     buffer, buffer_size, position, file_config->config.filename,
     YAC_MAX_FILE_NAME_LENGTH, comm);
   return (struct yac_interp_method_config *)file_config;

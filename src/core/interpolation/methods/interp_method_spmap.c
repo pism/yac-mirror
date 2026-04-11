@@ -2133,7 +2133,7 @@ struct yac_interp_method_config * yac_interp_method_config_spmap_new(
 }
 
 // Unpacks a spmap config from a buffer
-struct yac_interp_method_config *interp_method_config_spmap_unpack(
+struct yac_interp_method_config *yac_interp_method_config_spmap_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_spmap *config_spmap =
     xmalloc(sizeof(*config_spmap));

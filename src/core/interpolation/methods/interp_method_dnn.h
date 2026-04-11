@@ -118,7 +118,7 @@ struct yac_interp_method_config * yac_interp_method_config_dnn_new(
  * @param[in] comm        MPI communicator for parallel unpacking
  * @return Pointer to the unpacked yac_interp_method_config structure
  */
-struct yac_interp_method_config *interp_method_config_dnn_unpack(
+struct yac_interp_method_config *yac_interp_method_config_dnn_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 #endif // INTERP_METHOD_DNN_H

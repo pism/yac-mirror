@@ -2374,7 +2374,7 @@ struct yac_interp_method_config * yac_interp_method_config_hcsbb_new(
 }
 
 // Unpacks a hcsbb config from a buffer (no-op)
-struct yac_interp_method_config *interp_method_config_hcsbb_unpack(
+struct yac_interp_method_config *yac_interp_method_config_hcsbb_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   UNUSED(buffer);
   UNUSED(buffer_size);

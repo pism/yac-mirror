@@ -1390,7 +1390,7 @@ struct yac_interp_method_config * yac_interp_method_config_conserv_new(
 }
 
 // Unpacks a conserv config from a buffer
-struct yac_interp_method_config *interp_method_config_conserv_unpack(
+struct yac_interp_method_config *yac_interp_method_config_conserv_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_conserv *config_conserv =
     xmalloc(sizeof(*config_conserv));

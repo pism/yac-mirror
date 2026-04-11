@@ -25,14 +25,14 @@
   YAC_ASSERT((CONFIG)->vtable->FUNC, \
     "ERROR(interp_method_config_" #FUNC "): " #FUNC " function pointer is NULL")
 
-void interp_method_config_delete(struct yac_interp_method_config *config) {
+void yac_interp_method_config_delete(struct yac_interp_method_config *config) {
   if (config) {
     YAC_ASSERT_VTABLE_FUNC(config, delete);
     config->vtable->delete(config);
   }
 }
 
-struct yac_interp_method_config *interp_method_config_copy(
+struct yac_interp_method_config *yac_interp_method_config_copy(
     const struct yac_interp_method_config *config) {
   struct yac_interp_method_config * copy = NULL;
   if (config) {
@@ -49,7 +49,7 @@ static int interp_method_config_undefined_compare(
   return 0;
 }
 
-int interp_method_config_compare(
+int yac_interp_method_config_compare(
     const struct yac_interp_method_config *a,
     const struct yac_interp_method_config *b) {
   enum yac_interpolation_list a_type = YAC_UNDEFINED;
@@ -72,7 +72,7 @@ int interp_method_config_compare(
   return compare(a, b);
 }
 
-size_t interp_method_config_get_pack_size(
+size_t yac_interp_method_config_get_pack_size(
     const struct yac_interp_method_config *config, MPI_Comm comm) {
   int type_size = 0;
   MPI_Pack_size(1, MPI_INT, comm, &type_size);
@@ -84,7 +84,7 @@ size_t interp_method_config_get_pack_size(
   return (size_t)type_size + config_pack_size;
 }
 
-void interp_method_config_pack(
+void yac_interp_method_config_pack(
     const struct yac_interp_method_config *config,
     void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   int type = YAC_UNDEFINED;
@@ -99,18 +99,18 @@ void interp_method_config_pack(
   }
 }
 
-struct yac_interp_method_config *interp_method_config_unpack(
+struct yac_interp_method_config *yac_interp_method_config_unpack(
     void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   int type;
   MPI_Unpack(buffer, buffer_size, position, &type, 1, MPI_INT, comm);
   struct yac_interp_method_config * config = NULL;
   switch ((enum yac_interpolation_list)type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(interp_method_config_unpack): invalid method type");
+      "ERROR(yac_interp_method_config_unpack): invalid method type");
 #define YAC_INTERP_METHOD_DISPATCH(ENUM_TYPE, TYPE) \
     case (ENUM_TYPE): \
       config = \
-        interp_method_config_ ## TYPE ## _unpack( \
+        yac_interp_method_config_ ## TYPE ## _unpack( \
           buffer, buffer_size, position, comm); \
       break;
     YAC_INTERP_METHOD_DISPATCH(YAC_CONSERVATIVE, conserv)
@@ -144,7 +144,7 @@ void const *interp_method_config_get(
   return config_data;
 }
 
-enum yac_interpolation_list interp_method_config_get_type(
+enum yac_interpolation_list yac_interp_method_config_get_type(
   struct yac_interp_method_config const *config) {
 
   enum yac_interpolation_list type = YAC_UNDEFINED;
@@ -155,7 +155,7 @@ enum yac_interpolation_list interp_method_config_get_type(
   return type;
 }
 
-struct interp_method *interp_method_config_generate(
+struct interp_method *yac_interp_method_config_generate(
   const struct yac_interp_method_config *config) {
   struct interp_method * method = NULL;
   if (config) {

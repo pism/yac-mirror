@@ -395,30 +395,30 @@ struct yac_interp_method_config * yac_interp_method_config_check_new(
 }
 
 // Unpacks a check config from a buffer
-struct yac_interp_method_config *interp_method_config_check_unpack(
+struct yac_interp_method_config *yac_interp_method_config_check_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_check *config_check =
     xmalloc(sizeof(*config_check));
   config_check->vtable = &interp_method_config_vtable_check;
   yac_string_n_unpack(
-    "interp_method_config_check_unpack",
+    "yac_interp_method_config_check_unpack",
     buffer, buffer_size, position, config_check->config.constructor_key,
     YAC_MAX_ROUTINE_NAME_LENGTH, comm);
   yac_string_n_unpack(
-    "interp_method_config_check_unpack",
+    "yac_interp_method_config_check_unpack",
     buffer, buffer_size, position, config_check->config.do_search_key,
     YAC_MAX_ROUTINE_NAME_LENGTH, comm);
   YAC_ASSERT(
     memchr(
       config_check->config.constructor_key, '\0',
       YAC_MAX_ROUTINE_NAME_LENGTH),
-    "ERROR(interp_method_config_check_unpack): "
+    "ERROR(yac_interp_method_config_check_unpack): "
     "constructor_key is not null-terminated");
   YAC_ASSERT(
     memchr(
       config_check->config.do_search_key, '\0',
       YAC_MAX_ROUTINE_NAME_LENGTH),
-    "ERROR(interp_method_config_check_unpack): "
+    "ERROR(yac_interp_method_config_check_unpack): "
     "do_search_key is not null-terminated");
   // set vtable pointer here if needed
   return (struct yac_interp_method_config *)config_check;

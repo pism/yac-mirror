@@ -30,11 +30,11 @@ int main(void) {
     if (!config) PUT_ERR("avg_create failed");
 
     // Test copy
-    struct yac_interp_method_config *copy = interp_method_config_copy(config);
+    struct yac_interp_method_config *copy = yac_interp_method_config_copy(config);
     if (!copy) PUT_ERR("copy failed");
 
     // Test compare (identical)
-    if (interp_method_config_compare(config, copy) != 0)
+    if (yac_interp_method_config_compare(config, copy) != 0)
       PUT_ERR("compare failed");
 
     // Test compare (different partial_coverage)
@@ -45,9 +45,9 @@ int main(void) {
     struct yac_interp_method_config *config2 =
       yac_interp_method_config_avg_new(&avg_cfg2);
     if (!config2) PUT_ERR("avg_create failed (config2)");
-    if (interp_method_config_compare(config, config2) == 0)
+    if (yac_interp_method_config_compare(config, config2) == 0)
       PUT_ERR("compare should detect difference");
-    interp_method_config_delete(config2);
+    yac_interp_method_config_delete(config2);
 
 
     // Extract config and compare to avg_cfg
@@ -58,12 +58,12 @@ int main(void) {
       PUT_ERR("config_get did not return expected values");
 
     struct interp_method * interp_stack[2] =
-      {interp_method_config_generate(config), NULL};
+      {yac_interp_method_config_generate(config), NULL};
     if (interp_stack[0] == NULL) PUT_ERR("generate should not return NULL");
 
     yac_interp_method_delete(interp_stack);
-    interp_method_config_delete(copy);
-    interp_method_config_delete(config);
+    yac_interp_method_config_delete(copy);
+    yac_interp_method_config_delete(config);
   }
 
   { // Basic test for pack/unpack with average config
@@ -75,12 +75,12 @@ int main(void) {
       yac_interp_method_config_avg_new(&avg_cfg);
     if (!send_config) PUT_ERR("avg_create failed");
     size_t pack_size =
-      interp_method_config_get_pack_size(send_config, MPI_COMM_SELF);
+      yac_interp_method_config_get_pack_size(send_config, MPI_COMM_SELF);
     int mpi_pack_size = (int)pack_size;
     void *sendbuf = malloc(mpi_pack_size);
     void *recvbuf = malloc(mpi_pack_size);
     int pos = 0;
-    interp_method_config_pack(
+    yac_interp_method_config_pack(
       send_config, sendbuf, mpi_pack_size, &pos, MPI_COMM_SELF);
     MPI_Sendrecv(
       sendbuf, mpi_pack_size, MPI_PACKED, 0, 0,
@@ -88,51 +88,51 @@ int main(void) {
       MPI_COMM_SELF, MPI_STATUS_IGNORE);
     int rpos = 0;
     struct yac_interp_method_config *recv_config =
-      interp_method_config_unpack(recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
+      yac_interp_method_config_unpack(recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
     if (!recv_config) PUT_ERR("avg_unpack failed");
-    if (interp_method_config_compare(send_config, recv_config) != 0)
+    if (yac_interp_method_config_compare(send_config, recv_config) != 0)
       PUT_ERR("compare failed");
     free(sendbuf);
     free(recvbuf);
-    interp_method_config_delete(send_config);
-    interp_method_config_delete(recv_config);
+    yac_interp_method_config_delete(send_config);
+    yac_interp_method_config_delete(recv_config);
   }
 
 
   { // Check NULL config handling
-    // interp_method_config_delete(NULL) should not crash
-    interp_method_config_delete(NULL);
+    // yac_interp_method_config_delete(NULL) should not crash
+    yac_interp_method_config_delete(NULL);
 
-    // interp_method_config_copy(NULL) should return NULL
-    if (interp_method_config_copy(NULL) != NULL)
+    // yac_interp_method_config_copy(NULL) should return NULL
+    if (yac_interp_method_config_copy(NULL) != NULL)
       PUT_ERR("copy(NULL) should return NULL");
 
-    // interp_method_config_compare(NULL, NULL) should return 0
-    if (interp_method_config_compare(NULL, NULL) != 0)
+    // yac_interp_method_config_compare(NULL, NULL) should return 0
+    if (yac_interp_method_config_compare(NULL, NULL) != 0)
       PUT_ERR("compare(NULL, NULL) should return 0");
 
-    // interp_method_config_compare(NULL, valid) should return -1
+    // yac_interp_method_config_compare(NULL, valid) should return -1
     struct yac_interp_method_avg_config avg_cfg = {
       .weight_type = YAC_INTERP_AVG_ARITHMETIC,
       .partial_coverage = 0
     };
     struct yac_interp_method_config *valid_config =
       yac_interp_method_config_avg_new(&avg_cfg);
-    if (interp_method_config_compare(NULL, valid_config) != -1)
+    if (yac_interp_method_config_compare(NULL, valid_config) != -1)
       PUT_ERR("compare(NULL, valid) should return -1");
-    if (interp_method_config_compare(valid_config, NULL) != 1)
+    if (yac_interp_method_config_compare(valid_config, NULL) != 1)
       PUT_ERR("compare(valid, NULL) should return 1");
-    interp_method_config_delete(valid_config);
+    yac_interp_method_config_delete(valid_config);
 
     // packing/unpacking
     struct yac_interp_method_config *send_config = NULL;
     size_t pack_size =
-      interp_method_config_get_pack_size(send_config, MPI_COMM_SELF);
+      yac_interp_method_config_get_pack_size(send_config, MPI_COMM_SELF);
     int mpi_pack_size = (int)pack_size;
     void *sendbuf = malloc(mpi_pack_size);
     void *recvbuf = malloc(mpi_pack_size);
     int pos = 0;
-    interp_method_config_pack(
+    yac_interp_method_config_pack(
       NULL, sendbuf, mpi_pack_size, &pos, MPI_COMM_SELF);
     MPI_Sendrecv(
       sendbuf, mpi_pack_size, MPI_PACKED, 0, 0,
@@ -140,21 +140,21 @@ int main(void) {
       MPI_COMM_SELF, MPI_STATUS_IGNORE);
     int rpos = 0;
     struct yac_interp_method_config *recv_config =
-      interp_method_config_unpack(recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
+      yac_interp_method_config_unpack(recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
     if (recv_config) PUT_ERR("undefined_unpack failed");
-    if (interp_method_config_compare(send_config, recv_config) != 0)
+    if (yac_interp_method_config_compare(send_config, recv_config) != 0)
       PUT_ERR("compare failed");
 
     // interp_method_config_get(NULL) should return NULL
     if (interp_method_config_get(NULL) != NULL)
       PUT_ERR("get(NULL) should return NULL");
 
-    // interp_method_config_get_type(NULL) should return -1 (invalid)
-    if (interp_method_config_get_type(NULL) != YAC_UNDEFINED)
+    // yac_interp_method_config_get_type(NULL) should return -1 (invalid)
+    if (yac_interp_method_config_get_type(NULL) != YAC_UNDEFINED)
       PUT_ERR("get_type(NULL) should return YAC_UNDEFINED");
 
-    // interp_method_config_generate(NULL) should return NULL
-    if (interp_method_config_generate(NULL) != NULL)
+    // yac_interp_method_config_generate(NULL) should return NULL
+    if (yac_interp_method_config_generate(NULL) != NULL)
       PUT_ERR("generate(NULL) should return NULL");
   }
 

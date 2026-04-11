@@ -1121,7 +1121,7 @@ struct yac_interp_method_config * yac_interp_method_config_avg_new(
 }
 
 // Unpacks an avg config from a buffer
-struct yac_interp_method_config *interp_method_config_avg_unpack(
+struct yac_interp_method_config *yac_interp_method_config_avg_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_avg *config_avg =
     xmalloc(sizeof(*config_avg));

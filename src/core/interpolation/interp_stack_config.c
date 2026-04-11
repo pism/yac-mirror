@@ -46,7 +46,7 @@ struct yac_interp_stack_config * yac_interp_stack_config_copy(
     xmalloc(interp_stack_copy->size * sizeof(*(interp_stack_copy->config)));
   for (size_t i = 0; i < interp_stack_copy->size; ++i)
     interp_stack_copy->config[i] =
-      interp_method_config_copy(interp_stack->config[i]);
+      yac_interp_method_config_copy(interp_stack->config[i]);
   return interp_stack_copy;
 }
 
@@ -62,7 +62,7 @@ int yac_interp_stack_config_compare(void const * a_, void const * b_) {
 
   size_t stack_size = a->size;
   for (size_t method_idx = 0; method_idx < stack_size; ++method_idx)
-    if ((ret = interp_method_config_compare(
+    if ((ret = yac_interp_method_config_compare(
              a->config[method_idx], b->config[method_idx])))
       return ret;
   return 0;
@@ -77,7 +77,7 @@ struct interp_method ** yac_interp_stack_config_generate(
   method_stack[interp_stack_size] = NULL;
 
   for (size_t i = 0; i < interp_stack_size; ++i) {
-    method_stack[i] = interp_method_config_generate(interp_stack->config[i]);
+    method_stack[i] = yac_interp_method_config_generate(interp_stack->config[i]);
   }
   return method_stack;
 }
@@ -92,7 +92,7 @@ size_t yac_interp_stack_config_get_pack_size(
 
   for (size_t i = 0; i < interp_stack->size; ++i)
     config_pack_size +=
-      interp_method_config_get_pack_size(interp_stack->config[i], comm);
+      yac_interp_method_config_get_pack_size(interp_stack->config[i], comm);
   return (size_t)size_pack_size + config_pack_size;
 }
 
@@ -107,7 +107,7 @@ void yac_interp_stack_config_pack(
       buffer, buffer_size, position, comm), comm);
 
   for (size_t i = 0; i < interp_stack->size; ++i)
-    interp_method_config_pack(
+    yac_interp_method_config_pack(
       interp_stack->config[i], buffer, buffer_size, position, comm);
 }
 
@@ -132,7 +132,7 @@ struct yac_interp_stack_config * yac_interp_stack_config_unpack(
 
   for (int i = 0; i < stack_size; ++i)
     interp_stack->config[i] =
-      interp_method_config_unpack(buffer, buffer_size, position, comm);
+      yac_interp_method_config_unpack(buffer, buffer_size, position, comm);
   return interp_stack;
 }
 
@@ -149,7 +149,7 @@ struct yac_interp_stack_config * yac_interp_stack_config_new() {
 void yac_interp_stack_config_delete(
   struct yac_interp_stack_config * interp_stack_config) {
   for (size_t i = 0; i < interp_stack_config->size; ++i)
-    interp_method_config_delete(interp_stack_config->config[i]);
+    yac_interp_method_config_delete(interp_stack_config->config[i]);
   free(interp_stack_config->config);
   free(interp_stack_config);
 }
@@ -633,7 +633,7 @@ enum yac_interpolation_list yac_interp_stack_config_entry_get_type(
 
   struct yac_interp_method_config const * config =
     (struct yac_interp_method_config const *)interp_stack_entry;
-  return interp_method_config_get_type(config);
+  return yac_interp_method_config_get_type(config);
 }
 
 void yac_interp_stack_config_entry_get_average(
@@ -644,7 +644,7 @@ void yac_interp_stack_config_entry_get_average(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_AVERAGE,
+    yac_interp_method_config_get_type(config) == YAC_AVERAGE,
     "ERROR(yac_interp_stack_config_entry_get_average): "
     "wrong interpolation stack entry type");
 
@@ -661,7 +661,7 @@ void yac_interp_stack_config_entry_get_ncc(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_NEAREST_CORNER_CELLS,
+    yac_interp_method_config_get_type(config) == YAC_NEAREST_CORNER_CELLS,
     "ERROR(yac_interp_stack_config_entry_get_ncc): "
     "wrong interpolation stack entry type");
 
@@ -680,7 +680,7 @@ void yac_interp_stack_config_entry_get_dnn(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_DISTANCE_NEAREST_NEIGHBOR,
+    yac_interp_method_config_get_type(config) == YAC_DISTANCE_NEAREST_NEIGHBOR,
     "ERROR(yac_interp_stack_config_entry_get_dnn): "
     "wrong interpolation stack entry type");
 
@@ -724,8 +724,8 @@ void yac_interp_stack_config_entry_get_nnn(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_N_NEAREST_NEIGHBOR ||
-    interp_method_config_get_type(config) == YAC_RADIAL_BASIS_FUNCTION,
+    yac_interp_method_config_get_type(config) == YAC_N_NEAREST_NEIGHBOR ||
+    yac_interp_method_config_get_type(config) == YAC_RADIAL_BASIS_FUNCTION,
     "ERROR(yac_interp_stack_config_entry_get_nnn): "
     "wrong interpolation stack entry type");
   const struct yac_interp_method_nnn_config *config_nnn =
@@ -743,7 +743,7 @@ void yac_interp_stack_config_entry_get_rbf(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_RADIAL_BASIS_FUNCTION,
+    yac_interp_method_config_get_type(config) == YAC_RADIAL_BASIS_FUNCTION,
     "ERROR(yac_interp_stack_config_entry_get_rbf): "
     "wrong interpolation stack entry type");
   const struct yac_interp_method_nnn_config *config_nnn =
@@ -761,7 +761,7 @@ void yac_interp_stack_config_entry_get_conservative(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_CONSERVATIVE,
+    yac_interp_method_config_get_type(config) == YAC_CONSERVATIVE,
     "ERROR(yac_interp_stack_config_entry_get_conservative): "
     "wrong interpolation stack entry type");
   const struct yac_interp_method_conserv_config *config_conserv =
@@ -780,7 +780,7 @@ void yac_interp_stack_config_entry_get_spmap_ext(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_SOURCE_TO_TARGET_MAP,
+    yac_interp_method_config_get_type(config) == YAC_SOURCE_TO_TARGET_MAP,
     "ERROR(yac_interp_stack_config_entry_get_spmap_ext): "
     "wrong interpolation stack entry type");
   const struct yac_interp_method_spmap_config *config_spmap =
@@ -834,7 +834,7 @@ void yac_interp_stack_config_entry_get_spmap(
     (const struct yac_interp_method_config *)interp_stack_entry;
 
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_SOURCE_TO_TARGET_MAP,
+    yac_interp_method_config_get_type(config) == YAC_SOURCE_TO_TARGET_MAP,
     "ERROR(yac_interp_stack_config_entry_get_spmap): "
     "wrong interpolation stack entry type");
 
@@ -880,7 +880,7 @@ void yac_interp_stack_config_entry_get_user_file(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_USER_FILE,
+    yac_interp_method_config_get_type(config) == YAC_USER_FILE,
     "ERROR(yac_interp_stack_config_entry_get_user_file): "
     "wrong interpolation stack entry type");
 
@@ -898,7 +898,7 @@ void yac_interp_stack_config_entry_get_fixed(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_FIXED_VALUE,
+    yac_interp_method_config_get_type(config) == YAC_FIXED_VALUE,
     "ERROR(yac_interp_stack_config_entry_get_fixed): "
     "wrong interpolation stack entry type");
 
@@ -914,7 +914,7 @@ void yac_interp_stack_config_entry_get_check(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_CHECK,
+    yac_interp_method_config_get_type(config) == YAC_CHECK,
     "ERROR(yac_interp_stack_config_entry_get_check): "
     "wrong interpolation stack entry type");
 
@@ -931,7 +931,7 @@ void yac_interp_stack_config_entry_get_creep(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_CREEP,
+    yac_interp_method_config_get_type(config) == YAC_CREEP,
     "ERROR(yac_interp_stack_config_entry_get_creep): "
     "wrong interpolation stack entry type");
 
@@ -947,7 +947,7 @@ void yac_interp_stack_config_entry_get_user_callback(
   const struct yac_interp_method_config *config =
     (const struct yac_interp_method_config *)interp_stack_entry;
   YAC_ASSERT(
-    interp_method_config_get_type(config) == YAC_USER_CALLBACK,
+    yac_interp_method_config_get_type(config) == YAC_USER_CALLBACK,
     "ERROR(yac_interp_stack_config_entry_get_user_callback): "
     "wrong interpolation stack entry type");
 

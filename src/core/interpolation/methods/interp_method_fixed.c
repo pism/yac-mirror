@@ -169,7 +169,7 @@ struct yac_interp_method_config * yac_interp_method_config_fixed_new(
 }
 
 // Unpacks a fixed config from a buffer
-struct yac_interp_method_config *interp_method_config_fixed_unpack(
+struct yac_interp_method_config *yac_interp_method_config_fixed_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_fixed *config_fixed =
     xmalloc(sizeof(*config_fixed));

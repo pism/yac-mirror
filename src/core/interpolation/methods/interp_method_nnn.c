@@ -571,14 +571,14 @@ struct yac_interp_method_config * yac_interp_method_config_nnn_new(
 }
 
 // Unpacks a nnn config from a buffer
-struct yac_interp_method_config *interp_method_config_nnn_unpack(
+struct yac_interp_method_config *yac_interp_method_config_nnn_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_nnn *config_nnn =
     xmalloc(sizeof(*config_nnn));
   int n;
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position, &n, 1, MPI_INT, comm), comm);
-  YAC_ASSERT(n >= 0, "ERROR(interp_method_config_nnn_unpack): invalid n")
+  YAC_ASSERT(n >= 0, "ERROR(yac_interp_method_config_nnn_unpack): invalid n")
   config_nnn->config.n = (size_t)n;
   yac_mpi_call(
     MPI_Unpack(
@@ -594,7 +594,7 @@ struct yac_interp_method_config *interp_method_config_nnn_unpack(
       buffer, buffer_size, position, &scale_value, 1, MPI_DOUBLE, comm), comm);
   switch (config_nnn->config.type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(interp_method_config_nnn_unpack): "
+      "ERROR(yac_interp_method_config_nnn_unpack): "
       "invalid n-nearest-neighbour weight type");
     // fall back to gauss in order to avoid uninitialised value
     case YAC_INTERP_NNN_AVG: {__attribute__((fallthrough));}

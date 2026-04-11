@@ -49,14 +49,14 @@ struct yac_interp_method_config;
  * Delete (deallocate) an yac_interp_method_config instance.
  * @param config Pointer to config to delete.
  */
-void interp_method_config_delete(struct yac_interp_method_config *config);
+void yac_interp_method_config_delete(struct yac_interp_method_config *config);
 
 /**
  * Copy an yac_interp_method_config instance.
  * @param config Pointer to config to copy.
  * @return Newly allocated copy.
  */
-struct yac_interp_method_config *interp_method_config_copy(
+struct yac_interp_method_config *yac_interp_method_config_copy(
 	const struct yac_interp_method_config *config);
 
 /**
@@ -65,7 +65,7 @@ struct yac_interp_method_config *interp_method_config_copy(
  * @param b Second config.
  * @return -1, 0, or 1 as in memcmp.
  */
-int interp_method_config_compare(
+int yac_interp_method_config_compare(
 	struct yac_interp_method_config const *a,
 	struct yac_interp_method_config const *b);
 
@@ -75,7 +75,7 @@ int interp_method_config_compare(
  * @param comm MPI communicator (for MPI_Pack_size).
  * @return Size in bytes required for packing.
  */
-size_t interp_method_config_get_pack_size(
+size_t yac_interp_method_config_get_pack_size(
 	struct yac_interp_method_config const *config, MPI_Comm comm);
 
 /**
@@ -86,7 +86,7 @@ size_t interp_method_config_get_pack_size(
  * @param position Position in buffer (as in MPI_Pack).
  * @param comm MPI communicator.
  */
-void interp_method_config_pack(
+void yac_interp_method_config_pack(
 	struct yac_interp_method_config const *config,
 	void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
@@ -98,7 +98,7 @@ void interp_method_config_pack(
  * @param comm MPI communicator.
  * @return Newly allocated config.
  */
-struct yac_interp_method_config *interp_method_config_unpack(
+struct yac_interp_method_config *yac_interp_method_config_unpack(
 	void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 /**
@@ -114,7 +114,7 @@ void const *interp_method_config_get(
  * @param config Pointer to config.
  * @return Interpolation method type identifier.
  */
-enum yac_interpolation_list interp_method_config_get_type(
+enum yac_interpolation_list yac_interp_method_config_get_type(
   struct yac_interp_method_config const *config);
 
 /**
@@ -122,7 +122,7 @@ enum yac_interpolation_list interp_method_config_get_type(
  * @param config Pointer to config.
  * @return Newly allocated interp_method instance.
  */
-struct interp_method *interp_method_config_generate(
+struct interp_method *yac_interp_method_config_generate(
 	struct yac_interp_method_config const *config);
 
 // YAC PUBLIC HEADER STOP
