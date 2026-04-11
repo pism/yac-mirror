@@ -23,6 +23,7 @@
 
 struct yac_interp_stack_config;
 union yac_interp_stack_config_entry;
+struct yac_interp_method_config;
 
 struct yac_interp_stack_config * yac_interp_stack_config_new();
 void yac_interp_stack_config_delete(
@@ -30,6 +31,9 @@ void yac_interp_stack_config_delete(
 struct yac_interp_stack_config * yac_interp_stack_config_copy(
   struct yac_interp_stack_config * interp_stack);
 
+void yac_interp_stack_config_add(
+  struct yac_interp_stack_config * interp_stack_config,
+  struct yac_interp_method_config * method_config);
 void yac_interp_stack_config_add_average(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_avg_weight_type reduction_type, int partial_coverage);
@@ -104,6 +108,9 @@ union yac_interp_stack_config_entry const *
 enum yac_interpolation_list yac_interp_stack_config_entry_get_type(
   union yac_interp_stack_config_entry const * interp_stack_entry);
 
+void yac_interp_stack_config_entry_get(
+  union yac_interp_stack_config_entry const * interp_stack_entry,
+  struct yac_interp_method_config ** method_config);
 void yac_interp_stack_config_entry_get_average(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_avg_weight_type * reduction_type,

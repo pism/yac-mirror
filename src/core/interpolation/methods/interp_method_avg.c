@@ -12,6 +12,9 @@
 #include "interpolation/methods/interp_method_internal.h"
 #include "interpolation/methods/interp_method_utils.h"
 #include "interpolation/methods/interp_method_config_internal.h"
+#include "parameter/param_bool.h"
+#include "parameter/param_enum.h"
+#include "parameter/param_struct.h"
 #include "grids/grid_cell.h"
 #include "interpolation/methods/interp_method_avg.h"
 #include "yac_lapack_interface.h"
@@ -1017,7 +1020,7 @@ static void delete_avg(struct interp_method * method) {
  *        AVG method.
  *
  * The first entry must be a pointer to the vtable
- * (\ref interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
+ * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
  * This struct provides the method-specific configuration for the AVG
  * interpolation method.
  */
@@ -1079,13 +1082,6 @@ static void config_avg_pack(
       buffer_size, position, comm), comm);
 }
 
-// Returns a pointer to the internal config struct (const)
-static void const *config_avg_get(
-  struct yac_interp_method_config const *config) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(avg)
-  return &config_avg->config;
-}
-
 // Gets interpolation method type
 static enum yac_interpolation_list config_avg_get_type() {
   return YAC_AVERAGE;
@@ -1100,23 +1096,76 @@ static struct interp_method * config_avg_generate(
     config_avg->config.partial_coverage);
 }
 
-static struct yac_interp_method_config_vtable interp_method_config_vtable_avg = {
+// Enum table for 'weighted' parameter
+static const struct yac_name_type_pair avg_weighted_enum_table[] = {
+  {"distance_weighted",   YAC_INTERP_AVG_DIST},
+  {"arithmetic_average",  YAC_INTERP_AVG_ARITHMETIC},
+  {"barycentric_coordinate", YAC_INTERP_AVG_BARY}
+};
+enum {
+  AVG_WEIGHTED_ENUM_TABLE_SIZE =
+    sizeof(avg_weighted_enum_table)/sizeof(avg_weighted_enum_table[0])
+};
+
+static struct yac_param *config_avg_get_param(
+  struct yac_interp_method_config const *config) {
+
+  struct yac_interp_method_config_avg *config_avg =
+    (struct yac_interp_method_config_avg *)config;
+
+  enum {
+    WEIGHTED_HAS_DEFAULT = 1,
+    WEIGHTED_IS_DEFINED = 1,
+    PARTIAL_COVERAGE_HAS_DEFAULT = 1,
+    PARTIAL_COVERAGE_IS_DEFINED = 1,
+  };
+
+  struct yac_param * weighted_param =
+    yac_param_enum_new(
+      "weighted",
+      (int *)&config_avg->config.weight_type,
+      YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
+      avg_weighted_enum_table, AVG_WEIGHTED_ENUM_TABLE_SIZE,
+      WEIGHTED_HAS_DEFAULT,
+      WEIGHTED_IS_DEFINED);
+
+  struct yac_param * partial_coverage_param =
+    yac_param_bool_new(
+      "partial_coverage",
+      &config_avg->config.partial_coverage,
+      YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT,
+      PARTIAL_COVERAGE_HAS_DEFAULT,
+      PARTIAL_COVERAGE_IS_DEFINED);
+
+  struct yac_param * root_param_array[] =
+    {weighted_param, partial_coverage_param};
+  enum {
+    ROOT_PARAM_ARRAY_SIZE =
+      sizeof(root_param_array) / sizeof(root_param_array[0])
+  };
+
+  return yac_param_struct_new(
+    "average", root_param_array, ROOT_PARAM_ARRAY_SIZE);
+}
+
+static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_avg = {
   .delete = config_avg_delete,
   .copy = config_avg_copy,
   .compare = config_avg_compare,
   .get_pack_size = config_avg_get_pack_size,
   .pack = config_avg_pack,
-  .get = config_avg_get,
   .get_type = config_avg_get_type,
-  .generate = config_avg_generate
+  .generate = config_avg_generate,
+  .get_param = config_avg_get_param
 };
 
-struct yac_interp_method_config * yac_interp_method_config_avg_new(
-  struct yac_interp_method_avg_config const *config) {
-  struct yac_interp_method_config_avg * config_avg =
-    xmalloc(1 * sizeof(*config_avg));
-  config_avg->vtable = &interp_method_config_vtable_avg;
-  config_avg->config = *config;
+struct yac_interp_method_config *yac_interp_method_config_default_avg_new(void) {
+  struct yac_interp_method_config_avg *config_avg = xmalloc(sizeof(*config_avg));
+  config_avg->vtable = &yac_interp_method_config_vtable_avg;
+  config_avg->config = (struct yac_interp_method_avg_config){
+    .weight_type = YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
+    .partial_coverage = YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT,
+  };
   return (struct yac_interp_method_config *)config_avg;
 }
 
@@ -1125,7 +1174,7 @@ struct yac_interp_method_config *yac_interp_method_config_avg_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_avg *config_avg =
     xmalloc(sizeof(*config_avg));
-  config_avg->vtable = &interp_method_config_vtable_avg;
+  config_avg->vtable = &yac_interp_method_config_vtable_avg;
   int weight_type;
   yac_mpi_call(
     MPI_Unpack(

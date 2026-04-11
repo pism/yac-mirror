@@ -60,18 +60,19 @@ struct yac_interp_method_config_vtable {
     void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
   /**
-   * Get pointer to method-specific config data (internal object).
-   * @param config Pointer to config.
-   * @return Pointer to internal config object (const).
-   */
-  void const *(*get)(struct yac_interp_method_config const *config);
-
-  /**
    * Get the type identifier for this config.
    * @param config Pointer to config.
    * @return Interpolation method type identifier.
    */
   enum yac_interpolation_list (*get_type)(void);
+
+  /**
+   * Get a handle to the parameter tree for this config.
+   * @param config Pointer to config.
+   * @return Pointer to root yac_param.
+   */
+  struct yac_param *(*get_param)
+    (struct yac_interp_method_config const *config);
 
   /**
    * Generate interp_method instance from config.
@@ -91,6 +92,7 @@ struct yac_interp_method_config {
     return ((a->FIELD) > (b->FIELD)) - ((a->FIELD) < (b->FIELD))
 
 #define CHECK_INT CHECK_BASIC
+#define CHECK_SIZE_T CHECK_BASIC
 #define CHECK_DOUBLE CHECK_BASIC
 #define CHECK_ENUM CHECK_BASIC
 

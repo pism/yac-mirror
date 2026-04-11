@@ -3,9 +3,14 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <string.h>
-
+#include <limits.h>
 
 #include "point_selection.h"
+#include "parameter/param_angle.h"
+#include "parameter/param_distance.h"
+#include "parameter/param_internal.h"
+#include "parameter/param_oneof.h"
+#include "parameter/param_struct.h"
 #include "utils_core.h"
 #include "yac_mpi_internal.h"
 #include "geometry.h"
@@ -318,4 +323,164 @@ void yac_point_selection_bnd_circle_get_config(
   *center_lon = point_selection->data.bnd_circle.center_lon;
   *center_lat = point_selection->data.bnd_circle.center_lat;
   *inc_angle = point_selection->data.bnd_circle.inc_angle;
+}
+
+static int point_selection_get_param_factory(
+  char const * name, void ** obj,
+  struct yac_param ** param, int * is_default) {
+
+  YAC_ASSERT(
+    obj,
+    "ERROR(point_selection_get_param_factory): obj is NULL");
+  YAC_ASSERT(
+    param,
+    "ERROR(point_selection_get_param_factory): param is NULL");
+  YAC_ASSERT(
+    is_default,
+    "ERROR(point_selection_get_param_factory): is_default is NULL");
+
+  *param = NULL;
+  *is_default = 0;
+
+  struct yac_point_selection ** point_selection =
+    (struct yac_point_selection **)obj;
+
+  static struct yac_name_type_pair type_table[] = {
+    {"empty", YAC_POINT_SELECTION_TYPE_EMPTY},
+    {"NULL", YAC_POINT_SELECTION_TYPE_EMPTY},
+    {"bnd_circle", YAC_POINT_SELECTION_TYPE_BND_CIRCLE},
+    {"bounding_circle", YAC_POINT_SELECTION_TYPE_BND_CIRCLE},
+  };
+  enum {
+    TYPE_TABLE_SIZE = sizeof(type_table) / sizeof(type_table[0]),
+  };
+
+  int type =
+    (name == NULL)
+      ? YAC_POINT_SELECTION_TYPE_EMPTY
+      : yac_name_type_pair_get_type(type_table, TYPE_TABLE_SIZE, name);
+
+  YAC_PARAM_ASSERT(
+    type == INT_MAX,
+    "ERROR(point_selection_get_param_factory): "
+    "invalid point selection type \"%s\"", name);
+  YAC_PARAM_ASSERT(
+    (*point_selection != NULL) &&
+      ((int)yac_point_selection_get_type(*point_selection) != type),
+    "ERROR(point_selection_get_param_factory): "
+    "mismatched point selection type \"%s\"", name);
+
+  *is_default = type == YAC_POINT_SELECTION_TYPE_EMPTY;
+
+  switch (type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(point_selection_get_param_factory): invalid point selection type");
+    case(YAC_POINT_SELECTION_TYPE_EMPTY):
+      *point_selection = NULL;
+      return 0;
+    case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
+
+      enum {
+        CENTER_LON_HAS_DEFAULT = 0,
+        CENTER_LAT_HAS_DEFAULT = 0,
+        INC_ANGLE_HAS_DEFAULT = 0,
+      };
+      int const is_defined = *point_selection != NULL;
+      double const center_lon_default = 0.0;
+      double const center_lon_min = - 4.0 * M_PI;
+      double const center_lon_max = 4.0 * M_PI;
+      double const center_lat_default = 0.0;
+      double const center_lat_min = -M_PI_2;
+      double const center_lat_max = M_PI_2;
+      double const inc_angle_default = 0.0;
+      double const inc_angle_min = 0.0;
+      double const inc_angle_max = M_PI - 0.00000001;
+
+      if (*point_selection == NULL)
+        *point_selection =
+          yac_point_selection_bnd_circle_new(
+            center_lon_default, center_lat_default, inc_angle_default);
+
+      struct yac_param * lon_param =
+        yac_param_angle_new(
+          "lon", &((*point_selection)->data.bnd_circle.center_lon),
+          center_lon_default, center_lon_min, center_lon_max,
+          CENTER_LON_HAS_DEFAULT, is_defined);
+      struct yac_param * lat_param =
+        yac_param_angle_new(
+          "lat", &((*point_selection)->data.bnd_circle.center_lat),
+          center_lat_default, center_lat_min, center_lat_max,
+          CENTER_LAT_HAS_DEFAULT, is_defined);
+      struct yac_param * center_sub_params[] = {
+        lon_param,
+        lat_param,
+      };
+      struct yac_param * center_param =
+        yac_param_struct_new(
+          "center", center_sub_params,
+          sizeof(center_sub_params) / sizeof(center_sub_params[0]));
+
+      struct yac_param * radius_param =
+        yac_param_distance_new(
+          "radius", &((*point_selection)->data.bnd_circle.inc_angle),
+          inc_angle_default, inc_angle_min, inc_angle_max,
+          INC_ANGLE_HAS_DEFAULT, is_defined);
+      struct yac_param * bnd_circle_sub_params[] = {
+        center_param,
+        radius_param,
+      };
+      *param =
+        yac_param_struct_new(
+          "bounding_circle", bnd_circle_sub_params,
+          sizeof(bnd_circle_sub_params) / sizeof(bnd_circle_sub_params[0]));
+      return (*param == NULL);
+    }
+  }
+}
+
+struct yac_param * yac_point_selection_get_param(
+  char const * param_name, struct yac_point_selection ** point_selection) {
+
+  YAC_ASSERT(
+    param_name != NULL,
+    "ERROR(yac_point_selection_get_param): param_name is NULL");
+  YAC_ASSERT(
+    param_name[0] != '\0',
+    "ERROR(yac_point_selection_get_param): param_name is empty");
+  YAC_ASSERT(
+    point_selection,
+    "ERROR(yac_point_selection_get_param): point_selection is NULL");
+
+  struct yac_param *subparam = NULL;
+
+  // Generate subparameter for the currently active point selection type
+  // (if any).
+  if (*point_selection != NULL) {
+    enum yac_point_selection_type type =
+      yac_point_selection_get_type(*point_selection);
+    char const * subparam_name;
+    switch (type) {
+      YAC_UNREACHABLE_DEFAULT(
+        "ERROR(yac_point_selection_get_param): "
+        "invalid point selection type");
+      case(YAC_POINT_SELECTION_TYPE_EMPTY):
+        subparam_name = "empty";
+        break;
+      case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE):
+        subparam_name = "bounding_circle";
+        break;
+    }
+
+    int is_default;
+    if (
+      point_selection_get_param_factory(
+        subparam_name, (void **)point_selection, &subparam, &is_default) != 0)
+      return NULL;
+  }
+
+  return
+    yac_param_oneof_new(
+      param_name, point_selection_get_param_factory,
+      (void **)point_selection, subparam,
+      (*point_selection == NULL));
 }

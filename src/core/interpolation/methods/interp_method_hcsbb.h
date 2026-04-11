@@ -24,15 +24,6 @@ struct yac_interp_method_hcsbb_config {
 };
 
 /**
- * @brief Creates a new HCSBB interpolation method configuration.
- *
- * @param[in] config Pointer to the HCSBB interpolation method config structure
- * @return Pointer to the created yac_interp_method_config structure
- */
-struct yac_interp_method_config * yac_interp_method_config_hcsbb_new(
-  struct yac_interp_method_hcsbb_config const *config);
-
-/**
  * @brief Unpacks a HCSBB interpolation method configuration from a buffer.
  *
  * @param[in] buffer      Buffer containing the packed configuration data
@@ -43,5 +34,12 @@ struct yac_interp_method_config * yac_interp_method_config_hcsbb_new(
  */
 struct yac_interp_method_config *yac_interp_method_config_hcsbb_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm);
+
+/**
+ * @brief Creates an HCSBB interpolation method configuration with default
+ *        parameters.
+ * @return Pointer to the created yac_interp_method_config structure
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_hcsbb_new(void);
 
 #endif // INTERP_METHOD_HCSBB_H

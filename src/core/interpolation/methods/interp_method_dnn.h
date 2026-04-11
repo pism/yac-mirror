@@ -28,6 +28,8 @@ enum yac_interp_dnn_search_distance_type {
   //! compute search distance from target cell area: polar angle of a spherical cap
   //! with the same area as the target cell, multiplied by a scale factor
   YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA = 1,
+  //! undefined search distance type
+  YAC_INTERP_DNN_SEARCH_DISTANCE_UNDEFINED = 2,
 };
 
 // Default scaling values to be used if weight type is neither GAUSS nor RBF,
@@ -49,22 +51,26 @@ enum yac_interp_dnn_search_distance_type {
 #define YAC_INTERP_DNN_SEARCH_DISTANCE_DEFAULT (YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA_DEFAULT)
 #define YAC_INTERP_DNN_SCALE_DEFAULT (YAC_INTERP_DNN_DUMMY_SCALE)
 
+struct yac_interp_method_dnn_config_search_distance {
+  //! method for determining the search distance
+  enum yac_interp_dnn_search_distance_type type;
+  union {
+    //! search distance in radians (valid range: (0.0, PI])
+    //! only used when type == YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED
+    double fixed;
+    //! scale factor applied to the computed search distance
+    //! only used when type == YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA
+    double scale;
+  } search_distance;
+};
+
 /**
  * Configuration for distance-nearest-neighbour interpolation
  */
 struct yac_interp_method_dnn_config {
   //! weighting type
   enum yac_interp_dnn_weight_type type;
-  //! method for determining the search distance
-  enum yac_interp_dnn_search_distance_type search_distance_type;
-  union {
-    //! search distance in radians (valid range: (0.0, PI])
-    //! only used when search_distance_type == YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED
-    double fixed;
-    //! scale factor applied to the computed search distance
-    //! only used when search_distance_type == YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA
-    double scale;
-  } search_distance;
+  struct yac_interp_method_dnn_config_search_distance * search_distance;
   union {
     //! scale factor for Gauss weighting
     double gauss;
@@ -101,15 +107,6 @@ struct interp_method * yac_interp_method_dnn_new(
 // Modular config constructor for vtable-based config system
 
 /**
- * @brief Creates a new distance-to-nearest-neighbor interpolation method configuration.
- *
- * @param[in] config Pointer to the dnn interpolation method config structure
- * @return Pointer to the created yac_interp_method_config structure
- */
-struct yac_interp_method_config * yac_interp_method_config_dnn_new(
-  struct yac_interp_method_dnn_config const *config);
-
-/**
  * @brief Unpacks a distance-to-nearest-neighbor interpolation method configuration from a buffer.
  *
  * @param[in] buffer      Buffer containing the packed configuration data
@@ -120,5 +117,12 @@ struct yac_interp_method_config * yac_interp_method_config_dnn_new(
  */
 struct yac_interp_method_config *yac_interp_method_config_dnn_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm);
+
+/**
+ * @brief Creates a distance-nearest-neighbour (DNN) interpolation method
+ *        configuration with default parameters.
+ * @return Pointer to the created yac_interp_method_config structure
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_dnn_new(void);
 
 #endif // INTERP_METHOD_DNN_H

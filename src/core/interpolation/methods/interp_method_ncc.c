@@ -14,6 +14,9 @@
 #include "interpolation/methods/interp_method_config_internal.h"
 #include "interpolation/methods/interp_method_ncc.h"
 #include "interpolation/methods/interp_method_utils.h"
+#include "parameter/param_bool.h"
+#include "parameter/param_enum.h"
+#include "parameter/param_struct.h"
 #include "yac_mpi_common.h"
 
 static size_t do_search_ncc(struct interp_method * method,
@@ -446,7 +449,7 @@ static void delete_ncc(struct interp_method * method) {
  *        NCC method.
  *
  * The first entry must be a pointer to the vtable
- * (\ref interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
+ * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
  * This struct provides the method-specific configuration for the NCC
  * interpolation method.
  */
@@ -508,13 +511,6 @@ static void config_ncc_pack(
       position, comm), comm);
 }
 
-// Returns a pointer to the internal config struct (const)
-static void const *config_ncc_get(
-  struct yac_interp_method_config const *config) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(ncc)
-  return &config_ncc->config;
-}
-
 // Gets interpolation method typed_config_hcsbb_get_type
 static enum yac_interpolation_list config_ncc_get_type() {
   return YAC_NEAREST_CORNER_CELLS;
@@ -529,23 +525,75 @@ static struct interp_method * config_ncc_generate(
     config_ncc->config.partial_coverage);
 }
 
-static struct yac_interp_method_config_vtable interp_method_config_vtable_ncc = {
+static struct yac_param *config_ncc_get_param(
+  struct yac_interp_method_config const *config) {
+  struct yac_interp_method_config_ncc *config_ncc =
+    (struct yac_interp_method_config_ncc *)config;
+
+  enum {
+    WEIGHTED_HAS_DEFAULT = 1,
+    WEIGHTED_IS_DEFINED = 1,
+    PARTIAL_COVERAGE_HAS_DEFAULT = 1,
+    PARTIAL_COVERAGE_IS_DEFINED = 1,
+  };
+
+  static struct yac_name_type_pair weighted_enum_table[] = {
+    {"arithmetic_average", YAC_INTERP_NCC_AVG},
+    {"distance_weighted", YAC_INTERP_NCC_DIST}
+  };
+  enum {
+    WEIGHTED_ENUM_TABLE_SIZE =
+      sizeof(weighted_enum_table)/sizeof(weighted_enum_table[0])
+  };
+  struct yac_param *weighted_param =
+    yac_param_enum_new(
+      "weighted",
+      (int *)&config_ncc->config.weight_type,
+      YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT,
+      weighted_enum_table,
+      WEIGHTED_ENUM_TABLE_SIZE,
+      WEIGHTED_HAS_DEFAULT,
+      WEIGHTED_IS_DEFINED);
+
+  struct yac_param *partial_coverage_param =
+    yac_param_bool_new(
+      "partial_coverage",
+      &config_ncc->config.partial_coverage,
+      YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT,
+      PARTIAL_COVERAGE_HAS_DEFAULT,
+      PARTIAL_COVERAGE_IS_DEFINED);
+
+  struct yac_param *root_param_array[] = {
+    weighted_param,
+    partial_coverage_param
+  };
+  enum {
+    ROOT_PARAM_ARRAY_SIZE =
+      sizeof(root_param_array) / sizeof(root_param_array[0])
+  };
+
+  return yac_param_struct_new(
+    "ncc", root_param_array, ROOT_PARAM_ARRAY_SIZE);
+}
+
+static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_ncc = {
   .delete = config_ncc_delete,
   .copy = config_ncc_copy,
   .compare = config_ncc_compare,
   .get_pack_size = config_ncc_get_pack_size,
   .pack = config_ncc_pack,
-  .get = config_ncc_get,
   .get_type = config_ncc_get_type,
-  .generate = config_ncc_generate
+  .generate = config_ncc_generate,
+  .get_param = config_ncc_get_param
 };
 
-struct yac_interp_method_config * yac_interp_method_config_ncc_new(
-  struct yac_interp_method_ncc_config const *config) {
-  struct yac_interp_method_config_ncc * config_ncc =
-    xmalloc(1 * sizeof(*config_ncc));
-  config_ncc->vtable = &interp_method_config_vtable_ncc;
-  config_ncc->config = *config;
+struct yac_interp_method_config *yac_interp_method_config_default_ncc_new(void) {
+  struct yac_interp_method_config_ncc *config_ncc = xmalloc(sizeof(*config_ncc));
+  config_ncc->vtable = &yac_interp_method_config_vtable_ncc;
+  config_ncc->config = (struct yac_interp_method_ncc_config){
+    .weight_type = YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT,
+    .partial_coverage = YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT,
+  };
   return (struct yac_interp_method_config *)config_ncc;
 }
 
@@ -554,7 +602,7 @@ struct yac_interp_method_config *yac_interp_method_config_ncc_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_ncc *config_ncc =
     xmalloc(sizeof(*config_ncc));
-  config_ncc->vtable = &interp_method_config_vtable_ncc;
+  config_ncc->vtable = &yac_interp_method_config_vtable_ncc;
   int weight_type;
   yac_mpi_call(
     MPI_Unpack(

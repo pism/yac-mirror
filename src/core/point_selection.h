@@ -137,4 +137,23 @@ void yac_point_selection_bnd_circle_get_config(
   struct yac_point_selection const * point_selection,
   double * center_lon, double * center_lat, double * inc_angle);
 
+/**
+ * Gets a point-selection configuration parameter
+ *
+ * The returned parameter is a oneof parameter whose name is given by
+ * @p param_name. Its branches map to point-selection types:
+ * - "empty"
+ * - "bnd_circle"
+ *
+ * @p point_selection points to a point-selection handle and is updated by the
+ * selected oneof branch.
+ *
+ * @param[in] param_name       name of the returned oneof parameter
+ * @param[in,out] point_selection pointer to point-selection handle that is
+ *                                managed by the parameter
+ * @returns oneof configuration parameter for point selection
+ */
+struct yac_param * yac_point_selection_get_param(
+  char const * param_name, struct yac_point_selection ** point_selection);
+
 #endif // POINT_SELECTION_H

@@ -25,15 +25,6 @@ struct yac_interp_method_creep_config {
 // Modular config constructor for vtable-based config system
 
 /**
- * @brief Creates a new creep interpolation method configuration.
- *
- * @param[in] config Pointer to the creep interpolation method config structure
- * @return Pointer to the created yac_interp_method_config structure
- */
-struct yac_interp_method_config * yac_interp_method_config_creep_new(
-  struct yac_interp_method_creep_config const *config);
-
-/**
  * @brief Unpacks a creep interpolation method configuration from a buffer.
  *
  * @param[in] buffer      Buffer containing the packed configuration data
@@ -44,5 +35,12 @@ struct yac_interp_method_config * yac_interp_method_config_creep_new(
  */
 struct yac_interp_method_config *yac_interp_method_config_creep_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm);
+
+/**
+ * @brief Creates a creep-fill interpolation method configuration with
+ *        default parameters.
+ * @return Pointer to the created yac_interp_method_config structure
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_creep_new(void);
 
 #endif // INTERP_METHOD_CREEP_H

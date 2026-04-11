@@ -320,20 +320,29 @@ struct yac_interp_spmap_config const *
 
 // Modular config constructor for vtable-based config system
 
-// Modular config struct for vtable-based config system
-struct yac_interp_method_spmap_config {
-  struct yac_interp_spmap_config const * default_config;
-  struct yac_spmap_overwrite_config const * const * overwrite_configs;
+struct yac_interp_method_spmap_config_basic {
+  double spread_distance;
+  double max_search_distance;
+  enum yac_interp_spmap_weight_type weight_type;
 };
 
-/**
- * @brief Creates a new spmap interpolation method configuration.
- *
- * @param[in] config Pointer to the spmap interpolation method config structure
- * @return Pointer to the created yac_interp_method_config structure
- */
-struct yac_interp_method_config * yac_interp_method_config_spmap_new(
-  struct yac_interp_method_spmap_config const *config);
+struct yac_interp_method_spmap_config_scaling {
+  enum yac_interp_spmap_scale_type type;
+  struct yac_spmap_cell_area_config *src;
+  struct yac_spmap_cell_area_config *tgt;
+};
+
+// Modular config struct for vtable-based config system
+struct yac_interp_method_spmap_config {
+  // Default config parameters (used for default config construction)
+  struct yac_interp_method_spmap_config_basic basic;
+
+  // Source and target area scaling configuration
+  struct yac_interp_method_spmap_config_scaling scale_config;
+
+  // Array of overwrite configs (NULL-terminated)
+  struct yac_spmap_overwrite_config ** overwrite_configs;
+};
 
 /**
  * @brief Unpacks a spmap interpolation method configuration from a buffer.
@@ -379,5 +388,12 @@ void yac_interp_spmap_config_unpack(
 void yac_spmap_overwrite_configs_unpack(
   void * buffer, int buffer_size, int * position,
   struct yac_spmap_overwrite_config *** overwrite_configs, MPI_Comm comm);
+
+/**
+ * @brief Creates a source-point-mapping interpolation method configuration
+ *        with default parameters.
+ * @return Pointer to the created yac_interp_method_config structure
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_spmap_new(void);
 
 #endif // INTERP_METHOD_SPMAP_H

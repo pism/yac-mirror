@@ -376,6 +376,111 @@ int main (void) {
     yac_spmap_scale_config_delete(scale_config_custom);
   }
 
+  { // round-trip test for non-empty spmap overwrite list
+
+    struct yac_point_selection * point_sel_a =
+      yac_point_selection_bnd_circle_new(0.1, 0.2, 0.3);
+    struct yac_point_selection * point_sel_b =
+      yac_point_selection_bnd_circle_new(-0.4, 0.5, 0.6);
+
+    struct yac_interp_spmap_config * overwrite_cfg_a =
+      yac_interp_spmap_config_new(
+        0.11, 0.21, YAC_INTERP_SPMAP_AVG, YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT);
+    struct yac_interp_spmap_config * overwrite_cfg_b =
+      yac_interp_spmap_config_new(
+        0.12, 0.22, YAC_INTERP_SPMAP_DIST, YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT);
+
+    struct yac_spmap_overwrite_config * overwrite_configs[] = {
+      yac_spmap_overwrite_config_new(point_sel_a, overwrite_cfg_a),
+      yac_spmap_overwrite_config_new(point_sel_b, overwrite_cfg_b),
+      NULL,
+    };
+
+    struct yac_interp_spmap_config * default_cfg =
+      yac_interp_spmap_config_new(
+        0.01, 0.02, YAC_INTERP_SPMAP_DIST, YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT);
+
+    struct yac_interp_stack_config * send_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_spmap_ext(
+      send_stack, default_cfg, overwrite_configs);
+
+    // verify readback before packing
+    {
+      union yac_interp_stack_config_entry const * entry =
+        yac_interp_stack_config_get_entry(send_stack, 0);
+      struct yac_interp_spmap_config const * default_cfg_read = NULL;
+      struct yac_spmap_overwrite_config const ** overwrite_cfgs_read = NULL;
+      yac_interp_stack_config_entry_get_spmap_ext(
+        entry, &default_cfg_read, &overwrite_cfgs_read);
+
+      if (yac_interp_spmap_config_compare(default_cfg_read, default_cfg) != 0)
+        PUT_ERR("ERROR: spmap default config readback mismatch");
+      if (overwrite_cfgs_read == NULL || overwrite_cfgs_read[0] == NULL ||
+          overwrite_cfgs_read[1] == NULL || overwrite_cfgs_read[2] != NULL)
+        PUT_ERR("ERROR: spmap overwrite list readback size mismatch");
+      if (yac_spmap_overwrite_config_compare(
+            overwrite_cfgs_read[0], overwrite_configs[0]) != 0)
+        PUT_ERR("ERROR: spmap overwrite[0] readback mismatch");
+      if (yac_spmap_overwrite_config_compare(
+            overwrite_cfgs_read[1], overwrite_configs[1]) != 0)
+        PUT_ERR("ERROR: spmap overwrite[1] readback mismatch");
+    }
+
+    // verify pack/unpack round-trip
+    size_t pack_size =
+      yac_interp_stack_config_get_pack_size(send_stack, MPI_COMM_SELF);
+    int mpi_pack_size = (int)pack_size;
+    void * sendbuf = malloc(mpi_pack_size);
+    void * recvbuf = malloc(mpi_pack_size);
+    int pos = 0;
+    yac_interp_stack_config_pack(
+      send_stack, sendbuf, mpi_pack_size, &pos, MPI_COMM_SELF);
+    MPI_Sendrecv(
+      sendbuf, mpi_pack_size, MPI_PACKED, 0, 0,
+      recvbuf, mpi_pack_size, MPI_PACKED, 0, 0,
+      MPI_COMM_SELF, MPI_STATUS_IGNORE);
+    int rpos = 0;
+    struct yac_interp_stack_config * recv_stack =
+      yac_interp_stack_config_unpack(
+        recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
+
+    if (yac_interp_stack_config_compare(send_stack, recv_stack) != 0)
+      PUT_ERR("ERROR: spmap stack pack/unpack compare mismatch");
+
+    {
+      union yac_interp_stack_config_entry const * entry =
+        yac_interp_stack_config_get_entry(recv_stack, 0);
+      struct yac_interp_spmap_config const * default_cfg_read = NULL;
+      struct yac_spmap_overwrite_config const ** overwrite_cfgs_read = NULL;
+      yac_interp_stack_config_entry_get_spmap_ext(
+        entry, &default_cfg_read, &overwrite_cfgs_read);
+
+      if (yac_interp_spmap_config_compare(default_cfg_read, default_cfg) != 0)
+        PUT_ERR("ERROR: unpacked spmap default config mismatch");
+      if (overwrite_cfgs_read == NULL || overwrite_cfgs_read[0] == NULL ||
+          overwrite_cfgs_read[1] == NULL || overwrite_cfgs_read[2] != NULL)
+        PUT_ERR("ERROR: unpacked spmap overwrite list size mismatch");
+      if (yac_spmap_overwrite_config_compare(
+            overwrite_cfgs_read[0], overwrite_configs[0]) != 0)
+        PUT_ERR("ERROR: unpacked spmap overwrite[0] mismatch");
+      if (yac_spmap_overwrite_config_compare(
+            overwrite_cfgs_read[1], overwrite_configs[1]) != 0)
+        PUT_ERR("ERROR: unpacked spmap overwrite[1] mismatch");
+    }
+
+    free(sendbuf);
+    free(recvbuf);
+    yac_interp_stack_config_delete(recv_stack);
+    yac_interp_stack_config_delete(send_stack);
+    yac_interp_spmap_config_delete(default_cfg);
+    yac_spmap_overwrite_config_delete(overwrite_configs[0]);
+    yac_spmap_overwrite_config_delete(overwrite_configs[1]);
+    yac_interp_spmap_config_delete(overwrite_cfg_a);
+    yac_interp_spmap_config_delete(overwrite_cfg_b);
+    yac_point_selection_delete(point_sel_a);
+    yac_point_selection_delete(point_sel_b);
+  }
+
   // compare user file
   FOREACH_STRING(
     filename, ARGS(
@@ -545,12 +650,15 @@ static void utest_check_compare_stacks_(
   int cmp_a = yac_interp_stack_config_compare(a, b);
   int cmp_b = yac_interp_stack_config_compare(b, a);
 
-  if ((cmp_a != cmp_b) ^ configs_differ)
+  if ((cmp_a != cmp_b) ^ configs_differ) {
     PUT_ERR("error in yac_interp_stack_config_compare ((a > b) == (a < b))")
-  if ((cmp_a != 0) ^ configs_differ)
+  }
+  if ((cmp_a != 0) ^ configs_differ) {
     PUT_ERR("error in yac_interp_stack_config_compare ((a > b) == 0)")
-  if ((cmp_b != 0) ^ configs_differ)
+  }
+  if ((cmp_b != 0) ^ configs_differ) {
     PUT_ERR("error in yac_interp_stack_config_compare ((a > b) == 0)")
+  }
 
   yac_interp_stack_config_delete(b);
   yac_interp_stack_config_delete(a);

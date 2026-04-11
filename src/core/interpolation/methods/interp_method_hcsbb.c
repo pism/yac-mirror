@@ -13,6 +13,7 @@
 #include "interpolation/methods/interp_method_config_internal.h"
 #include "interpolation/methods/interp_method_utils.h"
 #include "interpolation/methods/interp_method_hcsbb.h"
+#include "parameter/param_struct.h"
 #include "yac_lapack_interface.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
@@ -2281,7 +2282,7 @@ static void delete_hcsbb(struct interp_method * method) {
  *        HCSBB method.
  *
  * The first entry must be a pointer to the vtable
- * (\ref interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
+ * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
  * This struct provides the method-specific configuration for the HCSBB
  * interpolation method.
  */
@@ -2333,15 +2334,6 @@ static void config_hcsbb_pack(
   UNUSED(comm);
 }
 
-// Returns a pointer to the internal config struct (const)
-/* currently unused
-static void const *config_hcsbb_get(
-  struct yac_interp_method_config const *config) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(hcsbb)
-  return &config_hcsbb->config;
-}
-*/
-
 // Gets interpolation method typed_config_hcsbb_get_type
 static enum yac_interpolation_list config_hcsbb_get_type() {
   return YAC_BERNSTEIN_BEZIER;
@@ -2353,23 +2345,28 @@ static struct interp_method * config_hcsbb_generate(
   return yac_interp_method_hcsbb_new();
 }
 
-static struct yac_interp_method_config_vtable interp_method_config_vtable_hcsbb = {
+static struct yac_param *config_hcsbb_get_param(
+  struct yac_interp_method_config const *config) {
+  UNUSED(config);
+  return yac_param_struct_new("bernstein_bezier", NULL, 0);
+}
+
+static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_hcsbb = {
   .delete = config_hcsbb_delete,
   .copy = config_hcsbb_copy,
   .compare = config_hcsbb_compare,
   .get_pack_size = config_hcsbb_get_pack_size,
   .pack = config_hcsbb_pack,
-  .get = NULL/*config_hcsbb_get*/,
   .get_type = config_hcsbb_get_type,
-  .generate = config_hcsbb_generate
+  .generate = config_hcsbb_generate,
+  .get_param = config_hcsbb_get_param
 };
 
-struct yac_interp_method_config * yac_interp_method_config_hcsbb_new(
-  struct yac_interp_method_hcsbb_config const *config) {
-  struct yac_interp_method_config_hcsbb * config_hcsbb =
-    xmalloc(1 * sizeof(*config_hcsbb));
-  config_hcsbb->vtable = &interp_method_config_vtable_hcsbb;
-  config_hcsbb->config = *config;
+struct yac_interp_method_config *yac_interp_method_config_default_hcsbb_new(void) {
+  struct yac_interp_method_config_hcsbb *config_hcsbb =
+    xmalloc(sizeof(*config_hcsbb));
+  config_hcsbb->vtable = &yac_interp_method_config_vtable_hcsbb;
+  config_hcsbb->config = (struct yac_interp_method_hcsbb_config){._dummy = 0};
   return (struct yac_interp_method_config *)config_hcsbb;
 }
 
@@ -2382,6 +2379,6 @@ struct yac_interp_method_config *yac_interp_method_config_hcsbb_unpack(
   UNUSED(comm);
   struct yac_interp_method_config_hcsbb *config_hcsbb =
     xmalloc(sizeof(*config_hcsbb));
-  config_hcsbb->vtable = &interp_method_config_vtable_hcsbb;
+  config_hcsbb->vtable = &yac_interp_method_config_vtable_hcsbb;
   return (struct yac_interp_method_config *)config_hcsbb;
 }

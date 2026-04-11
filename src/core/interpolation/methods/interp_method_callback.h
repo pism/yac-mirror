@@ -71,18 +71,9 @@ void yac_interp_method_callback_buf_free();
  * Configuration for callback interpolation method
  */
 struct yac_interp_method_callback_config {
-  char func_compute_weights_key[YAC_MAX_ROUTINE_NAME_LENGTH];
+  char *func_compute_weights_key;
   void *user_data;
 };
-
-/**
- * @brief Creates a new callback interpolation method configuration.
- *
- * @param[in] config Pointer to the callback interpolation method config structure
- * @return Pointer to the created yac_interp_method_config structure
- */
-struct yac_interp_method_config * yac_interp_method_config_callback_new(
-  struct yac_interp_method_callback_config const *config);
 
 /**
  * @brief Unpacks a callback interpolation method configuration from a buffer.
@@ -95,5 +86,12 @@ struct yac_interp_method_config * yac_interp_method_config_callback_new(
  */
 struct yac_interp_method_config *yac_interp_method_config_callback_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm);
+
+/**
+ * @brief Creates a callback interpolation method configuration with default
+ *        parameters.
+ * @return Pointer to the created yac_interp_method_config structure
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_callback_new(void);
 
 #endif // INTERP_METHOD_CALLBACK_H

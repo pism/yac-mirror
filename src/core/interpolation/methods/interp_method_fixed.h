@@ -25,15 +25,6 @@ struct yac_interp_method_fixed_config {
 };
 
 /**
- * @brief Creates a new fixed interpolation method configuration.
- *
- * @param[in] config Pointer to the fixed interpolation method config structure
- * @return Pointer to the created yac_interp_method_config structure
- */
-struct yac_interp_method_config * yac_interp_method_config_fixed_new(
-  struct yac_interp_method_fixed_config const *config);
-
-/**
  * @brief Unpacks a fixed interpolation method configuration from a buffer.
  *
  * @param[in] buffer      Buffer containing the packed configuration data
@@ -44,5 +35,12 @@ struct yac_interp_method_config * yac_interp_method_config_fixed_new(
  */
 struct yac_interp_method_config *yac_interp_method_config_fixed_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm);
+
+/**
+ * @brief Creates a fixed-value interpolation method configuration with
+ *        default parameters.
+ * @return Pointer to the created yac_interp_method_config structure
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_fixed_new(void);
 
 #endif // INTERP_METHOD_FIXED_H

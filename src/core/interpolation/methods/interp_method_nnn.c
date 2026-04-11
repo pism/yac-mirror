@@ -14,6 +14,11 @@
 #include "interpolation/methods/interp_method_config_internal.h"
 #include "interpolation/methods/interp_method_nnn.h"
 #include "interpolation/methods/interp_method_utils.h"
+#include "parameter/param_enum.h"
+#include "parameter/param_int.h"
+#include "parameter/param_dble.h"
+#include "parameter/param_distance.h"
+#include "parameter/param_struct.h"
 #include "yac_mpi_internal.h"
 #include "yac_mpi_common.h"
 
@@ -406,7 +411,7 @@ static void delete_nnn(struct interp_method * method) {
  *        method.
  *
  * The first entry must be a pointer to the vtable
- * (\ref interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
+ * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
  * This struct provides the method-specific configuration for the NNN
  * interpolation method.
  */
@@ -415,6 +420,9 @@ struct yac_interp_method_config_nnn {
   struct yac_interp_method_config_vtable const *vtable;
   //!> method-specific configuration
   struct yac_interp_method_nnn_config config;
+  //!> radial basis function kernel (dummy as there is currently only one
+  //!> RBF kernel, but this allows to easily add more in the future)
+  int rbf_kernel;
 };
 
 static void config_nnn_delete(
@@ -429,6 +437,7 @@ static struct yac_interp_method_config * config_nnn_copy(
     xmalloc(sizeof(*copy));
   copy->vtable = config_nnn->vtable;
   copy->config = config_nnn->config;
+  copy->rbf_kernel = config_nnn->rbf_kernel;
   return (struct yac_interp_method_config *)copy;
 }
 
@@ -444,13 +453,14 @@ static int config_nnn_compare(
   // Compare type-specific scale parameter
   switch (a->config.type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(interp_method_config_nnn_compare): "
+      "ERROR(yac_interp_method_config_nnn_compare): "
       "invalid n-nearest-neighbour weight type");
     case YAC_INTERP_NNN_GAUSS:
       CHECK_DOUBLE(config.data.gauss_scale);
       break;
     case YAC_INTERP_NNN_RBF:
       CHECK_DOUBLE(config.data.rbf_scale);
+      CHECK_INT(rbf_kernel);
       break;
     case YAC_INTERP_NNN_AVG:
     case YAC_INTERP_NNN_DIST:
@@ -464,12 +474,15 @@ static int config_nnn_compare(
 // Returns the MPI pack size for a nnn config
 static size_t config_nnn_get_pack_size(
   struct yac_interp_method_config const *config, MPI_Comm comm) {
-  UNUSED(config);
+  DEF_INTERP_METHOD_CONFIG_TYPE(nnn)
   int int_pack_size, dbl_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
   yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &dbl_pack_size), comm);
   // n (int), max_search_distance (double), type (int), scale (double)
-  return 2 * (size_t)int_pack_size + 2 * (size_t)dbl_pack_size;
+  return
+    2 * (size_t)int_pack_size + 2 * (size_t)dbl_pack_size +
+    ((config_nnn->config.type == YAC_INTERP_NNN_RBF)?
+       (size_t)int_pack_size:0);
 }
 
 // Packs a nnn config into a buffer
@@ -480,7 +493,7 @@ static void config_nnn_pack(
   int n = (int)config_nnn->config.n;
   YAC_ASSERT(
     config_nnn->config.n <= INT_MAX,
-    "ERROR(interp_method_config_nnn_pack): "
+    "ERROR(yac_interp_method_config_nnn_pack): "
     "n_nearest_neighbor.config.n bigger than INT_MAX")
   yac_mpi_call(
     MPI_Pack(&n, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
@@ -494,7 +507,7 @@ static void config_nnn_pack(
   double scale_value;
   switch (config_nnn->config.type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(interp_method_config_nnn_pack): "
+      "ERROR(yac_interp_method_config_nnn_pack): "
       "invalid n-nearest-neighbour weight type");
     // use gauss as fallback
     case YAC_INTERP_NNN_AVG: {__attribute__((fallthrough));}
@@ -510,14 +523,13 @@ static void config_nnn_pack(
   yac_mpi_call(
     MPI_Pack(
       &scale_value, 1, MPI_DOUBLE, buffer, buffer_size, position, comm), comm);
-}
 
-// Returns a pointer to the internal config struct (const)
-static void const *config_nnn_get(
-  struct yac_interp_method_config const *config) {
-  const struct yac_interp_method_config_nnn *config_nnn =
-    (const struct yac_interp_method_config_nnn *)config;
-  return &config_nnn->config;
+  if (config_nnn->config.type == YAC_INTERP_NNN_RBF) {
+    yac_mpi_call(
+      MPI_Pack(
+        &config_nnn->rbf_kernel, 1, MPI_INT,
+        buffer, buffer_size, position, comm), comm);
+  }
 }
 
 // Gets interpolation method
@@ -536,37 +548,223 @@ static struct interp_method * config_nnn_generate(
   return yac_interp_method_nnn_new(config_nnn->config);
 }
 
-static struct yac_interp_method_config_vtable interp_method_config_vtable_nnn = {
+static struct yac_param *config_nnn_get_param(
+  struct yac_interp_method_config const *config) {
+  struct yac_interp_method_config_nnn *config_nnn =
+    (struct yac_interp_method_config_nnn *)config;
+
+  enum {
+    WEIGHTED_HAS_DEFAULT = 1,
+    WEIGHTED_IS_DEFINED = 1,
+    N_HAS_DEFAULT = 1,
+    N_IS_DEFINED = 1,
+    MAX_SEARCH_DISTANCE_HAS_DEFAULT = 1,
+    MAX_SEARCH_DISTANCE_IS_DEFINED = 1,
+    GAUSS_SCALE_HAS_DEFAULT = 1,
+    GAUSS_SCALE_IS_DEFINED = 1
+  };
+
+  static struct yac_name_type_pair weighted_enum_table[] = {
+    {"distance_weighted", YAC_INTERP_NNN_DIST},
+    {"gauss_weighted", YAC_INTERP_NNN_GAUSS},
+    {"arithmetic_average", YAC_INTERP_NNN_AVG},
+    {"zero", YAC_INTERP_NNN_ZERO}
+  };
+  enum {
+    WEIGHTED_ENUM_TABLE_SIZE =
+      sizeof(weighted_enum_table)/sizeof(weighted_enum_table[0])
+  };
+  struct yac_param *weighted_param =
+    yac_param_enum_new(
+      "weighted",
+      (int *)&config_nnn->config.type,
+      YAC_INTERP_NNN_WEIGHTED_DEFAULT,
+      weighted_enum_table,
+      WEIGHTED_ENUM_TABLE_SIZE,
+      WEIGHTED_HAS_DEFAULT, WEIGHTED_IS_DEFINED);
+
+  int const n_min = 1;
+  int const n_max = INT_MAX;
+
+  struct yac_param *n_param =
+    yac_param_int_new(
+      "n",
+      (int *)&config_nnn->config.n,
+      YAC_INTERP_NNN_N_DEFAULT, n_min, n_max, N_HAS_DEFAULT, N_IS_DEFINED);
+
+  double max_search_distance_min = 0.0;
+  double max_search_distance_max = M_PI-0.000001;
+
+  struct yac_param *max_search_distance_param =
+    yac_param_distance_new(
+      "max_search_distance",
+      &config_nnn->config.max_search_distance,
+      YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
+      max_search_distance_min, max_search_distance_max,
+      MAX_SEARCH_DISTANCE_HAS_DEFAULT, MAX_SEARCH_DISTANCE_IS_DEFINED);
+
+  double const gauss_scale_min = -DBL_MAX;
+  double const gauss_scale_max = DBL_MAX;
+  enum {
+    GAUSS_SCALE_ALLOW_NAN = 0,
+    GAUSS_SCALE_ALLOW_INF = 0
+  };
+
+  struct yac_param *gauss_scale_param =
+    yac_param_dble_new(
+      "gauss_scale",
+      &config_nnn->config.data.gauss_scale,
+      YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT,
+      gauss_scale_min, gauss_scale_max,
+      GAUSS_SCALE_ALLOW_NAN, GAUSS_SCALE_ALLOW_INF, GAUSS_SCALE_HAS_DEFAULT,
+      GAUSS_SCALE_IS_DEFINED);
+
+  struct yac_param *root_param_array[] = {
+    weighted_param,
+    n_param,
+    max_search_distance_param,
+    gauss_scale_param
+  };
+  enum {
+    ROOT_PARAM_ARRAY_SIZE =
+      sizeof(root_param_array) / sizeof(root_param_array[0])
+  };
+
+  return yac_param_struct_new(
+    "nnn", root_param_array, ROOT_PARAM_ARRAY_SIZE);
+}
+
+static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_nnn = {
   .delete = config_nnn_delete,
   .copy = config_nnn_copy,
   .compare = config_nnn_compare,
   .get_pack_size = config_nnn_get_pack_size,
   .pack = config_nnn_pack,
-  .get = config_nnn_get,
   .get_type = config_nnn_get_type,
-  .generate = config_nnn_generate
+  .generate = config_nnn_generate,
+  .get_param = config_nnn_get_param
 };
 
-static struct yac_interp_method_config_vtable interp_method_config_vtable_rbf = {
+static struct yac_param *config_rbf_get_param(
+  struct yac_interp_method_config const *config) {
+  struct yac_interp_method_config_nnn *config_nnn =
+    (struct yac_interp_method_config_nnn *)config;
+
+  enum {
+    N_HAS_DEFAULT = 1,
+    N_IS_DEFINED = 1,
+    MAX_SEARCH_DISTANCE_HAS_DEFAULT = 1,
+    MAX_SEARCH_DISTANCE_IS_DEFINED = 1,
+    RBF_SCALE_HAS_DEFAULT = 1,
+    RBF_SCALE_IS_DEFINED = 1,
+    RBF_KERNEL_HAS_DEFAULT = 1,
+    RBF_KERNEL_IS_DEFINED = 1
+  };
+
+  static struct yac_name_type_pair rbf_kernel_enum_table[] = {
+    {"gauss_kernel", 0},
+  };
+  enum {
+    RBF_KERNEL_ENUM_TABLE_SIZE =
+      sizeof(rbf_kernel_enum_table) / sizeof(rbf_kernel_enum_table[0])
+  };
+
+  int const n_min = 1;
+  int const n_max = INT_MAX;
+
+  struct yac_param *n_param =
+    yac_param_int_new(
+      "n",
+      (int *)&config_nnn->config.n,
+      YAC_INTERP_RBF_N_DEFAULT,
+      n_min, n_max, N_HAS_DEFAULT, N_IS_DEFINED);
+
+  double const max_search_distance_min = 0.0;
+  double const max_search_distance_max = M_PI - 0.000001;
+
+  struct yac_param *max_search_distance_param =
+    yac_param_distance_new(
+      "max_search_distance",
+      &config_nnn->config.max_search_distance,
+      YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
+      max_search_distance_min, max_search_distance_max,
+      MAX_SEARCH_DISTANCE_HAS_DEFAULT, MAX_SEARCH_DISTANCE_IS_DEFINED);
+
+  double const rbf_scale_min = -DBL_MAX;
+  double const rbf_scale_max = DBL_MAX;
+  enum {
+    RBF_SCALE_ALLOW_NAN = 0,
+    RBF_SCALE_ALLOW_INF = 0,
+  };
+
+  struct yac_param *rbf_scale_param =
+    yac_param_dble_new(
+      "rbf_scale",
+      &config_nnn->config.data.rbf_scale,
+      YAC_INTERP_RBF_SCALE_DEFAULT,
+      rbf_scale_min, rbf_scale_max,
+      RBF_SCALE_ALLOW_NAN, RBF_SCALE_ALLOW_INF, RBF_SCALE_HAS_DEFAULT,
+      RBF_SCALE_IS_DEFINED);
+
+  struct yac_param *rbf_kernel_param =
+    yac_param_enum_new(
+      "rbf_kernel",
+      &config_nnn->rbf_kernel,
+      YAC_INTERP_RBF_KERNEL_DEFAULT,
+      rbf_kernel_enum_table,
+      RBF_KERNEL_ENUM_TABLE_SIZE,
+      RBF_KERNEL_HAS_DEFAULT,
+      RBF_KERNEL_IS_DEFINED);
+
+  struct yac_param *root_param_array[] = {
+    n_param,
+    max_search_distance_param,
+    rbf_scale_param,
+    rbf_kernel_param,
+  };
+  enum {
+    ROOT_PARAM_ARRAY_SIZE =
+      sizeof(root_param_array) / sizeof(root_param_array[0])
+  };
+
+  return yac_param_struct_new(
+    "rbf", root_param_array, ROOT_PARAM_ARRAY_SIZE);
+}
+
+static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_rbf = {
   .delete = config_nnn_delete,
   .copy = config_nnn_copy,
   .compare = config_nnn_compare,
   .get_pack_size = config_nnn_get_pack_size,
   .pack = config_nnn_pack,
-  .get = config_nnn_get,
   .get_type = config_rbf_get_type,
-  .generate = config_nnn_generate
+  .generate = config_nnn_generate,
+  .get_param = config_rbf_get_param
 };
 
-struct yac_interp_method_config * yac_interp_method_config_nnn_new(
-  struct yac_interp_method_nnn_config const *config) {
-  struct yac_interp_method_config_nnn * config_nnn =
-    xmalloc(1 * sizeof(*config_nnn));
-  if (config->type == YAC_INTERP_NNN_RBF)
-    config_nnn->vtable = &interp_method_config_vtable_rbf;
-  else
-    config_nnn->vtable = &interp_method_config_vtable_nnn;
-  config_nnn->config = *config;
+struct yac_interp_method_config *yac_interp_method_config_default_nnn_new(void) {
+  struct yac_interp_method_config_nnn *config_nnn = xmalloc(sizeof(*config_nnn));
+  config_nnn->vtable = &yac_interp_method_config_vtable_nnn;
+  config_nnn->rbf_kernel = YAC_INTERP_RBF_KERNEL_DEFAULT;
+  config_nnn->config = (struct yac_interp_method_nnn_config){
+    .type = YAC_INTERP_NNN_WEIGHTED_DEFAULT,
+    .n = YAC_INTERP_NNN_N_DEFAULT,
+    .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
+    .data = {.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT},
+  };
+  return (struct yac_interp_method_config *)config_nnn;
+}
+
+struct yac_interp_method_config *yac_interp_method_config_default_rbf_new(void) {
+  struct yac_interp_method_config_nnn *config_nnn = xmalloc(sizeof(*config_nnn));
+  config_nnn->vtable = &yac_interp_method_config_vtable_rbf;
+  config_nnn->rbf_kernel = YAC_INTERP_RBF_KERNEL_DEFAULT;
+  config_nnn->config = (struct yac_interp_method_nnn_config){
+    .type = YAC_INTERP_NNN_RBF,
+    .n = YAC_INTERP_RBF_N_DEFAULT,
+    .max_search_distance = YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
+    .data = {.rbf_scale = YAC_INTERP_RBF_SCALE_DEFAULT},
+  };
   return (struct yac_interp_method_config *)config_nnn;
 }
 
@@ -608,9 +806,17 @@ struct yac_interp_method_config *yac_interp_method_config_nnn_unpack(
       break;
   }
   if (config_nnn->config.type == YAC_INTERP_NNN_RBF) {
-    config_nnn->vtable = &interp_method_config_vtable_rbf;
+    yac_mpi_call(
+      MPI_Unpack(
+        buffer, buffer_size, position, &config_nnn->rbf_kernel,
+        1, MPI_INT, comm), comm);
   } else {
-    config_nnn->vtable = &interp_method_config_vtable_nnn;
+    config_nnn->rbf_kernel = YAC_INTERP_RBF_KERNEL_DEFAULT;
+  }
+  if (config_nnn->config.type == YAC_INTERP_NNN_RBF) {
+    config_nnn->vtable = &yac_interp_method_config_vtable_rbf;
+  } else {
+    config_nnn->vtable = &yac_interp_method_config_vtable_nnn;
   }
   return (struct yac_interp_method_config *)config_nnn;
 }

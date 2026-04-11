@@ -5,15 +5,19 @@
 #include "interpolation/methods/interp_method_config.h"
 #include "interpolation/methods/interp_method_config_internal.h"
 #include "tests.h"
-#include "interpolation/methods/interp_method_avg.h"
+#include "interpolation/methods/interp_method_dnn.h"
+#include "parameter/param.h"
+#include "parameter/param_struct.h"
+#include "geometry.h"
+#include <string.h>
 
 /**
  * \file
- * \brief Unit tests for interp_method_config
+ * \brief Unit tests for yac_interp_method_config
  *        (interpolation method configuration)
  *
  * \test
- *   Basic test for interp_method_config.
+ *   Basic test for yac_interp_method_config.
  */
 
 int main(void) {
@@ -21,12 +25,8 @@ int main(void) {
   MPI_Init(NULL, NULL);
 
   { // Basic test with average interpolation method configuration
-    struct yac_interp_method_avg_config avg_cfg = {
-      .weight_type = YAC_INTERP_AVG_ARITHMETIC,
-      .partial_coverage = 0
-    };
     struct yac_interp_method_config *config =
-      yac_interp_method_config_avg_new(&avg_cfg);
+      yac_interp_method_config_default_from_name_new("average");
     if (!config) PUT_ERR("avg_create failed");
 
     // Test copy
@@ -38,24 +38,22 @@ int main(void) {
       PUT_ERR("compare failed");
 
     // Test compare (different partial_coverage)
-    struct yac_interp_method_avg_config avg_cfg2 = {
-      .weight_type = YAC_INTERP_AVG_ARITHMETIC,
-      .partial_coverage = 1
-    };
     struct yac_interp_method_config *config2 =
-      yac_interp_method_config_avg_new(&avg_cfg2);
+      yac_interp_method_config_default_from_name_new("average");
     if (!config2) PUT_ERR("avg_create failed (config2)");
+    struct yac_param * config2_param =
+      yac_interp_method_config_get_param(config2);
+    struct yac_param * partial_coverage_param = NULL;
+    if (yac_param_get_sub_by_name(
+          config2_param, "partial_coverage", &partial_coverage_param) != 0)
+      PUT_ERR("failed to get avg.partial_coverage parameter");
+    if (yac_param_set_scalar_int(partial_coverage_param, 1) != 0)
+      PUT_ERR("failed to set avg.partial_coverage parameter");
+    yac_param_delete(config2_param);
     if (yac_interp_method_config_compare(config, config2) == 0)
       PUT_ERR("compare should detect difference");
     yac_interp_method_config_delete(config2);
 
-
-    // Extract config and compare to avg_cfg
-    const struct yac_interp_method_avg_config *extracted_cfg =
-      interp_method_config_get(config);
-    if (extracted_cfg->weight_type != avg_cfg.weight_type ||
-        extracted_cfg->partial_coverage != avg_cfg.partial_coverage)
-      PUT_ERR("config_get did not return expected values");
 
     struct interp_method * interp_stack[2] =
       {yac_interp_method_config_generate(config), NULL};
@@ -67,12 +65,8 @@ int main(void) {
   }
 
   { // Basic test for pack/unpack with average config
-    struct yac_interp_method_avg_config avg_cfg = {
-      .weight_type = YAC_INTERP_AVG_ARITHMETIC,
-      .partial_coverage = 0
-    };
     struct yac_interp_method_config *send_config =
-      yac_interp_method_config_avg_new(&avg_cfg);
+      yac_interp_method_config_default_from_name_new("average");
     if (!send_config) PUT_ERR("avg_create failed");
     size_t pack_size =
       yac_interp_method_config_get_pack_size(send_config, MPI_COMM_SELF);
@@ -112,12 +106,8 @@ int main(void) {
       PUT_ERR("compare(NULL, NULL) should return 0");
 
     // yac_interp_method_config_compare(NULL, valid) should return -1
-    struct yac_interp_method_avg_config avg_cfg = {
-      .weight_type = YAC_INTERP_AVG_ARITHMETIC,
-      .partial_coverage = 0
-    };
     struct yac_interp_method_config *valid_config =
-      yac_interp_method_config_avg_new(&avg_cfg);
+      yac_interp_method_config_default_from_name_new("average");
     if (yac_interp_method_config_compare(NULL, valid_config) != -1)
       PUT_ERR("compare(NULL, valid) should return -1");
     if (yac_interp_method_config_compare(valid_config, NULL) != 1)
@@ -145,10 +135,6 @@ int main(void) {
     if (yac_interp_method_config_compare(send_config, recv_config) != 0)
       PUT_ERR("compare failed");
 
-    // interp_method_config_get(NULL) should return NULL
-    if (interp_method_config_get(NULL) != NULL)
-      PUT_ERR("get(NULL) should return NULL");
-
     // yac_interp_method_config_get_type(NULL) should return -1 (invalid)
     if (yac_interp_method_config_get_type(NULL) != YAC_UNDEFINED)
       PUT_ERR("get_type(NULL) should return YAC_UNDEFINED");
@@ -158,7 +144,148 @@ int main(void) {
       PUT_ERR("generate(NULL) should return NULL");
   }
 
+  { // Test get_param for RBF interpolation method configuration
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("rbf");
+    if (!config) PUT_ERR("rbf_create failed");
+
+    struct yac_param *param =
+      yac_interp_method_config_get_param(config);
+    if (!param) PUT_ERR("rbf get_param returned NULL");
+
+    // root should be a struct named "rbf"
+    if (yac_param_get_type(param) !=
+        YAC_PARAM_TYPE_STRUCT)
+      PUT_ERR("rbf get_param root type should be STRUCT");
+    const char *name = yac_param_get_name(param);
+    if (!name || strcmp(name, "rbf") != 0)
+      PUT_ERR("rbf get_param root name should be 'rbf'");
+
+    // should have 4 subparams: n, max_search_distance, rbf_scale, rbf_kernel
+    size_t count = 0;
+    if (yac_param_get_sub_count(param, &count) != 0)
+      PUT_ERR("rbf get_param get_sub_count failed");
+    if (count != 4)
+      PUT_ERR("rbf get_param should have 4 subparams");
+
+    struct yac_param *sub = NULL;
+    if (yac_param_get_sub_by_name(param, "n", &sub) != 0
+        || !sub)
+      PUT_ERR("rbf get_param missing 'n' subparam");
+    if (yac_param_get_sub_by_name(
+            param, "max_search_distance", &sub) != 0 || !sub)
+      PUT_ERR("rbf get_param missing 'max_search_distance' subparam");
+    if (yac_param_get_sub_by_name(
+            param, "rbf_scale", &sub) != 0 || !sub)
+      PUT_ERR("rbf get_param missing 'rbf_scale' subparam");
+    if (yac_param_get_sub_by_name(
+            param, "rbf_kernel", &sub) != 0 || !sub)
+      PUT_ERR("rbf get_param missing 'rbf_kernel' subparam");
+
+    // all at defaults → is_default should be true
+    if (yac_param_is_default(param) != 1)
+      PUT_ERR("rbf get_param should report all-default");
+
+    yac_param_delete(param);
+    yac_interp_method_config_delete(config);
+  }
+
+  { // Test default config factory by method name
+    struct {
+      char const *name;
+      enum yac_interpolation_list type;
+    } test_cases[] = {
+      {"average", YAC_AVERAGE},
+      {"ncc", YAC_NEAREST_CORNER_CELLS},
+      {"nnn", YAC_N_NEAREST_NEIGHBOR},
+      {"rbf", YAC_RADIAL_BASIS_FUNCTION},
+      {"dnn", YAC_DISTANCE_NEAREST_NEIGHBOR},
+      {"conservative", YAC_CONSERVATIVE},
+      {"fixed", YAC_FIXED_VALUE},
+      {"user_file", YAC_USER_FILE},
+      {"file", YAC_USER_FILE},
+      {"check", YAC_CHECK},
+      {"bernstein_bezier", YAC_BERNSTEIN_BEZIER},
+      {"creep", YAC_CREEP},
+      {"user_callback", YAC_USER_CALLBACK},
+      {"callback", YAC_USER_CALLBACK},
+      {"source_to_target_map", YAC_SOURCE_TO_TARGET_MAP},
+      {"spmap", YAC_SOURCE_TO_TARGET_MAP},
+    };
+
+    for (size_t i = 0; i < sizeof(test_cases) / sizeof(test_cases[0]); ++i) {
+      struct yac_interp_method_config *config =
+        yac_interp_method_config_default_from_name_new(test_cases[i].name);
+      if (!config)
+        PUT_ERR("yac_interp_method_config_default_from_name_new returned NULL");
+      if (yac_interp_method_config_get_type(config) != test_cases[i].type)
+        PUT_ERR("yac_interp_method_config_default_from_name_new returned wrong type");
+      yac_interp_method_config_delete(config);
+    }
+  }
+
+  { // Test DNN search_distance oneof parameter handling
+    struct yac_interp_method_config * config =
+      yac_interp_method_config_default_from_name_new("dnn");
+    if (!config) PUT_ERR("dnn_create failed");
+
+    struct yac_param * root_param =
+      yac_interp_method_config_get_param(config);
+    if (!root_param) PUT_ERR("dnn get_param returned NULL");
+
+    struct yac_param * search_distance_param = NULL;
+    if (yac_param_get_sub_by_name(
+          root_param, "search_distance", &search_distance_param) != 0)
+      PUT_ERR("dnn get_param missing 'search_distance' subparam");
+
+    struct yac_param * fixed_param = NULL;
+    if (yac_param_get_sub_by_name(
+          search_distance_param, "fixed", &fixed_param) != 0)
+      PUT_ERR("dnn get_param failed to select search_distance.fixed");
+    if (yac_param_set_scalar_dble(fixed_param, 1.0 * YAC_RAD) != 0)
+      PUT_ERR("dnn failed to set search_distance.fixed");
+
+    struct yac_param * cell_area_param = NULL;
+    if (yac_param_get_sub_by_name(
+          search_distance_param, "cell_area", &cell_area_param) == 0)
+      PUT_ERR("dnn oneof allowed selecting fixed and cell_area together");
+
+    yac_param_delete(root_param);
+    yac_interp_method_config_delete(config);
+  }
+
+  { // Test DNN search_distance cell_area branch inference
+    struct yac_interp_method_config * config =
+      yac_interp_method_config_default_from_name_new("dnn");
+    if (!config) PUT_ERR("dnn_create failed");
+
+    struct yac_param * root_param =
+      yac_interp_method_config_get_param(config);
+    if (!root_param) PUT_ERR("dnn get_param returned NULL");
+
+    struct yac_param * search_distance_param = NULL;
+    if (yac_param_get_sub_by_name(
+          root_param, "search_distance", &search_distance_param) != 0)
+      PUT_ERR("dnn get_param missing 'search_distance' subparam");
+
+    struct yac_param * cell_area_param = NULL;
+    if (yac_param_get_sub_by_name(
+          search_distance_param, "cell_area", &cell_area_param) != 0)
+      PUT_ERR("dnn get_param failed to select search_distance.cell_area");
+    if (yac_param_set_scalar_dble(cell_area_param, 2.0 * YAC_RAD) != 0)
+      PUT_ERR("dnn failed to set search_distance.cell_area");
+
+    struct yac_param * fixed_param = NULL;
+    if (yac_param_get_sub_by_name(
+          search_distance_param, "fixed", &fixed_param) == 0)
+      PUT_ERR("dnn oneof allowed selecting cell_area and fixed together");
+
+    yac_param_delete(root_param);
+    yac_interp_method_config_delete(config);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
 }
+

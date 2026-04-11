@@ -88,20 +88,11 @@ void yac_interp_method_check_buf_free();
 
 // Modular config struct for vtable-based config system
 struct yac_interp_method_check_config {
-  char constructor_key[YAC_MAX_ROUTINE_NAME_LENGTH];
-  char do_search_key[YAC_MAX_ROUTINE_NAME_LENGTH];
+  char *constructor_key;
+  char *do_search_key;
 };
 
 // Modular config constructor for vtable-based config system
-
-/**
- * @brief Creates a new check interpolation method configuration.
- *
- * @param[in] config Pointer to the check interpolation method config structure
- * @return Pointer to the created yac_interp_method_config structure
- */
-struct yac_interp_method_config * yac_interp_method_config_check_new(
-  struct yac_interp_method_check_config const *config);
 
 /**
  * @brief Unpacks a check interpolation method configuration from a buffer.
@@ -114,5 +105,12 @@ struct yac_interp_method_config * yac_interp_method_config_check_new(
  */
 struct yac_interp_method_config *yac_interp_method_config_check_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm);
+
+/**
+ * @brief Creates a check interpolation method configuration with default
+ *        parameters.
+ * @return Pointer to the created yac_interp_method_config structure
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_check_new(void);
 
 #endif // INTERP_METHOD_CHECK_H

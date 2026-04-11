@@ -202,37 +202,59 @@ int main (void) {
     struct yac_interp_method_dnn_config dnn_configs[] = {
       // Fixed search distance (1.3 degrees in radians), AVG weighting
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
-       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
-       .search_distance.fixed = 1.3 * YAC_RAD},
+       .search_distance =
+         &(struct yac_interp_method_dnn_config_search_distance){
+           .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+           .search_distance = {.fixed = 1.3 * YAC_RAD}},
+       .scale.gauss = YAC_INTERP_DNN_SCALE_DEFAULT},
       // Fixed search distance, DIST weighting
       {.type = YAC_INTERP_DNN_WEIGHT_DIST,
-       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
-       .search_distance.fixed = 1.3 * YAC_RAD},
+       .search_distance =
+         &(struct yac_interp_method_dnn_config_search_distance){
+           .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+           .search_distance = {.fixed = 1.3 * YAC_RAD}},
+       .scale.gauss = YAC_INTERP_DNN_SCALE_DEFAULT},
       // Fixed search distance, GAUSS weighting
       {.type = YAC_INTERP_DNN_WEIGHT_GAUSS,
-       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
-       .search_distance.fixed = 1.3 * YAC_RAD,
+       .search_distance =
+         &(struct yac_interp_method_dnn_config_search_distance){
+           .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+           .search_distance = {.fixed = 1.3 * YAC_RAD}},
        .scale.gauss = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT},
       // Smaller fixed search distance (0.4 degrees in radians)
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
-       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
-       .search_distance.fixed = 0.4 * YAC_RAD},
+       .search_distance =
+         &(struct yac_interp_method_dnn_config_search_distance){
+           .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+           .search_distance = {.fixed = 0.4 * YAC_RAD}},
+       .scale.gauss = YAC_INTERP_DNN_SCALE_DEFAULT},
       // Very smaller fixed search distance (0.1 degrees in radians)
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
-       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
-       .search_distance.fixed = 0.4 * YAC_RAD},
+       .search_distance =
+         &(struct yac_interp_method_dnn_config_search_distance){
+           .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+           .search_distance = {.fixed = 0.4 * YAC_RAD}},
+       .scale.gauss = YAC_INTERP_DNN_SCALE_DEFAULT},
       // Cell area search distance with scale 1.0
       {.type = YAC_INTERP_DNN_WEIGHT_DIST,
-       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA,
-       .search_distance.scale = 1.0},
+       .search_distance =
+         &(struct yac_interp_method_dnn_config_search_distance){
+           .type = YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA,
+           .search_distance = {.scale = 1.0}},
+       .scale.gauss = YAC_INTERP_DNN_SCALE_DEFAULT},
       // Cell area search distance with larger scale
       {.type = YAC_INTERP_DNN_WEIGHT_AVG,
-       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA,
-       .search_distance.scale = 2.0},
+       .search_distance =
+         &(struct yac_interp_method_dnn_config_search_distance){
+           .type = YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA,
+           .search_distance = {.scale = 2.0}},
+       .scale.gauss = YAC_INTERP_DNN_SCALE_DEFAULT},
       // RBF weighting with fixed search distance
       {.type = YAC_INTERP_DNN_WEIGHT_RBF,
-       .search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
-       .search_distance.fixed = 1.3 * YAC_RAD,
+       .search_distance =
+         &(struct yac_interp_method_dnn_config_search_distance){
+           .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+           .search_distance = {.fixed = 1.3 * YAC_RAD}},
        .scale.rbf = YAC_INTERP_DNN_RBF_SCALE_DEFAULT}
     };
     enum {NUM_DNN_CONFIGS = sizeof(dnn_configs)/sizeof(dnn_configs[0])};
@@ -653,17 +675,20 @@ static void utest_compute_reference_result(
 
   // determine search distance
   double search_distance;
-  switch (dnn_config.search_distance_type) {
+  YAC_ASSERT(dnn_config.search_distance != NULL, "search_distance is NULL")
+  switch (dnn_config.search_distance->type) {
     YAC_UNREACHABLE_DEFAULT("invalid search distance type");
     case (YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED): {
-      search_distance = dnn_config.search_distance.fixed;
+      search_distance = dnn_config.search_distance->search_distance.fixed;
       break;
     }
     case (YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA): {
       // the search distance computation is simplified and assumes a planar cell
       // and bounding circle, but for this test it should be sufficient
       double cell_area = YAC_RAD * YAC_RAD;
-      search_distance = dnn_config.search_distance.scale * sqrt(cell_area / M_PI);
+      search_distance =
+        dnn_config.search_distance->search_distance.scale *
+        sqrt(cell_area / M_PI);
       break;
     }
   }

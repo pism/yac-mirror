@@ -11,6 +11,8 @@
 
 #include "interpolation/methods/interp_method_internal.h"
 #include "interpolation/methods/interp_method_config_internal.h"
+#include "parameter/param_str.h"
+#include "parameter/param_struct.h"
 #include "utils_core.h"
 #include "ensure_array_size.h"
 #include "interpolation/methods/interp_method_check.h"
@@ -263,7 +265,7 @@ void yac_interp_method_check_buf_free() {
  *        check method.
  *
  * The first entry must be a pointer to the vtable
- * (\ref interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
+ * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
  * This struct provides the method-specific configuration for the check
  * interpolation method.
  */
@@ -276,16 +278,20 @@ struct yac_interp_method_config_check {
 
 static void config_check_delete(
   struct yac_interp_method_config *config) {
-    free(config);
+  struct yac_interp_method_config_check *config_check =
+    (struct yac_interp_method_config_check *)config;
+  free(config_check->config.constructor_key);
+  free(config_check->config.do_search_key);
+  free(config);
 }
 
 static struct yac_interp_method_config * config_check_copy(
   const struct yac_interp_method_config *config) {
   DEF_INTERP_METHOD_CONFIG_TYPE(check)
-  struct yac_interp_method_config_check *copy =
-    xmalloc(sizeof(*copy));
+  struct yac_interp_method_config_check *copy = xmalloc(sizeof(*copy));
   copy->vtable = config_check->vtable;
-  copy->config = config_check->config;
+  copy->config.constructor_key = xstrdup(config_check->config.constructor_key);
+  copy->config.do_search_key = xstrdup(config_check->config.do_search_key);
   return (struct yac_interp_method_config *)copy;
 }
 
@@ -294,9 +300,11 @@ static int config_check_compare(
   DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(check)
   // Compare check method configuration:
   // 1. constructor_key: identifies the constructor callback
-  CHECK_STRING(config.constructor_key);
+  RETURN_ON_DIFFERENT(strcmp(a->config.constructor_key,
+                             b->config.constructor_key));
   // 2. do_search_key: identifies the do_search callback
-  CHECK_STRING(config.do_search_key);
+  RETURN_ON_DIFFERENT(strcmp(a->config.do_search_key,
+                             b->config.do_search_key));
   return 0;
 }
 
@@ -305,10 +313,10 @@ static size_t config_check_get_pack_size(
   struct yac_interp_method_config const *config, MPI_Comm comm) {
   DEF_INTERP_METHOD_CONFIG_TYPE(check)
   size_t constructor_key_pack_size = yac_string_get_pack_size(
-    "interp_method_config_check_get_pack_size",
+    "yac_interp_method_config_check_get_pack_size",
     config_check->config.constructor_key, comm, 0);
   size_t do_search_key_pack_size = yac_string_get_pack_size(
-    "interp_method_config_check_get_pack_size",
+    "yac_interp_method_config_check_get_pack_size",
     config_check->config.do_search_key, comm, 0);
   return constructor_key_pack_size + do_search_key_pack_size;
 }
@@ -320,21 +328,13 @@ static void config_check_pack(
   const struct yac_interp_method_config_check *config_check =
     (const struct yac_interp_method_config_check *)config;
   yac_string_pack(
-    "interp_method_config_check_pack",
+    "yac_interp_method_config_check_pack",
     config_check->config.constructor_key,
     buffer, buffer_size, position, comm, 0);
   yac_string_pack(
-    "interp_method_config_check_pack",
+    "yac_interp_method_config_check_pack",
     config_check->config.do_search_key,
     buffer, buffer_size, position, comm, 0);
-}
-
-// Returns a pointer to the internal config struct (const)
-static void const *config_check_get(
-  struct yac_interp_method_config const *config) {
-  const struct yac_interp_method_config_check *config_check =
-    (const struct yac_interp_method_config_check *)config;
-  return &config_check->config;
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type(
@@ -361,36 +361,72 @@ static struct interp_method * config_check_generate(
     do_search_callback, do_search_user_data);
 }
 
-static struct yac_interp_method_config_vtable interp_method_config_vtable_check = {
+static struct yac_param *config_check_get_param(
+  struct yac_interp_method_config const *config) {
+  struct yac_interp_method_config_check *config_check =
+    (struct yac_interp_method_config_check *)config;
+
+  enum {
+    CONSTRUCTOR_KEY_ALLOW_NULL = 1,
+    CONSTRUCTOR_KEY_ALLOW_EMPTY = 1,
+    CONSTRUCTOR_KEY_HAS_DEFAULT = 1,
+    CONSTRUCTOR_KEY_IS_DEFINED = 1,
+    DO_SEARCH_KEY_ALLOW_NULL = 1,
+    DO_SEARCH_KEY_ALLOW_EMPTY = 1,
+    DO_SEARCH_KEY_HAS_DEFAULT = 1,
+    DO_SEARCH_KEY_IS_DEFINED = 1,
+  };
+
+  struct yac_param *param_constructor_key =
+    yac_param_str_new(
+      "constructor_key",
+      &config_check->config.constructor_key,
+      YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT,
+      CONSTRUCTOR_KEY_ALLOW_NULL, CONSTRUCTOR_KEY_ALLOW_EMPTY,
+      YAC_MAX_ROUTINE_NAME_LENGTH - 1, CONSTRUCTOR_KEY_HAS_DEFAULT,
+      CONSTRUCTOR_KEY_IS_DEFINED);
+
+  struct yac_param *param_do_search_key =
+    yac_param_str_new(
+      "do_search_key",
+      &config_check->config.do_search_key,
+      YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT,
+      DO_SEARCH_KEY_ALLOW_NULL, DO_SEARCH_KEY_ALLOW_EMPTY,
+      YAC_MAX_ROUTINE_NAME_LENGTH - 1, DO_SEARCH_KEY_HAS_DEFAULT,
+      DO_SEARCH_KEY_IS_DEFINED);
+
+  struct yac_param *root_param_array[] = {
+    param_constructor_key,
+    param_do_search_key
+  };
+  enum {
+    ROOT_PARAM_ARRAY_SIZE =
+      sizeof(root_param_array) / sizeof(root_param_array[0])
+  };
+
+  return yac_param_struct_new(
+    "check", root_param_array, ROOT_PARAM_ARRAY_SIZE);
+}
+
+static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_check = {
   .delete = config_check_delete,
   .copy = config_check_copy,
   .compare = config_check_compare,
   .get_pack_size = config_check_get_pack_size,
   .pack = config_check_pack,
-  .get = config_check_get,
   .get_type = config_check_get_type,
-  .generate = config_check_generate
+  .generate = config_check_generate,
+  .get_param = config_check_get_param
 };
 
-struct yac_interp_method_config * yac_interp_method_config_check_new(
-  struct yac_interp_method_check_config const *config) {
-  struct yac_interp_method_config_check * config_check =
-    xmalloc(1 * sizeof(*config_check));
-  config_check->vtable = &interp_method_config_vtable_check;
-  // Copy struct, then ensure strings are copied and null-terminated
-  config_check->config = *config;
-  YAC_ASSERT(
-    memchr(
-      config_check->config.constructor_key, '\0',
-      YAC_MAX_ROUTINE_NAME_LENGTH),
-    "ERROR(yac_interp_method_config_check_new): "
-    "constructor_key must be null-terminated");
-  YAC_ASSERT(
-    memchr(
-      config_check->config.do_search_key, '\0',
-      YAC_MAX_ROUTINE_NAME_LENGTH),
-    "ERROR(yac_interp_method_config_check_new): "
-    "do_search_key must be null-terminated");
+struct yac_interp_method_config *yac_interp_method_config_default_check_new(void) {
+  struct yac_interp_method_config_check *config_check =
+    xmalloc(sizeof(*config_check));
+  config_check->vtable = &yac_interp_method_config_vtable_check;
+  config_check->config.constructor_key =
+    xstrdup(YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT);
+  config_check->config.do_search_key =
+    xstrdup(YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT);
   return (struct yac_interp_method_config *)config_check;
 }
 
@@ -399,27 +435,10 @@ struct yac_interp_method_config *yac_interp_method_config_check_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_check *config_check =
     xmalloc(sizeof(*config_check));
-  config_check->vtable = &interp_method_config_vtable_check;
-  yac_string_n_unpack(
-    "yac_interp_method_config_check_unpack",
-    buffer, buffer_size, position, config_check->config.constructor_key,
-    YAC_MAX_ROUTINE_NAME_LENGTH, comm);
-  yac_string_n_unpack(
-    "yac_interp_method_config_check_unpack",
-    buffer, buffer_size, position, config_check->config.do_search_key,
-    YAC_MAX_ROUTINE_NAME_LENGTH, comm);
-  YAC_ASSERT(
-    memchr(
-      config_check->config.constructor_key, '\0',
-      YAC_MAX_ROUTINE_NAME_LENGTH),
-    "ERROR(yac_interp_method_config_check_unpack): "
-    "constructor_key is not null-terminated");
-  YAC_ASSERT(
-    memchr(
-      config_check->config.do_search_key, '\0',
-      YAC_MAX_ROUTINE_NAME_LENGTH),
-    "ERROR(yac_interp_method_config_check_unpack): "
-    "do_search_key is not null-terminated");
-  // set vtable pointer here if needed
+  config_check->vtable = &yac_interp_method_config_vtable_check;
+  config_check->config.constructor_key =
+    yac_string_unpack(buffer, buffer_size, position, comm);
+  config_check->config.do_search_key =
+    yac_string_unpack(buffer, buffer_size, position, comm);
   return (struct yac_interp_method_config *)config_check;
 }

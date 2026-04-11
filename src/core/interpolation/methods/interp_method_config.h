@@ -35,7 +35,7 @@
  *
  * Concrete constructors for interpolation method configurations can be found
  * in the method-specific header files (e.g.,
- * \ref yac_interp_method_config_avg_new in \ref interp_method_avg.h).
+ * \ref yac_interp_method_config_default_avg_new in \ref interp_method_avg.h).
  */
 
 /**
@@ -44,6 +44,7 @@
  * provided interface functions.
  */
 struct yac_interp_method_config;
+struct yac_param;
 
 /**
  * Delete (deallocate) an yac_interp_method_config instance.
@@ -102,20 +103,28 @@ struct yac_interp_method_config *yac_interp_method_config_unpack(
 	void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
 /**
- * Get pointer to method-specific config data (internal object).
- * @param config Pointer to config.
- * @return Pointer to internal config object (const).
- */
-void const *interp_method_config_get(
-	struct yac_interp_method_config const *config);
-
-/**
  * Get the type identifier for this config.
  * @param config Pointer to config.
  * @return Interpolation method type identifier.
  */
 enum yac_interpolation_list yac_interp_method_config_get_type(
   struct yac_interp_method_config const *config);
+
+/**
+ * Get a handle to the parameter tree for this config.
+ * @param config Pointer to config.
+ * @return Pointer to root yac_param.
+ */
+struct yac_param *yac_interp_method_config_get_param(
+	struct yac_interp_method_config const *config);
+
+/**
+ * Create an interpolation method configuration with default values by name.
+ * @param method_name Interpolation method identifier string.
+ * @return Newly allocated config.
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_from_name_new(
+  char const *method_name);
 
 /**
  * Generate interp_method instance from config.

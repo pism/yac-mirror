@@ -48,19 +48,10 @@ struct interp_method * yac_interp_method_file_new(
  * Configuration for file-based interpolation method
  */
 struct yac_interp_method_file_config {
-  char filename[YAC_MAX_FILE_NAME_LENGTH];
+  char *filename;
   enum yac_interp_file_on_missing_file on_missing_file;
   enum yac_interp_file_on_success on_success;
 };
-
-/**
- * @brief Creates a new file-based interpolation method configuration.
- *
- * @param[in] config Pointer to the file-based interpolation method config structure
- * @return Pointer to the created yac_interp_method_config structure
- */
-struct yac_interp_method_config * yac_interp_method_config_file_new(
-  struct yac_interp_method_file_config const *config);
 
 /**
  * @brief Unpacks a file-based interpolation method configuration from a buffer.
@@ -73,5 +64,12 @@ struct yac_interp_method_config * yac_interp_method_config_file_new(
  */
 struct yac_interp_method_config *yac_interp_method_config_file_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm);
+
+/**
+ * @brief Creates a file-based interpolation method configuration with
+ *        default parameters.
+ * @return Pointer to the created yac_interp_method_config structure
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_file_new(void);
 
 #endif // INTERP_METHOD_FILE_H

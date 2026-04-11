@@ -45,15 +45,6 @@ struct interp_method * yac_interp_method_nnn_new(
 // Modular config constructor for vtable-based config system
 
 /**
- * @brief Creates a new nearest-neighbor interpolation method configuration.
- *
- * @param[in] config Pointer to the nearest-neighbor interpolation method config structure
- * @return Pointer to the created yac_interp_method_config structure
- */
-struct yac_interp_method_config * yac_interp_method_config_nnn_new(
-  struct yac_interp_method_nnn_config const *config);
-
-/**
  * @brief Unpacks a nearest-neighbor interpolation method configuration from a buffer.
  *
  * @param[in] buffer      Buffer containing the packed configuration data
@@ -64,5 +55,19 @@ struct yac_interp_method_config * yac_interp_method_config_nnn_new(
  */
 struct yac_interp_method_config *yac_interp_method_config_nnn_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm);
+
+/**
+ * @brief Creates a nearest-neighbour interpolation method configuration with
+ *        default parameters.
+ * @return Pointer to the created yac_interp_method_config structure
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_nnn_new(void);
+
+/**
+ * @brief Creates a radial-basis-function interpolation method configuration
+ *        with default parameters.
+ * @return Pointer to the created yac_interp_method_config structure
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_rbf_new(void);
 
 #endif // INTERP_METHOD_NNN_H

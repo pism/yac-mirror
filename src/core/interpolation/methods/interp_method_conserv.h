@@ -25,7 +25,7 @@ enum yac_interp_method_conserv_normalisation {
 #define YAC_INTERP_CONSERV_ORDER_DEFAULT (1)
 #define YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT (0)
 #define YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT (0)
-#define YAC_INTERP_CONSERV_NORMALISATION_DEFAULT (0)
+#define YAC_INTERP_CONSERV_NORMALISATION_DEFAULT (YAC_INTERP_CONSERV_DESTAREA)
 
 /**
  * constructor for an interpolation method of type interp_method_conserv
@@ -59,15 +59,6 @@ struct yac_interp_method_conserv_config {
 };
 
 /**
- * @brief Creates a new conservative interpolation method configuration.
- *
- * @param[in] config Pointer to the conservative interpolation method config structure
- * @return Pointer to the created yac_interp_method_config structure
- */
-struct yac_interp_method_config * yac_interp_method_config_conserv_new(
-  struct yac_interp_method_conserv_config const *config);
-
-/**
  * @brief Unpacks a conservative interpolation method configuration from a buffer.
  *
  * @param[in] buffer      Buffer containing the packed configuration data
@@ -78,5 +69,12 @@ struct yac_interp_method_config * yac_interp_method_config_conserv_new(
  */
 struct yac_interp_method_config *yac_interp_method_config_conserv_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm);
+
+/**
+ * @brief Creates a conservative interpolation method configuration with
+ *        default parameters.
+ * @return Pointer to the created yac_interp_method_config structure
+ */
+struct yac_interp_method_config *yac_interp_method_config_default_conserv_new(void);
 
 #endif // INTERP_METHOD_CONSERV_H

@@ -13,6 +13,10 @@
 #include "interpolation/methods/interp_method_config_internal.h"
 #include "interpolation/methods/interp_method_utils.h"
 #include "interpolation/methods/interp_method_conserv.h"
+#include "parameter/param_int.h"
+#include "parameter/param_bool.h"
+#include "parameter/param_enum.h"
+#include "parameter/param_struct.h"
 #include "clipping.h"
 #include "area.h"
 #include "float.h"
@@ -1266,7 +1270,7 @@ static void delete_conserv(struct interp_method * method) {
  *        conservative method.
  *
  * The first entry must be a pointer to the vtable
- * (\ref interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
+ * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
  * This struct provides the method-specific configuration for the conservative
  * interpolation method.
  */
@@ -1345,14 +1349,6 @@ static void config_conserv_pack(
       &normalisation, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
 }
 
-// Returns a pointer to the internal config struct (const)
-static void const *config_conserv_get(
-  struct yac_interp_method_config const *config) {
-  const struct yac_interp_method_config_conserv *config_conserv =
-    (const struct yac_interp_method_config_conserv *)config;
-  return &config_conserv->config;
-}
-
 // Gets interpolation method typed_config_hcsbb_get_type
 static enum yac_interpolation_list config_conserv_get_type() {
   return YAC_CONSERVATIVE;
@@ -1369,24 +1365,106 @@ static struct interp_method * config_conserv_generate(
     config_conserv->config.normalisation);
 }
 
-static struct yac_interp_method_config_vtable interp_method_config_vtable_conserv = {
+static struct yac_param *config_conserv_get_param(
+  struct yac_interp_method_config const *config) {
+  struct yac_interp_method_config_conserv *config_conserv =
+    (struct yac_interp_method_config_conserv *)config;
+
+  enum {
+    ORDER_HAS_DEFAULT = 1,
+    ORDER_IS_DEFINED = 1,
+    ENFORCED_CONSERV_HAS_DEFAULT = 1,
+    ENFORCED_CONSERV_IS_DEFINED = 1,
+    PARTIAL_COVERAGE_HAS_DEFAULT = 1,
+    PARTIAL_COVERAGE_IS_DEFINED = 1,
+    NORMALISATION_HAS_DEFAULT = 1,
+    NORMALISATION_IS_DEFINED = 1,
+  };
+
+  int const order_min_value = 1;
+  int const order_max_value = 2;
+
+  struct yac_param *param_order =
+    yac_param_int_new(
+      "order",
+      &config_conserv->config.order,
+      YAC_INTERP_CONSERV_ORDER_DEFAULT,
+      order_min_value, order_max_value, ORDER_HAS_DEFAULT,
+      ORDER_IS_DEFINED);
+
+  struct yac_param *param_enforced_conserv =
+    yac_param_bool_new(
+      "enforced_conservation",
+      &config_conserv->config.enforced_conserv,
+      YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT,
+      ENFORCED_CONSERV_HAS_DEFAULT,
+      ENFORCED_CONSERV_IS_DEFINED);
+
+  struct yac_param *param_partial_coverage =
+    yac_param_bool_new(
+      "partial_coverage",
+      &config_conserv->config.partial_coverage,
+      YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT,
+      PARTIAL_COVERAGE_HAS_DEFAULT,
+      PARTIAL_COVERAGE_IS_DEFINED);
+
+  static struct yac_name_type_pair normalisation_enum_table[] = {
+    {"fracarea", YAC_INTERP_CONSERV_FRACAREA},
+    {"destarea", YAC_INTERP_CONSERV_DESTAREA}
+  };
+  enum {
+    NORMALISATION_ENUM_TABLE_SIZE =
+      sizeof(normalisation_enum_table) /
+      sizeof(normalisation_enum_table[0])
+  };
+
+  struct yac_param *param_normalisation =
+    yac_param_enum_new(
+      "normalisation",
+      (int *)&config_conserv->config.normalisation,
+      YAC_INTERP_CONSERV_NORMALISATION_DEFAULT,
+      normalisation_enum_table,
+      NORMALISATION_ENUM_TABLE_SIZE,
+      NORMALISATION_HAS_DEFAULT,
+      NORMALISATION_IS_DEFINED);
+
+  struct yac_param *root_param_array[] = {
+    param_order,
+    param_enforced_conserv,
+    param_partial_coverage,
+    param_normalisation
+  };
+  enum {
+    ROOT_PARAM_ARRAY_SIZE =
+      sizeof(root_param_array) / sizeof(root_param_array[0])
+  };
+
+  return yac_param_struct_new(
+    "conservative", root_param_array, ROOT_PARAM_ARRAY_SIZE);
+}
+
+static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_conserv = {
   .delete = config_conserv_delete,
   .copy = config_conserv_copy,
   .compare = config_conserv_compare,
   .get_pack_size = config_conserv_get_pack_size,
   .pack = config_conserv_pack,
-  .get = config_conserv_get,
   .get_type = config_conserv_get_type,
-  .generate = config_conserv_generate
+  .generate = config_conserv_generate,
+  .get_param = config_conserv_get_param
 };
 
-struct yac_interp_method_config * yac_interp_method_config_conserv_new(
-  struct yac_interp_method_conserv_config const *config) {
-    struct yac_interp_method_config_conserv * config_conserv =
-      xmalloc(1 * sizeof(*config_conserv));
-    config_conserv->vtable = &interp_method_config_vtable_conserv;
-    config_conserv->config = *config;
-    return (struct yac_interp_method_config *)config_conserv;
+struct yac_interp_method_config *yac_interp_method_config_default_conserv_new(void) {
+  struct yac_interp_method_config_conserv *config_conserv =
+    xmalloc(sizeof(*config_conserv));
+  config_conserv->vtable = &yac_interp_method_config_vtable_conserv;
+  config_conserv->config = (struct yac_interp_method_conserv_config){
+    .order = YAC_INTERP_CONSERV_ORDER_DEFAULT,
+    .enforced_conserv = YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT,
+    .partial_coverage = YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT,
+    .normalisation = YAC_INTERP_CONSERV_NORMALISATION_DEFAULT,
+  };
+  return (struct yac_interp_method_config *)config_conserv;
 }
 
 // Unpacks a conserv config from a buffer
@@ -1394,7 +1472,7 @@ struct yac_interp_method_config *yac_interp_method_config_conserv_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_conserv *config_conserv =
     xmalloc(sizeof(*config_conserv));
-  config_conserv->vtable = &interp_method_config_vtable_conserv;
+  config_conserv->vtable = &yac_interp_method_config_vtable_conserv;
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, &config_conserv->config.order, 1, MPI_INT,
