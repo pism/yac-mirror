@@ -2522,15 +2522,20 @@ struct dummy_config {
 //! [icparam_example_struct]
 // ---------------------------------------------------------------------------
 
+// Remark:
+//  using DEF_NAME_TYPE_PAIRS macro outside of function scope caused problems
+//  for doxygen, so defining the name-type pairs manually instead
 //! [icparam_example_lookup]
-static struct yac_name_type_pair dummy_option_types[] = {
-  {"option_a", DUMMY_OPTION_A},
-  {"option_b", DUMMY_OPTION_B},
-  {"a", DUMMY_OPTION_A},
-  {"b", DUMMY_OPTION_B},
+static struct yac_name_type_pair const dummy_option_types[] = {
+  DEF_NAME_TYPE_PAIR(option_a, DUMMY_OPTION_A),
+  DEF_NAME_TYPE_PAIR(option_b, DUMMY_OPTION_B),
+  DEF_NAME_TYPE_PAIR(a, DUMMY_OPTION_A), // alias for option_a
+  DEF_NAME_TYPE_PAIR(b, DUMMY_OPTION_B)  // alias for option_b
 };
-static size_t const dummy_option_types_count =
-  sizeof(dummy_option_types) / sizeof(dummy_option_types[0]);
+enum {
+  dummy_option_types_size =
+    sizeof(dummy_option_types) / sizeof(dummy_option_types[0])
+};
 //! [icparam_example_lookup]
 
 // default options
@@ -2585,7 +2590,7 @@ static struct yac_param * dummy_sub_build_param(struct dummy_sub *dummy_sub) {
       return
         yac_param_struct_new(
           yac_name_type_pair_get_name(
-            dummy_option_types, dummy_option_types_count, dummy_sub->sub_type),
+            dummy_option_types, dummy_option_types_size, dummy_sub->sub_type),
           sub_params, sizeof(sub_params)/sizeof(sub_params[0]));
     }
 
@@ -2602,7 +2607,7 @@ static struct yac_param * dummy_sub_build_param(struct dummy_sub *dummy_sub) {
       return
         yac_param_struct_new(
           yac_name_type_pair_get_name(
-            dummy_option_types, dummy_option_types_count, dummy_sub->sub_type),
+            dummy_option_types, dummy_option_types_size, dummy_sub->sub_type),
           sub_params, sizeof(sub_params)/sizeof(sub_params[0]));
     }
   }
@@ -2650,7 +2655,7 @@ static int dummy_sub_factory(
     (name == NULL)?
       (int)DUMMY_OPTION_A:
       yac_name_type_pair_get_type(
-        dummy_option_types, dummy_option_types_count, name);
+        dummy_option_types, dummy_option_types_size, name);
 
   int ret = 1;
 
@@ -2812,7 +2817,6 @@ static void utest_usage_demo(void) {
     printf("cfg.sub = NULL\n");
   }
 //! [icparam_example_print]
-
 
   // Cleanup
   if (cfg.sub) {

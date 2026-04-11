@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include <float.h>
 #include <limits.h>
 
@@ -221,34 +222,27 @@ int yac_param_parse_dble_with_unit(
     "'%s' is not a valid double for parameter '%s'", value_str, param_name);
 
   // If there are non-whitespace characters after the number,
-  // try to parse a unit
+  // try to parse a unit.
   if (*endptr != '\0') {
 
-    struct yac_name_type_pair const yac_param_unit_table[] = {
-      {"deg", YAC_PARAM_ANGLE_UNIT_DEG},
-      {"d",   YAC_PARAM_ANGLE_UNIT_DEG},
-      {"rad", YAC_PARAM_ANGLE_UNIT_RAD},
-      {"r",   YAC_PARAM_ANGLE_UNIT_RAD},
-      {"DEG", YAC_PARAM_ANGLE_UNIT_DEG},
-      {"D",   YAC_PARAM_ANGLE_UNIT_DEG},
-      {"RAD", YAC_PARAM_ANGLE_UNIT_RAD},
-      {"R",   YAC_PARAM_ANGLE_UNIT_RAD},
-      {" deg", YAC_PARAM_ANGLE_UNIT_DEG},
-      {" d",   YAC_PARAM_ANGLE_UNIT_DEG},
-      {" rad", YAC_PARAM_ANGLE_UNIT_RAD},
-      {" r",   YAC_PARAM_ANGLE_UNIT_RAD},
-      {" DEG", YAC_PARAM_ANGLE_UNIT_DEG},
-      {" D",   YAC_PARAM_ANGLE_UNIT_DEG},
-      {" RAD", YAC_PARAM_ANGLE_UNIT_RAD},
-      {" R",   YAC_PARAM_ANGLE_UNIT_RAD},
-    };
-    enum {
-      YAC_PARAM_UNIT_TABLE_SIZE =
-        sizeof(yac_param_unit_table) / sizeof(yac_param_unit_table[0]),
-    };
+    // skip optional single whitespace between number and unit
+    if (isspace((unsigned char)*endptr)) {
+      endptr++;
+    }
+
+    DEF_NAME_TYPE_PAIRS(
+      yac_param_unit_table,
+      DEF_NAME_TYPE_PAIR(deg, YAC_PARAM_ANGLE_UNIT_DEG),
+      DEF_NAME_TYPE_PAIR(d, YAC_PARAM_ANGLE_UNIT_DEG),
+      DEF_NAME_TYPE_PAIR(rad, YAC_PARAM_ANGLE_UNIT_RAD),
+      DEF_NAME_TYPE_PAIR(r, YAC_PARAM_ANGLE_UNIT_RAD),
+      DEF_NAME_TYPE_PAIR(DEG, YAC_PARAM_ANGLE_UNIT_DEG),
+      DEF_NAME_TYPE_PAIR(D, YAC_PARAM_ANGLE_UNIT_DEG),
+      DEF_NAME_TYPE_PAIR(RAD, YAC_PARAM_ANGLE_UNIT_RAD),
+      DEF_NAME_TYPE_PAIR(R, YAC_PARAM_ANGLE_UNIT_RAD));
 
     int unit_type = yac_name_type_pair_get_type(
-      yac_param_unit_table, YAC_PARAM_UNIT_TABLE_SIZE, endptr);
+      yac_param_unit_table, yac_param_unit_table_size, endptr);
 
     YAC_PARAM_ASSERT(
       unit_type != INT_MAX,

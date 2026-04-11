@@ -183,6 +183,10 @@ enum yaml_debug_output_grid_key_types{
   OUTPUT_GRID_FILE_NAME
 };
 
+#ifdef DEF_NAME_TYPE_PAIR
+#undef DEF_NAME_TYPE_PAIR
+#undef DEF_NAME_TYPE_PAIRS
+#endif
 #define CAST_NAME_TYPE_PAIRS(...) (struct yac_name_type_pair[]) {__VA_ARGS__}
 #define COUNT_NAME_TYPE_PAIRS(...) \
   sizeof(CAST_NAME_TYPE_PAIRS(__VA_ARGS__)) / sizeof(struct yac_name_type_pair)

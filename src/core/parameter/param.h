@@ -110,7 +110,7 @@
  *
  * __Lookup table for the `sub` field type:__
  *
- * Makes use of the \ref yac_name_type_pair type, which allows to associate
+ * Makes use of the \ref yac_name_type_pair_utils, which allows to associate
  * multiple names with each sub-parameter type.
  *
  * \snippet tests/core/test_param.c icparam_example_lookup
