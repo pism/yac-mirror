@@ -20,6 +20,9 @@
  *   Basic test for yac_interp_method_config.
  */
 
+static struct yac_param * get_subparam(
+  struct yac_param * param, char const * subparam_name);
+
 int main(void) {
 
   MPI_Init(NULL, NULL);
@@ -224,6 +227,45 @@ int main(void) {
     }
   }
 
+  { // Doxygen example: NNN config and method generation
+// The following code snippet is included in the Doxygen documentation
+// for yac_interp_method_config.
+// (Since this is to be display on the documentation website, we can make
+// an exception in respect to the 80-characters-per-line rule)
+//! [interp_method_config_nnn_generate_example]
+// Create the default NNN interpolation method configuration object.
+struct yac_interp_method_config *config = yac_interp_method_config_default_from_name_new("nnn");
+
+// Get the root parameter of the configuration.
+struct yac_param *root = yac_interp_method_config_get_param(config);
+
+// Set custom values to configure Gaussian-weighted NNN.
+enum yac_param_source source = YAC_PARAM_SOURCE_UI;
+yac_param_set_scalar(get_subparam(root, "weighted"), "gauss_weighted", source);
+yac_param_set_scalar_int(get_subparam(root, "n"), 8, source);
+yac_param_set_scalar_dble(get_subparam(root, "max_search_distance"), 0.2, source);
+yac_param_set_scalar_dble(get_subparam(root, "gauss_scale"), 0.75, source);
+
+// Free the temporary parameter tree handle.
+yac_param_delete(root);
+
+// Generate an executable interpolation method from the config.
+struct interp_method * method = yac_interp_method_config_generate(config);
+
+// The config object is no longer needed after generation.
+yac_interp_method_config_delete(config);
+
+// The generated method can now be used in an interpolation stack.
+// The stack is NULL-terminated to allow for variable-length stacks.
+struct interp_method *stack[] = {method, NULL};
+
+// Use the method stack for interpolation (not shown here)...
+
+// Clean up the method stack after use.
+yac_interp_method_delete(stack);
+//! [interp_method_config_nnn_generate_example]
+  }
+
   { // Test DNN search_distance oneof parameter handling
     struct yac_interp_method_config * config =
       yac_interp_method_config_default_from_name_new("dnn");
@@ -289,3 +331,26 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
+// The following code snippet is included in the Doxygen documentation
+// for yac_interp_method_config.
+//! [interp_method_config_nnn_generate_example_helper]
+/**
+ * \brief Example helper to fetch a named sub-parameter.
+ *
+ * \param[in] param          Parent parameter node.
+ * \param[in] subparam_name  Name of the requested sub-parameter.
+ *
+ * \return Pointer to the selected sub-parameter, or `NULL` if lookup failed.
+ */
+static struct yac_param * get_subparam(
+  struct yac_param * param, char const * subparam_name) {
+
+  struct yac_param *subparam = NULL;
+  int status = yac_param_get_sub_by_name(param, subparam_name, &subparam);
+  if (status != 0) {
+    fputs("failed to retrieve sub-parameter", stderr);
+    // add appropriate error handling
+  }
+  return subparam;
+}
+//! [interp_method_config_nnn_generate_example_helper]

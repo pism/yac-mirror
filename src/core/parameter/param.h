@@ -15,6 +15,7 @@
 
 /**
  * \defgroup yac_param_group YAC Parameters
+ * \ingroup yac_interpolation_method_configs
  *
  * \brief Generic, type-safe parameter interface for YAC.
  *
