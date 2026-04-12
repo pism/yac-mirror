@@ -95,7 +95,6 @@ int main(void) {
     yac_interp_method_config_delete(recv_config);
   }
 
-
   { // Check NULL config handling
     // yac_interp_method_config_delete(NULL) should not crash
     yac_interp_method_config_delete(NULL);
@@ -142,9 +141,95 @@ int main(void) {
     if (yac_interp_method_config_get_type(NULL) != YAC_UNDEFINED)
       PUT_ERR("get_type(NULL) should return YAC_UNDEFINED");
 
+    // yac_interp_method_config_get_param(NULL) should return NULL
+    if (yac_interp_method_config_get_param(NULL) != NULL)
+      PUT_ERR("get_param(NULL) should return NULL");
+
     // yac_interp_method_config_generate(NULL) should return NULL
     if (yac_interp_method_config_generate(NULL) != NULL)
       PUT_ERR("generate(NULL) should return NULL");
+  }
+
+  { // Short interface test for all default method configurations
+    struct {
+      char const *name;
+      enum yac_interpolation_list type;
+    } test_cases[] = {
+      {"average", YAC_AVERAGE},
+      {"ncc", YAC_NEAREST_CORNER_CELLS},
+      {"nnn", YAC_N_NEAREST_NEIGHBOR},
+      {"rbf", YAC_RADIAL_BASIS_FUNCTION},
+      {"dnn", YAC_DISTANCE_NEAREST_NEIGHBOR},
+      {"conservative", YAC_CONSERVATIVE},
+      {"fixed", YAC_FIXED_VALUE},
+      {"user_file", YAC_USER_FILE},
+      {"file", YAC_USER_FILE},
+      {"check", YAC_CHECK},
+      {"bernstein_bezier", YAC_BERNSTEIN_BEZIER},
+      {"creep", YAC_CREEP},
+      {"user_callback", YAC_USER_CALLBACK},
+      {"callback", YAC_USER_CALLBACK},
+      {"source_to_target_map", YAC_SOURCE_TO_TARGET_MAP},
+      {"spmap", YAC_SOURCE_TO_TARGET_MAP},
+    };
+
+    for (size_t i = 0; i < sizeof(test_cases) / sizeof(test_cases[0]); ++i) {
+
+      // generate default config by name and check type
+      struct yac_interp_method_config *config =
+        yac_interp_method_config_default_from_name_new(test_cases[i].name);
+      if (!config)
+        PUT_ERR("yac_interp_method_config_default_from_name_new returned NULL");
+
+      // check that the type matches the expected type for this method
+      if (yac_interp_method_config_get_type(config) != test_cases[i].type)
+        PUT_ERR(
+          "yac_interp_method_config_default_from_name_new returned wrong type");
+
+      // check that get_param returns a valid parameter tree handle
+      struct yac_param *param =
+        yac_interp_method_config_get_param(config);
+      if (!param)
+        PUT_ERR("yac_interp_method_config_get_param returned NULL");
+      yac_param_delete(param);
+
+      // check that copying the config produces an identical config
+      struct yac_interp_method_config *copy =
+        yac_interp_method_config_copy(config);
+      if (!copy)
+        PUT_ERR("yac_interp_method_config_copy returned NULL");
+      if (yac_interp_method_config_compare(config, copy) != 0)
+        PUT_ERR("yac_interp_method_config_compare failed for copied config");
+
+      // check packing and unpacking of the config
+      size_t pack_size =
+        yac_interp_method_config_get_pack_size(config, MPI_COMM_SELF);
+      int mpi_pack_size = (int)pack_size;
+      void *sendbuf = malloc(mpi_pack_size);
+      void *recvbuf = malloc(mpi_pack_size);
+      int pos = 0;
+      yac_interp_method_config_pack(
+        config, sendbuf, mpi_pack_size, &pos, MPI_COMM_SELF);
+      MPI_Sendrecv(
+        sendbuf, mpi_pack_size, MPI_PACKED, 0, 0,
+        recvbuf, mpi_pack_size, MPI_PACKED, 0, 0,
+        MPI_COMM_SELF, MPI_STATUS_IGNORE);
+      int rpos = 0;
+      struct yac_interp_method_config *unpacked =
+        yac_interp_method_config_unpack(
+          recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
+      if (!unpacked)
+        PUT_ERR("yac_interp_method_config_unpack returned NULL");
+      if (yac_interp_method_config_compare(config, unpacked) != 0)
+        PUT_ERR("pack/unpack roundtrip compare failed");
+      free(sendbuf);
+      free(recvbuf);
+
+      // cleanup
+      yac_interp_method_config_delete(unpacked);
+      yac_interp_method_config_delete(copy);
+      yac_interp_method_config_delete(config);
+    }
   }
 
   { // Test get_param for RBF interpolation method configuration
@@ -191,40 +276,6 @@ int main(void) {
 
     yac_param_delete(param);
     yac_interp_method_config_delete(config);
-  }
-
-  { // Test default config factory by method name
-    struct {
-      char const *name;
-      enum yac_interpolation_list type;
-    } test_cases[] = {
-      {"average", YAC_AVERAGE},
-      {"ncc", YAC_NEAREST_CORNER_CELLS},
-      {"nnn", YAC_N_NEAREST_NEIGHBOR},
-      {"rbf", YAC_RADIAL_BASIS_FUNCTION},
-      {"dnn", YAC_DISTANCE_NEAREST_NEIGHBOR},
-      {"conservative", YAC_CONSERVATIVE},
-      {"fixed", YAC_FIXED_VALUE},
-      {"user_file", YAC_USER_FILE},
-      {"file", YAC_USER_FILE},
-      {"check", YAC_CHECK},
-      {"bernstein_bezier", YAC_BERNSTEIN_BEZIER},
-      {"creep", YAC_CREEP},
-      {"user_callback", YAC_USER_CALLBACK},
-      {"callback", YAC_USER_CALLBACK},
-      {"source_to_target_map", YAC_SOURCE_TO_TARGET_MAP},
-      {"spmap", YAC_SOURCE_TO_TARGET_MAP},
-    };
-
-    for (size_t i = 0; i < sizeof(test_cases) / sizeof(test_cases[0]); ++i) {
-      struct yac_interp_method_config *config =
-        yac_interp_method_config_default_from_name_new(test_cases[i].name);
-      if (!config)
-        PUT_ERR("yac_interp_method_config_default_from_name_new returned NULL");
-      if (yac_interp_method_config_get_type(config) != test_cases[i].type)
-        PUT_ERR("yac_interp_method_config_default_from_name_new returned wrong type");
-      yac_interp_method_config_delete(config);
-    }
   }
 
   { // Doxygen example: NNN config and method generation
