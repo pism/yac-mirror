@@ -135,7 +135,7 @@ static void yac_couple_config_couple_free(
   couple->num_field_couples = 0;
 }
 
-struct yac_dist_merge_vtable
+static struct yac_dist_merge_vtable
   dist_merge_vtable_couple =
     {.get_pack_size = yac_couple_config_get_couple_pack_size,
      .pack = yac_couple_config_pack_couple,

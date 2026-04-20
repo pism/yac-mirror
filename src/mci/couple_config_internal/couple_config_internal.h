@@ -63,4 +63,4 @@ void yac_couple_config_sync_flag_value(
   char const * flag_value_name, enum yac_couple_config_flag_value * flag,
   MPI_Comm comm);
 
-#endif
+#endif // YAC_COUPLE_CONFIG_INTERNAL_H

@@ -116,7 +116,7 @@ static void yac_couple_config_config_output_free(
   config_output->ref = NULL;
 }
 
-struct yac_dist_merge_vtable
+static struct yac_dist_merge_vtable
   dist_merge_vtable_config_output =
     {.get_pack_size = yac_couple_config_get_config_output_pack_size,
      .pack = yac_couple_config_pack_config_output,

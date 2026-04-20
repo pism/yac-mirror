@@ -432,7 +432,7 @@ void yac_couple_config_field_couple_merge(void * a_, void * b_, MPI_Comm comm) {
     a->use_raw_exchange, b->use_raw_exchange)
 }
 
-struct yac_dist_merge_vtable
+static struct yac_dist_merge_vtable
   dist_merge_vtable_field_couple =
     {.get_pack_size = yac_couple_config_get_field_couple_pack_size,
      .pack = yac_couple_config_pack_field_couple,

@@ -8,14 +8,14 @@
 #include "couple_config_internal.h"
 
 struct yac_couple_config_config_output {
-  char const * name;                   //< name of the file
-  enum yac_text_filetype type;         //< type of the file
-  char const * ref;                    //< name of the synchronization location
-                                       //< at which this file is to be written
-                                       //< out
+  char const * name;                   //!< name of the file
+  enum yac_text_filetype type;         //!< type of the file
+  char const * ref;                    //!< name of the synchronization location
+                                       //!< at which this file is to be written
+                                       //!< out
   enum yac_couple_config_flag_value
-                  include_definitions; //< include debug definitions
-                                       //< (components, grids, and fields)
+                  include_definitions; //!< include debug definitions
+                                       //!< (components, grids, and fields)
 };
 
 /**

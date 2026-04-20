@@ -96,7 +96,7 @@ static void yac_couple_config_component_free(
   component->metadata = NULL;
 }
 
-struct yac_dist_merge_vtable
+static struct yac_dist_merge_vtable
   dist_merge_vtable_component =
     {.get_pack_size = yac_couple_config_get_component_pack_size,
      .pack = yac_couple_config_pack_component,

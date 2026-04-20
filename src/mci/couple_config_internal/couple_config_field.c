@@ -337,7 +337,7 @@ void yac_couple_config_field_free(struct yac_couple_config_field * field){
   field->metadata = NULL;
 }
 
-struct yac_dist_merge_vtable
+static struct yac_dist_merge_vtable
   dist_merge_vtable_field =
     {.get_pack_size = yac_couple_config_get_field_pack_size,
      .pack = yac_couple_config_pack_field,

@@ -79,7 +79,7 @@ static void yac_couple_config_grid_free(struct yac_couple_config_grid * grid) {
   grid->metadata = NULL;
 }
 
-struct yac_dist_merge_vtable
+static struct yac_dist_merge_vtable
   dist_merge_vtable_grid =
     {.get_pack_size = yac_couple_config_get_grid_pack_size,
      .pack = yac_couple_config_pack_grid,

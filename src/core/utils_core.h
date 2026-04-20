@@ -251,6 +251,7 @@ static inline void yac_flag_sort_size_t(
 /**
  * duplicate a string by allocating new memory and copying the content of the
  * original string into it.
+ * If a `NULL` value is provided, `NULL` will be returned.
  *
  * \note The returned string must be freed by the caller.
  *
