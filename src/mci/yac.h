@@ -3207,8 +3207,9 @@ typedef YAC_INT yac_int;
      @param[in] field_name
      @return role          exchange type of the field\n
                            (\ref YAC_EXCHANGE_TYPE_NONE,
-                           \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                           \ref YAC_EXCHANGE_TYPE_TARGET)
+                           \ref YAC_EXCHANGE_TYPE_SOURCE,
+                           \ref YAC_EXCHANGE_TYPE_TARGET, or
+                           \ref YAC_EXCHANGE_TYPE_INVALID)
      @remark the role is set by the call to \ref yac_cenddef or
                            \ref yac_cenddef_instance
 
@@ -3226,8 +3227,9 @@ typedef YAC_INT yac_int;
      @param[in] field_name
      @return role          exchange type of the field\n
                            (\ref YAC_EXCHANGE_TYPE_NONE,
-                           \ref YAC_EXCHANGE_TYPE_SOURCE, or
-                           \ref YAC_EXCHANGE_TYPE_TARGET)
+                           \ref YAC_EXCHANGE_TYPE_SOURCE,
+                           \ref YAC_EXCHANGE_TYPE_TARGET, or
+                           \ref YAC_EXCHANGE_TYPE_INVALID)
      @remark the role is set by the call to \ref yac_cenddef or
                            \ref yac_cenddef_instance
 
