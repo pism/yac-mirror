@@ -321,9 +321,8 @@ int main(int argc, char** argv) {
     yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
     struct yac_collection_selection * collection_selection = NULL;
     yac_couple_config_def_couple(
-      couple_config, "comp_a", "grid_a", "field",
-      "comp_a", "grid_a", "field", "1", YAC_REDUCTION_TIME_NONE,
-      interp_stack_config, 0, 0, NULL,
+      couple_config, "comp", "grid", "field", "comp", "grid", "field",
+      "1", YAC_REDUCTION_TIME_NONE, interp_stack_config, 0, 0, NULL,
       YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
       NULL, NULL, NULL, collection_selection, 0);
     yac_interp_stack_config_delete(interp_stack_config);
@@ -331,7 +330,7 @@ int main(int argc, char** argv) {
     if (yac_couple_config_get_num_couples(couple_config) != 1)
       PUT_ERR("ERROR in yac_couple_config_get_num_couples\n");
     const int invalid_role = yac_couple_config_get_field_role(
-      couple_config, "comp_a", "grid_a", "field");
+      couple_config, "comp", "grid", "field");
 
     if (invalid_role != YAC_EXCHANGE_TYPE_INVALID)
       PUT_ERR("ERROR in invalid field role");
