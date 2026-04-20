@@ -35,8 +35,8 @@ void yac_couple_config_field_set_timestep(
     (timestep == NULL) || (field->timestep == NULL) ||
     !strcmp(timestep, field->timestep),
     "ERROR(yac_couple_config_field_set_timestep): "
-    "inconsistent timestep definition (\"%s\" != \"%s\")",
-    timestep, field->timestep);
+    "inconsistent timestep definition (field: \"%s\", \"%s\" != \"%s\")",
+    field->name, timestep, field->timestep);
 
   if ((field->timestep == NULL) && (timestep != NULL)) {
     field->timestep = xstrdup(timestep);
@@ -49,11 +49,11 @@ void yac_couple_config_field_set_collection_size(
 
   YAC_ASSERT_F(
     (collection_size == SIZE_MAX) ||
-    (field->collection_size == SIZE_MAX) || 
+    (field->collection_size == SIZE_MAX) ||
     (collection_size == field->collection_size),
     "ERROR(yac_couple_config_field_set_collection_size): "
-    "inconsistent collection_size definition (%zu != %zu)",
-    collection_size, field->collection_size);
+    "inconsistent collection_size definition (field: \"%s\", %zu != %zu)",
+    field->name, collection_size, field->collection_size);
 
   if (field->collection_size == SIZE_MAX) {
     field->collection_size = collection_size;
@@ -249,8 +249,8 @@ static void yac_couple_config_field_merge(
       (b == NULL) || (b->timestep == NULL) ||
       !strcmp(b->timestep, timestep_buffer),
       "ERROR(yac_couple_config_field_merge): "
-      "inconsistent timestep definition (\"%s\" != \"%s\")",
-      b->timestep, timestep_buffer);
+      "inconsistent timestep definition (field: \"%s\", \"%s\" != \"%s\")",
+      b->name, b->timestep, timestep_buffer);
 
       // update timestep
       free((void*)(a->timestep));
@@ -274,8 +274,8 @@ static void yac_couple_config_field_merge(
       (b == NULL) || (b->metadata == NULL) ||
       !strcmp(b->metadata, metadata_buffer),
       "ERROR(yac_couple_config_field_merge): "
-      "inconsistent metadata definition (\"%s\" != \"%s\")",
-      b->metadata, metadata_buffer);
+      "inconsistent metadata definition (field: \"%s\", \"%s\" != \"%s\")",
+      b->name, b->metadata, metadata_buffer);
 
     // update metadata
     free(a->metadata);
@@ -304,8 +304,9 @@ static void yac_couple_config_field_merge(
         sizeof(frac_mask_fallback_value)),
       "ERROR(yac_couple_config_field_merge): "
       "inconsistent fractional mask fallback value definition "
-      "(%lf != %lf)",
-      b->frac_mask_fallback_value, frac_mask_fallback_value);
+      "(%lf != %lf, field: \"%s\", grid_idx: %zu)",
+      b->frac_mask_fallback_value, frac_mask_fallback_value,
+      b->name, b->grid_idx);
 
     // update fractional mask fallback value
     a->frac_mask_fallback_value = frac_mask_fallback_value;
@@ -320,8 +321,9 @@ static void yac_couple_config_field_merge(
       (b == NULL) || (b->collection_size == SIZE_MAX) ||
       (b->collection_size == (size_t)(data_pairs[COLLECTION_SIZE_IDX].len)),
       "ERROR(yac_couple_config_field_merge): "
-      "inconsistent collection size definition (\"%zu\" != \"%d\")",
-      b->collection_size, data_pairs[COLLECTION_SIZE_IDX].len);
+      "inconsistent collection size definition "
+      "(\"%zu\" != \"%d\", field: \"%s\")",
+      b->collection_size, data_pairs[COLLECTION_SIZE_IDX].len, b->name);
 
     // update collection size
     a->collection_size = (size_t)(data_pairs[COLLECTION_SIZE_IDX].len);
