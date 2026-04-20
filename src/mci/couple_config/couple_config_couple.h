@@ -5,9 +5,9 @@
 #ifndef YAC_COUPLE_CONFIG_COUPLE_H
 #define YAC_COUPLE_CONFIG_COUPLE_H
 
-#include "couple_config_field_couple.h"
-
 #include <stddef.h>
+
+#include "couple_config_field_couple.h"
 
 /**
  * Describes a pair of two coupled components ( = a couple ) in the coupling

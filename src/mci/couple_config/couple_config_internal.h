@@ -7,8 +7,7 @@
 
 #include <stddef.h>
 
-#include "couple_config.h"
-#include "yac.h"
+#include "yac_mpi_common.h"
 
 enum yac_couple_config_flag_value {
   YAC_COUPLE_CONFIG_FLAG_FALSE = 0,

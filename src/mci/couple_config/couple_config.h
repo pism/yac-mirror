@@ -5,19 +5,7 @@
 #ifndef COUPLE_CONFIG_H
 #define COUPLE_CONFIG_H
 
-#include "interpolation/methods/interp_method_avg.h"
-#include "interpolation/methods/interp_method_callback.h"
-#include "interpolation/methods/interp_method_check.h"
-#include "interpolation/methods/interp_method_conserv.h"
-#include "interpolation/methods/interp_method_creep.h"
-#include "interpolation/methods/interp_method_file.h"
-#include "interpolation/methods/interp_method_fixed.h"
-#include "interpolation/methods/interp_method_hcsbb.h"
-#include "interpolation/methods/interp_method_ncc.h"
-#include "interpolation/methods/interp_method_nnn.h"
-#include "interpolation/methods/interp_method_spmap.h"
 #include "interpolation/interp_stack_config.h"
-#include "interpolation/interp_weights.h"
 
 enum yac_time_unit_type {
    C_MILLISECOND = 0,

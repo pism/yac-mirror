@@ -4,9 +4,11 @@
 
 #include <limits.h>
 
+#include "yac.h"
+
+#include "couple_config_internal.h"
 #include "couple_config_couple.h"
 #include "couple_config_field_couple.h"
-#include "couple_config_internal.h"
 
 #include "utils_common.h"
 #include "dist_merge.h"

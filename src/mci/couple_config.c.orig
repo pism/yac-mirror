@@ -9,18 +9,17 @@
 #include <limits.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <errno.h>
 #include <string.h>
 #include <math.h>
 
 #include <mpi.h>
 
 #include "couple_config.h"
-#include "couple_config_internal/couple_config_component.h"
-#include "couple_config_internal/couple_config_config_output.h"
-#include "couple_config_internal/couple_config_couple.h"
-#include "couple_config_internal/couple_config_grid.h"
-#include "couple_config_internal/couple_config_internal.h"
+#include "couple_config/couple_config_component.h"
+#include "couple_config/couple_config_config_output.h"
+#include "couple_config/couple_config_couple.h"
+#include "couple_config/couple_config_grid.h"
+#include "couple_config/couple_config_internal.h"
 #include "yac_mpi_common.h"
 #include "yac.h"
 #include "mtime_calendar.h"
@@ -60,7 +59,7 @@ struct yac_couple_config * yac_couple_config_new() {
   couple_config->couples = NULL;
   couple_config->num_couples = 0;
 
-  couple_config->missing_definition_is_fatal = YAC_COUPLE_CONFIG_FLAG_UNSET;
+  couple_config->missing_definition_is_fatal = FLAG_UNSET;
 
   return couple_config;
 }
@@ -315,13 +314,10 @@ int yac_couple_config_get_missing_definition_is_fatal(
   struct yac_couple_config const * couple_config) {
 
   switch(couple_config->missing_definition_is_fatal) {
-    case(YAC_COUPLE_CONFIG_FLAG_FALSE):
-      return 0;
-    case(YAC_COUPLE_CONFIG_FLAG_TRUE):
-      return 1;
+    case(FLAG_FALSE): return 0;
+    case(FLAG_TRUE): return 1;
     default:
-    case(YAC_COUPLE_CONFIG_FLAG_UNSET):
-      return MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE;
+    case(FLAG_UNSET): return MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE;
   }
 }
 
@@ -329,21 +325,17 @@ void yac_couple_config_set_missing_definition_is_fatal(
   struct yac_couple_config * couple_config,
   int missing_definition_is_fatal) {
 
-  enum yac_couple_config_flag_value user_value =
-    (missing_definition_is_fatal != 0)
-      ? YAC_COUPLE_CONFIG_FLAG_TRUE
-      : YAC_COUPLE_CONFIG_FLAG_FALSE;
+  enum flag_value user_value =
+    (missing_definition_is_fatal != 0)?FLAG_TRUE:FLAG_FALSE;
 
   YAC_ASSERT_F(
-    (couple_config->missing_definition_is_fatal ==
-       YAC_COUPLE_CONFIG_FLAG_UNSET) ||
+    (couple_config->missing_definition_is_fatal == FLAG_UNSET) ||
     (couple_config->missing_definition_is_fatal == user_value),
     "ERROR(yac_couple_config_set_missing_definition_is_fatal): "
     "inconsistent setting of \"missing_definition_is_fatal\"-flag "
     "(old: %s new: %s)",
-    (couple_config->missing_definition_is_fatal == YAC_COUPLE_CONFIG_FLAG_TRUE)
-      ? "TRUE" : "FALSE",
-    (user_value == YAC_COUPLE_CONFIG_FLAG_TRUE) ? "TRUE" : "FALSE");
+    (couple_config->missing_definition_is_fatal == FLAG_TRUE)?"TRUE":"FALSE",
+    (user_value == FLAG_TRUE)?"TRUE":"FALSE");
 
   couple_config->missing_definition_is_fatal = user_value;
 }
@@ -1331,8 +1323,8 @@ void yac_couple_config_sync(
       YAC_ASSERT_F(
         config_file != NULL,
         "ERROR(yac_couple_config_sync): "
-        "failed to create coupling configuration file \"%s\" (%s)",
-        config_output->name, strerror(errno));
+        "failed to create coupling configuration file \"%s\"",
+        config_output->name);
 
       YAC_ASSERT_F(
         (config_output->type == YAC_TEXT_FILETYPE_YAML) ||
@@ -1352,8 +1344,9 @@ void yac_couple_config_sync(
           break;
       }
 
-      enum yac_couple_config_flag_value include_definitions =
-        yac_couple_config_config_output_get_include_definitions(config_output);
+      enum flag_value include_definitions = FLAG_FALSE; // default value
+      if (config_output->include_definitions != FLAG_UNSET)
+        include_definitions = config_output->include_definitions;
       char * str_couple_config =
         yac_yaml_emit_coupling(
           couple_config, emit_flags, (int)include_definitions);
@@ -1416,7 +1409,7 @@ void yac_couple_config_set_config_output_filename(
     couple_config->num_config_outputs].ref = xstrdup(ref);
   couple_config->config_outputs[
     couple_config->num_config_outputs].include_definitions =
-      (enum yac_couple_config_flag_value)(include_definitions != 0);
+      (enum flag_value)(include_definitions != 0);
   couple_config->num_config_outputs++;
 }
 
@@ -1426,11 +1419,19 @@ void yac_couple_config_set_config_output_filename(
  * If no match is found both output indices are set to SIZE_MAX.
  * An assertion failure occurs if multiple field couples match.
  */
+<<<<<<< Updated upstream
+static struct yac_couple_config_field_couple *
+yac_couple_config_get_field_couple_with_target(
+  struct yac_couple_config const * couple_config,
+  const char * tgt_component_name, const char * tgt_grid_name,
+  const char * tgt_field_name) {
+=======
 static void yac_couple_config_find_field_couple_with_target(
   struct yac_couple_config const * couple_config,
   char const * tgt_component_name, char const * tgt_grid_name,
   char const * tgt_field_name,
   size_t * result_couple_idx, size_t * result_field_couple_idx) {
+>>>>>>> Stashed changes
 
   size_t const tgt_comp_idx =
     yac_couple_config_get_component_idx(couple_config, tgt_component_name);
@@ -1471,10 +1472,16 @@ void yac_couple_config_get_field_source(
   char const * tgt_field_name, char const ** src_component_name,
   char const ** src_grid_name, char const ** src_field_name) {
 
+<<<<<<< Updated upstream
+  struct yac_couple_config_field_couple const * field_couple =
+    yac_couple_config_get_field_couple_with_target(
+      couple_config, tgt_component_name, tgt_grid_name, tgt_field_name);
+=======
   size_t couple_idx, field_couple_idx;
   yac_couple_config_find_field_couple_with_target(
     couple_config, tgt_component_name, tgt_grid_name,
     tgt_field_name, &couple_idx, &field_couple_idx);
+>>>>>>> Stashed changes
 
   YAC_ASSERT_F(
     couple_idx != SIZE_MAX,

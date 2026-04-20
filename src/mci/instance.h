@@ -8,7 +8,7 @@
 #include <mpi.h>
 
 #include "component.h"
-#include "couple_config.h"
+#include "couple_config/couple_config.h"
 
 #define YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP "comp"
 #define YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC "sync"

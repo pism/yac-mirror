@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "couple_config_internal.h"
 #include "couple_config_component.h"
 #include "couple_config_couple.h"
 #include "couple_config_field.h"
-#include "couple_config_internal.h"
 
 #include "yac_mpi_common.h"
 #include "yac_mpi_internal.h"

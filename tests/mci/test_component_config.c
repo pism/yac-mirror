@@ -15,7 +15,7 @@
 #include "tests.h"
 #include "test_common.h"
 #include "component.h"
-#include "couple_config.h"
+#include "couple_config/couple_config.h"
 
 /** \file test_component_config.c
  *  \test

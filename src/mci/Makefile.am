@@ -20,24 +20,24 @@ endif ENABLE_FORTRAN_BINDINGS
 libyac_mci_a_SOURCES = \
     component.c \
     component.h \
-    couple_config_internal/couple_config_component.c \
-    couple_config_internal/couple_config_component.h \
-    couple_config_internal/couple_config_config_output.c \
-    couple_config_internal/couple_config_config_output.h \
-    couple_config_internal/couple_config_couple.c \
-    couple_config_internal/couple_config_couple.h \
-    couple_config_internal/couple_config_field_couple.c \
-    couple_config_internal/couple_config_field_couple.h \
-    couple_config_internal/couple_config_field.c \
-    couple_config_internal/couple_config_field.h \
-    couple_config_internal/couple_config_grid.c \
-    couple_config_internal/couple_config_grid.h \
-    couple_config_internal/couple_config_internal.c \
-    couple_config_internal/couple_config_internal.h \
+    couple_config/couple_config.c \
+    couple_config/couple_config.h \
+    couple_config/couple_config_component.c \
+    couple_config/couple_config_component.h \
+    couple_config/couple_config_config_output.c \
+    couple_config/couple_config_config_output.h \
+    couple_config/couple_config_couple.c \
+    couple_config/couple_config_couple.h \
+    couple_config/couple_config_field_couple.c \
+    couple_config/couple_config_field_couple.h \
+    couple_config/couple_config_field.c \
+    couple_config/couple_config_field.h \
+    couple_config/couple_config_grid.c \
+    couple_config/couple_config_grid.h \
+    couple_config/couple_config_internal.c \
+    couple_config/couple_config_internal.h \
     config_yaml.c \
     config_yaml.h \
-    couple_config.c \
-    couple_config.h \
     dist_merge.c \
     dist_merge.h \
     event.c \

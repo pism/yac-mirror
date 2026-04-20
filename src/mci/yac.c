@@ -22,7 +22,7 @@
 #include "version.h"
 #include "instance.h"
 #include "fields.h"
-#include "couple_config.h"
+#include "couple_config/couple_config.h"
 #include "config_yaml.h"
 #include "geometry.h"
 #include "yac_mpi.h"
@@ -30,6 +30,7 @@
 #include "utils_common.h"
 #include "interpolation/interpolation_exchange.h"
 #include "interpolation/interp_weights.h"
+#include "interpolation/interp_stack_config.h"
 #include "collection_selection_internal.h"
 
 int const YAC_LOCATION_CELL   = YAC_LOC_CELL;

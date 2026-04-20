@@ -7,8 +7,7 @@
 
 #include <stddef.h>
 
-#include "couple_config.h"
-#include "yac.h"
+#include "yac_mpi_common.h"
 
 /**
  * Describes a field in the coupling configuration.

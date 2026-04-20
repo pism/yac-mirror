@@ -5,7 +5,7 @@
 #ifndef CONFIG_YAML_H
 #define CONFIG_YAML_H
 
-#include "couple_config.h"
+#include "couple_config/couple_config.h"
 
 extern int const YAC_YAML_PARSER_DEFAULT;    //!<  default parse flags (YAML format)
 extern int const YAC_YAML_PARSER_JSON_AUTO;  //!<  switch to JSON format,

@@ -8,7 +8,7 @@
 #include "mtime_datetime.h"
 #include "mtime_timedelta.h"
 #include "mtime_eventHandling.h"
-#include "couple_config.h"
+#include "couple_config/couple_config.h"
 
 enum yac_action_type {
   NONE               = 0,

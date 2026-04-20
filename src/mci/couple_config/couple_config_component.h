@@ -8,7 +8,6 @@
 #include <stddef.h>
 
 #include "couple_config.h"
-#include "yac.h"
 
 /**
  * Describes a component in the coupling configuration.

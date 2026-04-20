@@ -7,7 +7,7 @@
 
 #include <mpi.h>
 
-#include "couple_config.h"
+#include "couple_config/couple_config.h"
 
 struct yac_component_config;
 

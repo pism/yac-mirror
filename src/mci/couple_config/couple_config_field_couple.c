@@ -2,13 +2,14 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "yac.h"
+
 #include "couple_config_component.h"
 #include "couple_config_field.h"
 #include "couple_config_field_couple.h"
 #include "couple_config_grid.h"
 #include "couple_config_internal.h"
 
-#include "yac_mpi_common.h"
 #include "collection_selection_internal.h"
 #include "dist_merge.h"
 
