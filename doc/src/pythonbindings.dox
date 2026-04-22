@@ -34,7 +34,8 @@ Python bindings of `mtime`
 packages (except `mtime`) can be installed using `pip`.
 
 To install the Python bindings, use `pip install` with the path to the YAC
-source directory. The following example shows how to set up a virtual
+source directory or the YAC GitLab repository (git@gitlab.dkrz.de:YAC/YAC-dev.git).
+The following example shows how to set up a virtual
 environment and install YAC:
 
 \code{.sh}
@@ -44,15 +45,13 @@ source <path_to_your_venv>/bin/activate
 
 # clone and install yac with all optional dependencies
 git clone git@gitlab.dkrz.de:YAC/YAC-dev.git
-pip install ./YAC-dev[full]
+pip install ./YAC-dev
 \endcode
 
-This will install YAC along with all recommended optional dependencies
-(uxarray, scipy, matplotlib, netCDF4, mpi4py). To install only the minimal
-required dependencies (cython, numpy), omit the `[full]` extra:
+Or
 
 \code{.sh}
-pip install ./YAC-dev
+pip install https://gitlab.dkrz.de/YAC/YAC-dev.git
 \endcode
 
 By default, `pip install` will automatically detect available MPI compilers and
@@ -63,6 +62,8 @@ options via the `CMAKE_ARGS` environment variable:
 export CMAKE_ARGS="-DCMAKE_C_COMPILER=mpicc -DCMAKE_Fortran_COMPILER=mpif90 -DYAXT_ROOT=<yaxt_inst_dir>"
 pip install ./YAC-dev
 \endcode
+
+For finding yaxt users can also set the environment variable `yaxt_ROOT`. The automatic installation of depedencies (inparticular yaxt) is currently in progress.
 
 For development, you can use an editable install which allows you to modify the
 source without reinstalling:
