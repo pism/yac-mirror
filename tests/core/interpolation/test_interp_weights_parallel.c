@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <math.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <mpi.h>
@@ -2916,6 +2917,112 @@ int main(int argc, char** argv) {
 
     yac_interpolation_delete(interpolation);
     yac_interp_weights_delete(weights);
+  }
+
+  { // test NaN fixed value write/read roundtrip (regression test for issue #212)
+    // on rank 0:
+    // tgt global_id: 0 -> fixed NaN value
+    // tgt global_id: 1 -> fixed NaN value
+
+    char const * weight_file_name =
+      "test_interp_weights_parallel_nan_fixed.nc";
+    char const * src_grid_name = "src_grid";
+    char const * tgt_grid_name = "tgt_grid";
+
+    struct yac_interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
+
+    if (comm_rank == 0) {
+      struct remote_point remote_tgt_points[] =
+        {{.global_id = 0,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}},
+         {.global_id = 1,
+          .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 1}}}};
+      struct remote_points tgts = {
+        .data = remote_tgt_points,
+        .count = sizeof(remote_tgt_points) / sizeof(remote_tgt_points[0]),
+      };
+      yac_interp_weights_add_fixed(weights, &tgts, NAN);
+    } else {
+      struct remote_points tgts = {.data = NULL, .count = 0};
+      yac_interp_weights_add_fixed(weights, &tgts, NAN);
+    }
+
+    // write weights to file
+    yac_interp_weights_write_to_file(
+      weights, weight_file_name, src_grid_name, tgt_grid_name,
+      0, 0, YAC_WEIGHT_FILE_ERROR);
+
+    yac_interp_weights_delete(weights);
+
+    // read weights back from file
+    struct yac_interp_weights * weights_from_file;
+
+    {
+      struct yac_basic_grid_data tgt_grid_data =
+        utest_generate_dummy_grid_data(
+          (comm_rank == 0)?2:0, 2, 0);
+
+      struct yac_basic_grid * src_grid =
+        yac_basic_grid_empty_new(src_grid_name);
+      struct yac_basic_grid * tgt_grid =
+        yac_basic_grid_new(tgt_grid_name, tgt_grid_data);
+
+      struct yac_dist_grid_pair * grid_pair =
+        yac_dist_grid_pair_new(src_grid, tgt_grid, MPI_COMM_WORLD);
+
+      struct yac_interp_field src_fields[] =
+        {{.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX,
+          .masks_idx = SIZE_MAX}};
+      size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+      struct yac_interp_field tgt_field =
+        {.location = YAC_LOC_CELL, .coordinates_idx = SIZE_MAX,
+         .masks_idx = SIZE_MAX};
+
+      struct yac_interp_grid * interp_grid =
+        yac_interp_grid_new(
+          grid_pair, src_grid_name, tgt_grid_name, num_src_fields,
+          src_fields, tgt_field);
+
+      struct interp_method * method_stack[2] = {
+        yac_interp_method_file_new(
+          weight_file_name, YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
+          YAC_INTERP_FILE_ON_SUCCESS_DEFAULT), NULL};
+      weights_from_file =
+        yac_interp_method_do_search(method_stack, interp_grid);
+      yac_interp_method_delete(method_stack);
+
+      yac_interp_grid_delete(interp_grid);
+      yac_dist_grid_pair_delete(grid_pair);
+      yac_basic_grid_delete(tgt_grid);
+      yac_basic_grid_delete(src_grid);
+    }
+
+    // execute interpolation and check that NaN is received on target side
+    {
+      struct yac_interpolation * interpolation =
+        yac_interp_weights_get_interpolation(
+          weights_from_file, YAC_MAPPING_ON_SRC, 1,
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+
+      double tgt_field_data[] = {0.0, 0.0};
+      double * tgt_field = tgt_field_data;
+
+      if (comm_rank == 0) {
+        yac_interpolation_execute(interpolation, NULL, &tgt_field);
+        for (size_t i = 0; i < 2; ++i)
+          if (!isnan(tgt_field_data[i]))
+            PUT_ERR("wrong NaN fixed value result");
+      } else {
+        yac_interpolation_execute(interpolation, NULL, NULL);
+      }
+
+      yac_interpolation_delete(interpolation);
+    }
+
+    yac_interp_weights_delete(weights_from_file);
+    if (comm_rank == 0) unlink(weight_file_name);
   }
 
   { // test handling of existing weight file
