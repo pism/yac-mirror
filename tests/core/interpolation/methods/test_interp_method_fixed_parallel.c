@@ -428,7 +428,9 @@ int main(void) {
         // ref_global_tgt_field[9] matches the avg test with partial_coverage=0
         // except where masking forces fallback to -2.0.
         double ref_global_tgt_field[9] =
-          {2.5, 3.5, -2.0, 6.5, 7.5, -2.0, -2.0, -2.0, -2.0};
+          {2.5, 3.5, -2.0, // <- last tgt vertex is in src cell with masked vertex
+           6.5, 7.5, 8.5,
+           -2.0, -2.0, -2.0}; // <- out of src domain
 
         if (is_tgt) {
           tgt_field_buf =
@@ -517,9 +519,9 @@ int main(void) {
 
       struct yac_interpolation * interpolation =
         yac_interp_weights_get_interpolation(
-          weights, reorder_types[i], 1,
-          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL,
-          collection_size, collection_size);
+            weights, reorder_types[i], collection_size,
+            YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL,
+            1, 1);
 
       {
         // src_data layout: [collection_idx][field_idx][local_idx]
