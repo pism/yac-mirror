@@ -180,6 +180,22 @@ situation.
 
 See also [OpenMPI documentation](https://docs.open-mpi.org/en/v5.0.x/tuning-apps/dynamic-loading.html).
 
+\section python_traditional Alternative Installation (--enable-python-bindings)
+
+With the old autotools based buildsystem users can pass
+`--enable-python-bindings` together with `--prefix` to the `configure` to control where
+YAC and its Python module are installed:
+
+\code{.sh}
+./configure --enable-python-bindings --prefix=<install_dir>
+make
+make install
+\endcode
+
+After installation the `yac` Python module will be placed under
+`<install_dir>/lib/pythonX.Y/site-packages/`.
+Alternatively, one can use the build directory directly by setting the `PYTHONPATH` environment variable.
+
 \section python_examples Python Examples
 In the examples directory a framework of classes can be found that
 act as model component. To start a configuration with different
