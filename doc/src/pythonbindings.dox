@@ -65,13 +65,6 @@ pip install ./YAC-dev
 
 For finding yaxt users can also set the environment variable `yaxt_ROOT`. The automatic installation of depedencies (inparticular yaxt) is currently in progress.
 
-For development, you can use an editable install which allows you to modify the
-source without reinstalling:
-
-\code{.sh}
-pip install -e ./YAC-dev
-\endcode
-
 The bindings are designed to build a thin layer between Python and
 YAC. I.e. methods are directly forwarded to the corresponding YAC
 functions with a few exceptions:
