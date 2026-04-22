@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -151,6 +152,16 @@ static void utest_source_main(
 
   yac_interp_method_delete(method_stack);
 
+  struct interp_method * method_stack_nan[] =
+    {yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 0),
+     yac_interp_method_fixed_new(NAN),
+     NULL};
+
+  struct yac_interp_weights * weights_nan =
+    yac_interp_method_do_search(method_stack_nan, interp_grid);
+
+  yac_interp_method_delete(method_stack_nan);
+
   // -------------------
   // set up source data
   // -------------------
@@ -196,6 +207,31 @@ static void utest_source_main(
     yac_interpolation_delete(interpolation);
   }
 
+  for (size_t collection_size = 1; collection_size <= MAX_COLLECTION_SIZE;
+       ++collection_size) {
+
+    //---------------------------
+    // set up field interpolation (NaN fixed fallback)
+    //---------------------------
+
+    struct yac_interpolation * interpolation_nan =
+      yac_interp_weights_get_interpolation(
+        weights_nan, reorder_type, collection_size,
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+    struct yac_interpolation * interpolation_nan_copy =
+      yac_interpolation_copy(interpolation_nan);
+
+    //---------------------
+    // do the interpolation
+    //---------------------
+
+    yac_interpolation_execute_put(interpolation_nan, src_data);
+    yac_interpolation_execute_put(interpolation_nan_copy, src_data);
+
+    yac_interpolation_delete(interpolation_nan_copy);
+    yac_interpolation_delete(interpolation_nan);
+  }
+
   //--------
   // cleanup
   //--------
@@ -210,6 +246,7 @@ static void utest_source_main(
 
   yac_basic_grid_delete(tgt_grid);
   yac_basic_grid_delete(src_grid);
+  yac_interp_weights_delete(weights_nan);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
@@ -281,6 +318,16 @@ static void utest_target_main(
 
   yac_interp_method_delete(method_stack);
 
+  struct interp_method * method_stack_nan[] =
+    {yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 0),
+     yac_interp_method_fixed_new(NAN),
+     NULL};
+
+  struct yac_interp_weights * weights_nan =
+    yac_interp_method_do_search(method_stack_nan, interp_grid);
+
+  yac_interp_method_delete(method_stack_nan);
+
    //---------------------
    // do the interpolation
    //---------------------
@@ -346,12 +393,74 @@ static void utest_target_main(
       yac_interpolation_delete(interpolation[i]);
   }
 
+  for (unsigned collection_size = 1; collection_size <= MAX_COLLECTION_SIZE;
+       ++collection_size) {
+
+    //---------------------------
+    // set up field interpolation (NaN fixed fallback)
+    //---------------------------
+
+    struct yac_interpolation * interpolation_nan[2];
+    interpolation_nan[0] =
+      yac_interp_weights_get_interpolation(
+        weights_nan, reorder_type, collection_size,
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+    interpolation_nan[1] = yac_interpolation_copy(interpolation_nan[0]);
+
+    for (size_t k = 0; k < 2; ++k) {
+
+      for (unsigned i = 0; i < collection_size; ++i)
+        for (unsigned j = 0; j < 16; ++j)
+          target_field[i][j] = -1;
+
+      yac_interpolation_execute_get(interpolation_nan[k], target_data);
+
+      //----------------------------
+      // check interpolation results (NaN fixed fallback)
+      //----------------------------
+
+      // ref_nan_covered[rank][j]: finite reference values for covered points;
+      // -1.0 sentinel means the point is not locally owned (no data expected).
+      // Points that fall through to fixed(NAN) must satisfy isnan().
+      double ref_nan_covered[2][16] = {{3.5,4.5,5.5,6.5,
+                                        9.5,10.5,11.5,12.5,
+                                        15.5,16.5,17.5,18.5,
+                                        21.5,22.5,23.5,24.5},
+                                       {6.5,7.5,-1.0,-1.0,
+                                        12.5,13.5,-1.0,-1.0,
+                                        18.5,19.5,-1.0,-1.0,
+                                        24.5,25.5,-1.0,-1.0}};
+      // nan_fallback_mask[rank][j]: 1 if this point must be NaN
+      int nan_fallback_mask[2][16] = {{0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0},
+                                      {0,0,1,1, 0,0,1,1, 0,0,1,1, 0,0,1,1}};
+
+      for (unsigned i = 0; i < collection_size; ++i) {
+        for (unsigned j = 0; j < 16; ++j) {
+          if (nan_fallback_mask[my_target_rank][j]) {
+            if (!isnan(target_data[i][j]))
+              PUT_ERR("wrong interpolation result for NaN fixed fallback\n");
+          } else if (!double_are_equal(
+                       ref_nan_covered[my_target_rank][j], -1.0)) {
+            if (double_are_unequal(
+                  target_data[i][j],
+                  ref_nan_covered[my_target_rank][j] + (double)(i * 30)))
+              PUT_ERR("wrong interpolation result for NaN fixed fallback\n");
+          }
+        }
+      }
+    }
+
+    for (int i = 0; i < 2; ++i)
+      yac_interpolation_delete(interpolation_nan[i]);
+  }
+
   //---------
   // clean up
   //---------
 
   yac_basic_grid_delete(src_grid);
   yac_basic_grid_delete(tgt_grid);
+  yac_interp_weights_delete(weights_nan);
   yac_interp_weights_delete(weights);
   yac_interp_grid_delete(interp_grid);
   yac_dist_grid_pair_delete(grid_pair);
