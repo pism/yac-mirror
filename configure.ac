@@ -1116,6 +1116,7 @@ AC_CONFIG_FILES([
   tests/core/interpolation/methods/test_interp_method_parallel.sh
   tests/core/interpolation/methods/test_interp_method_rbf_parallel.sh
   tests/core/interpolation/methods/test_interp_method_spmap_parallel.sh
+  tests/core/interpolation/methods/test_interp_method_fixed_parallel.sh
   tests/core/interpolation/methods/test_interp_method_config.sh
   tests/core/interpolation/operators/test_interp_operator_direct.sh
   tests/core/interpolation/operators/test_interp_operator_direct_mf.sh
