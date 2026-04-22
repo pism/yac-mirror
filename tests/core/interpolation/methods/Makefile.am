@@ -12,6 +12,7 @@ test_SCRIPTS_ = \
     test_interp_method_creep_parallel.sh \
     test_interp_method_dnn_parallel.sh \
     test_interp_method_file_parallel.sh \
+    test_interp_method_fixed_parallel.sh \
     test_interp_method_hcsbb_parallel.sh \
     test_interp_method_ncc_parallel.sh \
     test_interp_method_nnn_parallel.sh \
@@ -26,6 +27,7 @@ check_PROGRAMS = \
     test_interp_method_avg_parallel.x \
     test_interp_method_callback_parallel.x \
     test_interp_method_creep_parallel.x \
+    test_interp_method_fixed_parallel.x \
     test_interp_method_dnn_parallel.x \
     test_interp_method_hcsbb_parallel.x \
     test_interp_method_ncc_parallel.x \
@@ -66,7 +68,8 @@ test_interp_method_parallel.log: test_interp_method_nnn_parallel.log
 test_interp_method_nnn_parallel.log: test_interp_method_ncc_parallel.log
 test_interp_method_ncc_parallel.log: test_interp_method_hcsbb_parallel.log
 test_interp_method_hcsbb_parallel.log: test_interp_method_file_parallel.log
-test_interp_method_file_parallel.log: test_interp_method_dnn_parallel.log
+test_interp_method_file_parallel.log: test_interp_method_fixed_parallel.log
+test_interp_method_fixed_parallel.log: test_interp_method_dnn_parallel.log
 test_interp_method_dnn_parallel.log: test_interp_method_creep_parallel.log
 test_interp_method_creep_parallel.log: test_interp_method_conserv_parallel.log
 test_interp_method_conserv_parallel.log: test_interp_method_config.log

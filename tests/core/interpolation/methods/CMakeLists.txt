@@ -25,6 +25,11 @@ yac_add_test(
   LINK yaxt::yaxt_c
 )
 yac_add_test(
+  NAME "test_interp_method_fixed_parallel"
+  MPI_PROCS 3
+  LINK yaxt::yaxt_c
+)
+yac_add_test(
   NAME "test_interp_method_hcsbb_parallel"
   MPI_PROCS 6
   LINK yaxt::yaxt_c
