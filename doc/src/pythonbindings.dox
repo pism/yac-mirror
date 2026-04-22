@@ -146,11 +146,13 @@ logging.getLogger("yac").setLevel(logging.DEBUG)
 This will print warnings from all packages and all logging messages from the `yac` module.
 
 \section mpi4py Using mpi4py with yac
-If you need manual MPI communication in your code, you can use `mpi4py`.
-However, it's important to build `mpi4py` using the same MPI implementation as
-YAC. Within a virtual environment (venv), this can be accomplished by
-configuring the necessary compilers (e.g., loading a module or spack package)
-and then installing `mpi4py` from source with pip. For example, on Levante:
+
+If your Python code requires `mpi4py` (e.g., for internal
+communication), it's important to build `mpi4py` using the same MPI
+implementation as YAC. Within a virtual environment (venv), this can
+be accomplished by configuring the necessary compilers (e.g., loading
+a module or spack package) and then installing `mpi4py` from source
+with pip. For example, on Levante:
 
 ```sh
 spack load openmpi/mnm
