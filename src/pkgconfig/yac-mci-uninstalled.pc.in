@@ -10,7 +10,7 @@ clibs=${yac_clibs} @LDFLAGS@ @OPENMP_CFLAGS@ @MTIME_CLIBS@ @FYAML_CLIBS@ @MPI_CL
 
 # Custom variables (Fortran interface):
 fc=@FC@
-yac_fcflags=@FCMODINC@${abs_top_builddir}/src/mci
+yac_fcflags=@FCMODINC@${abs_top_builddir}/src/mci @FCPPINC@${abs_top_builddir}/src
 fcflags=${yac_fcflags}
 yac_fclibs=${yac_clibs}
 fclibs=${yac_fclibs} @LDFLAGS@ @OPENMP_FCLIBS@ @MTIME_CLIBS@ @FYAML_CLIBS@ @MPI_CLIBS@ @LIBS@
