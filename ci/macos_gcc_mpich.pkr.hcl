@@ -75,7 +75,8 @@ build {
 	  mpich-gcc${local.gcc_version} \
 	  netcdf \
 	  python${local.python_version}
-	sudo port uninstall -N leaves
+	# Uninstall build dependencies if any:
+	sudo port uninstall -N leaves || true
 	sudo port select --set gcc mp-gcc${local.gcc_version}
 	sudo port select --set mpi mpich-gcc${local.gcc_version}-fortran
 	sudo port select --set python python${local.python_version}
