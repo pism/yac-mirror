@@ -74,7 +74,7 @@ static int yac_interp_method_config_param_str_set_scalar(
       self->is_defined = 1;
       return 0;
     } else {
-      char msg[256];
+      char msg[ERROR_BUF_SIZE];
       snprintf(msg, sizeof(msg),
         "NULL value not allowed for parameter '%s'", self->name);
       yac_interp_method_config_param_set_error(msg);
@@ -91,7 +91,7 @@ static int yac_interp_method_config_param_str_set_scalar(
       self->is_defined = 1;
       return 0;
     } else {
-      char msg[256];
+      char msg[ERROR_BUF_SIZE];
       snprintf(msg, sizeof(msg),
         "empty string not allowed for parameter '%s'", self->name);
       yac_interp_method_config_param_set_error(msg);
@@ -101,7 +101,7 @@ static int yac_interp_method_config_param_str_set_scalar(
 
   // Check if string length exceeds max_str_len
   if (len > self->max_str_len) {
-    char msg[256];
+    char msg[ERROR_BUF_SIZE];
     snprintf(msg, sizeof(msg),
       "string length %zu exceeds max_str_len %zu for parameter '%s'",
       len, self->max_str_len, self->name);
@@ -125,7 +125,7 @@ static int yac_interp_method_config_param_str_get_scalar(
 
   // Check if value is defined (either has default or has been set)
   if (!self->has_default && !self->is_defined) {
-    char msg[256];
+    char msg[ERROR_BUF_SIZE];
     snprintf(msg, sizeof(msg),
       "value for parameter '%s' is undefined, user must set it first",
       self->name);
@@ -136,7 +136,7 @@ static int yac_interp_method_config_param_str_get_scalar(
   // If value is NULL, check if NULL is allowed
   if (!*self->value_ptr) {
     if (!self->allow_NULL) {
-      char msg[256];
+      char msg[ERROR_BUF_SIZE];
       snprintf(msg, sizeof(msg),
         "NULL value not allowed for parameter '%s'", self->name);
       yac_interp_method_config_param_set_error(msg);
@@ -149,7 +149,7 @@ static int yac_interp_method_config_param_str_get_scalar(
 
   // Check if empty string is allowed
   if (len == 0 && !self->allow_empty) {
-    char msg[256];
+    char msg[ERROR_BUF_SIZE];
     snprintf(msg, sizeof(msg),
       "empty string not allowed for parameter '%s'", self->name);
     yac_interp_method_config_param_set_error(msg);

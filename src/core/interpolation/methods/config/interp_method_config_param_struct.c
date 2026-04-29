@@ -74,7 +74,7 @@ static int yac_interp_method_config_param_struct_get_sub_by_name(
     }
   }
   if (ret) {
-    char msg[256];
+    char msg[ERROR_BUF_SIZE];
     snprintf(msg, sizeof(msg),
       "subparam '%s' not found in param '%s'", name, self->name);
     yac_interp_method_config_param_set_error(msg);
@@ -92,7 +92,7 @@ static int yac_interp_method_config_param_struct_get_sub_by_index(
     "ERROR(yac_interp_method_config_param_struct_get_sub_by_name): "
     "sub_param is NULL");
   if (idx >= self->subparam_count) {
-    char msg[256];
+    char msg[ERROR_BUF_SIZE];
     snprintf(msg, sizeof(msg),
       "idx %zu exceeds subparameter count (%zu) for parameter '%s'",
       idx, self->subparam_count, self->name);

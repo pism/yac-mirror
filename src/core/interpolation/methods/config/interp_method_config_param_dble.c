@@ -71,7 +71,7 @@ static int yac_interp_method_config_param_dble_set_scalar_dble(
   }
   if (!isnan(value) && !isinf(value) &&
       (value < self->value_min || value > self->value_max)) {
-    char msg[256];
+    char msg[ERROR_BUF_SIZE];
     snprintf(msg, sizeof(msg),
       "value %g out of range [%g, %g] for parameter '%s'",
       value, self->value_min, self->value_max, self->name);

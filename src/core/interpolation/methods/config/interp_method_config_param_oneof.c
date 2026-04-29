@@ -108,7 +108,7 @@ static int yac_interp_method_config_param_oneof_get_sub_by_name(
 
     if (strcmp(
       name, yac_interp_method_config_param_get_name(self->subparam)) != 0) {
-      char msg[256];
+      char msg[ERROR_BUF_SIZE];
       snprintf(msg, sizeof(msg),
         "oneof parameter '%s' already set to '%s', cannot set to '%s'",
         self->name, yac_interp_method_config_param_get_name(self->subparam),
@@ -124,7 +124,7 @@ static int yac_interp_method_config_param_oneof_get_sub_by_name(
         name, self->obj, &self->subparam, &self->is_default);
 
     if (err != 0) {
-      char msg[256];
+      char msg[ERROR_BUF_SIZE];
       snprintf(msg, sizeof(msg),
         "dynamic subparam with  name '%s' creation failed for "
         "paramter name '%s'", name, self->name);

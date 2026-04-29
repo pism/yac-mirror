@@ -73,7 +73,7 @@ static int yac_interp_method_config_param_bool_set_scalar(
   int value =
     yac_name_type_pair_get_type(bool_table, BOOL_TABLE_SIZE, value_str);
   if (value == INT_MAX) {
-    char msg[256];
+    char msg[ERROR_BUF_SIZE];
     snprintf(msg, sizeof(msg),
       "'%s' is not a valid bool value for parameter '%s'",
       value_str, self->name);

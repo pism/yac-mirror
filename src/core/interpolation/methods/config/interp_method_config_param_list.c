@@ -58,7 +58,7 @@ static int yac_interp_method_config_param_list_get_sub_by_index(
     "ERROR(yac_interp_method_config_param_list_get_sub_by_index): "
     "sub_param is NULL");
   if (idx >= self->size) {
-    char msg[256];
+    char msg[ERROR_BUF_SIZE];
     snprintf(msg, sizeof(msg),
       "idx %zu exceeds list size (%zu) for parameter '%s'",
       idx, self->size, self->name);

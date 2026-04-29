@@ -144,4 +144,6 @@ double yac_rad_to_deg(double rad, char const * param_name);
   YAC_ASSERT_F( \
     value_ptr, "ERROR(" CALLER "): value_ptr is NULL for parameter '%s'", name);
 
+#define ERROR_BUF_SIZE (256)
+
 #endif // INTERP_METHOD_CONFIG_PARAM_INTERNAL_H

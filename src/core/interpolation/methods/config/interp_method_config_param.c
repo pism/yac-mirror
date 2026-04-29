@@ -11,7 +11,6 @@
 #include "yac_assert.h"
 #include "geometry.h"
 
-#define ERROR_BUF_SIZE 256
 static char error_buf[ERROR_BUF_SIZE] = {'\0'};
 
 struct yac_interp_method_config_param {
@@ -219,7 +218,7 @@ static char *get_error_buf(void) {
 int yac_interp_method_config_param_parse_dble(
   const char *value_str, const char *param_name, double *value) {
   if (!value_str) {
-    char msg[256];
+    char msg[ERROR_BUF_SIZE];
     snprintf(msg, sizeof(msg),
       "No value provided for parameter '%s'", param_name);
     yac_interp_method_config_param_set_error(msg);
@@ -228,7 +227,7 @@ int yac_interp_method_config_param_parse_dble(
   char *endptr = NULL;
   *value = strtod(value_str, &endptr);
   if ((endptr == value_str) || (*endptr != '\0')) {
-    char msg[256];
+    char msg[ERROR_BUF_SIZE];
     snprintf(msg, sizeof(msg),
       "'%s' is not a valid double for parameter '%s'",
       value_str, param_name);
@@ -261,7 +260,7 @@ int yac_interp_method_config_param_format_scalar_dble(
     "ERROR(yac_interp_method_config_param_format_scalar_dble): buf is NULL");
 
   if (buflen < MIN_BUF_LEN) {
-    char msg[256];
+    char msg[ERROR_BUF_SIZE];
     snprintf(msg, sizeof(msg),
       "buffer too small for %s of parameter '%s' (need at least %d bytes)",
       value_desc, param_name, MIN_BUF_LEN);
