@@ -479,7 +479,6 @@ test_debian_gcc_openmpi:
   tags:
     - docker-any-image-long, dkrz
 
-
 debian_gcc_openmpi_cmake:
   stage: test
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
@@ -555,7 +554,6 @@ debian_gcc_openmpi_cmake:
     reports:
       junit: build/ctest-results.xml
 
-
 cmake_downstream_test:
   stage: test
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
@@ -587,6 +585,32 @@ cmake_downstream_test:
     - YAC_ROOT="${CI_PROJECT_DIR}/install" cmake -B build_using_yac_install .
     - make -C build_using_yac_install
     - make -C build_using_yac_install test
+
+# A job to test YAC on macOS with GCC, MPICH and the full set of required Python
+# packages.
+#
+test_macos_gcc_mpich:
+  extends: .test_macos_macports
+  needs:
+    - job: check_license
+      artifacts: false
+    - job: build_image_macos_gcc_mpich
+      artifacts: false
+      optional: true
+  image: !reference [build_image_macos_gcc_mpich, variables, IMAGE_NAME]
+
+# A job to test YAC on macOS with Apple Clang, OpenMPI and the full set of
+# required Python packages.
+#
+test_macos_clang_openmpi:
+  extends: .test_macos_homebrew
+  needs:
+    - job: check_license
+      artifacts: false
+    - job: build_image_macos_clang_openmpi
+      artifacts: false
+      optional: true
+  image: !reference [build_image_macos_clang_openmpi, variables, IMAGE_NAME]
 
 # A job to generate HTML pages with the documentation.
 #
