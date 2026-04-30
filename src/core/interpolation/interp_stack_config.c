@@ -922,12 +922,12 @@ static void set_spmap_config_param(
     "tgt_cell_area", routine);
 }
 
-static void yac_interp_stack_config_add_spmap_ext_(
+void yac_interp_stack_config_add_spmap_ext(
   struct yac_interp_stack_config * interp_stack_config,
   struct yac_interp_spmap_config * default_config,
   struct yac_spmap_overwrite_config ** overwrite_configs) {
 
-  char const * routine = "yac_interp_stack_config_add_spmap_ext_";
+  char const * routine = "yac_interp_stack_config_add_spmap_ext";
 
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("source_to_target_map");
@@ -956,7 +956,7 @@ static void yac_interp_stack_config_add_spmap_ext_(
     YAC_ASSERT(
       yac_point_selection_get_type(src_point_selection) ==
         YAC_POINT_SELECTION_TYPE_BND_CIRCLE,
-      "ERROR(yac_interp_stack_config_add_spmap_ext_): "
+      "ERROR(yac_interp_stack_config_add_spmap_ext): "
       "unsupported overwrite source point selection type");
 
     double center_lon, center_lat, inc_angle;
@@ -986,15 +986,6 @@ static void yac_interp_stack_config_add_spmap_ext_(
 
   yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
-}
-
-void yac_interp_stack_config_add_spmap_ext(
-  struct yac_interp_stack_config * interp_stack_config,
-  struct yac_interp_spmap_config * default_config,
-  struct yac_spmap_overwrite_config ** overwrite_configs) {
-
-  yac_interp_stack_config_add_spmap_ext_(
-    interp_stack_config, default_config, overwrite_configs);
 }
 
 void yac_interp_stack_config_add_spmap(
@@ -1028,7 +1019,7 @@ void yac_interp_stack_config_add_spmap(
 
   struct yac_spmap_overwrite_config ** overwrite_configs = NULL;
 
-  yac_interp_stack_config_add_spmap_ext_(
+  yac_interp_stack_config_add_spmap_ext(
     interp_stack_config, default_config, overwrite_configs);
   yac_interp_spmap_config_delete(default_config);
 }
