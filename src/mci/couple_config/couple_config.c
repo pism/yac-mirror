@@ -1223,7 +1223,16 @@ void yac_couple_config_def_couple(
     (weight_file_on_existing == YAC_WEIGHT_FILE_ERROR) ||
     (weight_file_on_existing == YAC_WEIGHT_FILE_KEEP) ||
     (weight_file_on_existing == YAC_WEIGHT_FILE_OVERWRITE),
-    "ERROR(yac_couple_config_def_couple): invalid parameter: weight_file_on_existing");
+    "ERROR(yac_couple_config_def_couple): "
+    "invalid parameter: weight_file_on_existing");
+  YAC_ASSERT_F(
+    strcmp(src_comp_name, tgt_comp_name) ||
+    strcmp(src_grid_name, tgt_grid_name) ||
+    strcmp(src_field_name, tgt_field_name),
+    "ERROR(yac_couple_config_def_couple): "
+    "a field cannot have the role of source and target at the same time "
+    "(comp_name: \"%s\" grid_name: \"%s\" field_name: \"%s\")",
+    src_comp_name, src_grid_name, src_field_name);
 
   // get component indices
   size_t const src_comp_idx =

@@ -314,30 +314,6 @@ int main(int argc, char** argv) {
     yac_couple_config_delete(couple_config);
   }
 
-  { // tests the illegal case where field is source and target at the same time
-    struct yac_couple_config * couple_config = yac_couple_config_new();
-    struct yac_interp_stack_config * interp_stack_config =
-      yac_interp_stack_config_new();
-    yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
-    struct yac_collection_selection * collection_selection = NULL;
-    yac_couple_config_def_couple(
-      couple_config, "comp", "grid", "field", "comp", "grid", "field",
-      "1", YAC_REDUCTION_TIME_NONE, interp_stack_config, 0, 0, NULL,
-      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
-      NULL, NULL, NULL, collection_selection, 0);
-    yac_interp_stack_config_delete(interp_stack_config);
-    yac_couple_config_sync(couple_config, MPI_COMM_WORLD, NULL);
-    if (yac_couple_config_get_num_couples(couple_config) != 1)
-      PUT_ERR("ERROR in yac_couple_config_get_num_couples\n");
-    const int invalid_role = yac_couple_config_get_field_role(
-      couple_config, "comp", "grid", "field");
-
-    if (invalid_role != YAC_EXCHANGE_TYPE_INVALID)
-      PUT_ERR("ERROR in invalid field role");
-
-    yac_couple_config_delete(couple_config);
-  }
-
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
