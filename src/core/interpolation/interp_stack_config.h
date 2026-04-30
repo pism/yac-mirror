@@ -22,18 +22,107 @@
 // YAC PUBLIC HEADER START
 
 struct yac_interp_stack_config;
-union yac_interp_stack_config_entry;
 struct yac_interp_method_config;
 
+/**
+ * @brief Allocate a new empty interpolation stack configuration object.
+ * @return Pointer to a new yac_interp_stack_config object.
+ */
 struct yac_interp_stack_config * yac_interp_stack_config_new();
+
+/**
+ * @brief Free an interpolation stack configuration object.
+ * @param[inout] interp_stack_config Pointer to the object to delete.
+ */
 void yac_interp_stack_config_delete(
   struct yac_interp_stack_config * interp_stack_config);
+
+/**
+ * @brief Create a deep copy of an interpolation stack configuration.
+ * @param[in] interp_stack Pointer to the object to copy.
+ * @return Pointer to the copied object.
+ */
 struct yac_interp_stack_config * yac_interp_stack_config_copy(
   struct yac_interp_stack_config * interp_stack);
 
+/**
+ * @brief Get the number of interpolation methods in the stack.
+ * @param[in] interp_stack Pointer to the stack configuration.
+ * @return Number of methods in the stack.
+ */
+size_t yac_interp_stack_config_get_size(
+  struct yac_interp_stack_config * interp_stack);
+
+/**
+ * @brief Add an interpolation method configuration to the end of the stack.
+ * @param[inout] interp_stack_config Pointer to the stack configuration.
+ * @param[in] method_config Pointer to the method configuration to add.
+ */
 void yac_interp_stack_config_add(
   struct yac_interp_stack_config * interp_stack_config,
   struct yac_interp_method_config * method_config);
+
+/**
+ * @brief Get a method configuration from the stack by index.
+ * @param[in] interp_stack Pointer to the stack configuration.
+ * @param[in] interp_stack_idx Index of the method configuration.
+ * @return Pointer to the method configuration (const).
+ */
+struct yac_interp_method_config const * yac_interp_stack_config_get(
+  struct yac_interp_stack_config * interp_stack,
+  size_t interp_stack_idx);
+
+/**
+ * @brief Compare two interpolation stack configurations.
+ * @param[in] a Pointer to the first object.
+ * @param[in] b Pointer to the second object.
+ * @return 0 if equal, -1 if a < b, 1 if a > b.
+ */
+int yac_interp_stack_config_compare(void const * a, void const * b);
+
+/**
+ * @brief Generate a NULL-terminated array of interpolation methods from the
+ *        stack configuration.
+ * @param[in] interp_stack Pointer to the stack configuration.
+ * @return Array of interp_method pointers.
+ */
+struct interp_method ** yac_interp_stack_config_generate(
+  struct yac_interp_stack_config * interp_stack);
+
+/**
+ * @brief Get the size required to pack the stack configuration for MPI.
+ * @param[in] interp_stack Pointer to the stack configuration.
+ * @param[in] comm MPI communicator.
+ * @return Size in bytes.
+ */
+size_t yac_interp_stack_config_get_pack_size(
+  struct yac_interp_stack_config * interp_stack, MPI_Comm comm);
+
+/**
+ * @brief Pack the stack configuration into a buffer for MPI communication.
+ * @param[in] interp_stack Pointer to the stack configuration.
+ * @param[inout] buffer Buffer to pack into.
+ * @param[in] buffer_size Size of the buffer.
+ * @param[inout] position Position in the buffer (updated).
+ * @param[in] comm MPI communicator.
+ */
+void yac_interp_stack_config_pack(
+  struct yac_interp_stack_config * interp_stack,
+  void * buffer, int buffer_size, int * position, MPI_Comm comm);
+
+/**
+ * @brief Unpack a stack configuration from a buffer (MPI communication).
+ * @param[in] buffer Buffer to unpack from.
+ * @param[in] buffer_size Size of the buffer.
+ * @param[inout] position Position in the buffer (updated).
+ * @param[in] comm MPI communicator.
+ * @return Pointer to the unpacked stack configuration.
+ */
+struct yac_interp_stack_config * yac_interp_stack_config_unpack(
+  void * buffer, int buffer_size, int * position, MPI_Comm comm);
+
+union yac_interp_stack_config_entry;
+
 void yac_interp_stack_config_add_average(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_avg_weight_type reduction_type, int partial_coverage);
@@ -86,20 +175,6 @@ void yac_interp_stack_config_add_user_callback(
   struct yac_interp_stack_config * interp_stack_config,
   char const * func_compute_weights_key);
 
-int yac_interp_stack_config_compare(void const * a, void const * b);
-struct interp_method ** yac_interp_stack_config_generate(
-  struct yac_interp_stack_config * interp_stack);
-
-size_t yac_interp_stack_config_get_pack_size(
-  struct yac_interp_stack_config * interp_stack, MPI_Comm comm);
-void yac_interp_stack_config_pack(
-  struct yac_interp_stack_config * interp_stack,
-  void * buffer, int buffer_size, int * position, MPI_Comm comm);
-struct yac_interp_stack_config * yac_interp_stack_config_unpack(
-  void * buffer, int buffer_size, int * position, MPI_Comm comm);
-
-size_t yac_interp_stack_config_get_size(
-  struct yac_interp_stack_config * interp_stack);
 union yac_interp_stack_config_entry const *
   yac_interp_stack_config_get_entry(
     struct yac_interp_stack_config * interp_stack,
@@ -108,9 +183,6 @@ union yac_interp_stack_config_entry const *
 enum yac_interpolation_list yac_interp_stack_config_entry_get_type(
   union yac_interp_stack_config_entry const * interp_stack_entry);
 
-void yac_interp_stack_config_entry_get(
-  union yac_interp_stack_config_entry const * interp_stack_entry,
-  struct yac_interp_method_config ** method_config);
 void yac_interp_stack_config_entry_get_average(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_avg_weight_type * reduction_type,

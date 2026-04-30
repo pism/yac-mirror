@@ -2167,14 +2167,7 @@ static fy_node_t yac_yaml_create_non_default_param_node(
 
 static fy_node_t yac_yaml_create_interpolation_node(
   fy_document_t document,
-  union yac_interp_stack_config_entry const * interp_stack_entry) {
-
-  struct yac_interp_method_config * method_config = NULL;
-  yac_interp_stack_config_entry_get(interp_stack_entry, &method_config);
-  YAC_ASSERT(
-    method_config,
-    "ERROR(yac_yaml_create_interpolation_node): "
-    "failed to access interpolation method configuration");
+  struct yac_interp_method_config const * method_config) {
 
   struct yac_param * root_param =
     yac_interp_method_config_get_param(method_config);
@@ -2243,8 +2236,7 @@ static fy_node_t yac_yaml_create_interpolation_stack_node(
         interp_stack_node,
         yac_yaml_create_interpolation_node(
           document,
-          yac_interp_stack_config_get_entry(
-            interp_stack, interp_stack_idx)));
+          yac_interp_stack_config_get(interp_stack, interp_stack_idx)));
     YAC_ASSERT(
       !appending_failed,
       "ERROR(yac_yaml_create_interpolation_stack_node): "

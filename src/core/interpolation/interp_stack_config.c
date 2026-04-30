@@ -1243,6 +1243,17 @@ size_t yac_interp_stack_config_get_size(
   return interp_stack->size;
 }
 
+struct yac_interp_method_config const * yac_interp_stack_config_get(
+    struct yac_interp_stack_config * interp_stack,
+    size_t interp_stack_idx) {
+
+  YAC_ASSERT(
+    interp_stack_idx < interp_stack->size,
+    "ERROR(yac_interp_stack_config_get): invalid interpolation stack index");
+
+  return interp_stack->entries[interp_stack_idx].data.config;
+}
+
 union yac_interp_stack_config_entry const *
   yac_interp_stack_config_get_entry(
     struct yac_interp_stack_config * interp_stack,
