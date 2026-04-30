@@ -28,23 +28,26 @@
 #include "methods/interp_method_config.h"
 #include "parameter/param.h"
 
-union yac_interp_stack_config_entry {
- struct yac_interp_method_config *config;
-};
-
-struct yac_interp_stack_config {
-  struct yac_interp_method_config **config;
-  size_t size;
-};
-
 struct yac_spmap_ext_cache_entry {
-  struct yac_interp_method_config const * config;
   struct yac_interp_spmap_config * default_config;
   struct yac_spmap_overwrite_config ** overwrite_configs;
 };
 
-static struct yac_spmap_ext_cache_entry * spmap_ext_cache = NULL;
-static size_t spmap_ext_cache_count = 0;
+// The union type is used here for compatiblity reasons.
+union yac_interp_stack_config_entry {
+  struct {
+    struct yac_interp_method_config *config;
+    /*
+     * Temporary compatibility solution: keep one layzily-built SPMAP ext cache.
+     */
+    struct yac_spmap_ext_cache_entry *spmap_ext_cache;
+  } data;
+};
+
+struct yac_interp_stack_config {
+  union yac_interp_stack_config_entry *entries;
+  size_t size;
+};
 
 static void free_spmap_ext_cache_entry(
   struct yac_spmap_ext_cache_entry * entry) {
@@ -52,41 +55,9 @@ static void free_spmap_ext_cache_entry(
   if (entry == NULL) return;
   yac_interp_spmap_config_delete(entry->default_config);
   yac_spmap_overwrite_configs_delete(entry->overwrite_configs);
-  entry->config = NULL;
   entry->default_config = NULL;
   entry->overwrite_configs = NULL;
-}
-
-static void remove_spmap_ext_cache_entry(
-  struct yac_interp_method_config const * config) {
-
-  for (size_t i = 0; i < spmap_ext_cache_count; ++i) {
-    if (spmap_ext_cache[i].config != config) continue;
-
-    free_spmap_ext_cache_entry(spmap_ext_cache + i);
-    for (size_t j = i + 1; j < spmap_ext_cache_count; ++j)
-      spmap_ext_cache[j - 1] = spmap_ext_cache[j];
-    --spmap_ext_cache_count;
-
-    if (spmap_ext_cache_count == 0) {
-      free(spmap_ext_cache);
-      spmap_ext_cache = NULL;
-    } else {
-      spmap_ext_cache =
-        xrealloc(
-          spmap_ext_cache,
-          spmap_ext_cache_count * sizeof(*spmap_ext_cache));
-    }
-    return;
-  }
-}
-
-static struct yac_spmap_ext_cache_entry * find_spmap_ext_cache_entry(
-  struct yac_interp_method_config const * config) {
-
-  for (size_t i = 0; i < spmap_ext_cache_count; ++i)
-    if (spmap_ext_cache[i].config == config) return spmap_ext_cache + i;
-  return NULL;
+  free(entry);
 }
 
 struct yac_interp_stack_config * yac_interp_stack_config_copy(
@@ -95,11 +66,13 @@ struct yac_interp_stack_config * yac_interp_stack_config_copy(
   struct yac_interp_stack_config * interp_stack_copy =
     xmalloc(1 * sizeof(*interp_stack_copy));
   interp_stack_copy->size = interp_stack->size;
-  interp_stack_copy->config =
-    xmalloc(interp_stack_copy->size * sizeof(*(interp_stack_copy->config)));
-  for (size_t i = 0; i < interp_stack_copy->size; ++i)
-    interp_stack_copy->config[i] =
-      yac_interp_method_config_copy(interp_stack->config[i]);
+  interp_stack_copy->entries =
+    xmalloc(interp_stack_copy->size * sizeof(*(interp_stack_copy->entries)));
+  for (size_t i = 0; i < interp_stack_copy->size; ++i) {
+    interp_stack_copy->entries[i].data.config =
+      yac_interp_method_config_copy(interp_stack->entries[i].data.config);
+    interp_stack_copy->entries[i].data.spmap_ext_cache = NULL;
+  }
   return interp_stack_copy;
 }
 
@@ -116,7 +89,8 @@ int yac_interp_stack_config_compare(void const * a_, void const * b_) {
   size_t stack_size = a->size;
   for (size_t method_idx = 0; method_idx < stack_size; ++method_idx)
     if ((ret = yac_interp_method_config_compare(
-             a->config[method_idx], b->config[method_idx])))
+             a->entries[method_idx].data.config,
+             b->entries[method_idx].data.config)))
       return ret;
   return 0;
 }
@@ -131,7 +105,7 @@ struct interp_method ** yac_interp_stack_config_generate(
 
   for (size_t i = 0; i < interp_stack_size; ++i) {
     method_stack[i] =
-      yac_interp_method_config_generate(interp_stack->config[i]);
+      yac_interp_method_config_generate(interp_stack->entries[i].data.config);
   }
   return method_stack;
 }
@@ -146,7 +120,8 @@ size_t yac_interp_stack_config_get_pack_size(
 
   for (size_t i = 0; i < interp_stack->size; ++i)
     config_pack_size +=
-      yac_interp_method_config_get_pack_size(interp_stack->config[i], comm);
+      yac_interp_method_config_get_pack_size(
+        interp_stack->entries[i].data.config, comm);
   return (size_t)size_pack_size + config_pack_size;
 }
 
@@ -162,7 +137,8 @@ void yac_interp_stack_config_pack(
 
   for (size_t i = 0; i < interp_stack->size; ++i)
     yac_interp_method_config_pack(
-      interp_stack->config[i], buffer, buffer_size, position, comm);
+      interp_stack->entries[i].data.config,
+      buffer, buffer_size, position, comm);
 }
 
 struct yac_interp_stack_config * yac_interp_stack_config_unpack(
@@ -181,12 +157,14 @@ struct yac_interp_stack_config * yac_interp_stack_config_unpack(
     yac_interp_stack_config_new();
 
   interp_stack->size = (size_t)stack_size;
-  interp_stack->config =
-    xmalloc((size_t)stack_size * sizeof(*interp_stack->config));
+  interp_stack->entries =
+    xmalloc((size_t)stack_size * sizeof(*interp_stack->entries));
 
-  for (int i = 0; i < stack_size; ++i)
-    interp_stack->config[i] =
+  for (int i = 0; i < stack_size; ++i) {
+    interp_stack->entries[i].data.config =
       yac_interp_method_config_unpack(buffer, buffer_size, position, comm);
+    interp_stack->entries[i].data.spmap_ext_cache = NULL;
+  }
   return interp_stack;
 }
 
@@ -194,7 +172,7 @@ struct yac_interp_stack_config * yac_interp_stack_config_new() {
 
   struct yac_interp_stack_config * interp_stack_config =
     xmalloc(1 * sizeof(*interp_stack_config));
-  interp_stack_config->config = NULL;
+  interp_stack_config->entries = NULL;
   interp_stack_config->size = 0;
 
   return interp_stack_config;
@@ -203,10 +181,12 @@ struct yac_interp_stack_config * yac_interp_stack_config_new() {
 void yac_interp_stack_config_delete(
   struct yac_interp_stack_config * interp_stack_config) {
   for (size_t i = 0; i < interp_stack_config->size; ++i) {
-    remove_spmap_ext_cache_entry(interp_stack_config->config[i]);
-    yac_interp_method_config_delete(interp_stack_config->config[i]);
+    yac_interp_method_config_delete(
+      interp_stack_config->entries[i].data.config);
+    free_spmap_ext_cache_entry(
+      interp_stack_config->entries[i].data.spmap_ext_cache);
   }
-  free(interp_stack_config->config);
+  free(interp_stack_config->entries);
   free(interp_stack_config);
 }
 
@@ -214,11 +194,14 @@ void yac_interp_stack_config_add(
   struct yac_interp_stack_config * interp_stack_config,
   struct yac_interp_method_config * method_config) {
   interp_stack_config->size++;
-  interp_stack_config->config =
+  interp_stack_config->entries =
     xrealloc(
-      interp_stack_config->config,
-      interp_stack_config->size * sizeof(*(interp_stack_config->config)));
-  interp_stack_config->config[interp_stack_config->size - 1] = method_config;
+      interp_stack_config->entries,
+      interp_stack_config->size * sizeof(*(interp_stack_config->entries)));
+  interp_stack_config->entries[interp_stack_config->size - 1].data.config =
+    method_config;
+  interp_stack_config->entries[interp_stack_config->size - 1].data.
+    spmap_ext_cache = NULL;
 }
 
 static struct yac_param * get_method_param(
@@ -325,8 +308,7 @@ static char * get_param_str_dup(
 
 static struct yac_spmap_cell_area_config * make_spmap_cell_area_config(
   struct yac_param * cell_area_oneof_param,
-  char const * name,
-  char const * routine) {
+  char const * name, char const * routine) {
 
   struct yac_param * cell_area_param =
     get_sub_param_by_index(cell_area_oneof_param, 0, name, routine);
@@ -371,11 +353,11 @@ static struct yac_spmap_cell_area_config * make_spmap_cell_area_config(
   return NULL;
 }
 
-static void build_spmap_ext_cache_entry(
-  struct yac_spmap_ext_cache_entry * entry,
-  struct yac_interp_method_config const * config,
+static struct yac_spmap_ext_cache_entry *  yac_spmap_ext_cache_entry_new(
   struct yac_param * root_param,
   char const * routine) {
+
+  struct yac_spmap_ext_cache_entry * entry = xmalloc(1 * sizeof(*entry));
 
   struct yac_spmap_cell_area_config * src_cell_area_config =
     make_spmap_cell_area_config(
@@ -395,7 +377,6 @@ static void build_spmap_ext_cache_entry(
   yac_spmap_cell_area_config_delete(src_cell_area_config);
   yac_spmap_cell_area_config_delete(tgt_cell_area_config);
 
-  entry->config = config;
   entry->default_config =
     yac_interp_spmap_config_new(
       get_param_dble(
@@ -471,35 +452,28 @@ static void build_spmap_ext_cache_entry(
     yac_point_selection_delete(src_point_selection);
     yac_interp_spmap_config_delete(overwrite_config);
   }
+
+  return entry;
 }
 
 static struct yac_spmap_ext_cache_entry * get_spmap_ext_cache_entry(
-  struct yac_interp_method_config const * config,
+  union yac_interp_stack_config_entry * interp_stack_entry,
   struct yac_param * root_param,
   char const * routine) {
 
-  struct yac_spmap_ext_cache_entry * entry =
-    find_spmap_ext_cache_entry(config);
-  if (entry != NULL) return entry;
+  if (interp_stack_entry->data.spmap_ext_cache == NULL) {
 
-  spmap_ext_cache_count += 1;
-  spmap_ext_cache =
-    xrealloc(
-      spmap_ext_cache,
-      spmap_ext_cache_count * sizeof(*spmap_ext_cache));
-  entry = spmap_ext_cache + (spmap_ext_cache_count - 1);
-  entry->config = NULL;
-  entry->default_config = NULL;
-  entry->overwrite_configs = NULL;
+    interp_stack_entry->data.spmap_ext_cache =
+      yac_spmap_ext_cache_entry_new(root_param, routine);
+  }
 
-  build_spmap_ext_cache_entry(entry, config, root_param, routine);
-  return entry;
+  return interp_stack_entry->data.spmap_ext_cache;
 }
 
 static struct yac_interp_method_config * get_entry_method_config(
   union yac_interp_stack_config_entry const * interp_stack_entry) {
 
-  return (struct yac_interp_method_config *)interp_stack_entry;
+  return interp_stack_entry->data.config;
 }
 
 static struct yac_param * get_entry_param(
@@ -1288,16 +1262,14 @@ union yac_interp_stack_config_entry const *
     "ERROR(yac_interp_stack_config_get_entry): "
     "invalid interpolation stack index");
 
-  return
-    (union yac_interp_stack_config_entry *)
-      (interp_stack->config[interp_stack_idx]);
+  return &interp_stack->entries[interp_stack_idx];
 }
 
 enum yac_interpolation_list yac_interp_stack_config_entry_get_type(
   union yac_interp_stack_config_entry const * interp_stack_entry) {
 
   struct yac_interp_method_config const * config =
-    (struct yac_interp_method_config const *)interp_stack_entry;
+    interp_stack_entry->data.config;
   return yac_interp_method_config_get_type(config);
 }
 
@@ -1305,7 +1277,7 @@ void yac_interp_stack_config_entry_get(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   struct yac_interp_method_config ** method_config) {
 
-  *method_config = (struct yac_interp_method_config *)interp_stack_entry;
+  *method_config = interp_stack_entry->data.config;
 }
 
 void yac_interp_stack_config_entry_get_average(
@@ -1314,7 +1286,7 @@ void yac_interp_stack_config_entry_get_average(
   int * partial_coverage) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_average";
   YAC_ASSERT(
     yac_interp_method_config_get_type(config) == YAC_AVERAGE,
@@ -1340,7 +1312,7 @@ void yac_interp_stack_config_entry_get_ncc(
   enum yac_interp_ncc_weight_type * type, int * partial_coverage) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_ncc";
   YAC_ASSERT(
     yac_interp_method_config_get_type(config) == YAC_NEAREST_CORNER_CELLS,
@@ -1368,7 +1340,7 @@ void yac_interp_stack_config_entry_get_dnn(
   double * search_distance, double * scale) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_dnn";
   YAC_ASSERT(
     yac_interp_method_config_get_type(config) == YAC_DISTANCE_NEAREST_NEIGHBOR,
@@ -1447,7 +1419,7 @@ void yac_interp_stack_config_entry_get_nnn(
   double * max_search_distance, double * scale) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_nnn";
   enum yac_interpolation_list method_type =
     yac_interp_method_config_get_type(config);
@@ -1490,7 +1462,7 @@ void yac_interp_stack_config_entry_get_rbf(
   size_t * n, double * max_search_distance, double * scale) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_rbf";
   YAC_ASSERT(
     yac_interp_method_config_get_type(config) == YAC_RADIAL_BASIS_FUNCTION,
@@ -1520,7 +1492,7 @@ void yac_interp_stack_config_entry_get_conservative(
   enum yac_interp_method_conserv_normalisation * normalisation) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_conservative";
   YAC_ASSERT(
     yac_interp_method_config_get_type(config) == YAC_CONSERVATIVE,
@@ -1554,7 +1526,7 @@ void yac_interp_stack_config_entry_get_spmap_ext(
   struct yac_spmap_overwrite_config const *** overwrite_configs) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_spmap_ext";
   YAC_ASSERT(
     yac_interp_method_config_get_type(config) == YAC_SOURCE_TO_TARGET_MAP,
@@ -1569,7 +1541,9 @@ void yac_interp_stack_config_entry_get_spmap_ext(
       "overwrite", routine);
 
   struct yac_spmap_ext_cache_entry * cache_entry =
-    get_spmap_ext_cache_entry(config, root_param, routine);
+    get_spmap_ext_cache_entry(
+      (union yac_interp_stack_config_entry *)interp_stack_entry,
+      root_param, routine);
 
   size_t cache_overwrite_count = 0;
   for (; (cache_entry->overwrite_configs != NULL) &&
@@ -1662,7 +1636,7 @@ void yac_interp_stack_config_entry_get_spmap(
   char const ** tgt_varname, int * tgt_min_global_id) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_spmap";
 
   YAC_ASSERT(
@@ -1720,7 +1694,7 @@ void yac_interp_stack_config_entry_get_user_file(
   enum yac_interp_file_on_success * on_success) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_user_file";
   YAC_ASSERT(
     yac_interp_method_config_get_type(config) == YAC_USER_FILE,
@@ -1751,7 +1725,7 @@ void yac_interp_stack_config_entry_get_fixed(
   double * value) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_fixed";
   YAC_ASSERT(
     yac_interp_method_config_get_type(config) == YAC_FIXED_VALUE,
@@ -1773,7 +1747,7 @@ void yac_interp_stack_config_entry_get_check(
   char const ** constructor_key, char const ** do_search_key) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_check";
   YAC_ASSERT(
     yac_interp_method_config_get_type(config) == YAC_CHECK,
@@ -1800,7 +1774,7 @@ void yac_interp_stack_config_entry_get_creep(
   int * creep_distance) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_creep";
   YAC_ASSERT(
     yac_interp_method_config_get_type(config) == YAC_CREEP,
@@ -1823,7 +1797,7 @@ void yac_interp_stack_config_entry_get_user_callback(
   char const ** func_compute_weights_key) {
 
   const struct yac_interp_method_config *config =
-    (const struct yac_interp_method_config *)interp_stack_entry;
+    interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_user_callback";
   YAC_ASSERT(
     yac_interp_method_config_get_type(config) == YAC_USER_CALLBACK,
