@@ -2481,6 +2481,15 @@ static void spmap_create_basic_params(
       WEIGHTED_HAS_DEFAULT, WEIGHTED_IS_DEFINED);
 }
 
+/**
+ * @brief Generates the configuration parameter for accessing the spmap
+ *        overwrite configuration.
+ *
+ *
+ * @param[in]  element Pointer to a overwrite configuration element.
+ * @param[out] param_ptr Pointer to a parameter handle.
+ * @return int Returns 0 on success, or a negative value on failure.
+ */
 static int spmap_overwrite_config_get_param(
   void * element,
   struct yac_param ** param_ptr) {
@@ -2488,10 +2497,13 @@ static int spmap_overwrite_config_get_param(
   struct yac_spmap_overwrite_config * overwrite_config =
     (struct yac_spmap_overwrite_config *)element;
 
+  // Generate parameter for the point selection of the overwrite config
   struct yac_param * condition_param =
     yac_point_selection_get_param(
       "condition", &overwrite_config->src_point_selection);
 
+  // Generate parameters for the basic SPMAP config parameters of the
+  // overwrite config
   struct yac_interp_spmap_config * oc = overwrite_config->config;
   struct yac_param * spread_distance_param;
   struct yac_param * max_search_distance_param;
@@ -2500,6 +2512,7 @@ static int spmap_overwrite_config_get_param(
     &oc->spread_distance, &oc->max_search_distance, &oc->weight_type,
     &spread_distance_param, &max_search_distance_param, &weighted_param);
 
+  // Combine the parameters into a struct parameter for the overwrite config
   struct yac_param * overwrite_sub_params[] = {
     condition_param,
     spread_distance_param,
@@ -2514,6 +2527,15 @@ static int spmap_overwrite_config_get_param(
   return 0;
 }
 
+/**
+ * @brief Creates a overwrite configuration, initialises it to the default
+ *        values, and generate a parameter object to access it.
+ *
+ * @param[out] element_ptr Pointer to a overwrite configuration handle.
+ * @param[out]  param_ptr   Pointer to a parameter handle.
+ *
+ * @return 0 on success, non-zero error code on failure.
+ */
 static int create_spmap_overwrite_entry(
   void ** element_ptr,
   struct yac_param ** param_ptr) {
@@ -2536,6 +2558,13 @@ static int create_spmap_overwrite_entry(
   return ret;
 }
 
+/**
+ * @brief Generates the parameter object for accessing the provided spmap
+ *        configuration object.
+ *
+ * @param[in] config Pointer the a spmap configuration structure.
+ * @return Pointer to the parameter object.
+ */
 static struct yac_param *config_spmap_get_param(
   struct yac_interp_method_config const *config) {
 
@@ -2547,6 +2576,7 @@ static struct yac_param *config_spmap_get_param(
     SCALE_IS_DEFINED = 1,
   };
 
+  // Generate parameters for the basic SPMAP config parameters
   struct yac_param *spread_distance_param;
   struct yac_param *max_search_distance_param;
   struct yac_param *weighted_param;
@@ -2574,6 +2604,7 @@ static struct yac_param *config_spmap_get_param(
     spmap_cell_area_config_build_subparam(
       config_spmap->config_spmap.scale_config.src);
 
+  // Generate parameter for the source cell area config.
   struct yac_param * src_cell_area_param =
     yac_param_oneof_new(
       "src_cell_area", spmap_cell_area_config_factory,
@@ -2587,6 +2618,7 @@ static struct yac_param *config_spmap_get_param(
     spmap_cell_area_config_build_subparam(
       config_spmap->config_spmap.scale_config.tgt);
 
+  // Generate parameter for the target cell area config.
   struct yac_param * tgt_cell_area_param =
     yac_param_oneof_new(
       "tgt_cell_area", spmap_cell_area_config_factory,
@@ -2596,6 +2628,7 @@ static struct yac_param *config_spmap_get_param(
       (config_spmap->config_spmap.scale_config.tgt->type ==
         YAC_INTERP_SPMAP_CELL_AREA_YAC));
 
+  // Generate parameter for the overwrite configuration.
   struct yac_param *overwrite_param =
     yac_param_list_new(
       "overwrite",
@@ -2613,6 +2646,7 @@ static struct yac_param *config_spmap_get_param(
     overwrite_param,
   };
 
+  // Combine all parameters into a struct parameter for the whole SPMAP config.
   return yac_param_struct_new(
     "source_to_target_map",
     root_param_array,
