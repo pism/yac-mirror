@@ -2775,23 +2775,10 @@ void yac_couple_config_sync(
       FILE * config_file = fopen(config_output->name, "w");
 
       YAC_ASSERT_F(
-        errno != ENOENT,
+        config_file != NULL,
         "ERROR(yac_couple_config_sync): "
-        "the directory for the coupling configuration file \"%s\" does not exist",
-        config_output->name);
-
-      YAC_ASSERT_F(
-        errno != EACCES,
-        "ERROR(yac_couple_config_sync): "
-        "permission denied when creating coupling configuration file \"%s\"",
-        config_output->name);
-
-      YAC_ASSERT_F(
-        errno == 0 && config_file != NULL,
-        "ERROR(yac_couple_config_sync): "
-        "failed to create coupling configuration file \"%s\" for unknown reason"
-        "(fopen returned errno = %d)",
-        config_output->name, errno);
+        "failed to create coupling configuration file \"%s\" (%s)",
+        config_output->name, strerror(errno));
 
       YAC_ASSERT_F(
         (config_output->type == YAC_TEXT_FILETYPE_YAML) ||
