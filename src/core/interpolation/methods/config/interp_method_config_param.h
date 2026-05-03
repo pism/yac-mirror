@@ -2,63 +2,203 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-/**
- * \file interp_method_config_param.h
- * @brief Generic parameter interface for interpolation method configuration
- *        in YAC.
- *
- * This header defines the public API for representing, accessing, and
- * manipulating generic configuration parameters for interpolation methods in
- * YAC. It provides an abstract, type-safe interface for scalar, struct, and
- * list parameters, enabling flexible configuration management, introspection,
- * and serialization.
- *
- * The parameter API allows users and internal routines to:
- *   - Query parameter types and names
- *   - Access and modify scalar, struct, and list values
- *   - Traverse nested configuration structures
- *   - Set and retrieve values in a type-safe manner (int, double, string)
- *   - Handle errors and default values robustly
- *
- *
- * The parameter type allows for abstract access to interpolation method
- * parameters without the need for interpolation-specific datatypes. Parameters
- * are referenced via strings.
- *
- * Parameter handles are opaque and managed by the library. All memory
- * management is handled via the provided API functions.
- */
-
 #ifndef INTERP_METHOD_CONFIG_PARAM_H
 #define INTERP_METHOD_CONFIG_PARAM_H
 
 #include <stddef.h>
 
+/**
+ * \defgroup interp_method_config_param_group Interpolation Method Configuration Parameters
+ *
+ * \brief Generic, type-safe parameter interface for interpolation method
+ *        configuration in YAC.
+ *
+ * \section icparam_overview Overview
+ *
+ * The interpolation method configuration parameter API provides an abstract,
+ * type-safe interface for representing, accessing, and manipulating
+ * configuration parameters of interpolation methods. Parameters can be
+ * scalars (integer, double, boolean, string, enum, distance, angle), ordered
+ * lists, fixed-field structs, or one-of discriminated unions. All parameter
+ * handles are opaque and managed by the library.
+ *
+ * The central (base) type is \ref yac_interp_method_config_param.
+ *
+ * \section icparam_constructors Parameter constructors
+ *
+ * Various parameter types are supported, each with its own constructor
+ * function. These constructors allocate and initialize parameter objects,
+ * which can then be manipulated through the generic interface.
+ *
+ * \subsection icparam_scalar_factories Scalar parameter constructors
+ *
+ * | Constructor | Notes |
+ * |-------------|-------|
+ * | \ref yac_interp_method_config_param_int_new      | Integer value |
+ * | \ref yac_interp_method_config_param_dble_new     | Double value |
+ * | \ref yac_interp_method_config_param_bool_new     | Boolean value |
+ * | \ref yac_interp_method_config_param_str_new      | String value |
+ * | \ref yac_interp_method_config_param_enum_new     | Enumeration value |
+ * | \ref yac_interp_method_config_param_distance_new | Non-negative distance |
+ * | \ref yac_interp_method_config_param_angle_new    | Angle; values are wrapped to \f$[-\pi, \pi)\f$; used for coordinate definition |
+ *
+ * @remark Distances and angles are internally stored in radians. When
+ *         setting/getting these parameters, the `source` argument controls
+ *         unit conversion (see @ref yac_interp_method_config_param_source).
+ *
+ * \subsection icparam_composite_factories Composite parameter constructors
+ *
+ * | Constructor | Notes |
+ * |-------------|-------|
+ * | \ref yac_interp_method_config_param_struct_new | Bundles named sub-parameters |
+ * | \ref yac_interp_method_config_param_oneof_new  | Discriminated union |
+ * | \ref yac_interp_method_config_param_list_new   | Growable list; `NULL`-terminated |
+ *
+ * \section icparam_access Accessing and modifying parameter functions
+ *
+ * | Function | Notes |
+ * |----------|-------|
+ * | \ref yac_interp_method_config_param_get_type         | Get \ref yac_interp_method_config_param_type "parameter type" |
+ * | \ref yac_interp_method_config_param_is_default       | Check if parameter is at default value |
+ * | \ref yac_interp_method_config_param_get_name         | Get parameter name (if any) |
+ * | \ref yac_interp_method_config_param_get_sub_count    | Get number of subparameters (for struct/list/oneof) |
+ * | \ref yac_interp_method_config_param_get_sub_by_name  | Get subparameter by name (for struct/oneof) |
+ * | \ref yac_interp_method_config_param_get_sub_by_index | Get subparameter by index (for struct/list/oneof) |
+ * | \ref yac_interp_method_config_param_append           | Append new subparameter to list parameter |
+ * | \ref yac_interp_method_config_param_set_scalar       | Set scalar parameter value from string |
+ * | \ref yac_interp_method_config_param_get_scalar       | Get scalar parameter value as string |
+ * | \ref yac_interp_method_config_param_set_scalar_int   | Set scalar parameter value as int |
+ * | \ref yac_interp_method_config_param_get_scalar_int   | Get scalar parameter value as int |
+ * | \ref yac_interp_method_config_param_set_scalar_dble  | Set scalar parameter value as double |
+ * | \ref yac_interp_method_config_param_get_scalar_dble  | Get scalar parameter value as double |
+ *
+ * \section icparam_errors Error handling
+ *
+ * All API functions return `0` on success and a nonzero value on error.
+ * The per-thread error message can be retrieved with
+ * \ref yac_interp_method_config_param_get_last_error.
+ *
+ * \section icparam_lifetime Ownership and lifetime
+ *
+ * Scalar parameters do **not** own the data they point to. The caller
+ * must ensure the backing storage outlives the parameter. Composite
+ * parameters (struct, list, oneof) take ownership of their sub-parameter
+ * objects and delete them when \ref yac_interp_method_config_param_delete is
+ * called on the parent.
+ *
+ * \section icparam_example Example
+ *
+ * \dontinclude test_interp_method_config_param.c
+ *
+ * The following example demonstrates how to use the parameter API to build a
+ * parameter tree for a hypothetical interpolation method configuration struct,
+ * and how to manipulate it through the generic interface.
+ *
+ * __The datatype for which we want to build a parameter tree is defined as
+ * follows:__
+ *
+ * The data type contains two scalar fields (`count` and `distance`) and a
+ * the `sub` field, which can be one of two different sub-structs
+ * (`dummy_sub_a` or `dummy_sub_b`). Each of these sub-structs has its own
+ * set of scalar fields.
+ *
+ * \skip struct dummy_config {
+ * \until };
+ *
+ * __Loopup table for the `sub` field type:__
+ *
+ * Makes use of the \ref yac_name_type_pair type, which allows to associate
+ * multiple names with each sub-parameter type.
+ *
+ * \skip struct yac_name_type_pair dummy_option_types
+ * \until sizeof(dummy_option_types)
+ *
+ * __Default values for the parameters:__
+ *
+ * \skip DUMMY_COUNT_DEFAULT
+ * \until DUMMY_NAME_DEFAULT
+ *
+ * __Helper functions:__
+ *
+ * | Function | Notes |
+ * |----------|-------|
+ * | \ref dummy_sub_build_param | Builds the parameter tree for a given `dummy_sub` struct, which is the \ref dummy_config.sub "sub" field of \ref dummy_config. |
+ * | \ref dummy_sub_factory | The one-of factory for generating the `sub` field and its associated paramter tree. |
+ * | \ref dummy_config_get_param | Builds the root parameter tree for \ref dummy_config. |
+ *
+ * __Definition of the actual object and initialization:__
+ *
+ * \skip struct dummy_config cfg
+ * \until };
+ *
+ * __Creating the parameter tree for the `dummy_config` object:__
+ *
+ * \skip config_param
+ * \until dummy_config_get_param
+ *
+ * __Setting some parameter values through the generic interface:__
+ *
+ * Setting the `distance` parameter to 10 degrees
+ * (which is converted to radians internally):
+ *
+ * \skip dist_param
+ * \until YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE
+ *
+ * Setting the `sub` field to the `dummy_sub_b` variant and setting its `name`
+ * parameter to `"test_name"`:
+ *
+ * \skip sub_param
+ * \until YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE
+ *
+ * __Accessing data through the generic interface:__
+ *
+ * Getting the `count` parameter value as an integer and printing it:
+ *
+ * \skip count_value
+ * \until print
+ *
+ * __Deleting the parameter tree:__
+ *
+ * \skipline yac_interp_method_config_param_delete
+ *
+ * __Print state of the `dummy_config` object after modifications:__
+ *
+ * \skip printf
+ * \until printf("cfg.sub = NULL\n");
+ * \until }
+ */
+
 // Opaque handle for a parameter (scalar, struct, or list)
 struct yac_interp_method_config_param;
 
-// Parameter type enumeration
-/**
- * @enum yac_interp_method_config_param_type
- * @brief Parameter type for generic configuration interface.
- *
- * - INVALID: Uninitialized or error state
- * - EMPTY:   No value (used for optional/absent parameters)
- * - SCALAR:  Single value (int, double, enum, string, etc.)
- * - STRUCT:  Named collection of subparameters
- * - LIST:    Ordered collection of parameters of the same type
- */
+//! Parameter type for generic configuration interface.
 enum yac_interp_method_config_param_type {
+  //! Uninitialized or error state
   YAC_INTERP_METHOD_CONFIG_PARAM_TYPE_INVALID = 0,
+  //! No value (used for optional/absent parameters)
   YAC_INTERP_METHOD_CONFIG_PARAM_TYPE_EMPTY,
+  //! Single typed value (e.g., int, double, string, enum)
   YAC_INTERP_METHOD_CONFIG_PARAM_TYPE_SCALAR,
+  //! Named, fixed set of subparameters
   YAC_INTERP_METHOD_CONFIG_PARAM_TYPE_STRUCT,
+  //! Ordered, growable list of subparameters
   YAC_INTERP_METHOD_CONFIG_PARAM_TYPE_LIST
 };
 
-// Source of value for set/get operations
+/**
+ * @brief Source of value for set/get operations
+ *        (relevant for distance/angle parameters)
+ */
 enum yac_interp_method_config_param_source {
+  /**
+   * Getter/setter is called by the parser;
+   * values are in external (parser) units (e.g., degrees)
+   */
   YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE_PARSER = 0,
+  /**
+   * Getter/setter is called by the UI;
+   * values are in internal units (e.g., radians)
+   */
   YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE_UI = 1
 };
 

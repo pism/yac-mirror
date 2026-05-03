@@ -1048,7 +1048,8 @@ EXCLUDE_SYMBOLS        = main \
 # command).
 
 EXAMPLE_PATH           = examples \
-                         python/src/examples
+                         python/src/examples \
+                         tests/core/interpolation/methods
 
 # If the value of the EXAMPLE_PATH tag contains directories, you can use the
 # EXAMPLE_PATTERNS tag to specify one or more wildcard pattern (like *.cpp and
