@@ -44,6 +44,7 @@ static void utest_enum_param_interfaces(void);
 static void utest_struct_param_interfaces(void);
 static void utest_oneof_param_interfaces(void);
 static void utest_list_param_interfaces(void);
+static void utest_usage_demo(void);
 
 static double const tol = 1e-12;
 
@@ -62,6 +63,7 @@ int main(void) {
   utest_struct_param_interfaces();
   utest_oneof_param_interfaces();
   utest_list_param_interfaces();
+  utest_usage_demo();
 
   return TEST_EXIT_CODE;
 }
@@ -2582,5 +2584,317 @@ static void utest_list_param_interfaces(void) {
     yac_interp_method_config_param_delete(existing_param);
     free(existing_list[3]);
     free(existing_list);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Usage demo: a dummy interpolation configuration combining int (count),
+// distance, and oneof (sub variant) parameter types backed by:
+struct dummy_config {
+  int count;
+  double distance; // stored in radians
+  struct dummy_sub  {
+    enum {
+      DUMMY_OPTION_A,
+      DUMMY_OPTION_B
+    } sub_type;
+    union {
+      struct { double scale; } A;
+      struct { char  *name;  } B;
+    } sub_data;
+  } *sub;
+};
+// ---------------------------------------------------------------------------
+
+static struct yac_name_type_pair dummy_option_types[] = {
+  {"option_a", DUMMY_OPTION_A},
+  {"option_b", DUMMY_OPTION_B},
+  {"a", DUMMY_OPTION_A},
+  {"b", DUMMY_OPTION_B},
+};
+static size_t const dummy_option_types_count =
+  sizeof(dummy_option_types) / sizeof(dummy_option_types[0]);
+
+// default options
+int const DUMMY_COUNT_DEFAULT = 3; // default count value
+double const DUMMY_DISTANCE_DEFAULT = 1.0 * M_PI / 180.0; // default distance value (1 degree)
+static int const DUMMY_SUB_DEFAULT = (int)DUMMY_OPTION_A; // default sub variant
+double const DUMMY_SCALE_DEFAULT = 0.5; // default scale value for DUMMY_OPTION_A
+char const * const DUMMY_NAME_DEFAULT = "default_name"; // default name value for DUMMY_OPTION_B
+
+/**
+ * Builds the parameter struct for a given dummy_sub struct, which is the "sub"
+ * parameter in dummy_config.
+ *
+ * @param[in] dummy_sub The dummy_sub struct for which to build the config
+ *                      param struct
+ * @return Pointer to the config param struct for the given dummy_sub, or NULL
+ *         it dummy_sub is NULL.
+ */
+static struct yac_interp_method_config_param * dummy_sub_build_param(
+  struct dummy_sub *dummy_sub) {
+
+  if (!dummy_sub) return NULL;
+
+  enum {
+    DUMMY_SCALE_HAS_DEFAULT = 1,
+    DUMMY_SCALE_IS_DEFINE   = 1,
+    DUMMY_NAME_ALLOW_NULL = 0,
+    DUMMY_NAME_ALLOW_EMPTY = 0,
+    DUMMY_NAME_MAX_STR_LEN = 64,
+    DUMMY_NAME_HAS_DEFAULT  = 1,
+    DUMMY_NAME_IS_DEFINE    = 1
+  };
+  double const DUMMY_SCALE_MIN     = 0.00001;
+  double const DUMMY_SCALE_MAX     = 90.0 * M_PI / 180.0; // 90 degree
+
+  switch (dummy_sub->sub_type) {
+
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(dummy_sub_build_param): unknown option type in dummy_sub");
+
+    case (DUMMY_OPTION_A): {
+
+      struct yac_interp_method_config_param * scale_subparam =
+        yac_interp_method_config_param_distance_new(
+          "scale", &dummy_sub->sub_data.A.scale, DUMMY_SCALE_DEFAULT,
+          DUMMY_SCALE_MIN, DUMMY_SCALE_MAX, DUMMY_SCALE_HAS_DEFAULT,
+          DUMMY_SCALE_IS_DEFINE);
+      struct yac_interp_method_config_param *sub_params[] = {
+        scale_subparam
+      };
+      return
+        yac_interp_method_config_param_struct_new(
+          yac_name_type_pair_get_name(
+            dummy_option_types, dummy_option_types_count, dummy_sub->sub_type),
+          sub_params, sizeof(sub_params)/sizeof(sub_params[0]));
+    }
+
+    case (DUMMY_OPTION_B): {
+
+      struct yac_interp_method_config_param * name_subparam =
+        yac_interp_method_config_param_str_new(
+          "name", &dummy_sub->sub_data.B.name, DUMMY_NAME_DEFAULT,
+          DUMMY_NAME_ALLOW_NULL, DUMMY_NAME_ALLOW_EMPTY, DUMMY_NAME_MAX_STR_LEN,
+          DUMMY_NAME_HAS_DEFAULT, DUMMY_NAME_IS_DEFINE);
+      struct yac_interp_method_config_param *sub_params[] = {
+        name_subparam
+      };
+      return
+        yac_interp_method_config_param_struct_new(
+          yac_name_type_pair_get_name(
+            dummy_option_types, dummy_option_types_count, dummy_sub->sub_type),
+          sub_params, sizeof(sub_params)/sizeof(sub_params[0]));
+    }
+  }
+}
+
+/**
+ * Factory for the dummy_config "sub" parameter, which is a oneof with two variants:
+ * - DUMMY_OPTION_A: has a distance parameter "scale"
+ * - DUMMY_OPTION_B: has a string parameter "name"
+ * The factory populates the dummy_sub struct based on the option type and returns
+ * the corresponding config param struct for the active sub variant.
+ * The factory also sets is_default to true if the default sub variant (DUMMY_OPTION_A)
+ * is active.
+ *
+ * @param[in]     name       The name of the sub variant
+ *                           (e.g. "option_a" or "option_b"); NULL for default
+ * @param[in,out] obj        Pointer to the dummy_sub pointer in dummy_config;
+ *                           factory allocates and sets *obj to point to the
+ *                           dummy_sub struct for the active variant
+ * @param[out]    param      Pointer to the config param struct for the active
+ *                           sub variant, which the factory allocates and
+ *                           populates with the appropriate sub-parameters
+ *                           (e.g. "scale" for option_a, "name" for option_b)
+ * @param[out]    is_default Set to true if the active sub variant is the
+ *                           default (DUMMY_OPTION_A), false otherwise
+ * @return 0 on success, non-zero on failure (e.g. unknown sub variant name)
+ */
+static int dummy_sub_factory(
+  const char *name, void **obj,
+  struct yac_interp_method_config_param **param, int *is_default) {
+
+  YAC_ASSERT(obj, "ERROR(dummy_sub_factory): missing dummy sub config object");
+  YAC_ASSERT(param, "ERROR(dummy_sub_factory): param is NULL");
+  YAC_ASSERT(is_default, "ERROR(dummy_sub_factory): is_default is NULL");
+
+  struct dummy_sub **dummy_sub_ptr = (struct dummy_sub **)obj;
+
+  YAC_ASSERT(
+    *dummy_sub_ptr == NULL,
+    "ERROR(dummy_sub_factory): dummy sub config object is already defined");
+
+  struct dummy_sub * dummy_sub = xmalloc(1 * sizeof(*dummy_sub));
+
+  int type =
+    (name == NULL)?
+      (int)DUMMY_OPTION_A:
+      yac_name_type_pair_get_type(
+        dummy_option_types, dummy_option_types_count, name);
+
+  int ret = 1;
+
+  switch (type) {
+    case DUMMY_OPTION_A:
+      dummy_sub->sub_type = DUMMY_OPTION_A;
+      dummy_sub->sub_data.A.scale = DUMMY_SCALE_DEFAULT;
+      ret = 0;
+      break;
+
+    case DUMMY_OPTION_B:
+      dummy_sub->sub_type = DUMMY_OPTION_B;
+      dummy_sub->sub_data.B.name = strdup(DUMMY_NAME_DEFAULT);
+      ret = 0;
+      break;
+
+    default:
+      free(dummy_sub);
+      dummy_sub = NULL;
+      yac_interp_method_config_param_set_error(
+        "ERROR(dummy_sub_factory): unknown option type");
+      break;
+  }
+
+  *dummy_sub_ptr = dummy_sub;
+  *param = dummy_sub_build_param(dummy_sub);
+  *is_default = (ret == 0) && ((int)dummy_sub->sub_type == DUMMY_SUB_DEFAULT);
+
+  return ret;
+}
+
+/**
+ * Constructs the config param tree for dummy_config.
+ *
+ * @param[in] cfg Pointer to the dummy_config struct that the config params
+ *                will be backed by.
+ * @return Pointer to the root config param struct for dummy_config.
+ */
+static struct yac_interp_method_config_param * dummy_config_get_param(
+  struct dummy_config *cfg) {
+
+  enum {
+    DUMMY_COUNT_MIN = 1,
+    DUMMY_COUNT_MAX = 100,
+    DUMMY_COUNT_HAS_DEFAULT = 1,
+    DUMMY_COUNT_IS_DEFAULT = 1
+  };
+
+  // count param
+  struct yac_interp_method_config_param *count_param =
+    yac_interp_method_config_param_int_new(
+      "count", &cfg->count,
+      DUMMY_COUNT_DEFAULT, DUMMY_COUNT_MIN, DUMMY_COUNT_MAX,
+      DUMMY_COUNT_HAS_DEFAULT, DUMMY_COUNT_IS_DEFAULT);
+
+  double const DUMMY_DISTANCE_MIN = 0.0;
+  double const DUMMY_DISTANCE_MAX = M_PI; // 180 degrees
+  enum {
+    DUMMY_DISTANCE_HAS_DEFAULT = 1,
+    DUMMY_DISTANCE_IS_DEFAULT = 1
+  };
+
+  // distance param (stores radians; PARSER source converts from degrees)
+  struct yac_interp_method_config_param *dist_param =
+    yac_interp_method_config_param_distance_new(
+      "distance", &cfg->distance,
+      DUMMY_DISTANCE_DEFAULT, DUMMY_DISTANCE_MIN, DUMMY_DISTANCE_MAX,
+      DUMMY_DISTANCE_HAS_DEFAULT, DUMMY_DISTANCE_IS_DEFAULT);
+
+  // create subparam for cfg.sub
+  struct yac_interp_method_config_param *dummy_sub_param =
+    dummy_sub_build_param(cfg->sub);
+
+  int const DUMMY_SUB_IS_DEFAULT =
+    (cfg->sub == NULL) || ((int)cfg->sub->sub_type == DUMMY_SUB_DEFAULT);
+
+  // oneof param for sub — factory populates cfg.sub on first access
+  struct yac_interp_method_config_param *sub_param =
+    yac_interp_method_config_param_oneof_new(
+      "sub", dummy_sub_factory, (void **)&cfg->sub,
+      dummy_sub_param, DUMMY_SUB_IS_DEFAULT);
+
+  // Outer struct param bundles all three
+  struct yac_interp_method_config_param *root_subs[] = {
+    count_param, dist_param, sub_param
+  };
+  struct yac_interp_method_config_param *root =
+    yac_interp_method_config_param_struct_new(
+      "config", root_subs, sizeof(root_subs)/sizeof(root_subs[0]));
+
+  return root;
+}
+
+// Demonstrate application of config param interfaces in a realistic usage
+// scenario with a dummy interpolation config.
+static void utest_usage_demo(void) {
+
+  // Default configuration struct for usage demo
+  struct dummy_config cfg = {
+    .count    = DUMMY_COUNT_DEFAULT,
+    .distance = DUMMY_DISTANCE_DEFAULT,
+    .sub      = NULL
+  };
+
+  // Create the config param tree for dummy_config, which is backed by cfg.
+  struct yac_interp_method_config_param *config_param =
+    dummy_config_get_param(&cfg);
+
+  // Set distance in config to 10 degree
+  // (by using YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE_PARSER, the value is
+  //  converted from degrees to radians and stored in cfg.distance)
+  struct yac_interp_method_config_param *dist_param;
+  yac_interp_method_config_param_get_sub_by_name(
+    config_param, "distance", &dist_param);
+  yac_interp_method_config_param_set_scalar_dble(
+    dist_param, 10.0, YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE_PARSER);
+
+  // Set the dummy sub variant to option_b and set its name field to "test_name"
+  struct yac_interp_method_config_param *sub_param;
+  yac_interp_method_config_param_get_sub_by_name(
+    config_param, "sub", &sub_param);
+  struct yac_interp_method_config_param *option_b_param;
+  yac_interp_method_config_param_get_sub_by_name(
+    sub_param, "option_b", &option_b_param);
+  struct yac_interp_method_config_param *option_b_name_param;
+  yac_interp_method_config_param_get_sub_by_name(
+    option_b_param, "name", &option_b_name_param);
+  yac_interp_method_config_param_set_scalar(
+    option_b_name_param, "test_name", YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE_UI);
+
+  // Getting the count param
+  int count_value;
+  struct yac_interp_method_config_param *count_param;
+  yac_interp_method_config_param_get_sub_by_name(
+    config_param, "count", &count_param);
+  yac_interp_method_config_param_get_scalar_int(
+    count_param, &count_value, YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE_UI);
+  printf("count value = %d\n", count_value);
+
+  // Delete the config param tree
+  // (does not free cfg since config params do not own their backing data)
+  yac_interp_method_config_param_delete(config_param);
+
+  // Print contents of cfg to verify that the config params correctly updated it
+  printf("cfg.count = %d\n", cfg.count);
+  printf("cfg.distance (radians) = %f\n", cfg.distance);
+  if (cfg.sub) {
+    printf("cfg.sub->sub_type = %d\n", cfg.sub->sub_type);
+    if (cfg.sub->sub_type == DUMMY_OPTION_A) {
+      printf("cfg.sub->sub_data.A.scale (radians) = %f\n", cfg.sub->sub_data.A.scale);
+    } else if (cfg.sub->sub_type == DUMMY_OPTION_B) {
+      printf("cfg.sub->sub_data.B.name = %s\n", cfg.sub->sub_data.B.name);
+    }
+  } else {
+    printf("cfg.sub = NULL\n");
+  }
+
+
+  // Cleanup
+  if (cfg.sub) {
+    if (cfg.sub->sub_type == DUMMY_OPTION_B) {
+      free(cfg.sub->sub_data.B.name);
+    }
+    free(cfg.sub);
   }
 }
