@@ -24,8 +24,11 @@ enum yac_interp_method_config_param_type yac_interp_method_config_param_get_type
     // Empty parameter
     return YAC_INTERP_METHOD_CONFIG_PARAM_TYPE_EMPTY;
   }
-  YAC_ASSERT(param->vtable && param->vtable->get_type,
-    "ERROR(yac_interp_method_config_param_get_type): vtable or get_type is NULL");
+  YAC_ASSERT_F(param->vtable && param->vtable->get_type,
+    "ERROR(yac_interp_method_config_param_get_type): "
+    "vtable or get_type is NULL for parameter '%s'",
+    (param->vtable && param->vtable->get_name) ?
+      yac_interp_method_config_param_get_name(param) : "(unknown)");
   return param->vtable->get_type(param);
 }
 
@@ -35,9 +38,11 @@ int yac_interp_method_config_param_is_default(
     // Empty parameter is always default
     return 1;
   }
-  YAC_ASSERT(param->vtable && param->vtable->is_default,
+  YAC_ASSERT_F(param->vtable && param->vtable->is_default,
     "ERROR(yac_interp_method_config_param_is_default): "
-    "vtable or is_default is NULL");
+    "vtable or is_default is NULL for parameter '%s'",
+    (param->vtable && param->vtable->get_name) ?
+      yac_interp_method_config_param_get_name(param) : "(unknown)");
   return param->vtable->is_default(param);
 }
 
@@ -60,9 +65,11 @@ int yac_interp_method_config_param_get_sub_count(
     *count = 0;
     return 0;
   }
-  YAC_ASSERT(param->vtable && param->vtable->get_sub_count,
+  YAC_ASSERT_F(param->vtable && param->vtable->get_sub_count,
     "ERROR(yac_interp_method_config_param_get_sub_count): "
-    "vtable or get_sub_count is NULL");
+    "vtable or get_sub_count is NULL for parameter '%s'",
+    (param->vtable && param->vtable->get_name) ?
+      yac_interp_method_config_param_get_name(param) : "(unknown)");
   return param->vtable->get_sub_count(param, count);
 }
 
@@ -79,9 +86,11 @@ int yac_interp_method_config_param_get_sub_by_name(
     *sub_param = NULL;
     return -1;
   }
-  YAC_ASSERT(param->vtable && param->vtable->get_sub_by_name,
+  YAC_ASSERT_F(param->vtable && param->vtable->get_sub_by_name,
     "ERROR(yac_interp_method_config_param_get_sub_by_name): "
-    "vtable or get_sub_by_name is NULL");
+    "vtable or get_sub_by_name is NULL for parameter '%s'",
+    (param->vtable && param->vtable->get_name) ?
+      yac_interp_method_config_param_get_name(param) : "(unknown)");
   return param->vtable->get_sub_by_name(param, name, sub_param);
 }
 
@@ -96,9 +105,11 @@ int yac_interp_method_config_param_get_sub_by_index(
     *sub_param = NULL;
     return -1;
   }
-  YAC_ASSERT(param->vtable && param->vtable->get_sub_by_index,
+  YAC_ASSERT_F(param->vtable && param->vtable->get_sub_by_index,
     "ERROR(yac_interp_method_config_param_get_sub_by_index): "
-    "vtable or get_sub_by_index is NULL");
+    "vtable or get_sub_by_index is NULL for parameter '%s'",
+    (param->vtable && param->vtable->get_name) ?
+      yac_interp_method_config_param_get_name(param) : "(unknown)");
   return param->vtable->get_sub_by_index(param, idx, sub_param);
 }
 
@@ -110,9 +121,11 @@ int yac_interp_method_config_param_append(
       "unsupported operation for empty parameter");
     return -1;
   }
-  YAC_ASSERT(param->vtable && param->vtable->append,
+  YAC_ASSERT_F(param->vtable && param->vtable->append,
     "ERROR(yac_interp_method_config_param_append): "
-    "vtable or append is NULL");
+    "vtable or append is NULL for parameter '%s'",
+    (param->vtable && param->vtable->get_name) ?
+      yac_interp_method_config_param_get_name(param) : "(unknown)");
   return param->vtable->append(param, sub_param);
 }
 
@@ -124,9 +137,11 @@ int yac_interp_method_config_param_set_scalar(
       "unsupported operation for empty parameter");
     return -1;
   }
-  YAC_ASSERT(param->vtable && param->vtable->set_scalar,
+  YAC_ASSERT_F(param->vtable && param->vtable->set_scalar,
     "ERROR(yac_interp_method_config_param_set_scalar): "
-    "vtable or set_scalar is NULL");
+    "vtable or set_scalar is NULL for parameter '%s'",
+    (param->vtable && param->vtable->get_name) ?
+      yac_interp_method_config_param_get_name(param) : "(unknown)");
   return param->vtable->set_scalar(param, value_str, source);
 }
 
@@ -139,9 +154,11 @@ int yac_interp_method_config_param_get_scalar(
     if (buf && buflen) buf[0] = '\0';
     return -1;
   }
-  YAC_ASSERT(param->vtable && param->vtable->get_scalar,
+  YAC_ASSERT_F(param->vtable && param->vtable->get_scalar,
     "ERROR(yac_interp_method_config_param_get_scalar): "
-    "vtable or get_scalar is NULL");
+    "vtable or get_scalar is NULL for parameter '%s'",
+    (param->vtable && param->vtable->get_name) ?
+      yac_interp_method_config_param_get_name(param) : "(unknown)");
   return param->vtable->get_scalar(param, buf, buflen, source);
 }
 
@@ -299,9 +316,11 @@ const char *yac_interp_method_config_param_get_last_error(void) {
 void yac_interp_method_config_param_delete(
   struct yac_interp_method_config_param *param) {
   if (!param) return;
-  YAC_ASSERT(param->vtable && param->vtable->delete,
+  YAC_ASSERT_F(param->vtable && param->vtable->delete,
     "ERROR(yac_interp_method_config_param_delete): "
-    "vtable or delete is NULL");
+    "vtable or delete is NULL for parameter '%s'",
+    (param->vtable && param->vtable->get_name) ?
+      yac_interp_method_config_param_get_name(param) : "(unknown)");
   param->vtable->delete(param);
 }
 
