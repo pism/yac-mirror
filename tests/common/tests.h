@@ -8,6 +8,7 @@
 extern unsigned err_count__;
 
 #define PUT_ERR(string) err_count__++, fputs((string "\n"), stderr);
+#define PUT_ERR_F(fmt, ...) err_count__++, fprintf(stderr, fmt "\n", ##__VA_ARGS__);
 
 #define INC_ERR (err_count__++)
 
