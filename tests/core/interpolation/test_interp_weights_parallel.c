@@ -2919,7 +2919,7 @@ int main(int argc, char** argv) {
     yac_interp_weights_delete(weights);
   }
 
-  { // test NaN fixed value write/read roundtrip (regression test for issue #212)
+  { // test NaN fixed value write/read roundtrip to test its support with weight files
     // on rank 0:
     // tgt global_id: 0 -> fixed NaN value
     // tgt global_id: 1 -> fixed NaN value

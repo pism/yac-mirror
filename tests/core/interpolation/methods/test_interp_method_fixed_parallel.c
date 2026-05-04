@@ -552,7 +552,7 @@ int main(void) {
         if (is_tgt)
           for (size_t c = 0; c < collection_size; ++c)
             for (size_t j = 0; j < grid_data.num_vertices; ++j)
-              if (fabs(tgt_data[c][j] - 42.0) > 1e-9)
+              if (tgt_data[c][j] != 42.0)
                 PUT_ERR("Test 5: wrong fixed interpolation result "
                         "(expected 42.0 in all collections)");
 
