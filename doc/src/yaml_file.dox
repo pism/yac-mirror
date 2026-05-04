@@ -164,7 +164,7 @@ respective components are being ignored.
     Coupling period must be an integer multiple of the source/target
     time step.
 
-  - **time_reduction** (optional; default value: *none*)
+  - **time_reduction** (optional; default value: *none*) \anchor yaml_time_reduction
 
     Gives the user the option to define how YAC is supposed to handle
     the source data provided by put that do not match the coupling_period

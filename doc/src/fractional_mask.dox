@@ -21,30 +21,34 @@ step to adjust the weights, which were computed in the initialisation phase.
 
 When using dynamic fractional masking, the user has to provide masking values
 for all source points in an exchange. The masking values have to be in the
-range from 0.0 to 1.0.
+range \f$0.0 \leq f_i \leq 1.0\f$.
 
-In an exchange all source field values are multiplied by the fractional mask
-values. These values are then used to compute preliminary target field
-values. Afterwards each target field value is divided by the frac-weighted
-sum of the interpolation weights and multiplied by the plain sum of the
-interpolation weights.
+In an exchange all source field values are first scaled by the fractional mask
+values. These scaled values are multiplied by the interpolation weights to
+compute preliminary target field values. Afterwards each preliminary target
+field value is divided by the frac-weighted sum of the interpolation weights
+and multiplied by the plain sum of the interpolation weights. This way the
+target field values are adjusted to reflect the fact that the source field
+values were scaled down by the fractional mask values. This is necessary to
+ensure that the target field values are not scaled down by the fractional mask
+values as well, which would be undesirable in most cases.
 
 If \f$F_t\f$ is a target field value, \f$\vec{F_s}\f$ are the
-associated source field values and \f$\vec{w}\f$ the weights, then without
-fractional masking the target field value is computed as follows:
+associated source field values and \f$\vec{w}\f$ the associated weights, then
+without fractional masking the target field value is computed as follows:
 
 \f[
   F_t=\vec{F_s}\cdot\vec{w}
 \f]
 
-If \f$\vec{f}\f$ are the associated fractional mask values and \f$F_f\f$
+If \f$\vec{f}\f$ are the associated fractional mask values and \f$F_f\f$ is
 the user defined fallback value, then with fractional masking YAC will
 compute the target field value as follows:
 
 \f[
   \begin{split}
     f'   & = \vec{f}\cdot\vec{w} \\
-    s    & = \vec{1}\cdot\vec{w} \\
+    s    & = \sum_i w_i \\
     F'_t & = (\vec{F_s}\odot\vec{f})\cdot\vec{w} \\
     F_t  & = \begin{cases}
               F'_t / f' \cdot s & f' \not = 0 \\
@@ -53,13 +57,14 @@ compute the target field value as follows:
   \end{split}
 \f]
 
-where \f$s = \vec{1}\cdot\vec{w} = \sum_i w_i\f$ is the sum of all
+where \f$s = \sum_i w_i\f$ is the sum of all
 interpolation weights for the target point.
 
-When all fractional mask values are 1, \f$f' = s\f$ and the formula
-reduces to \f$F_t = F'_t / s \cdot s = F'_t = \vec{F_s}\cdot\vec{w}\f$,
+When all fractional mask values associated with the target point are \f$1\f$,
+\f$f' = s\f$ and the formula reduces to
+\f$F_t = F'_t / s \cdot s = F'_t = \vec{F_s}\cdot\vec{w}\f$,
 i.e. the result is identical to the case without fractional masking,
-regardless of whether the weights sum to 1.
+regardless of whether the weights sum to \f$1\f$.
 
 \subsection exampl_frac_mask Example
 
@@ -95,8 +100,7 @@ values assigned to these three corners are:\n
         \begin{split}
           f'   & = \left ( 1, 1, 1 \right )\cdot
                    \left ( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right ) = 1 \\
-          s    & = \left ( 1, 1, 1 \right )\cdot
-                   \left ( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right ) = 1 \\
+          s    & = \frac{1}{3}+\frac{1}{3}+\frac{1}{3} = 1 \\
           F'_t & = \left (\left ( 6, 1, 3 \right )\odot
                     \left ( 1, 1, 1 \right ) \right )\cdot
                     \left ( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right ) \\
@@ -113,8 +117,7 @@ values assigned to these three corners are:\n
           f'   & = \left ( 1, \frac{1}{2}, 0 \right )\cdot
                    \left ( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right ) =
                    \frac{1}{2} \\
-          s    & = \left ( 1, 1, 1 \right )\cdot
-                   \left ( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right ) = 1 \\
+          s    & = \frac{1}{3}+\frac{1}{3}+\frac{1}{3} = 1 \\
           F'_t & = \left (\left ( 6, 1, 3 \right )\odot
                     \left ( 1, \frac{1}{2}, 0 \right ) \right )\cdot
                     \left ( \frac{1}{3}, \frac{1}{3}, \frac{1}{3} \right ) \\
@@ -125,6 +128,28 @@ values assigned to these three corners are:\n
                & = 4.\bar{3}
         \end{split}
       \f]
+
+\section aggr_frac_mask Combination with time aggregation
+
+When dynamic fractional masking is combined with a time aggregation scheme
+(i.e. the source field is provided at a finer time resolution than the
+coupling timestep; see \ref yaml_time_reduction "time_reduction" option in YAML
+configuration file), YAC independently accumulates the masked source field
+values \f$\vec{F_s}\odot\vec{f}\f$ and the fractional mask values \f$\vec{f}\f$
+over all source timesteps. At the actual coupling timestep the configured
+aggregation operation (accumulate, average, minimum, or maximum) is applied to
+both accumulators separately. The resulting aggregated quantities are then used
+in place of \f$\vec{F_s}\odot\vec{f}\f$ and \f$\vec{f}\f$ in the formula
+above to compute the target field values.
+
+This approach differs from first computing a target field value at every source
+timestep and then aggregating those target values. The two approaches are
+generally not equivalent when the fractional mask changes between source
+timesteps.
+
+YAC's approach is chosen because communication between source and target
+components is only required once per coupling timestep, making it more
+efficient.
 
 \section usage_frac_mask Usage in YAC
 
