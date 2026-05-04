@@ -811,7 +811,7 @@ static void utest_check_sum_mvp_at_tgt(struct yac_collection_selection * sel,
   }
 
   // compute prefix sum of num_src_per_tgt, which is required
-  // by compute_tgt_field_wgt
+  // by compute_tgt_field_stencil
   size_t * prefix_num_src_per_tgt =
     xmalloc((tgt_count+1) * sizeof(*prefix_num_src_per_tgt));
   prefix_num_src_per_tgt[0] = 0;
@@ -838,7 +838,7 @@ static void utest_check_sum_mvp_at_tgt(struct yac_collection_selection * sel,
   // setup pointers for receiving source data from other processes
   // (since these arrays are used during an intermediate step, contiguous
   //  collection indices can be assumed)
-  // (compute_tgt_field_wgt assumes that received source points from all fields
+  // (compute_tgt_field_stencil assumes that received source points from all fields
   //  is in one contiguous buffer, which is why pointers stored in
   //  remote_src_fields and remote_src_frac_masks are computed based on
   //  num_src_points_per_field)
@@ -893,7 +893,7 @@ static void utest_check_sum_mvp_at_tgt(struct yac_collection_selection * sel,
   }
 
   // compute target field reference
-  compute_tgt_field_wgt(
+  compute_tgt_field_stencil(
     (double const * restrict **)cont_src_fields_collection,
     (double const * restrict **)cont_src_fields_frac_mask_collection,
     (double const **)remote_src_fields,

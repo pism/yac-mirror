@@ -192,7 +192,7 @@ static void yac_interp_operator_direct_mf_execute(
 
       src_send_buffer = direct_mf->src_data.buffer;
 
-      compute_tgt_field(
+      compute_tgt_field_direct(
         (double const * restrict **)src_fields,
         (double const * restrict **)src_frac_masks, src_send_buffer,
         direct_mf->src_data.buffer_sizes, num_src_fields,
@@ -288,7 +288,7 @@ static void yac_interp_operator_direct_mf_execute_put(
 
     src_send_buffer = direct_mf->src_data.buffer;
 
-    compute_tgt_field(
+    compute_tgt_field_direct(
       (double const * restrict **)src_fields,
       (double const * restrict **)src_frac_masks, src_send_buffer,
       direct_mf->src_data.buffer_sizes, num_src_fields,

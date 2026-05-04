@@ -15,114 +15,136 @@
 #include "interpolation/interp_grid_internal.h"
 
 /**
- * @brief Compute target field values optionally using weighted sums of
- *        source data and optionally applying
- *        \ref frac_mask_desc "fractional masking".
+ * \file interpolation_utils.h
  *
- * This routine computes a target field based on the provided source data
- * and weights. This is basically a sparse-matrix-vector multiplication.
+ * \brief Utility macros and functions for interpolation operators.
+ * This file contains utility macros for target field computation in
+ * interpolation operators, as well as internal functions for the direct
+ * interpolation operator.
  *
- * If no weights are provided, all source contributions are weighted equally
- * (unweighted sum).
- *
- * This routine can also optionally apply
- * \ref frac_mask_desc "fractional masking" and scaling.
- *
- * The user has to provide the locally available source field. All source field
- * data required from other processes has to be gathered by the user beforehand
- * and provided in the dedicated buffers.
- *
- * Each target point @p tgt_pos[i] is computed as a (weighted or unweighted)
- * sum of source values (from local or remote processes).
- *
- * @param[in]  src_fields               Local source field data.\n
- *                                      dimensions: [collection_size][num_src_fields][local_points].
- * @param[in]  src_frac_masks           Local source fractional mask.\n
- *                                      (same structure as @p src_fields;
- *                                       values are expected to be in the range
- *                                       of [0.0;1.0]).
- * @param[in]  remote_src_fields        Received source field contributions
- *                                      from other ranks\n
- *                                      dimensions: [collection_size][required_remote_points].\n
- *                                      Received source data of all fields of
- *                                      each collection is expected to be in a
- *                                      single contiguous buffer, therefore this
- *                                      argument is missing the "num_src_fields"
- *                                      dimension.
- * @param[in]  remote_src_frac_masks    Received fractional masks for
- *                                      remote source data\n
- *                                      (same structure as @p remote_src_fields).
- * @param[out] tgt_field                Target field values to be computed,
- *                                      array of dimension
- *                                      [collection_size][tgt_points].
- *
- * @param[in]  tgt_pos                  Indices of target points to be computed
- *                                      (length = @p tgt_count).
- * @param[in]  tgt_count                Number of target points to be computed.
- * @param[in]  prefix_num_src_per_tgt   Prefix-sum array encoding the number
- *                                      of source contributions per target.\n
- *                                      Length = @p tgt_count + 1\n
- *                                      Where:
- *                                      prefix_num_src_per_tgt[i+1] -
- *                                      prefix_num_src_per_tgt[i] gives the
- *                                      number of sources for i'th target point.
- * @param[in]  weights                  Interpolation weights for each
- *                                      source contribution. If NULL, all
- *                                      contributions are weighted equally
- *                                      (unweighted sum).
- * @param[in]  src_field_idx            Source field index for each
- *                                      contribution.\n
- *                                      `SIZE_MAX` indicates that the
- *                                      contribution originates from remote
- *                                      process gathered in @p remote_src_fields
- *                                      and @p remote_src_frac_masks
- * @param[in]  src_idx                  Source index within the chosen
- *                                      source field.\n
- *                                      In case of remote data
- *                                      (src_field_idx == SIZE_MAX), it is the
- *                                      index in the contiguous buffer containing
- *                                      received data for all source fields of
- *                                      a collection.
- * @param[in]  num_src_fields           Number of source fields.
- * @param[in]  collection_size          Number of field collections.
- * @param[in]  frac_mask_fallback_value Value to used, if the sum of fractional
- *                                      mask values of all source contributions
- *                                      for a target is 0.0.\n
- *                                      If it is \ref YAC_FRAC_MASK_NO_VALUE,
- *                                      no fractional masking will be applied.
- * @param[in]  scale_factor             Scaling factor applied to the final
- *                                      weighted sum.\n
- *                                      Not applied, if the
- *                                      @p frac_mask_fallback_value is assigned
- *                                      to a target.
- * @param[in]  scale_summand            Summand added to the scaled result.
- *                                      Not applied, if the
- *                                      @p frac_mask_fallback_value is assigned
- *                                      to a target.
+ * @see \ref compute_tgt_field_macros "Target field computation macros"
  */
-static inline void compute_tgt_field_wgt(
-  double const * restrict ** src_fields,
-  double const * restrict ** src_frac_masks,
-  double const * restrict * remote_src_fields,
-  double const * restrict * remote_src_frac_masks,
-  double * restrict * tgt_field,
-  size_t const * restrict tgt_pos,
-  size_t tgt_count, size_t const * restrict prefix_num_src_per_tgt,
-  double const * restrict weights,
-  size_t const * restrict src_field_idx,
-  size_t const * restrict src_idx,
-  size_t num_src_fields, size_t collection_size,
-  double frac_mask_fallback_value,
-  double scale_factor, double scale_summand) {
 
-  // return if there is nothing to do
-  if (tgt_count == 0) return;
+/**
+ * \defgroup compute_tgt_field_macros Target field computation macros
+ *
+ * \section compute_tgt_field_macros_overview Overview
+ *
+ * In order to avoid code duplication, macros are used to generate the inner
+ * loops of \ref compute_tgt_field_stencil and \ref compute_tgt_field_direct for the
+ * different combinations of:
+ * - Stencil-based (multiple sources per target, with optional explicit weights;
+ *   naming: `STENCIL`) vs. direct copy
+ *   (single source per target; naming: `DIRECT`)
+ * - With vs. without fractional masking (naming: `FRAC` vs. `NOFRAC`)
+ * - Explicit vs. implicit target indexing (`tgt_pos != NULL` vs. `tgt_pos == NULL`)
+ * - Different post-processing scaling options (`SCALE` parameter of the macros)
+ *
+ * Since these loops are performance-critical, the macros are fully expanded and
+ * parametrised by the relevant expressions (e.g. the weight expression, or the
+ * target index expression) to avoid any branching or redundant computations
+ * inside the loops. In addition, the loops are fully parallelised with OpenMP.
+ *
+ * \section compute_tgt_field_macros_dispatch Dispatch structure
+ *
+ * The main macro is \ref COMPUTE_FIELD, which dispatches between the
+ * fractional masking and no-fractional-masking cases based on the validity of
+ * `frac_mask_fallback_value`, and selects the appropriate scaling variant
+ * based on the values of `scale_factor` and `scale_summand`.
+ *
+ * \subsection compute_tgt_field_macros_stencil Stencil-based (multiple sources per target)
+ *
+ * All target field computation macros for the stencil-based case
+ * (\ref compute_tgt_field_stencil) have the prefix `COMPUTE_FIELD_STENCIL_`.
+ *
+ * Their call structure is as follows:
+ *
+ * \dot
+ * digraph compute_tgt_field_stencil_macros {
+ *   rankdir=TB;
+ *   node [fontname="arial"];
+ *   edge [fontname="arial"];
+ *
+ *   fn_wgt [label="compute_tgt_field_stencil", shape=box, style=filled, fillcolor=lightblue, URL="\ref compute_tgt_field_stencil"];
+ *   CF  [label="COMPUTE_FIELD\n(dispatches frac masking + scaling)", shape=box, style=filled, fillcolor=lightyellow, URL="\ref COMPUTE_FIELD"];
+ *   WF  [label="COMPUTE_FIELD_STENCIL_FRAC\n(dispatches weighting + target indexing)",   shape=box, URL="\ref COMPUTE_FIELD_STENCIL_FRAC"];
+ *   WNF [label="COMPUTE_FIELD_STENCIL_NOFRAC\n(dispatches weighting + target indexing)",  shape=box, URL="\ref COMPUTE_FIELD_STENCIL_NOFRAC"];
+ *   WFW  [label="COMPUTE_FIELD_STENCIL_FRAC_WGT",  shape=box, style=filled, fillcolor=lightgreen, URL="\ref COMPUTE_FIELD_STENCIL_FRAC_WGT"];
+ *   WFNW [label="COMPUTE_FIELD_STENCIL_FRAC_NOWGT", shape=box, style=filled, fillcolor=lightgreen, URL="\ref COMPUTE_FIELD_STENCIL_FRAC_NOWGT"];
+ *   WNF_ [label="COMPUTE_FIELD_STENCIL_NOFRAC_",  shape=box, style=filled, fillcolor=lightgreen, URL="\ref COMPUTE_FIELD_STENCIL_NOFRAC_"];
+ *
+ *   fn_wgt -> CF;
+ *   CF  -> WF  [label="w/ frac masking"];
+ *   CF  -> WNF [label="w/o frac masking"];
+ *   WF  -> WFW  [label="weighted sum"];
+ *   WF  -> WFNW [label="unweighted sum"];
+ *   WNF -> WNF_;
+ * }
+ * \enddot
+ *
+ * In case fractional masking is disabled, the same inner kernel is used for
+ * both weighted and unweighted cases. For the unweighted case, the weight
+ * expression is set to `1.0`. This reduces code duplication while producing
+ * no relevant computation overhead.
+ *
+ * \subsection compute_tgt_field_macros_direct Direct copy (single source per target)
+ *
+ * All target field computation macros for the direct copy case
+ * (\ref compute_tgt_field_direct) have the prefix `COMPUTE_FIELD_DIRECT_`.
+ *
+ * Their call structure is simpler than the stencil-based case since there is
+ * no weight dispatch — target values are computed from single source values:
+ *
+ * \dot
+ * digraph compute_tgt_field_macros {
+ *   rankdir=TB;
+ *   node [fontname="arial"];
+ *   edge [fontname="arial"];
+ *
+ *   fn_nowgt [label="compute_tgt_field_direct", shape=box, style=filled, fillcolor=lightblue, URL="\ref compute_tgt_field_direct"];
+ *   CF   [label="COMPUTE_FIELD\n(dispatches frac masking + scaling)",         shape=box, style=filled, fillcolor=lightyellow, URL="\ref COMPUTE_FIELD"];
+ *   NWF  [label="COMPUTE_FIELD_DIRECT_FRAC",   shape=box, style=filled, fillcolor=lightgreen, URL="\ref COMPUTE_FIELD_DIRECT_FRAC"];
+ *   NWNF [label="COMPUTE_FIELD_DIRECT_NOFRAC", shape=box, style=filled, fillcolor=lightgreen, URL="\ref COMPUTE_FIELD_DIRECT_NOFRAC"];
+ *
+ *   fn_nowgt -> CF;
+ *   CF -> NWF  [label="w/ frac masking"];
+ *   CF -> NWNF [label="w/o frac masking"];
+ * }
+ * \enddot
+ * @{
+ */
 
+//------------------------------------------------------------------------------
+// Post-processing scale macros applied to the final result.
+//------------------------------------------------------------------------------
+
+//! No scaling: SCALE(x) = x
+#define NO_SCALING(RESULT) (RESULT)
+//! Multiplicative scaling: SCALE(x) = x * scale_factor
+#define MULT(RESULT) ((RESULT) * scale_factor)
+//! Additive scaling: SCALE(x) = x + scale_summand
+#define ADD(RESULT) ((RESULT) + scale_summand)
+//! Combined multiplicative and additive scaling:
+//!   SCALE(x) = x * scale_factor + scale_summand
+#define MULT_ADD(RESULT) ((RESULT) * scale_factor + scale_summand)
+
+/**
+ * Tolerance for the frac-weighted weight sum below which the fallback
+ * value is used instead.
+ */
 #define FRAC_MASK_TOL (1e-12)
 
-/* Weighted frac: tracks weight_sum so that when all frac==1 the result
- * equals the plain weighted sum Σ(src·w), even when Σ(w) ≠ 1. */
-#define COMPUTE_TGT_FIELD_WGT_FRAC_W_(TGT_POS, WEIGHT, SCALE) \
+// Weighted + fractional masking.
+// NOTE: src_field_data is expected to hold Fs_i * f_i (field pre-multiplied
+//       by the fractional mask); frac_mask_data holds f_i alone.
+// Accumulates result  = sum(Fs_i * f_i * w_i)
+//             fws     = sum(f_i * w_i)   (frac-weighted weight sum = f')
+//             ws      = sum(w_i)          (plain weight sum = s)
+// and writes  Ft = result/fws * ws,  or the fallback if fws ~= 0.
+// This correctly reduces to Ft = sum(Fs_i * w_i) when all f_i = 1,
+// even when sum(w_i) != 1 (e.g. conservative interpolation at boundary
+// cells with partial source coverage).
+#define COMPUTE_FIELD_STENCIL_FRAC_WGT(TGT_POS, WEIGHT, SCALE) \
   { \
     for (size_t l = 0; l < collection_size; ++l) { \
       double const * restrict * curr_local_field_data = \
@@ -166,9 +188,17 @@ static inline void compute_tgt_field_wgt(
     } \
   }
 
-/* Unweighted frac (implicit w=1): computes fractional average of sources.
- * No weight_sum normalization — this is the correct NNN-style behavior. */
-#define COMPUTE_TGT_FIELD_WGT_FRAC_NW_(TGT_POS, WEIGHT, SCALE) \
+// Unweighted + fractional masking  (implicit w_i = 1 for all i).
+// NOTE: src_field_data is expected to hold Fs_i * f_i (field pre-multiplied
+//       by the fractional mask); frac_mask_data holds f_i alone.
+// Accumulates result = sum(Fs_i * f_i)
+//             fws    = sum(f_i)   (= f')
+// and writes  Ft = result/fws,  or the fallback if fws ~= 0.
+// No weight_sum correction is needed because sum(w_i) = N when all
+// weights are 1, and the unweighted formula already normalises by N
+// implicitly (both numerator and denominator contain the same N
+// implicit factors).
+#define COMPUTE_FIELD_STENCIL_FRAC_NOWGT(TGT_POS, SCALE) \
   { \
     for (size_t l = 0; l < collection_size; ++l) { \
       double const * restrict * curr_local_field_data = \
@@ -198,8 +228,8 @@ static inline void compute_tgt_field_wgt(
                 curr_local_frac_mask_data[src_field_idx[k]]; \
               src_field_data = curr_local_field_data[src_field_idx[k]]; \
             } \
-            result += src_field_data[src_idx[k]] * (WEIGHT); \
-            frac_weight_sum += frac_mask_data[src_idx[k]] * (WEIGHT); \
+            result += src_field_data[src_idx[k]]; \
+            frac_weight_sum += frac_mask_data[src_idx[k]]; \
           } \
           curr_tgt_field[(TGT_POS)] = \
             (fabs(frac_weight_sum) > FRAC_MASK_TOL)? \
@@ -210,7 +240,8 @@ static inline void compute_tgt_field_wgt(
     } \
   }
 
-#define COMPUTE_TGT_FIELD_WGT_NOFRAC_(TGT_POS, WEIGHT, SCALE) \
+// No fractional masking: plain (weighted or unweighted) sum.
+#define COMPUTE_FIELD_STENCIL_NOFRAC_(TGT_POS, WEIGHT, SCALE) \
   { \
     for (size_t l = 0; l < collection_size; ++l) { \
       double const * restrict * curr_local_field_data = \
@@ -239,81 +270,38 @@ static inline void compute_tgt_field_wgt(
     } \
   }
 
-#define COMPUTE_TGT_FIELD_WGT(COMPUTE, SCALE) \
-  { \
-    if (weights != NULL) { \
-      if (tgt_pos != NULL) COMPUTE(tgt_pos[i], weights[k], SCALE) \
-      else                 COMPUTE(i, weights[k], SCALE) \
-    } else { \
-      if (tgt_pos != NULL) COMPUTE(tgt_pos[i], 1.0, SCALE) \
-      else                 COMPUTE(i, 1.0, SCALE) \
-    } \
-  }
-
-#define COMPUTE_TGT_FIELD_WGT_FRAC(SCALE) \
+// Top-level frac/nofrac dispatch; selects the correct inner kernel.
+#define COMPUTE_FIELD_STENCIL_FRAC(SCALE) \
   { \
     if (weights != NULL) { \
       if (tgt_pos != NULL) \
-        COMPUTE_TGT_FIELD_WGT_FRAC_W_(tgt_pos[i], weights[k], SCALE) \
+        COMPUTE_FIELD_STENCIL_FRAC_WGT(tgt_pos[i], weights[k], SCALE) \
       else \
-        COMPUTE_TGT_FIELD_WGT_FRAC_W_(i, weights[k], SCALE) \
+        COMPUTE_FIELD_STENCIL_FRAC_WGT(i, weights[k], SCALE) \
     } else { \
       if (tgt_pos != NULL) \
-        COMPUTE_TGT_FIELD_WGT_FRAC_NW_(tgt_pos[i], 1.0, SCALE) \
+        COMPUTE_FIELD_STENCIL_FRAC_NOWGT(tgt_pos[i], SCALE) \
       else \
-        COMPUTE_TGT_FIELD_WGT_FRAC_NW_(i, 1.0, SCALE) \
+        COMPUTE_FIELD_STENCIL_FRAC_NOWGT(i, SCALE) \
     } \
   }
 
-#define COMPUTE_TGT_FIELD_WGT_NOFRAC(SCALE) \
-  COMPUTE_TGT_FIELD_WGT(COMPUTE_TGT_FIELD_WGT_NOFRAC_, SCALE)
-
-#define NO_SCALING(RESULT) (RESULT)
-#define MULT(RESULT) ((RESULT) * scale_factor)
-#define ADD(RESULT) ((RESULT) + scale_summand)
-#define MULT_ADD(RESULT) ((RESULT) * scale_factor + scale_summand)
-
-#define COMPUTE_FIELD(COMPUTE_FIELD_FRAC, COMPUTE_FIELD_NOFRAC) \
+#define COMPUTE_FIELD_STENCIL_NOFRAC(SCALE) \
   { \
-    if (YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value)) { \
-      if (scale_factor == 1.0) { \
-        if (scale_summand == 0.0) COMPUTE_FIELD_FRAC(NO_SCALING) \
-        else                      COMPUTE_FIELD_FRAC(ADD) \
-      } else { \
-        if (scale_summand == 0.0) COMPUTE_FIELD_FRAC(MULT) \
-        else                      COMPUTE_FIELD_FRAC(MULT_ADD) \
-      } \
+    if (weights != NULL) { \
+      if (tgt_pos != NULL) \
+        COMPUTE_FIELD_STENCIL_NOFRAC_(tgt_pos[i], weights[k], SCALE) \
+      else \
+        COMPUTE_FIELD_STENCIL_NOFRAC_(i, weights[k], SCALE) \
     } else { \
-      if (scale_factor == 1.0) { \
-        if (scale_summand == 0.0) COMPUTE_FIELD_NOFRAC(NO_SCALING) \
-        else                      COMPUTE_FIELD_NOFRAC(ADD) \
-      } else { \
-        if (scale_summand == 0.0) COMPUTE_FIELD_NOFRAC(MULT) \
-        else                      COMPUTE_FIELD_NOFRAC(MULT_ADD) \
-      } \
+      if (tgt_pos != NULL) \
+        COMPUTE_FIELD_STENCIL_NOFRAC_(tgt_pos[i], 1.0, SCALE) \
+      else \
+        COMPUTE_FIELD_STENCIL_NOFRAC_(i, 1.0, SCALE) \
     } \
   }
 
-  COMPUTE_FIELD(COMPUTE_TGT_FIELD_WGT_FRAC, COMPUTE_TGT_FIELD_WGT_NOFRAC)
-
-#undef COMPUTE_TGT_FIELD_WGT
-#undef COMPUTE_TGT_FIELD_WGT_FRAC
-#undef COMPUTE_TGT_FIELD_WGT_NOFRAC
-#undef COMPUTE_TGT_FIELD_WGT_FRAC_W_
-#undef COMPUTE_TGT_FIELD_WGT_FRAC_NW_
-#undef COMPUTE_TGT_FIELD_WGT_NOFRAC_
-}
-
-static inline void compute_tgt_field(
-  double const * restrict ** src_fields,
-  double const * restrict ** src_frac_masks,
-  double * restrict * tgt_field,
-  size_t * restrict tgt_buffer_sizes,
-  size_t num_src_fields, size_t collection_size,
-  double frac_mask_fallback_value,
-  double scale_factor, double scale_summand)  {
-
-#define COMPUTE_TGT_FIELD_FRAC(SCALE) \
+#define COMPUTE_FIELD_DIRECT_FRAC(SCALE) \
   { \
     for (size_t i = 0; i < collection_size; ++i) { \
       for (size_t j = 0; j < num_src_fields; ++j) { \
@@ -339,7 +327,7 @@ static inline void compute_tgt_field(
     } \
   }
 
-#define COMPUTE_TGT_FIELD_NOFRAC(SCALE) \
+#define COMPUTE_FIELD_DIRECT_NOFRAC(SCALE) \
   { \
     for (size_t i = 0; i < collection_size; ++i) { \
       for (size_t j = 0; j < num_src_fields; ++j) { \
@@ -358,12 +346,227 @@ static inline void compute_tgt_field(
     } \
   }
 
-  COMPUTE_FIELD(COMPUTE_TGT_FIELD_FRAC, COMPUTE_TGT_FIELD_NOFRAC)
+/**
+ * Master dispatch:
+ * Determines whether to apply fractional masking based on the validity of
+ * `frac_mask_fallback_value`, and then selects the appropriate scaling variant
+ * based on the values of `scale_factor` and `scale_summand`.
+ * @param COMPUTE_FIELD_FRAC   Macro for the fractional masking case.
+ * @param COMPUTE_FIELD_NOFRAC Macro for the no-fractional-masking case.
+ */
+#define COMPUTE_FIELD(COMPUTE_FIELD_FRAC, COMPUTE_FIELD_NOFRAC) \
+  { \
+    if (YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value)) { \
+      if (scale_factor == 1.0) { \
+        if (scale_summand == 0.0) COMPUTE_FIELD_FRAC(NO_SCALING) \
+        else                      COMPUTE_FIELD_FRAC(ADD) \
+      } else { \
+        if (scale_summand == 0.0) COMPUTE_FIELD_FRAC(MULT) \
+        else                      COMPUTE_FIELD_FRAC(MULT_ADD) \
+      } \
+    } else { \
+      if (scale_factor == 1.0) { \
+        if (scale_summand == 0.0) COMPUTE_FIELD_NOFRAC(NO_SCALING) \
+        else                      COMPUTE_FIELD_NOFRAC(ADD) \
+      } else { \
+        if (scale_summand == 0.0) COMPUTE_FIELD_NOFRAC(MULT) \
+        else                      COMPUTE_FIELD_NOFRAC(MULT_ADD) \
+      } \
+    } \
+  }
 
-#undef COMPUTE_TGT_FIELD_NOFRAC
-#undef COMPUTE_TGT_FIELD_FRAC
+/** @} */ // end of compute_tgt_field_macros group
+
+/**
+ * @brief Compute target field values using stencil-based summation of source
+ *        data (sparse-matrix-vector multiply), optionally applying
+ *        \ref frac_mask_desc "fractional masking" and scaling.
+ *
+ * This routine accumulates contributions from multiple source points per
+ * target point using a prefix-sum encoded stencil.
+ *
+ * If no weights are provided, all source contributions are weighted equally
+ * (unweighted sum).
+ *
+ * This routine can also optionally apply
+ * \ref frac_mask_desc "fractional masking" and scaling.
+ *
+ * The user has to provide the locally available source field. All source field
+ * data required from other processes has to be gathered by the user beforehand
+ * and provided in the dedicated buffers.
+ *
+ * @param[in]  src_fields               Local source field data.\n
+ *                                      dimensions: [collection_size][num_src_fields][local_points].\n
+ *                                      When fractional masking is enabled,
+ *                                      each value must already be
+ *                                      pre-multiplied by the corresponding
+ *                                      fractional mask value
+ *                                      (i.e. `Fs_i * f_i`, not `Fs_i`).
+ * @param[in]  src_frac_masks           Local source fractional mask.\n
+ *                                      (same structure as `src_fields`;
+ *                                       values are expected to be in the range
+ *                                       of `[0.0;1.0]`;
+ *                                       ignored when
+ *                                       `frac_mask_fallback_value` is
+ *                                       \ref YAC_FRAC_MASK_NO_VALUE).
+ * @param[in]  remote_src_fields        Received source field contributions
+ *                                      from other ranks\n
+ *                                      dimensions: [collection_size][required_remote_points].\n
+ *                                      Received source data of all fields of
+ *                                      each collection is expected to be in a
+ *                                      single contiguous buffer, therefore this
+ *                                      argument is missing the "num_src_fields"
+ *                                      dimension.\n
+ *                                      Same pre-multiplication requirement as
+ *                                      `src_fields` applies.
+ * @param[in]  remote_src_frac_masks    Received fractional masks for
+ *                                      remote source data\n
+ *                                      (same structure as `remote_src_fields`;
+ *                                       values are expected to be in the range
+ *                                       of [0.0;1.0];
+ *                                       ignored when
+ *                                       `frac_mask_fallback_value` is
+ *                                       \ref YAC_FRAC_MASK_NO_VALUE).
+ * @param[out] tgt_field                Output buffers.
+ *                                      dimensions: [collection_size][tgt_points].
+ * @param[in]  tgt_pos                  Indices of target points to be computed
+ *                                      (`length = tgt_count`).
+ * @param[in]  tgt_count                Number of target points to be computed.
+ * @param[in]  prefix_num_src_per_tgt   Prefix-sum array encoding the number
+ *                                      of source contributions per target.\n
+ *                                      `Length = tgt_count + 1`\n
+ *                                      Where:
+ *                                      `prefix_num_src_per_tgt[i+1] -
+ *                                      prefix_num_src_per_tgt[i]` gives the
+ *                                      number of sources for i'th target point.
+ * @param[in]  weights                  Interpolation weights for each
+ *                                      source contribution. If NULL, all
+ *                                      contributions are weighted equally
+ *                                      (unweighted sum).
+ * @param[in]  src_field_idx            Source field index for each
+ *                                      contribution.\n
+ *                                      `SIZE_MAX` indicates that the
+ *                                      contribution originates from remote
+ *                                      process gathered in `remote_src_fields`
+ *                                      and `remote_src_frac_masks`
+ * @param[in]  src_idx                  Source index within the chosen
+ *                                      source field.\n
+ *                                      In case of remote data
+ *                                      (`src_field_idx == SIZE_MAX`), it is the
+ *                                      index in the contiguous buffer containing
+ *                                      received data for all source fields of
+ *                                      a collection.
+ * @param[in]  num_src_fields           Number of source fields.
+ * @param[in]  collection_size          Number of field collections.
+ * @param[in]  frac_mask_fallback_value Fallback value, which is applied to a
+ *                                      target point if the sum of associated
+ *                                      fractional mask values is below
+ *                                      \ref FRAC_MASK_TOL, i.e. effectively
+ *                                      zero.\n
+ *                                      Pass \ref YAC_FRAC_MASK_NO_VALUE to
+ *                                      disable fractional masking.
+ * @param[in]  scale_factor             Scaling factor applied to the final
+ *                                      weighted sum.\n
+ *                                      Not applied, if the
+ *                                      `frac_mask_fallback_value` is assigned
+ *                                      to a target.
+ * @param[in]  scale_summand            Summand added to the scaled result.
+ *                                      Not applied, if the
+ *                                      `frac_mask_fallback_value` is assigned
+ *                                      to a target.
+ */
+static inline void compute_tgt_field_stencil(
+  double const * restrict ** src_fields,
+  double const * restrict ** src_frac_masks,
+  double const * restrict * remote_src_fields,
+  double const * restrict * remote_src_frac_masks,
+  double * restrict * tgt_field,
+  size_t const * restrict tgt_pos,
+  size_t tgt_count, size_t const * restrict prefix_num_src_per_tgt,
+  double const * restrict weights,
+  size_t const * restrict src_field_idx,
+  size_t const * restrict src_idx,
+  size_t num_src_fields, size_t collection_size,
+  double frac_mask_fallback_value,
+  double scale_factor, double scale_summand) {
+
+  // return if there is nothing to do
+  if (tgt_count == 0) return;
+
+  // Generate code for target field computation
+  COMPUTE_FIELD(COMPUTE_FIELD_STENCIL_FRAC, COMPUTE_FIELD_STENCIL_NOFRAC)
 }
 
+/**
+ * @brief Copy source field values to target buffers, optionally applying
+ *        \ref frac_mask_desc "fractional masking" and scaling.
+ *
+ * This is the direct (1-to-1, no stencil) variant of
+ * \ref compute_tgt_field_stencil. It is used for interpolation operators that
+ * perform a point-to-point copy (e.g. direct and raw-exchange operators). This
+ * routine will copy the source field values into a buffer whose contents will
+ * then be directly copied to the target field buffers, without any further
+ * processing on the target side. In case scaling and/or fractional masking is
+ * requested, the source field values will be pre-processed before being
+ * copied to the send buffer.
+ *
+ * @param[in]  src_fields               Local source field data.\n
+ *                                      dimensions: [collection_size][num_src_fields][points].\n
+ *                                      When fractional masking is enabled, each
+ *                                      value must already be pre-multiplied
+ *                                      by the corresponding fractional mask
+ *                                      value (i.e. `Fs_i * f_i`, not `Fs_i`).
+ * @param[in]  src_frac_masks           Local source fractional mask.\n
+ *                                      (same structure as `src_fields`;
+ *                                       values are expected to be in the range
+ *                                       of `[0.0;1.0]`;
+ *                                       ignored when
+ *                                       `frac_mask_fallback_value` is
+ *                                       \ref YAC_FRAC_MASK_NO_VALUE).
+ * @param[out] tgt_field                Output buffers.
+ *                                      dimensions: [collection_size * num_src_fields][points].
+ * @param[in]  tgt_buffer_sizes         Byte size of each target field buffer
+ *                                      (`length = num_src_fields`).
+ * @param[in]  num_src_fields           Number of source fields.
+ * @param[in]  collection_size          Number of field collections.
+ * @param[in]  frac_mask_fallback_value Fallback value, which is applied to a
+ *                                      target point if the sum of associated
+ *                                      fractional mask values is below
+ *                                      \ref FRAC_MASK_TOL, i.e. effectively
+ *                                      zero.\n
+ *                                      Pass \ref YAC_FRAC_MASK_NO_VALUE to
+ *                                      disable fractional masking.
+ * @param[in]  scale_factor             Multiplicative scaling factor.\n
+ *                                      Not applied, if the
+ *                                      `frac_mask_fallback_value` is assigned
+ *                                      to a target.
+ * @param[in]  scale_summand            Additive scaling summand.\n
+ *                                      Not applied, if the
+ *                                      `frac_mask_fallback_value` is assigned
+ *                                      to a target.
+ */
+static inline void compute_tgt_field_direct(
+  double const * restrict ** src_fields,
+  double const * restrict ** src_frac_masks,
+  double * restrict * tgt_field,
+  size_t * restrict tgt_buffer_sizes,
+  size_t num_src_fields, size_t collection_size,
+  double frac_mask_fallback_value,
+  double scale_factor, double scale_summand)  {
+
+  // Generate code for target field computation
+  COMPUTE_FIELD(COMPUTE_FIELD_DIRECT_FRAC, COMPUTE_FIELD_DIRECT_NOFRAC)
+}
+
+// Cleanup target field computation macros to avoid pollution of the
+// global namespace.
+#undef COMPUTE_FIELD_STENCIL_FRAC
+#undef COMPUTE_FIELD_STENCIL_NOFRAC
+#undef COMPUTE_FIELD_STENCIL_FRAC_WGT
+#undef COMPUTE_FIELD_STENCIL_FRAC_NOWGT
+#undef COMPUTE_FIELD_STENCIL_NOFRAC_
+#undef COMPUTE_FIELD_DIRECT_NOFRAC
+#undef COMPUTE_FIELD_DIRECT_FRAC
 #undef MULT_ADD
 #undef ADD
 #undef MULT
@@ -371,6 +574,17 @@ static inline void compute_tgt_field(
 #undef COMPUTE_FIELD
 #undef FRAC_MASK_TOL
 
+/**
+ * @brief Assert that a local `with_frac_mask` flag is consistent with the
+ *        `frac_mask_fallback_value` that was passed to the constructor.
+ *
+ * This macro is intended to be placed at the top of execute callbacks that
+ * carry a pre-checked `with_frac_mask` member.  It guards against cases
+ * where a different fallback value is supplied at execution time than was
+ * used when the operator was constructed.
+ *
+ * @param ROUTINE  String literal used in the error message.
+ */
 #define CHECK_WITH_FRAC_MASK(ROUTINE) \
   YAC_ASSERT_F( \
     with_frac_mask == \
@@ -382,7 +596,9 @@ static inline void compute_tgt_field(
     frac_mask_fallback_value, \
     frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE, with_frac_mask)
 
+// -----------------------------------------------------------------------
 // Base assertion macros for interp_grid operations
+// -----------------------------------------------------------------------
 
 #define YAC_INTERP_GRID_ASSERT_F(INTERP_GRID, ROUTINE_NAME, EXP, FMT, ...) \
   YAC_ASSERT_F( \
@@ -409,7 +625,9 @@ static inline void compute_tgt_field(
 #define YAC_INTERP_GRID_FIELD_ASSERT(INTERP_GRID, ROUTINE_NAME, EXP, MSG) \
   YAC_INTERP_GRID_FIELD_ASSERT_F(INTERP_GRID, ROUTINE_NAME, EXP, MSG "%s", "")
 
+// -----------------------------------------------------------------------
 // Validation macros for interp_grid operations
+// -----------------------------------------------------------------------
 
 // Helper macro to check if source fields exist
 #define CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
@@ -454,6 +672,10 @@ static inline void compute_tgt_field(
     INTERP_GRID, ROUTINE_NAME, \
     yac_interp_grid_get_tgt_field_location(INTERP_GRID) == YAC_LOC_CELL, \
     "Expected target fields defined as CELL")
+
+// -----------------------------------------------------------------------
+// Interpolation buffer helpers
+// -----------------------------------------------------------------------
 
 enum yac_interpolation_buffer_type {
   SEND_BUFFER,

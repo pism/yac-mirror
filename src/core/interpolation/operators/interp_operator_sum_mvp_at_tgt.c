@@ -462,7 +462,7 @@ static void yac_interp_operator_sum_mvp_at_tgt_execute(
     sum_mvp_at_tgt->src2tgt, (double const **)src_send_buffer,
     src_recv_buffer, "yac_interp_operator_sum_mvp_at_tgt_execute");
 
-  compute_tgt_field_wgt(
+  compute_tgt_field_stencil(
     (double const * restrict **)src_fields,
     (double const * restrict **)(with_frac_mask?src_frac_masks:NULL),
     (double const * restrict *)src_recv_buffer,
@@ -574,7 +574,7 @@ static void compute_tgt(
   size_t num_src_fields = sum_mvp_at_tgt->num_src_fields;
   double ** src_recv_buffer = sum_mvp_at_tgt->src_recv_data.buffer;
 
-  compute_tgt_field_wgt(
+  compute_tgt_field_stencil(
     (double const * restrict **)(sum_mvp_at_tgt->src_fields),
     (double const * restrict **)(
       with_frac_mask?sum_mvp_at_tgt->src_frac_masks:NULL),

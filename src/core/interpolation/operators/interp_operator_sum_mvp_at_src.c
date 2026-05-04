@@ -429,7 +429,7 @@ static void yac_interp_operator_sum_mvp_at_src_execute(
       sum_mvp_at_src->src2halo, (double const **)temp_src_fields,
       halo_buffers, "yac_interp_operator_sum_mvp_at_src_execute");
 
-    compute_tgt_field_wgt(
+    compute_tgt_field_stencil(
       (double const * restrict **)src_fields,
       (double const * restrict **)(with_frac_mask?src_frac_masks:NULL),
       (double const * restrict *)halo_buffers,
@@ -544,7 +544,7 @@ static void yac_interp_operator_sum_mvp_at_src_execute_put(
 
   double ** results = sum_mvp_at_src->result_data.buffer;
 
-  compute_tgt_field_wgt(
+  compute_tgt_field_stencil(
     (double const * restrict **)src_fields,
     (double const * restrict **)(with_frac_mask?src_frac_masks:NULL),
     (double const * restrict *)halo_buffers,
