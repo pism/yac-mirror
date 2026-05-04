@@ -135,12 +135,17 @@ int main(void) {
         double ** src_fields_ptr = &src_field;
         double * tgt_field_buf = NULL;
 
-        if (is_tgt)
+        if (is_tgt){
           tgt_field_buf =
             xmalloc(grid_data.num_vertices * sizeof(*tgt_field_buf));
-        else
+          for(size_t j = 0; j < grid_data.num_vertices; ++j)
+            tgt_field_buf[j] = -42.;
+        }else{
           src_field =
             xmalloc(grid_data.num_vertices * sizeof(*src_field));
+          for(size_t j = 0; j < grid_data.num_vertices; ++j)
+            src_field[j] = -666.;
+        }
 
         yac_interpolation_execute(interpolation, &src_fields_ptr, &tgt_field_buf);
 
@@ -435,6 +440,8 @@ int main(void) {
         if (is_tgt) {
           tgt_field_buf =
             xmalloc(grid_data.num_vertices * sizeof(*tgt_field_buf));
+          for(size_t j = 0; j<grid_data.num_vertices; ++j)
+            tgt_field_buf[j] = -42;
           double * ref_tgt_field =
             xmalloc(grid_data.num_vertices * sizeof(*ref_tgt_field));
           for (size_t j = 0; j < grid_data.num_vertices; ++j)
@@ -539,13 +546,19 @@ int main(void) {
         }
 
         if (is_tgt)
-          for (size_t c = 0; c < collection_size; ++c)
+          for (size_t c = 0; c < collection_size; ++c){
             tgt_data[c] =
               xmalloc(grid_data.num_vertices * sizeof(*tgt_data[c]));
+            for(size_t j = 0; j<grid_data.num_vertices; ++j)
+              tgt_data[c][j] = -42;
+          }
         else
-          for (size_t c = 0; c < collection_size; ++c)
+          for (size_t c = 0; c < collection_size; ++c){
             src_data[c][0] =
               xmalloc(grid_data.num_vertices * sizeof(*src_data[c][0]));
+            for(size_t j = 0; j<grid_data.num_vertices; ++j)
+              src_data[c][0][j] = -666;
+          }
 
         yac_interpolation_execute(interpolation, src_data, tgt_data);
 
