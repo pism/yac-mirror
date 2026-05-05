@@ -57,15 +57,11 @@ static int yac_param_list_get_sub_by_index(
     sub_param,
     "ERROR(yac_param_list_get_sub_by_index): "
     "sub_param is NULL");
-  if (idx >= self->size) {
-    char msg[ERROR_BUF_SIZE];
-    snprintf(msg, sizeof(msg),
-      "idx %zu exceeds list size (%zu) for parameter '%s'",
-      idx, self->size, self->name);
-    yac_param_set_error(msg);
-    *sub_param = NULL;
-    return 1;
-  }
+  *sub_param = NULL;
+  YAC_PARAM_ASSERT(
+    idx < self->size,
+    "idx %zu exceeds list size (%zu) for parameter '%s'",
+    idx, self->size, self->name);
   *sub_param = self->params[idx];
   return 0;
 }
@@ -82,11 +78,8 @@ static int yac_param_list_append(
   void *new_element = NULL;
   struct yac_param *new_param = NULL;
   int ret = self->default_factory(&new_element, &new_param);
-  if (ret != 0 || !new_param) {
-    yac_param_set_error(
-      "default_factory failed");
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    (ret == 0) && new_param, "default_factory failed");
 
   size_t n = self->size;
   self->params =

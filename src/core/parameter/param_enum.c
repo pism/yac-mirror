@@ -50,14 +50,10 @@ static int yac_param_enum_set_scalar_int(
   struct yac_param_enum *self =
     (struct yac_param_enum *)param;
   // Check if value is valid in enum_table
-  if (yac_name_type_pair_get_name(
-        self->enum_table, self->enum_table_size, value) == NULL) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "value %d is not a valid enum for parameter '%s'", value, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    yac_name_type_pair_get_name(
+      self->enum_table, self->enum_table_size, value) != NULL,
+    "value %d is not a valid enum for parameter '%s'", value, self->name);
   *(self->value_ptr) = value;
   self->is_defined = 1;
   return 0;
@@ -69,24 +65,16 @@ static int yac_param_enum_set_scalar(
   UNUSED(source);
   struct yac_param_enum *self =
     (struct yac_param_enum *)param;
-  if (!value_str) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "No value provided for enum parameter '%s'", self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    value_str,
+    "No value provided for enum parameter '%s'", self->name);
   int value =
     yac_name_type_pair_get_type(
       self->enum_table, self->enum_table_size, value_str);
-  if (value == INT_MAX) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "'%s' is not a valid enum name for parameter '%s'",
-      value_str, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    value != INT_MAX,
+    "'%s' is not a valid enum name for parameter '%s'",
+    value_str, self->name);
   *(self->value_ptr) = value;
   self->is_defined = 1;
   return 0;
@@ -101,14 +89,10 @@ static int yac_param_enum_get_scalar_int(
   YAC_ASSERT(
     value,
     "ERROR(yac_param_enum_get_scalar_int): value is NULL");
-  if (!self->has_default && !self->is_defined) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "value for parameter '%s' is undefined, user must set it first",
-      self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    self->has_default || self->is_defined,
+    "value for parameter '%s' is undefined, user must set it first",
+    self->name);
   *value = *(self->value_ptr);
   return 0;
 }
@@ -119,14 +103,10 @@ static int yac_param_enum_get_scalar(
   UNUSED(source);
   const struct yac_param_enum *self =
     (const struct yac_param_enum *)param;
-  if (!self->has_default && !self->is_defined) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "value for parameter '%s' is undefined, user must set it first",
-      self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    self->has_default || self->is_defined,
+    "value for parameter '%s' is undefined, user must set it first",
+    self->name);
   int value = *(self->value_ptr);
   const char *name =
     yac_name_type_pair_get_name(self->enum_table, self->enum_table_size, value);
@@ -137,13 +117,9 @@ static int yac_param_enum_get_scalar(
   YAC_ASSERT(
     buf, "ERROR(yac_param_enum_get_scalar): buf is NULL");
   int n = snprintf(buf, buflen, "%s", name);
-  if ((n < 0) || ((size_t)n >= buflen)) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "buffer too small for value '%s' of parameter '%s'", name, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    (n >= 0) && ((size_t)n < buflen),
+    "buffer too small for value '%s' of parameter '%s'", name, self->name);
   return 0;
 }
 

@@ -48,14 +48,10 @@ static int yac_param_int_set_scalar_int(
   UNUSED(source);
   struct yac_param_int *self =
     (struct yac_param_int *)param;
-  if ((value < self->value_min) || (value > self->value_max)) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "value %d out of range [%d, %d] for parameter '%s'",
-      value, self->value_min, self->value_max, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    (value >= self->value_min) && (value <= self->value_max),
+    "value %d out of range [%d, %d] for parameter '%s'",
+    value, self->value_min, self->value_max, self->name);
   *(self->value_ptr) = value;
   self->is_defined = 1;
   return 0;
@@ -66,23 +62,15 @@ static int yac_param_int_set_scalar(
   enum yac_param_source source) {
   struct yac_param_int *self =
     (struct yac_param_int *)param;
-  if (!value_str) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "No value provided for int parameter '%s'", self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    value_str,
+    "No value provided for int parameter '%s'", self->name);
   char *endptr = NULL;
   long value = strtol(value_str, &endptr, 10);
 
-  if ((endptr == value_str) || (*endptr != '\0')) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "'%s' is not a valid int for parameter '%s'", value_str, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    (endptr != value_str) && (*endptr == '\0'),
+    "'%s' is not a valid int for parameter '%s'", value_str, self->name);
   // Use int-based setter for range check and assignment
   return
     yac_param_int_set_scalar_int(param, (int)value, source);
@@ -97,14 +85,10 @@ static int yac_param_int_get_scalar_int(
   YAC_ASSERT(
     value,
     "ERROR(yac_param_int_get_scalar_int): value is NULL");
-  if (!self->has_default && !self->is_defined) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "value for parameter '%s' is undefined, has to be set first",
-      self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    self->has_default || self->is_defined,
+    "value for parameter '%s' is undefined, has to be set first",
+    self->name);
   *value = *(self->value_ptr);
   return 0;
 }
@@ -118,16 +102,12 @@ static int yac_param_int_get_scalar(
   YAC_ASSERT(
     buf, "ERROR(yac_param_int_get_scalar): buf is NULL");
   int n = snprintf(buf, buflen, "%d", value);
-  if ((n < 0) || ((size_t)n >= buflen)) {
-    const struct yac_param_int *self =
-      (const struct yac_param_int *)param;
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "buffer too small for value %d of parameter '%s'",
-      value, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  const struct yac_param_int *self =
+    (const struct yac_param_int *)param;
+  YAC_PARAM_ASSERT(
+    (n >= 0) && ((size_t)n < buflen),
+    "buffer too small for value %d of parameter '%s'",
+    value, self->name);
   return 0;
 }
 

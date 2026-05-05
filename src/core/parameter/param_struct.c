@@ -73,12 +73,8 @@ static int yac_param_struct_get_sub_by_name(
       *sub_param = self->subparams[i];
     }
   }
-  if (ret) {
-    char msg[ERROR_BUF_SIZE];
-    snprintf(msg, sizeof(msg),
-      "subparam '%s' not found in param '%s'", name, self->name);
-    yac_param_set_error(msg);
-  }
+  YAC_PARAM_ASSERT(
+    ret == 0, "subparam '%s' not found in param '%s'", name, self->name);
   return ret;
 }
 
@@ -89,16 +85,12 @@ static int yac_param_struct_get_sub_by_index(
     (struct yac_param_struct *)param;
   YAC_ASSERT(
     sub_param,
-    "ERROR(yac_param_struct_get_sub_by_name): "
+    "ERROR(yac_param_struct_get_sub_by_index): "
     "sub_param is NULL");
-  if (idx >= self->subparam_count) {
-    char msg[ERROR_BUF_SIZE];
-    snprintf(msg, sizeof(msg),
-      "idx %zu exceeds subparameter count (%zu) for parameter '%s'",
-      idx, self->subparam_count, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    idx < self->subparam_count,
+    "idx %zu exceeds subparameter count (%zu) for parameter '%s'",
+    idx, self->subparam_count, self->name);
   *sub_param = self->subparams[idx];
   return 0;
 }

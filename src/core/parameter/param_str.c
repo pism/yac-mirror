@@ -68,46 +68,32 @@ static int yac_param_str_set_scalar(
 
   // Check if value_str is NULL
   if (!value_str) {
-    if (self->allow_NULL) {
-      free(*self->value_ptr);
-      *self->value_ptr = NULL;
-      self->is_defined = 1;
-      return 0;
-    } else {
-      char msg[ERROR_BUF_SIZE];
-      snprintf(msg, sizeof(msg),
-        "NULL value not allowed for parameter '%s'", self->name);
-      yac_param_set_error(msg);
-      return 1;
-    }
+    YAC_PARAM_ASSERT(
+      self->allow_NULL,
+      "NULL value not allowed for parameter '%s'", self->name);
+    free(*self->value_ptr);
+    *self->value_ptr = NULL;
+    self->is_defined = 1;
+    return 0;
   }
   size_t len = strlen(value_str);
 
   // Check if empty string is allowed
   if (len == 0) {
-    if (self->allow_empty) {
-      free(*self->value_ptr);
-      *self->value_ptr = xstrdup(value_str);
-      self->is_defined = 1;
-      return 0;
-    } else {
-      char msg[ERROR_BUF_SIZE];
-      snprintf(msg, sizeof(msg),
-        "empty string not allowed for parameter '%s'", self->name);
-      yac_param_set_error(msg);
-      return 1;
-    }
+    YAC_PARAM_ASSERT(
+      self->allow_empty,
+      "empty string not allowed for parameter '%s'", self->name);
+    free(*self->value_ptr);
+    *self->value_ptr = xstrdup(value_str);
+    self->is_defined = 1;
+    return 0;
   }
 
   // Check if string length exceeds max_str_len
-  if (len > self->max_str_len) {
-    char msg[ERROR_BUF_SIZE];
-    snprintf(msg, sizeof(msg),
-      "string length %zu exceeds max_str_len %zu for parameter '%s'",
-      len, self->max_str_len, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    len <= self->max_str_len,
+    "string length %zu exceeds max_str_len %zu for parameter '%s'",
+    len, self->max_str_len, self->name);
   free(*self->value_ptr);
   *self->value_ptr = xstrdup(value_str);
   self->is_defined = 1;
@@ -124,47 +110,31 @@ static int yac_param_str_get_scalar(
     buf, "ERROR(yac_param_str_get_scalar): buf is NULL");
 
   // Check if value is defined (either has default or has been set)
-  if (!self->has_default && !self->is_defined) {
-    char msg[ERROR_BUF_SIZE];
-    snprintf(msg, sizeof(msg),
-      "value for parameter '%s' is undefined, user must set it first",
-      self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    self->has_default || self->is_defined,
+    "value for parameter '%s' is undefined, user must set it first",
+    self->name);
 
   // If value is NULL, check if NULL is allowed
   if (!*self->value_ptr) {
-    if (!self->allow_NULL) {
-      char msg[ERROR_BUF_SIZE];
-      snprintf(msg, sizeof(msg),
-        "NULL value not allowed for parameter '%s'", self->name);
-      yac_param_set_error(msg);
-      return 1;
-    }
+    YAC_PARAM_ASSERT(
+      self->allow_NULL,
+      "NULL value not allowed for parameter '%s'", self->name);
     if (buflen > 0) buf[0] = '\0';
     return 0;
   }
   size_t len = strlen(*self->value_ptr);
 
   // Check if empty string is allowed
-  if (len == 0 && !self->allow_empty) {
-    char msg[ERROR_BUF_SIZE];
-    snprintf(msg, sizeof(msg),
-      "empty string not allowed for parameter '%s'", self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    (len > 0) || self->allow_empty,
+    "empty string not allowed for parameter '%s'", self->name);
 
   // Check if buffer is large enough for the string value
-  if (len + 1 > buflen) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "buffer too small for value of parameter '%s'",
-      self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    len + 1 <= buflen,
+    "buffer too small for value of parameter '%s'",
+    self->name);
 
   // Copy the string value to the buffer (len + 1 <= buflen is guaranteed above)
   memcpy(buf, *self->value_ptr, len + 1);

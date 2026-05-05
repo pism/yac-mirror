@@ -63,23 +63,15 @@ static int yac_param_bool_set_scalar(
   UNUSED(source);
   struct yac_param_bool *self =
     (struct yac_param_bool *)param;
-  if (value_str == NULL) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "No value provided for boolean parameter '%s'", self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    value_str,
+    "No value provided for boolean parameter '%s'", self->name);
   int value =
     yac_name_type_pair_get_type(bool_table, BOOL_TABLE_SIZE, value_str);
-  if (value == INT_MAX) {
-    char msg[ERROR_BUF_SIZE];
-    snprintf(msg, sizeof(msg),
-      "'%s' is not a valid bool value for parameter '%s'",
-      value_str, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    value != INT_MAX,
+    "'%s' is not a valid bool value for parameter '%s'",
+    value_str, self->name);
   *(self->value_ptr) = value;
   self->is_defined = 1;
   return 0;
@@ -92,14 +84,10 @@ static int yac_param_bool_get_scalar(
   const struct yac_param_bool *self =
     (const struct yac_param_bool *)param;
   if (!self || !self->value_ptr || !buf) return 1;
-  if (!self->has_default && !self->is_defined) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "value for parameter '%s' is undefined, user must set it first",
-      self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    self->has_default || self->is_defined,
+    "value for parameter '%s' is undefined, user must set it first",
+    self->name);
   // Use yac_name_type_pair_get_name to get the canonical string for the value
   const char *str =
     yac_name_type_pair_get_name(
@@ -110,13 +98,9 @@ static int yac_param_bool_get_scalar(
   YAC_ASSERT(
     str, "ERROR(yac_param_bool_get_scalar): buf is NULL");
   int n = snprintf(buf, buflen, "%s", str);
-  if (n < 0 || (size_t)n >= buflen) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "buffer too small for value '%s' of parameter '%s'", str, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    (n >= 0) && ((size_t)n < buflen),
+    "buffer too small for value '%s' of parameter '%s'", str, self->name);
   return 0;
 }
 
@@ -142,14 +126,10 @@ static int yac_param_bool_get_scalar_int(
   YAC_ASSERT(
     value, "ERROR(yac_param_bool_get_scalar): "
     "value is NULL");
-  if (!self->has_default && !self->is_defined) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "value for parameter '%s' is undefined, user must set it first",
-      self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    self->has_default || self->is_defined,
+    "value for parameter '%s' is undefined, user must set it first",
+    self->name);
   *value = *(self->value_ptr);
   return 0;
 }

@@ -81,11 +81,8 @@ int yac_param_get_sub_by_name(
   YAC_ASSERT(
     sub_param,
     "ERROR(yac_param_get_sub_by_name): sub_param is NULL");
-  if (!param) {
-    yac_param_set_error("param is NULL");
-    *sub_param = NULL;
-    return -1;
-  }
+  *sub_param = NULL;
+  YAC_PARAM_ASSERT(param, "param is NULL");
   YAC_ASSERT_F(param->vtable && param->vtable->get_sub_by_name,
     "ERROR(yac_param_get_sub_by_name): "
     "vtable or get_sub_by_name is NULL for parameter '%s'",
@@ -100,11 +97,8 @@ int yac_param_get_sub_by_index(
   YAC_ASSERT(
     sub_param,
     "ERROR(yac_param_get_sub_by_index): sub_param is NULL");
-  if (!param) {
-    yac_param_set_error("param is NULL");
-    *sub_param = NULL;
-    return -1;
-  }
+  *sub_param = NULL;
+  YAC_PARAM_ASSERT(param, "param is NULL");
   YAC_ASSERT_F(param->vtable && param->vtable->get_sub_by_index,
     "ERROR(yac_param_get_sub_by_index): "
     "vtable or get_sub_by_index is NULL for parameter '%s'",
@@ -116,11 +110,8 @@ int yac_param_get_sub_by_index(
 int yac_param_append(
   struct yac_param *param,
   struct yac_param **sub_param) {
-  if (!param) {
-    yac_param_set_error(
-      "unsupported operation for empty parameter");
-    return -1;
-  }
+  YAC_PARAM_ASSERT(
+    param, "unsupported operation for empty parameter");
   YAC_ASSERT_F(param->vtable && param->vtable->append,
     "ERROR(yac_param_append): "
     "vtable or append is NULL for parameter '%s'",
@@ -132,11 +123,8 @@ int yac_param_append(
 int yac_param_set_scalar(
   struct yac_param *param, const char *value_str,
   enum yac_param_source source) {
-  if (!param) {
-    yac_param_set_error(
-      "unsupported operation for empty parameter");
-    return -1;
-  }
+  YAC_PARAM_ASSERT(
+    param, "unsupported operation for empty parameter");
   YAC_ASSERT_F(param->vtable && param->vtable->set_scalar,
     "ERROR(yac_param_set_scalar): "
     "vtable or set_scalar is NULL for parameter '%s'",
@@ -148,12 +136,9 @@ int yac_param_set_scalar(
 int yac_param_get_scalar(
   const struct yac_param *param, char *buf, size_t buflen,
   enum yac_param_source source) {
-  if (!param) {
-    yac_param_set_error(
-      "unsupported operation for empty parameter");
-    if (buf && buflen) buf[0] = '\0';
-    return -1;
-  }
+  if (!param && buf && buflen) buf[0] = '\0';
+  YAC_PARAM_ASSERT(
+    param, "unsupported operation for empty parameter");
   YAC_ASSERT_F(param->vtable && param->vtable->get_scalar,
     "ERROR(yac_param_get_scalar): "
     "vtable or get_scalar is NULL for parameter '%s'",
@@ -165,92 +150,65 @@ int yac_param_get_scalar(
 int yac_param_set_scalar_int(
   struct yac_param *param, int value,
   enum yac_param_source source) {
-  if (!param) {
-    yac_param_set_error(
-      "unsupported operation for empty parameter");
-    return -1;
-  }
-  if (!param->vtable || !param->vtable->set_scalar_int) {
-    yac_param_set_error(
-      "not supported by this parameter");
-    return -1;
-  }
+  YAC_PARAM_ASSERT(
+    param, "unsupported operation for empty parameter");
+  YAC_PARAM_ASSERT(
+    param->vtable && param->vtable->set_scalar_int,
+    "not supported by this parameter");
   return param->vtable->set_scalar_int(param, value, source);
 }
 
 int yac_param_set_scalar_dble(
   struct yac_param *param, double value,
   enum yac_param_source source) {
-  if (!param) {
-    yac_param_set_error(
-      "unsupported operation for empty parameter");
-    return -1;
-  }
-  if (!param->vtable || !param->vtable->set_scalar_dble) {
-    yac_param_set_error(
-      "not supported by this parameter");
-    return -1;
-  }
+  YAC_PARAM_ASSERT(
+    param, "unsupported operation for empty parameter");
+  YAC_PARAM_ASSERT(
+    param->vtable && param->vtable->set_scalar_dble,
+    "not supported by this parameter");
   return param->vtable->set_scalar_dble(param, value, source);
 }
 
 int yac_param_get_scalar_int(
   const struct yac_param *param, int *value,
   enum yac_param_source source) {
-  if (!param) {
-    yac_param_set_error(
-      "unsupported operation for empty parameter");
-    return -1;
-  }
-  if (!param->vtable || !param->vtable->get_scalar_int) {
-    yac_param_set_error(
-      "not supported by this parameter");
-    return -1;
-  }
+  YAC_PARAM_ASSERT(
+    param, "unsupported operation for empty parameter");
+  YAC_PARAM_ASSERT(
+    param->vtable && param->vtable->get_scalar_int,
+    "not supported by this parameter");
   return param->vtable->get_scalar_int(param, value, source);
 }
 
 int yac_param_get_scalar_dble(
   const struct yac_param *param, double *value,
   enum yac_param_source source) {
-  if (!param) {
-    yac_param_set_error(
-      "unsupported operation for empty parameter");
-    return -1;
-  }
-  if (!param->vtable || !param->vtable->get_scalar_dble) {
-    yac_param_set_error(
-      "not supported by this parameter");
-    return -1;
-  }
+  YAC_PARAM_ASSERT(
+    param, "unsupported operation for empty parameter");
+  YAC_PARAM_ASSERT(
+    param->vtable && param->vtable->get_scalar_dble,
+    "not supported by this parameter");
   return param->vtable->get_scalar_dble(param, value, source);
 }
 
 // Error handling and cleanup
 
-static char *get_error_buf(void) {
-  return error_buf;
+void yac_param_get_error_buffer(char **buffer, size_t *buffer_size) {
+  if (buffer) *buffer = error_buf;
+  if (buffer_size) *buffer_size = ERROR_BUF_SIZE;
 }
 
 int yac_param_parse_dble(
   const char *value_str, const char *param_name, double *value) {
-  if (!value_str) {
-    char msg[ERROR_BUF_SIZE];
-    snprintf(msg, sizeof(msg),
-      "No value provided for parameter '%s'", param_name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    value_str,
+    "No value provided for parameter '%s'", param_name);
   char *endptr = NULL;
   *value = strtod(value_str, &endptr);
-  if ((endptr == value_str) || (*endptr != '\0')) {
-    char msg[ERROR_BUF_SIZE];
-    snprintf(msg, sizeof(msg),
-      "'%s' is not a valid double for parameter '%s'",
-      value_str, param_name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    (endptr != value_str) && (*endptr == '\0'),
+    "'%s' is not a valid double for parameter '%s'",
+    value_str, param_name);
   return 0;
 }
 
@@ -276,14 +234,10 @@ int yac_param_format_scalar_dble(
     buf,
     "ERROR(yac_param_format_scalar_dble): buf is NULL");
 
-  if (buflen < MIN_BUF_LEN) {
-    char msg[ERROR_BUF_SIZE];
-    snprintf(msg, sizeof(msg),
-      "buffer too small for %s of parameter '%s' (need at least %d bytes)",
-      value_desc, param_name, MIN_BUF_LEN);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    buflen >= MIN_BUF_LEN,
+    "buffer too small for %s of parameter '%s' (need at least %d bytes)",
+    value_desc, param_name, MIN_BUF_LEN);
 
   // Print with the highest significant-digit precision that still fits.
   int ret = 1;
@@ -300,16 +254,9 @@ int yac_param_format_scalar_dble(
   return ret;
 }
 
-void yac_param_set_error(const char *msg) {
-  char *buf = get_error_buf();
-  if (buf && msg) {
-    snprintf(buf, ERROR_BUF_SIZE, "%s", msg);
-  }
-}
-
-
 const char *yac_param_get_last_error(void) {
-  char *buf = get_error_buf();
+  char *buf = NULL;
+  yac_param_get_error_buffer(&buf, NULL);
   return buf ? buf : "";
 }
 

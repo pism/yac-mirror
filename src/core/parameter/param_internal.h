@@ -6,6 +6,7 @@
 #define YAC_PARAM_INTERNAL_H
 
 #include <stddef.h>
+#include <stdio.h>
 #include "parameter/param.h"
 
 struct yac_param;
@@ -58,7 +59,21 @@ struct yac_param_vtable {
                          enum yac_param_source source);
 };
 
-void yac_param_set_error(const char *msg);
+void yac_param_get_error_buffer(char **buffer, size_t *buffer_size);
+
+#define YAC_PARAM_ASSERT(COND, ...) do { \
+  if (!(COND)) { \
+    char *yac_param_error_buffer_ = NULL; \
+    size_t yac_param_error_buffer_size_ = 0; \
+    yac_param_get_error_buffer( \
+      &yac_param_error_buffer_, &yac_param_error_buffer_size_); \
+    if (yac_param_error_buffer_ && (yac_param_error_buffer_size_ > 0)) { \
+      snprintf(yac_param_error_buffer_, yac_param_error_buffer_size_, \
+              __VA_ARGS__); \
+    } \
+    return 1; \
+  } \
+} while (0)
 
 /**
  * Parse a double from @p value_str.

@@ -53,31 +53,19 @@ static int yac_param_dble_set_scalar_dble(
   UNUSED(source);
   struct yac_param_dble *self =
     (struct yac_param_dble *)param;
-  if (!self->allow_nan && isnan(value)) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "value %g is not allowed (NaN) for parameter '%s'",
-      value, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
-  if (!self->allow_inf && isinf(value)) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "value %g is not allowed (Inf) for parameter '%s'",
-      value, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
-  if (!isnan(value) && !isinf(value) &&
-      (value < self->value_min || value > self->value_max)) {
-    char msg[ERROR_BUF_SIZE];
-    snprintf(msg, sizeof(msg),
-      "value %g out of range [%g, %g] for parameter '%s'",
-      value, self->value_min, self->value_max, self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    self->allow_nan || !isnan(value),
+    "value %g is not allowed (NaN) for parameter '%s'",
+    value, self->name);
+  YAC_PARAM_ASSERT(
+    self->allow_inf || !isinf(value),
+    "value %g is not allowed (Inf) for parameter '%s'",
+    value, self->name);
+  YAC_PARAM_ASSERT(
+    isnan(value) || isinf(value) ||
+      ((value >= self->value_min) && (value <= self->value_max)),
+    "value %g out of range [%g, %g] for parameter '%s'",
+    value, self->value_min, self->value_max, self->name);
   *(self->value_ptr) = value;
   self->is_defined = 1;
   return 0;
@@ -104,14 +92,10 @@ static int yac_param_dble_get_scalar_dble(
   YAC_ASSERT(
     value,
     "ERROR(yac_param_dble_get_scalar_dble): value is NULL");
-  if (!self->has_default && !self->is_defined) {
-    char msg[128];
-    snprintf(msg, sizeof(msg),
-      "value for parameter '%s' is undefined, user must set it first",
-      self->name);
-    yac_param_set_error(msg);
-    return 1;
-  }
+  YAC_PARAM_ASSERT(
+    self->has_default || self->is_defined,
+    "value for parameter '%s' is undefined, user must set it first",
+    self->name);
   *value = *(self->value_ptr);
   return 0;
 }

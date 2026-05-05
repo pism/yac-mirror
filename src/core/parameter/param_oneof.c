@@ -66,22 +66,17 @@ static int yac_param_oneof_get_sub_by_index(
     "ERROR(yac_param_oneof_get_sub_by_index): "
     "sub_param is NULL");
 
-  if (idx != 0) {
-    yac_param_set_error(
-      "idx out of bounds for oneof parameter");
-    *sub_param = NULL;
-    return 1;
-  }
+  *sub_param = NULL;
+
+  YAC_PARAM_ASSERT(
+    idx == 0,
+    "idx out of bounds for oneof parameter");
 
   if (!self->is_defined) {
     int err = self->default_factory(
       NULL, self->obj, &self->subparam, &self->is_default);
-    if (err != 0) {
-      yac_param_set_error(
-        "failed to create default oneof subparameter");
-      *sub_param = NULL;
-      return 1;
-    }
+    YAC_PARAM_ASSERT(
+      err == 0, "failed to create default oneof subparameter");
     self->is_defined = 1;
   }
 
@@ -106,16 +101,11 @@ static int yac_param_oneof_get_sub_by_name(
   // Only allow setting once
   if (self->is_defined) {
 
-    if (strcmp(
-      name, yac_param_get_name(self->subparam)) != 0) {
-      char msg[ERROR_BUF_SIZE];
-      snprintf(msg, sizeof(msg),
-        "oneof parameter '%s' already set to '%s', cannot set to '%s'",
-        self->name, yac_param_get_name(self->subparam),
-        name);
-      yac_param_set_error(msg);
-      return 1;
-    }
+    YAC_PARAM_ASSERT(
+      strcmp(name, yac_param_get_name(self->subparam)) == 0,
+      "oneof parameter '%s' already set to '%s', cannot set to '%s'",
+      self->name, yac_param_get_name(self->subparam),
+      name);
   } else {
 
     // Not set yet, use factory to create subparam for the given name
@@ -123,14 +113,10 @@ static int yac_param_oneof_get_sub_by_name(
       self->default_factory(
         name, self->obj, &self->subparam, &self->is_default);
 
-    if (err != 0) {
-      char msg[ERROR_BUF_SIZE];
-      snprintf(msg, sizeof(msg),
-        "dynamic subparam with  name '%s' creation failed for "
-        "paramter name '%s'", name, self->name);
-      yac_param_set_error(msg);
-      return 1;
-    }
+    YAC_PARAM_ASSERT(
+      err == 0,
+      "dynamic subparam with  name '%s' creation failed for "
+      "paramter name '%s'", name, self->name);
     self->is_defined = 1;
   }
   *sub_param = self->subparam;

@@ -112,7 +112,7 @@ static int oneof_factory(
 
   if (type == INT_MAX) {
     // Unsupported subparam name
-    yac_param_set_error("unsupported subparam name");
+    YAC_PARAM_ASSERT(0, "unsupported subparam name");
     return 1;
   }
 
@@ -1749,61 +1749,61 @@ static void utest_null_param_interfaces(void) {
   struct yac_param *sub_param = (void*)0x1;
   ret = yac_param_get_sub_by_name(
     null_param, "foo", &sub_param);
-  if (ret != -1)
-    PUT_ERR("get_sub_by_name(NULL) should return -1");
+  if (ret != 1)
+    PUT_ERR("get_sub_by_name(NULL) should return 1");
 
   // get_sub_by_index
   sub_param = (void*)0x1;
   ret = yac_param_get_sub_by_index(
     null_param, 0, &sub_param);
-  if (ret != -1)
-    PUT_ERR("get_sub_by_index(NULL) should return -1");
+  if (ret != 1)
+    PUT_ERR("get_sub_by_index(NULL) should return 1");
 
   // append
   sub_param = NULL;
   ret = yac_param_append(null_param, &sub_param);
-  if (ret != -1)
-    PUT_ERR("append(NULL) should return -1");
+  if (ret != 1)
+    PUT_ERR("append(NULL) should return 1");
 
   // set_scalar
   ret =
     yac_param_set_scalar(
       null_param, "42", YAC_PARAM_SOURCE_UI);
-  if (ret != -1)
-    PUT_ERR("set_scalar(NULL) should return -1");
+  if (ret != 1)
+    PUT_ERR("set_scalar(NULL) should return 1");
 
   // get_scalar
   strcpy(buf, "garbage");
   ret = yac_param_get_scalar(
     null_param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
-  if (ret != -1 || buf[0] != '\0')
-    PUT_ERR("get_scalar(NULL) should return -1, buf=\0");
+  if (ret != 1 || buf[0] != '\0')
+    PUT_ERR("get_scalar(NULL) should return 1, buf=\0");
 
   // set_scalar_int
   ret = yac_param_set_scalar_int(
     null_param, 42, YAC_PARAM_SOURCE_UI);
-  if (ret != -1)
-    PUT_ERR("set_scalar_int(NULL) should return -1");
+  if (ret != 1)
+    PUT_ERR("set_scalar_int(NULL) should return 1");
 
   // set_scalar_dble
   ret = yac_param_set_scalar_dble(
     null_param, 3.14, YAC_PARAM_SOURCE_UI);
-  if (ret != -1)
-    PUT_ERR("set_scalar_dble(NULL) should return -1");
+  if (ret != 1)
+    PUT_ERR("set_scalar_dble(NULL) should return 1");
 
   // get_scalar_int
   i_val = 42;
   ret = yac_param_get_scalar_int(
     null_param, &i_val, YAC_PARAM_SOURCE_UI);
-  if (ret != -1)
-    PUT_ERR("get_scalar_int(NULL) should return -1");
+  if (ret != 1)
+    PUT_ERR("get_scalar_int(NULL) should return 1");
 
   // get_scalar_dble
   d_val = 3.14;
   ret = yac_param_get_scalar_dble(
     null_param, &d_val, YAC_PARAM_SOURCE_UI);
-  if (ret != -1)
-    PUT_ERR("get_scalar_dble(NULL) should return -1");
+  if (ret != 1)
+    PUT_ERR("get_scalar_dble(NULL) should return 1");
 
   // destroy (should not crash)
   yac_param_delete(null_param);
@@ -2750,8 +2750,8 @@ static int dummy_sub_factory(
     default:
       free(dummy_sub);
       dummy_sub = NULL;
-      yac_param_set_error(
-        "ERROR(dummy_sub_factory): unknown option type");
+      YAC_PARAM_ASSERT(
+        0, "ERROR(dummy_sub_factory): unknown option type");
       break;
   }
 
