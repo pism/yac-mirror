@@ -78,7 +78,7 @@
  *   CF  -> WNF [label="w/o frac masking"];
  *   WF  -> WFW  [label="weighted sum"];
  *   WF  -> WFNW [label="unweighted sum"];
- *   WNF -> WNF_;
+ *   WNF -> WNF_ [label="weighted or unweighted sum"];
  * }
  * \enddot
  *
@@ -118,14 +118,13 @@
 // Post-processing scale macros applied to the final result.
 //------------------------------------------------------------------------------
 
-//! No scaling: SCALE(x) = x
+//! No scaling: \f$f(x) = x\f$
 #define NO_SCALING(RESULT) (RESULT)
-//! Multiplicative scaling: SCALE(x) = x * scale_factor
+//! Multiplicative scaling: \f$f(x) = a * x\f$
 #define MULT(RESULT) ((RESULT) * scale_factor)
-//! Additive scaling: SCALE(x) = x + scale_summand
+//! Additive scaling: \f$f(x) = x + b\f$
 #define ADD(RESULT) ((RESULT) + scale_summand)
-//! Combined multiplicative and additive scaling:
-//!   SCALE(x) = x * scale_factor + scale_summand
+//! Combined multiplicative and additive scaling: \f$f(x) = a * x + b\f$
 #define MULT_ADD(RESULT) ((RESULT) * scale_factor + scale_summand)
 
 /**
@@ -134,16 +133,41 @@
  */
 #define FRAC_MASK_TOL (1e-12)
 
-// Weighted + fractional masking.
-// NOTE: src_field_data is expected to hold Fs_i * f_i (field pre-multiplied
-//       by the fractional mask); frac_mask_data holds f_i alone.
-// Accumulates result  = sum(Fs_i * f_i * w_i)
-//             fws     = sum(f_i * w_i)   (frac-weighted weight sum = f')
-//             ws      = sum(w_i)          (plain weight sum = s)
-// and writes  Ft = result/fws * ws,  or the fallback if fws ~= 0.
-// This correctly reduces to Ft = sum(Fs_i * w_i) when all f_i = 1,
-// even when sum(w_i) != 1 (e.g. conservative interpolation at boundary
-// cells with partial source coverage).
+//------------------------------------------------------------------------------
+// Inner kernels for target field computation
+//------------------------------------------------------------------------------
+
+/**
+ * Weighted + fractional masking.
+ *
+ * For each target point, the kernel accumulates:
+ * \f[
+ *   result = \sum_i (F_{s,i} f_i w_i), \qquad
+ *   fws = \sum_i (f_i w_i), \qquad
+ *   ws = \sum_i w_i.
+ * \f]
+ *
+ * It then writes:
+ * \f[
+ *   F_t =
+ *   \begin{cases}
+ *     result / fws \cdot ws, & |fws| > \text{FRAC\_MASK\_TOL}, \\
+ *     fallback, & \text{otherwise}.
+ *   \end{cases}
+ * \f]
+ * where \f$fallback\f$ is `frac_mask_fallback_value`.
+ *
+ * If \f$f_i = 1\f$ for all \f$i\f$, this reduces to:
+ * \f[
+ *   F_t = \sum_i (F_{s,i} w_i),
+ * \f]
+ * including cases with \f$\sum_i w_i \ne 1\f$ (e.g. conservative
+ * interpolation at boundary cells with partial source coverage).
+ *
+ * @remark `src_field_data` is expected to hold \f$F_{s,i} f_i\f$
+ *         (field pre-multiplied by the fractional mask);
+ *         `frac_mask_data` holds \f$f_i\f$.
+ */
 #define COMPUTE_FIELD_STENCIL_FRAC_WGT(TGT_POS, WEIGHT, SCALE) \
   { \
     for (size_t l = 0; l < collection_size; ++l) { \
@@ -188,16 +212,30 @@
     } \
   }
 
-// Unweighted + fractional masking  (implicit w_i = 1 for all i).
-// NOTE: src_field_data is expected to hold Fs_i * f_i (field pre-multiplied
-//       by the fractional mask); frac_mask_data holds f_i alone.
-// Accumulates result = sum(Fs_i * f_i)
-//             fws    = sum(f_i)   (= f')
-// and writes  Ft = result/fws,  or the fallback if fws ~= 0.
-// No weight_sum correction is needed because sum(w_i) = N when all
-// weights are 1, and the unweighted formula already normalises by N
-// implicitly (both numerator and denominator contain the same N
-// implicit factors).
+/**
+ * Unweighted + fractional masking (implicit \f$w_i = 1\f$).
+ *
+ * For each target point, the kernel accumulates:
+ * \f[
+ *   result = \sum_i (F_{s,i} f_i), \qquad
+ *   fws = \sum_i f_i, \qquad
+ *   N = \#\{i\}.
+ * \f]
+ *
+ * It then writes:
+ * \f[
+ *   F_t =
+ *   \begin{cases}
+ *     result / fws \cdot N, & |fws| > \text{FRAC\_MASK\_TOL}, \\
+ *     fallback, & \text{otherwise}.
+ *   \end{cases}
+ * \f]
+ * where \f$fallback\f$ is `frac_mask_fallback_value`.
+ *
+ * @remark `src_field_data` is expected to hold \f$F_{s,i} f_i\f$
+ *         (field pre-multiplied by the fractional mask);
+ *         `frac_mask_data` holds \f$f_i\f$.
+ */
 #define COMPUTE_FIELD_STENCIL_FRAC_NOWGT(TGT_POS, SCALE) \
   { \
     for (size_t l = 0; l < collection_size; ++l) { \
@@ -242,7 +280,23 @@
     } \
   }
 
-// No fractional masking: plain (weighted or unweighted) sum.
+/**
+ * No fractional masking: plain weighted or unweighted sum.
+ *
+ * For each target point, the kernel accumulates:
+ * \f[
+ *   result = \sum_i (F_{s,i} w_i).
+ * \f]
+ * with \f$w_i =\f$ `weights[k]` in the weighted case and
+ * \f$w_i = 1\f$ in the unweighted case.
+ *
+ * It then writes:
+ * \f[
+ *   F_t = result.
+ * \f]
+ * followed by the configured post-processing scale operation
+ * `SCALE(result)`.
+ */
 #define COMPUTE_FIELD_STENCIL_NOFRAC_(TGT_POS, WEIGHT, SCALE) \
   { \
     for (size_t l = 0; l < collection_size; ++l) { \
@@ -272,37 +326,26 @@
     } \
   }
 
-// Top-level frac/nofrac dispatch; selects the correct inner kernel.
-#define COMPUTE_FIELD_STENCIL_FRAC(SCALE) \
-  { \
-    if (weights != NULL) { \
-      if (tgt_pos != NULL) \
-        COMPUTE_FIELD_STENCIL_FRAC_WGT(tgt_pos[i], weights[k], SCALE) \
-      else \
-        COMPUTE_FIELD_STENCIL_FRAC_WGT(i, weights[k], SCALE) \
-    } else { \
-      if (tgt_pos != NULL) \
-        COMPUTE_FIELD_STENCIL_FRAC_NOWGT(tgt_pos[i], SCALE) \
-      else \
-        COMPUTE_FIELD_STENCIL_FRAC_NOWGT(i, SCALE) \
-    } \
-  }
-
-#define COMPUTE_FIELD_STENCIL_NOFRAC(SCALE) \
-  { \
-    if (weights != NULL) { \
-      if (tgt_pos != NULL) \
-        COMPUTE_FIELD_STENCIL_NOFRAC_(tgt_pos[i], weights[k], SCALE) \
-      else \
-        COMPUTE_FIELD_STENCIL_NOFRAC_(i, weights[k], SCALE) \
-    } else { \
-      if (tgt_pos != NULL) \
-        COMPUTE_FIELD_STENCIL_NOFRAC_(tgt_pos[i], 1.0, SCALE) \
-      else \
-        COMPUTE_FIELD_STENCIL_NOFRAC_(i, 1.0, SCALE) \
-    } \
-  }
-
+/**
+ * Direct copy with fractional masking.
+ *
+ * For each collection \f$l\f$, source field \f$j\f$, and target index
+ * \f$k\f$, this kernel writes:
+ * \f[
+ *   F_t(l,j,k) =
+ *   \begin{cases}
+ *     \operatorname{SCALE}\!\left(\dfrac{F_s(l,j,k)}{f(l,j,k)}\right),
+ *       & |f(l,j,k)| > \text{FRAC\_MASK\_TOL}, \\
+ *     fallback, & \text{otherwise},
+ *   \end{cases}
+ * \f]
+ * where \f$f(l,j,k)\f$ is `src_frac_masks[i][j][k]` and
+ * \f$fallback\f$ is `frac_mask_fallback_value`.
+ *
+ * @remark `src_fields` is expected to contain \f$F_s \cdot f\f$
+ *         (pre-multiplied by the fractional mask), so division by
+ *         \f$f\f$ reconstructs \f$F_s\f$ before applying `SCALE`.
+ */
 #define COMPUTE_FIELD_DIRECT_FRAC(SCALE) \
   { \
     for (size_t i = 0; i < collection_size; ++i) { \
@@ -329,6 +372,18 @@
     } \
   }
 
+/**
+ * Direct copy without fractional masking.
+ *
+ * For each collection \f$l\f$, source field \f$j\f$, and target index
+ * \f$k\f$, this kernel performs:
+ * \f[
+ *   F_t(l,j,k) = \operatorname{SCALE}(F_s(l,j,k)).
+ * \f]
+ *
+ * Implementation-wise, the full field is copied first and then the scaling
+ * operation is applied element-wise in parallel.
+ */
 #define COMPUTE_FIELD_DIRECT_NOFRAC(SCALE) \
   { \
     for (size_t i = 0; i < collection_size; ++i) { \
@@ -348,8 +403,54 @@
     } \
   }
 
+//------------------------------------------------------------------------------
+// Master dispatch macros for target field computation
+//------------------------------------------------------------------------------
+
 /**
- * Master dispatch:
+ * Stencil-based target field computation with fractional masking.
+ *
+ * This macro dispatches between the weighted and unweighted cases, as well as
+ * between explicit and implicit target indexing.
+ */
+#define COMPUTE_FIELD_STENCIL_FRAC(SCALE) \
+  { \
+    if (weights != NULL) { \
+      if (tgt_pos != NULL) \
+        COMPUTE_FIELD_STENCIL_FRAC_WGT(tgt_pos[i], weights[k], SCALE) \
+      else \
+        COMPUTE_FIELD_STENCIL_FRAC_WGT(i, weights[k], SCALE) \
+    } else { \
+      if (tgt_pos != NULL) \
+        COMPUTE_FIELD_STENCIL_FRAC_NOWGT(tgt_pos[i], SCALE) \
+      else \
+        COMPUTE_FIELD_STENCIL_FRAC_NOWGT(i, SCALE) \
+    } \
+  }
+
+/**
+ * Stencil-based target field computation without fractional masking.
+ *
+ * This macro dispatches between the weighted and unweighted cases, as well as
+ * between explicit and implicit target indexing.
+ */
+#define COMPUTE_FIELD_STENCIL_NOFRAC(SCALE) \
+  { \
+    if (weights != NULL) { \
+      if (tgt_pos != NULL) \
+        COMPUTE_FIELD_STENCIL_NOFRAC_(tgt_pos[i], weights[k], SCALE) \
+      else \
+        COMPUTE_FIELD_STENCIL_NOFRAC_(i, weights[k], SCALE) \
+    } else { \
+      if (tgt_pos != NULL) \
+        COMPUTE_FIELD_STENCIL_NOFRAC_(tgt_pos[i], 1.0, SCALE) \
+      else \
+        COMPUTE_FIELD_STENCIL_NOFRAC_(i, 1.0, SCALE) \
+    } \
+  }
+
+/**
+ * Main dispatch:
  * Determines whether to apply fractional masking based on the validity of
  * `frac_mask_fallback_value`, and then selects the appropriate scaling variant
  * based on the values of `scale_factor` and `scale_summand`.
