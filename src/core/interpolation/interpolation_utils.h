@@ -216,8 +216,9 @@
         for (size_t i = 0; i < tgt_count; ++i) { \
           double result = 0.0; \
           double frac_weight_sum = 0.0; \
+          size_t const k_start = prefix_num_src_per_tgt[i]; \
           size_t const k_bound = prefix_num_src_per_tgt[i+1]; \
-          for (size_t k = prefix_num_src_per_tgt[i]; k < k_bound; ++k) { \
+          for (size_t k = k_start; k < k_bound; ++k) { \
             double const * restrict frac_mask_data; \
             double const * restrict src_field_data; \
             if (src_field_idx[k] == SIZE_MAX) { \
@@ -231,9 +232,10 @@
             result += src_field_data[src_idx[k]]; \
             frac_weight_sum += frac_mask_data[src_idx[k]]; \
           } \
+          double const weight_sum = (double)(k_bound - k_start); \
           curr_tgt_field[(TGT_POS)] = \
             (fabs(frac_weight_sum) > FRAC_MASK_TOL)? \
-              (SCALE(result / frac_weight_sum)): \
+              (SCALE(result / frac_weight_sum * weight_sum)): \
               frac_mask_fallback_value; \
         } \
       } \
