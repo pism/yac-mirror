@@ -55,6 +55,7 @@ if(YAC_ENABLE_OPENMP)
 endif()
 
 yac_add_test(NAME "test_core_version")
+yac_add_test(NAME "test_param")
 
 add_subdirectory(grids)
 add_subdirectory(interpolation)

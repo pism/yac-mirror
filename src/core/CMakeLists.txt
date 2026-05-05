@@ -108,17 +108,17 @@ add_library(
   interpolation/methods/interp_method_nnn.c
   interpolation/methods/interp_method_spmap.c
   interpolation/methods/interp_method_utils.c
-  interpolation/methods/config/interp_method_config_param.c
-  interpolation/methods/config/interp_method_config_param_bool.c
-  interpolation/methods/config/interp_method_config_param_angle.c
-  interpolation/methods/config/interp_method_config_param_dble.c
-  interpolation/methods/config/interp_method_config_param_distance.c
-  interpolation/methods/config/interp_method_config_param_enum.c
-  interpolation/methods/config/interp_method_config_param_int.c
-  interpolation/methods/config/interp_method_config_param_list.c
-  interpolation/methods/config/interp_method_config_param_oneof.c
-  interpolation/methods/config/interp_method_config_param_str.c
-  interpolation/methods/config/interp_method_config_param_struct.c
+  parameter/param.c
+  parameter/param_bool.c
+  parameter/param_angle.c
+  parameter/param_dble.c
+  parameter/param_distance.c
+  parameter/param_enum.c
+  parameter/param_int.c
+  parameter/param_list.c
+  parameter/param_oneof.c
+  parameter/param_str.c
+  parameter/param_struct.c
   interpolation/operators/interp_operator.c
   interpolation/operators/interp_operator_direct.c
   interpolation/operators/interp_operator_direct_mf.c

@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef INTERP_METHOD_CONFIG_PARAM_ENUM_H
-#define INTERP_METHOD_CONFIG_PARAM_ENUM_H
+#ifndef YAC_PARAM_ENUM_H
+#define YAC_PARAM_ENUM_H
 
-#include "interp_method_config_param_internal.h"
+#include "param_internal.h"
 #include "utils_common.h"
 #include <stddef.h>
 
@@ -37,9 +37,9 @@
  *                        user must set it before getting
  * @return                New parameter handle
  */
-struct yac_interp_method_config_param *yac_interp_method_config_param_enum_new(
+struct yac_param *yac_param_enum_new(
   const char *name, int *value_ptr, int default_value,
   struct yac_name_type_pair const *enum_table,
   size_t enum_table_size, int has_default, int is_defined);
 
-#endif // INTERP_METHOD_CONFIG_PARAM_ENUM_H
+#endif // YAC_PARAM_ENUM_H

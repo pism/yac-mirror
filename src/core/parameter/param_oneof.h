@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef INTERP_METHOD_CONFIG_PARAM_ONEOF_H
-#define INTERP_METHOD_CONFIG_PARAM_ONEOF_H
+#ifndef YAC_PARAM_ONEOF_H
+#define YAC_PARAM_ONEOF_H
 
-#include "interpolation/methods/config/interp_method_config_param.h"
+#include "parameter/param.h"
 
 
 /**
@@ -13,21 +13,21 @@
  *        associated object for a oneof parameter.
  *
  * The function must allocate and return both a new object (void*) and its
- * associated yac_interp_method_config_param pointer. The object is the user data,
+ * associated yac_param pointer. The object is the user data,
  * the parameter is the config param object for that subparameter.
  *
  * @param name        Name of the subparameter to create. If NULL, the
  *                    factory must create the default selection.
  * @param[out] obj    Pointer to the new object (void*)
- * @param[out] param  Pointer to the new yac_interp_method_config_param*
+ * @param[out] param  Pointer to the new yac_param*
  * @param[out] is_default  Flag (int) indicating if this is the default
  *                         subparameter
  * @return 0 on success, nonzero on error
  */
-typedef int (*yac_interp_method_config_param_oneof_factory_ptr)(
+typedef int (*yac_param_oneof_factory_ptr)(
   const char *name,
   void **obj,
-  struct yac_interp_method_config_param **param,
+  struct yac_param **param,
   int *is_default);
 
 /**
@@ -57,11 +57,11 @@ typedef int (*yac_interp_method_config_param_oneof_factory_ptr)(
  *                        provided); ignored otherwise.
  * @return Pointer to new one-of struct parameter object, or NULL on error
  */
-struct yac_interp_method_config_param * yac_interp_method_config_param_oneof_new(
+struct yac_param * yac_param_oneof_new(
   const char *name,
-  yac_interp_method_config_param_oneof_factory_ptr default_factory,
+  yac_param_oneof_factory_ptr default_factory,
   void **obj,
-  struct yac_interp_method_config_param *subparam,
+  struct yac_param *subparam,
   int subparam_is_default);
 
-#endif // INTERP_METHOD_CONFIG_PARAM_ONEOF_H
+#endif // YAC_PARAM_ONEOF_H

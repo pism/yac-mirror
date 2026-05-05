@@ -2,63 +2,63 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef INTERP_METHOD_CONFIG_PARAM_INTERNAL_H
-#define INTERP_METHOD_CONFIG_PARAM_INTERNAL_H
+#ifndef YAC_PARAM_INTERNAL_H
+#define YAC_PARAM_INTERNAL_H
 
 #include <stddef.h>
-#include "interpolation/methods/config/interp_method_config_param.h"
+#include "parameter/param.h"
 
-struct yac_interp_method_config_param;
+struct yac_param;
 
-struct yac_interp_method_config_param_vtable {
+struct yac_param_vtable {
 
   // General parameter operations
-  enum yac_interp_method_config_param_type (*get_type)(
-    const struct yac_interp_method_config_param *param);
-  int (*is_default)(const struct yac_interp_method_config_param *param);
-  const char *(*get_name)(const struct yac_interp_method_config_param *param);
+  enum yac_param_type (*get_type)(
+    const struct yac_param *param);
+  int (*is_default)(const struct yac_param *param);
+  const char *(*get_name)(const struct yac_param *param);
 
   // Destructor
-  void (*delete)(struct yac_interp_method_config_param *param);
+  void (*delete)(struct yac_param *param);
 
   // For struct and list parameters, get the number of subparameters
   // and their names
-  int (*get_sub_count)(const struct yac_interp_method_config_param *param,
+  int (*get_sub_count)(const struct yac_param *param,
                        size_t *count);
-  int (*get_sub_by_name)(const struct yac_interp_method_config_param *param,
+  int (*get_sub_by_name)(const struct yac_param *param,
                          const char *name,
-                         struct yac_interp_method_config_param **sub_param);
-  int (*get_sub_by_index)(struct yac_interp_method_config_param *param, size_t idx,
-                          struct yac_interp_method_config_param **sub_param);
+                         struct yac_param **sub_param);
+  int (*get_sub_by_index)(struct yac_param *param, size_t idx,
+                          struct yac_param **sub_param);
 
   // For list parameters, manipulate the elements
-  int (*append)(struct yac_interp_method_config_param *param,
-                struct yac_interp_method_config_param **sub_param);
+  int (*append)(struct yac_param *param,
+                struct yac_param **sub_param);
 
   // For scalar parameters, set/get the value as a string
-  int (*set_scalar)(struct yac_interp_method_config_param *param,
+  int (*set_scalar)(struct yac_param *param,
                     const char *value_str,
-                    enum yac_interp_method_config_param_source source);
-  int (*get_scalar)(const struct yac_interp_method_config_param *param,
+                    enum yac_param_source source);
+  int (*get_scalar)(const struct yac_param *param,
                     char *buf, size_t buflen,
-                    enum yac_interp_method_config_param_source source);
+                    enum yac_param_source source);
 
   // Optional: set/get as int/double (only if supported by parameter)
-  int (*set_scalar_int)(struct yac_interp_method_config_param *param,
+  int (*set_scalar_int)(struct yac_param *param,
                         int value,
-                        enum yac_interp_method_config_param_source source);
-  int (*set_scalar_dble)(struct yac_interp_method_config_param *param,
+                        enum yac_param_source source);
+  int (*set_scalar_dble)(struct yac_param *param,
                          double value,
-                         enum yac_interp_method_config_param_source source);
-  int (*get_scalar_int)(const struct yac_interp_method_config_param *param,
+                         enum yac_param_source source);
+  int (*get_scalar_int)(const struct yac_param *param,
                         int *value,
-                        enum yac_interp_method_config_param_source source);
-  int (*get_scalar_dble)(const struct yac_interp_method_config_param *param,
+                        enum yac_param_source source);
+  int (*get_scalar_dble)(const struct yac_param *param,
                          double *value,
-                         enum yac_interp_method_config_param_source source);
+                         enum yac_param_source source);
 };
 
-void yac_interp_method_config_param_set_error(const char *msg);
+void yac_param_set_error(const char *msg);
 
 /**
  * Parse a double from @p value_str.
@@ -68,7 +68,7 @@ void yac_interp_method_config_param_set_error(const char *msg);
  * @param value       receives the parsed double on success
  * @return            0 on success, 1 on parse error (error message is set)
  */
-int yac_interp_method_config_param_parse_dble(
+int yac_param_parse_dble(
   const char *value_str, const char *param_name, double *value);
 
 /**
@@ -84,7 +84,7 @@ int yac_interp_method_config_param_parse_dble(
  *         that still fits into the buffer, but will fail if the buffer is too
  *         small to hold the shortest possible representation of the value.
  */
-int yac_interp_method_config_param_format_scalar_dble(
+int yac_param_format_scalar_dble(
   char *buf, size_t buflen, double value, const char *value_desc,
   const char *param_name);
 
@@ -138,7 +138,7 @@ double yac_deg_to_rad(double deg, char const * param_name);
  */
 double yac_rad_to_deg(double rad, char const * param_name);
 
-#define YAC_INTERP_METHOD_CONFIG_PARAM_CHECK_BASIC(CALLER) \
+#define YAC_PARAM_CHECK_BASIC(CALLER) \
   YAC_ASSERT(name, "ERROR(" CALLER "): name is NULL"); \
   YAC_ASSERT(name[0] != '\0', "ERROR(" CALLER "): name is empty string"); \
   YAC_ASSERT_F( \
@@ -146,4 +146,4 @@ double yac_rad_to_deg(double rad, char const * param_name);
 
 #define ERROR_BUF_SIZE (256)
 
-#endif // INTERP_METHOD_CONFIG_PARAM_INTERNAL_H
+#endif // YAC_PARAM_INTERNAL_H

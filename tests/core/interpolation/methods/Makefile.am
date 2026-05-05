@@ -5,8 +5,7 @@ endif
 
 TEST_EXTENSIONS = .x .sh
 
-test_PROGRAMS_ = \
-    test_interp_method_config_param.x
+test_PROGRAMS_ =
 
 # Build test programs:
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)

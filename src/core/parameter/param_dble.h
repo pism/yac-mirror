@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef INTERP_METHOD_CONFIG_PARAM_DBLE_H
-#define INTERP_METHOD_CONFIG_PARAM_DBLE_H
+#ifndef YAC_PARAM_DBLE_H
+#define YAC_PARAM_DBLE_H
 
-#include "interp_method_config_param.h"
+#include "param.h"
 
 /**
  * @brief Create a double parameter
@@ -24,9 +24,9 @@
  *                   must set it before getting
  * @return Pointer to new parameter handle
  */
-struct yac_interp_method_config_param *yac_interp_method_config_param_dble_new(
+struct yac_param *yac_param_dble_new(
   const char *name, double *value_ptr, double default_value,
   double value_min, double value_max, int allow_nan, int allow_inf,
   int has_default, int is_defined);
 
-#endif // INTERP_METHOD_CONFIG_PARAM_DBLE_H
+#endif // YAC_PARAM_DBLE_H

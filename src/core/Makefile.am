@@ -47,6 +47,29 @@ libyac_core_a_SOURCES = \
     location.c \
     location.h \
     mergesort.c \
+    parameter/param.c \
+    parameter/param.h \
+    parameter/param_internal.h \
+    parameter/param_bool.c \
+    parameter/param_bool.h \
+    parameter/param_dble.c \
+    parameter/param_dble.h \
+    parameter/param_angle.c \
+    parameter/param_angle.h \
+    parameter/param_distance.c \
+    parameter/param_distance.h \
+    parameter/param_enum.c \
+    parameter/param_enum.h \
+    parameter/param_int.c \
+    parameter/param_int.h \
+    parameter/param_list.c \
+    parameter/param_list.h \
+    parameter/param_oneof.c \
+    parameter/param_oneof.h \
+    parameter/param_str.c \
+    parameter/param_str.h \
+    parameter/param_struct.c \
+    parameter/param_struct.h \
     point_selection.c \
     point_selection.h \
     proc_sphere_part.c \

@@ -2,20 +2,20 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef INTERP_METHOD_CONFIG_PARAM_DISTANCE_H
-#define INTERP_METHOD_CONFIG_PARAM_DISTANCE_H
+#ifndef YAC_PARAM_DISTANCE_H
+#define YAC_PARAM_DISTANCE_H
 
-#include "interp_method_config_param.h"
+#include "param.h"
 
 /**
  * @brief Create a distance parameter (stored in radians)
  *
  * Special handling of the 'source' parameter:
  *   - For all setters/getters,
- *     - If `source` == \ref YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE_PARSER,
+ *     - If `source` == \ref YAC_PARAM_SOURCE_PARSER,
  *       the value is expected/provided in degrees and is converted
  *       to/from radians internally.
- *     - If `source` == \ref YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE_UI, the value
+ *     - If `source` == \ref YAC_PARAM_SOURCE_UI, the value
  *       is expected/provided in radians (no conversion).
  *
  * @param name Name of the parameter
@@ -36,9 +36,9 @@
  *
  * @return Pointer to new parameter handle
  */
-struct yac_interp_method_config_param *
-  yac_interp_method_config_param_distance_new(
+struct yac_param *
+  yac_param_distance_new(
   const char *name, double *value_ptr, double default_value,
   double value_min, double value_max, int has_default, int is_defined);
 
-#endif // INTERP_METHOD_CONFIG_PARAM_DISTANCE_H
+#endif // YAC_PARAM_DISTANCE_H

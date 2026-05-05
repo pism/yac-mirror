@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef INTERP_METHOD_CONFIG_PARAM_STRUCT_H
-#define INTERP_METHOD_CONFIG_PARAM_STRUCT_H
+#ifndef YAC_PARAM_STRUCT_H
+#define YAC_PARAM_STRUCT_H
 
-#include "interpolation/methods/config/interp_method_config_param.h"
+#include "parameter/param.h"
 
 
 /**
@@ -16,7 +16,7 @@
  * children.
  *
  * The subparams array must contain pointers to already-allocated parameter
- * objects (e.g., created with yac_interp_method_config_param_int_new, etc).
+ * objects (e.g., created with yac_param_int_new, etc).
  * Ownership of the subparams is transferred to the struct parameter: they will
  * be deleted when the struct parameter is deleted.
  *
@@ -26,9 +26,9 @@
  * @param subparam_count Number of subparameters in the array
  * @return Pointer to new struct parameter object
  */
-struct yac_interp_method_config_param * yac_interp_method_config_param_struct_new(
+struct yac_param * yac_param_struct_new(
   const char *name,
-  struct yac_interp_method_config_param **subparams,
+  struct yac_param **subparams,
   size_t subparam_count);
 
-#endif // INTERP_METHOD_CONFIG_PARAM_STRUCT_H
+#endif // YAC_PARAM_STRUCT_H

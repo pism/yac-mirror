@@ -24,6 +24,7 @@ test_PROGRAMS_ = \
     test_loncxlatc.x \
     test_loncxlonc.x \
     test_mergesort.x \
+    test_param.x \
     test_partial_areas.x \
     test_point_in_cell.x \
     test_point_sphere_part.x \

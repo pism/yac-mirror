@@ -2,11 +2,11 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-//#ifndef INTERP_METHOD_CONFIG_PARAM_BOOL_H
-#ifndef INTERP_METHOD_CONFIG_PARAM_BOOL_H
-#define INTERP_METHOD_CONFIG_PARAM_BOOL_H
+//#ifndef YAC_PARAM_BOOL_H
+#ifndef YAC_PARAM_BOOL_H
+#define YAC_PARAM_BOOL_H
 
-#include "interp_method_config_param.h"
+#include "param.h"
 
 /**
  * @brief Create a bool parameter (backed by int)
@@ -22,8 +22,8 @@
  *                   must set it before getting
  * @return Pointer to new parameter handle
  */
-struct yac_interp_method_config_param * yac_interp_method_config_param_bool_new(
+struct yac_param * yac_param_bool_new(
   const char *name, int *value_ptr, int default_value, int has_default,
   int is_defined);
 
-#endif // INTERP_METHOD_CONFIG_PARAM_BOOL_H
+#endif // YAC_PARAM_BOOL_H

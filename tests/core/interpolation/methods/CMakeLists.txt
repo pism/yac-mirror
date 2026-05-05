@@ -74,6 +74,3 @@ yac_add_test(
   LINK yaxt::yaxt_c
   MPI_PROCS 1
 )
-yac_add_test(
-  NAME "test_interp_method_config_param"
-)

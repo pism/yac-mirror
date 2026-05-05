@@ -2,29 +2,33 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef INTERP_METHOD_CONFIG_PARAM_H
-#define INTERP_METHOD_CONFIG_PARAM_H
+#ifndef YAC_PARAM_H
+#define YAC_PARAM_H
 
 #include <stddef.h>
 
 /**
- * \defgroup interp_method_config_param_group Interpolation Method Configuration Parameters
+ * \file param.h
+ * \brief Public interface for YAC parameters
+ * \see \ref yac_param_group
+ */
+
+/**
+ * \defgroup yac_param_group YAC Parameters
  *
- * \brief Generic, type-safe parameter interface for interpolation method
- *        configuration in YAC.
+ * \brief Generic, type-safe parameter interface for YAC.
  *
- * \section icparam_overview Overview
+ * \section yac_param_overview Overview
  *
- * The interpolation method configuration parameter API provides an abstract,
- * type-safe interface for representing, accessing, and manipulating
- * configuration parameters of interpolation methods. Parameters can be
- * scalars (integer, double, boolean, string, enum, distance, angle), ordered
- * lists, fixed-field structs, or one-of discriminated unions. All parameter
- * handles are opaque and managed by the library.
+ * The YAC parameter API provides an abstract, type-safe interface for
+ * representing, accessing, and manipulating named parameters. Parameters can
+ * be scalars (integer, double, boolean, string, enum, distance, angle),
+ * ordered lists, fixed-field structs, or one-of discriminated unions. All
+ * parameter handles are opaque and managed by the library.
  *
- * The central (base) type is \ref yac_interp_method_config_param.
+ * The central (base) type is \ref yac_param.
  *
- * \section icparam_constructors Parameter constructors
+ * \section yac_param_constructors Parameter constructors
  *
  * Various parameter types are supported, each with its own constructor
  * function. These constructors allocate and initialize parameter objects,
@@ -34,61 +38,61 @@
  *
  * | Constructor | Notes |
  * |-------------|-------|
- * | \ref yac_interp_method_config_param_int_new      | Integer value |
- * | \ref yac_interp_method_config_param_dble_new     | Double value |
- * | \ref yac_interp_method_config_param_bool_new     | Boolean value |
- * | \ref yac_interp_method_config_param_str_new      | String value |
- * | \ref yac_interp_method_config_param_enum_new     | Enumeration value |
- * | \ref yac_interp_method_config_param_distance_new | Non-negative distance |
- * | \ref yac_interp_method_config_param_angle_new    | Angle; values are wrapped to \f$[-\pi, \pi)\f$; used for coordinate definition |
+ * | \ref yac_param_int_new      | Integer value |
+ * | \ref yac_param_dble_new     | Double value |
+ * | \ref yac_param_bool_new     | Boolean value |
+ * | \ref yac_param_str_new      | String value |
+ * | \ref yac_param_enum_new     | Enumeration value |
+ * | \ref yac_param_distance_new | Non-negative distance |
+ * | \ref yac_param_angle_new    | Angle; values are wrapped to \f$[-\pi, \pi)\f$; used for coordinate definition |
  *
  * @remark Distances and angles are internally stored in radians. When
  *         setting/getting these parameters, the `source` argument controls
- *         unit conversion (see @ref yac_interp_method_config_param_source).
+ *         unit conversion (see @ref yac_param_source).
  *
  * \subsection icparam_composite_factories Composite parameter constructors
  *
  * | Constructor | Notes |
  * |-------------|-------|
- * | \ref yac_interp_method_config_param_struct_new | Bundles named sub-parameters |
- * | \ref yac_interp_method_config_param_oneof_new  | Discriminated union |
- * | \ref yac_interp_method_config_param_list_new   | Growable list; `NULL`-terminated |
+ * | \ref yac_param_struct_new | Bundles named sub-parameters |
+ * | \ref yac_param_oneof_new  | Discriminated union |
+ * | \ref yac_param_list_new   | Growable list; `NULL`-terminated |
  *
  * \section icparam_access Accessing and modifying parameter functions
  *
  * | Function | Notes |
  * |----------|-------|
- * | \ref yac_interp_method_config_param_get_type         | Get \ref yac_interp_method_config_param_type "parameter type" |
- * | \ref yac_interp_method_config_param_is_default       | Check if parameter is at default value |
- * | \ref yac_interp_method_config_param_get_name         | Get parameter name (if any) |
- * | \ref yac_interp_method_config_param_get_sub_count    | Get number of subparameters (for struct/list/oneof) |
- * | \ref yac_interp_method_config_param_get_sub_by_name  | Get subparameter by name (for struct/oneof) |
- * | \ref yac_interp_method_config_param_get_sub_by_index | Get subparameter by index (for struct/list/oneof) |
- * | \ref yac_interp_method_config_param_append           | Append new subparameter to list parameter |
- * | \ref yac_interp_method_config_param_set_scalar       | Set scalar parameter value from string |
- * | \ref yac_interp_method_config_param_get_scalar       | Get scalar parameter value as string |
- * | \ref yac_interp_method_config_param_set_scalar_int   | Set scalar parameter value as int |
- * | \ref yac_interp_method_config_param_get_scalar_int   | Get scalar parameter value as int |
- * | \ref yac_interp_method_config_param_set_scalar_dble  | Set scalar parameter value as double |
- * | \ref yac_interp_method_config_param_get_scalar_dble  | Get scalar parameter value as double |
+ * | \ref yac_param_get_type         | Get \ref yac_param_type "parameter type" |
+ * | \ref yac_param_is_default       | Check if parameter is at default value |
+ * | \ref yac_param_get_name         | Get parameter name (if any) |
+ * | \ref yac_param_get_sub_count    | Get number of subparameters (for struct/list/oneof) |
+ * | \ref yac_param_get_sub_by_name  | Get subparameter by name (for struct/oneof) |
+ * | \ref yac_param_get_sub_by_index | Get subparameter by index (for struct/list/oneof) |
+ * | \ref yac_param_append           | Append new subparameter to list parameter |
+ * | \ref yac_param_set_scalar       | Set scalar parameter value from string |
+ * | \ref yac_param_get_scalar       | Get scalar parameter value as string |
+ * | \ref yac_param_set_scalar_int   | Set scalar parameter value as int |
+ * | \ref yac_param_get_scalar_int   | Get scalar parameter value as int |
+ * | \ref yac_param_set_scalar_dble  | Set scalar parameter value as double |
+ * | \ref yac_param_get_scalar_dble  | Get scalar parameter value as double |
  *
  * \section icparam_errors Error handling
  *
  * All API functions return `0` on success and a nonzero value on error.
  * The per-thread error message can be retrieved with
- * \ref yac_interp_method_config_param_get_last_error.
+ * \ref yac_param_get_last_error.
  *
  * \section icparam_lifetime Ownership and lifetime
  *
  * Scalar parameters do **not** own the data they point to. The caller
  * must ensure the backing storage outlives the parameter. Composite
  * parameters (struct, list, oneof) take ownership of their sub-parameter
- * objects and delete them when \ref yac_interp_method_config_param_delete is
+ * objects and delete them when \ref yac_param_delete is
  * called on the parent.
  *
  * \section icparam_example Example
  *
- * \dontinclude test_interp_method_config_param.c
+ * \dontinclude test_param.c
  *
  * The following example demonstrates how to use the parameter API to build a
  * parameter tree for a hypothetical interpolation method configuration struct,
@@ -110,8 +114,8 @@
  * Makes use of the \ref yac_name_type_pair type, which allows to associate
  * multiple names with each sub-parameter type.
  *
- * \skip struct yac_name_type_pair dummy_option_types
- * \until sizeof(dummy_option_types)
+ * \skip DEF_NAME_TYPE_PAIRS
+ * \until DEF_NAME_TYPE_PAIR(b, DUMMY_OPTION_B));
  *
  * __Default values for the parameters:__
  *
@@ -142,13 +146,13 @@
  * (which is converted to radians internally):
  *
  * \skip dist_param
- * \until YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE
+ * \until YAC_PARAM_SOURCE
  *
  * Setting the `sub` field to the `dummy_sub_b` variant and setting its `name`
  * parameter to `"test_name"`:
  *
  * \skip sub_param
- * \until YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE
+ * \until YAC_PARAM_SOURCE
  *
  * __Accessing data through the generic interface:__
  *
@@ -159,7 +163,7 @@
  *
  * __Deleting the parameter tree:__
  *
- * \skipline yac_interp_method_config_param_delete
+ * \skipline yac_param_delete
  *
  * __Print state of the `dummy_config` object after modifications:__
  *
@@ -169,37 +173,37 @@
  */
 
 // Opaque handle for a parameter (scalar, struct, or list)
-struct yac_interp_method_config_param;
+struct yac_param;
 
 //! Parameter type for generic configuration interface.
-enum yac_interp_method_config_param_type {
+enum yac_param_type {
   //! Uninitialized or error state
-  YAC_INTERP_METHOD_CONFIG_PARAM_TYPE_INVALID = 0,
+  YAC_PARAM_TYPE_INVALID = 0,
   //! No value (used for optional/absent parameters)
-  YAC_INTERP_METHOD_CONFIG_PARAM_TYPE_EMPTY,
+  YAC_PARAM_TYPE_EMPTY,
   //! Single typed value (e.g., int, double, string, enum)
-  YAC_INTERP_METHOD_CONFIG_PARAM_TYPE_SCALAR,
+  YAC_PARAM_TYPE_SCALAR,
   //! Named, fixed set of subparameters
-  YAC_INTERP_METHOD_CONFIG_PARAM_TYPE_STRUCT,
+  YAC_PARAM_TYPE_STRUCT,
   //! Ordered, growable list of subparameters
-  YAC_INTERP_METHOD_CONFIG_PARAM_TYPE_LIST
+  YAC_PARAM_TYPE_LIST
 };
 
 /**
  * @brief Source of value for set/get operations
  *        (relevant for distance/angle parameters)
  */
-enum yac_interp_method_config_param_source {
+enum yac_param_source {
   /**
    * Getter/setter is called by the parser;
    * values are in external (parser) units (e.g., degrees)
    */
-  YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE_PARSER = 0,
+  YAC_PARAM_SOURCE_PARSER = 0,
   /**
    * Getter/setter is called by the UI;
    * values are in internal units (e.g., radians)
    */
-  YAC_INTERP_METHOD_CONFIG_PARAM_SOURCE_UI = 1
+  YAC_PARAM_SOURCE_UI = 1
 };
 
 //------------------------------------------------------------------------------
@@ -213,11 +217,11 @@ enum yac_interp_method_config_param_source {
  * used to determine if the parameter is a scalar, struct, list, or empty.
  *
  * @param param Parameter handle
- * @return Parameter type (see yac_interp_method_config_param_type)
+ * @return Parameter type (see yac_param_type)
  */
-enum yac_interp_method_config_param_type
-yac_interp_method_config_param_get_type(
-  const struct yac_interp_method_config_param *param);
+enum yac_param_type
+yac_param_get_type(
+  const struct yac_param *param);
 
 /**
  * @brief Check whether a parameter is at its default value.
@@ -228,8 +232,8 @@ yac_interp_method_config_param_get_type(
  * @param param Parameter handle
  * @return 1 if at default, 0 if not, -1 on error
  */
-int yac_interp_method_config_param_is_default(
-  const struct yac_interp_method_config_param *param);
+int yac_param_is_default(
+  const struct yac_param *param);
 
 /**
  * @brief Get the name of the current parameter.
@@ -241,8 +245,8 @@ int yac_interp_method_config_param_is_default(
  * @param param Parameter handle
  * @return Name of the parameter, or NULL if unnamed/root
  */
-const char *yac_interp_method_config_param_get_name(
-  const struct yac_interp_method_config_param *param);
+const char *yac_param_get_name(
+  const struct yac_param *param);
 
 //------------------------------------------------------------------------------
 // Struct and list access functions
@@ -261,8 +265,8 @@ const char *yac_interp_method_config_param_get_name(
  * @param[out] count Pointer to output count
  * @return 0 on success, nonzero on error
  */
-int yac_interp_method_config_param_get_sub_count(
-  const struct yac_interp_method_config_param *param, size_t *count);
+int yac_param_get_sub_count(
+  const struct yac_param *param, size_t *count);
 
 /**
  * @brief Get a handle to a subparameter by name.
@@ -282,9 +286,9 @@ int yac_interp_method_config_param_get_sub_count(
  * @param[out] sub_param Pointer to output handle
  * @return 0 on success, nonzero on error
  */
-int yac_interp_method_config_param_get_sub_by_name(
-  struct yac_interp_method_config_param *param, const char *name,
-  struct yac_interp_method_config_param **sub_param);
+int yac_param_get_sub_by_name(
+  struct yac_param *param, const char *name,
+  struct yac_param **sub_param);
 
 /**
  * @brief Get a handle to a subparameter by index.
@@ -301,9 +305,9 @@ int yac_interp_method_config_param_get_sub_by_name(
  * @param[out] sub_param Pointer to output handle
  * @return 0 on success, nonzero on error
  */
-int yac_interp_method_config_param_get_sub_by_index(
-  struct yac_interp_method_config_param *param, size_t idx,
-  struct yac_interp_method_config_param **sub_param);
+int yac_param_get_sub_by_index(
+  struct yac_param *param, size_t idx,
+  struct yac_param **sub_param);
 
 //------------------------------------------------------------------------------
 // List manipulation functions for list parameters
@@ -321,9 +325,9 @@ int yac_interp_method_config_param_get_sub_by_index(
  * @param[out] sub_param Pointer to output handle for the new subparameter
  * @return 0 on success, nonzero on error
  */
-int yac_interp_method_config_param_append(
-  struct yac_interp_method_config_param *param,
-  struct yac_interp_method_config_param **sub_param);
+int yac_param_append(
+  struct yac_param *param,
+  struct yac_param **sub_param);
 
 //------------------------------------------------------------------------------
 // Scalar parameter access functions
@@ -341,9 +345,9 @@ int yac_interp_method_config_param_append(
  * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
-int yac_interp_method_config_param_set_scalar(
-  struct yac_interp_method_config_param *param, const char *value_str,
-  enum yac_interp_method_config_param_source source);
+int yac_param_set_scalar(
+  struct yac_param *param, const char *value_str,
+  enum yac_param_source source);
 
 /**
  * @brief Get the value of a scalar parameter as a string.
@@ -358,9 +362,9 @@ int yac_interp_method_config_param_set_scalar(
  * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
-int yac_interp_method_config_param_get_scalar(
-  const struct yac_interp_method_config_param *param, char *buf, size_t buflen,
-  enum yac_interp_method_config_param_source source);
+int yac_param_get_scalar(
+  const struct yac_param *param, char *buf, size_t buflen,
+  enum yac_param_source source);
 
 /**
  * @brief Set the value of a scalar parameter as an int.
@@ -373,9 +377,9 @@ int yac_interp_method_config_param_get_scalar(
  * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
-int yac_interp_method_config_param_set_scalar_int(
-  struct yac_interp_method_config_param *param, int value,
-  enum yac_interp_method_config_param_source source);
+int yac_param_set_scalar_int(
+  struct yac_param *param, int value,
+  enum yac_param_source source);
 
 /**
  * @brief Set the value of a scalar parameter as a double.
@@ -388,9 +392,9 @@ int yac_interp_method_config_param_set_scalar_int(
  * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
-int yac_interp_method_config_param_set_scalar_dble(
-  struct yac_interp_method_config_param *param, double value,
-  enum yac_interp_method_config_param_source source);
+int yac_param_set_scalar_dble(
+  struct yac_param *param, double value,
+  enum yac_param_source source);
 
 /**
  * @brief Get the value of a scalar parameter as an int.
@@ -403,9 +407,9 @@ int yac_interp_method_config_param_set_scalar_dble(
  * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
-int yac_interp_method_config_param_get_scalar_int(
-  const struct yac_interp_method_config_param *param, int *value,
-  enum yac_interp_method_config_param_source source);
+int yac_param_get_scalar_int(
+  const struct yac_param *param, int *value,
+  enum yac_param_source source);
 
 /**
  * @brief Get the value of a scalar parameter as a double.
@@ -418,9 +422,9 @@ int yac_interp_method_config_param_get_scalar_int(
  * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
-int yac_interp_method_config_param_get_scalar_dble(
-  const struct yac_interp_method_config_param *param, double *value,
-  enum yac_interp_method_config_param_source source);
+int yac_param_get_scalar_dble(
+  const struct yac_param *param, double *value,
+  enum yac_param_source source);
 
 //------------------------------------------------------------------------------
 // Error handling and cleanup
@@ -435,10 +439,10 @@ int yac_interp_method_config_param_get_scalar_dble(
  *
  * @return Pointer to the last error message string (never NULL).
  */
-const char *yac_interp_method_config_param_get_last_error(void);
+const char *yac_param_get_last_error(void);
 
 // Delete a parameter handle (if needed)
-void yac_interp_method_config_param_delete(
-  struct yac_interp_method_config_param *param);
+void yac_param_delete(
+  struct yac_param *param);
 
-#endif // INTERP_METHOD_CONFIG_PARAM_H
+#endif // YAC_PARAM_H

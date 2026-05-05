@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef INTERP_METHOD_CONFIG_PARAM_LIST_H
-#define INTERP_METHOD_CONFIG_PARAM_LIST_H
+#ifndef YAC_PARAM_LIST_H
+#define YAC_PARAM_LIST_H
 
-#include "interp_method_config_param_internal.h"
+#include "param_internal.h"
 #include <stddef.h>
 
 /**
@@ -13,16 +13,16 @@
  *        parameter for a list parameter.
  *
  * The function must allocate and return both a new element (void*) and its
- * associated yac_interp_method_config_param pointer. The element is the user
+ * associated yac_param pointer. The element is the user
  * data, the parameter is the config param object for that element.
  *
  * @param[out] element_ptr Pointer to the new element (void*)
- * @param[out] param_ptr   Pointer to the new yac_interp_method_config_param*
+ * @param[out] param_ptr   Pointer to the new yac_param*
  * @return 0 on success, nonzero on error
  */
-typedef int (*yac_interp_method_config_param_factory_ptr)(
+typedef int (*yac_param_factory_ptr)(
   void **element_ptr,
-  struct yac_interp_method_config_param **param_ptr);
+  struct yac_param **param_ptr);
 
 /**
  * @brief Function pointer type for creating a param for an existing element.
@@ -34,9 +34,9 @@ typedef int (*yac_interp_method_config_param_factory_ptr)(
  * @param[out] param_ptr Output: param object for this element
  * @return 0 on success, nonzero on error
  */
-typedef int (*yac_interp_method_config_param_element_get_param_ptr)(
+typedef int (*yac_param_element_get_param_ptr)(
   void *element,
-  struct yac_interp_method_config_param **param_ptr);
+  struct yac_param **param_ptr);
 
 /**
  * @brief Create a new list parameter.
@@ -55,11 +55,11 @@ typedef int (*yac_interp_method_config_param_element_get_param_ptr)(
  *                          element; may be NULL only when *list is NULL
  * @return Pointer to new list parameter object
  */
-struct yac_interp_method_config_param *
-yac_interp_method_config_param_list_new(
+struct yac_param *
+yac_param_list_new(
   const char *name,
   void ***list,
-  yac_interp_method_config_param_factory_ptr default_factory,
-  yac_interp_method_config_param_element_get_param_ptr element_get_param);
+  yac_param_factory_ptr default_factory,
+  yac_param_element_get_param_ptr element_get_param);
 
-#endif // INTERP_METHOD_CONFIG_PARAM_LIST_H
+#endif // YAC_PARAM_LIST_H
