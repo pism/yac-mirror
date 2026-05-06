@@ -437,8 +437,9 @@ interpolation method.
 
 Remark: Here distances between two points on the surface of a unit sphere
 are defined as the angle between two vectors that point from the center of
-the sphere to the two points. In the configuration file, these distances have
-to be provided in degree.
+the sphere to the two points. In the configuration file, these distances are
+interpreted as degrees by default. An explicit unit suffix (`deg`, `d`,
+`rad`, `r`, case-insensitive) may be appended to override the default unit.
 
 - Number of source points per target point (mandatory)
 
@@ -579,8 +580,9 @@ when adaptive stencil sizes based on target cell geometry are desired.
 
 Remark: Here distances between two points on the surface of a unit sphere
 are defined as the angle between two vectors that point from the center of
-the sphere to the two points. In the configuration file, these distances have
-to be provided in degree.
+the sphere to the two points. In the configuration file, these distances are
+interpreted as degrees by default. An explicit unit suffix (`deg`, `d`,
+`rad`, `r`, case-insensitive) may be appended to override the default unit.
 
 \section dnn_opt Options
 
@@ -811,8 +813,9 @@ matching this region.
 
 Remark: Here, distances between two points on the surface of a unit sphere
 are defined as the angle between two vectors from the center of the sphere to
-each of the two points. In the configuration file, these distances have
-to be provided in degrees.
+each of the two points. In the configuration file, these distances are
+interpreted as degrees by default. An explicit unit suffix (`deg`, `d`,
+`rad`, `r`, case-insensitive) may be appended to override the default unit.
 
 - Spread distance in degree (default: `spread_distance: 0.0`)
 
