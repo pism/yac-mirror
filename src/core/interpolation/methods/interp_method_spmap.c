@@ -92,14 +92,16 @@ struct yac_interp_spmap_config {
   double spread_distance;
   double max_search_distance;
   enum yac_interp_spmap_weight_type weight_type;
-  struct yac_spmap_scale_config * scale_config;
+  struct yac_spmap_scale_config scale_config;
 };
 
 static struct yac_interp_spmap_config spmap_config_default =
  {.spread_distance = YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT,
   .max_search_distance = YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
   .weight_type = YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
-  .scale_config = YAC_INTERP_SPMAP_SCALE_CONFIG_DEFAULT};
+  .scale_config = {.type = YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT,
+                   .src = YAC_INTERP_SPMAP_CELL_AREA_CONFIG_DEFAULT,
+                   .tgt = YAC_INTERP_SPMAP_CELL_AREA_CONFIG_DEFAULT}};
 
 struct yac_spmap_overwrite_config {
   struct yac_point_selection * src_point_selection;
@@ -110,11 +112,25 @@ static struct yac_spmap_overwrite_config overwrite_config_default =
   {.src_point_selection = NULL,
    .config = NULL};
 
+/**
+ * Internal runtime configuration of the SPMAP interpolation method.
+ *
+ * Bundles the default SPMAP configuration and optional overwrite
+ * configurations selected by source-point criteria.
+ */
+struct interp_method_spmap_config {
+
+  //! Default source and target area scaling configuration.
+  struct yac_interp_spmap_config default_config;
+
+  //! Array of overwrite configs (NULL-terminated)
+  struct yac_spmap_overwrite_config ** overwrite_configs;
+};
+
 struct interp_method_spmap {
 
   struct interp_method_vtable * vtable;
-  struct yac_interp_spmap_config default_config;
-  struct yac_spmap_overwrite_config ** overwrite_configs;
+  struct interp_method_spmap_config config;
 };
 
 static inline int compare_size_t(const void * a, const void * b) {
@@ -777,7 +793,7 @@ static void spread_src_data(
 
   // shortcut in case there is only a single "1.0" weight for all source points
   if ((spmap_config->spread_distance <= 0) &&
-      (spmap_config->scale_config->type == YAC_INTERP_SPMAP_NONE)) {
+      (spmap_config->scale_config.type == YAC_INTERP_SPMAP_NONE)) {
 
     *weights_ = xmalloc(num_src_points * sizeof(**weights_));
     for (size_t i = 0; i < num_src_points; ++i) (*weights_)[i] = 1.0;
@@ -858,7 +874,7 @@ static void spread_src_data(
 
   // scale weights
   scale_weights(
-    interp_grid, spmap_config->scale_config, num_src_points, src_points,
+    interp_grid, &spmap_config->scale_config, num_src_points, src_points,
     num_tgt_per_src, tgt_result_points, total_num_weights, weights);
 
   free(num_tgt_per_src);
@@ -1025,7 +1041,7 @@ static size_t do_search_spmap (struct interp_method * method,
 
   struct yac_spmap_overwrite_config const * const * overwrite_configs =
     (struct yac_spmap_overwrite_config const * const *)
-      ((struct interp_method_spmap*)method)->overwrite_configs;
+      ((struct interp_method_spmap*)method)->config.overwrite_configs;
 
   InterpLink * combined_result = NULL;
   size_t combined_result_count = 0;
@@ -1053,7 +1069,7 @@ static size_t do_search_spmap (struct interp_method * method,
 
   // apply default configuration to remaining source points
   do_search_spmap_(
-    interp_grid, &((struct interp_method_spmap*)method)->default_config,
+    interp_grid, &((struct interp_method_spmap*)method)->config.default_config,
     src_points, num_src_points, src_coords, &combined_result,
     &combined_result_count);
   free(src_coords);
@@ -1177,16 +1193,6 @@ static struct yac_spmap_cell_area_config * yac_spmap_cell_area_config_copy(
   return copy;
 }
 
-static struct yac_spmap_scale_config * yac_spmap_scale_config_copy(
-  struct yac_spmap_scale_config const * scale_config) {
-
-  if (scale_config == NULL) scale_config = &spmap_scale_config_default;
-
-  return
-    yac_spmap_scale_config_new(
-      scale_config->type, scale_config->src, scale_config->tgt);
-}
-
 struct yac_interp_spmap_config * yac_interp_spmap_config_copy(
   struct yac_interp_spmap_config const * spmap_config) {
 
@@ -1195,7 +1201,7 @@ struct yac_interp_spmap_config * yac_interp_spmap_config_copy(
   return
     yac_interp_spmap_config_new(
       spmap_config->spread_distance, spmap_config->max_search_distance,
-      spmap_config->weight_type, spmap_config->scale_config);
+      spmap_config->weight_type, &spmap_config->scale_config);
 }
 
 struct yac_spmap_overwrite_config * yac_spmap_overwrite_config_copy(
@@ -1240,9 +1246,9 @@ struct interp_method * yac_interp_method_spmap_new(
   method->vtable = &interp_method_spmap_vtable;
   struct yac_interp_spmap_config * default_config_copy =
     yac_interp_spmap_config_copy(default_config);
-  method->default_config = *default_config_copy;
+  method->config.default_config = *default_config_copy;
   free(default_config_copy);
-  method->overwrite_configs =
+  method->config.overwrite_configs =
     yac_spmap_overwrite_configs_copy(overwrite_configs);
 
   return (struct interp_method*)method;
@@ -1510,7 +1516,12 @@ struct yac_interp_spmap_config * yac_interp_spmap_config_new(
   spmap_config->spread_distance = spread_distance;
   spmap_config->max_search_distance = max_search_distance;
   spmap_config->weight_type = weight_type;
-  spmap_config->scale_config = yac_spmap_scale_config_copy(scale_config);
+  if (scale_config == NULL) scale_config = &spmap_scale_config_default;
+  spmap_config->scale_config.type = scale_config->type;
+  spmap_config->scale_config.src =
+    yac_spmap_cell_area_config_copy(scale_config->src, "source");
+  spmap_config->scale_config.tgt =
+    yac_spmap_cell_area_config_copy(scale_config->tgt, "target");
 
   return spmap_config;
 }
@@ -1535,7 +1546,8 @@ void yac_interp_spmap_config_delete(
   struct yac_interp_spmap_config * config) {
 
   if ((config != &spmap_config_default) && (config != NULL)) {
-    yac_spmap_scale_config_delete(config->scale_config);
+    yac_spmap_cell_area_config_delete(config->scale_config.src);
+    yac_spmap_cell_area_config_delete(config->scale_config.tgt);
     free(config);
   }
 }
@@ -1569,7 +1581,7 @@ struct yac_spmap_scale_config const * yac_interp_spmap_config_get_scale_config(
 
   if (spmap_config == NULL) spmap_config = &spmap_config_default;
 
-  return spmap_config->scale_config;
+  return &spmap_config->scale_config;
 }
 
 struct yac_spmap_overwrite_config * yac_spmap_overwrite_config_new(
@@ -1629,8 +1641,11 @@ static void delete_spmap(struct interp_method * method) {
   struct interp_method_spmap * method_spmap =
     (struct interp_method_spmap*)(method);
 
-  yac_spmap_scale_config_delete(method_spmap->default_config.scale_config);
-  yac_spmap_overwrite_configs_delete(method_spmap->overwrite_configs);
+  yac_spmap_cell_area_config_delete(
+    method_spmap->config.default_config.scale_config.src);
+  yac_spmap_cell_area_config_delete(
+    method_spmap->config.default_config.scale_config.tgt);
+  yac_spmap_overwrite_configs_delete(method_spmap->config.overwrite_configs);
 
   free(method);
 }
@@ -1691,7 +1706,7 @@ int yac_interp_spmap_config_compare(
   if (a->weight_type != b->weight_type)
     return
       (a->weight_type > b->weight_type) - (a->weight_type < b->weight_type);
-  return yac_spmap_scale_config_compare(a->scale_config, b->scale_config);
+  return yac_spmap_scale_config_compare(&a->scale_config, &b->scale_config);
 }
 
 int yac_spmap_overwrite_config_compare(
@@ -1761,7 +1776,8 @@ size_t yac_interp_spmap_config_get_pack_size(
   return (size_t)dbl_pack_size + // spread_distance
          (size_t)dbl_pack_size + // max_search_distance
          (size_t)int_pack_size + // weight_type
-         yac_spmap_scale_config_get_pack_size(spmap_config->scale_config, comm);
+         yac_spmap_scale_config_get_pack_size(
+          &spmap_config->scale_config, comm);
 }
 
 size_t yac_spmap_overwrite_config_get_pack_size(
@@ -1865,7 +1881,7 @@ void yac_interp_spmap_config_pack(
       &weight_type, 1, MPI_INT, buffer, buffer_size, position, comm),
     comm);
   yac_spmap_scale_config_pack(
-    spmap_config->scale_config, buffer, buffer_size, position, comm);
+    &spmap_config->scale_config, buffer, buffer_size, position, comm);
 }
 
 static void yac_spmap_overwrite_config_pack(
@@ -1942,20 +1958,19 @@ static void yac_spmap_cell_area_config_unpack(
 
 void yac_spmap_scale_config_unpack(
   void * buffer, int buffer_size, int * position,
-  struct yac_spmap_scale_config ** scale_config, MPI_Comm comm) {
+  struct yac_spmap_scale_config * scale_config, MPI_Comm comm) {
 
-  *scale_config = xmalloc(1 * sizeof(**scale_config));
   int scale_type;
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, &scale_type, 1, MPI_INT, comm),
     comm);
-  (*scale_config)->type =
+  scale_config->type =
     (enum yac_interp_spmap_scale_type)scale_type;
   yac_spmap_cell_area_config_unpack(
-    buffer, buffer_size, position, &((*scale_config)->src), comm);
+    buffer, buffer_size, position, &(scale_config->src), comm);
   yac_spmap_cell_area_config_unpack(
-    buffer, buffer_size, position, &((*scale_config)->tgt), comm);
+    buffer, buffer_size, position, &(scale_config->tgt), comm);
 }
 
 void yac_interp_spmap_config_unpack(
@@ -1979,7 +1994,8 @@ void yac_interp_spmap_config_unpack(
   (*spmap_config)->weight_type =
     (enum yac_interp_spmap_weight_type)weight_type;
   yac_spmap_scale_config_unpack(
-    buffer, buffer_size, position, &((*spmap_config)->scale_config), comm);
+    buffer, buffer_size, position,
+    &((*spmap_config)->scale_config), comm);
 }
 
 static struct yac_spmap_overwrite_config * yac_spmap_overwrite_config_unpack(
@@ -2024,27 +2040,8 @@ struct yac_interp_method_config_spmap {
 
   // main config struct containing all parameters
   // (including default config parameters)
-  struct yac_interp_method_spmap_config config_spmap;
+  struct interp_method_spmap_config config_spmap;
 };
-
-static struct yac_interp_spmap_config config_spmap_get_default_config_view(
-  struct yac_interp_method_spmap_config const *config_spmap,
-  struct yac_spmap_scale_config *scale_config_view) {
-
-  *scale_config_view = (struct yac_spmap_scale_config){
-    .type = config_spmap->scale_config.type,
-    .src = config_spmap->scale_config.src,
-    .tgt = config_spmap->scale_config.tgt,
-  };
-
-  return
-    (struct yac_interp_spmap_config){
-      .spread_distance = config_spmap->basic.spread_distance,
-      .max_search_distance = config_spmap->basic.max_search_distance,
-      .weight_type = config_spmap->basic.weight_type,
-      .scale_config = scale_config_view,
-    };
-}
 
 static size_t get_overwrite_config_count(
   struct yac_spmap_overwrite_config const * const *overwrite_configs) {
@@ -2054,8 +2051,6 @@ static size_t get_overwrite_config_count(
     ;
   return count;
 }
-
-
 
 static struct yac_param *
 spmap_cell_area_config_build_subparam(
@@ -2244,36 +2239,36 @@ static int spmap_cell_area_config_factory(
 /* Populate the SPMAP config from an external yac_interp_spmap_config.
  * Used by the three constructors. */
 static void yac_interp_method_config_spmap_init_from(
-  struct yac_interp_method_spmap_config *config_spmap,
+  struct interp_method_spmap_config *config_spmap,
   struct yac_interp_spmap_config const *ext) {
 
   if (ext == NULL) ext = &spmap_config_default;
 
   struct yac_spmap_scale_config const *ext_scale_config =
-    ext->scale_config ? ext->scale_config : &spmap_scale_config_default;
+    &ext->scale_config;
 
   if (ext_scale_config->src != NULL) {
-    config_spmap->scale_config.src =
+    config_spmap->default_config.scale_config.src =
       yac_spmap_cell_area_config_copy(ext_scale_config->src, "source");
   }
   if (ext_scale_config->tgt != NULL) {
-    config_spmap->scale_config.tgt =
+    config_spmap->default_config.scale_config.tgt =
       yac_spmap_cell_area_config_copy(ext_scale_config->tgt, "target");
   }
 
-  config_spmap->scale_config.type = ext_scale_config->type;
-  config_spmap->basic.spread_distance = ext->spread_distance;
-  config_spmap->basic.max_search_distance = ext->max_search_distance;
-  config_spmap->basic.weight_type = ext->weight_type;
+  config_spmap->default_config.scale_config.type = ext_scale_config->type;
+  config_spmap->default_config.spread_distance = ext->spread_distance;
+  config_spmap->default_config.max_search_distance = ext->max_search_distance;
+  config_spmap->default_config.weight_type = ext->weight_type;
 }
 
 static void config_spmap_delete(struct yac_interp_method_config *config) {
   struct yac_interp_method_config_spmap *config_spmap =
     (struct yac_interp_method_config_spmap *)config;
   yac_spmap_cell_area_config_delete(
-    config_spmap->config_spmap.scale_config.src);
+    config_spmap->config_spmap.default_config.scale_config.src);
   yac_spmap_cell_area_config_delete(
-    config_spmap->config_spmap.scale_config.tgt);
+    config_spmap->config_spmap.default_config.scale_config.tgt);
   yac_spmap_overwrite_configs_delete(
     (struct yac_spmap_overwrite_config **)
       config_spmap->config_spmap.overwrite_configs);
@@ -2286,20 +2281,20 @@ static struct yac_interp_method_config *config_spmap_copy(
 
   struct yac_interp_method_config_spmap *copy = xmalloc(sizeof(*copy));
   copy->vtable = config_spmap->vtable;
-  copy->config_spmap.scale_config.src =
+  copy->config_spmap.default_config.scale_config.src =
     yac_spmap_cell_area_config_copy(
-      config_spmap->config_spmap.scale_config.src, "source");
-  copy->config_spmap.scale_config.tgt =
+      config_spmap->config_spmap.default_config.scale_config.src, "source");
+  copy->config_spmap.default_config.scale_config.tgt =
     yac_spmap_cell_area_config_copy(
-      config_spmap->config_spmap.scale_config.tgt, "target");
-  copy->config_spmap.scale_config.type =
-    config_spmap->config_spmap.scale_config.type;
-  copy->config_spmap.basic.spread_distance =
-    config_spmap->config_spmap.basic.spread_distance;
-  copy->config_spmap.basic.max_search_distance =
-    config_spmap->config_spmap.basic.max_search_distance;
-  copy->config_spmap.basic.weight_type =
-    config_spmap->config_spmap.basic.weight_type;
+      config_spmap->config_spmap.default_config.scale_config.tgt, "target");
+  copy->config_spmap.default_config.scale_config.type =
+    config_spmap->config_spmap.default_config.scale_config.type;
+  copy->config_spmap.default_config.spread_distance =
+    config_spmap->config_spmap.default_config.spread_distance;
+  copy->config_spmap.default_config.max_search_distance =
+    config_spmap->config_spmap.default_config.max_search_distance;
+  copy->config_spmap.default_config.weight_type =
+    config_spmap->config_spmap.default_config.weight_type;
   copy->config_spmap.overwrite_configs =
     yac_spmap_overwrite_configs_copy(
       (struct yac_spmap_overwrite_config const * const *)
@@ -2310,27 +2305,25 @@ static struct yac_interp_method_config *config_spmap_copy(
 static int config_spmap_compare(void const *a_, void const *b_) {
   DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(spmap)
 
-  struct yac_spmap_scale_config a_scale_config = {
-    .type = a->config_spmap.scale_config.type,
-    .src = a->config_spmap.scale_config.src,
-    .tgt = a->config_spmap.scale_config.tgt,
-  };
   struct yac_interp_spmap_config a_default_config = {
-    .spread_distance = a->config_spmap.basic.spread_distance,
-    .max_search_distance = a->config_spmap.basic.max_search_distance,
-    .weight_type = a->config_spmap.basic.weight_type,
-    .scale_config = &a_scale_config,
-  };
-  struct yac_spmap_scale_config b_scale_config = {
-    .type = b->config_spmap.scale_config.type,
-    .src = b->config_spmap.scale_config.src,
-    .tgt = b->config_spmap.scale_config.tgt,
+    .spread_distance = a->config_spmap.default_config.spread_distance,
+    .max_search_distance = a->config_spmap.default_config.max_search_distance,
+    .weight_type = a->config_spmap.default_config.weight_type,
+    .scale_config = {
+      .type = a->config_spmap.default_config.scale_config.type,
+      .src = a->config_spmap.default_config.scale_config.src,
+      .tgt = a->config_spmap.default_config.scale_config.tgt,
+    },
   };
   struct yac_interp_spmap_config b_default_config = {
-    .spread_distance = b->config_spmap.basic.spread_distance,
-    .max_search_distance = b->config_spmap.basic.max_search_distance,
-    .weight_type = b->config_spmap.basic.weight_type,
-    .scale_config = &b_scale_config,
+    .spread_distance = b->config_spmap.default_config.spread_distance,
+    .max_search_distance = b->config_spmap.default_config.max_search_distance,
+    .weight_type = b->config_spmap.default_config.weight_type,
+    .scale_config = {
+      .type = b->config_spmap.default_config.scale_config.type,
+      .src = b->config_spmap.default_config.scale_config.src,
+      .tgt = b->config_spmap.default_config.scale_config.tgt,
+    },
   };
 
   int ret =
@@ -2364,14 +2357,9 @@ static size_t config_spmap_get_pack_size(
   struct yac_interp_method_config const *config, MPI_Comm comm) {
   DEF_INTERP_METHOD_CONFIG_TYPE(spmap)
 
-  struct yac_spmap_scale_config scale_config_view;
-  struct yac_interp_spmap_config default_config_view =
-    config_spmap_get_default_config_view(
-      &config_spmap->config_spmap, &scale_config_view);
-
   return
     yac_interp_spmap_config_get_pack_size(
-      &default_config_view, comm) +
+      &config_spmap->config_spmap.default_config, comm) +
     yac_spmap_overwrite_configs_get_pack_size(
       (struct yac_spmap_overwrite_config const * const *)
         config_spmap->config_spmap.overwrite_configs,
@@ -2383,13 +2371,9 @@ static void config_spmap_pack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   DEF_INTERP_METHOD_CONFIG_TYPE(spmap)
 
-  struct yac_spmap_scale_config scale_config_view;
-  struct yac_interp_spmap_config default_config_view =
-    config_spmap_get_default_config_view(
-      &config_spmap->config_spmap, &scale_config_view);
-
   yac_interp_spmap_config_pack(
-    &default_config_view, buffer, buffer_size, position, comm);
+    &config_spmap->config_spmap.default_config,
+    buffer, buffer_size, position, comm);
   yac_spmap_overwrite_configs_pack(
     (struct yac_spmap_overwrite_config const * const *)
       config_spmap->config_spmap.overwrite_configs,
@@ -2404,13 +2388,8 @@ static struct interp_method *config_spmap_generate(
   struct yac_interp_method_config const *config) {
   DEF_INTERP_METHOD_CONFIG_TYPE(spmap)
 
-  struct yac_spmap_scale_config scale_config_view;
-  struct yac_interp_spmap_config default_config_view =
-    config_spmap_get_default_config_view(
-      &config_spmap->config_spmap, &scale_config_view);
-
   return yac_interp_method_spmap_new(
-    &default_config_view,
+    &config_spmap->config_spmap.default_config,
     (struct yac_spmap_overwrite_config const * const *)
       config_spmap->config_spmap.overwrite_configs);
 }
@@ -2581,9 +2560,9 @@ static struct yac_param *config_spmap_get_param(
   struct yac_param *max_search_distance_param;
   struct yac_param *weighted_param;
   spmap_create_basic_params(
-    &config_spmap->config_spmap.basic.spread_distance,
-    &config_spmap->config_spmap.basic.max_search_distance,
-    &config_spmap->config_spmap.basic.weight_type,
+    &config_spmap->config_spmap.default_config.spread_distance,
+    &config_spmap->config_spmap.default_config.max_search_distance,
+    &config_spmap->config_spmap.default_config.weight_type,
     &spread_distance_param, &max_search_distance_param, &weighted_param);
 
   DEF_NAME_TYPE_PAIRS(
@@ -2595,37 +2574,37 @@ static struct yac_param *config_spmap_get_param(
   struct yac_param *scale_param =
     yac_param_enum_new(
       "scale",
-      (int *)&config_spmap->config_spmap.scale_config.type,
+      (int *)&config_spmap->config_spmap.default_config.scale_config.type,
       YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT,
       scale_enum_table, scale_enum_table_size,
       SCALE_HAS_DEFAULT, SCALE_IS_DEFINED);
 
   struct yac_param *src_cell_area_subparam =
     spmap_cell_area_config_build_subparam(
-      config_spmap->config_spmap.scale_config.src);
+      config_spmap->config_spmap.default_config.scale_config.src);
 
   // Generate parameter for the source cell area config.
   struct yac_param * src_cell_area_param =
     yac_param_oneof_new(
       "src_cell_area", spmap_cell_area_config_factory,
-      (void**)&config_spmap->config_spmap.scale_config.src,
+      (void**)&config_spmap->config_spmap.default_config.scale_config.src,
       src_cell_area_subparam,
-      (config_spmap->config_spmap.scale_config.src == NULL) ||
-      (config_spmap->config_spmap.scale_config.src->type ==
+      (config_spmap->config_spmap.default_config.scale_config.src == NULL) ||
+      (config_spmap->config_spmap.default_config.scale_config.src->type ==
         YAC_INTERP_SPMAP_CELL_AREA_YAC));
 
   struct yac_param *tgt_cell_area_subparam =
     spmap_cell_area_config_build_subparam(
-      config_spmap->config_spmap.scale_config.tgt);
+      config_spmap->config_spmap.default_config.scale_config.tgt);
 
   // Generate parameter for the target cell area config.
   struct yac_param * tgt_cell_area_param =
     yac_param_oneof_new(
       "tgt_cell_area", spmap_cell_area_config_factory,
-      (void**)&config_spmap->config_spmap.scale_config.tgt,
+      (void**)&config_spmap->config_spmap.default_config.scale_config.tgt,
       tgt_cell_area_subparam,
-      (config_spmap->config_spmap.scale_config.tgt == NULL) ||
-      (config_spmap->config_spmap.scale_config.tgt->type ==
+      (config_spmap->config_spmap.default_config.scale_config.tgt == NULL) ||
+      (config_spmap->config_spmap.default_config.scale_config.tgt->type ==
         YAC_INTERP_SPMAP_CELL_AREA_YAC));
 
   // Generate parameter for the overwrite configuration.
@@ -2669,16 +2648,16 @@ static struct yac_interp_method_config_spmap *
   struct yac_interp_method_config_spmap *config_spmap =
     xmalloc(sizeof(*config_spmap));
   config_spmap->vtable = &yac_interp_method_config_vtable_spmap;
-  config_spmap->config_spmap.basic.spread_distance =
+  config_spmap->config_spmap.default_config.spread_distance =
     YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT;
-  config_spmap->config_spmap.basic.max_search_distance =
+  config_spmap->config_spmap.default_config.max_search_distance =
     YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT;
-  config_spmap->config_spmap.basic.weight_type =
+  config_spmap->config_spmap.default_config.weight_type =
     YAC_INTERP_SPMAP_WEIGHTED_DEFAULT;
-  config_spmap->config_spmap.scale_config.type =
+  config_spmap->config_spmap.default_config.scale_config.type =
     YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT;
-  config_spmap->config_spmap.scale_config.src = NULL;
-  config_spmap->config_spmap.scale_config.tgt = NULL;
+  config_spmap->config_spmap.default_config.scale_config.src = NULL;
+  config_spmap->config_spmap.default_config.scale_config.tgt = NULL;
   config_spmap->config_spmap.overwrite_configs = NULL;
   return config_spmap;
 }

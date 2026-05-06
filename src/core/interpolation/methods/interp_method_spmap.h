@@ -318,32 +318,6 @@ struct yac_interp_spmap_config const *
 
 // YAC PUBLIC HEADER STOP
 
-// Modular config constructor for vtable-based config system
-
-struct yac_interp_method_spmap_config_basic {
-  double spread_distance;
-  double max_search_distance;
-  enum yac_interp_spmap_weight_type weight_type;
-};
-
-struct yac_interp_method_spmap_config_scaling {
-  enum yac_interp_spmap_scale_type type;
-  struct yac_spmap_cell_area_config *src;
-  struct yac_spmap_cell_area_config *tgt;
-};
-
-// Modular config struct for vtable-based config system
-struct yac_interp_method_spmap_config {
-  // Default config parameters (used for default config construction)
-  struct yac_interp_method_spmap_config_basic basic;
-
-  // Source and target area scaling configuration
-  struct yac_interp_method_spmap_config_scaling scale_config;
-
-  // Array of overwrite configs (NULL-terminated)
-  struct yac_spmap_overwrite_config ** overwrite_configs;
-};
-
 /**
  * @brief Unpacks a spmap interpolation method configuration from a buffer.
  *
