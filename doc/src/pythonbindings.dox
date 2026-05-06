@@ -51,7 +51,7 @@ pip install ./YAC-dev
 Or
 
 \code{.sh}
-pip install https://gitlab.dkrz.de/YAC/YAC-dev.git
+pip install git+https://gitlab.dkrz.de/YAC/YAC-dev.git
 \endcode
 
 By default, `pip install` will automatically detect available MPI compilers and
