@@ -43,9 +43,7 @@ static const char *yac_param_int_get_name(
 }
 
 static int yac_param_int_set_scalar_int(
-  struct yac_param *param, int value,
-  enum yac_param_source source) {
-  UNUSED(source);
+  struct yac_param *param, int value) {
   struct yac_param_int *self =
     (struct yac_param_int *)param;
   YAC_PARAM_ASSERT(
@@ -58,8 +56,7 @@ static int yac_param_int_set_scalar_int(
 }
 
 static int yac_param_int_set_scalar(
-  struct yac_param *param, const char *value_str,
-  enum yac_param_source source) {
+  struct yac_param *param, const char *value_str) {
   struct yac_param_int *self =
     (struct yac_param_int *)param;
   YAC_PARAM_ASSERT(
@@ -73,13 +70,11 @@ static int yac_param_int_set_scalar(
     "'%s' is not a valid int for parameter '%s'", value_str, self->name);
   // Use int-based setter for range check and assignment
   return
-    yac_param_int_set_scalar_int(param, (int)value, source);
+    yac_param_int_set_scalar_int(param, (int)value);
 }
 
 static int yac_param_int_get_scalar_int(
-  const struct yac_param *param, int *value,
-  enum yac_param_source source) {
-  UNUSED(source);
+  const struct yac_param *param, int *value) {
   const struct yac_param_int *self =
     (const struct yac_param_int *)param;
   YAC_ASSERT(
@@ -94,10 +89,9 @@ static int yac_param_int_get_scalar_int(
 }
 
 static int yac_param_int_get_scalar(
-  const struct yac_param *param, char *buf, size_t buflen,
-  enum yac_param_source source) {
+  const struct yac_param *param, char *buf, size_t buflen) {
   int value;
-  int rc = yac_param_int_get_scalar_int(param, &value, source);
+  int rc = yac_param_int_get_scalar_int(param, &value);
   if (rc != 0) return rc;
   YAC_ASSERT(
     buf, "ERROR(yac_param_int_get_scalar): buf is NULL");

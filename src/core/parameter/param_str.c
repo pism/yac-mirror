@@ -60,9 +60,7 @@ static const char *yac_param_str_get_name(
 }
 
 static int yac_param_str_set_scalar(
-  struct yac_param *param, const char *value_str,
-  enum yac_param_source source) {
-  UNUSED(source);
+  struct yac_param *param, const char *value_str) {
   struct yac_param_str *self =
     (struct yac_param_str *)param;
 
@@ -101,9 +99,7 @@ static int yac_param_str_set_scalar(
 }
 
 static int yac_param_str_get_scalar(
-  const struct yac_param *param, char *buf, size_t buflen,
-  enum yac_param_source source) {
-  UNUSED(source);
+  const struct yac_param *param, char *buf, size_t buflen) {
   const struct yac_param_str *self =
     (const struct yac_param_str *)param;
   YAC_ASSERT(

@@ -38,25 +38,19 @@ struct yac_param_vtable {
 
   // For scalar parameters, set/get the value as a string
   int (*set_scalar)(struct yac_param *param,
-                    const char *value_str,
-                    enum yac_param_source source);
+                    const char *value_str);
   int (*get_scalar)(const struct yac_param *param,
-                    char *buf, size_t buflen,
-                    enum yac_param_source source);
+                    char *buf, size_t buflen);
 
   // Optional: set/get as int/double (only if supported by parameter)
   int (*set_scalar_int)(struct yac_param *param,
-                        int value,
-                        enum yac_param_source source);
+                        int value);
   int (*set_scalar_dble)(struct yac_param *param,
-                         double value,
-                         enum yac_param_source source);
+                         double value);
   int (*get_scalar_int)(const struct yac_param *param,
-                        int *value,
-                        enum yac_param_source source);
+                        int *value);
   int (*get_scalar_dble)(const struct yac_param *param,
-                         double *value,
-                         enum yac_param_source source);
+                         double *value);
 };
 
 void yac_param_get_error_buffer(char **buffer, size_t *buffer_size);
@@ -85,6 +79,28 @@ void yac_param_get_error_buffer(char **buffer, size_t *buffer_size);
  */
 int yac_param_parse_dble(
   const char *value_str, const char *param_name, double *value);
+
+/** Unit of an angle value used in the parameter string API. */
+enum yac_param_angle_unit {
+  YAC_PARAM_ANGLE_UNIT_DEG = 0, /**< degrees */
+  YAC_PARAM_ANGLE_UNIT_RAD = 1, /**< radians */
+};
+
+/**
+ * Parse a double and optional angle unit suffix from `value_str`.
+ *
+ * Accepted forms: "<double>", "<double> <unit>", "<double><unit>"
+ * with unit in {deg, rad, d, r} (case-insensitive).
+ *
+ * @param[in]  value_str   string to parse; if NULL the call fails with an error
+ * @param[in]  param_name  name of the parameter, used in error messages
+ * @param[out] value       receives the parsed double on success
+ * @param[out] unit        receives parsed/default unit on success
+ * @return 0 on success, 1 on parse error (error message is set)
+ */
+int yac_param_parse_dble_with_unit(
+  const char *value_str, const char *param_name, double *value,
+  enum yac_param_angle_unit *unit);
 
 /**
  * Format a double scalar value into @p buf

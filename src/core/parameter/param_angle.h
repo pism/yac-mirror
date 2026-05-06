@@ -10,13 +10,11 @@
 /**
  * @brief Create an angle parameter (stored in radians)
  *
- * Special handling of the 'source' parameter:
- *   - For all setters/getters,
- *     - If `source` == \ref YAC_PARAM_SOURCE_PARSER,
- *       the value is expected/provided in degrees and is converted
- *       to/from radians internally.
- *     - If `source` == \ref YAC_PARAM_SOURCE_UI, the value
- *       is expected/provided in radians (no conversion).
+ * Unit handling:
+ *   - Numeric setter/getter APIs use radians.
+ *   - String setter/getter APIs use degrees by default.
+ *   - String setter accepts optional unit suffixes `deg`, `rad`, `d`, `r`
+ *     (case-insensitive); if present, conversion is applied accordingly.
  *
  * Wrapping:
  *   - All values provided via setter interfaces are wrapped to `[-PI; PI)`

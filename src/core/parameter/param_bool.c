@@ -58,9 +58,7 @@ static const char *yac_param_bool_get_name(
 }
 
 static int yac_param_bool_set_scalar(
-  struct yac_param *param, const char *value_str,
-  enum yac_param_source source) {
-  UNUSED(source);
+  struct yac_param *param, const char *value_str) {
   struct yac_param_bool *self =
     (struct yac_param_bool *)param;
   YAC_PARAM_ASSERT(
@@ -78,9 +76,7 @@ static int yac_param_bool_set_scalar(
 }
 
 static int yac_param_bool_get_scalar(
-  const struct yac_param *param, char *buf, size_t buflen,
-  enum yac_param_source source) {
-  UNUSED(source);
+  const struct yac_param *param, char *buf, size_t buflen) {
   const struct yac_param_bool *self =
     (const struct yac_param_bool *)param;
   if (!self || !self->value_ptr || !buf) return 1;
@@ -106,9 +102,7 @@ static int yac_param_bool_get_scalar(
 
 // int setter for bool
 static int yac_param_bool_set_scalar_int(
-  struct yac_param *param, int value,
-  enum yac_param_source source) {
-  UNUSED(source);
+  struct yac_param *param, int value) {
   struct yac_param_bool *self =
     (struct yac_param_bool *)param;
   *(self->value_ptr) = (value != 0);
@@ -118,9 +112,7 @@ static int yac_param_bool_set_scalar_int(
 
 // int getter for bool
 static int yac_param_bool_get_scalar_int(
-  const struct yac_param *param, int *value,
-  enum yac_param_source source) {
-  UNUSED(source);
+  const struct yac_param *param, int *value) {
   const struct yac_param_bool *self =
     (const struct yac_param_bool *)param;
   YAC_ASSERT(

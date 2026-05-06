@@ -261,7 +261,7 @@ static void utest_oneof_param_interfaces(void) {
     if (ret != 0 || !int_sub)
       PUT_ERR("oneof param get_sub_by_name failed for 'int_sub'");
     yac_param_set_scalar_int(
-      int_sub, oneof_int_default, YAC_PARAM_SOURCE_UI);
+      int_sub, oneof_int_default);
 
     // is_default (should be true now)
     ret = yac_param_is_default(param);
@@ -315,7 +315,7 @@ static void utest_oneof_param_interfaces(void) {
 
     // set active subparam to default value
     yac_param_set_scalar_int(
-      bool_sub, oneof_bool_default, YAC_PARAM_SOURCE_UI);
+      bool_sub, oneof_bool_default);
 
     // is_default (should still be false because active subparam is not "
     // the default type)
@@ -552,11 +552,9 @@ static void utest_struct_param_interfaces(void) {
 
   // Set subset of subparams to default
   yac_param_set_scalar_int(
-    get_sub_by_name(param, int_param_name), int_default,
-     YAC_PARAM_SOURCE_UI);
+    get_sub_by_name(param, int_param_name), int_default);
   yac_param_set_scalar_int(
-    get_sub_by_name(param, bool_param_name), bool_default,
-     YAC_PARAM_SOURCE_UI);
+    get_sub_by_name(param, bool_param_name), bool_default);
 
   // is_default (should still be false since str_sub is not default)
   ret = yac_param_is_default(param);
@@ -565,8 +563,7 @@ static void utest_struct_param_interfaces(void) {
 
   // Set remaining subparam to default
   yac_param_set_scalar(
-    get_sub_by_name(param, str_param_name), str_default,
-     YAC_PARAM_SOURCE_UI);
+    get_sub_by_name(param, str_param_name), str_default);
 
   // is_default (should be true now)
   ret = yac_param_is_default(param);
@@ -617,7 +614,7 @@ static void utest_enum_param_interfaces(void) {
 
     // set_scalar_int to default value
     ret = yac_param_set_scalar_int(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if ((ret != 0) || (value != default_value))
       PUT_ERR("enum param set_scalar_int failed");
 
@@ -628,52 +625,52 @@ static void utest_enum_param_interfaces(void) {
 
     // set_scalar
     ret = yac_param_set_scalar(
-      param, "blue", YAC_PARAM_SOURCE_UI);
+      param, "blue");
     if (ret != 0 || value != BLUE)
       PUT_ERR("enum param set_scalar string failed");
 
     // get_scalar
     strcpy(buf, "garbage");
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || strcmp(buf, "blue") != 0)
       PUT_ERR("enum param get_scalar string failed");
 
     // set_scalar_int
     ret = yac_param_set_scalar_int(
-      param, GREEN, YAC_PARAM_SOURCE_UI);
+      param, GREEN);
     if (ret != 0 || value != GREEN)
       PUT_ERR("enum param set_scalar_int failed (again)");
 
     // get_scalar_int
     int out_val = -1;
     ret = yac_param_get_scalar_int(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || out_val != GREEN)
       PUT_ERR("enum param get_scalar_int failed");
 
     // set_scalar to invalid string (should fail)
     ret = yac_param_set_scalar(
-      param, "yellow", YAC_PARAM_SOURCE_UI);
+      param, "yellow");
     if (ret == 0)
       PUT_ERR("enum param set_scalar should fail for invalid string");
 
     // set_scalar to NULL (should fail)
     ret = yac_param_set_scalar(
-      param, NULL, YAC_PARAM_SOURCE_UI);
+      param, NULL);
     if (ret == 0)
       PUT_ERR("enum param set_scalar should fail for NULL value");
 
     // set_scalar_int to invalid value (should fail)
     ret = yac_param_set_scalar_int(
-      param, 999, YAC_PARAM_SOURCE_UI);
+      param, 999);
     if (ret == 0)
       PUT_ERR("enum param set_scalar_int should fail for invalid value");
 
     // get_scalar with too small buffer (should fail)
     int const small_buf_len = 2;
     ret = yac_param_get_scalar(
-      param, buf, small_buf_len, YAC_PARAM_SOURCE_UI);
+      param, buf, small_buf_len);
     if (ret == 0)
       PUT_ERR("enum param get_scalar should fail for small buffer");
 
@@ -702,38 +699,38 @@ static void utest_enum_param_interfaces(void) {
     // get_scalar_int should fail (undefined)
     int out_val = -1;
     ret = yac_param_get_scalar_int(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret == 0)
       PUT_ERR("enum param (no default) get_scalar_int should fail if undefined");
 
     // get_scalar should fail (undefined)
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret == 0)
       PUT_ERR("enum param (no default) get_scalar should fail if undefined");
 
     // set_scalar_int should define value
     ret = yac_param_set_scalar_int(
-      param, GREEN, YAC_PARAM_SOURCE_UI);
+      param, GREEN);
     if (ret != 0 || value != GREEN)
       PUT_ERR("enum param (no default) set_scalar_int failed");
 
     // Now get_scalar_int should succeed
     out_val = -1;
     ret = yac_param_get_scalar_int(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || out_val != GREEN)
       PUT_ERR("enum param (no default) get_scalar_int should succeed after set");
 
     // get_scalar should succeed
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || strcmp(buf, "green") != 0)
       PUT_ERR("enum param (no default) get_scalar should succeed after set");
 
     // Set default value
     ret = yac_param_set_scalar_int(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if (ret != 0 || value != default_value)
       PUT_ERR("enum param (no default) set_scalar_int failed");
 
@@ -783,7 +780,7 @@ static void utest_str_param_interfaces(void) {
 
     // set_scalar to default value
     ret = yac_param_set_scalar(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if (ret != 0)
       PUT_ERR("str param set_scalar to default failed");
     if (strcmp(value, default_value) != 0)
@@ -796,27 +793,27 @@ static void utest_str_param_interfaces(void) {
 
     // set_scalar (string)
     ret = yac_param_set_scalar(
-      param, "foo", YAC_PARAM_SOURCE_UI);
+      param, "foo");
     if (ret != 0 || strcmp(value, "foo") != 0)
       PUT_ERR("str param set_scalar string failed");
 
     // get_scalar (string)
     strcpy(buf, "garbage");
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || strcmp(buf, "foo") != 0)
       PUT_ERR("str param get_scalar string failed");
 
     // set_scalar to empty string (allowed)
     ret = yac_param_set_scalar(
-      param, "", YAC_PARAM_SOURCE_UI);
+      param, "");
     if (ret != 0 || strcmp(value, "") != 0)
       PUT_ERR("str param set_scalar empty string failed");
 
     // get_scalar (empty string)
     strcpy(buf, "garbage");
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || strcmp(buf, "") != 0)
       PUT_ERR("str param get_scalar empty string failed");
 
@@ -824,25 +821,25 @@ static void utest_str_param_interfaces(void) {
     char longstr[32];
     memset(longstr, 'x', max_str_len+1); longstr[max_str_len+1] = '\0';
     ret = yac_param_set_scalar(
-      param, longstr, YAC_PARAM_SOURCE_UI);
+      param, longstr);
     if (ret == 0)
       PUT_ERR("str param set_scalar should fail for too long string");
 
     // set_scalar to NULL (should fail, allow_NULL=0)
     ret = yac_param_set_scalar(
-      param, NULL, YAC_PARAM_SOURCE_UI);
+      param, NULL);
     if (ret == 0)
       PUT_ERR("str param set_scalar should fail for NULL value");
 
     // set_scalar to non empty string
     ret = yac_param_set_scalar(
-      param, "foo", YAC_PARAM_SOURCE_UI);
+      param, "foo");
     if (ret != 0 || strcmp(value, "foo") != 0)
       PUT_ERR("str param set_scalar non empty string failed");
 
     // get_scalar with too small buffer (should fail)
     ret = yac_param_get_scalar(
-      param, buf, 1, YAC_PARAM_SOURCE_UI);
+      param, buf, 1);
     if (ret == 0)
       PUT_ERR("str param get_scalar should fail for too small buffer");
 
@@ -873,25 +870,25 @@ static void utest_str_param_interfaces(void) {
 
     // get_scalar should fail (undefined)
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret == 0)
       PUT_ERR("str param (no default) get_scalar should fail if undefined");
 
     // set_scalar should define value
     ret = yac_param_set_scalar(
-      param, "abc", YAC_PARAM_SOURCE_UI);
+      param, "abc");
     if (ret != 0 || !value || strcmp(value, "abc") != 0)
       PUT_ERR("str param (no default) set_scalar failed");
 
     // Now get_scalar should succeed
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || strcmp(buf, "abc") != 0)
       PUT_ERR("str param (no default) get_scalar should succeed after set");
 
     // Set to default
     ret = yac_param_set_scalar(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if (ret != 0 || !value || strcmp(value, default_value) != 0)
       PUT_ERR("str param (no default) set_scalar failed");
 
@@ -902,7 +899,7 @@ static void utest_str_param_interfaces(void) {
 
     // allow_NULL branch in set_scalar
     ret = yac_param_set_scalar(
-      param, NULL, YAC_PARAM_SOURCE_UI);
+      param, NULL);
     if (ret != 0 || value != NULL)
       PUT_ERR("str param (allow_NULL) set_scalar(NULL) should succeed");
 
@@ -913,7 +910,7 @@ static void utest_str_param_interfaces(void) {
     // get_scalar should return empty string for NULL value if allow_NULL=1
     strcpy(buf, "garbage");
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || strcmp(buf, "") != 0)
       PUT_ERR(
         "str param (allow_NULL) get_scalar should return empty string for NULL");
@@ -939,7 +936,7 @@ static void utest_str_param_interfaces(void) {
 
     // set_scalar to empty string should fail
     ret = yac_param_set_scalar(
-      param, "", YAC_PARAM_SOURCE_UI);
+      param, "");
     if (ret == 0)
       PUT_ERR("str param set_scalar should fail for empty value if disallowed");
 
@@ -950,7 +947,7 @@ static void utest_str_param_interfaces(void) {
     // get_scalar should fail if value is empty string and allow_empty=0
     char buf[32];
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret == 0)
       PUT_ERR("str param get_scalar should fail for empty value if disallowed");
 
@@ -975,7 +972,7 @@ static void utest_str_param_interfaces(void) {
 
     // set_scalar to NULL should fail
     ret = yac_param_set_scalar(
-      param, NULL, YAC_PARAM_SOURCE_UI);
+      param, NULL);
     if (ret == 0)
       PUT_ERR("str param set_scalar should fail for NULL value if disallowed");
 
@@ -986,7 +983,7 @@ static void utest_str_param_interfaces(void) {
     // get_scalar should fail if value is NULL and allow_NULL=0
     char buf[32];
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret == 0)
       PUT_ERR("str param get_scalar should fail for NULL value if disallowed");
 
@@ -1016,7 +1013,7 @@ static void utest_str_param_interfaces(void) {
 
     // set_scalar to non-empty string
     ret = yac_param_set_scalar(
-      param, "hello", YAC_PARAM_SOURCE_UI);
+      param, "hello");
     if (ret != 0 || strcmp(value, "hello") != 0)
       PUT_ERR("str param set_scalar failed for non-empty string");
 
@@ -1027,7 +1024,7 @@ static void utest_str_param_interfaces(void) {
 
     // set_scalar to NULL
     ret = yac_param_set_scalar(
-      param, NULL, YAC_PARAM_SOURCE_UI);
+      param, NULL);
     if (ret != 0 || value != NULL)
       PUT_ERR("str param set_scalar failed for NULL value");
 
@@ -1061,7 +1058,7 @@ static void utest_str_param_interfaces(void) {
 
     // set_scalar to non-empty string
     ret = yac_param_set_scalar(
-      param, "hello", YAC_PARAM_SOURCE_UI);
+      param, "hello");
     if (ret != 0 || strcmp(value, "hello") != 0)
       PUT_ERR("str param set_scalar failed for non-empty string");
 
@@ -1072,7 +1069,7 @@ static void utest_str_param_interfaces(void) {
 
     // set_scalar to empty string
     ret = yac_param_set_scalar(
-      param, "", YAC_PARAM_SOURCE_UI);
+      param, "");
     if (ret != 0 || strcmp(value, "") != 0)
       PUT_ERR("str param set_scalar failed for empty string");
 
@@ -1127,7 +1124,7 @@ static void utest_dble_param_interfaces(void) {
 
     // set_scalar_dble to default value
     ret = yac_param_set_scalar_dble(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if (ret != 0)
       PUT_ERR("dble param set_scalar_dble failed");
     if (value != default_value)
@@ -1140,79 +1137,79 @@ static void utest_dble_param_interfaces(void) {
 
     // set_scalar (string)
     ret = yac_param_set_scalar(
-      param, "2.5", YAC_PARAM_SOURCE_UI);
+      param, "2.5");
     if (ret != 0 || value != 2.5)
       PUT_ERR("dble param set_scalar string failed");
 
     // set_scalar with NULL/invalid string (should fail)
     ret = yac_param_set_scalar(
-      param, NULL, YAC_PARAM_SOURCE_UI);
+      param, NULL);
     if (ret == 0)
       PUT_ERR("dble param set_scalar should fail for NULL string");
     ret = yac_param_set_scalar(
-      param, "2.0x", YAC_PARAM_SOURCE_UI);
+      param, "2.0x");
     if (ret == 0)
       PUT_ERR("dble param set_scalar should fail for invalid string");
 
     // get_scalar (string)
     strcpy(buf, "garbage");
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || atof(buf) != 2.5)
       PUT_ERR("dble param get_scalar string failed");
 
     // get_scalar with too small buffer (should fail)
     int const small_buf_size = 2; // needs to hold at least "2.5\0"
     ret = yac_param_get_scalar(
-      param, buf, small_buf_size, YAC_PARAM_SOURCE_UI);
+      param, buf, small_buf_size);
     if (ret == 0)
       PUT_ERR("dble param get_scalar should fail for too small buffer");
 
     // set_scalar_dble (again)
     ret = yac_param_set_scalar_dble(
-      param, -5.5, YAC_PARAM_SOURCE_UI);
+      param, -5.5);
     if (ret != 0 || value != -5.5)
       PUT_ERR("dble param set_scalar_dble failed (again)");
 
     // get_scalar_dble
     out_val = -999.0;
     ret = yac_param_get_scalar_dble(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || out_val != -5.5)
       PUT_ERR("dble param get_scalar_dble failed");
 
     // set_scalar_int (should fail)
     ret = yac_param_set_scalar_int(
-      param, 42, YAC_PARAM_SOURCE_UI);
+      param, 42);
     if (ret == 0)
       PUT_ERR("dble param set_scalar_int should fail");
 
     // get_scalar_int (should fail)
     int ival = 0;
     ret = yac_param_get_scalar_int(
-      param, &ival, YAC_PARAM_SOURCE_UI);
+      param, &ival);
     if (ret == 0)
       PUT_ERR("dble param get_scalar_int should fail");
 
     // test out-of-range
     ret = yac_param_set_scalar_dble(
-      param, min_value - 1.0, YAC_PARAM_SOURCE_UI);
+      param, min_value - 1.0);
     if (ret == 0)
       PUT_ERR("dble param set_scalar_dble should fail for out-of-range");
     ret = yac_param_set_scalar_dble(
-      param, max_value + 1.0, YAC_PARAM_SOURCE_UI);
+      param, max_value + 1.0);
     if (ret == 0)
       PUT_ERR("dble param set_scalar_dble should fail for out-of-range");
 
     // test NaN (should fail)
     ret = yac_param_set_scalar_dble(
-      param, NAN, YAC_PARAM_SOURCE_UI);
+      param, NAN);
     if (ret == 0)
       PUT_ERR("dble param set_scalar_dble should fail for NaN");
 
     // test Inf (should fail)
     ret = yac_param_set_scalar_dble(
-      param, INFINITY, YAC_PARAM_SOURCE_UI);
+      param, INFINITY);
     if (ret == 0)
       PUT_ERR("dble param set_scalar_dble should fail for Inf");
 
@@ -1243,33 +1240,33 @@ static void utest_dble_param_interfaces(void) {
 
     // get_scalar/get_scalar_dble should fail before set
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret == 0)
       PUT_ERR("dble param (no default) get_scalar should fail if not set");
     out_val = -999.0;
     ret = yac_param_get_scalar_dble(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret == 0)
       PUT_ERR("dble param (no default) get_scalar_dble should fail if not set");
 
     // set_scalar_dble, then get_scalar/get_scalar_dble should succeed
     ret = yac_param_set_scalar_dble(
-      param, 5.5, YAC_PARAM_SOURCE_UI);
+      param, 5.5);
     if (ret != 0 || value != 5.5)
       PUT_ERR("dble param (no default) set_scalar_dble failed");
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || atof(buf) != 5.5)
       PUT_ERR("dble param (no default) get_scalar after set failed");
     out_val = -999.0;
     ret = yac_param_get_scalar_dble(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || out_val != 5.5)
       PUT_ERR("dble param (no default) get_scalar_dble after set failed");
 
     // Set to default
     ret = yac_param_set_scalar_dble(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if (ret != 0 || value != default_value)
       PUT_ERR("dble param (no default) set_scalar_dble failed");
 
@@ -1300,60 +1297,60 @@ static void utest_dble_param_interfaces(void) {
 
     // set/get NaN should succeed when allow_nan=1
     ret = yac_param_set_scalar_dble(
-      param, NAN, YAC_PARAM_SOURCE_UI);
+      param, NAN);
     if (ret != 0 || !isnan(value))
       PUT_ERR("dble param set_scalar_dble should accept NaN if allowed");
     out_val = 0.0;
     ret = yac_param_get_scalar_dble(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || !isnan(out_val))
       PUT_ERR("dble param get_scalar_dble should return NaN if set");
 
     // set/get +Inf should succeed when allow_inf=1
     ret = yac_param_set_scalar_dble(
-      param, INFINITY, YAC_PARAM_SOURCE_UI);
+      param, INFINITY);
     if (ret != 0 || !isinf(value) || (value < 0.0))
       PUT_ERR("dble param set_scalar_dble should accept +Inf if allowed");
     out_val = 0.0;
     ret = yac_param_get_scalar_dble(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || !isinf(out_val) || (out_val < 0.0))
       PUT_ERR("dble param get_scalar_dble should return +Inf if set");
 
     // string-based set/get for non-finite values
     ret = yac_param_set_scalar(
-      param, "nan", YAC_PARAM_SOURCE_UI);
+      param, "nan");
     if (ret != 0 || !isnan(value))
       PUT_ERR("dble param set_scalar should accept 'nan' if allowed");
     ret = yac_param_set_scalar(
-      param, "inf", YAC_PARAM_SOURCE_UI);
+      param, "inf");
     if (ret != 0 || !isinf(value) || (value < 0.0))
       PUT_ERR("dble param set_scalar should accept 'inf' if allowed");
     strcpy(buf, "garbage");
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || !isinf(atof(buf)) || (atof(buf) < 0.0))
       PUT_ERR("dble param get_scalar should serialize +Inf");
 
     // finite values still obey range constraints
     ret = yac_param_set_scalar_dble(
-      param, 2.0, YAC_PARAM_SOURCE_UI);
+      param, 2.0);
     if (ret == 0)
       PUT_ERR("dble param finite out-of-range should still fail");
 
     // test out-of-range
     ret = yac_param_set_scalar_dble(
-      param, min_value - 1.0, YAC_PARAM_SOURCE_UI);
+      param, min_value - 1.0);
     if (ret == 0)
       PUT_ERR("dble param set_scalar_dble should fail for out-of-range");
     ret = yac_param_set_scalar_dble(
-      param, max_value + 1.0, YAC_PARAM_SOURCE_UI);
+      param, max_value + 1.0);
     if (ret == 0)
       PUT_ERR("dble param set_scalar_dble should fail for out-of-range");
 
     // default is +Inf, so setting +Inf should report default state
     ret = yac_param_set_scalar_dble(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if (ret != 0)
       PUT_ERR("dble param set to default +Inf failed");
     ret = yac_param_is_default(param);
@@ -1369,7 +1366,7 @@ static void utest_get_last_error(void) {
 
   // Cause a known error: set_scalar_int(NULL, ...)
   int ret = yac_param_set_scalar_int(
-    NULL, 123, YAC_PARAM_SOURCE_UI);
+    NULL, 123);
   if (ret == 0)
     PUT_ERR("set_scalar_int(NULL) should fail");
   const char *err = yac_param_get_last_error();
@@ -1410,7 +1407,7 @@ static void utest_bool_param_interfaces(void) {
 
     // set_scalar_int to default value (1)
     ret = yac_param_set_scalar_int(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if (ret != 0)
       PUT_ERR("bool param set_scalar_int failed");
     if (value != default_value)
@@ -1423,57 +1420,57 @@ static void utest_bool_param_interfaces(void) {
 
     // set_scalar (string)
     ret = yac_param_set_scalar(
-      param, "0", YAC_PARAM_SOURCE_UI);
+      param, "0");
     if (ret != 0 || value != 0)
       PUT_ERR("bool param set_scalar string failed");
 
     // invalid/NULL parser input
     ret = yac_param_set_scalar(
-      param, NULL, YAC_PARAM_SOURCE_UI);
+      param, NULL);
     if (ret == 0)
       PUT_ERR("bool param set_scalar should fail for NULL value");
     ret = yac_param_set_scalar(
-      param, "maybe", YAC_PARAM_SOURCE_UI);
+      param, "maybe");
     if (ret == 0)
       PUT_ERR("bool param set_scalar should fail for invalid value");
 
     // get_scalar (string)
     strcpy(buf, "garbage");
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || strcmp(buf, "false") != 0)
       PUT_ERR("bool param get_scalar string failed");
 
     // get_scalar with too small buffer (should fail)
     int const small_buf_size = 2; // "true"/"false" + null terminator is 5 chars
     ret = yac_param_get_scalar(
-      param, buf, small_buf_size, YAC_PARAM_SOURCE_UI);
+      param, buf, small_buf_size);
     if (ret == 0)
       PUT_ERR("bool param get_scalar should fail for too small buffer");
 
     // set_scalar_int (again)
     ret = yac_param_set_scalar_int(
-      param, 1, YAC_PARAM_SOURCE_UI);
+      param, 1);
     if (ret != 0 || value != 1)
       PUT_ERR("bool param set_scalar_int failed (again)");
 
     // get_scalar_int
     out_val = -1;
     ret = yac_param_get_scalar_int(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || out_val != 1)
       PUT_ERR("bool param get_scalar_int failed");
 
     // set_scalar_dble (should fail)
     ret = yac_param_set_scalar_dble(
-      param, 0.0, YAC_PARAM_SOURCE_UI);
+      param, 0.0);
     if (ret == 0)
       PUT_ERR("bool param set_scalar_dble should fail");
 
     // get_scalar_dble (should fail)
     double dval = 0.0;
     ret = yac_param_get_scalar_dble(
-      param, &dval, YAC_PARAM_SOURCE_UI);
+      param, &dval);
     if (ret == 0)
       PUT_ERR("bool param get_scalar_dble should fail");
 
@@ -1500,29 +1497,29 @@ static void utest_bool_param_interfaces(void) {
 
     // get_scalar/get_scalar_int should fail before set
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret == 0)
       PUT_ERR("bool param (no default) get_scalar should fail if not set");
     out_val = -1;
     ret = yac_param_get_scalar_int(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret == 0)
       PUT_ERR("bool param (no default) get_scalar_int should fail if not set");
 
     // Set to default value
     ret = yac_param_set_scalar_int(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if (ret != 0 || value != default_value)
       PUT_ERR("bool param (no default) set_scalar_int to default failed");
 
     // get_scalar/get_scalar_int should succeed after set
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || strcmp(buf, "true") != 0)
       PUT_ERR("bool param (no default) get_scalar after set failed");
     out_val = -1;
     ret = yac_param_get_scalar_int(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || out_val != 1)
       PUT_ERR("bool param (no default) get_scalar_int after set failed");
 
@@ -1572,7 +1569,7 @@ static void utest_int_param_interfaces(void) {
 
     // set_scalar_int to default value
     ret = yac_param_set_scalar_int(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if (ret != 0)
       PUT_ERR("int param set_scalar_int failed");
     if (value != default_value)
@@ -1585,7 +1582,7 @@ static void utest_int_param_interfaces(void) {
 
     // set_scalar (string)
     ret = yac_param_set_scalar(
-      param, "13", YAC_PARAM_SOURCE_UI);
+      param, "13");
     if (ret != 0 || value != 13)
       PUT_ERR("int param set_scalar string failed");
 
@@ -1596,63 +1593,63 @@ static void utest_int_param_interfaces(void) {
 
     // set_scalar with NULL string (should fail)
     ret = yac_param_set_scalar(
-      param, NULL, YAC_PARAM_SOURCE_UI);
+      param, NULL);
     if (ret == 0)
       PUT_ERR("int param set_scalar should fail for NULL value");
 
     // set_scalar with invalid string (should fail)
     ret = yac_param_set_scalar(
-      param, "13x", YAC_PARAM_SOURCE_UI);
+      param, "13x");
     if (ret == 0)
       PUT_ERR("int param set_scalar should fail for invalid string");
 
     // get_scalar (string)
     strcpy(buf, "garbage");
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || strcmp(buf, "13") != 0)
       PUT_ERR("int param get_scalar string failed");
 
     // get_scalar with too small buffer (should fail)
     size_t const small_buf_size = 2; // "13" + null terminator = 3 bytes needed
     ret = yac_param_get_scalar(
-      param, buf, small_buf_size, YAC_PARAM_SOURCE_UI);
+      param, buf, small_buf_size);
     if (ret == 0)
       PUT_ERR("int param get_scalar should fail for too small buffer");
 
     // set_scalar_int (again)
     ret = yac_param_set_scalar_int(
-      param, 77, YAC_PARAM_SOURCE_UI);
+      param, 77);
     if (ret != 0 || value != 77)
       PUT_ERR("int param set_scalar_int failed (again)");
 
     // out-of-range integer
     ret = yac_param_set_scalar_int(
-      param, min_value - 1, YAC_PARAM_SOURCE_UI);
+      param, min_value - 1);
     if (ret == 0 || value != 77)
       PUT_ERR("int param set_scalar_int should fail for out-of-range value");
     ret = yac_param_set_scalar_int(
-      param, max_value + 1, YAC_PARAM_SOURCE_UI);
+      param, max_value + 1);
     if (ret == 0 || value != 77)
       PUT_ERR("int param set_scalar_int should fail for out-of-range value");
 
     // get_scalar_int
     out_val = -1;
     ret = yac_param_get_scalar_int(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || out_val != 77)
       PUT_ERR("int param get_scalar_int failed");
 
     // set_scalar_dble (should fail)
     ret = yac_param_set_scalar_dble(
-      param, 3.14, YAC_PARAM_SOURCE_UI);
+      param, 3.14);
     if (ret == 0)
       PUT_ERR("int param set_scalar_dble should fail");
 
     // get_scalar_dble (should fail)
     double dval = 0.0;
     ret = yac_param_get_scalar_dble(
-      param, &dval, YAC_PARAM_SOURCE_UI);
+      param, &dval);
     if (ret == 0)
       PUT_ERR("int param get_scalar_dble should fail");
 
@@ -1680,18 +1677,18 @@ static void utest_int_param_interfaces(void) {
 
     // get_scalar/get_scalar_int should fail before set
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret == 0)
       PUT_ERR("int param (no default) get_scalar should fail if not set");
     int out_val = -1;
     ret = yac_param_get_scalar_int(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret == 0)
       PUT_ERR("int param (no default) get_scalar_int should fail if not set");
 
     // set_scalar_int, then get_scalar/get_scalar_int should succeed
     ret = yac_param_set_scalar_int(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
 
     // is_default should still be 0
     ret = yac_param_is_default(param);
@@ -1702,12 +1699,12 @@ static void utest_int_param_interfaces(void) {
     if (ret != 0)
       PUT_ERR("int param (no default) set_scalar_int failed");
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret != 0 || strcmp(buf, "42") != 0)
       PUT_ERR("int param (no default) get_scalar after set failed");
     out_val = -1;
     ret = yac_param_get_scalar_int(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || out_val != 42)
       PUT_ERR("int param (no default) get_scalar_int after set failed");
     yac_param_delete(param);
@@ -1768,40 +1765,40 @@ static void utest_null_param_interfaces(void) {
   // set_scalar
   ret =
     yac_param_set_scalar(
-      null_param, "42", YAC_PARAM_SOURCE_UI);
+      null_param, "42");
   if (ret != 1)
     PUT_ERR("set_scalar(NULL) should return 1");
 
   // get_scalar
   strcpy(buf, "garbage");
   ret = yac_param_get_scalar(
-    null_param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+    null_param, buf, sizeof(buf));
   if (ret != 1 || buf[0] != '\0')
     PUT_ERR("get_scalar(NULL) should return 1, buf=\0");
 
   // set_scalar_int
   ret = yac_param_set_scalar_int(
-    null_param, 42, YAC_PARAM_SOURCE_UI);
+    null_param, 42);
   if (ret != 1)
     PUT_ERR("set_scalar_int(NULL) should return 1");
 
   // set_scalar_dble
   ret = yac_param_set_scalar_dble(
-    null_param, 3.14, YAC_PARAM_SOURCE_UI);
+    null_param, 3.14);
   if (ret != 1)
     PUT_ERR("set_scalar_dble(NULL) should return 1");
 
   // get_scalar_int
   i_val = 42;
   ret = yac_param_get_scalar_int(
-    null_param, &i_val, YAC_PARAM_SOURCE_UI);
+    null_param, &i_val);
   if (ret != 1)
     PUT_ERR("get_scalar_int(NULL) should return 1");
 
   // get_scalar_dble
   d_val = 3.14;
   ret = yac_param_get_scalar_dble(
-    null_param, &d_val, YAC_PARAM_SOURCE_UI);
+    null_param, &d_val);
   if (ret != 1)
     PUT_ERR("get_scalar_dble(NULL) should return 1");
 
@@ -1828,8 +1825,7 @@ static void utest_distance_param_interfaces(void) {
         has_default, is_defined);
 
     // get_type
-    enum yac_param_type type =
-      yac_param_get_type(param);
+    enum yac_param_type type = yac_param_get_type(param);
     if (type != YAC_PARAM_TYPE_SCALAR)
       PUT_ERR("distance param get_type should return TYPE_SCALAR");
 
@@ -1844,8 +1840,7 @@ static void utest_distance_param_interfaces(void) {
       PUT_ERR("distance param is_default should be 0 (not default)");
 
     // set_scalar_dble to default value (radians)
-    ret = yac_param_set_scalar_dble(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+    ret = yac_param_set_scalar_dble(param, default_value);
     if (ret != 0)
       PUT_ERR("distance param set_scalar_dble failed");
     if (value != default_value)
@@ -1856,116 +1851,90 @@ static void utest_distance_param_interfaces(void) {
     if (ret != 1)
       PUT_ERR("distance param is_default should be 1 (default)");
 
-    {
-      enum yac_param_source source =
-        YAC_PARAM_SOURCE_PARSER;
+    // set_scalar defaults to degrees
+    ret = yac_param_set_scalar(param, "90.0");
+    if (ret != 0 || (value != M_PI_2))
+      PUT_ERR("distance param set_scalar string default-degree failed");
 
-      // set_scalar (degrees)
-      ret = yac_param_set_scalar(
-        param, "90.0", source);
-      if (ret != 0 || (value != M_PI_2))
-        PUT_ERR("distance param set_scalar string (degrees) failed");
+    // set_scalar with explicit rad suffix
+    ret = yac_param_set_scalar(param, "0.5 rad");
+    if (ret != 0 || (value != 0.5))
+      PUT_ERR("distance param set_scalar explicit rad suffix failed");
 
-      // set_scalar_dble (degrees)
-      ret = yac_param_set_scalar_dble(
-        param, 45.0, source);
-      if (ret != 0 || (value != M_PI_4))
-        PUT_ERR("distance param set_scalar_dble (degrees) failed");
+    // set_scalar with case-insensitive short suffix
+    ret = yac_param_set_scalar(param, "45 D");
+    if (ret != 0 || (value != M_PI_4))
+      PUT_ERR("distance param set_scalar short degree suffix failed");
 
-      // get_scalar (degrees)
-      strcpy(buf, "garbage");
-      ret = yac_param_get_scalar(
-        param, buf, sizeof(buf), source);
-      if (ret != 0 || fabs(atof(buf) - 45.0) > tol)
-        PUT_ERR("distance param get_scalar string (degrees) failed");
+    // numeric setter/getter use radians
+    ret = yac_param_set_scalar_dble(param, M_PI_2);
+    if (ret != 0 || (value != M_PI_2))
+      PUT_ERR("distance param set_scalar_dble (radians) failed");
 
-      // get_scalar_dble (degrees)
-      out_val = -999.0;
-      ret = yac_param_get_scalar_dble(
-        param, &out_val, source);
-      if (ret != 0 || (out_val != 45.0))
-        PUT_ERR("distance param get_scalar_dble (degrees) failed");
+    out_val = -999.0;
+    ret = yac_param_get_scalar_dble(param, &out_val);
+    if (ret != 0 || (out_val != M_PI_2))
+      PUT_ERR("distance param get_scalar_dble (radians) failed");
 
-      // invalid/NULL parser input
-      ret = yac_param_set_scalar(
-        param, NULL, source);
-      if (ret == 0)
-        PUT_ERR("distance param set_scalar should fail for NULL string");
-      ret = yac_param_set_scalar(
-        param, "90x", source);
-      if (ret == 0)
-        PUT_ERR("distance param set_scalar should fail for invalid string");
-    }
+    // string getter always returns degrees
+    strcpy(buf, "garbage");
+    ret = yac_param_get_scalar(param, buf, sizeof(buf));
+    if (ret != 0 || fabs(atof(buf) - 90.0) > tol)
+      PUT_ERR("distance param get_scalar should return degrees");
 
-    {
-      enum yac_param_source source =
-        YAC_PARAM_SOURCE_UI;
-
-      // set_scalar (radians)
-      ret = yac_param_set_scalar(param, "0.0", source);
-      if (ret != 0 || value != 0.0)
-        PUT_ERR("distance param set_scalar string (radians) failed");
-
-      // set_scalar_dble (radians)
-      ret = yac_param_set_scalar_dble(
-        param, M_PI_2, source);
-      if (ret != 0 || (value != M_PI_2))
-        PUT_ERR("distance param set_scalar_dble (radians) failed");
-
-      // get_scalar (radians)
-      strcpy(buf, "garbage");
-      ret = yac_param_get_scalar(
-        param, buf, sizeof(buf), source);
-      if (ret != 0 || fabs(atof(buf) - M_PI_2) > tol)
-        PUT_ERR("distance param get_scalar string (radians) failed");
-
-      // get_scalar_dble (radians)
-      out_val = -999.0;
-      ret = yac_param_get_scalar_dble(
-        param, &out_val, source);
-      if (ret != 0 || (out_val != M_PI_2))
-        PUT_ERR("distance param get_scalar_dble (radians) failed");
-    }
+    // invalid/NULL parser input
+    ret = yac_param_set_scalar(param, NULL);
+    if (ret == 0)
+      PUT_ERR("distance param set_scalar should fail for NULL string");
+    ret = yac_param_set_scalar(param, "90x");
+    if (ret == 0)
+      PUT_ERR("distance param set_scalar should fail for invalid string");
+    ret = yac_param_set_scalar(param, "90  deg");
+    if (ret == 0)
+      PUT_ERR("distance param set_scalar should reject double space before unit");
+    ret = yac_param_set_scalar(param, "90 deg ");
+    if (ret == 0)
+      PUT_ERR("distance param set_scalar should reject trailing whitespace");
 
     // get_scalar with too small buffer (should fail)
     int const small_buf_size = 2;
     ret = yac_param_get_scalar(
-      param, buf, small_buf_size, YAC_PARAM_SOURCE_PARSER);
+      param, buf, small_buf_size);
     if (ret == 0)
       PUT_ERR("distance param get_scalar should fail for too small buffer");
 
     // set_scalar_int (should fail)
     ret = yac_param_set_scalar_int(
-      param, 42, YAC_PARAM_SOURCE_UI);
+      param, 42);
     if (ret == 0)
       PUT_ERR("distance param set_scalar_int should fail");
 
     // get_scalar_int (should fail)
     int ival = 0;
     ret = yac_param_get_scalar_int(
-      param, &ival, YAC_PARAM_SOURCE_UI);
+      param, &ival);
     if (ret == 0)
       PUT_ERR("distance param get_scalar_int should fail");
 
     // test out-of-range (should fail)
     ret = yac_param_set_scalar_dble(
-      param, min_value - 0.01, YAC_PARAM_SOURCE_UI);
+      param, min_value - 0.01);
     if (ret == 0)
       PUT_ERR("distance param set_scalar_dble should fail for out-of-range");
     ret = yac_param_set_scalar_dble(
-      param, max_value + 0.01, YAC_PARAM_SOURCE_UI);
+      param, max_value + 0.01);
     if (ret == 0)
       PUT_ERR("distance param set_scalar_dble should fail for out-of-range");
 
     // test NaN (should fail)
     ret = yac_param_set_scalar_dble(
-      param, NAN, YAC_PARAM_SOURCE_UI);
+      param, NAN);
     if (ret == 0)
       PUT_ERR("distance param set_scalar_dble should fail for NaN");
 
     // test Inf (should fail)
     ret = yac_param_set_scalar_dble(
-      param, INFINITY, YAC_PARAM_SOURCE_UI);
+      param, INFINITY);
     if (ret == 0)
       PUT_ERR("distance param set_scalar_dble should fail for Inf");
 
@@ -1995,34 +1964,33 @@ static void utest_distance_param_interfaces(void) {
 
     // get_scalar/get_scalar_dble should fail before set
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret == 0)
       PUT_ERR("distance param (no default) get_scalar should fail if not set");
     out_val = -999.0;
     ret = yac_param_get_scalar_dble(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret == 0)
       PUT_ERR(
         "distance param (no default) get_scalar_dble should fail if not set");
 
     // set_scalar_dble, then get_scalar/get_scalar_dble should succeed
     ret = yac_param_set_scalar_dble(
-      param, 0.7, YAC_PARAM_SOURCE_UI);
+      param, 0.7);
     if (ret != 0 || value != 0.7)
       PUT_ERR("distance param (no default) set_scalar_dble failed");
-    ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
-    if (ret != 0 || atof(buf) != 0.7)
+    ret = yac_param_get_scalar(param, buf, sizeof(buf));
+    if (ret != 0 || fabs(atof(buf) - yac_rad_to_deg(0.7, param_name)) > tol)
       PUT_ERR("distance param (no default) get_scalar after set failed");
     out_val = -999.0;
     ret = yac_param_get_scalar_dble(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || out_val != 0.7)
       PUT_ERR("distance param (no default) get_scalar_dble after set failed");
 
     // Set to default
     ret = yac_param_set_scalar_dble(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if (ret != 0 || value != default_value)
       PUT_ERR("distance param (no default) set_scalar_dble failed");
 
@@ -2070,98 +2038,68 @@ static void utest_angle_param_interfaces(void) {
     if (ret != 0)
       PUT_ERR("angle param is_default should be 0 (not default)");
 
-    { // Test with degree-based values (from parser)
-      enum yac_param_source source =
-        YAC_PARAM_SOURCE_PARSER;
+    // set_scalar defaults to degrees
+    ret = yac_param_set_scalar(param, "90.0");
+    if (ret != 0 || (value != M_PI_2))
+      PUT_ERR("angle param default degree string conversion failed");
 
-      // set_scalar (degrees)
-      ret = yac_param_set_scalar(param, "90.0", source);
-      if (ret != 0 || (value != M_PI_2))
-        PUT_ERR("angle param parser degree->radian conversion failed");
+    // explicit rad suffix overrides degree default
+    ret = yac_param_set_scalar(param, "0.5rad");
+    if (ret != 0 || (value != 0.5))
+      PUT_ERR("angle param explicit rad suffix conversion failed");
 
-      // set_scalar_dble (degrees)
-      ret = yac_param_set_scalar_dble(param, 45.0, source);
-      if (ret != 0 || (value != M_PI_4))
-        PUT_ERR("angle param parser conversion in set_scalar_dble failed");
+    // numeric set/get are radians
+    ret = yac_param_set_scalar_dble(param, -M_PI_2);
+    if (ret != 0 || (value != -M_PI_2))
+      PUT_ERR("angle param numeric radian assignment failed");
 
-      // invalid/NULL parser input
-      ret = yac_param_set_scalar(param, NULL, source);
-      if (ret == 0)
-        PUT_ERR("angle param set_scalar should fail for NULL string");
-      ret = yac_param_set_scalar(
-        param, "180x", source);
-      if (ret == 0)
-        PUT_ERR("angle param set_scalar should fail for invalid string");
+    ret = yac_param_get_scalar_dble(param, &out_val);
+    if (ret != 0 || (out_val != -M_PI_2))
+      PUT_ERR("angle param numeric radian retrieval failed");
 
-      // get_scalar (degrees)
-      ret = yac_param_get_scalar(
-        param, buf, sizeof(buf), source);
-      if (ret != 0 || fabs(atof(buf) - 45.0) > tol)
-        PUT_ERR("angle param parser radian->degree conversion failed");
+    // string getter is in degrees
+    ret = yac_param_get_scalar(param, buf, sizeof(buf));
+    if (ret != 0 || fabs(atof(buf) - (-90.0)) > tol)
+      PUT_ERR("angle param string getter should return degrees");
 
-      // set_scalar_dble (degrees) with out-of-range value (should fail)
-      ret = yac_param_set_scalar_dble(
-        param, 91.0, source);
-      if (ret == 0)
-        PUT_ERR(
-          "angle param set_scalar_dble should fail for out-of-range value");
-      ret = yac_param_set_scalar_dble(
-        param, -91.0, source);
-      if (ret == 0)
-        PUT_ERR(
-          "angle param set_scalar_dble should fail for out-of-range value");
-    }
+    // invalid/NULL input
+    ret = yac_param_set_scalar(param, NULL);
+    if (ret == 0)
+      PUT_ERR("angle param set_scalar should fail for NULL string");
+    ret = yac_param_set_scalar(param, "180x");
+    if (ret == 0)
+      PUT_ERR("angle param set_scalar should fail for invalid string");
 
-    { // Test with radian-based values (from UI)
-      enum yac_param_source source =
-        YAC_PARAM_SOURCE_UI;
-
-      // set_scalar (radians)
-      ret = yac_param_set_scalar(param, "0.0", source);
-      if (ret != 0 || (value != 0.0))
-        PUT_ERR("angle param ui assignment with radian string failed");
-
-      // set_scalar_dble (radians)
-      ret = yac_param_set_scalar_dble(
-        param, -M_PI_2, source);
-      if (ret != 0 || (value != -M_PI_2))
-        PUT_ERR("angle param ui assignment failed");
-
-      // get_scalar (radians)
-      ret = yac_param_get_scalar(
-        param, buf, sizeof(buf), source);
-      if (ret != 0 || fabs(atof(buf) - (-M_PI_2)) > tol)
-        PUT_ERR("angle param ui retrieval with radian string failed");
-
-      // get_scalar_dble (radians)
-      ret = yac_param_get_scalar_dble(
-        param, &out_val, source);
-      if (ret != 0 || (out_val != -M_PI_2))
-        PUT_ERR("angle param ui retrieval failed");
-    }
+    // numeric setter expects radians; degree-like values are out of range
+    ret = yac_param_set_scalar_dble(param, 91.0);
+    if (ret == 0)
+      PUT_ERR("angle param set_scalar_dble should fail for out-of-range value");
+    ret = yac_param_set_scalar_dble(param, -91.0);
+    if (ret == 0)
+      PUT_ERR("angle param set_scalar_dble should fail for out-of-range value");
 
 
     // get_scalar with too small buffer (should fail)
     int const small_buf_size = 2; // "45.0" + null terminator is 5 chars
     ret = yac_param_get_scalar(
-      param, buf, small_buf_size, YAC_PARAM_SOURCE_PARSER);
+      param, buf, small_buf_size);
     if (ret == 0)
       PUT_ERR("angle param get_scalar should fail for too small buffer");
 
     // set_scalar with out-of-range value (should fail)
     ret = yac_param_set_scalar_dble(
-      param, value_min - 0.1, YAC_PARAM_SOURCE_UI);
+      param, value_min - 0.1);
     if (ret == 0)
       PUT_ERR("angle param should fail if wrapped value is out of range");
     ret = yac_param_set_scalar_dble(
-      param, value_max + 0.1, YAC_PARAM_SOURCE_UI);
+      param, value_max + 0.1);
     if (ret == 0)
       PUT_ERR("angle param should fail if wrapped value is out of range");
 
     yac_param_delete(param);
   }
 
-  { // Angle parameter wrapping for parser and ui input
+  { // Angle parameter wrapping for string-degree and numeric-radian input
     char const * param_name = "angle_wrap_param";
     double value = 2.0 * M_PI; // 360 degrees, should wrap to 0
     double default_value = 0.0;
@@ -2177,62 +2115,39 @@ static void utest_angle_param_interfaces(void) {
         param_name, &value, default_value + 2.0 * M_PI,
         value_min, value_max, has_default, is_defined);
 
-    {
-      enum yac_param_source source =
-        YAC_PARAM_SOURCE_PARSER;
+    // set_scalar with degree value that wraps
+    ret = yac_param_set_scalar(param, "270.0");
+    if (ret != 0 || (value != -M_PI_2))
+      PUT_ERR("angle param wrapping from degree string input failed");
 
-      // set_scalar with degree value that wraps (from parser input)
-      ret = yac_param_set_scalar(
-        param, "270.0", source);
-      if (ret != 0 || (value != -M_PI_2))
-        PUT_ERR("angle param wrapping from parser input failed");
+    // get_scalar should reflect wrapped value in degrees
+    ret = yac_param_get_scalar(param, buf, sizeof(buf));
+    if (ret != 0 || (fabs(atof(buf) - (-90.0)) > tol))
+      PUT_ERR("angle param wrapped degree retrieval failed");
 
-      // get_scalar should reflect wrapped value in degrees
-      ret = yac_param_get_scalar(
-        param, buf, sizeof(buf), source);
-      if (ret != 0 || (fabs(atof(buf) - (-90.0)) > tol))
-        PUT_ERR("angle param wrapped parser retrieval failed");
+    // set_scalar_dble with radian value that wraps
+    ret = yac_param_set_scalar_dble(param, M_PI_2 + 2.0 * M_PI);
+    if (ret != 0 || (value != M_PI_2))
+      PUT_ERR("angle param wrapping from numeric radian input failed");
 
-      // set_scalar_dble with degree value that wraps (from parser input)
-      ret = yac_param_set_scalar_dble(
-        param, 450.0, source);
-      if (ret != 0 || (value != M_PI_2))
-        PUT_ERR("angle param wrapping from parser input failed");
-    }
+    // get_scalar_dble should reflect wrapped value in radians
+    double out_val = -999.0;
+    ret = yac_param_get_scalar_dble(param, &out_val);
+    if (ret != 0 || (fabs(out_val - M_PI_2) > tol))
+      PUT_ERR("angle param wrapped radian retrieval failed");
 
-    {
-      enum yac_param_source source =
-        YAC_PARAM_SOURCE_UI;
-
-      // set_scalar_dble with radian value that wraps (from UI input)
-      ret = yac_param_set_scalar_dble(
-        param, M_PI_2 + 2.0 * M_PI, source);
-      if (ret != 0 || (value != M_PI_2))
-        PUT_ERR("angle param wrapping from ui input failed");
-
-      // get_scalar_dble should reflect wrapped value in radians
-      double out_val = -999.0;
-      ret = yac_param_get_scalar_dble(
-        param, &out_val, source);
-      if (ret != 0 || (fabs(out_val - M_PI_2) > tol))
-        PUT_ERR("angle param wrapped ui retrieval failed");
-
-      // set_scalar_dble with radian value that wraps negatively (from UI input)
-      ret = yac_param_set_scalar_dble(
-        param, -M_PI_2 - 2.0 * M_PI, source);
-      if (ret != 0 || (value != -M_PI_2))
-        PUT_ERR("angle param wrapping from ui input failed");
-    }
+    // set_scalar_dble with radian value that wraps negatively
+    ret = yac_param_set_scalar_dble(param, -M_PI_2 - 2.0 * M_PI);
+    if (ret != 0 || (value != -M_PI_2))
+      PUT_ERR("angle param wrapping from numeric radian input failed");
 
     // set_scalar with out-of-range value with wrapping (should fail)
     ret = yac_param_set_scalar_dble(
-      param, value_min - 0.1 - 2.0 * M_PI,
-      YAC_PARAM_SOURCE_UI);
+      param, value_min - 0.1 - 2.0 * M_PI);
     if (ret == 0)
       PUT_ERR("angle param should fail if wrapped value is out of range");
     ret = yac_param_set_scalar_dble(
-      param, value_max + 0.1 + 2.0 * M_PI,
-      YAC_PARAM_SOURCE_UI);
+      param, value_max + 0.1 + 2.0 * M_PI);
     if (ret == 0)
       PUT_ERR("angle param should fail if wrapped value is out of range");
 
@@ -2283,28 +2198,28 @@ static void utest_angle_param_interfaces(void) {
 
     // get_scalar/get_scalar_dble should fail before set
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
+      param, buf, sizeof(buf));
     if (ret == 0)
       PUT_ERR("angle param (no default) get_scalar should fail if not set");
     ret = yac_param_get_scalar_dble(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret == 0)
       PUT_ERR("angle param (no default) get_scalar_dble should fail if not set");
 
     // set_scalar_dble
     ret = yac_param_set_scalar_dble(
-      param, M_PI_4, YAC_PARAM_SOURCE_UI);
+      param, M_PI_4);
     if (ret != 0 || value != M_PI_4)
       PUT_ERR("angle param (no default) set_scalar_dble failed");
 
     // get_scalar/get_scalar_dble should be successful
     ret = yac_param_get_scalar(
-      param, buf, sizeof(buf), YAC_PARAM_SOURCE_UI);
-    if (ret != 0 || fabs(atof(buf) - M_PI_4) > tol)
+      param, buf, sizeof(buf));
+    if (ret != 0 || fabs(atof(buf) - 45.0) > tol)
       PUT_ERR("angle param (no default) get_scalar after set failed");
     out_val = -999.0;
     ret = yac_param_get_scalar_dble(
-      param, &out_val, YAC_PARAM_SOURCE_UI);
+      param, &out_val);
     if (ret != 0 || out_val != M_PI_4)
       PUT_ERR("angle param (no default) get_scalar_dble after set failed");
 
@@ -2315,7 +2230,7 @@ static void utest_angle_param_interfaces(void) {
 
     // set to default
     ret = yac_param_set_scalar_dble(
-      param, default_value, YAC_PARAM_SOURCE_UI);
+      param, default_value);
     if (ret != 0 || value != default_value)
       PUT_ERR("angle param (no default) set_scalar_dble failed");
 
@@ -2442,7 +2357,7 @@ static void utest_list_param_interfaces(void) {
       if (ret != 0 || !added)
         PUT_ERR("list param append failed (bulk append)");
       ret = yac_param_set_scalar_int(
-        added, i + 1, YAC_PARAM_SOURCE_UI);
+        added, i + 1);
       if (ret != 0)
         PUT_ERR("list param set_scalar_int failed after append");
       if (*(int*)list[i] != i + 1)
@@ -2467,7 +2382,7 @@ static void utest_list_param_interfaces(void) {
         PUT_ERR("list param get_sub_by_index failed for valid index");
       int sub_val = -1;
       ret = yac_param_get_scalar_int(
-        sub, &sub_val, YAC_PARAM_SOURCE_UI);
+        sub, &sub_val);
       if (ret != 0 || sub_val != (int)(i + 1))
         PUT_ERR(
           "list param get_sub_by_index returned subparam with wrong value");
@@ -2487,8 +2402,7 @@ static void utest_list_param_interfaces(void) {
         PUT_ERR(
           "list param get_sub_by_index failed for valid index (set default)");
       yac_param_set_scalar_int(
-        get_sub_by_index(param, i), list_param_default_value,
-        YAC_PARAM_SOURCE_UI);
+        get_sub_by_index(param, i), list_param_default_value);
     }
 
     // is_default (should still be false, since the list is not empty)
@@ -2551,7 +2465,7 @@ static void utest_list_param_interfaces(void) {
         PUT_ERR("list param get_sub_by_index failed for existing element");
       int sub_val = -1;
       ret = yac_param_get_scalar_int(
-        sub, &sub_val, YAC_PARAM_SOURCE_UI);
+        sub, &sub_val);
       if (ret != 0 || sub_val != existing_values[i])
         PUT_ERR(
           "list param get_sub_by_index returned subparam with wrong "
@@ -2572,7 +2486,7 @@ static void utest_list_param_interfaces(void) {
     if (ret != 0 || !added)
       PUT_ERR("list param append failed when existing elements are present");
     ret = yac_param_set_scalar_int(
-      added, 40, YAC_PARAM_SOURCE_UI);
+      added, 40);
     if (ret != 0)
       PUT_ERR("list param set_scalar_int failed after append with existing "
               "elements");
@@ -2590,6 +2504,7 @@ static void utest_list_param_interfaces(void) {
 // ---------------------------------------------------------------------------
 // Usage demo: a dummy interpolation configuration combining int (count),
 // distance, and oneof (sub variant) parameter types backed by:
+//! [icparam_example_struct]
 struct dummy_config {
   int count;
   double distance; // stored in radians
@@ -2604,8 +2519,10 @@ struct dummy_config {
     } sub_data;
   } *sub;
 };
+//! [icparam_example_struct]
 // ---------------------------------------------------------------------------
 
+//! [icparam_example_lookup]
 static struct yac_name_type_pair dummy_option_types[] = {
   {"option_a", DUMMY_OPTION_A},
   {"option_b", DUMMY_OPTION_B},
@@ -2614,13 +2531,16 @@ static struct yac_name_type_pair dummy_option_types[] = {
 };
 static size_t const dummy_option_types_count =
   sizeof(dummy_option_types) / sizeof(dummy_option_types[0]);
+//! [icparam_example_lookup]
 
 // default options
+//! [icparam_example_defaults]
 int const DUMMY_COUNT_DEFAULT = 3; // default count value
 double const DUMMY_DISTANCE_DEFAULT = 1.0 * M_PI / 180.0; // default distance value (1 degree)
 static int const DUMMY_SUB_DEFAULT = (int)DUMMY_OPTION_A; // default sub variant
 double const DUMMY_SCALE_DEFAULT = 0.5; // default scale value for DUMMY_OPTION_A
 char const * const DUMMY_NAME_DEFAULT = "default_name"; // default name value for DUMMY_OPTION_B
+//! [icparam_example_defaults]
 
 /**
  * Builds the parameter struct for a given dummy_sub struct, which is the "sub"
@@ -2829,52 +2749,56 @@ static struct yac_param * dummy_config_get_param(
 static void utest_usage_demo(void) {
 
   // Default configuration struct for usage demo
+//! [icparam_example_cfg_init]
   struct dummy_config cfg = {
     .count    = DUMMY_COUNT_DEFAULT,
     .distance = DUMMY_DISTANCE_DEFAULT,
     .sub      = NULL
   };
+//! [icparam_example_cfg_init]
 
   // Create the config param tree for dummy_config, which is backed by cfg.
+//! [icparam_example_param_tree]
   struct yac_param *config_param =
     dummy_config_get_param(&cfg);
+//! [icparam_example_param_tree]
 
-  // Set distance in config to 10 degree
-  // (by using YAC_PARAM_SOURCE_PARSER, the value is
-  //  converted from degrees to radians and stored in cfg.distance)
+  // Set distance in config to 10 degree through the string interface.
+//! [icparam_example_set_distance]
   struct yac_param *dist_param;
   yac_param_get_sub_by_name(
     config_param, "distance", &dist_param);
-  yac_param_set_scalar_dble(
-    dist_param, 10.0, YAC_PARAM_SOURCE_PARSER);
+  yac_param_set_scalar(dist_param, "10");
+//! [icparam_example_set_distance]
 
   // Set the dummy sub variant to option_b and set its name field to "test_name"
+//! [icparam_example_set_sub]
   struct yac_param *sub_param;
-  yac_param_get_sub_by_name(
-    config_param, "sub", &sub_param);
+  yac_param_get_sub_by_name(config_param, "sub", &sub_param);
   struct yac_param *option_b_param;
-  yac_param_get_sub_by_name(
-    sub_param, "option_b", &option_b_param);
+  yac_param_get_sub_by_name(sub_param, "option_b", &option_b_param);
   struct yac_param *option_b_name_param;
-  yac_param_get_sub_by_name(
-    option_b_param, "name", &option_b_name_param);
-  yac_param_set_scalar(
-    option_b_name_param, "test_name", YAC_PARAM_SOURCE_UI);
+  yac_param_get_sub_by_name(option_b_param, "name", &option_b_name_param);
+  yac_param_set_scalar(option_b_name_param, "test_name");
+//! [icparam_example_set_sub]
 
   // Getting the count param
+//! [icparam_example_get_count]
   int count_value;
   struct yac_param *count_param;
-  yac_param_get_sub_by_name(
-    config_param, "count", &count_param);
-  yac_param_get_scalar_int(
-    count_param, &count_value, YAC_PARAM_SOURCE_UI);
+  yac_param_get_sub_by_name(config_param, "count", &count_param);
+  yac_param_get_scalar_int(count_param, &count_value);
   printf("count value = %d\n", count_value);
+//! [icparam_example_get_count]
 
   // Delete the config param tree
   // (does not free cfg since config params do not own their backing data)
+//! [icparam_example_delete]
   yac_param_delete(config_param);
+//! [icparam_example_delete]
 
   // Print contents of cfg to verify that the config params correctly updated it
+//! [icparam_example_print]
   printf("cfg.count = %d\n", cfg.count);
   printf("cfg.distance (radians) = %f\n", cfg.distance);
   if (cfg.sub) {
@@ -2887,6 +2811,7 @@ static void utest_usage_demo(void) {
   } else {
     printf("cfg.sub = NULL\n");
   }
+//! [icparam_example_print]
 
 
   // Cleanup

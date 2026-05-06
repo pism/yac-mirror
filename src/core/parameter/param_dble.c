@@ -48,9 +48,7 @@ static const char *yac_param_dble_get_name(
 }
 
 static int yac_param_dble_set_scalar_dble(
-  struct yac_param *param, double value,
-  enum yac_param_source source) {
-  UNUSED(source);
+  struct yac_param *param, double value) {
   struct yac_param_dble *self =
     (struct yac_param_dble *)param;
   YAC_PARAM_ASSERT(
@@ -72,21 +70,18 @@ static int yac_param_dble_set_scalar_dble(
 }
 
 static int yac_param_dble_set_scalar(
-  struct yac_param *param, const char *value_str,
-  enum yac_param_source source) {
+  struct yac_param *param, const char *value_str) {
   struct yac_param_dble *self =
     (struct yac_param_dble *)param;
   double value;
   if (yac_param_parse_dble(
         value_str, self->name, &value)) return 1;
   return
-    yac_param_dble_set_scalar_dble(param, value, source);
+    yac_param_dble_set_scalar_dble(param, value);
 }
 
 static int yac_param_dble_get_scalar_dble(
-  const struct yac_param *param, double *value,
-  enum yac_param_source source) {
-  UNUSED(source);
+  const struct yac_param *param, double *value) {
   const struct yac_param_dble *self =
     (const struct yac_param_dble *)param;
   YAC_ASSERT(
@@ -101,11 +96,10 @@ static int yac_param_dble_get_scalar_dble(
 }
 
 static int yac_param_dble_get_scalar(
-  const struct yac_param *param, char *buf, size_t buflen,
-  enum yac_param_source source) {
+  const struct yac_param *param, char *buf, size_t buflen) {
   double value;
   int ret =
-    yac_param_dble_get_scalar_dble(param, &value, source);
+    yac_param_dble_get_scalar_dble(param, &value);
   if (ret) return ret;
   YAC_ASSERT(
     buf, "ERROR(yac_param_dble_get_scalar): buf is NULL");

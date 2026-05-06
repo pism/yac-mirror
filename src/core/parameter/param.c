@@ -6,8 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
+#include <limits.h>
 
 #include "parameter/param_internal.h"
+#include "utils_common.h"
 #include "yac_assert.h"
 #include "geometry.h"
 
@@ -18,8 +20,7 @@ struct yac_param {
   // ... implementation-specific fields ...
 };
 
-enum yac_param_type yac_param_get_type(
-  const struct yac_param *param) {
+enum yac_param_type yac_param_get_type(const struct yac_param *param) {
   if (!param) {
     // Empty parameter
     return YAC_PARAM_TYPE_EMPTY;
@@ -32,8 +33,7 @@ enum yac_param_type yac_param_get_type(
   return param->vtable->get_type(param);
 }
 
-int yac_param_is_default(
-  const struct yac_param *param) {
+int yac_param_is_default(const struct yac_param *param) {
   if (!param) {
     // Empty parameter is always default
     return 1;
@@ -46,8 +46,7 @@ int yac_param_is_default(
   return param->vtable->is_default(param);
 }
 
-const char *yac_param_get_name(
-  const struct yac_param *param) {
+const char *yac_param_get_name(const struct yac_param *param) {
   if (!param) {
     // Empty parameter has no name
     return NULL;
@@ -57,8 +56,7 @@ const char *yac_param_get_name(
   return param->vtable->get_name(param);
 }
 
-int yac_param_get_sub_count(
-  const struct yac_param *param, size_t *count) {
+int yac_param_get_sub_count(const struct yac_param *param, size_t *count) {
   YAC_ASSERT(
     count, "ERROR(yac_param_get_sub_count): count is NULL");
   if (!param) {
@@ -74,8 +72,7 @@ int yac_param_get_sub_count(
 }
 
 int yac_param_get_sub_by_name(
-  struct yac_param *param, const char *name,
-  struct yac_param **sub_param) {
+  struct yac_param *param, const char *name, struct yac_param **sub_param) {
   YAC_ASSERT(
     name, "ERROR(yac_param_get_sub_by_name): name is NULL");
   YAC_ASSERT(
@@ -92,8 +89,7 @@ int yac_param_get_sub_by_name(
 }
 
 int yac_param_get_sub_by_index(
-  struct yac_param *param, size_t idx,
-  struct yac_param **sub_param) {
+  struct yac_param *param, size_t idx, struct yac_param **sub_param) {
   YAC_ASSERT(
     sub_param,
     "ERROR(yac_param_get_sub_by_index): sub_param is NULL");
@@ -107,9 +103,7 @@ int yac_param_get_sub_by_index(
   return param->vtable->get_sub_by_index(param, idx, sub_param);
 }
 
-int yac_param_append(
-  struct yac_param *param,
-  struct yac_param **sub_param) {
+int yac_param_append(struct yac_param *param, struct yac_param **sub_param) {
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");
   YAC_ASSERT_F(param->vtable && param->vtable->append,
@@ -121,8 +115,7 @@ int yac_param_append(
 }
 
 int yac_param_set_scalar(
-  struct yac_param *param, const char *value_str,
-  enum yac_param_source source) {
+  struct yac_param *param, const char *value_str) {
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");
   YAC_ASSERT_F(param->vtable && param->vtable->set_scalar,
@@ -130,12 +123,11 @@ int yac_param_set_scalar(
     "vtable or set_scalar is NULL for parameter '%s'",
     (param->vtable && param->vtable->get_name) ?
       yac_param_get_name(param) : "(unknown)");
-  return param->vtable->set_scalar(param, value_str, source);
+  return param->vtable->set_scalar(param, value_str);
 }
 
 int yac_param_get_scalar(
-  const struct yac_param *param, char *buf, size_t buflen,
-  enum yac_param_source source) {
+  const struct yac_param *param, char *buf, size_t buflen) {
   if (!param && buf && buflen) buf[0] = '\0';
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");
@@ -144,51 +136,43 @@ int yac_param_get_scalar(
     "vtable or get_scalar is NULL for parameter '%s'",
     (param->vtable && param->vtable->get_name) ?
       yac_param_get_name(param) : "(unknown)");
-  return param->vtable->get_scalar(param, buf, buflen, source);
+  return param->vtable->get_scalar(param, buf, buflen);
 }
 
-int yac_param_set_scalar_int(
-  struct yac_param *param, int value,
-  enum yac_param_source source) {
+int yac_param_set_scalar_int(struct yac_param *param, int value) {
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");
   YAC_PARAM_ASSERT(
     param->vtable && param->vtable->set_scalar_int,
     "not supported by this parameter");
-  return param->vtable->set_scalar_int(param, value, source);
+  return param->vtable->set_scalar_int(param, value);
 }
 
-int yac_param_set_scalar_dble(
-  struct yac_param *param, double value,
-  enum yac_param_source source) {
+int yac_param_set_scalar_dble(struct yac_param *param, double value) {
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");
   YAC_PARAM_ASSERT(
     param->vtable && param->vtable->set_scalar_dble,
     "not supported by this parameter");
-  return param->vtable->set_scalar_dble(param, value, source);
+  return param->vtable->set_scalar_dble(param, value);
 }
 
-int yac_param_get_scalar_int(
-  const struct yac_param *param, int *value,
-  enum yac_param_source source) {
+int yac_param_get_scalar_int(const struct yac_param *param, int *value) {
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");
   YAC_PARAM_ASSERT(
     param->vtable && param->vtable->get_scalar_int,
     "not supported by this parameter");
-  return param->vtable->get_scalar_int(param, value, source);
+  return param->vtable->get_scalar_int(param, value);
 }
 
-int yac_param_get_scalar_dble(
-  const struct yac_param *param, double *value,
-  enum yac_param_source source) {
+int yac_param_get_scalar_dble(const struct yac_param *param, double *value) {
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");
   YAC_PARAM_ASSERT(
     param->vtable && param->vtable->get_scalar_dble,
     "not supported by this parameter");
-  return param->vtable->get_scalar_dble(param, value, source);
+  return param->vtable->get_scalar_dble(param, value);
 }
 
 // Error handling and cleanup
@@ -209,6 +193,76 @@ int yac_param_parse_dble(
     (endptr != value_str) && (*endptr == '\0'),
     "'%s' is not a valid double for parameter '%s'",
     value_str, param_name);
+  return 0;
+}
+
+int yac_param_parse_dble_with_unit(
+  const char *value_str, const char *param_name, double *value,
+  enum yac_param_angle_unit *unit) {
+
+  YAC_ASSERT(
+    param_name, "ERROR(yac_param_parse_dble_with_unit): param_name is NULL");
+  YAC_ASSERT_F(
+    value,
+    "ERROR(yac_param_parse_dble_with_unit): value is NULL for parameter '%s'",
+    param_name);
+  YAC_ASSERT_F(
+    unit,
+    "ERROR(yac_param_parse_dble_with_unit): unit is NULL for parameter '%s'",
+    param_name);
+
+  YAC_PARAM_ASSERT(value_str, "value_str is NULL");
+
+  // Parse the double value first.
+  char *endptr = NULL;
+  *value = strtod(value_str, &endptr);
+  YAC_PARAM_ASSERT(
+    (endptr != value_str),
+    "'%s' is not a valid double for parameter '%s'", value_str, param_name);
+
+  // If there are non-whitespace characters after the number,
+  // try to parse a unit
+  if (*endptr != '\0') {
+
+    struct yac_name_type_pair const yac_param_unit_table[] = {
+      {"deg", YAC_PARAM_ANGLE_UNIT_DEG},
+      {"d",   YAC_PARAM_ANGLE_UNIT_DEG},
+      {"rad", YAC_PARAM_ANGLE_UNIT_RAD},
+      {"r",   YAC_PARAM_ANGLE_UNIT_RAD},
+      {"DEG", YAC_PARAM_ANGLE_UNIT_DEG},
+      {"D",   YAC_PARAM_ANGLE_UNIT_DEG},
+      {"RAD", YAC_PARAM_ANGLE_UNIT_RAD},
+      {"R",   YAC_PARAM_ANGLE_UNIT_RAD},
+      {" deg", YAC_PARAM_ANGLE_UNIT_DEG},
+      {" d",   YAC_PARAM_ANGLE_UNIT_DEG},
+      {" rad", YAC_PARAM_ANGLE_UNIT_RAD},
+      {" r",   YAC_PARAM_ANGLE_UNIT_RAD},
+      {" DEG", YAC_PARAM_ANGLE_UNIT_DEG},
+      {" D",   YAC_PARAM_ANGLE_UNIT_DEG},
+      {" RAD", YAC_PARAM_ANGLE_UNIT_RAD},
+      {" R",   YAC_PARAM_ANGLE_UNIT_RAD},
+    };
+    enum {
+      YAC_PARAM_UNIT_TABLE_SIZE =
+        sizeof(yac_param_unit_table) / sizeof(yac_param_unit_table[0]),
+    };
+
+    int unit_type = yac_name_type_pair_get_type(
+      yac_param_unit_table, YAC_PARAM_UNIT_TABLE_SIZE, endptr);
+
+    YAC_PARAM_ASSERT(
+      unit_type != INT_MAX,
+      "'%s' has invalid unit suffix for parameter '%s'",
+      value_str, param_name);
+
+    *unit = (enum yac_param_angle_unit)unit_type;
+
+  } else {
+
+    // No unit suffix, use default
+    *unit = YAC_PARAM_ANGLE_UNIT_DEG;
+  }
+
   return 0;
 }
 

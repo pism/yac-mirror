@@ -44,9 +44,7 @@ static const char *yac_param_enum_get_name(
 }
 
 static int yac_param_enum_set_scalar_int(
-  struct yac_param *param, int value,
-  enum yac_param_source source) {
-  UNUSED(source);
+  struct yac_param *param, int value) {
   struct yac_param_enum *self =
     (struct yac_param_enum *)param;
   // Check if value is valid in enum_table
@@ -60,9 +58,7 @@ static int yac_param_enum_set_scalar_int(
 }
 
 static int yac_param_enum_set_scalar(
-  struct yac_param *param, const char *value_str,
-  enum yac_param_source source) {
-  UNUSED(source);
+  struct yac_param *param, const char *value_str) {
   struct yac_param_enum *self =
     (struct yac_param_enum *)param;
   YAC_PARAM_ASSERT(
@@ -81,9 +77,7 @@ static int yac_param_enum_set_scalar(
 }
 
 static int yac_param_enum_get_scalar_int(
-  const struct yac_param *param, int *value,
-  enum yac_param_source source) {
-  UNUSED(source);
+  const struct yac_param *param, int *value) {
   const struct yac_param_enum *self =
     (const struct yac_param_enum *)param;
   YAC_ASSERT(
@@ -98,9 +92,7 @@ static int yac_param_enum_get_scalar_int(
 }
 
 static int yac_param_enum_get_scalar(
-  const struct yac_param *param, char *buf, size_t buflen,
-  enum yac_param_source source) {
-  UNUSED(source);
+  const struct yac_param *param, char *buf, size_t buflen) {
   const struct yac_param_enum *self =
     (const struct yac_param_enum *)param;
   YAC_PARAM_ASSERT(

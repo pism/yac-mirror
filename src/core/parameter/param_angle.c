@@ -48,54 +48,45 @@ static void yac_param_angle_delete(
 }
 
 static int yac_param_angle_set_scalar_dble(
-  struct yac_param *param, double value,
-  enum yac_param_source source) {
+  struct yac_param *param, double value) {
   struct yac_param_angle *self =
     (struct yac_param_angle *)param;
   char const * param_name = yac_param_get_name(param);
 
-  if (source == YAC_PARAM_SOURCE_PARSER) {
-    value = yac_deg_to_rad(value, param_name);
-  } else {
-    value = yac_wrap_rad(value, param_name);
-  }
+  value = yac_wrap_rad(value, param_name);
 
   return yac_param_set_scalar_dble(
-    self->dble_param, value, source);
+    self->dble_param, value);
 }
 
 static int yac_param_angle_set_scalar(
-  struct yac_param *param, const char *value_str,
-  enum yac_param_source source) {
+  struct yac_param *param, const char *value_str) {
   double value;
-  if (yac_param_parse_dble(
-        value_str, yac_param_get_name(param),
-        &value)) return 1;
+  enum yac_param_angle_unit unit = YAC_PARAM_ANGLE_UNIT_DEG;
+  if (yac_param_parse_dble_with_unit(
+        value_str, yac_param_get_name(param), &value,
+        &unit)) return 1;
+  if (unit == YAC_PARAM_ANGLE_UNIT_DEG) {
+    value = yac_deg_to_rad(value, yac_param_get_name(param));
+  }
   return
-    yac_param_angle_set_scalar_dble(param, value, source);
+    yac_param_angle_set_scalar_dble(param, value);
 }
 
 static int yac_param_angle_get_scalar_dble(
-  const struct yac_param *param, double *value,
-  enum yac_param_source source) {
+  const struct yac_param *param, double *value) {
   const struct yac_param_angle *self =
     (const struct yac_param_angle *)param;
-  int ret = yac_param_get_scalar_dble(
-    self->dble_param, value, source);
-  if (!ret && (source == YAC_PARAM_SOURCE_PARSER)) {
-    *value =
-      yac_rad_to_deg(*value, yac_param_get_name(param));
-  }
-  return ret;
+  return yac_param_get_scalar_dble(
+    self->dble_param, value);
 }
 
 static int yac_param_angle_get_scalar(
-  const struct yac_param *param, char *buf, size_t buflen,
-  enum yac_param_source source) {
+  const struct yac_param *param, char *buf, size_t buflen) {
   double value;
-  int ret = yac_param_angle_get_scalar_dble(
-    param, &value, source);
+  int ret = yac_param_angle_get_scalar_dble(param, &value);
   if (!ret) {
+    value = yac_rad_to_deg(value, yac_param_get_name(param));
     ret =
       yac_param_format_scalar_dble(
         buf, buflen, value, "angle value",
@@ -126,7 +117,6 @@ struct yac_param *yac_param_angle_new(
   const char *name, double *value_ptr, double default_value,
   double value_min, double value_max, int has_default, int is_defined) {
 
-
   YAC_PARAM_CHECK_BASIC(
     "yac_param_angle_new");
   YAC_ASSERT_F(
@@ -145,9 +135,9 @@ struct yac_param *yac_param_angle_new(
     "finite for parameter '%s'",
     value_max, name);
   YAC_ASSERT_F(
-    has_default || !isnan(default_value) || !isinf(default_value),
+    !has_default || (!isnan(default_value) && !isinf(default_value)),
     "ERROR(yac_param_angle_new): default_value (%g) is not "
-    "finite for parameter '%s' (has_default is false)",
+    "finite for parameter '%s' (has_default is true)",
     default_value, name);
   YAC_ASSERT_F(
     value_min <= value_max,

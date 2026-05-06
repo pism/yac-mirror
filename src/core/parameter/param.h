@@ -46,9 +46,11 @@
  * | \ref yac_param_distance_new | Non-negative distance |
  * | \ref yac_param_angle_new    | Angle; values are wrapped to \f$[-\pi, \pi)\f$; used for coordinate definition |
  *
- * @remark Distances and angles are internally stored in radians. When
- *         setting/getting these parameters, the `source` argument controls
- *         unit conversion (see @ref yac_param_source).
+ * @remark Distances and angles are internally stored in radians.
+ *         For angle/distance parameters, numeric setters/getters use radians.
+ *         String setters/getters use degrees by default. String setters also
+ *         accept optional unit suffixes `deg`, `rad`, `d`, `r`
+ *         (case-insensitive).
  *
  * \subsection icparam_composite_factories Composite parameter constructors
  *
@@ -92,8 +94,6 @@
  *
  * \section icparam_example Example
  *
- * \dontinclude test_param.c
- *
  * The following example demonstrates how to use the parameter API to build a
  * parameter tree for a hypothetical interpolation method configuration struct,
  * and how to manipulate it through the generic interface.
@@ -106,21 +106,18 @@
  * (`dummy_sub_a` or `dummy_sub_b`). Each of these sub-structs has its own
  * set of scalar fields.
  *
- * \skip struct dummy_config {
- * \until };
+ * \snippet tests/core/test_param.c icparam_example_struct
  *
- * __Loopup table for the `sub` field type:__
+ * __Lookup table for the `sub` field type:__
  *
  * Makes use of the \ref yac_name_type_pair type, which allows to associate
  * multiple names with each sub-parameter type.
  *
- * \skip DEF_NAME_TYPE_PAIRS
- * \until DEF_NAME_TYPE_PAIR(b, DUMMY_OPTION_B));
+ * \snippet tests/core/test_param.c icparam_example_lookup
  *
  * __Default values for the parameters:__
  *
- * \skip DUMMY_COUNT_DEFAULT
- * \until DUMMY_NAME_DEFAULT
+ * \snippet tests/core/test_param.c icparam_example_defaults
  *
  * __Helper functions:__
  *
@@ -132,44 +129,37 @@
  *
  * __Definition of the actual object and initialization:__
  *
- * \skip struct dummy_config cfg
- * \until };
+ * \snippet tests/core/test_param.c icparam_example_cfg_init
  *
  * __Creating the parameter tree for the `dummy_config` object:__
  *
- * \skip config_param
- * \until dummy_config_get_param
+ * \snippet tests/core/test_param.c icparam_example_param_tree
  *
  * __Setting some parameter values through the generic interface:__
  *
  * Setting the `distance` parameter to 10 degrees
  * (which is converted to radians internally):
  *
- * \skip dist_param
- * \until YAC_PARAM_SOURCE
+ * \snippet tests/core/test_param.c icparam_example_set_distance
  *
  * Setting the `sub` field to the `dummy_sub_b` variant and setting its `name`
  * parameter to `"test_name"`:
  *
- * \skip sub_param
- * \until YAC_PARAM_SOURCE
+ * \snippet tests/core/test_param.c icparam_example_set_sub
  *
  * __Accessing data through the generic interface:__
  *
  * Getting the `count` parameter value as an integer and printing it:
  *
- * \skip count_value
- * \until print
+ * \snippet tests/core/test_param.c icparam_example_get_count
  *
  * __Deleting the parameter tree:__
  *
- * \skipline yac_param_delete
+ * \snippet tests/core/test_param.c icparam_example_delete
  *
  * __Print state of the `dummy_config` object after modifications:__
  *
- * \skip printf
- * \until printf("cfg.sub = NULL\n");
- * \until }
+ * \snippet tests/core/test_param.c icparam_example_print
  */
 
 // Opaque handle for a parameter (scalar, struct, or list)
@@ -187,23 +177,6 @@ enum yac_param_type {
   YAC_PARAM_TYPE_STRUCT,
   //! Ordered, growable list of subparameters
   YAC_PARAM_TYPE_LIST
-};
-
-/**
- * @brief Source of value for set/get operations
- *        (relevant for distance/angle parameters)
- */
-enum yac_param_source {
-  /**
-   * Getter/setter is called by the parser;
-   * values are in external (parser) units (e.g., degrees)
-   */
-  YAC_PARAM_SOURCE_PARSER = 0,
-  /**
-   * Getter/setter is called by the UI;
-   * values are in internal units (e.g., radians)
-   */
-  YAC_PARAM_SOURCE_UI = 1
 };
 
 //------------------------------------------------------------------------------
@@ -342,12 +315,10 @@ int yac_param_append(
  *
  * @param param Parameter handle
  * @param value_str String representation of the value
- * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
 int yac_param_set_scalar(
-  struct yac_param *param, const char *value_str,
-  enum yac_param_source source);
+  struct yac_param *param, const char *value_str);
 
 /**
  * @brief Get the value of a scalar parameter as a string.
@@ -359,12 +330,10 @@ int yac_param_set_scalar(
  * @param param Parameter handle
  * @param[out] buf Output buffer for string value
  * @param buflen  Size of output buffer
- * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
 int yac_param_get_scalar(
-  const struct yac_param *param, char *buf, size_t buflen,
-  enum yac_param_source source);
+  const struct yac_param *param, char *buf, size_t buflen);
 
 /**
  * @brief Set the value of a scalar parameter as an int.
@@ -374,12 +343,10 @@ int yac_param_get_scalar(
  *
  * @param param Parameter handle
  * @param value Integer value to set
- * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
 int yac_param_set_scalar_int(
-  struct yac_param *param, int value,
-  enum yac_param_source source);
+  struct yac_param *param, int value);
 
 /**
  * @brief Set the value of a scalar parameter as a double.
@@ -389,12 +356,10 @@ int yac_param_set_scalar_int(
  *
  * @param param Parameter handle
  * @param value Double value to set
- * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
 int yac_param_set_scalar_dble(
-  struct yac_param *param, double value,
-  enum yac_param_source source);
+  struct yac_param *param, double value);
 
 /**
  * @brief Get the value of a scalar parameter as an int.
@@ -404,12 +369,10 @@ int yac_param_set_scalar_dble(
  *
  * @param param Parameter handle
  * @param[out] value Pointer to output integer value
- * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
 int yac_param_get_scalar_int(
-  const struct yac_param *param, int *value,
-  enum yac_param_source source);
+  const struct yac_param *param, int *value);
 
 /**
  * @brief Get the value of a scalar parameter as a double.
@@ -419,12 +382,10 @@ int yac_param_get_scalar_int(
  *
  * @param param Parameter handle
  * @param[out] value Pointer to output double value
- * @param source Source of the value (parser, ui)
  * @return 0 on success, nonzero on error
  */
 int yac_param_get_scalar_dble(
-  const struct yac_param *param, double *value,
-  enum yac_param_source source);
+  const struct yac_param *param, double *value);
 
 //------------------------------------------------------------------------------
 // Error handling and cleanup

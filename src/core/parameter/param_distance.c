@@ -46,52 +46,46 @@ static void yac_param_distance_delete(
 }
 
 static int yac_param_distance_set_scalar_dble(
-  struct yac_param *param, double value,
-  enum yac_param_source source) {
+  struct yac_param *param, double value) {
   struct yac_param_distance *self =
     (struct yac_param_distance *)param;
-  if (source == YAC_PARAM_SOURCE_PARSER) {
-    value =
-      yac_deg_to_rad(value, yac_param_get_name(param));
-  }
   return yac_param_set_scalar_dble(
-    self->dble_param, value, source);
+    self->dble_param, value);
 }
 
 static int yac_param_distance_set_scalar(
-  struct yac_param *param, const char *value_str,
-  enum yac_param_source source) {
+  struct yac_param *param, const char *value_str) {
   double value;
-  if (yac_param_parse_dble(
-        value_str, yac_param_get_name(param),
-        &value)) return 1;
+  enum yac_param_angle_unit unit = YAC_PARAM_ANGLE_UNIT_DEG;
+  if (yac_param_parse_dble_with_unit(
+        value_str, yac_param_get_name(param), &value,
+        &unit)) return 1;
+  if (unit == YAC_PARAM_ANGLE_UNIT_DEG) {
+    value = yac_deg_to_rad(value, yac_param_get_name(param));
+  }
   return
     yac_param_distance_set_scalar_dble(
-      param, value, source);
+      param, value);
 }
 
 static int yac_param_distance_get_scalar_dble(
-  const struct yac_param *param, double *value,
-  enum yac_param_source source) {
+  const struct yac_param *param, double *value) {
   const struct yac_param_distance *self =
     (const struct yac_param_distance *)param;
   int rc = yac_param_get_scalar_dble(
-    self->dble_param, value, source);
+    self->dble_param, value);
   if (rc) return rc;
-  if (source == YAC_PARAM_SOURCE_PARSER)
-    *value =
-      yac_rad_to_deg(*value, yac_param_get_name(param));
   return 0;
 }
 
 static int yac_param_distance_get_scalar(
-  const struct yac_param *param, char *buf, size_t buflen,
-  enum yac_param_source source) {
+  const struct yac_param *param, char *buf, size_t buflen) {
   double value;
   int rc =
     yac_param_distance_get_scalar_dble(
-      param, &value, source);
+      param, &value);
   if (rc) return rc;
+  value = yac_rad_to_deg(value, yac_param_get_name(param));
   return yac_param_format_scalar_dble(
     buf, buflen, value, "distance value",
     yac_param_get_name(param));
@@ -142,6 +136,11 @@ yac_param_distance_new(
     "ERROR(yac_param_distance_new): value_max (%g) > "
     "M_PI for parameter '%s'",
     value_max, name);
+  YAC_ASSERT_F(
+    !has_default || (!isnan(default_value) && !isinf(default_value)),
+    "ERROR(yac_param_distance_new): default_value (%g) is "
+    "not finite for parameter '%s' (has_default is true)",
+    default_value, name);
   YAC_ASSERT_F(
     value_min <= value_max,
     "ERROR(yac_param_distance_new): value_min (%g) is "
