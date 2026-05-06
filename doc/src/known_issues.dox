@@ -10,9 +10,9 @@
 This page documents known issues, their solutions and frequently asked
 questions
 
-\section building_yac Building YAC
+\section known_issues_building_yac Building YAC
 
-\subsection building_yac_missing_python_pkg Missing Python packages
+\subsection known_issues_building_yac_missing_python_pkg Missing Python packages
 
 __Problem:__
 
@@ -66,9 +66,9 @@ A portable approach that works on most systems is to use virtual environments.
 For details, refer to
 [the documentation of Python's `venv` package](https://docs.python.org/3/library/venv.html).
 
-\section running_yac Common errors when running YAC
+\section known_issues_running_yac Common errors when running YAC
 
-\subsection running_yac_missing_definition Error message: "missing definition"
+\subsection known_issues_running_yac_missing_definition Error message: "missing definition"
 
 __Problem:__
 
@@ -133,7 +133,7 @@ allows you to verify which components, grids, and fields were actually
 defined and compare them against the coupling configuration.
 
 
-\subsection running_yac_bit_reproducible Bit-reproducibility of interpolation results
+\subsection known_issues_running_yac_bit_reproducible Bit-reproducibility of interpolation results
 
 __Problem:__
 
@@ -160,7 +160,7 @@ When using the Intel compiler, adding `-fp-model source` to the `CFLAGS`
 passed to YAC can help avoid this issue.
 
 
-\subsection running_yac_bary_pole Interp method avg (bary) near the pole with Gaussian grid
+\subsection known_issues_running_yac_bary_pole Interp method avg (bary) near the pole with Gaussian grid
 
 __Problem:__
 
@@ -179,7 +179,7 @@ __Solution:__
 
 Upgrade to @ref version_3_13_1 or newer.
 
-\subsection running_yac_compiling Compiling and linking with YAC
+\subsection known_issues_running_yac_compiling Compiling and linking with YAC
 
 __Problem:__
 
