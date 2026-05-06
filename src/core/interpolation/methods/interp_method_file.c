@@ -1723,8 +1723,8 @@ static struct yac_param *config_file_get_param(
     (struct yac_interp_method_config_file *)config;
 
   enum {
-    FILENAME_HAS_DEFAULT = 1,
-    FILENAME_ALLOW_NULL = 1,
+    FILENAME_HAS_DEFAULT = 0,
+    FILENAME_ALLOW_NULL = 0,
     FILENAME_ALLOW_EMPTY = 0,
     ON_MISSING_FILE_HAS_DEFAULT = 1,
     ON_MISSING_FILE_IS_DEFINED = 1,
@@ -1741,38 +1741,32 @@ static struct yac_param *config_file_get_param(
       YAC_MAX_FILE_NAME_LENGTH, FILENAME_HAS_DEFAULT,
       config_file->config.filename != NULL);
 
-  static struct yac_name_type_pair on_missing_file_enum_table[] = {
-    {"error", YAC_INTERP_FILE_MISSING_ERROR},
-    {"continue", YAC_INTERP_FILE_MISSING_CONT},
-    {"cont", YAC_INTERP_FILE_MISSING_CONT}
-  };
-  enum {
-    ON_MISSING_FILE_ENUM_TABLE_SIZE =
-      sizeof(on_missing_file_enum_table)/sizeof(on_missing_file_enum_table[0])
-  };
+  DEF_NAME_TYPE_PAIRS(
+    on_missing_file_enum_table,
+    DEF_NAME_TYPE_PAIR(error, YAC_INTERP_FILE_MISSING_ERROR),
+    DEF_NAME_TYPE_PAIR(continue, YAC_INTERP_FILE_MISSING_CONT),
+    DEF_NAME_TYPE_PAIR(cont, YAC_INTERP_FILE_MISSING_CONT))
+
   struct yac_param *on_missing_file_param =
     yac_param_enum_new(
       "on_missing_file",
       (int *)&config_file->config.on_missing_file,
       YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
-      on_missing_file_enum_table, ON_MISSING_FILE_ENUM_TABLE_SIZE,
+      on_missing_file_enum_table, on_missing_file_enum_table_size,
       ON_MISSING_FILE_HAS_DEFAULT, ON_MISSING_FILE_IS_DEFINED);
 
-  static struct yac_name_type_pair on_success_enum_table[] = {
-    {"stop", YAC_INTERP_FILE_SUCCESS_STOP},
-    {"continue", YAC_INTERP_FILE_SUCCESS_CONT},
-    {"cont", YAC_INTERP_FILE_SUCCESS_CONT}
-  };
-  enum {
-    ON_SUCCESS_ENUM_TABLE_SIZE =
-      sizeof(on_success_enum_table)/sizeof(on_success_enum_table[0])
-  };
+  DEF_NAME_TYPE_PAIRS(
+      on_success_enum_table,
+      DEF_NAME_TYPE_PAIR(stop, YAC_INTERP_FILE_SUCCESS_STOP),
+      DEF_NAME_TYPE_PAIR(continue, YAC_INTERP_FILE_SUCCESS_CONT),
+      DEF_NAME_TYPE_PAIR(cont, YAC_INTERP_FILE_SUCCESS_CONT))
+
   struct yac_param *on_success_param =
     yac_param_enum_new(
       "on_success",
       (int *)&config_file->config.on_success,
       YAC_INTERP_FILE_ON_SUCCESS_DEFAULT,
-      on_success_enum_table, ON_SUCCESS_ENUM_TABLE_SIZE,
+      on_success_enum_table, on_success_enum_table_size,
       ON_SUCCESS_HAS_DEFAULT, ON_SUCCESS_IS_DEFINED);
 
   struct yac_param *root_param_array[] = {

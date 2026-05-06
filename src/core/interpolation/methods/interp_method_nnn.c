@@ -356,14 +356,10 @@ struct interp_method * yac_interp_method_nnn_new(
   method->max_search_distance = max_search_distance;
   method->n = config.n;
 
-  YAC_ASSERT(
-    (config.type == YAC_INTERP_NNN_AVG) ||
-    (config.type == YAC_INTERP_NNN_DIST) ||
-    (config.type == YAC_INTERP_NNN_GAUSS) ||
-    (config.type == YAC_INTERP_NNN_RBF),
-    "ERROR(yac_interp_method_nnn_new): invalid NNN type")
-
   switch (config.type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_interp_method_nnn_new): "
+      "invalid n-nearest-neighbour weight type")
     case(YAC_INTERP_NNN_AVG):
       YAC_ASSERT(
         config.n >= 1,
@@ -387,7 +383,6 @@ struct interp_method * yac_interp_method_nnn_new(
       method->scale = config.data.gauss_scale;
       method->compute_weights = yac_interp_compute_weights_gauss;
       break;
-    default:
     case(YAC_INTERP_NNN_RBF):
       YAC_ASSERT(
         config.n >= 2,
@@ -564,23 +559,19 @@ static struct yac_param *config_nnn_get_param(
     GAUSS_SCALE_IS_DEFINED = 1
   };
 
-  static struct yac_name_type_pair weighted_enum_table[] = {
-    {"distance_weighted", YAC_INTERP_NNN_DIST},
-    {"gauss_weighted", YAC_INTERP_NNN_GAUSS},
-    {"arithmetic_average", YAC_INTERP_NNN_AVG},
-    {"zero", YAC_INTERP_NNN_ZERO}
-  };
-  enum {
-    WEIGHTED_ENUM_TABLE_SIZE =
-      sizeof(weighted_enum_table)/sizeof(weighted_enum_table[0])
-  };
+  DEF_NAME_TYPE_PAIRS(
+    weighted_enum_table,
+    DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_NNN_DIST),
+    DEF_NAME_TYPE_PAIR(gauss_weighted, YAC_INTERP_NNN_GAUSS),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_NNN_AVG),
+    DEF_NAME_TYPE_PAIR(zero, YAC_INTERP_NNN_ZERO))
+
   struct yac_param *weighted_param =
     yac_param_enum_new(
       "weighted",
       (int *)&config_nnn->config.type,
       YAC_INTERP_NNN_WEIGHTED_DEFAULT,
-      weighted_enum_table,
-      WEIGHTED_ENUM_TABLE_SIZE,
+      weighted_enum_table, weighted_enum_table_size,
       WEIGHTED_HAS_DEFAULT, WEIGHTED_IS_DEFINED);
 
   int const n_min = 1;
@@ -661,13 +652,10 @@ static struct yac_param *config_rbf_get_param(
     RBF_KERNEL_IS_DEFINED = 1
   };
 
-  static struct yac_name_type_pair rbf_kernel_enum_table[] = {
-    {"gauss_kernel", 0},
-  };
-  enum {
-    RBF_KERNEL_ENUM_TABLE_SIZE =
-      sizeof(rbf_kernel_enum_table) / sizeof(rbf_kernel_enum_table[0])
-  };
+  DEF_NAME_TYPE_PAIRS(
+    rbf_kernel_enum_table,
+    DEF_NAME_TYPE_PAIR(gauss_kernel, 0),
+    DEF_NAME_TYPE_PAIR(gauss, 0))
 
   int const n_min = 1;
   int const n_max = INT_MAX;
@@ -711,10 +699,8 @@ static struct yac_param *config_rbf_get_param(
       "rbf_kernel",
       &config_nnn->rbf_kernel,
       YAC_INTERP_RBF_KERNEL_DEFAULT,
-      rbf_kernel_enum_table,
-      RBF_KERNEL_ENUM_TABLE_SIZE,
-      RBF_KERNEL_HAS_DEFAULT,
-      RBF_KERNEL_IS_DEFINED);
+      rbf_kernel_enum_table, rbf_kernel_enum_table_size,
+      RBF_KERNEL_HAS_DEFAULT, RBF_KERNEL_IS_DEFINED);
 
   struct yac_param *root_param_array[] = {
     n_param,

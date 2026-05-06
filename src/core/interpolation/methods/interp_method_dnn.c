@@ -518,8 +518,8 @@ static void config_dnn_pack(
       comm), comm);
   double scale_value;
   switch (config_dnn->config.type) {
-      YAC_UNREACHABLE_DEFAULT(
-        "ERROR(yac_interp_method_config_dnn_pack): invalid weight type");
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_interp_method_config_dnn_pack): invalid weight type");
     case YAC_INTERP_DNN_WEIGHT_AVG: {__attribute__((fallthrough));}
     case YAC_INTERP_DNN_WEIGHT_DIST:
       scale_value = 0.0;
@@ -556,14 +556,6 @@ static struct interp_method * config_dnn_generate(
 
   return yac_interp_method_dnn_new(method_config);
 }
-
-// Enum tables for weighted and search_distance_type
-static struct yac_name_type_pair dnn_weighted_enum_table[] = {
-  {"distance_weighted",  YAC_INTERP_DNN_WEIGHT_DIST},
-  {"gauss_weighted",     YAC_INTERP_DNN_WEIGHT_GAUSS},
-  {"arithmetic_average", YAC_INTERP_DNN_WEIGHT_AVG},
-  {"rbf_weighted",       YAC_INTERP_DNN_WEIGHT_RBF}
-};
 
 static struct yac_param *
   yac_interp_method_dnn_config_search_distance_build_param(
@@ -633,20 +625,16 @@ static int config_dnn_search_distance_factory(
     "ERROR(config_dnn_search_distance_factory): "
     "search_distance pointer is not NULL");
 
-  static struct yac_name_type_pair search_distance_type_table[] = {
-    {"fixed", YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED},
-    {"cell_area", YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA}
-  };
-  enum {
-    SEARCH_DISTANCE_TYPE_TABLE_SIZE =
-      sizeof(search_distance_type_table) / sizeof(search_distance_type_table[0])
-  };
+  DEF_NAME_TYPE_PAIRS(
+    search_distance_type_table,
+    DEF_NAME_TYPE_PAIR(fixed, YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED),
+    DEF_NAME_TYPE_PAIR(cell_area, YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA))
 
   int type =
     (name == NULL)?
       YAC_INTERP_DNN_SEARCH_DISTANCE_TYPE_DEFAULT :
       yac_name_type_pair_get_type(
-        search_distance_type_table, SEARCH_DISTANCE_TYPE_TABLE_SIZE, name);
+        search_distance_type_table, search_distance_type_table_size, name);
 
   struct yac_interp_method_dnn_config_search_distance * search_distance = NULL;
 
@@ -662,11 +650,6 @@ static int config_dnn_search_distance_factory(
       search_distance->search_distance.fixed =
         YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED_DEFAULT;
 
-      // create param
-      *param =
-        yac_interp_method_dnn_config_search_distance_build_param(
-          search_distance);
-
       break;
     case YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA:
 
@@ -678,11 +661,6 @@ static int config_dnn_search_distance_factory(
       // set default
       search_distance->search_distance.scale =
         YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA_DEFAULT;
-
-      // create param
-      *param =
-        yac_interp_method_dnn_config_search_distance_build_param(
-          search_distance);
 
       break;
     default: {
@@ -696,6 +674,8 @@ static int config_dnn_search_distance_factory(
 
   *is_default = type == YAC_INTERP_DNN_SEARCH_DISTANCE_TYPE_DEFAULT;
   *search_distance_ptr = search_distance;
+  *param =
+    yac_interp_method_dnn_config_search_distance_build_param(search_distance);
 
   return 0;
 }
@@ -709,42 +689,51 @@ static struct yac_param *config_dnn_get_param(
     WEIGHTED_HAS_DEFAULT = 1,
     WEIGHTED_IS_DEFINED = 1,
     GAUSS_SCALE_HAS_DEFAULT = 1,
-      GAUSS_SCALE_IS_DEFINED = 1,
-      RBF_SCALE_HAS_DEFAULT = 1,
-      RBF_SCALE_IS_DEFINED = 1,
+    GAUSS_SCALE_IS_DEFINED = 1,
+    RBF_SCALE_HAS_DEFAULT = 1,
+    RBF_SCALE_IS_DEFINED = 1,
     SCALE_ALLOW_NAN = 0,
     SCALE_ALLOW_INF = 0,
   };
+
+  DEF_NAME_TYPE_PAIRS(
+    dnn_weighted_enum_table,
+    DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_DNN_WEIGHT_DIST),
+    DEF_NAME_TYPE_PAIR(gauss_weighted, YAC_INTERP_DNN_WEIGHT_GAUSS),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_DNN_WEIGHT_AVG),
+    DEF_NAME_TYPE_PAIR(rbf_weighted, YAC_INTERP_DNN_WEIGHT_RBF))
 
   struct yac_param *weighted_param =
     yac_param_enum_new(
       "weighted",
       (int *)&config_dnn->config.type,
       YAC_INTERP_DNN_WEIGHT_DEFAULT,
-      dnn_weighted_enum_table,
-      sizeof(dnn_weighted_enum_table) / sizeof(dnn_weighted_enum_table[0]),
-      WEIGHTED_HAS_DEFAULT,
-      WEIGHTED_IS_DEFINED);
+      dnn_weighted_enum_table, dnn_weighted_enum_table_size,
+      WEIGHTED_HAS_DEFAULT, WEIGHTED_IS_DEFINED);
+
+  double const gauss_scale_min = -DBL_MAX;
+  double const gauss_scale_max = DBL_MAX;
 
   struct yac_param *gauss_scale_param =
     yac_param_dble_new(
       "gauss_scale",
       &config_dnn->config.scale.gauss,
       YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
-      -DBL_MAX, DBL_MAX,
+      gauss_scale_min, gauss_scale_max,
       SCALE_ALLOW_NAN, SCALE_ALLOW_INF,
-      GAUSS_SCALE_HAS_DEFAULT,
-      GAUSS_SCALE_IS_DEFINED);
+      GAUSS_SCALE_HAS_DEFAULT, GAUSS_SCALE_IS_DEFINED);
+
+  double const rbf_scale_min = -DBL_MAX;
+  double const rbf_scale_max = DBL_MAX;
 
   struct yac_param *rbf_scale_param =
     yac_param_dble_new(
       "rbf_scale",
       &config_dnn->config.scale.rbf,
       YAC_INTERP_DNN_RBF_SCALE_DEFAULT,
-      -DBL_MAX, DBL_MAX,
+      rbf_scale_min, rbf_scale_max,
       SCALE_ALLOW_NAN, SCALE_ALLOW_INF,
-      RBF_SCALE_HAS_DEFAULT,
-      RBF_SCALE_IS_DEFINED);
+      RBF_SCALE_HAS_DEFAULT, RBF_SCALE_IS_DEFINED);
 
   struct yac_param * search_distance_subparam =
     yac_interp_method_dnn_config_search_distance_build_param(
@@ -767,8 +756,7 @@ static struct yac_param *config_dnn_get_param(
     search_distance_param,
   };
   return yac_param_struct_new(
-    "dnn",
-    root_param_array,
+    "dnn", root_param_array,
     sizeof(root_param_array) / sizeof(root_param_array[0]));
 }
 

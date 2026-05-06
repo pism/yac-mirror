@@ -537,31 +537,25 @@ static struct yac_param *config_ncc_get_param(
     PARTIAL_COVERAGE_IS_DEFINED = 1,
   };
 
-  static struct yac_name_type_pair weighted_enum_table[] = {
-    {"arithmetic_average", YAC_INTERP_NCC_AVG},
-    {"distance_weighted", YAC_INTERP_NCC_DIST}
-  };
-  enum {
-    WEIGHTED_ENUM_TABLE_SIZE =
-      sizeof(weighted_enum_table)/sizeof(weighted_enum_table[0])
-  };
+  DEF_NAME_TYPE_PAIRS(
+    weighted_enum_table,
+    DEF_NAME_TYPE_PAIR(average, YAC_INTERP_NCC_AVG),
+    DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_NCC_DIST))
+
   struct yac_param *weighted_param =
     yac_param_enum_new(
       "weighted",
       (int *)&config_ncc->config.weight_type,
       YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT,
-      weighted_enum_table,
-      WEIGHTED_ENUM_TABLE_SIZE,
-      WEIGHTED_HAS_DEFAULT,
-      WEIGHTED_IS_DEFINED);
+      weighted_enum_table, weighted_enum_table_size,
+      WEIGHTED_HAS_DEFAULT, WEIGHTED_IS_DEFINED);
 
   struct yac_param *partial_coverage_param =
     yac_param_bool_new(
       "partial_coverage",
       &config_ncc->config.partial_coverage,
       YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT,
-      PARTIAL_COVERAGE_HAS_DEFAULT,
-      PARTIAL_COVERAGE_IS_DEFINED);
+      PARTIAL_COVERAGE_HAS_DEFAULT, PARTIAL_COVERAGE_IS_DEFINED);
 
   struct yac_param *root_param_array[] = {
     weighted_param,

@@ -2,14 +2,12 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "interpolation/methods/interp_method_config.h"
-#include "interpolation/methods/interp_method_config_internal.h"
-#include "tests.h"
-#include "interpolation/methods/interp_method_dnn.h"
-#include "parameter/param.h"
-#include "parameter/param_struct.h"
-#include "geometry.h"
 #include <string.h>
+
+#include "interpolation/methods/interp_method_config.h"
+#include "tests.h"
+#include "parameter/param.h"
+#include "geometry.h"
 
 /**
  * \file
@@ -33,7 +31,8 @@ int main(void) {
     if (!config) PUT_ERR("avg_create failed");
 
     // Test copy
-    struct yac_interp_method_config *copy = yac_interp_method_config_copy(config);
+    struct yac_interp_method_config *copy =
+      yac_interp_method_config_copy(config);
     if (!copy) PUT_ERR("copy failed");
 
     // Test compare (identical)
@@ -285,17 +284,17 @@ int main(void) {
 // an exception in respect to the 80-characters-per-line rule)
 //! [interp_method_config_nnn_generate_example]
 // Create the default NNN interpolation method configuration object.
-struct yac_interp_method_config *config = yac_interp_method_config_default_from_name_new("nnn");
+struct yac_interp_method_config *config =
+  yac_interp_method_config_default_from_name_new("nnn");
 
 // Get the root parameter of the configuration.
 struct yac_param *root = yac_interp_method_config_get_param(config);
 
 // Set custom values to configure Gaussian-weighted NNN.
-enum yac_param_source source = YAC_PARAM_SOURCE_UI;
-yac_param_set_scalar(get_subparam(root, "weighted"), "gauss_weighted", source);
-yac_param_set_scalar_int(get_subparam(root, "n"), 8, source);
-yac_param_set_scalar_dble(get_subparam(root, "max_search_distance"), 0.2, source);
-yac_param_set_scalar_dble(get_subparam(root, "gauss_scale"), 0.75, source);
+yac_param_set_scalar(get_subparam(root, "weighted"), "gauss_weighted");
+yac_param_set_scalar_int(get_subparam(root, "n"), 8);
+yac_param_set_scalar_dble(get_subparam(root, "max_search_distance"), 0.2);
+yac_param_set_scalar_dble(get_subparam(root, "gauss_scale"), 0.75);
 
 // Free the temporary parameter tree handle.
 yac_param_delete(root);

@@ -2055,6 +2055,100 @@ static size_t get_overwrite_config_count(
   return count;
 }
 
+
+
+static struct yac_param *
+spmap_cell_area_config_build_subparam(
+  struct yac_spmap_cell_area_config *cell_area_config) {
+
+  if (cell_area_config == NULL) return NULL;
+
+  enum {
+    SPHERE_RADIUS_HAS_DEFAULT = 1,
+    SPHERE_RADIUS_IS_DEFINED = 1,
+    SPHERE_RADIUS_ALLOW_NAN = 0,
+    SPHERE_RADIUS_ALLOW_INF = 0,
+    FILENAME_HAS_DEFAULT = 0,
+    FILENAME_ALLOW_NULL = 0,
+    FILENAME_ALLOW_EMPTY = 0,
+    VARNAME_HAS_DEFAULT = 0,
+    VARNAME_ALLOW_NULL = 0,
+    VARNAME_ALLOW_EMPTY = 0,
+    MIN_GLOBAL_ID_HAS_DEFAULT = 1,
+    MIN_GLOBAL_ID_IS_DEFINED = 1,
+  };
+
+  struct yac_param * param = NULL;
+
+  switch (cell_area_config->type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(spmap_cell_area_config_build_subparam): "
+      "invalid cell area provider type");
+    case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
+      double const min_sphere_radius = 1e-9;
+      double const max_sphere_radius = DBL_MAX;
+      struct yac_param *sphere_radius_param =
+        yac_param_dble_new(
+          "sphere_radius",
+          &cell_area_config->yac.sphere_radius,
+          YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT,
+          min_sphere_radius, max_sphere_radius,
+          SPHERE_RADIUS_ALLOW_NAN, SPHERE_RADIUS_ALLOW_INF,
+          SPHERE_RADIUS_HAS_DEFAULT, SPHERE_RADIUS_IS_DEFINED);
+      struct yac_param *yac_param_array[] = {
+        sphere_radius_param,
+      };
+      param =
+        yac_param_struct_new(
+          "yac", yac_param_array,
+          sizeof(yac_param_array) / sizeof(yac_param_array[0]));
+      break;
+    }
+    case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
+      struct yac_param *filename_param =
+        yac_param_str_new(
+          "filename",
+          (char **)&cell_area_config->file_config.filename,
+          YAC_INTERP_SPMAP_FILENAME_DEFAULT,
+          FILENAME_ALLOW_NULL, FILENAME_ALLOW_EMPTY,
+          YAC_MAX_FILE_NAME_LENGTH,
+          FILENAME_HAS_DEFAULT,
+          (cell_area_config->file_config.filename !=
+           YAC_INTERP_SPMAP_FILENAME_DEFAULT));
+      struct yac_param *varname_param =
+        yac_param_str_new(
+          "varname",
+          (char **)&cell_area_config->file_config.varname,
+          YAC_INTERP_SPMAP_VARNAME_DEFAULT,
+          VARNAME_ALLOW_NULL, VARNAME_ALLOW_EMPTY,
+          128,
+          VARNAME_HAS_DEFAULT,
+          (cell_area_config->file_config.varname !=
+           YAC_INTERP_SPMAP_VARNAME_DEFAULT));
+      int const min_global_id_min = -INT_MAX;
+      int const min_global_id_max = INT_MAX;
+      struct yac_param *min_global_id_param =
+        yac_param_int_new(
+          "min_global_id",
+          &cell_area_config->file_config.min_global_id,
+          YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT,
+          min_global_id_min, min_global_id_max,
+          MIN_GLOBAL_ID_HAS_DEFAULT, MIN_GLOBAL_ID_IS_DEFINED);
+      struct yac_param *file_param_array[] = {
+        filename_param,
+        varname_param,
+        min_global_id_param,
+      };
+      param =
+        yac_param_struct_new(
+          "file", file_param_array,
+          sizeof(file_param_array) / sizeof(file_param_array[0]));
+      break;
+    }
+  }
+  return param;
+}
+
 /**
  * Factory function for cell area config object of SPMAP method.
  */
@@ -2087,37 +2181,20 @@ static int spmap_cell_area_config_factory(
 
   struct yac_spmap_cell_area_config *cell_area_config = NULL;
 
-  enum {
-    SPHERE_RADIUS_HAS_DEFAULT = 1,
-    SPHERE_RADIUS_IS_DEFINED = 1,
-    SPHERE_RADIUS_ALLOW_NAN = 0,
-    SPHERE_RADIUS_ALLOW_INF = 0,
-    FILENAME_HAS_DEFAULT = 0,
-    FILENAME_ALLOW_NULL = 0,
-    FILENAME_ALLOW_EMPTY = 0,
-    VARNAME_HAS_DEFAULT = 0,
-    VARNAME_ALLOW_NULL = 0,
-    VARNAME_ALLOW_EMPTY = 0,
-    MIN_GLOBAL_ID_HAS_DEFAULT = 1,
-    MIN_GLOBAL_ID_IS_DEFINED = 1,
-  };
-
-  static struct yac_name_type_pair type_table[] = {
-    {"yac", YAC_INTERP_SPMAP_CELL_AREA_YAC},
-    {"YAC", YAC_INTERP_SPMAP_CELL_AREA_YAC},
-    {"file", YAC_INTERP_SPMAP_CELL_AREA_FILE},
-    {"FILE", YAC_INTERP_SPMAP_CELL_AREA_FILE},
-    {"user_file", YAC_INTERP_SPMAP_CELL_AREA_FILE},
-    {"area_file", YAC_INTERP_SPMAP_CELL_AREA_FILE},
-  };
-  enum { TYPE_TABLE_SIZE = sizeof(type_table) / sizeof(type_table[0]) };
+  DEF_NAME_TYPE_PAIRS(
+    type_table,
+    DEF_NAME_TYPE_PAIR(yac, YAC_INTERP_SPMAP_CELL_AREA_YAC),
+    DEF_NAME_TYPE_PAIR(YAC, YAC_INTERP_SPMAP_CELL_AREA_YAC),
+    DEF_NAME_TYPE_PAIR(file, YAC_INTERP_SPMAP_CELL_AREA_FILE),
+    DEF_NAME_TYPE_PAIR(FILE, YAC_INTERP_SPMAP_CELL_AREA_FILE),
+    DEF_NAME_TYPE_PAIR(user_file, YAC_INTERP_SPMAP_CELL_AREA_FILE),
+    DEF_NAME_TYPE_PAIR(area_file, YAC_INTERP_SPMAP_CELL_AREA_FILE))
 
   // Default to YAC type if name is NULL (e.g. for default config construction).
   int type =
     (name == NULL)
       ? (int)YAC_INTERP_SPMAP_CELL_AREA_YAC
-      : yac_name_type_pair_get_type(type_table, TYPE_TABLE_SIZE, name);
-
+      : yac_name_type_pair_get_type(type_table, type_table_size, name);
 
   switch (type) {
     case YAC_INTERP_SPMAP_CELL_AREA_YAC: {
@@ -2130,22 +2207,6 @@ static int spmap_cell_area_config_factory(
       // set default values
       cell_area_config->yac.sphere_radius =
         YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT;
-
-      // create params
-      struct yac_param *sphere_radius_param =
-        yac_param_dble_new(
-          "sphere_radius",
-          &cell_area_config->yac.sphere_radius,
-          YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT,
-          1e-9, DBL_MAX,
-          SPHERE_RADIUS_ALLOW_NAN, SPHERE_RADIUS_ALLOW_INF,
-          SPHERE_RADIUS_HAS_DEFAULT, SPHERE_RADIUS_IS_DEFINED);
-      struct yac_param *yac_param_array[] = {
-        sphere_radius_param,
-      };
-      *param = yac_param_struct_new(
-        "yac", yac_param_array,
-        sizeof(yac_param_array) / sizeof(yac_param_array[0]));
 
       break;
     }
@@ -2164,40 +2225,6 @@ static int spmap_cell_area_config_factory(
       cell_area_config->file_config.min_global_id =
         YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT;
 
-      // create params
-      struct yac_param *filename_param =
-        yac_param_str_new(
-          "filename",
-          (char **)&cell_area_config->file_config.filename,
-          NULL,
-          FILENAME_ALLOW_NULL, FILENAME_ALLOW_EMPTY,
-          YAC_MAX_FILE_NAME_LENGTH,
-          FILENAME_HAS_DEFAULT,
-          cell_area_config->file_config.filename != NULL);
-      struct yac_param *varname_param =
-        yac_param_str_new(
-          "varname",
-          (char **)&cell_area_config->file_config.varname, NULL,
-          VARNAME_ALLOW_NULL, VARNAME_ALLOW_EMPTY,
-          128,
-          VARNAME_HAS_DEFAULT,
-          cell_area_config->file_config.varname != NULL);
-      struct yac_param *min_global_id_param =
-        yac_param_int_new(
-          "min_global_id",
-          &cell_area_config->file_config.min_global_id,
-          YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT,
-          -INT_MAX, INT_MAX,
-          MIN_GLOBAL_ID_HAS_DEFAULT, MIN_GLOBAL_ID_IS_DEFINED);
-      struct yac_param *file_param_array[] = {
-        filename_param,
-        varname_param,
-        min_global_id_param,
-      };
-      *param = yac_param_struct_new(
-        "file", file_param_array,
-        sizeof(file_param_array) / sizeof(file_param_array[0]));
-
       break;
     }
     default:
@@ -2208,89 +2235,10 @@ static int spmap_cell_area_config_factory(
 
   *cell_area_config_ptr = cell_area_config;
   *is_default = type == YAC_INTERP_SPMAP_CELL_AREA_YAC;
+  *param =
+    spmap_cell_area_config_build_subparam(cell_area_config);
 
   return 0;
-}
-
-static struct yac_param *
-spmap_cell_area_config_build_subparam(
-  struct yac_spmap_cell_area_config *cell_area_config) {
-
-  if (cell_area_config == NULL) return NULL;
-
-  enum {
-    SPHERE_RADIUS_HAS_DEFAULT = 1,
-    SPHERE_RADIUS_IS_DEFINED = 1,
-    SPHERE_RADIUS_ALLOW_NAN = 0,
-    SPHERE_RADIUS_ALLOW_INF = 0,
-    FILENAME_HAS_DEFAULT = 0,
-    FILENAME_ALLOW_NULL = 0,
-    FILENAME_ALLOW_EMPTY = 0,
-    VARNAME_HAS_DEFAULT = 0,
-    VARNAME_ALLOW_NULL = 0,
-    VARNAME_ALLOW_EMPTY = 0,
-    MIN_GLOBAL_ID_HAS_DEFAULT = 1,
-    MIN_GLOBAL_ID_IS_DEFINED = 1,
-  };
-
-  switch (cell_area_config->type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(spmap_cell_area_config_build_subparam): "
-      "invalid cell area provider type");
-    case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
-      struct yac_param *sphere_radius_param =
-        yac_param_dble_new(
-          "sphere_radius",
-          &cell_area_config->yac.sphere_radius,
-          YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT,
-          1e-9, DBL_MAX,
-          SPHERE_RADIUS_ALLOW_NAN, SPHERE_RADIUS_ALLOW_INF,
-          SPHERE_RADIUS_HAS_DEFAULT, SPHERE_RADIUS_IS_DEFINED);
-      struct yac_param *yac_param_array[] = {
-        sphere_radius_param,
-      };
-      return
-        yac_param_struct_new(
-          "yac", yac_param_array,
-          sizeof(yac_param_array) / sizeof(yac_param_array[0]));
-    }
-    case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
-      struct yac_param *filename_param =
-        yac_param_str_new(
-          "filename",
-          (char **)&cell_area_config->file_config.filename,
-          NULL,
-          FILENAME_ALLOW_NULL, FILENAME_ALLOW_EMPTY,
-          YAC_MAX_FILE_NAME_LENGTH,
-          FILENAME_HAS_DEFAULT,
-          (cell_area_config->file_config.filename != NULL));
-      struct yac_param *varname_param =
-        yac_param_str_new(
-          "varname",
-          (char **)&cell_area_config->file_config.varname,
-          NULL,
-          VARNAME_ALLOW_NULL, VARNAME_ALLOW_EMPTY,
-          128,
-          VARNAME_HAS_DEFAULT,
-          (cell_area_config->file_config.varname != NULL));
-      struct yac_param *min_global_id_param =
-        yac_param_int_new(
-          "min_global_id",
-          &cell_area_config->file_config.min_global_id,
-          YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT,
-          -INT_MAX, INT_MAX,
-          MIN_GLOBAL_ID_HAS_DEFAULT, MIN_GLOBAL_ID_IS_DEFINED);
-      struct yac_param *file_param_array[] = {
-        filename_param,
-        varname_param,
-        min_global_id_param,
-      };
-      return
-        yac_param_struct_new(
-          "file", file_param_array,
-          sizeof(file_param_array) / sizeof(file_param_array[0]));
-    }
-  }
 }
 
 /* Populate the SPMAP config from an external yac_interp_spmap_config.
@@ -2467,6 +2415,72 @@ static struct interp_method *config_spmap_generate(
       config_spmap->config_spmap.overwrite_configs);
 }
 
+/**
+ * Creates interpolation method configuration parameters for the basic
+ * SPMAP config parameters.
+ * Used by both the main SPMAP config and the overwrite config, which
+ * share the same basic parameters.
+ * @param spread_distance           pointer to the spread distance variable
+ * @param max_search_distance       pointer to the max search distance variable
+ * @param weight_type               pointer to the weight type variable
+ * @param spread_distance_param     output pointer for the created spread
+ *                                  distance parameter
+ * @param max_search_distance_param output pointer for the created max search
+ *                                  distance parameter
+ * @param weighted_param            output pointer for the created weighted
+ *                                  parameter
+ */
+static void spmap_create_basic_params(
+  double * spread_distance,
+  double * max_search_distance,
+  enum yac_interp_spmap_weight_type * weight_type,
+  struct yac_param ** spread_distance_param,
+  struct yac_param ** max_search_distance_param,
+  struct yac_param ** weighted_param) {
+
+  enum {
+    SPREAD_DISTANCE_HAS_DEFAULT = 1,
+    SPREAD_DISTANCE_IS_DEFINED = 1,
+    MAX_SEARCH_DISTANCE_HAS_DEFAULT = 1,
+    MAX_SEARCH_DISTANCE_IS_DEFINED = 1,
+    WEIGHTED_HAS_DEFAULT = 1,
+    WEIGHTED_IS_DEFINED = 1,
+  };
+
+  double const min_spread_distance = 0.0;
+  double const max_spread_distance = M_PI_2 - 0.000001;
+  *spread_distance_param =
+    yac_param_distance_new(
+      "spread_distance",
+      spread_distance,
+      YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT,
+      min_spread_distance, max_spread_distance,
+      SPREAD_DISTANCE_HAS_DEFAULT, SPREAD_DISTANCE_IS_DEFINED);
+
+  double const min_max_search_distance = 0.0;
+  double const max_max_search_distance = M_PI - 0.000001;
+  *max_search_distance_param =
+    yac_param_distance_new(
+      "max_search_distance",
+      max_search_distance,
+      YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
+      min_max_search_distance, max_max_search_distance,
+      MAX_SEARCH_DISTANCE_HAS_DEFAULT, MAX_SEARCH_DISTANCE_IS_DEFINED);
+
+  DEF_NAME_TYPE_PAIRS(
+    weighted_enum_table,
+    DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_SPMAP_DIST),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_SPMAP_AVG))
+
+  *weighted_param =
+    yac_param_enum_new(
+      "weighted",
+      (int *)weight_type,
+      YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
+      weighted_enum_table, weighted_enum_table_size,
+      WEIGHTED_HAS_DEFAULT, WEIGHTED_IS_DEFINED);
+}
+
 static int spmap_overwrite_config_get_param(
   void * element,
   struct yac_param ** param_ptr) {
@@ -2479,27 +2493,12 @@ static int spmap_overwrite_config_get_param(
       "condition", &overwrite_config->src_point_selection);
 
   struct yac_interp_spmap_config * oc = overwrite_config->config;
-  struct yac_param * spread_distance_param =
-    yac_param_distance_new(
-      "spread_distance", &oc->spread_distance,
-      YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT,
-      0.0, M_PI_2 - 0.000001, 1, 1);
-  struct yac_param * max_search_distance_param =
-    yac_param_distance_new(
-      "max_search_distance", &oc->max_search_distance,
-      YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
-      0.0, M_PI - 0.000001, 1, 1);
-  static struct yac_name_type_pair weighted_enum_table[] = {
-    {"distance_weighted", YAC_INTERP_SPMAP_DIST},
-    {"arithmetic_average", YAC_INTERP_SPMAP_AVG},
-  };
-  struct yac_param * weighted_param =
-    yac_param_enum_new(
-      "weighted", (int *)&oc->weight_type,
-      YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
-      weighted_enum_table,
-      sizeof(weighted_enum_table) / sizeof(weighted_enum_table[0]),
-      1, 1);
+  struct yac_param * spread_distance_param;
+  struct yac_param * max_search_distance_param;
+  struct yac_param * weighted_param;
+  spmap_create_basic_params(
+    &oc->spread_distance, &oc->max_search_distance, &oc->weight_type,
+    &spread_distance_param, &max_search_distance_param, &weighted_param);
 
   struct yac_param * overwrite_sub_params[] = {
     condition_param,
@@ -2512,20 +2511,29 @@ static int spmap_overwrite_config_get_param(
       "overwrite", overwrite_sub_params,
       sizeof(overwrite_sub_params) / sizeof(overwrite_sub_params[0]));
 
-  return (*param_ptr != NULL) ? 0 : 1;
+  return 0;
 }
 
 static int create_spmap_overwrite_entry(
   void ** element_ptr,
   struct yac_param ** param_ptr) {
 
+  // create default config for the new entry
   struct yac_spmap_overwrite_config * overwrite_config =
     xmalloc(1 * sizeof(*overwrite_config));
   overwrite_config->src_point_selection = NULL;
   overwrite_config->config = yac_interp_spmap_config_copy(NULL);
 
+  // set newly create config
   *element_ptr = overwrite_config;
-  return spmap_overwrite_config_get_param(overwrite_config, param_ptr);
+
+  // generate interpolation method configuration parameter for
+  // the new config
+  int ret =
+    spmap_overwrite_config_get_param(overwrite_config, param_ptr);
+
+  // return status of the parameter creation
+  return ret;
 }
 
 static struct yac_param *config_spmap_get_param(
@@ -2535,58 +2543,31 @@ static struct yac_param *config_spmap_get_param(
     (struct yac_interp_method_config_spmap *)config;
 
   enum {
-    SPREAD_DISTANCE_HAS_DEFAULT = 1,
-    SPREAD_DISTANCE_IS_DEFINED = 1,
-    MAX_SEARCH_DISTANCE_HAS_DEFAULT = 1,
-    MAX_SEARCH_DISTANCE_IS_DEFINED = 1,
-    WEIGHTED_HAS_DEFAULT = 1,
-    WEIGHTED_IS_DEFINED = 1,
     SCALE_HAS_DEFAULT = 1,
     SCALE_IS_DEFINED = 1,
   };
 
-  struct yac_param *spread_distance_param =
-    yac_param_distance_new(
-      "spread_distance",
-      &config_spmap->config_spmap.basic.spread_distance,
-      YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT,
-      0.0, M_PI_2 - 0.000001,
-      SPREAD_DISTANCE_HAS_DEFAULT, SPREAD_DISTANCE_IS_DEFINED);
+  struct yac_param *spread_distance_param;
+  struct yac_param *max_search_distance_param;
+  struct yac_param *weighted_param;
+  spmap_create_basic_params(
+    &config_spmap->config_spmap.basic.spread_distance,
+    &config_spmap->config_spmap.basic.max_search_distance,
+    &config_spmap->config_spmap.basic.weight_type,
+    &spread_distance_param, &max_search_distance_param, &weighted_param);
 
-  struct yac_param *max_search_distance_param =
-    yac_param_distance_new(
-      "max_search_distance",
-      &config_spmap->config_spmap.basic.max_search_distance,
-      YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
-      0.0, M_PI - 0.000001,
-      MAX_SEARCH_DISTANCE_HAS_DEFAULT, MAX_SEARCH_DISTANCE_IS_DEFINED);
-
-  static struct yac_name_type_pair weighted_enum_table[] = {
-    {"distance_weighted", YAC_INTERP_SPMAP_DIST},
-    {"arithmetic_average", YAC_INTERP_SPMAP_AVG},
-  };
-  struct yac_param *weighted_param =
-    yac_param_enum_new(
-      "weighted",
-      (int *)&config_spmap->config_spmap.basic.weight_type,
-      YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
-      weighted_enum_table,
-      sizeof(weighted_enum_table) / sizeof(weighted_enum_table[0]),
-      WEIGHTED_HAS_DEFAULT, WEIGHTED_IS_DEFINED);
-
-  static struct yac_name_type_pair scale_enum_table[] = {
-    {"none", YAC_INTERP_SPMAP_NONE},
-    {"srcarea", YAC_INTERP_SPMAP_SRCAREA},
-    {"invtgtarea", YAC_INTERP_SPMAP_INVTGTAREA},
-    {"fracarea", YAC_INTERP_SPMAP_FRACAREA},
-  };
+  DEF_NAME_TYPE_PAIRS(
+    scale_enum_table,
+    DEF_NAME_TYPE_PAIR(none, YAC_INTERP_SPMAP_NONE),
+    DEF_NAME_TYPE_PAIR(srcarea, YAC_INTERP_SPMAP_SRCAREA),
+    DEF_NAME_TYPE_PAIR(invtgtarea, YAC_INTERP_SPMAP_INVTGTAREA),
+    DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_SPMAP_FRACAREA))
   struct yac_param *scale_param =
     yac_param_enum_new(
       "scale",
       (int *)&config_spmap->config_spmap.scale_config.type,
       YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT,
-      scale_enum_table,
-      sizeof(scale_enum_table) / sizeof(scale_enum_table[0]),
+      scale_enum_table, scale_enum_table_size,
       SCALE_HAS_DEFAULT, SCALE_IS_DEFINED);
 
   struct yac_param *src_cell_area_subparam =
@@ -2668,7 +2649,8 @@ static struct yac_interp_method_config_spmap *
   return config_spmap;
 }
 
-struct yac_interp_method_config *yac_interp_method_config_default_spmap_new(void) {
+struct yac_interp_method_config *
+  yac_interp_method_config_default_spmap_new(void) {
   struct yac_interp_method_config_spmap *config_spmap =
     yac_interp_method_config_spmap_new_();
   yac_interp_method_config_spmap_init_from(&config_spmap->config_spmap, NULL);

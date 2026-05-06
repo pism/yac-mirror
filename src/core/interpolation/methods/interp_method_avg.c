@@ -20,8 +20,6 @@
 #include "yac_lapack_interface.h"
 #include "yac_mpi_common.h"
 
-#define SWAP(x, y, T) do { T SWAP = x; x = y; y = SWAP; } while (0)
-
 static size_t do_search_avg(struct interp_method * method,
                             struct yac_interp_grid * interp_grid,
                             size_t * tgt_points, size_t count,
@@ -979,21 +977,25 @@ static int compute_weights_bary_no(
 static func_compute_weights select_compute_weight_routine(
   enum yac_interp_avg_weight_type weight_type, int partial_coverage) {
 
-  YAC_ASSERT(
-    (weight_type == YAC_INTERP_AVG_ARITHMETIC) ||
-    (weight_type == YAC_INTERP_AVG_DIST) ||
-    (weight_type == YAC_INTERP_AVG_BARY),
-    "ERROR(select_compute_weight_routine): invalid weight type")
+  func_compute_weights compute_weights_ptr = NULL;
 
   switch(weight_type) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(select_compute_weight_routine): invalid weight type")
     case(YAC_INTERP_AVG_ARITHMETIC):
-      return (partial_coverage)?compute_weights_avg_yes:compute_weights_avg_no;
+      compute_weights_ptr =
+        (partial_coverage)?compute_weights_avg_yes:compute_weights_avg_no;
+      break;
     case(YAC_INTERP_AVG_DIST):
-      return (partial_coverage)?compute_weights_dist_yes:compute_weights_dist_no;
+      compute_weights_ptr =
+        (partial_coverage)?compute_weights_dist_yes:compute_weights_dist_no;
+      break;
     case(YAC_INTERP_AVG_BARY):
-    default:
-      return (partial_coverage)?compute_weights_bary_yes:compute_weights_bary_no;
+      compute_weights_ptr =
+        (partial_coverage)?compute_weights_bary_yes:compute_weights_bary_no;
+      break;
   };
+  return compute_weights_ptr;
 }
 
 struct interp_method * yac_interp_method_avg_new(
@@ -1096,17 +1098,6 @@ static struct interp_method * config_avg_generate(
     config_avg->config.partial_coverage);
 }
 
-// Enum table for 'weighted' parameter
-static const struct yac_name_type_pair avg_weighted_enum_table[] = {
-  {"distance_weighted",   YAC_INTERP_AVG_DIST},
-  {"arithmetic_average",  YAC_INTERP_AVG_ARITHMETIC},
-  {"barycentric_coordinate", YAC_INTERP_AVG_BARY}
-};
-enum {
-  AVG_WEIGHTED_ENUM_TABLE_SIZE =
-    sizeof(avg_weighted_enum_table)/sizeof(avg_weighted_enum_table[0])
-};
-
 static struct yac_param *config_avg_get_param(
   struct yac_interp_method_config const *config) {
 
@@ -1120,14 +1111,20 @@ static struct yac_param *config_avg_get_param(
     PARTIAL_COVERAGE_IS_DEFINED = 1,
   };
 
+  // Enum table for 'weighted' parameter
+  DEF_NAME_TYPE_PAIRS(
+    avg_weighted_enum_table,
+    DEF_NAME_TYPE_PAIR(distance_weighted, YAC_INTERP_AVG_DIST),
+    DEF_NAME_TYPE_PAIR(arithmetic_average, YAC_INTERP_AVG_ARITHMETIC),
+    DEF_NAME_TYPE_PAIR(barycentric_coordinate, YAC_INTERP_AVG_BARY))
+
   struct yac_param * weighted_param =
     yac_param_enum_new(
       "weighted",
       (int *)&config_avg->config.weight_type,
       YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
-      avg_weighted_enum_table, AVG_WEIGHTED_ENUM_TABLE_SIZE,
-      WEIGHTED_HAS_DEFAULT,
-      WEIGHTED_IS_DEFINED);
+      avg_weighted_enum_table, avg_weighted_enum_table_size,
+      WEIGHTED_HAS_DEFAULT, WEIGHTED_IS_DEFINED);
 
   struct yac_param * partial_coverage_param =
     yac_param_bool_new(

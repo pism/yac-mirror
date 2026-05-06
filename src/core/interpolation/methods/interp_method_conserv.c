@@ -200,16 +200,13 @@ static int compute_1st_order_weights(
   double tgt_cell_area = yac_grid_cell_area(tgt_grid_cell_buffer);
   double norm_factor;
 
-  YAC_ASSERT(
-    (normalisation == YAC_INTERP_CONSERV_DESTAREA) ||
-    (normalisation == YAC_INTERP_CONSERV_FRACAREA),
-    "ERROR(compute_weights_order_first_conserv_no_partial): "
-    "invalid normalisation option in conservative remapping")
   switch(normalisation) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(compute_weights_order_first_conserv_no_partial): "
+      "invalid normalisation option in conservative remapping")
     case(YAC_INTERP_CONSERV_DESTAREA):
       norm_factor = 1.0 / tgt_cell_area;
       break;
-    default:
     case(YAC_INTERP_CONSERV_FRACAREA): {
       double fracarea = 0.0;
       for (size_t i = 0; i < num_valid_weights; ++i) fracarea += area[i];
@@ -694,12 +691,10 @@ static void compute_super_cells(
     if (new_num_super_cells != j) {
 
       double norm_factor;
-      YAC_ASSERT(
-        (normalisation == YAC_INTERP_CONSERV_DESTAREA) ||
-        (normalisation == YAC_INTERP_CONSERV_FRACAREA),
-        "ERROR(compute_super_cells): invalid normalisation")
       switch (normalisation) {
-        default:
+        YAC_UNREACHABLE_DEFAULT(
+          "ERROR(compute_super_cells): invalid normalisation option in "
+          "conservative remapping")
         case (YAC_INTERP_CONSERV_DESTAREA):
           norm_factor = 1.0 / curr_tgt_cell_area;
           break;
@@ -1389,44 +1384,35 @@ static struct yac_param *config_conserv_get_param(
       "order",
       &config_conserv->config.order,
       YAC_INTERP_CONSERV_ORDER_DEFAULT,
-      order_min_value, order_max_value, ORDER_HAS_DEFAULT,
-      ORDER_IS_DEFINED);
+      order_min_value, order_max_value,
+      ORDER_HAS_DEFAULT, ORDER_IS_DEFINED);
 
   struct yac_param *param_enforced_conserv =
     yac_param_bool_new(
       "enforced_conservation",
       &config_conserv->config.enforced_conserv,
       YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT,
-      ENFORCED_CONSERV_HAS_DEFAULT,
-      ENFORCED_CONSERV_IS_DEFINED);
+      ENFORCED_CONSERV_HAS_DEFAULT, ENFORCED_CONSERV_IS_DEFINED);
 
   struct yac_param *param_partial_coverage =
     yac_param_bool_new(
       "partial_coverage",
       &config_conserv->config.partial_coverage,
       YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT,
-      PARTIAL_COVERAGE_HAS_DEFAULT,
-      PARTIAL_COVERAGE_IS_DEFINED);
+      PARTIAL_COVERAGE_HAS_DEFAULT, PARTIAL_COVERAGE_IS_DEFINED);
 
-  static struct yac_name_type_pair normalisation_enum_table[] = {
-    {"fracarea", YAC_INTERP_CONSERV_FRACAREA},
-    {"destarea", YAC_INTERP_CONSERV_DESTAREA}
-  };
-  enum {
-    NORMALISATION_ENUM_TABLE_SIZE =
-      sizeof(normalisation_enum_table) /
-      sizeof(normalisation_enum_table[0])
-  };
+  DEF_NAME_TYPE_PAIRS(
+    normalisation_enum_table,
+    DEF_NAME_TYPE_PAIR(fracarea, YAC_INTERP_CONSERV_FRACAREA),
+    DEF_NAME_TYPE_PAIR(destarea, YAC_INTERP_CONSERV_DESTAREA))
 
   struct yac_param *param_normalisation =
     yac_param_enum_new(
       "normalisation",
       (int *)&config_conserv->config.normalisation,
       YAC_INTERP_CONSERV_NORMALISATION_DEFAULT,
-      normalisation_enum_table,
-      NORMALISATION_ENUM_TABLE_SIZE,
-      NORMALISATION_HAS_DEFAULT,
-      NORMALISATION_IS_DEFINED);
+      normalisation_enum_table, normalisation_enum_table_size,
+      NORMALISATION_HAS_DEFAULT, NORMALISATION_IS_DEFINED);
 
   struct yac_param *root_param_array[] = {
     param_order,
