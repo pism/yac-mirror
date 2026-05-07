@@ -107,14 +107,17 @@ struct yac_interp_method_config {
 #define CHECK_DOUBLE_NAN(FIELD) \
   RETURN_ON_DIFFERENT(memcmp(&(a->FIELD), &(b->FIELD), sizeof(a->FIELD)))
 
-#define CHECK_STRING(FIELD) \
-  RETURN_ON_DIFFERENT(strncmp(a->FIELD, b->FIELD, sizeof(a->FIELD)))
-
 #define CHECK_STRUCT(PTR_FIELD, CMP_ROUTINE) \
   RETURN_ON_DIFFERENT(CMP_ROUTINE(a->PTR_FIELD, b->PTR_FIELD))
 
 #define CHECK_NULL_POINTER(FIELD) \
   RETURN_ON_DIFFERENT((a->FIELD == NULL) - (b->FIELD == NULL))
+
+#define CHECK_STRING(FIELD) \
+  do { \
+    CHECK_NULL_POINTER(FIELD); \
+    if (a->FIELD != NULL) RETURN_ON_DIFFERENT(strcmp(a->FIELD, b->FIELD)); \
+  } while(0)
 
 #define DEF_INTERP_METHOD_CONFIG_TYPE(TYPE) \
   const struct yac_interp_method_config_ ## TYPE *config_ ## TYPE = \

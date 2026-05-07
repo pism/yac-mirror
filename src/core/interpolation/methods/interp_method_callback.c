@@ -585,11 +585,7 @@ static int config_callback_compare(
   DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(callback)
   // Compare user callback interpolation:
   // func_compute_weights_key: string key for user weight callback
-  CHECK_NULL_POINTER(config.func_compute_weights_key);
-  if (a->config.func_compute_weights_key)
-    RETURN_ON_DIFFERENT(
-      strcmp(a->config.func_compute_weights_key,
-             b->config.func_compute_weights_key));
+  CHECK_STRING(config.func_compute_weights_key);
   return 0;
 }
 

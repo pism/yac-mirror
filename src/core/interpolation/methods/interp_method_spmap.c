@@ -1000,24 +1000,16 @@ static void src_point_selection_apply(
 /**
  * Compare routine for objects of type InterpLink to be used by std::qsort
  */
-static int compare_interp_link_tgt_point(void const * a, void const * b) {
+static int compare_interp_link_tgt_point(void const * a_, void const * b_) {
 
-  InterpLink const * link_a = (InterpLink const *)a;
-  InterpLink const * link_b = (InterpLink const *)b;
+  InterpLink const * a = (InterpLink const *)a_;
+  InterpLink const * b = (InterpLink const *)b_;
 
-  int ret =
-    (link_a->tgt_point > link_b->tgt_point) -
-    (link_a->tgt_point < link_b->tgt_point);
-  if (ret) return ret;
+  CHECK_SIZE_T(tgt_point);
+  CHECK_BASIC(src_point.global);
+  CHECK_DOUBLE(weight);
 
-  ret =
-    (link_a->src_point.global > link_b->src_point.global) -
-    (link_a->src_point.global < link_b->src_point.global);
-  if (ret) return ret;
-
-  return
-    (link_a->weight > link_b->weight) -
-    (link_a->weight < link_b->weight);
+  return 0;
 }
 
 /// @brief basic routine for the computation of the interpolation weights
@@ -1666,16 +1658,9 @@ static int yac_interp_spmap_basic_config_compare(
   struct yac_interp_spmap_basic_config const * a,
   struct yac_interp_spmap_basic_config const * b) {
 
-  if (fabs(a->spread_distance - b->spread_distance) > yac_angle_tol)
-    return (a->spread_distance > b->spread_distance) -
-           (a->spread_distance < b->spread_distance);
-  if (fabs(a->max_search_distance - b->max_search_distance) > yac_angle_tol)
-    return (a->max_search_distance > b->max_search_distance) -
-           (a->max_search_distance < b->max_search_distance);
-  if (a->weight_type != b->weight_type)
-    return
-      (a->weight_type > b->weight_type) -
-      (a->weight_type < b->weight_type);
+  CHECK_ANGLE(spread_distance);
+  CHECK_ANGLE(max_search_distance);
+  CHECK_ENUM(weight_type);
 
   return 0;
 }
@@ -1701,60 +1686,56 @@ static int yac_spmap_cell_area_config_compare(
   if (a == NULL) a = &cell_area_config_default;
   if (b == NULL) b = &cell_area_config_default;
 
-  int ret;
-  if ((ret = ((int)(a->type) > (int)(b->type)) -
-             ((int)(a->type) < (int)(b->type))))
-    return ret;
+  CHECK_ENUM(type);
 
   switch (a->type) {
     default:
     case (YAC_INTERP_SPMAP_CELL_AREA_YAC): {
-      return
-        ((int)(a->yac.sphere_radius) > (int)(b->yac.sphere_radius)) -
-        ((int)(a->yac.sphere_radius) < (int)(b->yac.sphere_radius));
+      CHECK_BASIC(yac.sphere_radius);
+      break;
     }
     case (YAC_INTERP_SPMAP_CELL_AREA_FILE): {
-      if ((ret = strcmp(a->file_config.filename, b->file_config.filename)))
-        return ret;
-      if ((ret = strcmp(a->file_config.varname, b->file_config.varname)))
-        return ret;
-      return
-        (a->file_config.min_global_id > b->file_config.min_global_id) -
-        (a->file_config.min_global_id < b->file_config.min_global_id);
+      CHECK_STRING(file_config.filename);
+      CHECK_STRING(file_config.varname);
+      CHECK_INT(file_config.min_global_id);
+      break;
     }
   }
+  return 0;
 }
 
 int yac_spmap_scale_config_compare(
   struct yac_spmap_scale_config const * a,
   struct yac_spmap_scale_config const * b) {
 
-  int ret;
-  if ((ret = ((int)(a->type) > (int)(b->type)) -
-             ((int)(a->type) < (int)(b->type))))
-    return ret;
-  if ((ret = yac_spmap_cell_area_config_compare(a->src, b->src))) return ret;
-  if ((ret = yac_spmap_cell_area_config_compare(a->tgt, b->tgt))) return ret;
+  CHECK_ENUM(type);
+  RETURN_ON_DIFFERENT(yac_spmap_cell_area_config_compare(a->src, b->src));
+  RETURN_ON_DIFFERENT(yac_spmap_cell_area_config_compare(a->tgt, b->tgt));
+
   return 0;
 }
 
 int yac_interp_spmap_config_compare(
   struct yac_interp_spmap_config const * a,
   struct yac_interp_spmap_config const * b) {
-  int ret = yac_interp_spmap_basic_config_compare(&a->basic, &b->basic);
-  if (ret) return ret;
-  return yac_spmap_scale_config_compare(&a->scale_config, &b->scale_config);
+
+  RETURN_ON_DIFFERENT(
+    yac_interp_spmap_basic_config_compare(&a->basic, &b->basic));
+  RETURN_ON_DIFFERENT(
+    yac_spmap_scale_config_compare(&a->scale_config, &b->scale_config));
+  return 0;
 }
 
 int yac_spmap_overwrite_config_compare(
   struct yac_spmap_overwrite_config const * a,
   struct yac_spmap_overwrite_config const * b) {
 
-  int ret =
-    yac_point_selection_compare(a->src_point_selection, b->src_point_selection);
-  if (ret) return ret;
-
-  return yac_interp_spmap_basic_config_compare(&a->config, &b->config);
+  RETURN_ON_DIFFERENT(
+    yac_point_selection_compare(
+      a->src_point_selection, b->src_point_selection));
+  RETURN_ON_DIFFERENT(
+    yac_interp_spmap_basic_config_compare(&a->config, &b->config));
+  return 0;
 }
 
 static size_t yac_spmap_cell_area_config_get_pack_size(
@@ -2403,9 +2384,9 @@ static int config_spmap_compare(void const *a_, void const *b_) {
     },
   };
 
-  int ret =
-    yac_interp_spmap_config_compare(&a_default_config, &b_default_config);
-  if (ret) return ret;
+  RETURN_ON_DIFFERENT(
+     yac_interp_spmap_config_compare(
+       &a_default_config, &b_default_config));
 
   size_t a_count = get_overwrite_config_count(
     (struct yac_spmap_overwrite_config const * const *)
@@ -2416,15 +2397,15 @@ static int config_spmap_compare(void const *a_, void const *b_) {
   if (a_count != b_count) return (a_count > b_count) - (a_count < b_count);
 
   for (size_t i = 0; i < a_count; ++i) {
-    ret = yac_point_selection_compare(
-      a->config_spmap.overwrite_configs[i]->src_point_selection,
-      b->config_spmap.overwrite_configs[i]->src_point_selection);
-    if (ret) return ret;
 
-    ret = yac_interp_spmap_basic_config_compare(
-      &a->config_spmap.overwrite_configs[i]->config,
-      &b->config_spmap.overwrite_configs[i]->config);
-    if (ret) return ret;
+    RETURN_ON_DIFFERENT(
+      yac_point_selection_compare(
+        a->config_spmap.overwrite_configs[i]->src_point_selection,
+        b->config_spmap.overwrite_configs[i]->src_point_selection));
+    RETURN_ON_DIFFERENT(
+      yac_interp_spmap_basic_config_compare(
+        &a->config_spmap.overwrite_configs[i]->config,
+        &b->config_spmap.overwrite_configs[i]->config));
   }
 
   return 0;

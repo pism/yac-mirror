@@ -1663,9 +1663,7 @@ static int config_file_compare(
   // 2. on_success: behavior if file is successfully read (stop/continue)
   CHECK_ENUM(config.on_success);
   // 3. filename: path to the weight file (lexical comparison)
-  CHECK_NULL_POINTER(config.filename);
-  if (a->config.filename)
-    RETURN_ON_DIFFERENT(strcmp(a->config.filename, b->config.filename));
+  CHECK_STRING(config.filename);
   return 0;
 }
 

@@ -300,11 +300,9 @@ static int config_check_compare(
   DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(check)
   // Compare check method configuration:
   // 1. constructor_key: identifies the constructor callback
-  RETURN_ON_DIFFERENT(strcmp(a->config.constructor_key,
-                             b->config.constructor_key));
+  CHECK_STRING(config.constructor_key);
   // 2. do_search_key: identifies the do_search callback
-  RETURN_ON_DIFFERENT(strcmp(a->config.do_search_key,
-                             b->config.do_search_key));
+  CHECK_STRING(config.do_search_key);
   return 0;
 }
 
