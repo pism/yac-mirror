@@ -68,10 +68,19 @@ static void yac_couple_config_unpack_couple(
     couple, (size_t)(component_indices[0]), (size_t)(component_indices[1]));
 }
 
+// Compares two couple_config_couples. Two couples are considered equal if they
+// have the same component indices.
 static int yac_couple_config_couple_compare(
   void const * a_, void const * b_) {
   struct yac_couple_config_couple const * a = a_;
   struct yac_couple_config_couple const * b = b_;
+
+  YAC_ASSERT(
+    a->component_indices[0] <= a->component_indices[1],
+    "ERROR(yac_couple_config_couple_compare): "
+    "invalid component index order in couple a. Should have been normalized"
+    "when calling yac_couple_config_couple_init.")
+
   int ret;
   ret = (a->component_indices[0] > b->component_indices[0]) -
         (a->component_indices[0] < b->component_indices[0]);

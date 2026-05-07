@@ -314,6 +314,105 @@ int main(int argc, char** argv) {
     yac_couple_config_delete(couple_config);
   }
 
+  // { // tests where "srctgt_field" triggers error as it is defined both as
+  //   // is defined both as src and tgt leads to failure.
+
+  //   struct yac_couple_config * couple_config = yac_couple_config_new();
+  //   struct yac_interp_stack_config * interp_stack_config =
+  //     yac_interp_stack_config_new();
+  //   yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
+  //   struct yac_collection_selection * collection_selection = NULL;
+
+  //   // srctgt_field defined as src
+  //   PUT_ERR("yac_couple_config_def_couple(..., 'srctgt_field', ..., 'tgt_field', ...)")
+  //   yac_couple_config_def_couple(
+  //     couple_config, "comp", "grid", "srctgt_field",
+  //     "comp", "grid", "tgt_field", "1", YAC_REDUCTION_TIME_NONE,
+  //     interp_stack_config, 0, 0, NULL,
+  //     YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+  //     NULL, NULL, NULL, collection_selection, 0);
+  //   // srctgt_field gets a second role as tgt (which is forbidden)
+  //   PUT_ERR("yac_couple_config_def_couple(..., 'src_field', ..., 'srctgt_field', ...)")
+  //   yac_couple_config_def_couple(
+  //     couple_config, "comp", "grid", "src_field",
+  //     "comp", "grid", "srctgt_field", "1", YAC_REDUCTION_TIME_NONE,
+  //     interp_stack_config, 0, 0, NULL,
+  //     YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+  //     NULL, NULL, NULL, collection_selection, 0);
+  //   yac_couple_config_delete(couple_config);
+  // }
+
+  { // tests where a couple is defined twice.
+
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+    struct yac_interp_stack_config * interp_stack_config =
+      yac_interp_stack_config_new();
+    yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
+    struct yac_collection_selection * collection_selection = NULL;
+
+    yac_couple_config_def_couple(
+      couple_config, "comp", "grid", "src_field",
+      "comp", "grid", "tgt_field", "1", YAC_REDUCTION_TIME_NONE,
+      interp_stack_config, 0, 0, NULL,
+      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, collection_selection, 0);
+    // redefining a couple is allowed
+    yac_couple_config_def_couple(
+      couple_config, "comp", "grid", "src_field",
+      "comp", "grid", "tgt_field", "1", YAC_REDUCTION_TIME_NONE,
+      interp_stack_config, 0, 0, NULL,
+      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, collection_selection, 0);
+    yac_couple_config_delete(couple_config);
+  }
+
+  { // tests where "tgttgt_field" triggers error as it is defined as
+    // target for two fields.
+
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+    struct yac_interp_stack_config * interp_stack_config =
+      yac_interp_stack_config_new();
+    yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
+    struct yac_collection_selection * collection_selection = NULL;
+
+    yac_couple_config_def_couple(
+      couple_config, "comp", "grid", "src1_field",
+      "comp", "grid", "tgttgt_field", "1", YAC_REDUCTION_TIME_NONE,
+      interp_stack_config, 0, 0, NULL,
+      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, collection_selection, 0);
+    yac_couple_config_def_couple(
+      couple_config, "comp", "grid", "src2_field",
+      "comp", "grid", "tgttgt_field", "1", YAC_REDUCTION_TIME_NONE,
+      interp_stack_config, 0, 0, NULL,
+      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, collection_selection, 0);
+    yac_couple_config_delete(couple_config);
+  }
+
+  { // tests where "srcsrc_field" is defined as source for two fields.
+
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+    struct yac_interp_stack_config * interp_stack_config =
+      yac_interp_stack_config_new();
+    yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
+    struct yac_collection_selection * collection_selection = NULL;
+
+    yac_couple_config_def_couple(
+      couple_config, "comp", "grid", "srcsrc_field",
+      "comp", "grid", "tgt1_field", "1", YAC_REDUCTION_TIME_NONE,
+      interp_stack_config, 0, 0, NULL,
+      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, collection_selection, 0);
+    yac_couple_config_def_couple(
+      couple_config, "comp", "grid", "srcsrc_field",
+      "comp", "grid", "tgt2_field", "1", YAC_REDUCTION_TIME_NONE,
+      interp_stack_config, 0, 0, NULL,
+      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, collection_selection, 0);
+    yac_couple_config_delete(couple_config);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
