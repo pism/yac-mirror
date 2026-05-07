@@ -312,45 +312,61 @@ static struct yac_spmap_cell_area_config * make_spmap_cell_area_config(
 
   struct yac_param * cell_area_param =
     get_sub_param_by_index(cell_area_oneof_param, 0, name, routine);
-  char const * cell_area_type =
-    yac_param_get_name(cell_area_param);
+  char const * cell_area_type_name = yac_param_get_name(cell_area_param);
   YAC_ASSERT_F(
-    cell_area_type != NULL,
-    "ERROR(%s): invalid %s configuration",
-    routine, name);
+    cell_area_type_name != NULL,
+    "ERROR(%s): invalid %s configuration", routine, name);
 
-  if (!strcmp(cell_area_type, "yac")) {
-    return
-      yac_spmap_cell_area_config_yac_new(
-        get_param_dble(
-          get_sub_param(cell_area_param, "sphere_radius", routine),
-          "sphere_radius", routine));
+  DEF_NAME_TYPE_PAIRS(
+    type_table,
+    DEF_NAME_TYPE_PAIR(yac, YAC_INTERP_SPMAP_CELL_AREA_YAC),
+    DEF_NAME_TYPE_PAIR(YAC, YAC_INTERP_SPMAP_CELL_AREA_YAC),
+    DEF_NAME_TYPE_PAIR(file, YAC_INTERP_SPMAP_CELL_AREA_FILE),
+    DEF_NAME_TYPE_PAIR(FILE, YAC_INTERP_SPMAP_CELL_AREA_FILE),
+    DEF_NAME_TYPE_PAIR(user_file, YAC_INTERP_SPMAP_CELL_AREA_FILE),
+    DEF_NAME_TYPE_PAIR(area_file, YAC_INTERP_SPMAP_CELL_AREA_FILE))
+
+  int type =
+    yac_name_type_pair_get_type(
+      type_table, type_table_size, cell_area_type_name);
+
+  struct yac_spmap_cell_area_config * cell_area_config = NULL;
+
+  switch(type) {
+    YAC_UNREACHABLE_DEFAULT_F(
+      "ERROR(%s): invalid cell area configuration type \"%s\"",
+      routine, cell_area_type_name);
+    case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
+
+      char * filename =
+        get_param_str_dup(
+          get_sub_param(cell_area_param, "filename", routine),
+          "filename", routine);
+      char * varname =
+        get_param_str_dup(
+          get_sub_param(cell_area_param, "varname", routine),
+          "varname", routine);
+      int min_global_id =
+        get_param_int(
+          get_sub_param(cell_area_param, "min_global_id", routine),
+          "min_global_id", routine);
+      cell_area_config =
+        yac_spmap_cell_area_config_file_new(filename, varname, min_global_id);
+      free(filename);
+      free(varname);
+      break;
+    }
+    case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
+
+      cell_area_config =
+        yac_spmap_cell_area_config_yac_new(
+          get_param_dble(
+            get_sub_param(cell_area_param, "sphere_radius", routine),
+            "sphere_radius", routine));
+      break;
+    }
   }
-
-  if (!strcmp(cell_area_type, "file")) {
-    char * filename =
-      get_param_str_dup(
-        get_sub_param(cell_area_param, "filename", routine),
-        "filename", routine);
-    char * varname =
-      get_param_str_dup(
-        get_sub_param(cell_area_param, "varname", routine),
-        "varname", routine);
-    int min_global_id =
-      get_param_int(
-        get_sub_param(cell_area_param, "min_global_id", routine),
-        "min_global_id", routine);
-    struct yac_spmap_cell_area_config * cell_area_config =
-      yac_spmap_cell_area_config_file_new(filename, varname, min_global_id);
-    free(filename);
-    free(varname);
-    return cell_area_config;
-  }
-
-  YAC_UNREACHABLE_F(
-    "ERROR(%s): invalid %s type \"%s\"",
-    routine, name, cell_area_type);
-  return NULL;
+  return cell_area_config;
 }
 
 static struct yac_spmap_ext_cache_entry *  yac_spmap_ext_cache_entry_new(
@@ -483,42 +499,36 @@ static struct yac_param * get_entry_param(
   return get_method_param(get_entry_method_config(interp_stack_entry), routine);
 }
 
-static void set_param_int(
-  struct yac_param * param,
-  int value,
-  char const * name,
-  char const * routine) {
+static void set_sub_param_int(
+  struct yac_param * param, char const * name,
+  int value, char const * routine) {
 
   int ierr =
-    yac_param_set_scalar_int(param, value);
+    yac_param_set_scalar_int(get_sub_param(param, name, routine), value);
   YAC_ASSERT_F(
     ierr == 0,
     "ERROR(%s): failed to set parameter \"%s\": %s",
     routine, name, yac_param_get_last_error());
 }
 
-static void set_param_dble(
-  struct yac_param * param,
-  double value,
-  char const * name,
-  char const * routine) {
+static void set_sub_param_dble(
+  struct yac_param * param, char const * name,
+  double value, char const * routine) {
 
   int ierr =
-    yac_param_set_scalar_dble(param, value);
+    yac_param_set_scalar_dble(get_sub_param(param, name, routine), value);
   YAC_ASSERT_F(
     ierr == 0,
     "ERROR(%s): failed to set parameter \"%s\": %s",
     routine, name, yac_param_get_last_error());
 }
 
-static void set_param_str(
-  struct yac_param * param,
-  char const * value,
-  char const * name,
-  char const * routine) {
+static void set_sub_param_str(
+  struct yac_param * param, char const * name,
+  char const * value, char const * routine) {
 
   int ierr =
-    yac_param_set_scalar(param, value);
+    yac_param_set_scalar(get_sub_param(param, name, routine), value);
   YAC_ASSERT_F(
     ierr == 0,
     "ERROR(%s): failed to set parameter \"%s\": %s",
@@ -529,20 +539,15 @@ void yac_interp_stack_config_add_average(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_avg_weight_type reduction_type, int partial_coverage) {
 
+  char const * routine = "yac_interp_stack_config_add_average";
+
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("average");
   struct yac_param * root_param =
-    get_method_param(method_config, "yac_interp_stack_config_add_average");
+    get_method_param(method_config, routine);
 
-  set_param_int(
-    get_sub_param(
-      root_param, "weighted", "yac_interp_stack_config_add_average"),
-    (int)reduction_type, "weighted", "yac_interp_stack_config_add_average");
-  set_param_int(
-    get_sub_param(
-      root_param, "partial_coverage", "yac_interp_stack_config_add_average"),
-    partial_coverage,
-    "partial_coverage", "yac_interp_stack_config_add_average");
+  set_sub_param_int(root_param, "weighted", (int)reduction_type, routine);
+  set_sub_param_int(root_param, "partial_coverage", partial_coverage, routine);
 
   yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
@@ -569,19 +574,15 @@ void yac_interp_stack_config_add_ncc(
   struct yac_interp_stack_config * interp_stack_config,
   enum yac_interp_ncc_weight_type weight_type, int partial_coverage) {
 
+  char const * routine = "yac_interp_stack_config_add_ncc";
+
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("ncc");
   struct yac_param * root_param =
-    get_method_param(method_config, "yac_interp_stack_config_add_ncc");
+    get_method_param(method_config, routine);
 
-  set_param_int(
-    get_sub_param(root_param, "weighted", "yac_interp_stack_config_add_ncc"),
-    (int)weight_type, "weighted", "yac_interp_stack_config_add_ncc");
-  set_param_int(
-    get_sub_param(
-      root_param, "partial_coverage", "yac_interp_stack_config_add_ncc"),
-    partial_coverage,
-    "partial_coverage", "yac_interp_stack_config_add_ncc");
+  set_sub_param_int(root_param, "weighted", (int)weight_type, routine);
+  set_sub_param_int(root_param, "partial_coverage", partial_coverage, routine);
 
   yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
@@ -609,59 +610,42 @@ void yac_interp_stack_config_add_dnn(
   enum yac_interp_dnn_search_distance_type search_distance_type,
   double search_distance, double scale) {
 
+  char const * routine = "yac_interp_stack_config_add_dnn";
+
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("dnn");
-  struct yac_param * root_param =
-    get_method_param(method_config, "yac_interp_stack_config_add_dnn");
+  struct yac_param * root_param = get_method_param(method_config, routine);
 
-  set_param_int(
-    get_sub_param(root_param, "weighted", "yac_interp_stack_config_add_dnn"),
-    (int)type, "weighted", "yac_interp_stack_config_add_dnn");
+  set_sub_param_int(root_param, "weighted", (int)type, routine);
 
   struct yac_param * search_distance_param =
-    get_sub_param(
-      root_param, "search_distance", "yac_interp_stack_config_add_dnn");
+    get_sub_param( root_param, "search_distance", routine);
   switch (search_distance_type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_stack_config_add_dnn): invalid search distance type");
+    YAC_UNREACHABLE_DEFAULT_F(
+      "ERROR(%s): invalid search distance type", routine);
     case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
-      set_param_dble(
-        get_sub_param(
-          search_distance_param, "fixed", "yac_interp_stack_config_add_dnn"),
-        search_distance, "search_distance.fixed",
-        "yac_interp_stack_config_add_dnn");
+      set_sub_param_dble(
+        search_distance_param, "fixed", search_distance, routine);
       break;
     case YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA:
-      set_param_dble(
-        get_sub_param(
-          search_distance_param, "cell_area",
-          "yac_interp_stack_config_add_dnn"),
-        search_distance, "search_distance.cell_area",
-        "yac_interp_stack_config_add_dnn");
+      set_sub_param_dble(
+        search_distance_param, "cell_area", search_distance, routine);
       break;
   }
   switch (type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_stack_config_add_dnn): invalid weight type");
+    YAC_UNREACHABLE_DEFAULT_F(
+      "ERROR(%s): invalid weight type", routine);
     case YAC_INTERP_DNN_WEIGHT_AVG: {__attribute__((fallthrough));}
     case YAC_INTERP_DNN_WEIGHT_DIST:
-      set_param_dble(
-        get_sub_param(
-          root_param, "rbf_scale", "yac_interp_stack_config_add_dnn"),
-        YAC_INTERP_DNN_DUMMY_SCALE, "rbf_scale",
-        "yac_interp_stack_config_add_dnn");
+      set_sub_param_dble(
+        root_param, "rbf_scale", YAC_INTERP_DNN_DUMMY_SCALE, routine);
       break;
     case YAC_INTERP_DNN_WEIGHT_RBF:
-      set_param_dble(
-        get_sub_param(
-          root_param, "rbf_scale", "yac_interp_stack_config_add_dnn"),
-        scale, "rbf_scale", "yac_interp_stack_config_add_dnn");
+      set_sub_param_dble(
+        root_param, "rbf_scale", scale, routine);
       break;
     case YAC_INTERP_DNN_WEIGHT_GAUSS:
-      set_param_dble(
-        get_sub_param(
-          root_param, "gauss_scale", "yac_interp_stack_config_add_dnn"),
-        scale, "gauss_scale", "yac_interp_stack_config_add_dnn");
+      set_sub_param_dble(root_param, "gauss_scale", scale, routine);
       break;
   }
 
@@ -710,25 +694,16 @@ void yac_interp_stack_config_add_nnn(
     get_method_param(method_config, routine);
 
   if (type != YAC_INTERP_NNN_RBF)
-    set_param_int(
-      get_sub_param(root_param, "weighted", routine),
-      (int)type, "weighted", routine);
+    set_sub_param_int(root_param, "weighted", (int)type, routine);
 
-  set_param_int(
-    get_sub_param(root_param, "n", routine),
-    (int)n, "n", routine);
-  set_param_dble(
-    get_sub_param(root_param, "max_search_distance", routine),
-    max_search_distance, "max_search_distance", routine);
+  set_sub_param_int(root_param, "n", (int)n, routine);
+  set_sub_param_dble(
+    root_param, "max_search_distance", max_search_distance, routine);
 
   if (type == YAC_INTERP_NNN_RBF)
-    set_param_dble(
-      get_sub_param(root_param, "rbf_scale", routine),
-      scale, "rbf_scale", routine);
+    set_sub_param_dble(root_param, "rbf_scale", scale, routine);
   else
-    set_param_dble(
-      get_sub_param(root_param, "gauss_scale", routine),
-      scale, "gauss_scale", routine);
+    set_sub_param_dble(root_param, "gauss_scale", scale, routine);
 
   yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
@@ -765,38 +740,26 @@ void yac_interp_stack_config_add_conservative(
   int order, int enforced_conserv, int partial_coverage,
   enum yac_interp_method_conserv_normalisation normalisation) {
 
+  char const * routine = "yac_interp_stack_config_add_conservative";
+
   YAC_ASSERT_F(
     (order == 1) || (order == 2),
-    "ERROR(yac_interp_stack_config_add_conservative): "
-    "order must be 1 (first order) or 2 (second order), got %d", order)
+    "ERROR(%s): order must be 1 (first order) or 2 (second order), got %d",
+    routine, order)
 
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("conservative");
   struct yac_param * root_param =
-    get_method_param(method_config, "yac_interp_stack_config_add_conservative");
+    get_method_param(method_config, routine);
 
-  set_param_int(
-    get_sub_param(
-      root_param, "order", "yac_interp_stack_config_add_conservative"),
-    order, "order", "yac_interp_stack_config_add_conservative");
-  set_param_int(
-    get_sub_param(
-      root_param, "enforced_conservation",
-      "yac_interp_stack_config_add_conservative"),
-    enforced_conserv, "enforced_conservation",
-    "yac_interp_stack_config_add_conservative");
-  set_param_int(
-    get_sub_param(
-      root_param, "partial_coverage",
-      "yac_interp_stack_config_add_conservative"),
-    partial_coverage, "partial_coverage",
-    "yac_interp_stack_config_add_conservative");
-  set_param_int(
-    get_sub_param(
-      root_param, "normalisation",
-      "yac_interp_stack_config_add_conservative"),
-    (int)normalisation, "normalisation",
-    "yac_interp_stack_config_add_conservative");
+  set_sub_param_int(
+    root_param, "order", order, routine);
+  set_sub_param_int(
+    root_param, "enforced_conservation", enforced_conserv, routine);
+  set_sub_param_int(
+    root_param, "partial_coverage", partial_coverage, routine);
+  set_sub_param_int(
+    root_param, "normalisation", (int)normalisation, routine);
 
   yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
@@ -823,19 +786,21 @@ static struct yac_spmap_cell_area_config * generate_spmap_cell_area_config(
   double sphere_radius, char const * filename,
   char const * varname, int min_global_id, char const * type) {
 
+  char const * routine = "generate_spmap_cell_area_config";
+
   YAC_ASSERT_F(
     (sphere_radius == 0.0) ||
     ((sphere_radius != 0.0) &&
      ((filename == NULL) && (varname == NULL))),
-    "ERROR(generate_spmap_cell_area_config): "
-    "%s sphere_radius != 0.0, but filename and varname are not NULL", type);
+    "ERROR(%s): %s sphere_radius != 0.0, but filename and varname are not NULL",
+    routine, type);
   YAC_ASSERT_F(
     (sphere_radius != 0.0) ||
     ((sphere_radius == 0.0) &&
      ((filename != NULL) && (strlen(filename) > 0) && (filename[0] != '\0') &&
       (varname != NULL) && (strlen(varname) > 0) && (varname[0] != '\0'))),
-    "ERROR(generate_spmap_cell_area_config): "
-    "%s sphere_radius == 0.0, but filename and/or varname are invalid", type);
+    "ERROR(%s): %s sphere_radius == 0.0, "
+    "but filename and/or varname are invalid", routine, type);
 
   return
     (sphere_radius != 0.0)?
@@ -856,29 +821,26 @@ static void set_spmap_cell_area_param(
       "ERROR(%s): invalid %s type",
       routine, name);
     case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
-      set_param_dble(
-        get_sub_param(
-          get_sub_param(cell_area_param, "yac", routine),
-          "sphere_radius", routine),
+      set_sub_param_dble(
+        get_sub_param(cell_area_param, "yac", routine),
+        "sphere_radius",
         yac_spmap_cell_area_config_get_sphere_radius(cell_area_config),
-        name, routine);
+        routine);
       break;
     }
     case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
       struct yac_param * file_param =
         get_sub_param(cell_area_param, "file", routine);
-      set_param_str(
-        get_sub_param(file_param, "filename", routine),
-        yac_spmap_cell_area_config_get_filename(cell_area_config),
-        name, routine);
-      set_param_str(
-        get_sub_param(file_param, "varname", routine),
-        yac_spmap_cell_area_config_get_varname(cell_area_config),
-        name, routine);
-      set_param_int(
-        get_sub_param(file_param, "min_global_id", routine),
+      set_sub_param_str(
+        file_param, "filename",
+        yac_spmap_cell_area_config_get_filename(cell_area_config), routine);
+      set_sub_param_str(
+        file_param, "varname",
+        yac_spmap_cell_area_config_get_varname(cell_area_config), routine);
+      set_sub_param_int(
+        file_param, "min_global_id",
         (int)yac_spmap_cell_area_config_get_min_global_id(cell_area_config),
-        name, routine);
+        routine);
       break;
     }
   }
@@ -890,27 +852,23 @@ static void set_spmap_config_param(
   int include_scale,
   char const * routine) {
 
-  set_param_dble(
-    get_sub_param(param, "spread_distance", routine),
-    yac_interp_spmap_config_get_spread_distance(config),
-    "spread_distance", routine);
-  set_param_dble(
-    get_sub_param(param, "max_search_distance", routine),
-    yac_interp_spmap_config_get_max_search_distance(config),
-    "max_search_distance", routine);
-  set_param_int(
-    get_sub_param(param, "weighted", routine),
-    (int)yac_interp_spmap_config_get_weight_type(config),
-    "weighted", routine);
+  set_sub_param_dble(
+    param, "spread_distance",
+    yac_interp_spmap_config_get_spread_distance(config), routine);
+  set_sub_param_dble(
+    param, "max_search_distance",
+    yac_interp_spmap_config_get_max_search_distance(config), routine);
+  set_sub_param_int(
+    param, "weighted",
+    (int)yac_interp_spmap_config_get_weight_type(config), routine);
 
   if (!include_scale) return;
 
   struct yac_spmap_scale_config const * scale_config =
     yac_interp_spmap_config_get_scale_config(config);
-  set_param_int(
-    get_sub_param(param, "scale", routine),
-    (int)yac_spmap_scale_config_get_type(scale_config),
-    "scale", routine);
+  set_sub_param_int(
+    param, "scale",
+    (int)yac_spmap_scale_config_get_type(scale_config), routine);
 
   set_spmap_cell_area_param(
     get_sub_param(param, "src_cell_area", routine),
@@ -953,11 +911,10 @@ void yac_interp_stack_config_add_spmap_ext(
 
     struct yac_point_selection const * src_point_selection =
       yac_spmap_overwrite_config_get_src_point_selection(overwrite_configs[i]);
-    YAC_ASSERT(
+    YAC_ASSERT_F(
       yac_point_selection_get_type(src_point_selection) ==
         YAC_POINT_SELECTION_TYPE_BND_CIRCLE,
-      "ERROR(yac_interp_stack_config_add_spmap_ext): "
-      "unsupported overwrite source point selection type");
+      "ERROR(%s): unsupported overwrite source point selection type", routine);
 
     double center_lon, center_lat, inc_angle;
     yac_point_selection_bnd_circle_get_config(
@@ -968,15 +925,9 @@ void yac_interp_stack_config_add_spmap_ext(
       get_sub_param(condition_oneof_param, "bounding_circle", routine);
     struct yac_param * center_param =
       get_sub_param(condition_param, "center", routine);
-    set_param_dble(
-      get_sub_param(center_param, "lon", routine),
-      center_lon, "overwrite.condition.bounding_circle.center.lon", routine);
-    set_param_dble(
-      get_sub_param(center_param, "lat", routine),
-      center_lat, "overwrite.condition.bounding_circle.center.lat", routine);
-    set_param_dble(
-      get_sub_param(condition_param, "radius", routine),
-      inc_angle, "overwrite.condition.bounding_circle.radius", routine);
+    set_sub_param_dble(center_param, "lon", center_lon, routine);
+    set_sub_param_dble(center_param, "lat", center_lat, routine);
+    set_sub_param_dble(condition_param, "radius", inc_angle, routine);
 
     set_spmap_config_param(
       overwrite_entry_param,
@@ -1033,22 +984,22 @@ void yac_interp_stack_config_add_spmap_f2c(
   double tgt_sphere_radius, char const * tgt_filename,
   char const * tgt_varname, int tgt_min_global_id) {
 
-  YAC_ASSERT(
+  char const * routine = "yac_interp_stack_config_add_spmap_f2c";
+
+  YAC_ASSERT_F(
     (weight_type == YAC_INTERP_SPMAP_AVG) ||
     (weight_type == YAC_INTERP_SPMAP_DIST),
-    "ERROR(yac_interp_stack_config_add_spmap_f2c): "
-    "weight_type must be one of "
-    "YAC_INTERP_SPMAP_AVG/YAC_INTERP_SPMAP_DIST.")
+    "ERROR(%s): weight_type must be one of "
+    "YAC_INTERP_SPMAP_AVG/YAC_INTERP_SPMAP_DIST.", routine)
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     (scale_type == YAC_INTERP_SPMAP_NONE) ||
     (scale_type == YAC_INTERP_SPMAP_SRCAREA) ||
     (scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
     (scale_type == YAC_INTERP_SPMAP_FRACAREA),
-    "ERROR(yac_interp_stack_config_add_spmap_f2c): "
-    "scale_type must be one of "
+    "ERROR(%s): scale_type must be one of "
     "YAC_INTERP_SPMAP_NONE/YAC_INTERP_SPMAP_SRCAREA/"
-    "YAC_INTERP_SPMAP_INVTGTAREA/YAC_INTERP_SPMAP_FRACAREA.")
+    "YAC_INTERP_SPMAP_INVTGTAREA/YAC_INTERP_SPMAP_FRACAREA.", routine)
 
   if (src_filename && (src_filename[0] == '\0')) src_filename = NULL;
   if (src_varname && (src_varname[0] == '\0')) src_varname = NULL;
@@ -1090,29 +1041,21 @@ void yac_interp_stack_config_add_user_file(
   enum yac_interp_file_on_missing_file on_missing_file,
   enum yac_interp_file_on_success on_success) {
 
-  check_string(
-    filename, __FILE__, __LINE__,
-    "yac_interp_stack_config_add_user_file", "filename");
+  char const * routine = "yac_interp_stack_config_add_user_file";
+
+  check_string(filename, __FILE__, __LINE__, routine, "filename");
 
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("file");
   struct yac_param * root_param =
-    get_method_param(method_config, "yac_interp_stack_config_add_user_file");
+    get_method_param(method_config, routine);
 
-  set_param_str(
-    get_sub_param(
-      root_param, "filename", "yac_interp_stack_config_add_user_file"),
-    filename, "filename", "yac_interp_stack_config_add_user_file");
-  set_param_int(
-    get_sub_param(
-      root_param, "on_missing_file",
-      "yac_interp_stack_config_add_user_file"),
-    (int)on_missing_file, "on_missing_file",
-    "yac_interp_stack_config_add_user_file");
-  set_param_int(
-    get_sub_param(
-      root_param, "on_success", "yac_interp_stack_config_add_user_file"),
-    (int)on_success, "on_success", "yac_interp_stack_config_add_user_file");
+  set_sub_param_str(
+    root_param, "filename", filename, routine);
+  set_sub_param_int(
+    root_param, "on_missing_file", (int)on_missing_file, routine);
+  set_sub_param_int(
+    root_param, "on_success", (int)on_success, routine);
 
   yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
@@ -1122,19 +1065,19 @@ void yac_interp_stack_config_add_user_file_f2c(
   struct yac_interp_stack_config * interp_stack_config,
   char const * filename, int on_missing_file, int on_success) {
 
+  char const * routine = "yac_interp_stack_config_add_user_file_f2c";
+
   if (filename && (filename[0] == '\0')) filename = NULL;
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     (on_missing_file == YAC_INTERP_FILE_MISSING_ERROR) ||
     (on_missing_file == YAC_INTERP_FILE_MISSING_CONT),
-    "ERROR(yac_interp_stack_config_add_user_file_f2c): "
-    "on_missing_file must be one of "
-    "YAC_INTERP_FILE_MISSING_ERROR/YAC_INTERP_FILE_MISSING_CONT.")
-  YAC_ASSERT(
+    "ERROR(%s): on_missing_file must be one of "
+    "YAC_INTERP_FILE_MISSING_ERROR/YAC_INTERP_FILE_MISSING_CONT.", routine)
+  YAC_ASSERT_F(
     (on_success == YAC_INTERP_FILE_SUCCESS_STOP) ||
     (on_success == YAC_INTERP_FILE_SUCCESS_CONT),
-    "ERROR(yac_interp_stack_config_add_user_file_f2c): "
-    "on_success must be one of "
-    "YAC_INTERP_FILE_SUCCESS_STOP/YAC_INTERP_FILE_SUCCESS_CONT.")
+    "ERROR(%s): on_success must be one of "
+    "YAC_INTERP_FILE_SUCCESS_STOP/YAC_INTERP_FILE_SUCCESS_CONT.", routine)
 
   yac_interp_stack_config_add_user_file(
     interp_stack_config, filename,
@@ -1145,15 +1088,13 @@ void yac_interp_stack_config_add_user_file_f2c(
 void yac_interp_stack_config_add_fixed(
   struct yac_interp_stack_config * interp_stack_config, double value) {
 
+  char const * routine = "yac_interp_stack_config_add_fixed";
+
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("fixed");
-  struct yac_param * root_param =
-    get_method_param(method_config, "yac_interp_stack_config_add_fixed");
+  struct yac_param * root_param = get_method_param(method_config, routine);
 
-  set_param_dble(
-    get_sub_param(
-      root_param, "user_value", "yac_interp_stack_config_add_fixed"),
-    value, "user_value", "yac_interp_stack_config_add_fixed");
+  set_sub_param_dble(root_param, "user_value", value, routine);
 
   yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
@@ -1163,32 +1104,28 @@ void yac_interp_stack_config_add_check(
   struct yac_interp_stack_config * interp_stack_config,
   char const * constructor_key, char const * do_search_key) {
 
+  char const * routine = "yac_interp_stack_config_add_check";
+
   YAC_ASSERT_F(
     !constructor_key || strlen(constructor_key) < YAC_MAX_ROUTINE_NAME_LENGTH,
-    "ERROR(yac_interp_stack_config_add_check): "
-    "constructor_key name \"%s\" is too long "
-    "(has to be smaller than %d)", constructor_key, YAC_MAX_ROUTINE_NAME_LENGTH);
+    "ERROR(%s): constructor_key name \"%s\" is too long "
+    "(has to be smaller than %d)",
+    routine, constructor_key, YAC_MAX_ROUTINE_NAME_LENGTH);
   YAC_ASSERT_F(
     !do_search_key || strlen(do_search_key) < YAC_MAX_ROUTINE_NAME_LENGTH,
-    "ERROR(yac_interp_stack_config_add_check): "
-    "do_search_key name \"%s\" is too long "
-    "(has to be smaller than %d)", do_search_key, YAC_MAX_ROUTINE_NAME_LENGTH);
+    "ERROR(%s): do_search_key name \"%s\" is too long "
+    "(has to be smaller than %d)",
+    routine, do_search_key, YAC_MAX_ROUTINE_NAME_LENGTH);
 
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("check");
   struct yac_param * root_param =
-    get_method_param(method_config, "yac_interp_stack_config_add_check");
+    get_method_param(method_config, routine);
 
-  set_param_str(
-    get_sub_param(
-      root_param, "constructor_key", "yac_interp_stack_config_add_check"),
-    constructor_key?constructor_key:"",
-    "constructor_key", "yac_interp_stack_config_add_check");
-  set_param_str(
-    get_sub_param(
-      root_param, "do_search_key", "yac_interp_stack_config_add_check"),
-    do_search_key?do_search_key:"",
-    "do_search_key", "yac_interp_stack_config_add_check");
+  set_sub_param_str(
+    root_param, "constructor_key", constructor_key?constructor_key:"", routine);
+  set_sub_param_str(
+    root_param, "do_search_key", do_search_key?do_search_key:"", routine);
 
   yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
@@ -1197,15 +1134,13 @@ void yac_interp_stack_config_add_check(
 void yac_interp_stack_config_add_creep(
   struct yac_interp_stack_config * interp_stack_config, int creep_distance) {
 
+  char const * routine = "yac_interp_stack_config_add_creep";
+
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("creep");
-  struct yac_param * root_param =
-    get_method_param(method_config, "yac_interp_stack_config_add_creep");
+  struct yac_param * root_param = get_method_param(method_config, routine);
 
-  set_param_int(
-    get_sub_param(
-      root_param, "creep_distance", "yac_interp_stack_config_add_creep"),
-    creep_distance, "creep_distance", "yac_interp_stack_config_add_creep");
+  set_sub_param_int(root_param, "creep_distance", creep_distance, routine);
 
   yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
@@ -1215,23 +1150,18 @@ void yac_interp_stack_config_add_user_callback(
   struct yac_interp_stack_config * interp_stack_config,
   char const * func_compute_weights_key) {
 
+  char const * routine = "yac_interp_stack_config_add_user_callback";
+
   check_string(
     func_compute_weights_key, __FILE__, __LINE__,
-    "yac_interp_stack_config_add_user_callback",
-    "func_compute_weights_key");
+    routine, "func_compute_weights_key");
 
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("user_callback");
-  struct yac_param * root_param =
-    get_method_param(
-      method_config, "yac_interp_stack_config_add_user_callback");
+  struct yac_param * root_param = get_method_param(method_config, routine);
 
-  set_param_str(
-    get_sub_param(
-      root_param, "func_compute_weights",
-      "yac_interp_stack_config_add_user_callback"),
-    func_compute_weights_key,
-    "func_compute_weights", "yac_interp_stack_config_add_user_callback");
+  set_sub_param_str(
+    root_param, "func_compute_weights", func_compute_weights_key, routine);
 
   yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
@@ -1344,10 +1274,10 @@ void yac_interp_stack_config_entry_get_dnn(
   const struct yac_interp_method_config *config =
     interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_dnn";
-  YAC_ASSERT(
+
+  YAC_ASSERT_F(
     yac_interp_method_config_get_type(config) == YAC_DISTANCE_NEAREST_NEIGHBOR,
-    "ERROR(yac_interp_stack_config_entry_get_dnn): "
-    "wrong interpolation stack entry type");
+    "ERROR(%s): wrong interpolation stack entry type", routine);
 
   struct yac_param * root_param =
     get_entry_param(interp_stack_entry, routine);
@@ -1365,8 +1295,7 @@ void yac_interp_stack_config_entry_get_dnn(
     yac_param_get_name(search_distance_param);
   YAC_ASSERT_F(
     search_distance_name != NULL,
-    "ERROR(%s): invalid search_distance parameter",
-    routine);
+    "ERROR(%s): invalid search_distance parameter", routine);
 
   if (!strcmp(search_distance_name, "fixed")) {
     *search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED;
@@ -1382,18 +1311,15 @@ void yac_interp_stack_config_entry_get_dnn(
     get_param_dble(search_distance_param, "search_distance", routine);
 
   switch (*search_distance_type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_stack_config_entry_get_dnn): "
-      "invalid search distance type");
+    YAC_UNREACHABLE_DEFAULT_F(
+      "ERROR(%s): invalid search distance type", routine);
     case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
     case YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA:
       break;
   }
 
   switch (*type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_stack_config_entry_get_dnn): "
-      "invalid weight type");
+    YAC_UNREACHABLE_DEFAULT_F("ERROR(%s): invalid weight type", routine);
     case YAC_INTERP_DNN_WEIGHT_AVG: {__attribute__((fallthrough));}
     case YAC_INTERP_DNN_WEIGHT_DIST:
       *scale = YAC_INTERP_DNN_DUMMY_SCALE;
@@ -1423,13 +1349,14 @@ void yac_interp_stack_config_entry_get_nnn(
   const struct yac_interp_method_config *config =
     interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_nnn";
+
   enum yac_interpolation_list method_type =
     yac_interp_method_config_get_type(config);
-  YAC_ASSERT(
+
+  YAC_ASSERT_F(
     method_type == YAC_N_NEAREST_NEIGHBOR ||
     method_type == YAC_RADIAL_BASIS_FUNCTION,
-    "ERROR(yac_interp_stack_config_entry_get_nnn): "
-    "wrong interpolation stack entry type");
+    "ERROR(%s): wrong interpolation stack entry type", routine);
 
   struct yac_param * root_param =
     get_entry_param(interp_stack_entry, routine);
@@ -1466,10 +1393,9 @@ void yac_interp_stack_config_entry_get_rbf(
   const struct yac_interp_method_config *config =
     interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_rbf";
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     yac_interp_method_config_get_type(config) == YAC_RADIAL_BASIS_FUNCTION,
-    "ERROR(yac_interp_stack_config_entry_get_rbf): "
-    "wrong interpolation stack entry type");
+    "ERROR(%s): wrong interpolation stack entry type", routine);
 
   struct yac_param * root_param =
     get_entry_param(interp_stack_entry, routine);
@@ -1496,10 +1422,9 @@ void yac_interp_stack_config_entry_get_conservative(
   const struct yac_interp_method_config *config =
     interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_conservative";
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     yac_interp_method_config_get_type(config) == YAC_CONSERVATIVE,
-    "ERROR(yac_interp_stack_config_entry_get_conservative): "
-    "wrong interpolation stack entry type");
+    "ERROR(%s): wrong interpolation stack entry type", routine);
 
   struct yac_param * root_param =
     get_entry_param(interp_stack_entry, routine);
@@ -1530,10 +1455,9 @@ void yac_interp_stack_config_entry_get_spmap_ext(
   const struct yac_interp_method_config *config =
     interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_spmap_ext";
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     yac_interp_method_config_get_type(config) == YAC_SOURCE_TO_TARGET_MAP,
-    "ERROR(yac_interp_stack_config_entry_get_spmap_ext): "
-    "wrong interpolation stack entry type");
+    "ERROR(%s): wrong interpolation stack entry type", routine);
 
   struct yac_param * root_param =
     get_entry_param(interp_stack_entry, routine);
@@ -1554,8 +1478,7 @@ void yac_interp_stack_config_entry_get_spmap_ext(
     ;
   YAC_ASSERT_F(
     cache_overwrite_count == overwrite_count,
-    "ERROR(%s): inconsistent overwrite configuration count",
-    routine);
+    "ERROR(%s): inconsistent overwrite configuration count", routine);
 
   *default_config = cache_entry->default_config;
   *overwrite_configs =
@@ -1569,62 +1492,35 @@ static void yac_interp_stack_config_entry_get_spmap_cell_area_config(
   char const * routine,
   char const * name,
   double * sphere_radius,
-  char const ** filename, char const ** varname, int * min_global_id,
-  char const * desc) {
+  char const ** filename, char const ** varname, int * min_global_id) {
 
-  struct yac_param * cell_area_param =
-    get_sub_param_by_index(cell_area_oneof_param, 0, name, routine);
-  char const * cell_area_type_name =
-    yac_param_get_name(cell_area_param);
-  YAC_ASSERT_F(
-    cell_area_type_name != NULL,
-    "ERROR(%s): invalid %s cell area configuration",
-    routine, desc);
+  struct yac_spmap_cell_area_config * cell_area_config =
+    make_spmap_cell_area_config(cell_area_oneof_param, name, routine);
 
-  DEF_NAME_TYPE_PAIRS(
-    type_table,
-    DEF_NAME_TYPE_PAIR(yac, YAC_INTERP_SPMAP_CELL_AREA_YAC),
-    DEF_NAME_TYPE_PAIR(YAC, YAC_INTERP_SPMAP_CELL_AREA_YAC),
-    DEF_NAME_TYPE_PAIR(file, YAC_INTERP_SPMAP_CELL_AREA_FILE),
-    DEF_NAME_TYPE_PAIR(FILE, YAC_INTERP_SPMAP_CELL_AREA_FILE),
-    DEF_NAME_TYPE_PAIR(user_file, YAC_INTERP_SPMAP_CELL_AREA_FILE),
-    DEF_NAME_TYPE_PAIR(area_file, YAC_INTERP_SPMAP_CELL_AREA_FILE))
-
-  int type =
-    yac_name_type_pair_get_type(
-      type_table, type_table_size, cell_area_type_name);
-
-  switch(type) {
+  switch (yac_spmap_cell_area_config_get_type(cell_area_config)) {
     YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(%s): invalid %s cell area configuration type (%s)",
-      routine, desc, cell_area_type_name);
+      "ERROR(%s): invalid %s cell area configuration type",
+      routine, name);
     case(YAC_INTERP_SPMAP_CELL_AREA_FILE): {
       *sphere_radius = YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT;
       *filename =
-        get_param_str_dup(
-          get_sub_param(cell_area_param, "filename", routine),
-          "filename", routine);
+        xstrdup(yac_spmap_cell_area_config_get_filename(cell_area_config));
       *varname =
-        get_param_str_dup(
-          get_sub_param(cell_area_param, "varname", routine),
-          "varname", routine);
+        xstrdup(yac_spmap_cell_area_config_get_varname(cell_area_config));
       *min_global_id =
-        get_param_int(
-          get_sub_param(cell_area_param, "min_global_id", routine),
-          "min_global_id", routine);
+        yac_spmap_cell_area_config_get_min_global_id(cell_area_config);
       break;
     }
     case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
       *sphere_radius =
-        get_param_dble(
-          get_sub_param(cell_area_param, "sphere_radius", routine),
-          "sphere_radius", routine);
+        yac_spmap_cell_area_config_get_sphere_radius(cell_area_config);
       *filename = YAC_INTERP_SPMAP_FILENAME_DEFAULT;
       *varname = YAC_INTERP_SPMAP_VARNAME_DEFAULT;
       *min_global_id = YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT;
       break;
     }
   }
+  yac_spmap_cell_area_config_delete(cell_area_config);
 }
 
 void yac_interp_stack_config_entry_get_spmap(
@@ -1641,10 +1537,9 @@ void yac_interp_stack_config_entry_get_spmap(
     interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_spmap";
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     yac_interp_method_config_get_type(config) == YAC_SOURCE_TO_TARGET_MAP,
-    "ERROR(yac_interp_stack_config_entry_get_spmap): "
-    "wrong interpolation stack entry type");
+    "ERROR(%s): wrong interpolation stack entry type", routine);
 
   struct yac_param * root_param =
     get_entry_param(interp_stack_entry, routine);
@@ -1653,11 +1548,10 @@ void yac_interp_stack_config_entry_get_spmap(
     get_sub_count(get_sub_param(root_param, "overwrite", routine),
       "overwrite", routine);
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     overwrite_count == 0,
-    "ERROR(yac_interp_stack_config_entry_get_spmap): "
-    "contains overwrite configurations, use "
-    "yac_interp_stack_config_entry_get_spmap_ext instead");
+    "ERROR(%s): contains overwrite configurations, use "
+    "yac_interp_stack_config_entry_get_spmap_ext instead", routine);
 
   *spread_distance =
     get_param_dble(
@@ -1678,13 +1572,11 @@ void yac_interp_stack_config_entry_get_spmap(
   yac_interp_stack_config_entry_get_spmap_cell_area_config(
     get_sub_param(root_param, "src_cell_area", routine),
     routine, "src_cell_area",
-    src_sphere_radius, src_filename, src_varname, src_min_global_id,
-    "source");
+    src_sphere_radius, src_filename, src_varname, src_min_global_id);
   yac_interp_stack_config_entry_get_spmap_cell_area_config(
     get_sub_param(root_param, "tgt_cell_area", routine),
     routine, "tgt_cell_area",
-    tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id,
-    "target");
+    tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id);
 
   yac_param_delete(root_param);
 }
@@ -1698,10 +1590,9 @@ void yac_interp_stack_config_entry_get_user_file(
   const struct yac_interp_method_config *config =
     interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_user_file";
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     yac_interp_method_config_get_type(config) == YAC_USER_FILE,
-    "ERROR(yac_interp_stack_config_entry_get_user_file): "
-    "wrong interpolation stack entry type");
+    "ERROR(%s): wrong interpolation stack entry type", routine);
 
   struct yac_param * root_param =
     get_entry_param(interp_stack_entry, routine);
@@ -1729,10 +1620,9 @@ void yac_interp_stack_config_entry_get_fixed(
   const struct yac_interp_method_config *config =
     interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_fixed";
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     yac_interp_method_config_get_type(config) == YAC_FIXED_VALUE,
-    "ERROR(yac_interp_stack_config_entry_get_fixed): "
-    "wrong interpolation stack entry type");
+    "ERROR(%s): wrong interpolation stack entry type", routine);
 
   struct yac_param * root_param =
     get_entry_param(interp_stack_entry, routine);
@@ -1751,10 +1641,9 @@ void yac_interp_stack_config_entry_get_check(
   const struct yac_interp_method_config *config =
     interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_check";
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     yac_interp_method_config_get_type(config) == YAC_CHECK,
-    "ERROR(yac_interp_stack_config_entry_get_check): "
-    "wrong interpolation stack entry type");
+    "ERROR(%s): wrong interpolation stack entry type", routine);
 
   struct yac_param * root_param =
     get_entry_param(interp_stack_entry, routine);
@@ -1778,10 +1667,9 @@ void yac_interp_stack_config_entry_get_creep(
   const struct yac_interp_method_config *config =
     interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_creep";
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     yac_interp_method_config_get_type(config) == YAC_CREEP,
-    "ERROR(yac_interp_stack_config_entry_get_creep): "
-    "wrong interpolation stack entry type");
+    "ERROR(%s): wrong interpolation stack entry type", routine);
 
   struct yac_param * root_param =
     get_entry_param(interp_stack_entry, routine);
@@ -1801,10 +1689,9 @@ void yac_interp_stack_config_entry_get_user_callback(
   const struct yac_interp_method_config *config =
     interp_stack_entry->data.config;
   char const * routine = "yac_interp_stack_config_entry_get_user_callback";
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     yac_interp_method_config_get_type(config) == YAC_USER_CALLBACK,
-    "ERROR(yac_interp_stack_config_entry_get_user_callback): "
-    "wrong interpolation stack entry type");
+    "ERROR(%s): wrong interpolation stack entry type", routine);
 
   struct yac_param * root_param =
     get_entry_param(interp_stack_entry, routine);
