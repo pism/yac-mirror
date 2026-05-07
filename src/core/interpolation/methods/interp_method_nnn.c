@@ -543,6 +543,63 @@ static struct interp_method * config_nnn_generate(
   return yac_interp_method_nnn_new(config_nnn->config);
 }
 
+static struct yac_param *config_nnn_get_n_param(
+  struct yac_interp_method_config_nnn *config_nnn, int n_default) {
+
+  enum {
+    N_HAS_DEFAULT = 1,
+    N_IS_DEFINED = 1,
+  };
+
+  int const n_min = 1;
+  int const n_max = INT_MAX;
+
+  return yac_param_int_new(
+    "n",
+    (int *)&config_nnn->config.n, n_default,
+    n_min, n_max, N_HAS_DEFAULT, N_IS_DEFINED);
+}
+
+static struct yac_param *config_nnn_get_max_search_distance_param(
+  struct yac_interp_method_config_nnn *config_nnn,
+  double max_search_distance_default) {
+
+  enum {
+    MAX_SEARCH_DISTANCE_HAS_DEFAULT = 1,
+    MAX_SEARCH_DISTANCE_IS_DEFINED = 1,
+  };
+
+  double const max_search_distance_min = 0.0;
+  double const max_search_distance_max = M_PI - 0.000001;
+
+  return yac_param_distance_new(
+    "max_search_distance",
+    &config_nnn->config.max_search_distance,
+    max_search_distance_default,
+    max_search_distance_min, max_search_distance_max,
+    MAX_SEARCH_DISTANCE_HAS_DEFAULT, MAX_SEARCH_DISTANCE_IS_DEFINED);
+}
+
+static struct yac_param *config_nnn_get_scale_param(
+  char const *name, double *scale_value, double scale_default) {
+
+  enum {
+    SCALE_HAS_DEFAULT = 1,
+    SCALE_IS_DEFINED = 1,
+  };
+
+  double const scale_min = -DBL_MAX;
+  double const scale_max = DBL_MAX;
+  enum {
+    SCALE_ALLOW_NAN = 0,
+    SCALE_ALLOW_INF = 0,
+  };
+
+  return yac_param_dble_new(
+    name, scale_value, scale_default, scale_min, scale_max,
+    SCALE_ALLOW_NAN, SCALE_ALLOW_INF, SCALE_HAS_DEFAULT, SCALE_IS_DEFINED);
+}
+
 static struct yac_param *config_nnn_get_param(
   struct yac_interp_method_config const *config) {
   struct yac_interp_method_config_nnn *config_nnn =
@@ -551,12 +608,6 @@ static struct yac_param *config_nnn_get_param(
   enum {
     WEIGHTED_HAS_DEFAULT = 1,
     WEIGHTED_IS_DEFINED = 1,
-    N_HAS_DEFAULT = 1,
-    N_IS_DEFINED = 1,
-    MAX_SEARCH_DISTANCE_HAS_DEFAULT = 1,
-    MAX_SEARCH_DISTANCE_IS_DEFINED = 1,
-    GAUSS_SCALE_HAS_DEFAULT = 1,
-    GAUSS_SCALE_IS_DEFINED = 1
   };
 
   DEF_NAME_TYPE_PAIRS(
@@ -574,41 +625,17 @@ static struct yac_param *config_nnn_get_param(
       weighted_enum_table, weighted_enum_table_size,
       WEIGHTED_HAS_DEFAULT, WEIGHTED_IS_DEFINED);
 
-  int const n_min = 1;
-  int const n_max = INT_MAX;
-
   struct yac_param *n_param =
-    yac_param_int_new(
-      "n",
-      (int *)&config_nnn->config.n,
-      YAC_INTERP_NNN_N_DEFAULT, n_min, n_max, N_HAS_DEFAULT, N_IS_DEFINED);
-
-  double max_search_distance_min = 0.0;
-  double max_search_distance_max = M_PI-0.000001;
+    config_nnn_get_n_param(config_nnn, YAC_INTERP_NNN_N_DEFAULT);
 
   struct yac_param *max_search_distance_param =
-    yac_param_distance_new(
-      "max_search_distance",
-      &config_nnn->config.max_search_distance,
-      YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
-      max_search_distance_min, max_search_distance_max,
-      MAX_SEARCH_DISTANCE_HAS_DEFAULT, MAX_SEARCH_DISTANCE_IS_DEFINED);
-
-  double const gauss_scale_min = -DBL_MAX;
-  double const gauss_scale_max = DBL_MAX;
-  enum {
-    GAUSS_SCALE_ALLOW_NAN = 0,
-    GAUSS_SCALE_ALLOW_INF = 0
-  };
+    config_nnn_get_max_search_distance_param(
+      config_nnn, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT);
 
   struct yac_param *gauss_scale_param =
-    yac_param_dble_new(
+    config_nnn_get_scale_param(
       "gauss_scale",
-      &config_nnn->config.data.gauss_scale,
-      YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT,
-      gauss_scale_min, gauss_scale_max,
-      GAUSS_SCALE_ALLOW_NAN, GAUSS_SCALE_ALLOW_INF, GAUSS_SCALE_HAS_DEFAULT,
-      GAUSS_SCALE_IS_DEFINED);
+      &config_nnn->config.data.gauss_scale, YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT);
 
   struct yac_param *root_param_array[] = {
     weighted_param,
@@ -642,12 +669,6 @@ static struct yac_param *config_rbf_get_param(
     (struct yac_interp_method_config_nnn *)config;
 
   enum {
-    N_HAS_DEFAULT = 1,
-    N_IS_DEFINED = 1,
-    MAX_SEARCH_DISTANCE_HAS_DEFAULT = 1,
-    MAX_SEARCH_DISTANCE_IS_DEFINED = 1,
-    RBF_SCALE_HAS_DEFAULT = 1,
-    RBF_SCALE_IS_DEFINED = 1,
     RBF_KERNEL_HAS_DEFAULT = 1,
     RBF_KERNEL_IS_DEFINED = 1
   };
@@ -657,42 +678,17 @@ static struct yac_param *config_rbf_get_param(
     DEF_NAME_TYPE_PAIR(gauss_kernel, 0),
     DEF_NAME_TYPE_PAIR(gauss, 0))
 
-  int const n_min = 1;
-  int const n_max = INT_MAX;
-
   struct yac_param *n_param =
-    yac_param_int_new(
-      "n",
-      (int *)&config_nnn->config.n,
-      YAC_INTERP_RBF_N_DEFAULT,
-      n_min, n_max, N_HAS_DEFAULT, N_IS_DEFINED);
-
-  double const max_search_distance_min = 0.0;
-  double const max_search_distance_max = M_PI - 0.000001;
+    config_nnn_get_n_param(config_nnn, YAC_INTERP_RBF_N_DEFAULT);
 
   struct yac_param *max_search_distance_param =
-    yac_param_distance_new(
-      "max_search_distance",
-      &config_nnn->config.max_search_distance,
-      YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
-      max_search_distance_min, max_search_distance_max,
-      MAX_SEARCH_DISTANCE_HAS_DEFAULT, MAX_SEARCH_DISTANCE_IS_DEFINED);
-
-  double const rbf_scale_min = -DBL_MAX;
-  double const rbf_scale_max = DBL_MAX;
-  enum {
-    RBF_SCALE_ALLOW_NAN = 0,
-    RBF_SCALE_ALLOW_INF = 0,
-  };
+    config_nnn_get_max_search_distance_param(
+      config_nnn, YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT);
 
   struct yac_param *rbf_scale_param =
-    yac_param_dble_new(
+    config_nnn_get_scale_param(
       "rbf_scale",
-      &config_nnn->config.data.rbf_scale,
-      YAC_INTERP_RBF_SCALE_DEFAULT,
-      rbf_scale_min, rbf_scale_max,
-      RBF_SCALE_ALLOW_NAN, RBF_SCALE_ALLOW_INF, RBF_SCALE_HAS_DEFAULT,
-      RBF_SCALE_IS_DEFINED);
+      &config_nnn->config.data.rbf_scale, YAC_INTERP_RBF_SCALE_DEFAULT);
 
   struct yac_param *rbf_kernel_param =
     yac_param_enum_new(
