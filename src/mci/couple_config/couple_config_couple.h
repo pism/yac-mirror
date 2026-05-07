@@ -125,6 +125,23 @@ int yac_couple_config_couple_get_field_role_from_field_idx(
   size_t component_idx, size_t field_idx);
 
 /**
+ * Check whether a couple contains a field couple with the given source and
+ * target
+ *
+ * @param[in] couple              Couple.
+ * @param[in] src_component_idx   Source component index.
+ * @param[in] src_field_idx       Source field index.
+ * @param[in] tgt_component_idx   Target component index.
+ * @param[in] tgt_field_idx       Target field index.
+ *
+ * @return 1 if a matching field couple is found.
+ */
+int yac_couple_config_couple_has_field_couple(
+  struct yac_couple_config_couple const * couple,
+  size_t src_component_idx, size_t src_field_idx,
+  size_t tgt_component_idx, size_t tgt_field_idx);
+
+/**
  * Append a field couple to a couple or merge into an existing matching one.
  *
  * @param[in,out] couple       Couple to modify.

@@ -342,8 +342,7 @@ int main(int argc, char** argv) {
   //   yac_couple_config_delete(couple_config);
   // }
 
-  { // tests where a couple is defined twice.
-
+  { // test duplicated couple definition
     struct yac_couple_config * couple_config = yac_couple_config_new();
     struct yac_interp_stack_config * interp_stack_config =
       yac_interp_stack_config_new();

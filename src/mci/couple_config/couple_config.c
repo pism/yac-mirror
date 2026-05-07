@@ -1244,14 +1244,21 @@ void yac_couple_config_def_couple(
   size_t const tgt_grid_idx =
     yac_couple_config_add_grid_(couple_config, tgt_grid_name);
 
-  // check if source field already exists; if yes check for consistency of role
-  int const src_field_role =
+  // get current role of the field that we want to define as source here
+  int const orig_src_field_role =
     yac_couple_config_get_field_role(couple_config, src_comp_name,
       src_grid_name, src_field_name);
 
+  size_t const src_field_idx =
+    yac_couple_config_component_add_field_(
+      couple_config, src_comp_idx, src_grid_idx,
+      src_field_name, NULL, SIZE_MAX);
+
+  // check if definition of couple with given field as source is consistent
+  // with previous definitions including this field
   YAC_ASSERT_F(
-    src_field_role == YAC_EXCHANGE_TYPE_SOURCE ||
-    src_field_role == YAC_EXCHANGE_TYPE_NONE,
+    orig_src_field_role == YAC_EXCHANGE_TYPE_SOURCE ||
+    orig_src_field_role == YAC_EXCHANGE_TYPE_NONE,
     "ERROR(yac_couple_config_couple_append_or_merge_field_couple): "
     "Trying to define field as source which has already been defined as "
     "target in another couple previously. This is not allowed since fields "
@@ -1259,33 +1266,60 @@ void yac_couple_config_def_couple(
     "(component_name: \"%s\" grid_name: \"%s\" field_name: \"%s\")",
     src_comp_name, src_grid_name, src_field_name);
 
-  // get src field indices
-  size_t const src_field_idx =
-    yac_couple_config_component_add_field_(
-      couple_config, src_comp_idx, src_grid_idx,
-      src_field_name, NULL, SIZE_MAX);
-
-  // check if target field already exists; if yes check for consistency of role
-  int const tgt_field_role =
+  // get current role of the field that we want to define as target here
+  int const orig_tgt_field_role =
     yac_couple_config_get_field_role(couple_config, tgt_comp_name,
       tgt_grid_name, tgt_field_name);
-
-  YAC_ASSERT_F(
-    tgt_field_role == YAC_EXCHANGE_TYPE_TARGET ||  // should not be allowed but crashes!
-    tgt_field_role == YAC_EXCHANGE_TYPE_NONE,      // any target field must not be defined before
-    "ERROR(yac_couple_config_couple_append_or_merge_field_couple): "
-    "Trying to define field as target which has already been defined as "
-    "source in another couple previously. This is not allowed since fields "
-    "must be either source or target. "
-    "(component_name: \"%s\" grid_name: \"%s\" field_name: \"%s\")",
-    tgt_comp_name, tgt_grid_name, tgt_field_name);
-
-  // couple_config->components[src_comp_idx].fields[src_field_idx]
 
   size_t const tgt_field_idx =
     yac_couple_config_component_add_field_(
       couple_config, tgt_comp_idx, tgt_grid_idx,
       tgt_field_name, NULL, SIZE_MAX);
+
+  // check if definition of couple with given field as target is consistent
+  // with previous definitions including this field
+  if (orig_tgt_field_role == YAC_EXCHANGE_TYPE_TARGET) {
+    // field may only be defined once as target. However, redefinition of an
+    // already defined couple is allowed. So we need to check if the couple we
+    // are trying to define is a redefinition.
+    struct yac_couple_config_couple mask;
+    yac_couple_config_couple_init(&mask, src_comp_idx, tgt_comp_idx);
+    struct yac_couple_config_couple * couple = yac_couple_config_couple_find(
+      couple_config->num_couples, couple_config->couples, &mask);
+    int const is_redefinition = yac_couple_config_couple_has_field_couple(
+      couple, src_comp_idx, src_field_idx, tgt_comp_idx, tgt_field_idx);
+    char const * _src_comp_name;
+    char const * _src_grid_name;
+    char const * _src_field_name;
+    yac_couple_config_get_field_source(couple_config,
+      tgt_comp_name, tgt_grid_name, tgt_field_name,
+      &_src_comp_name, &_src_grid_name, &_src_field_name
+    );
+    YAC_ASSERT_F(
+      is_redefinition,
+      "ERROR(yac_couple_config_couple_append_or_merge_field_couple): "
+      "Trying to define field as target which has already been defined as "
+      "target in another couple previously. This is not allowed. "
+      "(tgt_component_name: \"%s\" tgt_grid_name: \"%s\" tgt_field_name: \"%s\") "
+      "(new_src_component_name: \"%s\" new_src_grid_name: \"%s\" new_src_field_name: \"%s\")"
+      "(existing_src_component_name: \"%s\" extisting_src_grid_name: \"%s\" existing_src_field_name: \"%s\")",
+      tgt_comp_name, tgt_grid_name, tgt_field_name,
+      src_comp_name, src_grid_name, src_field_name,
+      _src_comp_name, _src_grid_name, _src_field_name
+    );
+  } else {
+    // If field is not already defined as target it must be undefined in order
+    // to legally define it as target.
+    YAC_ASSERT_F(
+      orig_tgt_field_role == YAC_EXCHANGE_TYPE_NONE,      // any target field must not be defined before
+      "ERROR(yac_couple_config_couple_append_or_merge_field_couple): "
+      "Trying to define field as target which has already been defined as "
+      "source in another couple previously. This is not allowed since fields "
+      "must be either source or target. "
+      "(component_name: \"%s\" grid_name: \"%s\" field_name: \"%s\")",
+      tgt_comp_name, tgt_grid_name, tgt_field_name
+    );
+  }
 
   // get or create raw couple
   size_t const couple_idx =

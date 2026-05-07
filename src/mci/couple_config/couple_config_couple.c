@@ -295,6 +295,30 @@ int yac_couple_config_couple_get_field_role_from_field_idx(
   return field_role;
 }
 
+int yac_couple_config_couple_has_field_couple(
+  struct yac_couple_config_couple const * couple,
+  size_t src_component_idx, size_t src_field_idx,
+  size_t tgt_component_idx, size_t tgt_field_idx) {
+
+  struct yac_couple_config_field_couple * mask =
+     &(struct yac_couple_config_field_couple){
+      .source = {
+        .component_idx = src_component_idx,
+        .field_idx = src_field_idx
+      },
+      .target = {
+        .component_idx = tgt_component_idx,
+        .field_idx = tgt_field_idx
+      }
+    };
+
+  struct yac_couple_config_field_couple * found_field_couple =
+    yac_couple_config_field_couple_find(
+      couple->num_field_couples, couple->field_couples, mask);
+
+  return found_field_couple != NULL;
+}
+
 void yac_couple_config_couple_append_or_merge_field_couple(
   struct yac_couple_config_couple * couple,
   struct yac_couple_config_field_couple * field_couple) {
