@@ -478,14 +478,10 @@ static size_t config_dnn_get_pack_size(
   return 2 * (size_t)int_pack_size + 2 * (size_t)dbl_pack_size;
 }
 
-// Packs a dnn config into a buffer
-static void config_dnn_pack(
-  struct yac_interp_method_config const *config,
+static void config_dnn_pack_search_distance(
+  struct yac_interp_method_config_dnn const *config_dnn,
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(dnn)
-  int type = (int)config_dnn->config.type;
-  yac_mpi_call(
-    MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
   int search_distance_type =
     (config_dnn->config.search_distance != NULL)
       ? (int)config_dnn->config.search_distance->type
@@ -494,11 +490,11 @@ static void config_dnn_pack(
     MPI_Pack(
       &search_distance_type, 1, MPI_INT, buffer, buffer_size, position,
       comm), comm);
+
   double search_distance_value;
   switch (search_distance_type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_config_dnn_pack): "
-      "invalid search distance type");
+      "ERROR(config_dnn_pack_search_distance): invalid search distance type");
     case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
       search_distance_value =
         config_dnn->config.search_distance->search_distance.fixed;
@@ -512,10 +508,24 @@ static void config_dnn_pack(
       search_distance_value = YAC_INTERP_DNN_DUMMY_SCALE;
       break;
   }
+
   yac_mpi_call(
     MPI_Pack(
       &search_distance_value, 1, MPI_DOUBLE, buffer, buffer_size, position,
       comm), comm);
+}
+
+// Packs a dnn config into a buffer
+static void config_dnn_pack(
+  struct yac_interp_method_config const *config,
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+
+  DEF_INTERP_METHOD_CONFIG_TYPE(dnn)
+
+  int type = (int)config_dnn->config.type;
+  yac_mpi_call(
+    MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
   double scale_value;
   switch (config_dnn->config.type) {
     YAC_UNREACHABLE_DEFAULT(
@@ -535,6 +545,9 @@ static void config_dnn_pack(
     MPI_Pack(
       &scale_value, 1, MPI_DOUBLE, buffer, buffer_size, position,
       comm), comm);
+
+  config_dnn_pack_search_distance(
+    config_dnn, buffer, buffer_size, position, comm);
 }
 
 // Gets interpolation method typed_config_hcsbb_get_type
@@ -664,10 +677,10 @@ static int config_dnn_search_distance_factory(
 
       break;
     default: {
-        YAC_PARAM_ASSERT(
-          0, "ERROR(config_dnn_search_distance_factory): "
-          "invalid default search distance type %d",
-          type);
+      YAC_PARAM_ASSERT(
+        0, "ERROR(config_dnn_search_distance_factory): "
+        "invalid default search distance type %d",
+        type);
       }
       break;
   }
@@ -782,53 +795,75 @@ struct yac_interp_method_config *yac_interp_method_config_default_dnn_new(void) 
   return (struct yac_interp_method_config *)config_dnn;
 }
 
-// Unpacks a dnn config from a buffer
-struct yac_interp_method_config *yac_interp_method_config_dnn_unpack(
+static struct yac_interp_method_dnn_config_search_distance *
+  config_dnn_unpack_search_distance(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct yac_interp_method_config_dnn *config_dnn =
-    xmalloc(sizeof(*config_dnn));
-  config_dnn->vtable = &yac_interp_method_config_vtable_dnn;
-  int type;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &type, 1, MPI_INT, comm), comm);
-  config_dnn->config.type = (enum yac_interp_dnn_weight_type)type;
+
   int search_distance_type;
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, &search_distance_type, 1, MPI_INT,
       comm), comm);
+
   double search_distance_value;
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, &search_distance_value, 1, MPI_DOUBLE,
       comm), comm);
+
   enum yac_interp_dnn_search_distance_type search_distance_enum =
     (enum yac_interp_dnn_search_distance_type)search_distance_type;
-  if (search_distance_enum == YAC_INTERP_DNN_SEARCH_DISTANCE_UNDEFINED) {
-    config_dnn->config.search_distance = NULL;
-  } else {
-    config_dnn->config.search_distance =
-      xmalloc(sizeof(*(config_dnn->config.search_distance)));
-    config_dnn->config.search_distance->type = search_distance_enum;
-    switch (config_dnn->config.search_distance->type) {
-        YAC_UNREACHABLE_DEFAULT(
-          "ERROR(yac_interp_method_config_dnn_pack): invalid search distance type");
-      case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
-        config_dnn->config.search_distance->search_distance.fixed =
-          search_distance_value;
-        break;
-      case YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA:
-        config_dnn->config.search_distance->search_distance.scale =
-          search_distance_value;
-        break;
-    }
+
+  struct yac_interp_method_dnn_config_search_distance *search_distance = NULL;
+
+  switch (search_distance_enum) {
+
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(config_dnn_unpack_search_distance): invalid search distance type");
+
+    case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
+
+
+      search_distance = xmalloc(sizeof(*search_distance));
+      search_distance->type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED;
+      search_distance->search_distance.fixed = search_distance_value;
+      break;
+    case YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA:
+
+      search_distance = xmalloc(sizeof(*search_distance));
+      search_distance->type = YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA;
+      search_distance->search_distance.scale = search_distance_value;
+      break;
+    case YAC_INTERP_DNN_SEARCH_DISTANCE_UNDEFINED:
+
+      search_distance = NULL;
+      break;
   }
+
+  return search_distance;
+}
+
+// Unpacks a dnn config from a buffer
+struct yac_interp_method_config *yac_interp_method_config_dnn_unpack(
+  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+
+  struct yac_interp_method_config_dnn *config_dnn =
+    xmalloc(sizeof(*config_dnn));
+
+  config_dnn->vtable = &yac_interp_method_config_vtable_dnn;
+
+  int type;
+  yac_mpi_call(
+    MPI_Unpack(
+      buffer, buffer_size, position, &type, 1, MPI_INT, comm), comm);
+  config_dnn->config.type = (enum yac_interp_dnn_weight_type)type;
+
   double scale_value;
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, &scale_value, 1, MPI_DOUBLE,
       comm), comm);
+
   switch (config_dnn->config.type) {
       YAC_UNREACHABLE_DEFAULT(
         "ERROR(yac_interp_method_config_dnn_pack): invalid weight type");
@@ -843,5 +878,9 @@ struct yac_interp_method_config *yac_interp_method_config_dnn_unpack(
       config_dnn->config.scale.rbf = scale_value;
       break;
   }
+
+  config_dnn->config.search_distance =
+    config_dnn_unpack_search_distance(buffer, buffer_size, position, comm);
+
   return (struct yac_interp_method_config *)config_dnn;
 }
