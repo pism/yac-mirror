@@ -420,14 +420,12 @@ static int point_selection_get_param_factory(
 
   DEF_NAME_TYPE_PAIRS(
     type_table,
-    DEF_NAME_TYPE_PAIR(empty, YAC_POINT_SELECTION_TYPE_EMPTY),
-    DEF_NAME_TYPE_PAIR(NULL, YAC_POINT_SELECTION_TYPE_EMPTY),
     DEF_NAME_TYPE_PAIR(bnd_circle, YAC_POINT_SELECTION_TYPE_BND_CIRCLE),
     DEF_NAME_TYPE_PAIR(bounding_circle, YAC_POINT_SELECTION_TYPE_BND_CIRCLE))
 
   int type =
     (name == NULL) ?
-      YAC_POINT_SELECTION_TYPE_EMPTY :
+      YAC_POINT_SELECTION_TYPE_BND_CIRCLE :
       yac_name_type_pair_get_type(type_table, type_table_size, name);
 
   YAC_PARAM_ASSERT(
@@ -440,9 +438,6 @@ static int point_selection_get_param_factory(
   switch (type) {
     YAC_UNREACHABLE_DEFAULT(
       "ERROR(point_selection_get_param_factory): invalid point selection type");
-    case(YAC_POINT_SELECTION_TYPE_EMPTY):
-      point_selection = NULL;
-      break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
 
       double const center_lon_default = 0.0;
@@ -459,7 +454,7 @@ static int point_selection_get_param_factory(
 
   *point_selection_ptr = point_selection;
   *param = point_selection_build_param(point_selection);
-  *is_default = type == YAC_POINT_SELECTION_TYPE_EMPTY;
+  *is_default = type == YAC_POINT_SELECTION_TYPE_BND_CIRCLE;
 
   return 0;
 }
