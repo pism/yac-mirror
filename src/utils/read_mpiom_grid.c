@@ -342,11 +342,25 @@ static void get_mpiom_vertices(
   int glat_id;
 
   // get variable ids
-  if (nc_inq_varid(ncid, "lon_bounds", &glon_id) != NC_NOERR)
-    yac_nc_inq_varid(ncid, "lon_bnds", &glon_id);
-
-  if (nc_inq_varid(ncid, "lat_bounds", &glat_id) != NC_NOERR)
-    yac_nc_inq_varid(ncid, "lat_bnds", &glat_id);
+  char const * lon_bounds_names[] = {"lon_bounds", "lon_bnds"};
+  char const * lat_bounds_names[] = {"lat_bounds", "lat_bnds"};
+  enum {
+    NUM_LON_BOUNDS_NAMES =
+      sizeof(lon_bounds_names) / sizeof(lon_bounds_names[0]),
+    NUM_LAT_BOUNDS_NAMES =
+      sizeof(lat_bounds_names) / sizeof(lat_bounds_names[0])
+  };
+  int status;
+  for (int i = 0; i < NUM_LON_BOUNDS_NAMES; ++i) {
+    status = nc_inq_varid(ncid, lon_bounds_names[i], &glon_id);
+    if (status == NC_NOERR) break;
+  }
+  YAC_HANDLE_ERROR(status);
+  for (int i = 0; i < NUM_LAT_BOUNDS_NAMES; ++i) {
+    status = nc_inq_varid(ncid, lat_bounds_names[i], &glat_id);
+    if (status == NC_NOERR) break;
+  }
+  YAC_HANDLE_ERROR(status);
 
   int glon_ndims;
   int glat_ndims;
