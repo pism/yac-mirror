@@ -1037,7 +1037,30 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
 static int user_input_data_add_points(
   struct yac_basic_grid * grid, enum yac_location location,
-  yac_coordinate_pointer coordinates, char const * name) {
+  yac_coordinate_pointer coordinates, char const * name,
+  char const * caller) {
+
+  // if a name was provied, check that it is valid and not already used for
+  // the same grid and location
+  if (name != NULL) {
+
+    YAC_ASSERT_F(
+      name[0] != '\0', "ERROR(%s): empty point name", caller)
+    YAC_ASSERT_F(
+      strlen(name) <= YAC_MAX_CHARLEN,
+      "ERROR(%s): point name \"%s\" is too long (maximum is %d)",
+      caller, name, YAC_MAX_CHARLEN)
+
+    for (size_t i = 0; i < num_global_points; ++i)
+      YAC_ASSERT_F(
+        (global_points[i]->grid != grid) ||
+        (global_points[i]->location != location) ||
+        (global_points[i]->name == NULL) ||
+        strcmp(global_points[i]->name, name),
+        "ERROR(%s): duplicate point name \"%s\" for grid \"%s\" and "
+        "location \"%s\"", caller, name,
+        yac_basic_grid_get_name(grid), yac_loc2str(location))
+  }
 
   struct user_input_data_points * curr_points =
     xmalloc(1 * sizeof(*curr_points));
@@ -1155,7 +1178,9 @@ void yac_cdef_points_reg2d ( int const grid_id,
     for (int j = 0; j < nbr_points[0]; ++j, ++k)
       LLtoXYZ(x_points[j], y_points[i], coordinates[k]);
 
-  *point_id = user_input_data_add_points(grid, location, coordinates, NULL);
+  *point_id =
+    user_input_data_add_points(
+      grid, location, coordinates, NULL, "yac_cdef_points_reg2d");
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1194,7 +1219,9 @@ void yac_cdef_points_curve2d ( int const grid_id,
     for (int j = 0; j < nbr_points[0]; ++j, ++k)
       LLtoXYZ(x_points[k], y_points[k], coordinates[k]);
 
-  *point_id = user_input_data_add_points(grid, location, coordinates, NULL);
+  *point_id =
+    user_input_data_add_points(
+      grid, location, coordinates, NULL, "yac_cdef_points_curve2d");
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1223,7 +1250,9 @@ void yac_cdef_points_unstruct ( int const grid_id,
   for (int i = 0; i < nbr_points; ++i)
     LLtoXYZ(x_points[i], y_points[i], coordinates[i]);
 
-  *point_id = user_input_data_add_points(grid, location, coordinates, NULL);
+  *point_id =
+    user_input_data_add_points(
+      grid, location, coordinates, NULL, "yac_cdef_points_unstruct");
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1268,7 +1297,9 @@ void yac_cdef_points_reg2d_rot ( int const grid_id,
   LLtoXYZ(x_north_pole, y_north_pole, north_pole);
   yac_rotate_coordinates(coordinates, data_size, north_pole);
 
-  *point_id = user_input_data_add_points(grid, location, coordinates, NULL);
+  *point_id =
+    user_input_data_add_points(
+      grid, location, coordinates, NULL, "yac_cdef_points_reg2d_rot");
 }
 
 /* ---------------------------------------------------------------------- */
