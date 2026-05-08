@@ -1144,12 +1144,13 @@ static void check_cell_to_edge(
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_points_reg2d ( int const grid_id,
-                             int const *nbr_points,
-                             int const located,
-                             double const *x_points,
-                             double const *y_points,
-                             int *point_id ) {
+void yac_cdef_points_reg2d_named ( int const grid_id,
+                                   int const *nbr_points,
+                                   int const located,
+                                   double const *x_points,
+                                   double const *y_points,
+                                   char const * name,
+                                   int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
@@ -1180,17 +1181,29 @@ void yac_cdef_points_reg2d ( int const grid_id,
 
   *point_id =
     user_input_data_add_points(
-      grid, location, coordinates, NULL, "yac_cdef_points_reg2d");
+      grid, location, coordinates, name, "yac_cdef_points_reg2d_named");
+}
+
+void yac_cdef_points_reg2d ( int const grid_id,
+                             int const *nbr_points,
+                             int const located,
+                             double const *x_points,
+                             double const *y_points,
+                             int *point_id ) {
+
+  yac_cdef_points_reg2d_named(
+    grid_id, nbr_points, located, x_points, y_points, NULL, point_id);
 }
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_points_curve2d ( int const grid_id,
-                               int const *nbr_points,
-                               int const located,
-                               double const *x_points,
-                               double const *y_points,
-                               int *point_id ) {
+void yac_cdef_points_curve2d_named ( int const grid_id,
+                                     int const *nbr_points,
+                                     int const located,
+                                     double const *x_points,
+                                     double const *y_points,
+                                     char const * name,
+                                     int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
@@ -1221,17 +1234,29 @@ void yac_cdef_points_curve2d ( int const grid_id,
 
   *point_id =
     user_input_data_add_points(
-      grid, location, coordinates, NULL, "yac_cdef_points_curve2d");
+      grid, location, coordinates, name, "yac_cdef_points_curve2d_named");
+}
+
+void yac_cdef_points_curve2d ( int const grid_id,
+                               int const *nbr_points,
+                               int const located,
+                               double const *x_points,
+                               double const *y_points,
+                               int *point_id ) {
+
+  yac_cdef_points_curve2d_named(
+    grid_id, nbr_points, located, x_points, y_points, NULL, point_id);
 }
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_points_unstruct ( int const grid_id,
-                                int const nbr_points,
-                                int const located,
-                                double const *x_points,
-                                double const *y_points,
-                                int *point_id ) {
+void yac_cdef_points_unstruct_named ( int const grid_id,
+                                      int const nbr_points,
+                                      int const located,
+                                      double const *x_points,
+                                      double const *y_points,
+                                      char const * name,
+                                      int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
@@ -1252,19 +1277,31 @@ void yac_cdef_points_unstruct ( int const grid_id,
 
   *point_id =
     user_input_data_add_points(
-      grid, location, coordinates, NULL, "yac_cdef_points_unstruct");
+      grid, location, coordinates, name, "yac_cdef_points_unstruct_named");
+}
+
+void yac_cdef_points_unstruct ( int const grid_id,
+                                int const nbr_points,
+                                int const located,
+                                double const *x_points,
+                                double const *y_points,
+                                int *point_id ) {
+
+  yac_cdef_points_unstruct_named(
+    grid_id, nbr_points, located, x_points, y_points, NULL, point_id);
 }
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_points_reg2d_rot ( int const grid_id,
-                                int const *nbr_points,
-                                int const located,
-                                double const *x_points,
-                                double const *y_points,
-                                double x_north_pole,
-                                double y_north_pole,
-                                int *point_id ) {
+void yac_cdef_points_reg2d_rot_named ( int const grid_id,
+                                       int const *nbr_points,
+                                       int const located,
+                                       double const *x_points,
+                                       double const *y_points,
+                                       double x_north_pole,
+                                       double y_north_pole,
+                                       char const * name,
+                                       int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
   struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
@@ -1299,7 +1336,22 @@ void yac_cdef_points_reg2d_rot ( int const grid_id,
 
   *point_id =
     user_input_data_add_points(
-      grid, location, coordinates, NULL, "yac_cdef_points_reg2d_rot");
+      grid, location, coordinates, name,
+      "yac_cdef_points_reg2d_rot_named");
+}
+
+void yac_cdef_points_reg2d_rot ( int const grid_id,
+                                 int const *nbr_points,
+                                 int const located,
+                                 double const *x_points,
+                                 double const *y_points,
+                                 double x_north_pole,
+                                 double y_north_pole,
+                                 int *point_id ) {
+
+  yac_cdef_points_reg2d_rot_named(
+    grid_id, nbr_points, located, x_points, y_points,
+    x_north_pole, y_north_pole, NULL, point_id);
 }
 
 /* ---------------------------------------------------------------------- */
