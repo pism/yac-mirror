@@ -3779,6 +3779,91 @@ module yac
 
   ! ---------------------------------------------------------------------
 
+  interface yac_fget_comp_id
+
+     function yac_fget_comp_id(comp_name) result(comp_id)
+
+       character(len=*), intent(in) :: comp_name
+       integer :: comp_id
+
+     end function yac_fget_comp_id
+
+     function yac_fget_comp_id_instance(yac_id, comp_name) result(comp_id)
+
+       integer, intent(in) :: yac_id
+       character(len=*), intent(in) :: comp_name
+       integer :: comp_id
+
+     end function yac_fget_comp_id_instance
+  end interface yac_fget_comp_id
+
+  interface yac_fget_grid_id
+
+     function yac_fget_grid_id(grid_name) result(grid_id)
+
+       character(len=*), intent(in) :: grid_name
+       integer :: grid_id
+
+     end function yac_fget_grid_id
+
+     function yac_fget_grid_id_instance(yac_id, grid_name) result(grid_id)
+
+       integer, intent(in) :: yac_id
+       character(len=*), intent(in) :: grid_name
+       integer :: grid_id
+
+     end function yac_fget_grid_id_instance
+  end interface yac_fget_grid_id
+
+  interface yac_fget_points_id
+
+     function yac_fget_points_id(grid_id, location, point_name) &
+       result(point_id)
+
+       integer, intent(in) :: grid_id
+       integer, intent(in) :: location
+       character(len=*), intent(in) :: point_name
+       integer :: point_id
+
+     end function yac_fget_points_id
+
+     function yac_fget_points_id_instance(yac_id, grid_id, location, &
+                                          point_name) result(point_id)
+
+       integer, intent(in) :: yac_id
+       integer, intent(in) :: grid_id
+       integer, intent(in) :: location
+       character(len=*), intent(in) :: point_name
+       integer :: point_id
+
+     end function yac_fget_points_id_instance
+  end interface yac_fget_points_id
+
+  interface yac_fget_mask_id
+
+     function yac_fget_mask_id(grid_id, location, mask_name) result(mask_id)
+
+       integer, intent(in) :: grid_id
+       integer, intent(in) :: location
+       character(len=*), intent(in) :: mask_name
+       integer :: mask_id
+
+     end function yac_fget_mask_id
+
+     function yac_fget_mask_id_instance(yac_id, grid_id, location, &
+                                        mask_name) result(mask_id)
+
+       integer, intent(in) :: yac_id
+       integer, intent(in) :: grid_id
+       integer, intent(in) :: location
+       character(len=*), intent(in) :: mask_name
+       integer :: mask_id
+
+     end function yac_fget_mask_id_instance
+  end interface yac_fget_mask_id
+
+  ! ---------------------------------------------------------------------
+
   interface yac_fget_field_is_defined
 
      function yac_fget_field_is_defined ( comp_name, grid_name, field_name ) &
