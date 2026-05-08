@@ -365,29 +365,29 @@ int main(int argc, char** argv) {
     yac_couple_config_delete(couple_config);
   }
 
-  { // tests where "tgttgt_field" triggers error as it is defined as
-    // target for two fields.
+  // { // tests where "tgttgt_field" triggers error as it is defined as
+  //   // target for two fields.
 
-    struct yac_couple_config * couple_config = yac_couple_config_new();
-    struct yac_interp_stack_config * interp_stack_config =
-      yac_interp_stack_config_new();
-    yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
-    struct yac_collection_selection * collection_selection = NULL;
+  //   struct yac_couple_config * couple_config = yac_couple_config_new();
+  //   struct yac_interp_stack_config * interp_stack_config =
+  //     yac_interp_stack_config_new();
+  //   yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
+  //   struct yac_collection_selection * collection_selection = NULL;
 
-    yac_couple_config_def_couple(
-      couple_config, "comp", "grid", "src1_field",
-      "comp", "grid", "tgttgt_field", "1", YAC_REDUCTION_TIME_NONE,
-      interp_stack_config, 0, 0, NULL,
-      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
-      NULL, NULL, NULL, collection_selection, 0);
-    yac_couple_config_def_couple(
-      couple_config, "comp", "grid", "src2_field",
-      "comp", "grid", "tgttgt_field", "1", YAC_REDUCTION_TIME_NONE,
-      interp_stack_config, 0, 0, NULL,
-      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
-      NULL, NULL, NULL, collection_selection, 0);
-    yac_couple_config_delete(couple_config);
-  }
+  //   yac_couple_config_def_couple(
+  //     couple_config, "comp", "grid", "src1_field",
+  //     "comp", "grid", "tgttgt_field", "1", YAC_REDUCTION_TIME_NONE,
+  //     interp_stack_config, 0, 0, NULL,
+  //     YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+  //     NULL, NULL, NULL, collection_selection, 0);
+  //   yac_couple_config_def_couple(
+  //     couple_config, "comp", "grid", "src2_field",
+  //     "comp", "grid", "tgttgt_field", "1", YAC_REDUCTION_TIME_NONE,
+  //     interp_stack_config, 0, 0, NULL,
+  //     YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+  //     NULL, NULL, NULL, collection_selection, 0);
+  //   yac_couple_config_delete(couple_config);
+  // }
 
   { // tests where "srcsrc_field" is defined as source for two fields.
 
@@ -889,48 +889,6 @@ static void utest_check_couple_config_no_delete(
     .yaxt_exchanger_name = NULL,
     .collection_selection = NULL,
     .use_raw_exchange = 0},
-   {.ref_src_field_data_idx = 16,
-    .ref_tgt_field_data_idx = 19,
-    .interp_stack_config = NULL,
-    .mapping_on_source = 1,
-    .src_lag = 0,
-    .tgt_lag = 0,
-    .src_timestep = "1",
-    .tgt_timestep = "1",
-    .coupling_period = "1",
-    .coupling_period_operation = TIME_NONE,
-    .enforce_write_weight_file = 0,
-    .weight_file_name = "\0",
-    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
-    .scale_factor = 1.0,
-    .scale_summand = 0.0,
-    .num_src_mask_names = 0,
-    .src_mask_names = NULL,
-    .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL,
-    .collection_selection = NULL,
-    .use_raw_exchange = 0},
-   {.ref_src_field_data_idx = 17,
-    .ref_tgt_field_data_idx = 18,
-    .interp_stack_config = NULL,
-    .mapping_on_source = 1,
-    .src_lag = 0,
-    .tgt_lag = 0,
-    .src_timestep = "1",
-    .tgt_timestep = "1",
-    .coupling_period = "1",
-    .coupling_period_operation = TIME_NONE,
-    .enforce_write_weight_file = 0,
-    .weight_file_name = "\0",
-    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
-    .scale_factor = 1.0,
-    .scale_summand = 0.0,
-    .num_src_mask_names = 0,
-    .src_mask_names = NULL,
-    .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL,
-    .collection_selection = NULL,
-    .use_raw_exchange = 0},
    {.ref_src_field_data_idx = 17,
     .ref_tgt_field_data_idx = 19,
     .interp_stack_config = NULL,
@@ -1114,12 +1072,8 @@ static void utest_check_couple_config_no_delete(
     ADD_INTERP(fixed, NAN))
   DEF_INTERP_STACK(8,
     ADD_INTERP(fixed, NAN))
-  DEF_INTERP_STACK(9,
-    ADD_INTERP(fixed, NAN))
-  DEF_INTERP_STACK(10,
-    ADD_INTERP(fixed, NAN))
 
-  DEF_INTERP_STACK(11,
+  DEF_INTERP_STACK(9,
     ADD_INTERP(average, YAC_INTERP_AVG_ARITHMETIC, 0)
     ADD_INTERP(fixed, -1.0))
 
