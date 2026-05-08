@@ -18,8 +18,9 @@ PROGRAM test_query_routines
 
   INTEGER :: global_rank, global_size, rank_type, ierror, i, j, rank, idx
   INTEGER :: yac_id, comp_id, comp_id_instance, grid_id, point_id, &
-       field_id, field_id_instance
+      field_id, field_id_instance, prelim_id, prelim_id_instance, mask_id
   INTEGER :: ref_nbr_comps, ref_nbr_grids
+  INTEGER :: mask_valid(1)
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: comp_name
   CHARACTER (LEN=YAC_MAX_CHARLEN) :: ref_comp_name, ref_grid_names(3), &
                                      ref_field_names(2)
@@ -74,8 +75,12 @@ PROGRAM test_query_routines
 
     ! ranks of type 1 or higher define a component
     WRITE (comp_name , "('comp_',I0)") global_rank
+    prelim_id = yac_fget_comp_id(comp_name)
+    prelim_id_instance = yac_fget_comp_id(yac_id, comp_name)
     CALL yac_fdef_comp(comp_name, comp_id)
     CALL yac_fdef_comp(yac_id, comp_name, comp_id_instance)
+    CALL test(prelim_id == comp_id)
+    CALL test(prelim_id_instance == comp_id_instance)
 
     ! ranks of type 2 or higher define a grid and attach some
     ! meta data to their component
@@ -87,13 +92,31 @@ PROGRAM test_query_routines
         yac_id, comp_name, TRIM(comp_name) // " METADATA_C_instance")
 
       WRITE (grid_name , "('grid_',I0,'_0')") global_rank
+      prelim_id = yac_fget_grid_id(grid_name)
+      prelim_id_instance = yac_fget_grid_id(yac_id, grid_name)
+      CALL test(prelim_id == prelim_id_instance)
       CALL yac_fdef_grid( &
         grid_name, [2, 2], [0,0], [0.,180.]*YAC_RAD, &
         [-45.,45.]*YAC_RAD, grid_id)
+      CALL test(prelim_id == grid_id)
 
+      prelim_id = yac_fget_points_id(grid_id, YAC_LOCATION_CELL, "points_0")
+      prelim_id_instance = &
+        yac_fget_points_id(yac_id, grid_id, YAC_LOCATION_CELL, "points_0")
+      CALL test(prelim_id == prelim_id_instance)
       CALL yac_fdef_points( &
         grid_id, [1,1], YAC_LOCATION_CELL, &
-        [90.]*YAC_RAD, [0.]*YAC_RAD, point_id)
+        [90.]*YAC_RAD, [0.]*YAC_RAD, "points_0", point_id)
+      CALL test(prelim_id == point_id)
+
+      prelim_id = yac_fget_mask_id(grid_id, YAC_LOCATION_CELL, "mask_0")
+      prelim_id_instance = &
+        yac_fget_mask_id(yac_id, grid_id, YAC_LOCATION_CELL, "mask_0")
+      CALL test(prelim_id == prelim_id_instance)
+      mask_valid(1) = 1
+      CALL yac_fdef_mask_named( &
+        grid_id, 1, YAC_LOCATION_CELL, mask_valid, "mask_0", mask_id)
+      CALL test(prelim_id == mask_id)
 
       ! ranks of type 3 or higher define a second grid, attach some
       ! meta data to it

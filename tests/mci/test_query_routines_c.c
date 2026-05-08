@@ -66,8 +66,15 @@ int main(void) {
     char comp_name[16];
     int comp_id, comp_id_instance;
     sprintf(comp_name, "comp_%d", global_rank);
+    int prelim_comp_id = yac_cget_comp_id(comp_name);
+    int prelim_comp_id_instance =
+      yac_cget_comp_id_instance(yac_id, comp_name);
     yac_cdef_comp(comp_name, &comp_id);
     yac_cdef_comp_instance(yac_id, comp_name, &comp_id_instance);
+    if (prelim_comp_id != comp_id)
+      PUT_ERR("ERROR in yac_cget_comp_id");
+    if (prelim_comp_id_instance != comp_id_instance)
+      PUT_ERR("ERROR in yac_cget_comp_id_instance");
 
     // test C to Python interfaces
     {
@@ -101,15 +108,45 @@ int main(void) {
       char grid_name[16];
       int grid_id;
       sprintf(grid_name, "grid_%d_0", global_rank);
+      int prelim_grid_id = yac_cget_grid_id(grid_name);
+      int prelim_grid_id_instance = yac_cget_grid_id_instance(yac_id, grid_name);
+      if (prelim_grid_id != prelim_grid_id_instance)
+        PUT_ERR("ERROR in yac_cget_grid_id_instance");
       yac_cdef_grid_reg2d(
         grid_name, (int[]){2, 2}, (int[]){0,0},
         (double[]){0.*YAC_RAD,180.*YAC_RAD},
         (double[]){-45.*YAC_RAD,45.*YAC_RAD}, &grid_id);
+      if (prelim_grid_id != grid_id)
+        PUT_ERR("ERROR in yac_cget_grid_id");
 
       int point_id;
-      yac_cdef_points_reg2d(
+      char point_name[16];
+      sprintf(point_name, "p_%d_0", global_rank);
+      int prelim_point_id =
+        yac_cget_points_id(grid_id, YAC_LOCATION_CELL, point_name);
+      int prelim_point_id_instance =
+        yac_cget_points_id_instance(
+          yac_id, grid_id, YAC_LOCATION_CELL, point_name);
+      if (prelim_point_id != prelim_point_id_instance)
+        PUT_ERR("ERROR in yac_cget_points_id_instance");
+      yac_cdef_points_reg2d_named(
         grid_id, (int[]){1,1}, YAC_LOCATION_CELL,
-        (double[]){90.*YAC_RAD}, (double[]){0.*YAC_RAD}, &point_id);
+        (double[]){90.*YAC_RAD}, (double[]){0.*YAC_RAD}, point_name,
+        &point_id);
+      if (prelim_point_id != point_id)
+        PUT_ERR("ERROR in yac_cget_points_id");
+
+      int mask_id;
+      int prelim_mask_id =
+        yac_cget_mask_id(grid_id, YAC_LOCATION_CELL, "mask_0");
+      int prelim_mask_id_instance =
+        yac_cget_mask_id_instance(yac_id, grid_id, YAC_LOCATION_CELL, "mask_0");
+      if (prelim_mask_id != prelim_mask_id_instance)
+        PUT_ERR("ERROR in yac_cget_mask_id_instance");
+      yac_cdef_mask_named(
+        grid_id, 1, YAC_LOCATION_CELL, (int[]){1}, "mask_0", &mask_id);
+      if (prelim_mask_id != mask_id)
+        PUT_ERR("ERROR in yac_cget_mask_id");
 
       // ranks of type 3 or higher define a second grid, attach some
       // meta data to it
