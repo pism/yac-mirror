@@ -43,13 +43,13 @@ static void utest_write_couple_config_to_YAML(
   int emit_flags);
 static int utest_compare_string(char const * a, char const * b);
 
-#define DEF_INTERP_STACK(IDX, ...) \
-  { \
+#define DEF_INTERP_STACK(...) \
+  do { \
     struct yac_interp_stack_config * interp_stack = \
-      ((ref_field_couple_data[IDX].interp_stack_config = \
+      ((ref_field_couple_data[ref_field_couple_data_idx++].interp_stack_config = \
           yac_interp_stack_config_new())); \
     __VA_ARGS__ \
-  }
+  } while (0)
 #define ADD_INTERP(NAME, ...) \
   yac_interp_stack_config_add_ ## NAME( \
     interp_stack, __VA_ARGS__);
@@ -934,6 +934,7 @@ static void utest_check_couple_config_no_delete(
   enum {
     REF_NUM_FIELD_COUPLES =
       sizeof(ref_field_couple_data) / sizeof(ref_field_couple_data[0])};
+  size_t ref_field_couple_data_idx = 0;
 
   {
     struct yac_interp_spmap_config * spmap_default_config =
@@ -983,7 +984,7 @@ static void utest_check_couple_config_no_delete(
           spmap_overwrite_config_data[i].src_point_selection,
           spmap_overwrite_config_data[i].spmap_config);
     spmap_overwrite_configs[NUM_SPMAP_OVERWRITE_CONFIGS] = NULL;
-    DEF_INTERP_STACK(0,
+    DEF_INTERP_STACK(
       ADD_INTERP(nnn,
         YAC_INTERP_NNN_AVG, 16,
         YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
@@ -996,7 +997,7 @@ static void utest_check_couple_config_no_delete(
         YAC_INTERP_FILE_ON_SUCCESS_DEFAULT)
       ADD_INTERP(spmap_ext,
         spmap_default_config, spmap_overwrite_configs)
-      ADD_INTERP(fixed, -1.0))
+      ADD_INTERP(fixed, -1.0));
     for (size_t i = 0; i < NUM_SPMAP_OVERWRITE_CONFIGS; ++i) {
       yac_point_selection_delete(
         spmap_overwrite_config_data[i].src_point_selection);
@@ -1007,23 +1008,23 @@ static void utest_check_couple_config_no_delete(
     yac_interp_spmap_config_delete(spmap_default_config);
   }
 
-  DEF_INTERP_STACK(1,
+  DEF_INTERP_STACK(
     ADD_INTERP(average, YAC_INTERP_AVG_DIST, 1)
     ADD_INTERP(nnn,
       YAC_INTERP_NNN_DIST, 2, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
       YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT)
-    ADD_INTERP(conservative, 2, 1, 1, YAC_INTERP_CONSERV_FRACAREA))
+    ADD_INTERP(conservative, 2, 1, 1, YAC_INTERP_CONSERV_FRACAREA));
 
-  DEF_INTERP_STACK(2,
+  DEF_INTERP_STACK(
     ADD_INTERP(check, "", "")
     ADD_INTERP(check, "check_constructor", "")
     ADD_INTERP(check, "", "check_do_search")
     ADD_INTERP(check, "check_constructor", "check_do_search")
     ADD_INTERP(nnn,
       YAC_INTERP_NNN_RBF, 4, YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
-      YAC_INTERP_RBF_SCALE_DEFAULT))
+      YAC_INTERP_RBF_SCALE_DEFAULT));
 
-  DEF_INTERP_STACK(3,
+  DEF_INTERP_STACK(
     ADD_INTERP(nnn, YAC_INTERP_NNN_GAUSS, 8, 90.0 * YAC_RAD, 0.2)
     ADD_INTERP(spmap,
       5.0 * YAC_RAD, YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
@@ -1049,33 +1050,35 @@ static void utest_check_couple_config_no_delete(
     ADD_INTERP(dnn,
       YAC_INTERP_DNN_WEIGHT_RBF, YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA,
       YAC_INTERP_DNN_SEARCH_DISTANCE_DEFAULT, 1.0)
-    ADD_INTERP(fixed, -1.0))
+    ADD_INTERP(fixed, -1.0));
 
-  DEF_INTERP_STACK(4,
+  DEF_INTERP_STACK(
     ADD_INTERP(creep, 5)
     ADD_INTERP(user_callback, "compute_weights")
-    ADD_INTERP(fixed, -2.0))
+    ADD_INTERP(fixed, -2.0));
 
-  DEF_INTERP_STACK(5,
+  DEF_INTERP_STACK(
     ADD_INTERP(creep, -1)
     ADD_INTERP(user_callback, "compute_weights")
     ADD_INTERP(
       user_file, "weights.nc", YAC_INTERP_FILE_MISSING_CONT,
       YAC_INTERP_FILE_SUCCESS_STOP)
-    ADD_INTERP(fixed, -1.0))
+    ADD_INTERP(fixed, -1.0));
 
-  DEF_INTERP_STACK(6,
+  DEF_INTERP_STACK(
     ADD_INTERP(average, YAC_INTERP_AVG_ARITHMETIC, 0)
-    ADD_INTERP(fixed, -1.0))
+    ADD_INTERP(fixed, -1.0));
 
-  DEF_INTERP_STACK(7,
-    ADD_INTERP(fixed, NAN))
-  DEF_INTERP_STACK(8,
-    ADD_INTERP(fixed, NAN))
-
-  DEF_INTERP_STACK(9,
+  DEF_INTERP_STACK(
+    ADD_INTERP(fixed, NAN));
+  DEF_INTERP_STACK(
+    ADD_INTERP(fixed, NAN));
+  DEF_INTERP_STACK(
     ADD_INTERP(average, YAC_INTERP_AVG_ARITHMETIC, 0)
-    ADD_INTERP(fixed, -1.0))
+    ADD_INTERP(fixed, -1.0));
+
+  if (ref_field_couple_data_idx != REF_NUM_FIELD_COUPLES)
+    PUT_ERR("ERROR: mismatch between ref_field_couple_data entries and DEF_INTERP_STACK definitions");
 
   int ref_missing_definition_is_fatal = 1;
 
