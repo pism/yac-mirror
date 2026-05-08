@@ -104,12 +104,56 @@ int main(int argc, char** argv) {
     (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
     (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD}, &grid_id);
 
-  // define points at the vertices of the grid
+  // define unnamed points at the vertices of the grid
   int point_id;
   yac_cdef_points_reg2d(
     grid_id, (int[2]){3,3}, YAC_LOCATION_CORNER,
     (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
     (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD}, &point_id);
+
+  // define named points (all point-definition variants)
+  int point_id_named_reg2d, point_id_named_curve2d;
+  int point_id_named_unstruct, point_id_named_reg2d_rot;
+  yac_cdef_points_reg2d_named(
+    grid_id, (int[2]){3,3}, YAC_LOCATION_CORNER,
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    "pointset_reg2d", &point_id_named_reg2d);
+  if (yac_cget_points_size(point_id_named_reg2d) != NUM_POINTS)
+    PUT_ERR("ERROR in yac_cdef_points_reg2d_named");
+
+  yac_cdef_points_curve2d_named(
+    grid_id, (int[2]){3,3}, YAC_LOCATION_CORNER,
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,
+               0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,
+               0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    (double[]){0*YAC_RAD,0*YAC_RAD,0*YAC_RAD,
+               1*YAC_RAD,1*YAC_RAD,1*YAC_RAD,
+               2*YAC_RAD,2*YAC_RAD,2*YAC_RAD},
+    "pointset_curve2d", &point_id_named_curve2d);
+  if (yac_cget_points_size(point_id_named_curve2d) != NUM_POINTS)
+    PUT_ERR("ERROR in yac_cdef_points_curve2d_named");
+
+  yac_cdef_points_unstruct_named(
+    grid_id, NUM_POINTS, YAC_LOCATION_CORNER,
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,
+               0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,
+               0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    (double[]){0*YAC_RAD,0*YAC_RAD,0*YAC_RAD,
+               1*YAC_RAD,1*YAC_RAD,1*YAC_RAD,
+               2*YAC_RAD,2*YAC_RAD,2*YAC_RAD},
+    "pointset_unstruct", &point_id_named_unstruct);
+  if (yac_cget_points_size(point_id_named_unstruct) != NUM_POINTS)
+    PUT_ERR("ERROR in yac_cdef_points_unstruct_named");
+
+  yac_cdef_points_reg2d_rot_named(
+    grid_id, (int[2]){3,3}, YAC_LOCATION_CORNER,
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    180.0 * YAC_RAD, 89.7 * YAC_RAD,
+    "pointset_reg2d_rot", &point_id_named_reg2d_rot);
+  if (yac_cget_points_size(point_id_named_reg2d_rot) != NUM_POINTS)
+    PUT_ERR("ERROR in yac_cdef_points_reg2d_rot_named");
 
   // define masks for vertices
   int default_mask_id, dummy_mask_id;
@@ -140,7 +184,8 @@ int main(int argc, char** argv) {
             mask_types[target_mask_type]);
           if (with_field_mask) {
             yac_cdef_field_mask(
-              field_name, comp_id, &point_id, &default_mask_id, NUM_POINTSETS,
+              field_name, comp_id, &point_id_named_reg2d,
+              &default_mask_id, NUM_POINTSETS,
               COLLECTION_SIZE, "1", YAC_TIME_UNIT_SECOND,
               &field_ids[config_from_file]
                         [with_field_mask]
@@ -148,7 +193,7 @@ int main(int argc, char** argv) {
                         [target_mask_type]);
           } else {
             yac_cdef_field(
-              field_name, comp_id, &point_id, NUM_POINTSETS,
+              field_name, comp_id, &point_id_named_reg2d, NUM_POINTSETS,
               COLLECTION_SIZE, "1", YAC_TIME_UNIT_SECOND,
               &field_ids[config_from_file]
                         [with_field_mask]
