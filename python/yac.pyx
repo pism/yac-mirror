@@ -206,12 +206,13 @@ cdef extern from "yac.h":
                              double *x_vertices,
                              double *y_vertices,
                              int *grid_id)
-  void yac_cdef_points_reg2d ( const int grid_id,
-                               int nbr_points[2],
-                               const int location,
-                               const double *x_points,
-                               const double *y_points,
-                               int *point_id )
+  void yac_cdef_points_reg2d_named ( const int grid_id,
+                                     int nbr_points[2],
+                                     const int location,
+                                     const double *x_points,
+                                     const double *y_points,
+                                     const char * name,
+                                     int *point_id )
   void yac_cdef_grid_reg2d_rot ( const char * grid_name,
                                  int nbr_vertices[2],
                                  int cyclic[2],
@@ -220,26 +221,28 @@ cdef extern from "yac.h":
                                  double x_north_pole,
                                  double y_north_pole,
                                  int *grid_id)
-  void yac_cdef_points_reg2d_rot ( const int grid_id,
-                                   int nbr_points[2],
-                                   const int location,
-                                   const double *x_points,
-                                   const double *y_points,
-                                   double x_north_pole,
-                                   double y_north_pole,
-                                   int *point_id )
+  void yac_cdef_points_reg2d_rot_named ( const int grid_id,
+                                         int nbr_points[2],
+                                         const int location,
+                                         const double *x_points,
+                                         const double *y_points,
+                                         double x_north_pole,
+                                         double y_north_pole,
+                                         const char * name,
+                                         int *point_id )
   void yac_cdef_grid_curve2d ( const char * grid_name,
                                int nbr_vertices[2],
                                int cyclic[2],
                                double *x_vertices,
                                double *y_vertices,
                                int *grid_id)
-  void yac_cdef_points_curve2d ( const int grid_id,
-                                 int nbr_points[2],
-                                 const int location,
-                                 const double *x_points,
-                                 const double *y_points,
-                                 int *point_id )
+  void yac_cdef_points_curve2d_named ( const int grid_id,
+                                       int nbr_points[2],
+                                       const int location,
+                                       const double *x_points,
+                                       const double *y_points,
+                                       const char * name,
+                                       int *point_id )
   void yac_cdef_grid_cloud ( const char * grid_name,
                              int nbr_points,
                              double *x_points,
@@ -281,12 +284,13 @@ cdef extern from "yac.h":
                                         int *cell_to_edge,
                                         int *edge_to_vertex,
                                         int *grid_id)
-  void yac_cdef_points_unstruct ( const int grid_id,
-                                  const int nbr_points,
-                                  const int location,
-                                  const double *x_points,
-                                  const double *y_points,
-                                  int *point_id )
+  void yac_cdef_points_unstruct_named ( const int grid_id,
+                                        const int nbr_points,
+                                        const int location,
+                                        const double *x_points,
+                                        const double *y_points,
+                                        const char * name,
+                                        int *point_id )
   void yac_cset_global_index_yac_int ( const yac_int * global_index,
                                        int location,
                                        int grid_id)
@@ -1441,40 +1445,50 @@ class Reg2dGrid(Grid):
         super().__init__(grid_id)
 
     def def_points(self, location : Location,
-                   x_vertices, y_vertices):
+                   x_vertices, y_vertices, name = None):
         """
-        @see yac_cdef_points_reg2d
+        @see yac_cdef_points_reg2d_named
         """
         cdef int points_id
         cdef const double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         cdef const double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         cdef const double[::1] n_p
+        cdef char* c_name = NULL
+        if name is not None:
+            name_enc = name.encode()
+            c_name = name_enc
         if self.north_pole is None:
-            _logger.debug(f"def_points_reg2d grid_id={self.grid_id}")
-            yac_cdef_points_reg2d(self.grid_id, [len(x), len(y)],
-                                location.value, &x[0], &y[0], &points_id)
+            _logger.debug(f"def_points_reg2d_named grid_id={self.grid_id}, name={name}")
+            yac_cdef_points_reg2d_named(self.grid_id, [len(x), len(y)],
+                                      location.value, &x[0], &y[0], c_name,
+                                      &points_id)
         else:
             n_p = _np.ascontiguousarray(self.north_pole, dtype=_np.double)
-            _logger.debug(f"def_points_reg2d_rot grid_id={self.grid_id}")
-            yac_cdef_points_reg2d_rot(self.grid_id, [len(x), len(y)],
-                                    location.value, &x[0], &y[0],
-                                    n_p[0], n_p[1],
-                                    &points_id)
+            _logger.debug(f"def_points_reg2d_rot_named grid_id={self.grid_id}, name={name}")
+            yac_cdef_points_reg2d_rot_named(self.grid_id, [len(x), len(y)],
+                                          location.value, &x[0], &y[0],
+                                          n_p[0], n_p[1], c_name,
+                                          &points_id)
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
     def def_points_unstruct(self, location : Location,
-                   x_vertices, y_vertices):
+                   x_vertices, y_vertices, name = None):
         """
-        @see yac_cdef_points_unstruct
+        @see yac_cdef_points_unstruct_named
         """
         assert len(x_vertices) == len(y_vertices)
         cdef int points_id
         cdef const double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         cdef const double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
-        _logger.debug(f"def_points_unstruct grid_id={self.grid_id}")
-        yac_cdef_points_unstruct(self.grid_id, len(x),
-                                 location.value, &x[0], &y[0], &points_id)
+        cdef char* c_name = NULL
+        if name is not None:
+            name_enc = name.encode()
+            c_name = name_enc
+        _logger.debug(f"def_points_unstruct_named grid_id={self.grid_id}, name={name}")
+        yac_cdef_points_unstruct_named(self.grid_id, len(x),
+                                       location.value, &x[0], &y[0], c_name,
+                                       &points_id)
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
@@ -1498,33 +1512,43 @@ class Curve2dGrid(Grid):
         super().__init__(grid_id)
 
     def def_points(self, location : Location,
-                   x_vertices, y_vertices):
+                   x_vertices, y_vertices, name = None):
         """
-        @see yac_cdef_points_curve2d
+        @see yac_cdef_points_curve2d_named
         """
         assert x_vertices.shape == y_vertices.shape
         cdef int points_id
         cdef const double[::1] x = _np.ascontiguousarray(x_vertices.flatten(), dtype=_np.double)
         cdef const double[::1] y = _np.ascontiguousarray(y_vertices.flatten(), dtype=_np.double)
-        _logger.debug(f"def_points_curve2d grid_id={self.grid_id}")
-        yac_cdef_points_curve2d(self.grid_id,
-                                [_np.shape(x_vertices)[1], _np.shape(x_vertices)[0]],
-                                location.value, &x[0], &y[0], &points_id)
+        cdef char* c_name = NULL
+        if name is not None:
+            name_enc = name.encode()
+            c_name = name_enc
+        _logger.debug(f"def_points_curve2d_named grid_id={self.grid_id}, name={name}")
+        yac_cdef_points_curve2d_named(
+            self.grid_id,
+            [_np.shape(x_vertices)[1], _np.shape(x_vertices)[0]],
+            location.value, &x[0], &y[0], c_name, &points_id)
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
     def def_points_unstruct(self, location : Location,
-                   x_vertices, y_vertices):
+                   x_vertices, y_vertices, name = None):
         """
-        @see yac_cdef_points_unstruct
+        @see yac_cdef_points_unstruct_named
         """
         assert len(x_vertices) == len(y_vertices)
         cdef int points_id
         cdef const double[::1] x = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         cdef const double[::1] y = _np.ascontiguousarray(y_vertices, dtype=_np.double)
-        _logger.debug(f"def_points_unstruct grid_id={self.grid_id}")
-        yac_cdef_points_unstruct(self.grid_id, len(x),
-                                 location.value, &x[0], &y[0], &points_id)
+        cdef char* c_name = NULL
+        if name is not None:
+            name_enc = name.encode()
+            c_name = name_enc
+        _logger.debug(f"def_points_unstruct_named grid_id={self.grid_id}, name={name}")
+        yac_cdef_points_unstruct_named(self.grid_id, len(x),
+                                       location.value, &x[0], &y[0], c_name,
+                                       &points_id)
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
@@ -1534,16 +1558,21 @@ class _UnstructuredGridBase(Grid):
         super().__init__(grid_id)
 
     def def_points(self, location : Location,
-                   x_points, y_points):
+                   x_points, y_points, name = None):
         """
-        @see yac_cdef_points_unstruct
+        @see yac_cdef_points_unstruct_named
         """
         cdef int points_id
         cdef const double[::1] x_points_view = _np.ascontiguousarray(x_points, dtype=_np.double)
         cdef const double[::1] y_points_view = _np.ascontiguousarray(y_points, dtype=_np.double)
-        _logger.debug(f"yac_cdef_points_unstruct grid_id={self.grid_id}")
-        yac_cdef_points_unstruct(self.grid_id, len(x_points_view), location.value,
-                                 &x_points_view[0], &y_points_view[0], &points_id)
+        cdef char* c_name = NULL
+        if name is not None:
+            name_enc = name.encode()
+            c_name = name_enc
+        _logger.debug(f"yac_cdef_points_unstruct_named grid_id={self.grid_id}, name={name}")
+        yac_cdef_points_unstruct_named(
+            self.grid_id, len(x_points_view), location.value,
+            &x_points_view[0], &y_points_view[0], c_name, &points_id)
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
@@ -1597,8 +1626,8 @@ class CloudGrid(_UnstructuredGridBase):
                              &grid_id)
         super().__init__(grid_id)
 
-    def def_points(self, x_points, y_points):
-        return super().def_points(Location.CORNER, x_points, y_points)
+    def def_points(self, x_points, y_points, name = None):
+        return super().def_points(Location.CORNER, x_points, y_points, name)
 
 
 class UnstructuredGridEdge(_UnstructuredGridBase):

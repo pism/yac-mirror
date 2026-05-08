@@ -76,7 +76,8 @@ assert grid1.nbr_cells == 4
 assert grid1.nbr_corners == 9
 assert grid1.nbr_edges == 12
 grid1.set_core_mask([True, False] * 2, yac.Location.CELL)
-points1 = grid1.def_points(yac.Location.CELL, [-0.5, 0.5], [-0.5, 0.5])
+points1 = grid1.def_points(
+    yac.Location.CELL, [-0.5, 0.5], [-0.5, 0.5], name="points_grid1")
 assert points1.size == grid1.nbr_cells
 points1.set_mask([True] * 4)
 
@@ -91,7 +92,8 @@ grid2 = yac.UnstructuredGrid(
     use_ll_edges=False,
 )
 mask1 = grid2.def_mask(yac.Location.CELL, [True], name="mask1")
-points2 = grid2.def_points(yac.Location.CELL, [0.5], [0.5])
+points2 = grid2.def_points(
+    yac.Location.CELL, [0.5], [0.5], name="points_grid2")
 
 grid3 = yac.UnstructuredGrid(
     "grid3",
@@ -107,7 +109,8 @@ grid4 = yac.CloudGrid("grid4",
                       [0.0, 0.0, 1.0, 1.0])
 
 points4 = grid4.def_points([0.0, 1.0, 1.0, 0.0],
-                           [0.0, 0.0, 1.0, 1.0])
+                           [0.0, 0.0, 1.0, 1.0],
+                           name="points_grid4")
 
 grid5 = yac.UnstructuredGridEdge("grid5",
                                  [3],
@@ -117,7 +120,8 @@ grid5 = yac.UnstructuredGridEdge("grid5",
                                  [[0, 1], [1, 2], [2, 0]],
                                  use_ll_edges=False,
                                  )
-points5 = grid5.def_points(yac.Location.CELL, [0.5], [0.5])
+points5 = grid5.def_points(
+    yac.Location.CELL, [0.5], [0.5], name="points_grid5")
 
 grid6 = yac.UnstructuredGridEdge("grid6",
                                  [4],
@@ -130,7 +134,8 @@ grid6 = yac.UnstructuredGridEdge("grid6",
 
 # regular 2d rotated grid
 grid7 = yac.Reg2dGrid("grid7", x, x, north_pole = [3.6, 0.7])
-points7 = grid1.def_points(yac.Location.CELL, [-0.5, 0.5], [-0.5, 0.5])
+points7 = grid7.def_points(
+    yac.Location.CELL, [-0.5, 0.5], [-0.5, 0.5], name="points_grid7")
 
 # class Field
 field1 = yac.Field.create("field1", comp1, points1, 3, "1", yac.TimeUnit.MINUTE)
