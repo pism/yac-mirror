@@ -376,6 +376,32 @@ yac_interp_method_delete(stack);
     yac_interp_method_config_delete(config);
   }
 
+  { // Test default branch in spmap_cell_area_config_factory with invalid name
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("spmap");
+    if (!config) PUT_ERR("spmap_create failed");
+
+    struct yac_param *root_param =
+      yac_interp_method_config_get_param(config);
+    if (!root_param) PUT_ERR("spmap get_param returned NULL");
+
+    struct yac_param *src_cell_area_param = NULL;
+    if (yac_param_get_sub_by_name(
+          root_param, "src_cell_area", &src_cell_area_param) != 0)
+      PUT_ERR("spmap get_param missing 'src_cell_area' subparam");
+
+    // An invalid cell area type name should trigger the default branch of
+    // the switch in spmap_cell_area_config_factory and return an error.
+    struct yac_param *invalid_param = NULL;
+    if (yac_param_get_sub_by_name(
+          src_cell_area_param, "invalid_area_type", &invalid_param) == 0)
+      PUT_ERR(
+        "spmap_cell_area_config_factory accepted invalid cell area type");
+
+    yac_param_delete(root_param);
+    yac_interp_method_config_delete(config);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
