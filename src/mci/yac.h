@@ -557,6 +557,34 @@ typedef YAC_INT yac_int;
 
 /* -------------------------------------------------------------------------------- */
 
+/** Definition of a set of named points for 2D regular grids.
+
+     @param[in]  grid_id    handle to the grid struct
+     @param[in]  nbr_points number of points
+     @param[in]  location   location of points
+     @param[in]  x_points   array of point longitudes, in radians
+     @param[in]  y_points   array of point latitudes, in radians
+     @param[in]  name       name of the points
+     @param[out] point_id   returned handle to the points struct
+     @remark
+       - This routine supports points defined on cells or vertices. For edges
+         use \ref yac_cdef_points_unstruct instead.
+       - The array x_points and y_points are expected to be of size
+         nbr_points[0] and nbr_points[1] respectively.
+       - See \ref yac_cdef_grid_reg2d on how the coordinates are being
+         interpreted.
+*/
+
+           void yac_cdef_points_reg2d_named ( int const grid_id,
+                                              int const *nbr_points,
+                                              int const location,
+                                              double const *x_points,
+                                              double const *y_points,
+                                              char const * name,
+                                              int *point_id );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Definition of a set of points for 2D regular grids.
 
      @param[in]  grid_id    handle to the grid struct
@@ -580,6 +608,34 @@ typedef YAC_INT yac_int;
                                   double const *x_points,
                                   double const *y_points,
                                   int *point_id );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of a set of named points for 2D curvilinear grids.
+
+     @param[in]  grid_id    handle to the grid struct
+     @param[in]  nbr_points number of points
+     @param[in]  location   location of points
+     @param[in]  x_points   array of point longitudes, in radians
+     @param[in]  y_points   array of point latitudes, in radians
+     @param[in]  name       name of the points
+     @param[out] point_id   returned handle to the points struct
+     @remark
+       - This routine supports points defined on cells or vertices. For edges
+         use \ref yac_cdef_points_unstruct instead.
+       - The array x_points and y_points are expected to be of size
+         nbr_points[0] * nbr_points[1].
+       - See \ref yac_cdef_grid_curve2d on how the coordinates are being
+         interpreted.
+*/
+
+     void yac_cdef_points_curve2d_named ( int const grid_id,
+                                          int const *nbr_points,
+                                          int const location,
+                                          double const *x_points,
+                                          double const *y_points,
+                                          char const * name,
+                                          int *point_id );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -609,6 +665,30 @@ typedef YAC_INT yac_int;
 
 /* -------------------------------------------------------------------------------- */
 
+/** Definition of a set of named points for 2D unstructured grids.
+
+     @param[in]  grid_id    handle to the grid struct
+     @param[in]  nbr_points number of points
+     @param[in]  location   location of points
+     @param[in]  x_points   array of point longitudes, in radians
+     @param[in]  y_points   array of point latitudes, in radians
+     @param[in]  name       name of the points
+     @param[out] point_id   returned handle to the points struct
+     @remark The array x_points and y_points are expected to be of size
+             nbr_points.
+     @see \ref yac_cdef_grid_unstruct
+*/
+
+     void yac_cdef_points_unstruct_named ( int const grid_id,
+                                           int const nbr_points,
+                                           int const location,
+                                           double const *x_points,
+                                           double const *y_points,
+                                           char const * name,
+                                           int *point_id );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Definition of a set of points for 2D unstructured grids.
 
      @param[in]  grid_id    handle to the grid struct
@@ -628,6 +708,38 @@ typedef YAC_INT yac_int;
                                      double const *x_points,
                                      double const *y_points,
                                      int *point_id );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of a set of named points for 2D regular rotated grid.
+
+     @param[in]  grid_id    handle to the grid struct
+     @param[in]  nbr_points number of points
+     @param[in]  location   location of points
+     @param[in]  x_points   array of point longitudes, in radians
+     @param[in]  y_points   array of point latitudes, in radians
+     @param[in]  x_north_pole longitude of the north pole, in radians
+     @param[in]  y_north_pole latitude of the north pole, in radians
+     @param[in]  name       name of the points
+     @param[out] point_id   returned handle to the points struct
+     @remark
+       - This routine supports points defined on cells or vertices. For edges
+         use \ref yac_cdef_points_unstruct instead.
+       - The array x_points and y_points are expected to be of size
+         nbr_points[0] and nbr_points[1] respectively.
+       - See \ref yac_cdef_grid_reg2d_rot on how the coordinates are being
+         interpreted.
+*/
+
+     void yac_cdef_points_reg2d_rot_named ( int const grid_id,
+                                            int const *nbr_points,
+                                            int const location,
+                                            double const *x_points,
+                                            double const *y_points,
+                                            double x_north_pole,
+                                            double y_north_pole,
+                                            char const * name,
+                                            int *point_id );
 
 /* -------------------------------------------------------------------------------- */
 
