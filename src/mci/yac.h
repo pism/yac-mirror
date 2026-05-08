@@ -3110,6 +3110,130 @@ typedef YAC_INT yac_int;
 
      int yac_cget_role_from_field_id ( int field_id );
 
+/** query routine to get the component id from the component name
+
+     @param[in] comp_name component name
+     @return component id
+     @remark If no matching component has already been defined, a preliminary
+             one will be created.
+     @remark A later definition of the component will return the same id.
+     @remark All preliminary components have to be defined before
+             \ref yac_cenddef / \ref yac_cenddef_instance is called,
+             otherwise an error will be raised.
+*/
+     int yac_cget_comp_id(const char* comp_name);
+
+/** query routine to get the component id from the component name
+
+     @param[in] yac_instance_id
+     @param[in] comp_name component name
+     @return component id
+     @remark If no matching component has already been defined, a preliminary
+             one will be created.
+     @remark A later definition of the component will return the same id.
+     @remark All preliminary components have to be defined before
+             \ref yac_cenddef / \ref yac_cenddef_instance is called,
+             otherwise an error will be raised.
+*/
+     int yac_cget_comp_id_instance(int yac_instance_id,
+                                   const char* comp_name);
+
+/** query routine to get the grid id from the grid name
+
+     @param[in] grid_name grid name
+     @return grid id
+     @remark If no matching grid has already been defined, a preliminary
+             one will be created.
+     @remark A later definition of the grid will return the same id.
+     @remark All preliminary grids have to be defined before
+             \ref yac_cenddef / \ref yac_cenddef_instance is called,
+             otherwise an error will be raised.
+*/
+     int yac_cget_grid_id(const char* grid_name);
+
+/** query routine to get the grid id from the grid name
+
+     @param[in] yac_instance_id
+     @param[in] grid_name grid name
+     @return grid id
+     @remark If no matching grid has already been defined, a preliminary
+             one will be created.
+     @remark A later definition of the grid will return the same id.
+     @remark All preliminary grids have to be defined before
+             \ref yac_cenddef / \ref yac_cenddef_instance is called,
+             otherwise an error will be raised.
+*/
+     int yac_cget_grid_id_instance(int yac_instance_id,
+                                   const char* grid_name);
+
+/** query routine to get the points id from grid id, location, and name
+
+     @param[in] grid_id grid id
+     @param[in] location point location
+     @param[in] point_name point-set name
+     @return points id
+     @remark If no matching point-set has already been defined, a preliminary
+             one will be created.
+     @remark A later definition of the point-set will return the same id.
+     @remark All preliminary point-sets have to be defined before
+             \ref yac_cenddef / \ref yac_cenddef_instance is called,
+             otherwise an error will be raised.
+*/
+     int yac_cget_points_id(int grid_id, int location,
+                            const char* point_name);
+
+/** query routine to get the points id from grid id, location, and name
+
+     @param[in] yac_instance_id
+     @param[in] grid_id grid id
+     @param[in] location point location
+     @param[in] point_name point-set name
+     @return points id
+     @remark If no matching point-set has already been defined, a preliminary
+             one will be created.
+     @remark A later definition of the point-set will return the same id.
+     @remark All preliminary point-sets have to be defined before
+             \ref yac_cenddef / \ref yac_cenddef_instance is called,
+             otherwise an error will be raised.
+*/
+     int yac_cget_points_id_instance(int yac_instance_id, int grid_id,
+                                     int location,
+                                     const char* point_name);
+
+/** query routine to get the mask id from grid id, location, and name
+
+     @param[in] grid_id grid id
+     @param[in] location mask location
+     @param[in] mask_name mask name
+     @return mask id
+     @remark If no matching mask has already been defined, a preliminary
+             one will be created.
+     @remark A later definition of the mask will return the same id.
+     @remark All preliminary masks have to be defined before
+             \ref yac_cenddef / \ref yac_cenddef_instance is called,
+             otherwise an error will be raised.
+*/
+     int yac_cget_mask_id(int grid_id, int location,
+                          const char* mask_name);
+
+/** query routine to get the mask id from grid id, location, and name
+
+     @param[in] yac_instance_id
+     @param[in] grid_id grid id
+     @param[in] location mask location
+     @param[in] mask_name mask name
+     @return mask id
+     @remark If no matching mask has already been defined, a preliminary
+             one will be created.
+     @remark A later definition of the mask will return the same id.
+     @remark All preliminary masks have to be defined before
+             \ref yac_cenddef / \ref yac_cenddef_instance is called,
+             otherwise an error will be raised.
+*/
+     int yac_cget_mask_id_instance(int yac_instance_id, int grid_id,
+                                   int location,
+                                   const char* mask_name);
+
 /** determines whether a field with the provided component, grid, and field
     name is defined on the local process
 

@@ -134,25 +134,31 @@ int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF =
 
 struct user_input_data_grid {
   struct yac_basic_grid * grid;
+  char * name;
+  int is_preliminary;
 };
 
 struct user_input_data_component {
   struct yac_instance * instance;
   char * name;
+  int is_preliminary;
 };
 
 struct user_input_data_points {
   int default_mask_id;
-  struct yac_basic_grid * grid;
+  struct user_input_data_grid * grid;
   enum yac_location location;
   size_t coordinates_idx;
   char * name;
+  int is_preliminary;
 };
 
 struct user_input_data_masks {
-  struct yac_basic_grid * grid;
+  struct user_input_data_grid * grid;
   enum yac_location location;
   size_t masks_idx;
+  char * name;
+  int is_preliminary;
 };
 
 /**
@@ -304,31 +310,129 @@ static void yac_free_pointer_unique_lookup() {
 
 /* ---------------------------------------------------------------------- */
 
+/**
+ * checks that the given grid name is valid, i.e. not NULL, not empty,
+ * and not too long
+ */
+static void check_name_string(
+  char const * caller, char const * name, char const * name_type) {
+
+  YAC_ASSERT_F(
+    (name != NULL) && (name[0] != '\0'),
+    "ERROR(%s): missing %s", caller, name_type)
+  YAC_ASSERT_F(
+    strlen(name) <= YAC_MAX_CHARLEN,
+    "ERROR(%s): %s \"%s\" is too long (maximum is %d)",
+    caller, name_type, name, YAC_MAX_CHARLEN)
+}
+
+/* ---------------------------------------------------------------------- */
+
+/**
+ * returns the user input data grid with the given name, or NULL if no such
+ * grid exists
+ */
+static struct user_input_data_grid * get_grid_info(
+  int grid_id, char const * caller, int allow_preliminary) {
+
+  struct user_input_data_grid * grid_info =
+    yac_unique_id_to_pointer(grid_id, "grid_id");
+
+  YAC_ASSERT_F(
+    allow_preliminary || !grid_info->is_preliminary,
+    "ERROR(%s): grid \"%s\" is only preliminarily defined",
+    caller, grid_info->name)
+
+  YAC_ASSERT_F(
+    grid_info->is_preliminary || grid_info->grid != NULL,
+    "ERROR(%s): internal error while accessing grid \"%s\"",
+    caller, grid_info->name)
+
+  return grid_info;
+}
+
+/* ---------------------------------------------------------------------- */
+
+/**
+ * finds an existing grid entry with the given name, or creates a new
+ * preliminary entry if no match is found.
+ * The unique id for the returned entry is stored in *grid_id.
+ */
+static struct user_input_data_grid * user_input_data_get_or_create_grid(
+  char const * grid_name, char const * caller, int * grid_id) {
+
+  struct user_input_data_grid * grid_info = NULL;
+
+  // try to find an existing entry with the given name
+  for (size_t i = 0; (i < num_global_grids) && (grid_info == NULL); ++i) {
+    if (!strcmp(global_grids[i]->name, grid_name)) {
+      grid_info = global_grids[i];
+    }
+  }
+
+  // if no such entry exists, create a new preliminary one
+  if (grid_info != NULL) {
+
+    *grid_id = yac_lookup_pointer(grid_info);
+    YAC_ASSERT_F(
+      *grid_id != INT_MAX,
+      "ERROR(%s): internal error while accessing grid \"%s\"",
+      caller, grid_name)
+
+  } else {
+
+    // create new preliminary entry
+    global_grids =
+      xrealloc(global_grids, (num_global_grids + 1) * sizeof(*global_grids));
+    global_grids[num_global_grids] = xmalloc(1 * sizeof(**global_grids));
+    grid_info = global_grids[num_global_grids];
+    grid_info->name = xstrdup(grid_name);
+    grid_info->grid = NULL;
+    grid_info->is_preliminary = 1;
+    num_global_grids++;
+    *grid_id = yac_pointer_to_unique_id(grid_info);
+  }
+
+  return grid_info;
+}
+
+/* ---------------------------------------------------------------------- */
+
+/**
+ * Adds a grid with the given name and data, and returns its unique id. An
+ * existing preliminary definition with the same name will be overwritten,
+ * while keeping the same unique id.
+ */
 static int yac_add_grid(
   const char * grid_name, struct yac_basic_grid_data grid_data) {
 
-  for (size_t i = 0; i < num_global_grids; ++i)
-    YAC_ASSERT(
-      strcmp(yac_basic_grid_get_name(global_grids[i]->grid), grid_name),
-      "ERROR(yac_add_grid): multiple definitions of grid with identical name")
+  check_name_string("yac_add_grid", grid_name, "grid name");
 
-  YAC_ASSERT(
-    strlen(grid_name) <= YAC_MAX_CHARLEN,
-    "ERROR(yac_add_grid): grid name is too long (maximum is YAC_MAX_CHARLEN)")
+  int grid_id;
+  struct user_input_data_grid * grid_info =
+    user_input_data_get_or_create_grid(grid_name, "yac_add_grid", &grid_id);
 
-  struct yac_basic_grid * grid = yac_basic_grid_new(grid_name, grid_data);
+  // ensure that the grid is only preliminarily defined
+  YAC_ASSERT_F(
+    grid_info->is_preliminary,
+    "ERROR(yac_add_grid): multiple definitions of grid with name \"%s\"",
+    grid_name)
 
-  global_grids =
-    xrealloc(global_grids, (num_global_grids + 1) * sizeof(*global_grids));
-  global_grids[num_global_grids]->grid = grid;
-  num_global_grids++;
-  return yac_pointer_to_unique_id(grid);
+  // set grid and mark as non-preliminary
+  grid_info->grid = yac_basic_grid_new(grid_name, grid_data);
+  grid_info->is_preliminary = 0;
+
+  return grid_id;
 }
 
 static void yac_free_global_grids() {
 
-  for (size_t i = 0; i < num_global_grids; ++i)
-    yac_basic_grid_delete(global_grids[i]->grid);
+  for (size_t i = 0; i < num_global_grids; ++i) {
+    if (global_grids[i]->grid != NULL)
+      yac_basic_grid_delete(global_grids[i]->grid);
+    free(global_grids[i]->name);
+    free(global_grids[i]);
+  }
   free(global_grids);
   global_grids = NULL;
   num_global_grids = 0;
@@ -351,7 +455,10 @@ static void yac_free_global_points() {
 
 static void yac_free_global_masks() {
 
-  for (size_t i = 0; i < num_global_masks; ++i) free(global_masks[i]);
+  for (size_t i = 0; i < num_global_masks; ++i) {
+    free(global_masks[i]->name);
+    free(global_masks[i]);
+  }
   free(global_masks);
   global_masks = NULL;
   num_global_masks = 0;
@@ -855,11 +962,16 @@ const char * yac_cget_mpi_handshake_group_name( void ) {
 
 /* ---------------------------------------------------------------------- */
 
-static struct user_input_data_component * get_user_input_data_component(
+static struct user_input_data_component * get_comp_info(
   int comp_id, char const * routine) {
 
   struct user_input_data_component * comp_info =
     yac_unique_id_to_pointer(comp_id, "comp_id");
+
+  YAC_ASSERT_F(
+    !comp_info->is_preliminary,
+    "ERROR(%s): component \"%s\" is only preliminarily defined",
+    routine, comp_info->name);
 
   YAC_ASSERT_F(
     comp_info->instance != NULL,
@@ -871,12 +983,28 @@ static struct user_input_data_component * get_user_input_data_component(
 
 /* ---------------------------------------------------------------------- */
 
+static struct user_input_data_points * get_points_info(
+  int points_id, char const * routine) {
+
+  struct user_input_data_points * points_info =
+    yac_unique_id_to_pointer(points_id, "points_id");
+
+  YAC_ASSERT_F(
+    !points_info->is_preliminary,
+    "ERROR(%s): points \"%s\" are only preliminarily defined",
+    routine, points_info->name?points_info->name:"(unnamed)");
+
+  return points_info;
+}
+
+/* ---------------------------------------------------------------------- */
+
 /* c interface routine */
 
 void yac_cget_comp_comm ( int comp_id, MPI_Comm *comp_comm ) {
 
   struct user_input_data_component * comp_info =
-    get_user_input_data_component(comp_id, "yac_cget_comp_comm");
+    get_comp_info(comp_id, "yac_cget_comp_comm");
 
   *comp_comm =
     yac_instance_get_comps_comm(
@@ -897,14 +1025,14 @@ void yac_get_comp_comm_f2c ( int comp_id, MPI_Fint *comp_comm_f ) {
 
 void yac_cget_comp_size_c2py(int comp_id, int* size){
   struct user_input_data_component * comp_info =
-    get_user_input_data_component(comp_id, "yac_cget_comp_size_c2py");
+    get_comp_info(comp_id, "yac_cget_comp_size_c2py");
 
   *size = yac_instance_get_comp_size(comp_info->instance, comp_info->name);
 }
 
 void yac_cget_comp_rank_c2py(int comp_id, int* rank){
   struct user_input_data_component * comp_info =
-    get_user_input_data_component(comp_id, "yac_cget_comp_rank_c2py");
+    get_comp_info(comp_id, "yac_cget_comp_rank_c2py");
 
   *rank = yac_instance_get_comp_rank(comp_info->instance, comp_info->name);
 }
@@ -953,38 +1081,86 @@ void yac_cget_comps_comm_f2c(
 
 /* ---------------------------------------------------------------------- */
 
+/**
+ * finds an existing component entry matching the given instance and name,
+ * or creates a new preliminary entry if no match is found.
+ * The unique id for the returned entry is stored in *comp_id.
+ */
+static struct user_input_data_component * user_input_data_get_or_create_comp(
+  struct yac_instance * instance, char const * name, char const * caller,
+  int * comp_id) {
+
+  struct user_input_data_component * comp_info = NULL;
+  *comp_id = INT_MAX;
+
+  // search for an existing entry with matching instance and name
+  for (size_t i = 0;
+       (i < num_global_components) && (comp_info == NULL); ++i) {
+
+    if ((global_components[i]->instance == instance) &&
+        !strcmp(global_components[i]->name, name)) {
+
+      comp_info = global_components[i];
+      *comp_id = yac_lookup_pointer(comp_info);
+
+      YAC_ASSERT_F(
+        *comp_id != INT_MAX,
+        "ERROR(%s): internal error while accessing component \"%s\"",
+        caller, name)
+    }
+  }
+
+  // if no matching definition exists, add a new preliminary one
+  if (comp_info == NULL) {
+
+    // creating a new component definition is only allowed if the components
+    // for the respective instance have not yet been defined
+    YAC_ASSERT_F(
+      !yac_instance_components_are_defined(instance),
+      "ERROR(%s): components have already been defined", caller)
+
+    global_components =
+      xrealloc(
+        global_components,
+        (num_global_components + 1) * sizeof(*global_components));
+    global_components[num_global_components] =
+      xmalloc(1 * sizeof(**global_components));
+    global_components[num_global_components]->instance = instance;
+    global_components[num_global_components]->name = xstrdup(name);
+    global_components[num_global_components]->is_preliminary = 1;
+    comp_info = global_components[num_global_components];
+    *comp_id = yac_pointer_to_unique_id(comp_info);
+    num_global_components++;
+  }
+
+  return comp_info;
+}
+
 void yac_cpredef_comp_instance(
-  int yac_instance_id, char const * name, int * comp_id){
+  int yac_instance_id, char const * name, int * comp_id) {
+
+  char const * routine = "yac_cpredef_comp_instance";
 
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     !yac_instance_components_are_defined(instance),
-    "ERROR(yac_cpredef_comp_instance): components have already been defined");
+    "ERROR(%s): components have already been defined", routine);
 
-  YAC_ASSERT(
-    (name != NULL) && (*name != '\0'),
-    "ERROR(yac_cpredef_comp_instance): missing component name");
+  check_name_string(routine, name, "component name");
 
-  for (size_t i = 0; i < num_global_components; ++i) {
-    YAC_ASSERT_F(
-      (global_components[i]->instance != instance) ||
-      strcmp(global_components[i]->name, name),
-      "ERROR(yac_cpredef_comp_instance): "
-      "component \"%s\" is already defined", name);
-  }
+  struct user_input_data_component * comp_info =
+    user_input_data_get_or_create_comp(
+      instance, name, routine, comp_id);
 
-  global_components =
-    xrealloc(
-      global_components,
-      (num_global_components + 1) * sizeof(*global_components));
+  // ensure that the component is only preliminarily defined
+  YAC_ASSERT_F(
+    comp_info->is_preliminary,
+    "ERROR(%s): component \"%s\" is already defined", routine,name);
 
-  global_components[num_global_components] = xmalloc(1 * sizeof(**global_components));
-  global_components[num_global_components]->instance = instance;
-  global_components[num_global_components]->name = xstrdup(name);
-  *comp_id = yac_pointer_to_unique_id(global_components[num_global_components]);
-  num_global_components++;
+  // completing a preliminary forward declaration (or new non-preliminary entry)
+  comp_info->is_preliminary = 0;
 }
 
 void yac_cpredef_comp(char const * name, int * comp_id){
@@ -999,8 +1175,20 @@ void yac_cdef_comps_instance(
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
-  for(int i = 0; i<num_comps; ++i)
+  // Registers all provided components as preliminary forward declarations.
+  // Will cause an error if a component with the same name and instance has
+  // already been defined (except for preliminary definitions).
+  for(int i = 0; i < num_comps; ++i) {
     yac_cpredef_comp_instance(yac_instance_id, comp_names[i], comp_ids + i);
+  }
+
+  // ensure all preliminary forward-declared components have been resolved
+  for (size_t i = 0; i < num_global_components; ++i)
+    YAC_ASSERT_F(
+      global_components[i]->instance != instance ||
+      !global_components[i]->is_preliminary,
+      "ERROR(yac_cdef_comps_instance): "
+      "unresolved preliminary component \"%s\"", global_components[i]->name)
 
   // count predefined components and set their index
   size_t comp_counter = 0;
@@ -1039,48 +1227,90 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
 /* ---------------------------------------------------------------------- */
 
+/**
+ * finds an existing point entry matching the given grid, location, and name,
+ * or creates a new preliminary entry if no match is found.
+ * The unique id for the returned entry is stored in *point_id.
+ */
+static struct user_input_data_points * user_input_data_get_or_create_points(
+  struct user_input_data_grid * grid_info, enum yac_location location,
+  char const * name, char const * caller, int * point_id) {
+
+  struct user_input_data_points * curr_points = NULL;
+  *point_id = INT_MAX;
+
+  // if a name was provided, we check that it is valid and search for an
+  // existing entry
+  if (name != NULL) {
+
+    check_name_string(caller, name, "point name");
+
+    // for all existing points
+    for (size_t i = 0; (i < num_global_points) && (curr_points == NULL); ++i) {
+
+      // if the grid, location and name match
+      if ((global_points[i]->grid == grid_info) &&
+          (global_points[i]->location == location) &&
+          (global_points[i]->name != NULL) &&
+          !strcmp(global_points[i]->name, name)) {
+
+        curr_points = global_points[i];
+        *point_id = yac_lookup_pointer(curr_points);
+
+        YAC_ASSERT_F(
+          *point_id != INT_MAX,
+          "ERROR(%s): internal error while accessing point \"%s\" "
+          "for grid \"%s\" and location \"%s\"", caller, name,
+          grid_info->name, yac_loc2str(location))
+      }
+    }
+  }
+
+  // if no matching definition exists, add a new preliminary one
+  if (curr_points == NULL) {
+    curr_points = xmalloc(1 * sizeof(*curr_points));
+    curr_points->default_mask_id = INT_MAX;
+    curr_points->grid = grid_info;
+    curr_points->location = location;
+    curr_points->coordinates_idx = SIZE_MAX;
+    curr_points->name = yac_string_dup(name);
+    curr_points->is_preliminary = 1;
+
+    global_points =
+      xrealloc(global_points, (num_global_points + 1) * sizeof(*global_points));
+    global_points[num_global_points] = curr_points;
+    num_global_points++;
+
+    *point_id = yac_pointer_to_unique_id(curr_points);
+  }
+
+  return curr_points;
+}
+
 static int user_input_data_add_points(
-  struct yac_basic_grid * grid, enum yac_location location,
+  struct user_input_data_grid * grid_info, enum yac_location location,
   yac_coordinate_pointer coordinates, char const * name,
   char const * caller) {
 
-  // if a name was provied, check that it is valid and not already used for
-  // the same grid and location
-  if (name != NULL) {
-
-    YAC_ASSERT_F(
-      name[0] != '\0', "ERROR(%s): empty point name", caller)
-    YAC_ASSERT_F(
-      strlen(name) <= YAC_MAX_CHARLEN,
-      "ERROR(%s): point name \"%s\" is too long (maximum is %d)",
-      caller, name, YAC_MAX_CHARLEN)
-
-    for (size_t i = 0; i < num_global_points; ++i)
-      YAC_ASSERT_F(
-        (global_points[i]->grid != grid) ||
-        (global_points[i]->location != location) ||
-        (global_points[i]->name == NULL) ||
-        strcmp(global_points[i]->name, name),
-        "ERROR(%s): duplicate point name \"%s\" for grid \"%s\" and "
-        "location \"%s\"", caller, name,
-        yac_basic_grid_get_name(grid), yac_loc2str(location))
-  }
-
+  struct yac_basic_grid * grid = grid_info->grid;
+  int point_id;
   struct user_input_data_points * curr_points =
-    xmalloc(1 * sizeof(*curr_points));
-  curr_points->default_mask_id = INT_MAX;
-  curr_points->grid = grid;
-  curr_points->location = location;
+    user_input_data_get_or_create_points(
+      grid_info, location, name, caller, &point_id);
+
+  // ensure that the point is only preliminarily defined
+  YAC_ASSERT_F(
+    curr_points->is_preliminary,
+    "ERROR(%s): duplicate point name \"%s\" for grid \"%s\" and "
+    "location \"%s\"", caller, name,
+    yac_basic_grid_get_name(grid), yac_loc2str(location))
+
+  // set the coordinates and mark the point as non-preliminary
   curr_points->coordinates_idx =
     yac_basic_grid_add_coordinates_nocpy(grid, location, coordinates);
-  curr_points->name = yac_string_dup(name);
+  curr_points->is_preliminary = 0;
 
-  global_points =
-    xrealloc(global_points, (num_global_points + 1) * sizeof(*global_points));
-  global_points[num_global_points] = curr_points;
-  num_global_points++;
-
-  return yac_pointer_to_unique_id(curr_points);
+  return point_id;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1157,9 +1387,9 @@ void yac_cdef_points_reg2d_named ( int const grid_id,
                                    int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid =
-    ((struct user_input_data_grid*)
-       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
+  struct user_input_data_grid * grid_info =
+    get_grid_info(grid_id, "yac_cdef_points_reg2d_named", 0);
+  struct yac_basic_grid * grid = grid_info->grid;
 
   YAC_ASSERT(
     location != YAC_LOC_EDGE,
@@ -1187,7 +1417,7 @@ void yac_cdef_points_reg2d_named ( int const grid_id,
 
   *point_id =
     user_input_data_add_points(
-      grid, location, coordinates, name, "yac_cdef_points_reg2d_named");
+      grid_info, location, coordinates, name, "yac_cdef_points_reg2d_named");
 }
 
 void yac_cdef_points_reg2d ( int const grid_id,
@@ -1212,9 +1442,9 @@ void yac_cdef_points_curve2d_named ( int const grid_id,
                                      int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid =
-    ((struct user_input_data_grid*)
-       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
+  struct user_input_data_grid * grid_info =
+    get_grid_info(grid_id, "yac_cdef_points_curve2d_named", 0);
+  struct yac_basic_grid * grid = grid_info->grid;
 
   YAC_ASSERT(
     location != YAC_LOC_EDGE,
@@ -1242,7 +1472,7 @@ void yac_cdef_points_curve2d_named ( int const grid_id,
 
   *point_id =
     user_input_data_add_points(
-      grid, location, coordinates, name, "yac_cdef_points_curve2d_named");
+      grid_info, location, coordinates, name, "yac_cdef_points_curve2d_named");
 }
 
 void yac_cdef_points_curve2d ( int const grid_id,
@@ -1267,9 +1497,9 @@ void yac_cdef_points_unstruct_named ( int const grid_id,
                                       int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid =
-    ((struct user_input_data_grid*)
-       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
+  struct user_input_data_grid * grid_info =
+    get_grid_info(grid_id, "yac_cdef_points_unstruct_named", 0);
+  struct yac_basic_grid * grid = grid_info->grid;
 
   YAC_ASSERT_F(
     (size_t)nbr_points == yac_basic_grid_get_data_size(grid, location),
@@ -1287,7 +1517,7 @@ void yac_cdef_points_unstruct_named ( int const grid_id,
 
   *point_id =
     user_input_data_add_points(
-      grid, location, coordinates, name, "yac_cdef_points_unstruct_named");
+      grid_info, location, coordinates, name, "yac_cdef_points_unstruct_named");
 }
 
 void yac_cdef_points_unstruct ( int const grid_id,
@@ -1314,9 +1544,9 @@ void yac_cdef_points_reg2d_rot_named ( int const grid_id,
                                        int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid =
-    ((struct user_input_data_grid*)
-       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
+  struct user_input_data_grid * grid_info =
+    get_grid_info(grid_id, "yac_cdef_points_reg2d_rot_named", 0);
+  struct yac_basic_grid * grid = grid_info->grid;
 
   YAC_ASSERT(
     location != YAC_LOC_EDGE,
@@ -1348,7 +1578,7 @@ void yac_cdef_points_reg2d_rot_named ( int const grid_id,
 
   *point_id =
     user_input_data_add_points(
-      grid, location, coordinates, name,
+      grid_info, location, coordinates, name,
       "yac_cdef_points_reg2d_rot_named");
 }
 
@@ -1368,22 +1598,88 @@ void yac_cdef_points_reg2d_rot ( int const grid_id,
 
 /* ---------------------------------------------------------------------- */
 
+/**
+ * finds an existing mask entry matching the given grid, location, and name,
+ * or creates a new preliminary entry if no match is found.
+ * The unique id for the returned entry is stored in *mask_id.
+ */
+static struct user_input_data_masks * user_input_data_get_or_create_masks(
+  struct user_input_data_grid * grid_info, enum yac_location location,
+  char const * name, char const * caller, int * mask_id) {
+
+  struct user_input_data_masks * curr_mask = NULL;
+  *mask_id = INT_MAX;
+
+  // if a name was provided, we check that it is valid and search for an
+  // existing entry
+  if (name != NULL) {
+
+    check_name_string(caller, name, "mask name");
+
+    // for all existing masks
+    for (size_t i = 0; (i < num_global_masks) && (curr_mask == NULL); ++i) {
+
+      // if the grid, location and name match
+      if ((global_masks[i]->grid == grid_info) &&
+          (global_masks[i]->location == location) &&
+          (global_masks[i]->name != NULL) &&
+          !strcmp(global_masks[i]->name, name)) {
+
+        curr_mask = global_masks[i];
+        *mask_id = yac_lookup_pointer(curr_mask);
+
+        YAC_ASSERT_F(
+          *mask_id != INT_MAX,
+          "ERROR(%s): internal error while accessing mask \"%s\" "
+          "for grid \"%s\" and location \"%s\"", caller, name,
+          grid_info->name, yac_loc2str(location))
+      }
+    }
+  }
+
+  // if no matching definition exists, add a new preliminary one
+  if (curr_mask == NULL) {
+    curr_mask = xmalloc(1 * sizeof(*curr_mask));
+    curr_mask->grid = grid_info;
+    curr_mask->location = location;
+    curr_mask->masks_idx = SIZE_MAX;
+    curr_mask->name = yac_string_dup(name);
+    curr_mask->is_preliminary = 1;
+
+    global_masks =
+      xrealloc(global_masks, (num_global_masks + 1) * sizeof(*global_masks));
+    global_masks[num_global_masks] = curr_mask;
+    num_global_masks++;
+
+    *mask_id = yac_pointer_to_unique_id(curr_mask);
+  }
+
+  return curr_mask;
+}
+
 static int user_input_data_add_mask(
-  struct yac_basic_grid * grid, enum yac_location location,
+  struct user_input_data_grid * grid_info, enum yac_location location,
   int const * is_valid, size_t nbr_points, char const * name) {
 
-  struct user_input_data_masks * curr_mask = xmalloc(1 * sizeof(*curr_mask));
-  curr_mask->grid = grid;
-  curr_mask->location = location;
+  struct yac_basic_grid * grid = grid_info->grid;
+  int mask_id;
+  struct user_input_data_masks * curr_mask =
+    user_input_data_get_or_create_masks(
+      grid_info, location, name, "user_input_data_add_mask", &mask_id);
+
+  // ensure that the mask is only preliminarily defined
+  YAC_ASSERT_F(
+    curr_mask->is_preliminary,
+    "ERROR(user_input_data_add_mask): "
+    "duplicate mask name \"%s\" for grid \"%s\" and location \"%s\"",
+    name, grid_info->name, yac_loc2str(location))
+
+  // set the mask and mark it as non-preliminary
   curr_mask->masks_idx =
     yac_basic_grid_add_mask(grid, location, is_valid, nbr_points, name);
+  curr_mask->is_preliminary = 0;
 
-  global_masks =
-    xrealloc(global_masks, (num_global_masks + 1) * sizeof(*global_masks));
-  global_masks[num_global_masks] = curr_mask;
-  num_global_masks++;
-
-  return yac_pointer_to_unique_id(curr_mask);
+  return mask_id;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1396,9 +1692,9 @@ void yac_cdef_mask_named ( int const grid_id,
                            int *mask_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid =
-    ((struct user_input_data_grid*)
-       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
+  struct user_input_data_grid * grid_info =
+    get_grid_info(grid_id, "yac_cdef_mask_named", 0);
+  struct yac_basic_grid * grid = grid_info->grid;
 
   YAC_ASSERT_F(
     (size_t)nbr_points == yac_basic_grid_get_data_size(grid, location),
@@ -1408,7 +1704,7 @@ void yac_cdef_mask_named ( int const grid_id,
 
   *mask_id =
     user_input_data_add_mask(
-      grid, location, is_valid, (size_t)nbr_points, name);
+      grid_info, location, is_valid, (size_t)nbr_points, name);
 }
 
 void yac_cdef_mask ( int const grid_id,
@@ -1423,18 +1719,21 @@ void yac_cdef_mask ( int const grid_id,
 void yac_cset_mask ( int const * is_valid, int points_id ) {
 
   struct user_input_data_points * curr_points =
-    yac_unique_id_to_pointer(points_id, "points_id");
+    get_points_info(points_id, "yac_cset_mask");
 
-  YAC_ASSERT(
+  YAC_ASSERT_F(
     curr_points->default_mask_id == INT_MAX,
-    "ERROR(yac_cset_mask): default mask has already been set before")
+    "ERROR(yac_cset_mask): "
+    "default mask for points \"%s\" has already been set before",
+    curr_points->name?curr_points->name:"(unnamed)");
 
-  struct yac_basic_grid * grid = curr_points->grid;
+  struct user_input_data_grid * grid_info = curr_points->grid;
+  struct yac_basic_grid * grid = grid_info->grid;
   enum yac_location location = curr_points->location;
   size_t nbr_points = yac_basic_grid_get_data_size(grid, location);
 
   curr_points->default_mask_id =
-    user_input_data_add_mask(grid, location, is_valid, nbr_points, NULL);
+    user_input_data_add_mask(grid_info, location, is_valid, nbr_points, NULL);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1456,9 +1755,10 @@ void yac_cdef_field_mask ( char const * name,
   YAC_ASSERT(
     point_ids != NULL,"ERROR(yac_cdef_field_mask): no point_ids provided")
 
-  struct yac_basic_grid * curr_grid =
+  struct user_input_data_grid * grid_info =
     ((struct user_input_data_points *)
       yac_unique_id_to_pointer(point_ids[0], "point_ids[0]"))->grid;
+  struct yac_basic_grid * curr_grid = grid_info->grid;
 
   struct yac_interp_field interp_fields_buf;
   struct yac_interp_field * interp_fields =
@@ -1469,10 +1769,10 @@ void yac_cdef_field_mask ( char const * name,
   for (int i = 0; i < num_pointsets; ++i) {
 
     struct user_input_data_points * curr_points =
-      yac_unique_id_to_pointer(point_ids[i], "point_ids[i]");
+      get_points_info(point_ids[i], "yac_cdef_field_mask");
 
     YAC_ASSERT(
-      curr_grid == curr_points->grid,
+      grid_info == curr_points->grid,
       "ERROR(yac_cdef_field_mask): grid of point_ids do not match")
 
     size_t masks_idx;
@@ -1481,14 +1781,24 @@ void yac_cdef_field_mask ( char const * name,
       struct user_input_data_masks * curr_mask =
         yac_unique_id_to_pointer(mask_ids[i], "mask_ids[i]");
 
-      YAC_ASSERT(
+      YAC_ASSERT_F(
+        !curr_mask->is_preliminary,
+        "ERROR(yac_cdef_field_mask): "
+        "mask \"%s\" is only preliminarily defined",
+        curr_mask->name?curr_mask->name:"(unnamed)");
+
+      YAC_ASSERT_F(
         curr_mask->grid == curr_points->grid,
         "ERROR(yac_cdef_field_mask): "
-        "grids of mask and points do not match")
-      YAC_ASSERT(
+        "grids of mask \"%s\" and points \"%s\" do not match",
+        curr_mask->name?curr_mask->name:"(unnamed)",
+        curr_points->name?curr_points->name:"(unnamed)");
+      YAC_ASSERT_F(
         curr_mask->location == curr_points->location,
         "ERROR(yac_cdef_field_mask): "
-        "location of mask and points do not match")
+        "location of mask \"%s\" and points \"%s\" do not match",
+        curr_mask->name?curr_mask->name:"(unnamed)",
+        curr_points->name?curr_points->name:"(unnamed)");
       masks_idx = curr_mask->masks_idx;
     } else {
       masks_idx = SIZE_MAX;
@@ -1500,7 +1810,7 @@ void yac_cdef_field_mask ( char const * name,
   }
 
   struct user_input_data_component * comp_info =
-    get_user_input_data_component(comp_id, "yac_cdef_field_mask");
+    get_comp_info(comp_id, "yac_cdef_field_mask");
 
   *field_id =
     yac_pointer_to_unique_id(
@@ -4534,18 +4844,69 @@ void yac_csync_def_comps (
 
 /* ---------------------------------------------------------------------- */
 
+/**
+ * Checks that there are no preliminary entries for the given instance, and
+ * raises an error if there are any. This is used to check that all forward
+ * declarations have been resolved before finalizing the instance definition.
+ */
+static void check_preliminary_entries(
+  struct yac_instance * instance, char const * caller) {
+
+  for (size_t i = 0; i < num_global_components; ++i)
+    YAC_ASSERT_F(
+      (global_components[i]->instance != instance) ||
+      !global_components[i]->is_preliminary,
+      "ERROR(%s): unresolved preliminary component \"%s\"",
+      caller, global_components[i]->name)
+
+  // Actually only grids, points, and masks used in a field definition in the
+  // current instance need to be checked. However, currently there is no easy
+  // way to track which grids, points, and masks are used in the field
+  // definitions of the instance, so we check all of them.
+
+  for (size_t i = 0; i < num_global_grids; ++i)
+    YAC_ASSERT_F(
+      !global_grids[i]->is_preliminary,
+      "ERROR(%s): unresolved preliminary grid \"%s\"",
+      caller, global_grids[i]->name)
+
+  for (size_t i = 0; i < num_global_points; ++i)
+    YAC_ASSERT_F(
+      !global_points[i]->is_preliminary,
+      "ERROR(%s): unresolved preliminary points \"%s\"",
+      caller,
+      (global_points[i]->name != NULL)?global_points[i]->name:"<unnamed>")
+
+  for (size_t i = 0; i < num_global_masks; ++i)
+    YAC_ASSERT_F(
+      !global_masks[i]->is_preliminary,
+      "ERROR(%s): unresolved preliminary mask \"%s\"",
+      caller,
+      (global_masks[i]->name != NULL)?global_masks[i]->name:"<unnamed>")
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cenddef_instance(int yac_instance_id) {
 
-  struct yac_basic_grid ** grids = xmalloc(num_global_grids * sizeof(*grids));
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
+  // ensure that there are no unresolved preliminary entries
+  check_preliminary_entries(instance, "yac_cenddef_instance");
+
+  size_t num_basic_grids = 0;
+  struct yac_basic_grid ** basic_grids =
+    xmalloc(num_global_grids * sizeof(*basic_grids));
   for (size_t i = 0; i < num_global_grids; ++i) {
-    grids[i] = global_grids[i]->grid;
+    if (global_grids[i]->grid != NULL) {
+      basic_grids[num_basic_grids++] = global_grids[i]->grid;
+    }
   }
 
-  yac_instance_setup(
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-    grids, num_global_grids);
+  yac_instance_setup(instance, basic_grids, num_basic_grids);
 
-  free(grids);
+  free(basic_grids);
 }
 
 void yac_cenddef (void) {
@@ -4557,17 +4918,26 @@ void yac_cenddef (void) {
 void yac_cenddef_and_emit_config_instance(
   int yac_instance_id, int emit_flags, char ** config) {
 
-  struct yac_basic_grid ** grids = xmalloc(num_global_grids * sizeof(*grids));
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
+  // ensure that there are no unresolved preliminary entries
+  check_preliminary_entries(instance, "yac_cenddef_and_emit_config_instance");
+
+  size_t num_basic_grids = 0;
+  struct yac_basic_grid ** basic_grids =
+    xmalloc(num_global_grids * sizeof(*basic_grids));
   for (size_t i = 0; i < num_global_grids; ++i) {
-    grids[i] = global_grids[i]->grid;
+    if (global_grids[i]->grid != NULL) {
+      basic_grids[num_basic_grids++] = global_grids[i]->grid;
+    }
   }
 
   *config =
     yac_instance_setup_and_emit_config(
-      yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-      grids, num_global_grids, emit_flags);
+      instance, basic_grids, num_basic_grids, emit_flags);
 
-  free(grids);
+  free(basic_grids);
 }
 
 void yac_cenddef_and_emit_config ( int emit_flags, char ** config ) {
@@ -4580,6 +4950,93 @@ void yac_cenddef_and_emit_config ( int emit_flags, char ** config ) {
 /* ----------------------------------------------------------------------
                    query functions
    ----------------------------------------------------------------------*/
+
+int yac_cget_comp_id_instance(int yac_instance_id, const char* comp_name) {
+
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
+  check_name_string(comp_name, "comp_name", "yac_cget_comp_id_instance");
+
+  int comp_id;
+  user_input_data_get_or_create_comp(
+    instance, comp_name, "yac_cget_comp_id_instance", &comp_id);
+  return comp_id;
+}
+
+int yac_cget_comp_id(const char* comp_name) {
+
+  check_default_instance_id("yac_cget_comp_id");
+  return yac_cget_comp_id_instance(default_instance_id, comp_name);
+}
+
+int yac_cget_grid_id_instance(int yac_instance_id, const char* grid_name) {
+
+  yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
+  check_name_string(grid_name, "grid_name", "yac_cget_grid_id_instance");
+
+  int grid_id;
+  user_input_data_get_or_create_grid(
+    grid_name, "yac_cget_grid_id_instance", &grid_id);
+
+  return grid_id;
+}
+
+int yac_cget_grid_id(const char* grid_name) {
+
+  check_default_instance_id("yac_cget_grid_id");
+  return yac_cget_grid_id_instance(default_instance_id, grid_name);
+}
+
+int yac_cget_points_id_instance(
+  int yac_instance_id, int grid_id, int location, const char* point_name) {
+
+  yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
+  check_name_string(point_name, "point_name", "yac_cget_points_id_instance");
+
+  enum yac_location loc = yac_get_location(location);
+  struct user_input_data_grid * grid_info =
+    get_grid_info(grid_id, "yac_cget_points_id_instance", 1);
+
+  int points_id;
+  user_input_data_get_or_create_points(
+    grid_info, loc, point_name, "yac_cget_points_id_instance", &points_id);
+  return points_id;
+}
+
+int yac_cget_points_id(int grid_id, int location, const char* point_name) {
+
+  check_default_instance_id("yac_cget_points_id");
+  return
+    yac_cget_points_id_instance(
+      default_instance_id, grid_id, location, point_name);
+}
+
+int yac_cget_mask_id_instance(
+  int yac_instance_id, int grid_id, int location, const char* mask_name) {
+
+  yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
+  check_name_string(mask_name, "mask_name", "yac_cget_mask_id_instance");
+
+  enum yac_location loc = yac_get_location(location);
+  struct user_input_data_grid * grid_info =
+    get_grid_info(grid_id, "yac_cget_mask_id_instance", 1);
+
+  int mask_id;
+  user_input_data_get_or_create_masks(
+    grid_info, loc, mask_name, "yac_cget_mask_id_instance", &mask_id);
+  return mask_id;
+}
+
+int yac_cget_mask_id(int grid_id, int location, const char* mask_name) {
+
+  check_default_instance_id("yac_cget_mask_id");
+  return yac_cget_mask_id_instance(default_instance_id, grid_id, location,
+                                   mask_name);
+}
 
 int yac_cget_field_is_defined_instance(int yac_instance_id, const char* comp_name,
   const char* grid_name, const char* field_name){
@@ -5172,10 +5629,11 @@ static void get_global_ids_reference(
   char const * caller, int location, int grid_id,
   yac_int ** grid_global_ids, size_t * count) {
 
+  struct user_input_data_grid * grid_info =
+    get_grid_info(grid_id, caller, 0);
+
   struct yac_basic_grid_data * grid_data =
-    yac_basic_grid_get_data(
-      ((struct user_input_data_grid*)
-         yac_unique_id_to_pointer(grid_id, "grid_id"))->grid);
+    yac_basic_grid_get_data(grid_info->grid);
 
   yac_int ** temp_grid_global_ids;
 
@@ -5238,10 +5696,11 @@ void yac_cset_global_index(
 void yac_cset_core_mask(
   int const * is_core, int location, int grid_id) {
 
+  struct user_input_data_grid * grid_info =
+    get_grid_info(grid_id, "yac_cset_core_mask", 0);
+
   struct yac_basic_grid_data * grid_data =
-    yac_basic_grid_get_data(
-      ((struct user_input_data_grid*)
-         yac_unique_id_to_pointer(grid_id, "grid_id"))->grid);
+    yac_basic_grid_get_data(grid_info->grid);
 
   int ** grid_core_mask;
   size_t count;
@@ -5280,8 +5739,7 @@ void yac_cset_core_mask(
 size_t yac_cget_grid_size ( int located, int grid_id ) {
 
   struct yac_basic_grid * grid =
-    ((struct user_input_data_grid*)
-       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
+    get_grid_info(grid_id, "yac_cget_grid_size", 0)->grid;
   enum yac_location location = yac_get_location(located);
 
   return yac_basic_grid_get_data_size(grid, location);
@@ -5292,8 +5750,7 @@ size_t yac_cget_grid_size ( int located, int grid_id ) {
 void yac_ccompute_grid_cell_areas ( int grid_id, double * cell_areas) {
 
   struct yac_basic_grid * grid =
-    ((struct user_input_data_grid*)
-       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
+    get_grid_info(grid_id, "yac_ccompute_grid_cell_areas", 0)->grid;
 
   yac_basic_grid_compute_cell_areas(grid, cell_areas);
 }
@@ -5303,8 +5760,9 @@ void yac_ccompute_grid_cell_areas ( int grid_id, double * cell_areas) {
 size_t yac_cget_points_size ( int points_id  ) {
 
   struct user_input_data_points * curr_points =
-    yac_unique_id_to_pointer(points_id, "points_id");
-  struct yac_basic_grid * grid = curr_points->grid;
+    get_points_info(points_id, "yac_cget_points_size");
+
+  struct yac_basic_grid * grid = curr_points->grid->grid;
   enum yac_location location = curr_points->location;
 
   return yac_basic_grid_get_data_size(grid, location);
