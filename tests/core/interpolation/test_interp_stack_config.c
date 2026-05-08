@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <math.h>
+#include <string.h>
 #include <mpi.h>
 #include <yaxt.h>
 #include "tests.h"
@@ -104,7 +105,7 @@ static void utest_check_compare_stacks(
   struct yac_interp_stack_config * a, struct yac_interp_stack_config * b,
   int configs_differ);
 
-static void yac_interp_stack_config_add_spmap_(
+static void utest_interp_stack_config_add_spmap_(
   struct yac_interp_stack_config * interp_stack_config,
   double spread_distance, double max_search_distance,
   enum yac_interp_spmap_weight_type weight_type,
@@ -112,10 +113,7 @@ static void yac_interp_stack_config_add_spmap_(
   struct yac_spmap_cell_area_config * src_cell_area_config,
   struct yac_spmap_cell_area_config * tgt_cell_area_config);
 
-static void yac_interp_stack_config_add_spmap_ext_(
-  struct yac_interp_stack_config * interp_stack_config,
-  struct yac_interp_spmap_config * default_config,
-  struct yac_spmap_overwrite_config ** overwrite_configs);
+#define yac_interp_stack_config_add_spmap_ utest_interp_stack_config_add_spmap_
 
 int main (void) {
 
@@ -361,7 +359,7 @@ int main (void) {
       ARGS(
         overwrite_configs[0], overwrite_configs[1], overwrite_configs[2],
         overwrite_configs[3], overwrite_configs[4], overwrite_configs[5]),
-      CHECK_STACKS(spmap_ext_, default_config, overwrite_config)))
+      CHECK_STACKS(spmap_ext, default_config, overwrite_config)))
 
     for (size_t i = 0; i < NUM_OVERWRITE_CONFIGS; ++i)
       for (size_t j = 0;
@@ -517,6 +515,416 @@ int main (void) {
   FOREACH_STRING(
     compute_weights_key, ARGS("compute_weights_a", "compute_weights_b"),
     CHECK_STACKS(user_callback, compute_weights_key))
+
+  { // getter: average
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_average(interp_stack, YAC_INTERP_AVG_BARY, 1);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in average getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) != YAC_AVERAGE)
+      PUT_ERR("ERROR: invalid interpolation type in average getter test");
+
+    enum yac_interp_avg_weight_type reduction_type = YAC_INTERP_AVG_ARITHMETIC;
+    int partial_coverage = 0;
+    yac_interp_stack_config_entry_get_average(
+      entry, &reduction_type, &partial_coverage);
+    if ((reduction_type != YAC_INTERP_AVG_BARY) || (partial_coverage != 1))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_average");
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: ncc
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_ncc(interp_stack, YAC_INTERP_NCC_DIST, 0);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in ncc getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) !=
+        YAC_NEAREST_CORNER_CELLS)
+      PUT_ERR("ERROR: invalid interpolation type in ncc getter test");
+
+    enum yac_interp_ncc_weight_type type = YAC_INTERP_NCC_AVG;
+    int partial_coverage = 1;
+    yac_interp_stack_config_entry_get_ncc(entry, &type, &partial_coverage);
+    if ((type != YAC_INTERP_NCC_DIST) || (partial_coverage != 0))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_ncc");
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: dnn avg
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_dnn(
+      interp_stack, YAC_INTERP_DNN_WEIGHT_AVG,
+      YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED, 0.11, -1.0);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in dnn avg getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) !=
+        YAC_DISTANCE_NEAREST_NEIGHBOR)
+      PUT_ERR("ERROR: invalid interpolation type in dnn avg getter test");
+
+    enum yac_interp_dnn_weight_type type = YAC_INTERP_DNN_WEIGHT_AVG;
+    enum yac_interp_dnn_search_distance_type search_distance_type =
+      YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED;
+    double search_distance = -1.0;
+    double scale = -1.0;
+    yac_interp_stack_config_entry_get_dnn(
+      entry, &type, &search_distance_type, &search_distance, &scale);
+    if ((type != YAC_INTERP_DNN_WEIGHT_AVG) ||
+        (search_distance_type != YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED) ||
+        (fabs(search_distance - 0.11) > 1e-12) ||
+        (fabs(scale - YAC_INTERP_DNN_DUMMY_SCALE) > 1e-12))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_dnn (avg)");
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: dnn dist
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_dnn(
+      interp_stack, YAC_INTERP_DNN_WEIGHT_DIST,
+      YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA, 0.12, -1.0);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in dnn dist getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) !=
+        YAC_DISTANCE_NEAREST_NEIGHBOR)
+      PUT_ERR("ERROR: invalid interpolation type in dnn dist getter test");
+
+    enum yac_interp_dnn_weight_type type = YAC_INTERP_DNN_WEIGHT_AVG;
+    enum yac_interp_dnn_search_distance_type search_distance_type =
+      YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED;
+    double search_distance = -1.0;
+    double scale = -1.0;
+    yac_interp_stack_config_entry_get_dnn(
+      entry, &type, &search_distance_type, &search_distance, &scale);
+    if ((type != YAC_INTERP_DNN_WEIGHT_DIST) ||
+        (search_distance_type != YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA) ||
+        (fabs(search_distance - 0.12) > 1e-12) ||
+        (fabs(scale - YAC_INTERP_DNN_DUMMY_SCALE) > 1e-12))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_dnn (dist)");
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: dnn rbf
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_dnn(
+      interp_stack, YAC_INTERP_DNN_WEIGHT_RBF,
+      YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED, 0.13, 0.91);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in dnn rbf getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) !=
+        YAC_DISTANCE_NEAREST_NEIGHBOR)
+      PUT_ERR("ERROR: invalid interpolation type in dnn rbf getter test");
+
+    enum yac_interp_dnn_weight_type type = YAC_INTERP_DNN_WEIGHT_AVG;
+    enum yac_interp_dnn_search_distance_type search_distance_type =
+      YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED;
+    double search_distance = -1.0;
+    double scale = -1.0;
+    yac_interp_stack_config_entry_get_dnn(
+      entry, &type, &search_distance_type, &search_distance, &scale);
+    if ((type != YAC_INTERP_DNN_WEIGHT_RBF) ||
+        (search_distance_type != YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED) ||
+        (fabs(search_distance - 0.13) > 1e-12) ||
+        (fabs(scale - 0.91) > 1e-12))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_dnn (rbf)");
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: dnn gauss
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_dnn(
+      interp_stack, YAC_INTERP_DNN_WEIGHT_GAUSS,
+      YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA, 0.14, 0.92);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in dnn gauss getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) !=
+        YAC_DISTANCE_NEAREST_NEIGHBOR)
+      PUT_ERR("ERROR: invalid interpolation type in dnn gauss getter test");
+
+    enum yac_interp_dnn_weight_type type = YAC_INTERP_DNN_WEIGHT_AVG;
+    enum yac_interp_dnn_search_distance_type search_distance_type =
+      YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED;
+    double search_distance = -1.0;
+    double scale = -1.0;
+    yac_interp_stack_config_entry_get_dnn(
+      entry, &type, &search_distance_type, &search_distance, &scale);
+    if ((type != YAC_INTERP_DNN_WEIGHT_GAUSS) ||
+        (search_distance_type != YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA) ||
+        (fabs(search_distance - 0.14) > 1e-12) ||
+        (fabs(scale - 0.92) > 1e-12))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_dnn (gauss)");
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: nnn gauss
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_nnn(interp_stack, YAC_INTERP_NNN_GAUSS, 5, 0.21, 1.31);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in nnn getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) != YAC_N_NEAREST_NEIGHBOR)
+      PUT_ERR("ERROR: invalid interpolation type in nnn getter test");
+
+    enum yac_interp_nnn_weight_type type = YAC_INTERP_NNN_AVG;
+    size_t n = 0;
+    double max_search_distance = 0.0;
+    double scale = 0.0;
+    yac_interp_stack_config_entry_get_nnn(
+      entry, &type, &n, &max_search_distance, &scale);
+    if ((type != YAC_INTERP_NNN_GAUSS) || (n != 5) ||
+        (fabs(max_search_distance - 0.21) > 1e-12) ||
+        (fabs(scale - 1.31) > 1e-12))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_nnn");
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: rbf
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_rbf(interp_stack, 6, 0.22, 1.32);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in rbf getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) !=
+        YAC_RADIAL_BASIS_FUNCTION)
+      PUT_ERR("ERROR: invalid interpolation type in rbf getter test");
+
+    enum yac_interp_nnn_weight_type type = YAC_INTERP_NNN_AVG;
+    size_t n = 0;
+    double max_search_distance = 0.0;
+    double scale = 0.0;
+    yac_interp_stack_config_entry_get_nnn(
+      entry, &type, &n, &max_search_distance, &scale);
+    if ((type != YAC_INTERP_NNN_RBF) || (n != 6) ||
+        (fabs(max_search_distance - 0.22) > 1e-12) ||
+        (fabs(scale - 1.32) > 1e-12))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_nnn (rbf)");
+
+    n = 0;
+    max_search_distance = 0.0;
+    scale = 0.0;
+    yac_interp_stack_config_entry_get_rbf(entry, &n, &max_search_distance, &scale);
+    if ((n != 6) || (fabs(max_search_distance - 0.22) > 1e-12) ||
+        (fabs(scale - 1.32) > 1e-12))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_rbf");
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: conservative
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_conservative(
+      interp_stack, 2, 1, 0, YAC_INTERP_CONSERV_FRACAREA);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in conservative getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) != YAC_CONSERVATIVE)
+      PUT_ERR("ERROR: invalid interpolation type in conservative getter test");
+
+    int order = -1;
+    int enforced_conserv = -1;
+    int partial_coverage = -1;
+    enum yac_interp_method_conserv_normalisation normalisation =
+      YAC_INTERP_CONSERV_DESTAREA;
+    yac_interp_stack_config_entry_get_conservative(
+      entry, &order, &enforced_conserv, &partial_coverage, &normalisation);
+    if ((order != 2) || (enforced_conserv != 1) || (partial_coverage != 0) ||
+        (normalisation != YAC_INTERP_CONSERV_FRACAREA))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_conservative");
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: user file
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_user_file(
+      interp_stack, "test_file.nc",
+      YAC_INTERP_FILE_MISSING_CONT, YAC_INTERP_FILE_SUCCESS_STOP);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in user file getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) != YAC_USER_FILE)
+      PUT_ERR("ERROR: invalid interpolation type in user file getter test");
+
+    char const * filename = NULL;
+    enum yac_interp_file_on_missing_file on_missing_file =
+      YAC_INTERP_FILE_MISSING_ERROR;
+    enum yac_interp_file_on_success on_success = YAC_INTERP_FILE_SUCCESS_CONT;
+    yac_interp_stack_config_entry_get_user_file(
+      entry, &filename, &on_missing_file, &on_success);
+    if ((filename == NULL) || strcmp(filename, "test_file.nc") ||
+        (on_missing_file != YAC_INTERP_FILE_MISSING_CONT) ||
+        (on_success != YAC_INTERP_FILE_SUCCESS_STOP))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_user_file");
+    free((void*)filename);
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: fixed
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_fixed(interp_stack, 2.5);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in fixed getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) != YAC_FIXED_VALUE)
+      PUT_ERR("ERROR: invalid interpolation type in fixed getter test");
+
+    double value = -1.0;
+    yac_interp_stack_config_entry_get_fixed(entry, &value);
+    if (fabs(value - 2.5) > 1e-12)
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_fixed");
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: check
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_check(interp_stack, NULL, "do_search_key");
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in check getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) != YAC_CHECK)
+      PUT_ERR("ERROR: invalid interpolation type in check getter test");
+
+    char const * constructor_key = NULL;
+    char const * do_search_key = NULL;
+    yac_interp_stack_config_entry_get_check(entry, &constructor_key, &do_search_key);
+    if ((constructor_key == NULL) || strcmp(constructor_key, "") ||
+        (do_search_key == NULL) || strcmp(do_search_key, "do_search_key"))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_check");
+    free((void*)constructor_key);
+    free((void*)do_search_key);
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: creep
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_creep(interp_stack, 3);
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in creep getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) != YAC_CREEP)
+      PUT_ERR("ERROR: invalid interpolation type in creep getter test");
+
+    int creep_distance = -1;
+    yac_interp_stack_config_entry_get_creep(entry, &creep_distance);
+    if (creep_distance != 3)
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_creep");
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // getter: user callback
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_user_callback(interp_stack, "compute_weights");
+
+    if (yac_interp_stack_config_get_size(interp_stack) != 1)
+      PUT_ERR("ERROR: unexpected stack size in user callback getter test");
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    if (yac_interp_stack_config_entry_get_type(entry) != YAC_USER_CALLBACK)
+      PUT_ERR("ERROR: invalid interpolation type in user callback getter test");
+
+    char const * func_compute_weights_key = NULL;
+    yac_interp_stack_config_entry_get_user_callback(
+      entry, &func_compute_weights_key);
+    if ((func_compute_weights_key == NULL) ||
+        strcmp(func_compute_weights_key, "compute_weights"))
+      PUT_ERR("ERROR in yac_interp_stack_config_entry_get_user_callback");
+    free((void*)func_compute_weights_key);
+
+    yac_interp_stack_config_delete(interp_stack);
+  }
+
+  { // round-trip via spmap_ext getter with file-based cell area configs
+
+    struct yac_interp_stack_config * interp_stack = yac_interp_stack_config_new();
+    yac_interp_stack_config_add_spmap(
+      interp_stack,
+      0.15, 0.45, YAC_INTERP_SPMAP_DIST, YAC_INTERP_SPMAP_FRACAREA,
+      0.0, "src_area.nc", "src_cell_area", 7,
+      0.0, "tgt_area.nc", "tgt_cell_area", 9);
+
+    union yac_interp_stack_config_entry const * entry =
+      yac_interp_stack_config_get_entry(interp_stack, 0);
+    struct yac_interp_spmap_config const * default_cfg = NULL;
+    struct yac_spmap_overwrite_config const ** overwrite_cfgs = NULL;
+    yac_interp_stack_config_entry_get_spmap_ext(
+      entry, &default_cfg, &overwrite_cfgs);
+
+    struct yac_spmap_cell_area_config * src_cell_area_cfg =
+      yac_spmap_cell_area_config_file_new("src_area.nc", "src_cell_area", 7);
+    struct yac_spmap_cell_area_config * tgt_cell_area_cfg =
+      yac_spmap_cell_area_config_file_new("tgt_area.nc", "tgt_cell_area", 9);
+    struct yac_spmap_scale_config * ref_scale_cfg =
+      yac_spmap_scale_config_new(
+        YAC_INTERP_SPMAP_FRACAREA, src_cell_area_cfg, tgt_cell_area_cfg);
+    struct yac_interp_spmap_config * ref_default_cfg =
+      yac_interp_spmap_config_new(0.15, 0.45, YAC_INTERP_SPMAP_DIST, ref_scale_cfg);
+
+    if (yac_interp_spmap_config_compare(default_cfg, ref_default_cfg) != 0)
+      PUT_ERR("ERROR: unexpected file-based default spmap config");
+    if (overwrite_cfgs != NULL)
+      PUT_ERR("ERROR: unexpected overwrite configs for file-based spmap test");
+
+    yac_interp_spmap_config_delete(ref_default_cfg);
+    yac_spmap_scale_config_delete(ref_scale_cfg);
+    yac_spmap_cell_area_config_delete(src_cell_area_cfg);
+    yac_spmap_cell_area_config_delete(tgt_cell_area_cfg);
+    yac_interp_stack_config_delete(interp_stack);
+  }
 
   { // testing spmap interpolation generated from an interp_stack
 
@@ -674,7 +1082,7 @@ static void utest_check_compare_stacks(
   utest_check_compare_stacks_(a, b, configs_differ);
 }
 
-static void yac_interp_stack_config_add_spmap_(
+static void utest_interp_stack_config_add_spmap_(
   struct yac_interp_stack_config * interp_stack_config,
   double spread_distance, double max_search_distance,
   enum yac_interp_spmap_weight_type weight_type,
@@ -755,13 +1163,4 @@ static void yac_interp_stack_config_add_spmap_(
     PUT_ERR("ERROR in yac_interp_stack_config_entry_get_spmap");
   if (scale_type_ != scale_type)
     PUT_ERR("ERROR in yac_interp_stack_config_entry_get_spmap");
-}
-
-static void yac_interp_stack_config_add_spmap_ext_(
-  struct yac_interp_stack_config * interp_stack_config,
-  struct yac_interp_spmap_config * default_config,
-  struct yac_spmap_overwrite_config ** overwrite_configs) {
-
-  yac_interp_stack_config_add_spmap_ext(
-    interp_stack_config, default_config, overwrite_configs);
 }
