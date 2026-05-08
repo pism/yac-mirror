@@ -228,18 +228,18 @@ coupling:
           user_value: -1.0
     field: grid_northward_wind
   - src_component: src_comp
-    src_grid: [src_grid_1]
+    src_grid: src_grid_1
     tgt_component: tgt_comp
-    tgt_grid: [tgt_grid_1]
+    tgt_grid: tgt_grid_1
     coupling_period: 1
     interpolation:
       - fixed:
           user_value: nan
     field: multi_grid_field
   - src_component: src_comp
-    src_grid: [src_grid_2]
+    src_grid: src_grid_2
     tgt_component: tgt_comp
-    tgt_grid: [tgt_grid_2]
+    tgt_grid: tgt_grid_2
     coupling_period: 1
     interpolation:
       - fixed:
