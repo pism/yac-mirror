@@ -1205,13 +1205,6 @@ enum yac_interpolation_list yac_interp_stack_config_entry_get_type(
   return yac_interp_method_config_get_type(config);
 }
 
-void yac_interp_stack_config_entry_get(
-  union yac_interp_stack_config_entry const * interp_stack_entry,
-  struct yac_interp_method_config ** method_config) {
-
-  *method_config = interp_stack_entry->data.config;
-}
-
 void yac_interp_stack_config_entry_get_average(
   union yac_interp_stack_config_entry const * interp_stack_entry,
   enum yac_interp_avg_weight_type * reduction_type,
