@@ -202,7 +202,8 @@ CONTAINS
          weight_file = weight_file_name_dummy, mapping_side = 1, &
          scale_factor = 1.0d0, scale_summand = 0.0d0, &
          yaxt_exchanger_name = "irecv_isend", &
-         collection_indices = (/0/))
+         collection_indices = (/0/), &
+         weight_file_on_existing = YAC_WGT_ON_EXISTING_OVERWRITE)
     CALL yac_ffree_interp_stack_config(avg_interp)
 
     CALL yac_fset_config_output_file( &
@@ -237,7 +238,7 @@ CONTAINS
 
   SUBROUTINE comp2_main()
     IMPLICIT NONE
-    INTEGER :: yac_id, avg_interp, i, field_in(13)
+    INTEGER :: yac_id, avg_interp, i, field_in(15)
     CHARACTER (LEN=:), ALLOCATABLE :: config
 
     CALL yac_finit(yac_id)
@@ -292,14 +293,16 @@ CONTAINS
     field_in(3) = gen_field_nnn(yac_id)
     field_in(4) = gen_field_dnn(yac_id)
     field_in(5) = gen_field_rbf(yac_id)
-    field_in(6) = gen_field_conserv(yac_id)
-    field_in(7) = gen_field_spmap_yac(yac_id)
-    field_in(8) = gen_field_spmap_file(yac_id)
-    field_in(9) = gen_field_spmap_ext(yac_id)
-    field_in(10) = gen_field_hcsbb(yac_id)
-    field_in(11) = gen_field_user_file(yac_id)
-    field_in(12) = gen_field_fixed(yac_id)
-    field_in(13) = gen_field_creep(yac_id)
+    field_in(6) = gen_field_rbf_opts(yac_id)
+    field_in(7) = gen_field_conserv(yac_id)
+    field_in(8) = gen_field_spmap_yac(yac_id)
+    field_in(9) = gen_field_spmap_file(yac_id)
+    field_in(10) = gen_field_spmap_ext(yac_id)
+    field_in(11) = gen_field_hcsbb(yac_id)
+    field_in(12) = gen_field_user_file(yac_id)
+    field_in(13) = gen_field_user_file_opts(yac_id)
+    field_in(14) = gen_field_fixed(yac_id)
+    field_in(15) = gen_field_creep(yac_id)
 
     CALL yac_fenddef( &
       yac_id, YAC_YAML_EMITTER_DEFAULT_F, config)
@@ -340,7 +343,8 @@ CONTAINS
       YAC_TIME_UNIT_SECOND, field_id)
     CALL yac_fdef_couple( &
       yac_id, "comp1", "grid1", "OUT", "comp2", "grid2", field_name, &
-      "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack)
+      "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack, &
+      weight_file_on_existing = YAC_WGT_ON_EXISTING_OVERWRITE)
     CALL yac_ffree_interp_stack_config(interp_stack)
   END FUNCTION gen_field
 
@@ -392,6 +396,22 @@ CONTAINS
     CALL yac_fadd_interp_stack_config_rbf(interp_stack)
     gen_field_rbf = gen_field(yac_id, "rbf", interp_stack)
   END FUNCTION gen_field_rbf
+
+  FUNCTION gen_field_rbf_opts(yac_id)
+    USE yac_core, ONLY : YAC_INTERP_RBF_N_DEFAULT_F, &
+                         YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT_F, &
+                         YAC_INTERP_RBF_SCALE_DEFAULT_F
+    INTEGER, INTENT(IN) :: yac_id
+    INTEGER :: gen_field_rbf_opts
+    INTEGER :: interp_stack
+    CALL yac_fget_interp_stack_config(interp_stack)
+    CALL yac_fadd_interp_stack_config_rbf( &
+      interp_stack, &
+      n=INT(YAC_INTERP_RBF_N_DEFAULT_F), &
+      max_search_distance=YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT_F, &
+      scale=YAC_INTERP_RBF_SCALE_DEFAULT_F)
+    gen_field_rbf_opts = gen_field(yac_id, "rbf_opts", interp_stack)
+  END FUNCTION gen_field_rbf_opts
 
   FUNCTION gen_field_conserv(yac_id)
     INTEGER, INTENT(IN) :: yac_id
@@ -469,6 +489,19 @@ CONTAINS
       interp_stack, weight_file_name)
     gen_field_user_file = gen_field(yac_id, "user_file", interp_stack)
   END FUNCTION gen_field_user_file
+
+  FUNCTION gen_field_user_file_opts(yac_id)
+    USE yac, ONLY : YAC_FILE_MISSING_CONT, YAC_FILE_SUCCESS_STOP
+    INTEGER, INTENT(IN) :: yac_id
+    INTEGER :: gen_field_user_file_opts
+    INTEGER :: interp_stack
+    CALL yac_fget_interp_stack_config(interp_stack)
+    CALL yac_fadd_interp_stack_config_user_file( &
+      interp_stack, weight_file_name, &
+      on_missing_file=YAC_FILE_MISSING_CONT, &
+      on_success=YAC_FILE_SUCCESS_STOP)
+    gen_field_user_file_opts = gen_field(yac_id, "user_file_opts", interp_stack)
+  END FUNCTION gen_field_user_file_opts
 
   FUNCTION gen_field_fixed(yac_id)
     INTEGER, INTENT(IN) :: yac_id

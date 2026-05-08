@@ -261,6 +261,7 @@ AM_FCFLAGS = \
     $(FCPPINC)$(top_srcdir)/src/mci \
     $(FCMODINC)$(top_builddir)/tests/common \
     $(FCMODINC)$(top_builddir)/src/mci \
+    $(FCMODINC)$(top_builddir)/src/core \
     $(MPI_FCFLAGS) \
     $(YAXT_FCFLAGS)
 
