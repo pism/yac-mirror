@@ -1193,6 +1193,10 @@ module yac
 
   interface yac_fdef_points
 
+     !--------------------------------------------------------------
+     ! Interfaces for unnamed point definitions
+     !--------------------------------------------------------------
+
      subroutine yac_fdef_points_reg2d_real ( grid_id,       &
                                              nbr_points,    &
                                              location,      &
@@ -1332,6 +1336,166 @@ module yac
        integer, intent(out) :: point_id                        !< [OUT] point identifier
 
      end subroutine yac_fdef_points_reg2d_rot_dble
+
+     !--------------------------------------------------------------
+     ! Interfaces for named point definitions
+     !--------------------------------------------------------------
+
+     subroutine yac_fdef_points_reg2d_named_real ( grid_id,       &
+                                                   nbr_points,    &
+                                                   location,      &
+                                                   x_points_real, &
+                                                   y_points_real, &
+                                                   name,          &
+                                                   point_id )
+
+       integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points
+       integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
+       real, intent(in)     :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points in radians
+       real, intent(in)     :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points in radians
+       character(len=*), intent(in) :: name                 !< [IN]  name of the points
+       integer, intent(out) :: point_id                     !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_reg2d_named_real
+
+     subroutine yac_fdef_points_reg2d_named_dble ( grid_id,    &
+                                                   nbr_points, &
+                                                   location,   &
+                                                   x_points,   &
+                                                   y_points,   &
+                                                   name,       &
+                                                   point_id )
+
+       integer, intent(in)  :: grid_id                         !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)                   !< [IN]  number of points
+       integer, intent(in)  :: location                        !< [IN]  location, one of center/edge/vertex
+       double precision, intent(in) :: x_points(nbr_points(1)) !< [IN]  longitudes of points in radians
+       double precision, intent(in) :: y_points(nbr_points(2)) !< [IN]  latitudes of points in radians
+       character(len=*), intent(in) :: name                    !< [IN]  name of the points
+       integer, intent(out) :: point_id                        !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_reg2d_named_dble
+
+     subroutine yac_fdef_points_curve2d_named_real ( grid_id,       &
+                                                     nbr_points,    &
+                                                     location,      &
+                                                     x_points_real, &
+                                                     y_points_real, &
+                                                     name,          &
+                                                     point_id )
+
+       integer, intent(in)  :: grid_id              !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)        !< [IN]  number of points
+       integer, intent(in)  :: location             !< [IN]  location, one of center/edge/vertex
+       real, intent(in)     :: &
+         x_points_real(nbr_points(1),nbr_points(2)) !< [IN]  longitudes of points in radians
+       real, intent(in)     :: &
+         y_points_real(nbr_points(1),nbr_points(2)) !< [IN]  latitudes of points in radians
+       character(len=*), intent(in) :: name         !< [IN]  name of the points
+       integer, intent(out) :: point_id             !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_curve2d_named_real
+
+     subroutine yac_fdef_points_curve2d_named_dble ( grid_id,    &
+                                                     nbr_points, &
+                                                     location,   &
+                                                     x_points,   &
+                                                     y_points,   &
+                                                     name,       &
+                                                     point_id )
+
+       integer, intent(in)  :: grid_id         !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)   !< [IN]  number of points
+       integer, intent(in)  :: location        !< [IN]  location, one of center/edge/vertex
+       double precision, intent(in) :: &
+         x_points(nbr_points(1),nbr_points(2)) !< [IN]  longitudes of points in radians
+       double precision, intent(in) :: &
+         y_points(nbr_points(1),nbr_points(2)) !< [IN]  latitudes of points in radians
+       character(len=*), intent(in) :: name    !< [IN]  name of the points
+       integer, intent(out) :: point_id        !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_curve2d_named_dble
+
+     subroutine yac_fdef_points_unstruct_named_real ( grid_id,       &
+                                                      nbr_points,    &
+                                                      location,      &
+                                                      x_points_real, &
+                                                      y_points_real, &
+                                                      name,          &
+                                                      point_id )
+
+       integer, intent(in)  :: grid_id                   !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points                !< [IN]  number of points
+       integer, intent(in)  :: location                  !< [IN]  location, one of center/edge/vertex
+       real, intent(in)     :: x_points_real(nbr_points) !< [IN]  longitudes of points in radians
+       real, intent(in)     :: y_points_real(nbr_points) !< [IN]  latitudes of points in radians
+       character(len=*), intent(in) :: name              !< [IN]  name of the points
+       integer, intent(out) :: point_id                  !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_unstruct_named_real
+
+     subroutine yac_fdef_points_unstruct_named_dble ( grid_id,    &
+                                                      nbr_points, &
+                                                      location,   &
+                                                      x_points,   &
+                                                      y_points,   &
+                                                      name,       &
+                                                      point_id )
+
+       integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points                   !< [IN]  number of points
+       integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
+       double precision, intent(in) :: x_points(nbr_points) !< [IN]  longitudes of points in radians
+       double precision, intent(in) :: y_points(nbr_points) !< [IN]  latitudes of points in radians
+       character(len=*), intent(in) :: name                 !< [IN]  name of the points
+       integer, intent(out) :: point_id                     !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_unstruct_named_dble
+
+     subroutine yac_fdef_points_reg2d_rot_named_real ( grid_id,           &
+                                                       nbr_points,        &
+                                                       location,          &
+                                                       x_points_real,     &
+                                                       y_points_real,     &
+                                                       x_north_pole_real, &
+                                                       y_north_pole_real, &
+                                                       name,              &
+                                                       point_id )
+
+       integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points
+       integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
+       real, intent(in)     :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points in radians
+       real, intent(in)     :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points in radians
+       real, intent(in)     :: x_north_pole_real            !< [IN]  longitude of north pole in radians
+       real, intent(in)     :: y_north_pole_real            !< [IN]  latitude of north pole in radians
+       character(len=*), intent(in) :: name                 !< [IN]  name of the points
+       integer, intent(out) :: point_id                     !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_reg2d_rot_named_real
+
+     subroutine yac_fdef_points_reg2d_rot_named_dble ( grid_id,      &
+                                                       nbr_points,   &
+                                                       location,     &
+                                                       x_points,     &
+                                                       y_points,     &
+                                                       x_north_pole, &
+                                                       y_north_pole, &
+                                                       name,         &
+                                                       point_id )
+
+       integer, intent(in)  :: grid_id                         !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)                   !< [IN]  number of points
+       integer, intent(in)  :: location                        !< [IN]  location, one of center/edge/vertex
+       double precision, intent(in) :: x_points(nbr_points(1)) !< [IN]  longitudes of points in radians
+       double precision, intent(in) :: y_points(nbr_points(2)) !< [IN]  latitudes of points in radians
+       double precision, intent(in) :: x_north_pole            !< [IN]  longitude of north pole in radians
+       double precision, intent(in) :: y_north_pole            !< [IN]  latitude of north pole in radians
+       character(len=*), intent(in) :: name                    !< [IN]  name of the points
+       integer, intent(out) :: point_id                        !< [OUT] point identifier
+
+     end subroutine yac_fdef_points_reg2d_rot_named_dble
 
   end interface yac_fdef_points
 

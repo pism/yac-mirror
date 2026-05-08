@@ -26,6 +26,7 @@
   integer :: comp_id
   integer :: grid_id
   integer :: point_id
+  integer :: point_id_named
 
   integer, parameter :: nbr_vertices(2) = (/3,3/)
   integer, parameter :: nbr_cells(2) = (/2,2/)
@@ -114,6 +115,17 @@
   call test(point_id /= -99)
   call test(yac_fget_points_size(point_id) == product(nbr_vertices))
 
+  call yac_fdef_points ( grid_id,             &
+                         nbr_vertices,        &
+                         yac_location_corner, &
+                         x_vertices,          &
+                         y_vertices,          &
+                         "named_corners",    &
+                         point_id_named )
+
+  call test(point_id_named /= -99)
+  call test(yac_fget_points_size(point_id_named) == product(nbr_vertices))
+
   ! uniform unstructed 2d points
 
   call yac_fdef_points ( grid_id,           &
@@ -126,6 +138,17 @@
   call test(point_id /= -99)
   call test(yac_fget_points_size(point_id) == product(nbr_cells))
 
+  call yac_fdef_points ( grid_id,             &
+                         nbr_cells,           &
+                         yac_location_cell,   &
+                         x_cells_2d,          &
+                         y_cells_2d,          &
+                         "named_curve2d",     &
+                         point_id_named )
+
+  call test(point_id_named /= -99)
+  call test(yac_fget_points_size(point_id_named) == product(nbr_cells))
+
   ! unstructed points
 
   call yac_fdef_points ( grid_id,           &
@@ -137,6 +160,17 @@
 
   call test(point_id /= -99)
   call test(yac_fget_points_size(point_id) == nbr_edges)
+
+  call yac_fdef_points ( grid_id,             &
+                         nbr_edges,           &
+                         yac_location_edge,   &
+                         x_edges,             &
+                         y_edges,             &
+                         "named_unstruct",    &
+                         point_id_named )
+
+  call test(point_id_named /= -99)
+  call test(yac_fget_points_size(point_id_named) == nbr_edges)
 
   ! regular 2d rotatet points (cell points slightly rotated to the north)
 
@@ -151,6 +185,19 @@
 
   call test(point_id /= -99)
   call test(yac_fget_points_size(point_id) == product(nbr_cells))
+
+  call yac_fdef_points ( grid_id,             &
+                         nbr_cells,           &
+                         yac_location_cell,   &
+                         x_cells,             &
+                         y_cells,             &
+                         180.0_wp * YAC_RAD,  &
+                         89.7_wp * YAC_RAD,   &
+                         "named_rot",         &
+                         point_id_named )
+
+  call test(point_id_named /= -99)
+  call test(yac_fget_points_size(point_id_named) == product(nbr_cells))
 
   call yac_ffinalize ( )
 

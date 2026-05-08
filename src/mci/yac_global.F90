@@ -2180,6 +2180,428 @@ subroutine yac_fdef_points_reg2d_rot_dble ( grid_id,      &
 
 end subroutine yac_fdef_points_reg2d_rot_dble
 
+! ------------------------- def_points_named -------------------------
+
+subroutine yac_fdef_points_reg2d_named_real ( grid_id,       &
+                                              nbr_points,    &
+                                              location,      &
+                                              x_points_real, &
+                                              y_points_real, &
+                                              name,          &
+                                              point_id )
+
+  use yac, dummy => yac_fdef_points_reg2d_named_real
+
+  implicit none
+
+  integer, intent(in)  :: grid_id
+  integer, intent(in)  :: nbr_points(2)
+  integer, intent(in)  :: location
+  real, intent(in)     :: x_points_real(nbr_points(1))
+  real, intent(in)     :: y_points_real(nbr_points(2))
+  character(len=*), intent(in) :: name
+  integer, intent(out) :: point_id
+
+  double precision, allocatable :: x_points(:)
+  double precision, allocatable :: y_points(:)
+
+  allocate(x_points(nbr_points(1)))
+  allocate(y_points(nbr_points(2)))
+  x_points(:) = dble(x_points_real(:))
+  y_points(:) = dble(y_points_real(:))
+
+  call yac_fdef_points_reg2d_named_dble ( grid_id,    &
+                                          nbr_points, &
+                                          location,   &
+                                          x_points,   &
+                                          y_points,   &
+                                          name,       &
+                                          point_id )
+
+  deallocate(x_points)
+  deallocate(y_points)
+
+end subroutine yac_fdef_points_reg2d_named_real
+
+subroutine yac_fdef_points_reg2d_named_dble ( grid_id,    &
+                                              nbr_points, &
+                                              location,   &
+                                              x_points,   &
+                                              y_points,   &
+                                              name,       &
+                                              point_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use yac, dummy => yac_fdef_points_reg2d_named_dble
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_points_reg2d_named_c ( grid_id,      &
+                                                nbr_points,   &
+                                                location,     &
+                                                x_points,     &
+                                                y_points,     &
+                                                name,         &
+                                                point_id )    &
+           bind ( c, name='yac_cdef_points_reg2d_named' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double, c_char
+
+       integer ( kind=c_int ), value           :: grid_id
+       integer ( kind=c_int )                  :: nbr_points(2)
+       integer ( kind=c_int ), value           :: location
+       real    ( kind=c_double )               :: x_points(nbr_points(1))
+       real    ( kind=c_double )               :: y_points(nbr_points(2))
+       character ( kind=c_char ), dimension(*) :: name
+       integer ( kind=c_int )                  :: point_id
+
+     end subroutine yac_cdef_points_reg2d_named_c
+
+  end interface
+
+  integer, intent(in)  :: grid_id
+  integer, intent(in)  :: nbr_points(2)
+  integer, intent(in)  :: location
+  double precision, intent(in) :: x_points(nbr_points(1))
+  double precision, intent(in) :: y_points(nbr_points(2))
+  character(len=*), intent(in) :: name
+  integer, intent(out) :: point_id
+
+  YAC_CHECK_STRING_LEN ( "yac_fdef_points_reg2d_named_dble", name )
+
+  call yac_cdef_points_reg2d_named_c ( grid_id,                   &
+                                       nbr_points,                &
+                                       location,                  &
+                                       x_points,                  &
+                                       y_points,                  &
+                                       trim(name) // c_null_char, &
+                                       point_id )
+
+end subroutine yac_fdef_points_reg2d_named_dble
+
+subroutine yac_fdef_points_curve2d_named_real ( grid_id,       &
+                                                nbr_points,    &
+                                                location,      &
+                                                x_points_real, &
+                                                y_points_real, &
+                                                name,          &
+                                                point_id )
+
+  use yac, dummy => yac_fdef_points_curve2d_named_real
+
+  implicit none
+
+  integer, intent(in)  :: grid_id
+  integer, intent(in)  :: nbr_points(2)
+  integer, intent(in)  :: location
+  real, intent(in)     :: x_points_real(nbr_points(1),nbr_points(2))
+  real, intent(in)     :: y_points_real(nbr_points(1),nbr_points(2))
+  character(len=*), intent(in) :: name
+  integer, intent(out) :: point_id
+
+  double precision, allocatable :: x_points(:,:)
+  double precision, allocatable :: y_points(:,:)
+
+  allocate(x_points(nbr_points(1),nbr_points(2)))
+  allocate(y_points(nbr_points(1),nbr_points(2)))
+  x_points(:,:) = dble(x_points_real(:,:))
+  y_points(:,:) = dble(y_points_real(:,:))
+
+  call yac_fdef_points_curve2d_named_dble ( grid_id,    &
+                                            nbr_points, &
+                                            location,   &
+                                            x_points,   &
+                                            y_points,   &
+                                            name,       &
+                                            point_id )
+
+  deallocate(x_points)
+  deallocate(y_points)
+
+end subroutine yac_fdef_points_curve2d_named_real
+
+subroutine yac_fdef_points_curve2d_named_dble ( grid_id,    &
+                                                nbr_points, &
+                                                location,   &
+                                                x_points,   &
+                                                y_points,   &
+                                                name,       &
+                                                point_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use yac, dummy => yac_fdef_points_curve2d_named_dble
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_points_curve2d_named_c ( grid_id,    &
+                                                  nbr_points, &
+                                                  location,   &
+                                                  x_points,   &
+                                                  y_points,   &
+                                                  name,       &
+                                                  point_id )  &
+           bind ( c, name='yac_cdef_points_curve2d_named' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double, c_char
+
+       integer ( kind=c_int ), value           :: grid_id
+       integer ( kind=c_int )                  :: nbr_points(2)
+       integer ( kind=c_int ), value           :: location
+       real    ( kind=c_double )               :: x_points(nbr_points(1),nbr_points(2))
+       real    ( kind=c_double )               :: y_points(nbr_points(1),nbr_points(2))
+       character ( kind=c_char ), dimension(*) :: name
+       integer ( kind=c_int )                  :: point_id
+
+     end subroutine yac_cdef_points_curve2d_named_c
+
+  end interface
+
+  integer, intent(in)  :: grid_id
+  integer, intent(in)  :: nbr_points(2)
+  integer, intent(in)  :: location
+  double precision, intent(in) :: x_points(nbr_points(1),nbr_points(2))
+  double precision, intent(in) :: y_points(nbr_points(1),nbr_points(2))
+  character(len=*), intent(in) :: name
+  integer, intent(out) :: point_id
+
+  YAC_CHECK_STRING_LEN ( "yac_fdef_points_curve2d_named_dble", name )
+
+  call yac_cdef_points_curve2d_named_c ( grid_id,                   &
+                                         nbr_points,                &
+                                         location,                  &
+                                         x_points,                  &
+                                         y_points,                  &
+                                         trim(name) // c_null_char, &
+                                         point_id )
+
+end subroutine yac_fdef_points_curve2d_named_dble
+
+subroutine yac_fdef_points_unstruct_named_real ( grid_id,       &
+                                                 nbr_points,    &
+                                                 location,      &
+                                                 x_points_real, &
+                                                 y_points_real, &
+                                                 name,          &
+                                                 point_id )
+
+  use yac, dummy => yac_fdef_points_unstruct_named_real
+
+  implicit none
+
+  integer, intent(in)  :: grid_id
+  integer, intent(in)  :: nbr_points
+  integer, intent(in)  :: location
+  real, intent(in)     :: x_points_real(nbr_points)
+  real, intent(in)     :: y_points_real(nbr_points)
+  character(len=*), intent(in) :: name
+  integer, intent(out) :: point_id
+
+  double precision, allocatable :: x_points(:)
+  double precision, allocatable :: y_points(:)
+
+  allocate(x_points(nbr_points))
+  allocate(y_points(nbr_points))
+  x_points(:) = dble(x_points_real(:))
+  y_points(:) = dble(y_points_real(:))
+
+  call yac_fdef_points_unstruct_named_dble ( grid_id,    &
+                                             nbr_points, &
+                                             location,   &
+                                             x_points,   &
+                                             y_points,   &
+                                             name,       &
+                                             point_id )
+
+  deallocate(x_points)
+  deallocate(y_points)
+
+end subroutine yac_fdef_points_unstruct_named_real
+
+subroutine yac_fdef_points_unstruct_named_dble ( grid_id,    &
+                                                 nbr_points, &
+                                                 location,   &
+                                                 x_points,   &
+                                                 y_points,   &
+                                                 name,       &
+                                                 point_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use yac, dummy => yac_fdef_points_unstruct_named_dble
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_points_unstruct_named_c ( grid_id,      &
+                                                   nbr_points,   &
+                                                   location,     &
+                                                   x_points,     &
+                                                   y_points,     &
+                                                   name,         &
+                                                   point_id )    &
+           bind ( c, name='yac_cdef_points_unstruct_named' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double, c_char
+
+       integer ( kind=c_int ), value           :: grid_id
+       integer ( kind=c_int ), value           :: nbr_points
+       integer ( kind=c_int ), value           :: location
+       real    ( kind=c_double )               :: x_points(nbr_points)
+       real    ( kind=c_double )               :: y_points(nbr_points)
+       character ( kind=c_char ), dimension(*) :: name
+       integer ( kind=c_int )                  :: point_id
+
+     end subroutine yac_cdef_points_unstruct_named_c
+
+  end interface
+
+  integer, intent(in)  :: grid_id
+  integer, intent(in)  :: nbr_points
+  integer, intent(in)  :: location
+  double precision, intent(in) :: x_points(nbr_points)
+  double precision, intent(in) :: y_points(nbr_points)
+  character(len=*), intent(in) :: name
+  integer, intent(out) :: point_id
+
+  YAC_CHECK_STRING_LEN ( "yac_fdef_points_unstruct_named_dble", name )
+
+  call yac_cdef_points_unstruct_named_c ( grid_id,                   &
+                                          nbr_points,                &
+                                          location,                  &
+                                          x_points,                  &
+                                          y_points,                  &
+                                          trim(name) // c_null_char, &
+                                          point_id )
+
+end subroutine yac_fdef_points_unstruct_named_dble
+
+subroutine yac_fdef_points_reg2d_rot_named_real ( grid_id,           &
+                                                  nbr_points,        &
+                                                  location,          &
+                                                  x_points_real,     &
+                                                  y_points_real,     &
+                                                  x_north_pole_real, &
+                                                  y_north_pole_real, &
+                                                  name,              &
+                                                  point_id )
+
+  use yac, dummy => yac_fdef_points_reg2d_rot_named_real
+
+  implicit none
+
+  integer, intent(in)  :: grid_id
+  integer, intent(in)  :: nbr_points(2)
+  integer, intent(in)  :: location
+  real, intent(in)     :: x_points_real(nbr_points(1))
+  real, intent(in)     :: y_points_real(nbr_points(2))
+  real, intent(in)     :: x_north_pole_real
+  real, intent(in)     :: y_north_pole_real
+  character(len=*), intent(in) :: name
+  integer, intent(out) :: point_id
+
+  double precision, allocatable :: x_points(:)
+  double precision, allocatable :: y_points(:)
+  double precision :: x_north_pole
+  double precision :: y_north_pole
+
+  allocate(x_points(nbr_points(1)))
+  allocate(y_points(nbr_points(2)))
+  x_points(:) = dble(x_points_real(:))
+  y_points(:) = dble(y_points_real(:))
+  x_north_pole = dble(x_north_pole_real)
+  y_north_pole = dble(y_north_pole_real)
+
+  call yac_fdef_points_reg2d_rot_named_dble ( grid_id,      &
+                                              nbr_points,   &
+                                              location,     &
+                                              x_points,     &
+                                              y_points,     &
+                                              x_north_pole, &
+                                              y_north_pole, &
+                                              name,         &
+                                              point_id )
+
+  deallocate(x_points)
+  deallocate(y_points)
+
+end subroutine yac_fdef_points_reg2d_rot_named_real
+
+subroutine yac_fdef_points_reg2d_rot_named_dble ( grid_id,      &
+                                                  nbr_points,   &
+                                                  location,     &
+                                                  x_points,     &
+                                                  y_points,     &
+                                                  x_north_pole, &
+                                                  y_north_pole, &
+                                                  name,         &
+                                                  point_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use yac, dummy => yac_fdef_points_reg2d_rot_named_dble
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+
+     subroutine yac_cdef_points_reg2d_rot_named_c ( grid_id,      &
+                                                    nbr_points,   &
+                                                    location,     &
+                                                    x_points,     &
+                                                    y_points,     &
+                                                    x_north_pole, &
+                                                    y_north_pole, &
+                                                    name,         &
+                                                    point_id )    &
+           bind ( c, name='yac_cdef_points_reg2d_rot_named' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_double, c_char
+
+       integer ( kind=c_int ), value           :: grid_id
+       integer ( kind=c_int )                  :: nbr_points(2)
+       integer ( kind=c_int ), value           :: location
+       real    ( kind=c_double )               :: x_points(nbr_points(1))
+       real    ( kind=c_double )               :: y_points(nbr_points(2))
+       real    ( kind=c_double ), value        :: x_north_pole
+       real    ( kind=c_double ), value        :: y_north_pole
+       character ( kind=c_char ), dimension(*) :: name
+       integer ( kind=c_int )                  :: point_id
+
+     end subroutine yac_cdef_points_reg2d_rot_named_c
+
+  end interface
+
+  integer, intent(in)  :: grid_id
+  integer, intent(in)  :: nbr_points(2)
+  integer, intent(in)  :: location
+  double precision, intent(in) :: x_points(nbr_points(1))
+  double precision, intent(in) :: y_points(nbr_points(2))
+  double precision, intent(in) :: x_north_pole
+  double precision, intent(in) :: y_north_pole
+  character(len=*), intent(in) :: name
+  integer, intent(out) :: point_id
+
+  YAC_CHECK_STRING_LEN ( "yac_fdef_points_reg2d_rot_named_dble", name )
+
+  call yac_cdef_points_reg2d_rot_named_c ( grid_id,                   &
+                                           nbr_points,                &
+                                           location,                  &
+                                           x_points,                  &
+                                           y_points,                  &
+                                           x_north_pole,              &
+                                           y_north_pole,              &
+                                           trim(name) // c_null_char, &
+                                           point_id )
+
+end subroutine yac_fdef_points_reg2d_rot_named_dble
+
 ! ------------------------- def_grid -------------------------------
 
 !> Definition of a non-uniform unstructured grid (cells have
