@@ -496,8 +496,7 @@ static void utest_check_couple_config_no_delete(
    {.name = "grid2", .output_filename = NULL, .metadata = "grid2_meta"},
    {.name = "grid3", .output_filename = NULL, .metadata = NULL},
    {.name = "grid4", .output_filename = "debug_grid.nc", .metadata = NULL},
-   {.name = "src_grid_1", .output_filename = NULL, .metadata = NULL},
-   {.name = "src_grid_2", .output_filename = NULL, .metadata = NULL},
+   {.name = "src_grid", .output_filename = NULL, .metadata = NULL},
    {.name = "tgt_grid_1", .output_filename = NULL, .metadata = NULL},
    {.name = "tgt_grid_2", .output_filename = NULL, .metadata = NULL}};
   enum {REF_NUM_GRIDS = sizeof(ref_grid_data) / sizeof(ref_grid_data[0])};
@@ -686,13 +685,13 @@ static void utest_check_couple_config_no_delete(
    // field_idx = 17
    {.name = "multi_grid_field",
     .metadata = NULL,
-    .ref_comp_data_idx = 4,
+    .ref_comp_data_idx = 5,
     .ref_grid_data_idx = 5,
     .ref_couple_data_idx = 2,
     .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
     .timestep = "1",
     .collection_size = 1,
-    .role = YAC_EXCHANGE_TYPE_SOURCE},
+    .role = YAC_EXCHANGE_TYPE_TARGET},
    // field_idx = 18
    {.name = "multi_grid_field",
     .metadata = NULL,
@@ -703,17 +702,7 @@ static void utest_check_couple_config_no_delete(
     .timestep = "1",
     .collection_size = 1,
     .role = YAC_EXCHANGE_TYPE_TARGET},
-   // field_idx = 18
-   {.name = "multi_grid_field",
-    .metadata = NULL,
-    .ref_comp_data_idx = 5,
-    .ref_grid_data_idx = 7,
-    .ref_couple_data_idx = 2,
-    .frac_mask_value = YAC_FRAC_MASK_NO_VALUE,
-    .timestep = "1",
-    .collection_size = 1,
-    .role = YAC_EXCHANGE_TYPE_TARGET},
-   // field_idx = 20
+   // field_idx = 19
    {.name = "manual_field_coll_sel",
     .metadata = NULL,
     .ref_comp_data_idx = 0,
@@ -723,7 +712,7 @@ static void utest_check_couple_config_no_delete(
     .timestep = "60",
     .collection_size = 3,
     .role = YAC_EXCHANGE_TYPE_TARGET},
-   // field_idx = 21
+   // field_idx = 20
    {.name = "manual_field_coll_sel",
     .metadata = NULL,
     .ref_comp_data_idx = 2,
@@ -914,6 +903,27 @@ static void utest_check_couple_config_no_delete(
     .collection_selection = NULL,
     .use_raw_exchange = 1},
    {.ref_src_field_data_idx = 16,
+    .ref_tgt_field_data_idx = 17,
+    .interp_stack_config = NULL,
+    .mapping_on_source = 1,
+    .src_lag = 0,
+    .tgt_lag = 0,
+    .src_timestep = "1",
+    .tgt_timestep = "1",
+    .coupling_period = "1",
+    .coupling_period_operation = TIME_NONE,
+    .enforce_write_weight_file = 0,
+    .weight_file_name = "\0",
+    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
+    .scale_factor = 1.0,
+    .scale_summand = 0.0,
+    .num_src_mask_names = 0,
+    .src_mask_names = NULL,
+    .tgt_mask_name = NULL,
+    .yaxt_exchanger_name = NULL,
+    .collection_selection = NULL,
+    .use_raw_exchange = 0},
+   {.ref_src_field_data_idx = 16,
     .ref_tgt_field_data_idx = 18,
     .interp_stack_config = NULL,
     .mapping_on_source = 1,
@@ -934,29 +944,8 @@ static void utest_check_couple_config_no_delete(
     .yaxt_exchanger_name = NULL,
     .collection_selection = NULL,
     .use_raw_exchange = 0},
-   {.ref_src_field_data_idx = 17,
+   {.ref_src_field_data_idx = 20,
     .ref_tgt_field_data_idx = 19,
-    .interp_stack_config = NULL,
-    .mapping_on_source = 1,
-    .src_lag = 0,
-    .tgt_lag = 0,
-    .src_timestep = "1",
-    .tgt_timestep = "1",
-    .coupling_period = "1",
-    .coupling_period_operation = TIME_NONE,
-    .enforce_write_weight_file = 0,
-    .weight_file_name = "\0",
-    .weight_file_on_existing = YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
-    .scale_factor = 1.0,
-    .scale_summand = 0.0,
-    .num_src_mask_names = 0,
-    .src_mask_names = NULL,
-    .tgt_mask_name = NULL,
-    .yaxt_exchanger_name = NULL,
-    .collection_selection = NULL,
-    .use_raw_exchange = 0},
-   {.ref_src_field_data_idx = 21,
-    .ref_tgt_field_data_idx = 20,
     .interp_stack_config = NULL,
     .mapping_on_source = 0,
     .src_lag = 0,
@@ -1674,8 +1663,7 @@ static struct yac_couple_config *
   yac_couple_config_add_grid(couple_config, "grid2");
   yac_couple_config_add_grid(couple_config, "grid3");
   yac_couple_config_add_grid(couple_config, "grid4");
-  yac_couple_config_add_grid(couple_config, "src_grid_1");
-  yac_couple_config_add_grid(couple_config, "src_grid_2");
+  yac_couple_config_add_grid(couple_config, "src_grid");
   yac_couple_config_add_grid(couple_config, "tgt_grid_1");
   yac_couple_config_add_grid(couple_config, "tgt_grid_2");
 
@@ -1776,10 +1764,7 @@ static struct yac_couple_config *
     yac_time_to_ISO("50", C_SECOND), 5);
 
   yac_couple_config_add_component_field(
-    couple_config, "src_comp", "src_grid_1", "multi_grid_field",
-    yac_time_to_ISO("1", C_SECOND), 1);
-  yac_couple_config_add_component_field(
-    couple_config, "src_comp", "src_grid_2", "multi_grid_field",
+    couple_config, "src_comp", "src_grid", "multi_grid_field",
     yac_time_to_ISO("1", C_SECOND), 1);
   yac_couple_config_add_component_field(
     couple_config, "tgt_comp", "tgt_grid_1", "multi_grid_field",
@@ -1963,10 +1948,7 @@ static struct yac_couple_config * utest_generate_couple_config_from_YAML(
     couple_config, "DUMMY", "grid4", "manual_field_uncoupled_c",
     NULL, 2);
   yac_couple_config_add_component_field(
-    couple_config, "src_comp", "src_grid_1", "multi_grid_field",
-    yac_time_to_ISO("1", C_SECOND), 1);
-  yac_couple_config_add_component_field(
-    couple_config, "src_comp", "src_grid_2", "multi_grid_field",
+    couple_config, "src_comp", "src_grid", "multi_grid_field",
     yac_time_to_ISO("1", C_SECOND), 1);
   yac_couple_config_add_component_field(
     couple_config, "tgt_comp", "tgt_grid_1", "multi_grid_field",

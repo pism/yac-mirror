@@ -127,8 +127,10 @@ respective components are being ignored.
       tgt_grid: atmosphere_grid
     \endcode
 
-    If multiple source/target grids have the same coupling configuration, a\n
-    list of grid names can be provided.
+    The source grid entry accepts a single grid name.
+
+    If multiple target grids have the same coupling configuration, a\n
+    list of target grid names can be provided.
 
     \code{.yaml}
       tgt_grid: [atmosphere_grid_dom1, atmosphere_grid_dom2]
@@ -143,6 +145,8 @@ respective components are being ignored.
         component: atmosphere
         grid: [atmosphere_grid_dom1, atmosphere_grid_dom2]
     \endcode
+
+    For the source side, the map key `grid` accepts a single grid name.
 
   - **src_lag** (optional; default value: *0*)
 
