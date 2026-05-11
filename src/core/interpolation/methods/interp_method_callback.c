@@ -634,10 +634,10 @@ static struct yac_param *config_callback_get_param(
     (struct yac_interp_method_config_callback *)config;
 
   enum {
-    FUNC_COMPUTE_WEIGHTS_HAS_DEFAULT = 1,
-    FUNC_COMPUTE_WEIGHTS_ALLOW_NULL = 1,
+    FUNC_COMPUTE_WEIGHTS_HAS_DEFAULT = 0,
+    FUNC_COMPUTE_WEIGHTS_ALLOW_NULL = 0,
     FUNC_COMPUTE_WEIGHTS_ALLOW_EMPTY = 0,
-    FUNC_COMPUTE_WEIGHTS_IS_DEFINED = 1,
+    FUNC_COMPUTE_WEIGHTS_IS_DEFINED = 0,
   };
 
   struct yac_param *func_compute_weights_param =

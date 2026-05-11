@@ -193,13 +193,18 @@ int main(void) {
         PUT_ERR("yac_interp_method_config_get_param returned NULL");
 
       // check that default parameters report is_default == 1
-      // (YAC_USER_FILE contains parameters that have no default)
-      if (test_cases[i].type == YAC_USER_FILE) {
+      // (YAC_USER_FILE and YAC_USER_CALLBACK contain parameters that
+      //  have no default)
+      if (test_cases[i].type == YAC_USER_FILE ||
+          test_cases[i].type == YAC_USER_CALLBACK) {
         if (yac_param_is_default(param) != 0)
-          PUT_ERR("user_file config parameters should not be default");
+          PUT_ERR_F(
+            "%s config parameters should not be default", test_cases[i].name);
       } else {
         if (yac_param_is_default(param) != 1)
-          PUT_ERR("default config parameters should be in default state");
+          PUT_ERR_F(
+            "default config parameters of %s should be in default state",
+            test_cases[i].name);
       }
 
       // cleanup
@@ -236,6 +241,19 @@ int main(void) {
         PUT_ERR("pack/unpack roundtrip compare failed");
       free(sendbuf);
       free(recvbuf);
+
+      // check that generate produces a non-NULL method for all methods
+      // that do not require mandatory parameters
+      // (user_file needs a filename and user_callback needs a callback
+      //  function, so these are excluded)
+      if ((test_cases[i].type != YAC_USER_FILE) &&
+          (test_cases[i].type != YAC_USER_CALLBACK)) {
+        struct interp_method *stack[2] =
+          {yac_interp_method_config_generate(config), NULL};
+        if (stack[0] == NULL)
+          PUT_ERR("yac_interp_method_config_generate returned NULL");
+        yac_interp_method_delete(stack);
+      }
 
       // cleanup
       yac_interp_method_config_delete(unpacked);
