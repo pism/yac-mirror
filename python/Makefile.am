@@ -101,7 +101,6 @@ clean-local:
 	-rm -rf build yac.egg-info yac
 
 EXTRA_DIST = \
-    src/__init__.py \
     src/examples/__init__.py \
     src/examples/driver.py \
     src/examples/netcdf_reader.py \

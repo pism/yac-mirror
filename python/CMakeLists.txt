@@ -107,12 +107,13 @@ file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/yac)
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/yac/examples)
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/yac/utils)
 
-# Copy __init__.py files
+# Copy/Configure __init__.py files
 configure_file(
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/__init__.py
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/__init__.py.in
   ${CMAKE_CURRENT_BINARY_DIR}/yac/__init__.py
-  COPYONLY
+  @ONLY
 )
+
 configure_file(
   ${CMAKE_CURRENT_SOURCE_DIR}/src/examples/__init__.py
   ${CMAKE_CURRENT_BINARY_DIR}/yac/examples/__init__.py

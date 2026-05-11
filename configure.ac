@@ -1105,6 +1105,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
    AC_SUBST([ENABLE_MCI], [$enable_mci])
    AC_CONFIG_FILES([
      python/setup.py
+     python/yac/__init__.py:python/src/__init__.py.in
 ])])
 
 AC_CONFIG_FILES([
