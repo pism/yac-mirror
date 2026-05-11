@@ -637,8 +637,10 @@ static struct yac_param *config_callback_get_param(
     FUNC_COMPUTE_WEIGHTS_HAS_DEFAULT = 0,
     FUNC_COMPUTE_WEIGHTS_ALLOW_NULL = 0,
     FUNC_COMPUTE_WEIGHTS_ALLOW_EMPTY = 0,
-    FUNC_COMPUTE_WEIGHTS_IS_DEFINED = 0,
   };
+
+  int const is_defined_func_compute_weights =
+    (config_callback->config.func_compute_weights_key != NULL);
 
   struct yac_param *func_compute_weights_param =
     yac_param_str_new(
@@ -649,7 +651,7 @@ static struct yac_param *config_callback_get_param(
       FUNC_COMPUTE_WEIGHTS_ALLOW_EMPTY,
       YAC_MAX_ROUTINE_NAME_LENGTH,
       FUNC_COMPUTE_WEIGHTS_HAS_DEFAULT,
-      FUNC_COMPUTE_WEIGHTS_IS_DEFINED);
+      is_defined_func_compute_weights);
 
   struct yac_param *root_param_array[] =
     { func_compute_weights_param };
