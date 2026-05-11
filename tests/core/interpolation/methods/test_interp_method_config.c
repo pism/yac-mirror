@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "interpolation/methods/interp_method_config.h"
+#include "interpolation/methods/interp_method_dnn.h"
 #include "tests.h"
 #include "parameter/param.h"
 #include "geometry.h"
@@ -373,6 +374,80 @@ yac_interp_method_delete(stack);
       PUT_ERR("dnn oneof allowed selecting cell_area and fixed together");
 
     yac_param_delete(root_param);
+    yac_interp_method_config_delete(config);
+  }
+
+  { // Query default DNN configuration contents
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("dnn");
+    if (!config) PUT_ERR("dnn default_create failed");
+
+    // type must be YAC_DISTANCE_NEAREST_NEIGHBOR
+    if (yac_interp_method_config_get_type(config) !=
+        YAC_DISTANCE_NEAREST_NEIGHBOR)
+      PUT_ERR("dnn default config has wrong type");
+
+    struct yac_param *root = yac_interp_method_config_get_param(config);
+    if (!root) PUT_ERR("dnn get_param returned NULL");
+
+    // root must be a struct named "dnn"
+    if (yac_param_get_type(root) != YAC_PARAM_TYPE_STRUCT)
+      PUT_ERR("dnn root param type should be STRUCT");
+    if (strcmp(yac_param_get_name(root), "dnn") != 0)
+      PUT_ERR("dnn root param name should be 'dnn'");
+
+    // must have 4 subparams: weighted, gauss_scale, rbf_scale, search_distance
+    size_t count = 0;
+    if (yac_param_get_sub_count(root, &count) != 0)
+      PUT_ERR("dnn get_sub_count failed");
+    if (count != 4)
+      PUT_ERR("dnn root should have 4 subparams");
+
+    // weighted defaults to YAC_INTERP_DNN_WEIGHT_DEFAULT (DIST)
+    struct yac_param *weighted_param = NULL;
+    if (yac_param_get_sub_by_name(root, "weighted", &weighted_param) != 0
+        || !weighted_param)
+      PUT_ERR("dnn missing 'weighted' subparam");
+    int weighted_val = -1;
+    if (yac_param_get_scalar_int(weighted_param, &weighted_val) != 0)
+      PUT_ERR("dnn failed to read 'weighted' value");
+    if (weighted_val != YAC_INTERP_DNN_WEIGHT_DEFAULT)
+      PUT_ERR("dnn default 'weighted' value is wrong");
+    if (yac_param_is_default(weighted_param) != 1)
+      PUT_ERR("dnn 'weighted' should be at default");
+
+    // search_distance oneof defaults to cell_area
+    struct yac_param *sd_param = NULL;
+    if (yac_param_get_sub_by_name(root, "search_distance", &sd_param) != 0
+        || !sd_param)
+      PUT_ERR("dnn missing 'search_distance' subparam");
+
+    // the active branch must be cell_area
+    struct yac_param *cell_area_param = NULL;
+    if (yac_param_get_sub_by_name(sd_param, "cell_area", &cell_area_param) != 0
+        || !cell_area_param)
+      PUT_ERR("dnn default search_distance branch should be 'cell_area'");
+
+    // cell_area must hold YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA_DEFAULT
+    double cell_area_val = -1.0;
+    if (yac_param_get_scalar_dble(cell_area_param, &cell_area_val) != 0)
+      PUT_ERR("dnn failed to read 'cell_area' value");
+    if (cell_area_val != YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA_DEFAULT)
+      PUT_ERR("dnn default 'cell_area' scale value is wrong");
+    if (yac_param_is_default(cell_area_param) != 1)
+      PUT_ERR("dnn 'cell_area' should be at default");
+
+    // fixed branch must not be accessible (oneof exclusivity)
+    struct yac_param *fixed_param = NULL;
+    if (yac_param_get_sub_by_name(sd_param, "fixed", &fixed_param) == 0)
+      PUT_ERR("dnn default: 'fixed' branch should not be accessible "
+              "when 'cell_area' is active");
+
+    // entire default config must report is_default == 1
+    if (yac_param_is_default(root) != 1)
+      PUT_ERR("dnn root should report all-default");
+
+    yac_param_delete(root);
     yac_interp_method_config_delete(config);
   }
 

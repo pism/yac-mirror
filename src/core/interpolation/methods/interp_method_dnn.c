@@ -321,7 +321,8 @@ struct interp_method * yac_interp_method_dnn_new(
       "ERROR(yac_interp_method_dnn_new): "
       "unsupported value for search_distance (%lf), has to be in (0.0,PI]",
       config.search_distance->search_distance.fixed)
-    method->search_distance.fixed = config.search_distance->search_distance.fixed;
+    method->search_distance.fixed =
+      config.search_distance->search_distance.fixed;
     break;
     }
     case (YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA): {
@@ -331,7 +332,8 @@ struct interp_method * yac_interp_method_dnn_new(
         "ERROR(yac_interp_method_dnn_new): "
         "search_distance_scale must be positive (%lf)",
         config.search_distance->search_distance.scale)
-      method->search_distance.scale = config.search_distance->search_distance.scale;
+      method->search_distance.scale =
+        config.search_distance->search_distance.scale;
     }
   }
 
@@ -350,19 +352,19 @@ struct interp_method * yac_interp_method_dnn_new(
     }
     case(YAC_INTERP_DNN_WEIGHT_GAUSS): {
       YAC_ASSERT_F(
-        config.scale.gauss > 0.0,
+        config.gauss_scale > 0.0,
         "ERROR(yac_interp_method_dnn_new): "
-        "gauss_scale must be positive (%lf)", config.scale.gauss)
-      method->scale = config.scale.gauss;
+        "gauss_scale must be positive (%lf)", config.gauss_scale)
+      method->scale = config.gauss_scale;
       method->compute_weights = yac_interp_compute_weights_gauss;
       break;
     }
     case(YAC_INTERP_DNN_WEIGHT_RBF): {
       YAC_ASSERT_F(
-        config.scale.rbf > 0.0,
+        config.rbf_scale > 0.0,
         "ERROR(yac_interp_method_dnn_new): "
-        "rbf_scale must be positive (%lf)", config.scale.rbf)
-      method->scale = config.scale.rbf;
+        "rbf_scale must be positive (%lf)", config.rbf_scale)
+      method->scale = config.rbf_scale;
       method->compute_weights = yac_interp_compute_weights_rbf;
       break;
     }
@@ -453,10 +455,10 @@ static int config_dnn_compare(
       "ERROR(yac_interp_method_config_dnn_compare): "
       "invalid distance-nearest-neighbour search distance type");
     case YAC_INTERP_DNN_WEIGHT_GAUSS:
-      CHECK_DOUBLE(config.scale.gauss);
+      CHECK_DOUBLE(config.gauss_scale);
       break;
     case YAC_INTERP_DNN_WEIGHT_RBF:
-      CHECK_DOUBLE(config.scale.rbf);
+      CHECK_DOUBLE(config.rbf_scale);
       break;
     case YAC_INTERP_DNN_WEIGHT_AVG: {__attribute__((fallthrough));}
     case YAC_INTERP_DNN_WEIGHT_DIST:
@@ -535,10 +537,10 @@ static void config_dnn_pack(
       scale_value = 0.0;
       break;
     case YAC_INTERP_DNN_WEIGHT_GAUSS:
-      scale_value = config_dnn->config.scale.gauss;
+      scale_value = config_dnn->config.gauss_scale;
       break;
     case YAC_INTERP_DNN_WEIGHT_RBF:
-      scale_value = config_dnn->config.scale.rbf;
+      scale_value = config_dnn->config.rbf_scale;
       break;
   }
   yac_mpi_call(
@@ -730,7 +732,7 @@ static struct yac_param *config_dnn_get_param(
   struct yac_param *gauss_scale_param =
     yac_param_dble_new(
       "gauss_scale",
-      &config_dnn->config.scale.gauss,
+      &config_dnn->config.gauss_scale,
       YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
       gauss_scale_min, gauss_scale_max,
       SCALE_ALLOW_NAN, SCALE_ALLOW_INF,
@@ -742,7 +744,7 @@ static struct yac_param *config_dnn_get_param(
   struct yac_param *rbf_scale_param =
     yac_param_dble_new(
       "rbf_scale",
-      &config_dnn->config.scale.rbf,
+      &config_dnn->config.rbf_scale,
       YAC_INTERP_DNN_RBF_SCALE_DEFAULT,
       rbf_scale_min, rbf_scale_max,
       SCALE_ALLOW_NAN, SCALE_ALLOW_INF,
@@ -790,7 +792,8 @@ struct yac_interp_method_config *yac_interp_method_config_default_dnn_new(void) 
   config_dnn->config = (struct yac_interp_method_dnn_config){
     .type = YAC_INTERP_DNN_WEIGHT_DEFAULT,
     .search_distance = NULL,
-    .scale = {.gauss = YAC_INTERP_DNN_SCALE_DEFAULT},
+    .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
+    .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT,
   };
   return (struct yac_interp_method_config *)config_dnn;
 }
@@ -869,13 +872,16 @@ struct yac_interp_method_config *yac_interp_method_config_dnn_unpack(
         "ERROR(yac_interp_method_config_dnn_pack): invalid weight type");
     case YAC_INTERP_DNN_WEIGHT_AVG: {__attribute__((fallthrough));}
     case YAC_INTERP_DNN_WEIGHT_DIST:
-      config_dnn->config.scale.rbf = YAC_INTERP_DNN_DUMMY_SCALE;
+      config_dnn->config.gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT;
+      config_dnn->config.rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT;
       break;
     case YAC_INTERP_DNN_WEIGHT_GAUSS:
-      config_dnn->config.scale.gauss = scale_value;
+      config_dnn->config.gauss_scale = scale_value;
+      config_dnn->config.rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT;
       break;
     case YAC_INTERP_DNN_WEIGHT_RBF:
-      config_dnn->config.scale.rbf = scale_value;
+      config_dnn->config.gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT;
+      config_dnn->config.rbf_scale = scale_value;
       break;
   }
 

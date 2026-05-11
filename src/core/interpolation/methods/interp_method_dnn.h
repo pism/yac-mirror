@@ -71,12 +71,10 @@ struct yac_interp_method_dnn_config {
   //! weighting type
   enum yac_interp_dnn_weight_type type;
   struct yac_interp_method_dnn_config_search_distance * search_distance;
-  union {
-    //! scale factor for Gauss weighting
-    double gauss;
-    //! scale factor for RBF weighting
-    double rbf;
-  } scale;
+  //! scale factor for Gauss weighting
+  double gauss_scale;
+  //! scale factor for RBF weighting
+  double rbf_scale;
 };
 
 /**
