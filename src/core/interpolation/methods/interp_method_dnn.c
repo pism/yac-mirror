@@ -594,26 +594,34 @@ static struct yac_param *
     "ERROR(yac_interp_method_dnn_config_search_distance_build_param): "
     "search_distance is NULL")
 
+  struct yac_param * param = NULL;
+
   switch (search_distance->type) {
     YAC_UNREACHABLE_DEFAULT(
       "ERROR(yac_interp_method_dnn_config_search_distance_build_param): "
       "invalid search distance type");
     case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
-      return yac_param_distance_new(
-        "fixed",
-        &search_distance->search_distance.fixed,
-        YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED_DEFAULT,
-        0.0, M_PI - 0.000001,
-        FIXED_HAS_DEFAULT, FIXED_IS_DEFINED);
+      param =
+        yac_param_distance_new(
+          "fixed",
+          &search_distance->search_distance.fixed,
+          YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED_DEFAULT,
+          0.0, M_PI - 0.000001,
+          FIXED_HAS_DEFAULT, FIXED_IS_DEFINED);
+      break;
     case YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA:
-      return yac_param_dble_new(
-        "cell_area",
-        &search_distance->search_distance.scale,
-        YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA_DEFAULT,
-        0.0, DBL_MAX,
-        SCALE_ALLOW_NAN, SCALE_ALLOW_INF,
-        CELL_AREA_HAS_DEFAULT, CELL_AREA_IS_DEFINED);
+      param =
+        yac_param_dble_new(
+          "cell_area",
+          &search_distance->search_distance.scale,
+          YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA_DEFAULT,
+          0.0, DBL_MAX,
+          SCALE_ALLOW_NAN, SCALE_ALLOW_INF,
+          CELL_AREA_HAS_DEFAULT, CELL_AREA_IS_DEFINED);
+      break;
   }
+
+  return param;
 }
 
 static int config_dnn_search_distance_factory(
@@ -678,12 +686,8 @@ static int config_dnn_search_distance_factory(
         YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA_DEFAULT;
 
       break;
-    default: {
-      YAC_PARAM_ASSERT(
-        0, "ERROR(config_dnn_search_distance_factory): "
-        "invalid default search distance type %d",
-        type);
-      }
+    default:
+      YAC_PARAM_ASSERT(0, "%s is not a invalid search distance type", name);
       break;
   }
 

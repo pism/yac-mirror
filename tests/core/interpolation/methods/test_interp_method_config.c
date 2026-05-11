@@ -481,6 +481,34 @@ yac_interp_method_delete(stack);
     yac_interp_method_config_delete(config);
   }
 
+  { // Test invalid search distance type name for DNN
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("dnn");
+    if (!config) PUT_ERR("dnn_create failed");
+
+    struct yac_param *root_param =
+      yac_interp_method_config_get_param(config);
+    if (!root_param) PUT_ERR("dnn get_param returned NULL");
+
+    struct yac_param *search_distance_param = NULL;
+    if (yac_param_get_sub_by_name(
+          root_param, "search_distance", &search_distance_param) != 0)
+      PUT_ERR("dnn get_param missing 'search_distance' subparam");
+
+    // An invalid search distance type name should trigger the default branch
+    // of the switch in config_dnn_search_distance_factory and return an error.
+    struct yac_param *invalid_param = NULL;
+    if (yac_param_get_sub_by_name(
+          search_distance_param, "invalid_search_distance_type",
+          &invalid_param) == 0)
+      PUT_ERR(
+        "config_dnn_search_distance_factory accepted invalid search "
+        "distance type name");
+
+    yac_param_delete(root_param);
+    yac_interp_method_config_delete(config);
+  }
+
   { // Test default branch in spmap_cell_area_config_factory with invalid name
     struct yac_interp_method_config *config =
       yac_interp_method_config_default_from_name_new("spmap");
