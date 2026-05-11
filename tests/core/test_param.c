@@ -182,10 +182,10 @@ static void utest_oneof_param_interfaces(void) {
     if (!name || strcmp(name, param_name) != 0)
       PUT_ERR("oneof param get_name should return 'oneof_param'");
 
-    // is_default (should be false initially)
+    // is_default (undefined oneof counts as default)
     int ret = yac_param_is_default(param);
-    if (ret != 0)
-      PUT_ERR("oneof param is_default should be 0 (not default)");
+    if (ret != 1)
+      PUT_ERR("oneof param is_default should be 1 (default)");
 
     // get_sub_count (should always be 1)
     size_t count = 0;
@@ -285,10 +285,10 @@ static void utest_oneof_param_interfaces(void) {
       yac_param_oneof_new(
         param_name, oneof_factory, &created_obj, subparam, subparam_is_default);
 
-    // is_default (should be false initially because parameter is not yet set)
+    // is_default (undefined oneof counts as default)
     int ret = yac_param_is_default(param);
-    if (ret != 0)
-      PUT_ERR("oneof param is_default should be 0 (not default)");
+    if (ret != 1)
+      PUT_ERR("oneof param is_default should be 1 (default)");
 
     // Set active subparam to non-default value
     struct yac_param *bool_sub = NULL;

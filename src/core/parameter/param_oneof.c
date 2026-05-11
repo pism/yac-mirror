@@ -33,8 +33,8 @@ static int yac_param_oneof_is_default(
 
   const struct yac_param_oneof *self =
     (const struct yac_param_oneof *)param;
-  return (self->is_defined &&
-          self->is_default &&
+  return (!self->is_defined) ||
+         (self->is_default &&
           yac_param_is_default(self->subparam));
 }
 

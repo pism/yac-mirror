@@ -191,6 +191,18 @@ int main(void) {
         yac_interp_method_config_get_param(config);
       if (!param)
         PUT_ERR("yac_interp_method_config_get_param returned NULL");
+
+      // check that default parameters report is_default == 1
+      // (YAC_USER_FILE contains parameters that have no default)
+      if (test_cases[i].type == YAC_USER_FILE) {
+        if (yac_param_is_default(param) != 0)
+          PUT_ERR("user_file config parameters should not be default");
+      } else {
+        if (yac_param_is_default(param) != 1)
+          PUT_ERR("default config parameters should be in default state");
+      }
+
+      // cleanup
       yac_param_delete(param);
 
       // check that copying the config produces an identical config
