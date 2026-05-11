@@ -7,10 +7,6 @@
 @ENABLE_UTILS_FALSE@exit 77
 @ENABLE_PYTHON_BINDINGS_FALSE@exit 77
 
-# TODO this is only necessary because of a missdesigned python package
-# we should move yac to yac.mci or similar?!
-@ENABLE_MCI_FALSE@exit 77
-
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
 export PYTHONPATH
 
