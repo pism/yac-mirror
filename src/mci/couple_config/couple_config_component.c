@@ -145,70 +145,65 @@ static struct yac_dist_merge_vtable
      .free_data = yac_couple_config_component_free_};
 
 static void merge_fields(
-  struct yac_couple_config * couple_config, size_t comp_idx, MPI_Comm comm) {
+  struct yac_couple_config_component * components, size_t comp_idx,
+  struct yac_couple_config_couple * couples, size_t num_couples,
+  MPI_Comm comm) {
 
-  struct yac_couple_config_component * component =
-    couple_config->components + comp_idx;
+  struct yac_couple_config_component * component = components + comp_idx;
 
+  // Merge the fields of the component
   size_t * old_to_new_idx;
   yac_couple_config_fields_merge(
     &component->num_fields, &component->fields, comm, &old_to_new_idx);
 
-  for (size_t couple_idx = 0; couple_idx < couple_config->num_couples;
-       ++couple_idx) {
-    struct yac_couple_config_couple * couple =
-      couple_config->couples + couple_idx;
-    for (size_t field_couple_idx = 0;
-         field_couple_idx < couple->num_field_couples; ++field_couple_idx) {
-      struct yac_couple_config_field_couple * field_couple =
-        couple->field_couples + field_couple_idx;
-      if (field_couple->source.component_idx == comp_idx)
-        field_couple->source.field_idx =
-          old_to_new_idx[field_couple->source.field_idx];
-      if (field_couple->target.component_idx == comp_idx)
-        field_couple->target.field_idx =
-          old_to_new_idx[field_couple->target.field_idx];
-    }
-  }
+  // Update the field indices in the couples accordingly
+  yac_couple_config_couple_update_field_indices(
+    couples, num_couples, comp_idx, old_to_new_idx);
 
   free(old_to_new_idx);
 }
 
 void yac_couple_config_components_merge(
-  struct yac_couple_config * couple_config, MPI_Comm comm) {
+  struct yac_couple_config_component ** components, size_t * num_components,
+  struct yac_couple_config_couple * couples, size_t num_couples,
+  MPI_Comm comm) {
 
   size_t * old_to_new_idx;
-  void * p_components = couple_config->components;
+  void * p_components = *components;
 
+  // Merge the components of the couple_config
   yac_dist_merge(
-    &couple_config->num_components, &p_components,
-      sizeof(couple_config->components[0]),
+    num_components, &p_components,
+      sizeof((*components)[0]),
       comm, &dist_merge_vtable_component, &old_to_new_idx);
-  couple_config->components = p_components;
+  *components = p_components;
 
-  for (size_t couple_idx = 0; couple_idx < couple_config->num_couples;
+  // Update the component indices in the couples accordingly
+  for (size_t couple_idx = 0; couple_idx < num_couples;
        ++couple_idx) {
     struct yac_couple_config_couple * couple =
-      couple_config->couples + couple_idx;
+      couples + couple_idx;
     yac_couple_config_couple_update_component_indices(couple, old_to_new_idx);
   }
   free(old_to_new_idx);
 
-  for (size_t comp_idx = 0;
-       comp_idx < couple_config->num_components;
-       ++comp_idx)
-    merge_fields(couple_config, comp_idx, comm);
+  // Merge the fields of each component and update the field indices in
+  // the couples accordingly
+  for (size_t comp_idx = 0; comp_idx < *num_components; ++comp_idx) {
+    merge_fields(*components, comp_idx, couples, num_couples, comm);
+  }
 }
 
 void yac_couple_config_components_free(
-  struct yac_couple_config * couple_config) {
+  struct yac_couple_config_component ** components,
+  size_t * num_components) {
 
-  for (size_t i = 0; i < couple_config->num_components; ++i)
-    yac_couple_config_component_free(couple_config->components + i);
+  for (size_t i = 0; i < *num_components; ++i)
+    yac_couple_config_component_free((*components) + i);
 
-  free(couple_config->components);
-  couple_config->components = NULL;
-  couple_config->num_components = 0;
+  free(*components);
+  *components = NULL;
+  *num_components = 0;
 }
 
 /**

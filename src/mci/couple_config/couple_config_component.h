@@ -19,6 +19,8 @@ struct yac_couple_config_component {
   size_t num_fields;
 };
 
+struct yac_couple_config_couple;
+
 /**
  * Initialise a component with the given name and zero fields.
  *
@@ -31,10 +33,12 @@ void yac_couple_config_component_init(
 /**
  * Free all components and their dynamic data from a coupling configuration.
  *
- * @param[in,out] couple_config Coupling configuration.
+ * @param[in,out] components     Component array.
+ * @param[in,out] num_components Number of components.
  */
 void yac_couple_config_components_free(
-  struct yac_couple_config * couple_config);
+  struct yac_couple_config_component ** components,
+  size_t * num_components);
 
 /**
  * Set the metadata of a component.
@@ -48,11 +52,16 @@ void yac_couple_config_component_set_metadata_value(
 /**
  * Synchronize and merge all components (including their fields) across ranks
  * in the provided communicator.
- * @param[in,out] couple_config Coupling configuration.
- * @param[in]     comm          MPI communicator.
+ * @param[in,out] components     Component array.
+ * @param[in,out] num_components Number of components.
+ * @param[in,out] couples        Couple array.
+ * @param[in]     num_couples    Number of couples.
+ * @param[in]     comm           MPI communicator.
  */
 void yac_couple_config_components_merge(
-  struct yac_couple_config * couple_config, MPI_Comm comm);
+  struct yac_couple_config_component ** components, size_t * num_components,
+  struct yac_couple_config_couple * couples, size_t num_couples,
+  MPI_Comm comm);
 
 /**
  * Return the metadata for a field identified by grid index and field name.

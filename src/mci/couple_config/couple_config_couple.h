@@ -47,6 +47,18 @@ void yac_couple_config_couple_update_component_indices(
   size_t const * old_to_new_idx);
 
 /**
+ * Update field indices of a couple and all contained field couples.
+ *
+ * @param[in,out] couples         Array of couples.
+ * @param[in]     num_couples     Number of couples.
+ * @param[in]     comp_idx        Associated component index.
+ * @param[in]     old_to_new_idx  Mapping from old to new field index.
+ */
+void yac_couple_config_couple_update_field_indices(
+  struct yac_couple_config_couple * couples,
+  size_t num_couples, size_t comp_idx, size_t const * old_to_new_idx);
+
+/**
  * Free all couples and their dynamic data from a coupling configuration.
  *
  * @param[in,out] couple_config Coupling configuration.

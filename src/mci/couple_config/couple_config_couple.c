@@ -223,6 +223,26 @@ void yac_couple_config_couple_update_component_indices(
   }
 }
 
+void yac_couple_config_couple_update_field_indices(
+  struct yac_couple_config_couple * couples,
+  size_t num_couples, size_t comp_idx, size_t const * old_to_new_idx) {
+
+  for (size_t couple_idx = 0; couple_idx < num_couples; ++couple_idx) {
+    struct yac_couple_config_couple * couple = couples + couple_idx;
+    for (size_t field_couple_idx = 0;
+         field_couple_idx < couple->num_field_couples; ++field_couple_idx) {
+      struct yac_couple_config_field_couple * field_couple =
+        couple->field_couples + field_couple_idx;
+      if (field_couple->source.component_idx == comp_idx)
+        field_couple->source.field_idx =
+          old_to_new_idx[field_couple->source.field_idx];
+      if (field_couple->target.component_idx == comp_idx)
+        field_couple->target.field_idx =
+          old_to_new_idx[field_couple->target.field_idx];
+    }
+  }
+}
+
 size_t yac_couple_config_couples_append(
   struct yac_couple_config * couple_config,
   size_t component_idx_a, size_t component_idx_b) {
