@@ -52,22 +52,22 @@ int main(void) {
       PUT_ERR("grid_init: metadata must be NULL");
 
     // set output filename
-    yac_couple_config_grid_set_output_filename_value(grid, "weights.nc");
+    yac_couple_config_set_grid_output_filename_value(grid, "weights.nc");
     if (strcmp(grid->output_filename, "weights.nc"))
       PUT_ERR("set_output_filename_value: wrong value");
 
     // setting the same value again should work
-    yac_couple_config_grid_set_output_filename_value(grid, "weights.nc");
+    yac_couple_config_set_grid_output_filename_value(grid, "weights.nc");
     if (strcmp(grid->output_filename, "weights.nc"))
       PUT_ERR("set_output_filename_value: wrong value");
 
     // set metadata
-    yac_couple_config_grid_set_metadata_value(grid, "meta_a");
+    yac_couple_config_set_grid_metadata_value(grid, "meta_a");
     if (strcmp(grid->metadata, "meta_a"))
       PUT_ERR("set_metadata_value: wrong value");
 
     // setting the same value again should work
-    yac_couple_config_grid_set_metadata_value(grid, "meta_a");
+    yac_couple_config_set_grid_metadata_value(grid, "meta_a");
     if (strcmp(grid->metadata, "meta_a"))
       PUT_ERR("set_metadata_value: wrong value");
 

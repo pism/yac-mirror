@@ -52,8 +52,8 @@ int main(void) {
     if (components->num_fields != 0)
       PUT_ERR("component_append: num_fields must be zero");
 
-    yac_couple_config_component_set_metadata_value(components, "meta_comp_a");
-    yac_couple_config_component_set_metadata_value(components, "meta_comp_a");
+    yac_couple_config_set_component_metadata_value(components, "meta_comp_a");
+    yac_couple_config_set_component_metadata_value(components, "meta_comp_a");
     if (strcmp(components->metadata, "meta_comp_a"))
       PUT_ERR("set_metadata_value: wrong metadata value");
 
@@ -122,7 +122,7 @@ int main(void) {
       PUT_ERR("update_all_grid_idx: field grid index not remapped");
 
     yac_couple_config_component_append(&components, &num_components, "comp_b");
-    yac_couple_config_component_set_metadata_value(components + 1, "meta_comp_b");
+    yac_couple_config_set_component_metadata_value(components + 1, "meta_comp_b");
 
     yac_couple_config_components_free(&components, &num_components);
     if ((components != NULL) || (num_components != 0))
@@ -140,7 +140,7 @@ int main(void) {
       (comm_rank == 0) ? "comp_r0" : "comp_r1");
 
     if (comm_rank == 0)
-      yac_couple_config_component_set_metadata_value(
+      yac_couple_config_set_component_metadata_value(
         components + 0, "shared_component_metadata");
 
     yac_couple_config_component_update_or_append_field(

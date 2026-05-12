@@ -1505,7 +1505,7 @@ static void yaml_parse_output_grid(
   YAML_ASSERT_F(file_name, "missing file name for grid \"%s\"", grid_name);
 
   yac_couple_config_add_grid(couple_config, grid_name);
-  yac_couple_config_grid_set_output_filename(
+  yac_couple_config_set_grid_output_filename(
     couple_config, grid_name, file_name);
 }
 
@@ -2346,7 +2346,7 @@ static void yac_yaml_append_couple_field_nodes(
       couple_config, couple_idx, field_couple_idx));
 
   // add weight file name
-  if (yac_couple_config_enforce_write_weight_file(
+  if (yac_couple_config_get_enforce_write_weight_file(
         couple_config, couple_idx, field_couple_idx)) {
     yac_yaml_map_append_scalar(
       field_couple_node,
@@ -2371,7 +2371,7 @@ static void yac_yaml_append_couple_field_nodes(
       yaml_couple_keys, yaml_couple_keys_size, MAPPING_SIDE),
     yac_name_type_pair_get_name(
       mapping_sides, mapping_sides_size,
-       yac_couple_config_mapping_on_source(
+       yac_couple_config_get_mapping_on_source(
          couple_config, couple_idx, field_couple_idx)));
 
   // add scale factor
@@ -2536,7 +2536,7 @@ static fy_node_t yac_yaml_create_output_grids_node(
   size_t num_grids =
     yac_couple_config_get_num_grids(couple_config);
   for (size_t grid_idx = 0; grid_idx < num_grids; ++grid_idx)
-    if (yac_couple_config_grid_get_output_filename(
+    if (yac_couple_config_get_grid_output_filename(
           couple_config,
           yac_couple_config_get_grid_name(couple_config, grid_idx)) != NULL)
       ++num_output_grids;
@@ -2557,7 +2557,7 @@ static fy_node_t yac_yaml_create_output_grids_node(
       char const * grid_name =
         yac_couple_config_get_grid_name(couple_config, grid_idx);
       char const * file_name =
-        yac_couple_config_grid_get_output_filename(couple_config, grid_name);
+        yac_couple_config_get_grid_output_filename(couple_config, grid_name);
 
       if (file_name != NULL) {
         int appending_failed =
@@ -2734,7 +2734,7 @@ static fy_node_t yac_yaml_create_component_node(
   char const * component_name =
     yac_couple_config_get_component_name(couple_config, component_idx);
   char const * metadata =
-    yac_couple_config_component_get_metadata(couple_config, component_name);
+    yac_couple_config_get_component_metadata(couple_config, component_name);
   fy_node_t fields_node =
     yac_yaml_create_fields_node(
       document, couple_config, component_idx);
@@ -2794,7 +2794,7 @@ static fy_node_t yac_yaml_create_grid_node(
   char const * grid_name =
     yac_couple_config_get_grid_name(couple_config, grid_idx);
   char const * metadata =
-    yac_couple_config_grid_get_metadata(couple_config, grid_name);
+    yac_couple_config_get_grid_metadata(couple_config, grid_name);
 
   // add grid name
   yac_yaml_map_append_scalar(grid_node, "name", grid_name);

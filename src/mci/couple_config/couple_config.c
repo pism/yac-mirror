@@ -149,45 +149,45 @@ void yac_couple_config_add_component(
   yac_couple_config_add_component_(couple_config, name);
 }
 
-void yac_couple_config_component_set_metadata(
+void yac_couple_config_set_component_metadata(
   struct yac_couple_config * couple_config,
     char const * comp_name, const char* metadata) {
   struct yac_couple_config_component * component =
     yac_couple_config_get_component(couple_config, comp_name);
-  yac_couple_config_component_set_metadata_value(component, metadata);
+  yac_couple_config_set_component_metadata_value(component, metadata);
 }
 
-void yac_couple_config_grid_set_output_filename(
+void yac_couple_config_set_grid_output_filename(
   struct yac_couple_config * couple_config,
     char const * grid_name, const char* output_filename) {
   YAC_ASSERT(
     grid_name != NULL,
-    "ERROR(yac_couple_config_grid_set_output_filename): "
+    "ERROR(yac_couple_config_set_grid_output_filename): "
     "invalid grid_name (NULL is not allowed)");
   if(!yac_couple_config_contains_grid_name(couple_config, grid_name)) {
     yac_couple_config_add_grid(couple_config, grid_name);
   }
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  yac_couple_config_grid_set_output_filename_value(
+  yac_couple_config_set_grid_output_filename_value(
     couple_config->grids + grid_idx, output_filename);
 }
 
-void yac_couple_config_grid_set_metadata(
+void yac_couple_config_set_grid_metadata(
   struct yac_couple_config * couple_config,
     char const * grid_name, const char* metadata) {
   YAC_ASSERT(
     grid_name != NULL,
-    "ERROR(yac_couple_config_grid_set_metadata): "
+    "ERROR(yac_couple_config_set_grid_metadata): "
     "invalid grid_name (NULL is not allowed)");
   if(!yac_couple_config_contains_grid_name(couple_config, grid_name)) {
     yac_couple_config_add_grid(couple_config, grid_name);
   }
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  yac_couple_config_grid_set_metadata_value(
+  yac_couple_config_set_grid_metadata_value(
     couple_config->grids + grid_idx, metadata);
 }
 
-void yac_couple_config_field_set_metadata(
+void yac_couple_config_set_field_metadata(
   struct yac_couple_config * couple_config,
     const char* comp_name, const char * grid_name, const char* field_name,
     const char* metadata) {
@@ -199,21 +199,20 @@ void yac_couple_config_field_set_metadata(
     component, grid_idx, field_name, metadata);
 }
 
-const char* yac_couple_config_component_get_metadata(
-  struct yac_couple_config const * couple_config,
-    const char * comp_name) {
+const char* yac_couple_config_get_component_metadata(
+  struct yac_couple_config const * couple_config, const char * comp_name) {
   size_t comp_idx = yac_couple_config_get_component_idx(couple_config, comp_name);
   return couple_config->components[comp_idx].metadata;
 }
 
-const char* yac_couple_config_grid_get_output_filename(
+const char* yac_couple_config_get_grid_output_filename(
   struct yac_couple_config const * couple_config,
     const char * grid_name) {
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
   return couple_config->grids[grid_idx].output_filename;
 }
 
-const char* yac_couple_config_grid_get_metadata(
+const char* yac_couple_config_get_grid_metadata(
   struct yac_couple_config const * couple_config,
     const char * grid_name) {
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
@@ -245,15 +244,15 @@ const char* yac_couple_config_get_field_metadata(
     "ERROR(%s:%d:%s): invalid grid_idx", \
     __FILE__, __LINE__, (ROUTINE))
 
-static size_t yac_couple_config_component_add_field_(
+static size_t yac_couple_config_add_component_field_(
   struct yac_couple_config * couple_config,
   size_t comp_idx, size_t grid_idx, char const * field_name,
   char const * timestep, size_t collection_size) {
 
   CHECK_COMPONENT_IDX(
-    couple_config, comp_idx, "yac_couple_config_component_add_field_");
+    couple_config, comp_idx, "yac_couple_config_add_component_field_");
   CHECK_GRID_IDX(
-    couple_config, grid_idx, "yac_couple_config_component_add_field_");
+    couple_config, grid_idx, "yac_couple_config_add_component_field_");
 
   // check whether the field already exists
   struct yac_couple_config_component * component =
@@ -263,12 +262,12 @@ static size_t yac_couple_config_component_add_field_(
     component, field_name, grid_idx, timestep, collection_size);
 }
 
-void yac_couple_config_component_add_field(
+void yac_couple_config_add_component_field(
   struct yac_couple_config * couple_config, const char* component_name,
     const char* grid_name, const char* name, char const * timestep,
     size_t collection_size) {
 
-  yac_couple_config_component_add_field_(
+  yac_couple_config_add_component_field_(
     couple_config,
     yac_couple_config_get_component_idx(couple_config, component_name),
     yac_couple_config_get_grid_idx(couple_config, grid_name),
@@ -354,15 +353,15 @@ void yac_couple_config_get_couple_component_names(
         couple_config->couples[couple_idx].component_indices[i]].name;
 }
 
-int yac_couple_config_component_name_is_valid(
+int yac_couple_config_is_valid_component_name(
   struct yac_couple_config const * couple_config, char const * component_name) {
 
   YAC_ASSERT(
     component_name,
-    "ERROR(yac_couple_config_component_name_is_valid): component name is NULL")
+    "ERROR(yac_couple_config_is_valid_component_name): component name is NULL")
   YAC_ASSERT(
     strlen(component_name) <= YAC_MAX_CHARLEN,
-    "ERROR(yac_couple_config_component_name_is_valid): "
+    "ERROR(yac_couple_config_is_valid_component_name): "
     "component name is too long (maximum is YAC_MAX_CHARLEN)")
 
   for (size_t component_idx = 0; component_idx < couple_config->num_components;
@@ -591,12 +590,12 @@ int yac_couple_config_get_field_role(
   return field_role;
 }
 
-int yac_couple_config_field_is_valid(
+int yac_couple_config_is_valid_field(
   struct yac_couple_config const * couple_config,
   size_t component_idx, size_t field_idx) {
 
   CHECK_COMPONENT_IDX(
-    couple_config, component_idx, "yac_couple_config_field_is_valid");
+    couple_config, component_idx, "yac_couple_config_is_valid_field");
 
   struct yac_couple_config_component const * component =
     couple_config->components + component_idx;
@@ -626,12 +625,12 @@ struct yac_interp_stack_config * yac_couple_config_get_interp_stack(
     couple, field_couple_idx);
 }
 
-int yac_couple_config_mapping_on_source(
+int yac_couple_config_get_mapping_on_source(
   struct yac_couple_config const * couple_config,
   size_t couple_idx, size_t field_couple_idx) {
 
   CHECK_COUPLE_IDX(
-    couple_config, couple_idx, "yac_couple_config_mapping_on_source");
+    couple_config, couple_idx, "yac_couple_config_get_mapping_on_source");
 
   struct yac_couple_config_couple const * couple =
     couple_config->couples + couple_idx;
@@ -697,12 +696,12 @@ enum yac_reduction_type yac_couple_config_get_coupling_period_operation(
     couple, field_couple_idx);
 }
 
-int yac_couple_config_enforce_write_weight_file(
+int yac_couple_config_get_enforce_write_weight_file(
   struct yac_couple_config const * couple_config,
   size_t couple_idx, size_t field_couple_idx) {
 
   CHECK_COUPLE_IDX(
-    couple_config, couple_idx, "yac_couple_config_enforce_write_weight_file");
+    couple_config, couple_idx, "yac_couple_config_get_enforce_write_weight_file");
 
   struct yac_couple_config_couple const * couple =
     couple_config->couples + couple_idx;
@@ -1227,7 +1226,7 @@ void yac_couple_config_def_couple(
       src_grid_name, src_field_name);
 
   size_t const src_field_idx =
-    yac_couple_config_component_add_field_(
+    yac_couple_config_add_component_field_(
       couple_config, src_comp_idx, src_grid_idx,
       src_field_name, NULL, SIZE_MAX);
 
@@ -1249,7 +1248,7 @@ void yac_couple_config_def_couple(
       tgt_grid_name, tgt_field_name);
 
   size_t const tgt_field_idx =
-    yac_couple_config_component_add_field_(
+    yac_couple_config_add_component_field_(
       couple_config, tgt_comp_idx, tgt_grid_idx,
       tgt_field_name, NULL, SIZE_MAX);
 

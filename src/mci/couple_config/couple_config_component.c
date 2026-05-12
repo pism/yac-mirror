@@ -216,17 +216,17 @@ void yac_couple_config_components_free(
   *num_components = 0;
 }
 
-void yac_couple_config_component_set_metadata_value(
+void yac_couple_config_set_component_metadata_value(
   struct yac_couple_config_component * component, char const * metadata) {
 
   YAC_ASSERT_F(
     metadata != NULL,
-    "ERROR(yac_couple_config_component_set_metadata_value): "
+    "ERROR(yac_couple_config_set_component_metadata_value): "
     "invalid metadata for component \"%s\" (NULL is not allowed)",
     component->name);
   YAC_ASSERT_F(
     (component->metadata == NULL) || (!strcmp(component->metadata, metadata)),
-    "ERROR(yac_couple_config_component_set_metadata_value): "
+    "ERROR(yac_couple_config_set_component_metadata_value): "
     "metadata for component \"%s\" has already been set "
     "(\"%s\" != \"%s\")",
     component->name, component->metadata, metadata);
@@ -441,7 +441,7 @@ void yac_couple_config_component_set_field_metadata(
   struct yac_couple_config_field * field =
     yac_couple_config_component_get_field(component, grid_idx, field_name);
 
-  yac_couple_config_field_set_metadata_value(field, metadata);
+  yac_couple_config_set_field_metadata_value(field, metadata);
 }
 
 size_t yac_couple_config_component_update_or_append_field(

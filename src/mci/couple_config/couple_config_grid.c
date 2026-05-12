@@ -53,19 +53,19 @@ size_t yac_couple_config_grid_append(
   return grid_idx;
 }
 
-void yac_couple_config_grid_set_output_filename_value(
+void yac_couple_config_set_grid_output_filename_value(
   struct yac_couple_config_grid * grid,
   char const * output_filename) {
 
   YAC_ASSERT_F(
     output_filename != NULL,
-    "ERROR(yac_couple_config_grid_set_output_filename_value): "
+    "ERROR(yac_couple_config_set_grid_output_filename_value): "
     "invalid output filename for grid \"%s\" (NULL is not allowed)",
     grid->name);
   YAC_ASSERT_F(
     (grid->output_filename == NULL) ||
     (!strcmp(grid->output_filename, output_filename)),
-    "ERROR(yac_couple_config_grid_set_output_filename_value): "
+    "ERROR(yac_couple_config_set_grid_output_filename_value): "
     "output file name for grid \"%s\" has already been set "
     "(\"%s\" != \"%s\")",
     grid->name, grid->output_filename, output_filename);
@@ -74,18 +74,18 @@ void yac_couple_config_grid_set_output_filename_value(
     grid->output_filename = xstrdup(output_filename);
 }
 
-void yac_couple_config_grid_set_metadata_value(
+void yac_couple_config_set_grid_metadata_value(
   struct yac_couple_config_grid * grid,
   char const * metadata) {
 
   YAC_ASSERT_F(
     metadata != NULL,
-    "ERROR(yac_couple_config_grid_set_metadata_value): "
+    "ERROR(yac_couple_config_set_grid_metadata_value): "
     "invalid metadata for grid \"%s\" (NULL is not allowed)",
     grid->name);
   YAC_ASSERT_F(
     (grid->metadata == NULL) || (!strcmp(grid->metadata, metadata)),
-    "ERROR(yac_couple_config_grid_set_metadata_value): "
+    "ERROR(yac_couple_config_set_grid_metadata_value): "
     "metadata for grid \"%s\" has already been set "
     "(\"%s\" != \"%s\")",
     grid->name, grid->metadata, metadata);

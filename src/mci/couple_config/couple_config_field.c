@@ -72,17 +72,17 @@ void yac_couple_config_field_set_collection_size(
   }
 }
 
-void yac_couple_config_field_set_metadata_value(
+void yac_couple_config_set_field_metadata_value(
   struct yac_couple_config_field * field, char const * metadata) {
 
   YAC_ASSERT_F(
     metadata != NULL,
-    "ERROR(yac_couple_config_field_set_metadata_value): "
+    "ERROR(yac_couple_config_set_field_metadata_value): "
     "invalid metadata for field \"%s\" (NULL is not allowed)",
     field->name);
   YAC_ASSERT_F(
     (field->metadata == NULL) || (!strcmp(metadata, field->metadata)),
-    "ERROR(yac_couple_config_field_set_metadata_value): "
+    "ERROR(yac_couple_config_set_field_metadata_value): "
     "metadata for field \"%s\" has already been set "
     "(\"%s\" != \"%s\")",
     field->name, metadata, field->metadata);

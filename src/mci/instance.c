@@ -576,12 +576,12 @@ static struct src_field_config get_src_interp_config(
       yac_couple_config_get_interp_stack(
         couple_config, couple_idx, field_couple_idx),
     .weight_file_name =
-      (yac_couple_config_enforce_write_weight_file(
+      (yac_couple_config_get_enforce_write_weight_file(
          couple_config, couple_idx, field_couple_idx))?
         yac_couple_config_get_weight_file_name(
           couple_config, couple_idx, field_couple_idx):NULL,
     .weight_file_on_existing =
-      (yac_couple_config_enforce_write_weight_file(
+      (yac_couple_config_get_enforce_write_weight_file(
          couple_config, couple_idx, field_couple_idx))?
         yac_couple_config_get_weight_file_on_existing(
           couple_config, couple_idx, field_couple_idx):
@@ -1015,7 +1015,7 @@ static void get_output_grids(
   size_t num_grids = yac_couple_config_get_num_grids(couple_config);
   *output_grid_count = 0;
   for (size_t grid_idx = 0; grid_idx < num_grids; ++grid_idx)
-    if (yac_couple_config_grid_get_output_filename(
+    if (yac_couple_config_get_grid_output_filename(
           couple_config,
           yac_couple_config_get_grid_name(couple_config, grid_idx)) != NULL)
       ++*output_grid_count;
@@ -1028,7 +1028,7 @@ static void get_output_grids(
     char const * grid_name =
       yac_couple_config_get_grid_name(couple_config, grid_idx);
     char const * filename =
-      yac_couple_config_grid_get_output_filename(couple_config, grid_name);
+      yac_couple_config_get_grid_output_filename(couple_config, grid_name);
     if (filename != NULL) {
       struct yac_basic_grid * local_grid = NULL;
       for (size_t i = 0; (i < num_local_grids) && (local_grid == NULL); ++i)
@@ -1576,7 +1576,7 @@ struct coupling_field * yac_instance_add_field(
     timestep, comp_name, grid_name, field_name);
 
   // add field to coupling configuration
-  yac_couple_config_component_add_field(
+  yac_couple_config_add_component_field(
     couple_config, comp_name, grid_name, field_name,
     timestep, collection_size);
 

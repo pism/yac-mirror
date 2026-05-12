@@ -680,7 +680,7 @@ void yac_cset_grid_output_file_instance(
     filename != NULL,
     "ERROR(yac_cset_grid_output_file_instance): filename is NULL")
 
-  yac_couple_config_grid_set_output_filename(
+  yac_couple_config_set_grid_output_filename(
     yac_instance_get_couple_config(instance), gridname, filename);
 }
 
@@ -1461,7 +1461,7 @@ void yac_cdef_component_metadata_instance(int yac_instance_id,
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config = yac_instance_get_couple_config(instance);
-  yac_couple_config_component_set_metadata(couple_config, comp_name, metadata);
+  yac_couple_config_set_component_metadata(couple_config, comp_name, metadata);
 }
 
 void yac_cdef_component_metadata(const char* comp_name, const char* metadata) {
@@ -1475,7 +1475,7 @@ void yac_cdef_grid_metadata_instance(int yac_instance_id, const char* grid_name,
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config
     = yac_instance_get_couple_config(instance);
-  yac_couple_config_grid_set_metadata(couple_config, grid_name, metadata);
+  yac_couple_config_set_grid_metadata(couple_config, grid_name, metadata);
 }
 
 void yac_cdef_grid_metadata(const char* grid_name, const char* metadata) {
@@ -1489,7 +1489,7 @@ void yac_cdef_field_metadata_instance(int yac_instance_id, const char* comp_name
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config
     = yac_instance_get_couple_config(instance);
-  yac_couple_config_field_set_metadata(couple_config, comp_name, grid_name, field_name, metadata);
+  yac_couple_config_set_field_metadata(couple_config, comp_name, grid_name, field_name, metadata);
 }
 
 void yac_cdef_field_metadata(const char* comp_name, const char* grid_name,
@@ -1504,7 +1504,7 @@ const char* yac_cget_component_metadata_instance(int yac_instance_id,
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config = yac_instance_get_couple_config(instance);
-  return yac_couple_config_component_get_metadata(couple_config, comp_name);
+  return yac_couple_config_get_component_metadata(couple_config, comp_name);
 }
 
 const char* yac_cget_component_metadata(const char* comp_name) {
@@ -1517,7 +1517,7 @@ const char* yac_cget_grid_metadata_instance(int yac_instance_id,
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
   struct yac_couple_config * couple_config = yac_instance_get_couple_config(instance);
-  return yac_couple_config_grid_get_metadata(couple_config, grid_name);
+  return yac_couple_config_get_grid_metadata(couple_config, grid_name);
 }
 
 const char* yac_cget_grid_metadata(const char* grid_name) {
@@ -4560,7 +4560,7 @@ int yac_cget_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
   size_t nbr_comp_fields =
     yac_couple_config_get_num_fields(couple_config, comp_idx);
   for(size_t field_idx=0; field_idx<nbr_comp_fields; ++field_idx)
-    if(yac_couple_config_field_is_valid(couple_config, comp_idx, field_idx) &&
+    if(yac_couple_config_is_valid_field(couple_config, comp_idx, field_idx) &&
        !strcmp(
           grid_name,
           yac_couple_config_get_field_grid_name(
@@ -4687,7 +4687,7 @@ void yac_cget_field_names_instance ( int yac_instance_id,
 
   size_t nbr_comp_grid_fields = 0;
   for(size_t field_idx = 0; field_idx < nbr_comp_fields; ++field_idx) {
-    if(yac_couple_config_field_is_valid(couple_config, comp_idx, field_idx) &&
+    if(yac_couple_config_is_valid_field(couple_config, comp_idx, field_idx) &&
        !strcmp(
           grid_name,
           yac_couple_config_get_field_grid_name(

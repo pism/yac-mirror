@@ -44,7 +44,7 @@ for this project to ensure consistency, readability, and maintainability.
   _Example:_ `yac_cinit()`
 - Messages in `YAC_ASSERT(...)`, `YAC_ASSERT_F(...)`, and
   `YAC_FASSERT(...)` must start with `ERROR(function_name): ...`.
-  _Example:_ `"ERROR(yac_couple_config_component_add_field): ..."`
+  _Example:_ `"ERROR(yac_couple_config_add_component_field): ..."`
 
 \subsection style_C_coding_conventions C
 - Use `snake_case` per default (for naming variables, functions...).

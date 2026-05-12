@@ -58,7 +58,7 @@ void yac_couple_config_components_free(
  * @param[in,out] component Component.
  * @param[in]     metadata  Metadata string (NULL is not allowed).
  */
-void yac_couple_config_component_set_metadata_value(
+void yac_couple_config_set_component_metadata_value(
   struct yac_couple_config_component * component, char const * metadata);
 
 /**

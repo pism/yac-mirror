@@ -145,7 +145,7 @@ int main(int argc, char** argv) {
       yac_yaml_read_coupling(
         yac_instance_get_couple_config(instance), yaml_filename,
         YAC_YAML_PARSER_DEFAULT);
-      yac_couple_config_grid_set_output_filename(
+      yac_couple_config_set_grid_output_filename(
         yac_instance_get_couple_config(instance), "grid2", grid_filename);
       free(yaml_filename);
 

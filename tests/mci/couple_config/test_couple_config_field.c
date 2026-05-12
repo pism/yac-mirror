@@ -72,11 +72,11 @@ int main(void) {
       PUT_ERR("has_valid_definition: field with timestep and collection_size "
               "must be valid");
 
-    yac_couple_config_field_set_metadata_value(&field, "meta_temp");
+    yac_couple_config_set_field_metadata_value(&field, "meta_temp");
     if (strcmp(yac_couple_config_field_get_metadata(&field), "meta_temp"))
       PUT_ERR("set/get_metadata: wrong value");
     // idempotent re-set
-    yac_couple_config_field_set_metadata_value(&field, "meta_temp");
+    yac_couple_config_set_field_metadata_value(&field, "meta_temp");
     if (strcmp(yac_couple_config_field_get_metadata(&field), "meta_temp"))
       PUT_ERR("set_metadata (duplicate): wrong value");
 
@@ -151,7 +151,7 @@ int main(void) {
       "PT03H", 2);
 
     if (comm_rank == 0) {
-      yac_couple_config_field_set_metadata_value(&fields[0], "shared_meta");
+      yac_couple_config_set_field_metadata_value(&fields[0], "shared_meta");
       yac_couple_config_field_set_frac_mask_fallback_value(&fields[0], 0.5);
     }
 

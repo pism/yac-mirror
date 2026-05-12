@@ -43,7 +43,7 @@ size_t yac_couple_config_grid_append(
  * @param[in,out] grid            Grid.
  * @param[in]     output_filename Output filename.
  */
-void yac_couple_config_grid_set_output_filename_value(
+void yac_couple_config_set_grid_output_filename_value(
   struct yac_couple_config_grid * grid, char const * output_filename);
 
 /**
@@ -55,7 +55,7 @@ void yac_couple_config_grid_set_output_filename_value(
  * @param[in,out] grid     Grid.
  * @param[in]     metadata Metadata.
  */
-void yac_couple_config_grid_set_metadata_value(
+void yac_couple_config_set_grid_metadata_value(
   struct yac_couple_config_grid * grid, char const * metadata);
 
 /**

@@ -112,7 +112,7 @@ size_t yac_couple_config_field_get_collection_size(
  * @param[in,out] field     Field.
  * @param[in]     metadata  Metadata string (NULL is not allowed).
  */
-void yac_couple_config_field_set_metadata_value(
+void yac_couple_config_set_field_metadata_value(
   struct yac_couple_config_field * field, char const * metadata);
 
 /**
