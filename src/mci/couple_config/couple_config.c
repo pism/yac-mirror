@@ -545,49 +545,59 @@ int yac_couple_config_get_field_role(
   char const * component_name, char const * grid_name,
   char const * field_name) {
 
-  size_t const component_idx =
-    yac_couple_config_get_component_idx(couple_config, component_name);
-
   int field_role = YAC_EXCHANGE_TYPE_NONE;
 
+  // Try to fine a matching component.
+  size_t component_idx =
+    yac_couple_config_get_component_idx_unsafe(couple_config, component_name);
+
+  // If a matching component name was found, try to find a matching grid.
+  size_t grid_idx = SIZE_MAX;
+  if (component_idx != SIZE_MAX) {
+    grid_idx = yac_couple_config_get_grid_idx_unsafe(couple_config, grid_name);
+  }
+
+  // If a matching grid name was found, try to find a matching field.
   size_t field_idx = SIZE_MAX;
-  size_t const grid_idx =
-    yac_couple_config_get_grid_idx_unsafe(couple_config, grid_name);
   if (grid_idx != SIZE_MAX) {
     field_idx = yac_couple_config_get_field_idx_unsafe(
       couple_config, component_idx, grid_idx, field_name);
   }
 
-  if (field_idx == SIZE_MAX) return field_role;
+  // If a matching field was found,
+  // check all couples for a matching component/field index pair
+  if (field_idx != SIZE_MAX) {
 
-  size_t const nbr_couples = couple_config->num_couples;
+    size_t const nbr_couples = couple_config->num_couples;
+    for(size_t couple_idx = 0;
+        (couple_idx<nbr_couples) && (field_role == YAC_EXCHANGE_TYPE_NONE);
+        ++couple_idx)
+    {
+      struct yac_couple_config_couple * couple =
+        couple_config->couples + couple_idx;
 
-  for(size_t couple_idx = 0;
-      (couple_idx<nbr_couples) && (field_role == YAC_EXCHANGE_TYPE_NONE);
-      ++couple_idx)
-  {
-    struct yac_couple_config_couple * couple = couple_config->couples + couple_idx;
+      int const couple_has_component =
+        yac_couple_config_couple_has_component(couple, component_idx);
 
-    int const couple_has_component = yac_couple_config_couple_has_component(
-      couple, component_idx);
+      if(couple_has_component) {
 
-    if(couple_has_component) {
-      int const field_role_temp =
-        yac_couple_config_couple_get_field_role_from_field_idx(
-           couple, component_idx, field_idx);
+        int const field_role_temp =
+          yac_couple_config_couple_get_field_role_from_field_idx(
+            couple, component_idx, field_idx);
 
-      // Commented out to allow testing this "unhappy path" in
-      // tests/mci/test_couple_config.
-      //
-      // YAC_ASSERT_F(
-      //   field_role_temp != YAC_EXCHANGE_TYPE_INVALID,
-      //   "ERROR(yac_couple_config_get_field_role): "
-      //   "field cannot be source and target at the same time "
-      //   "(component: \"%s\" grid: \"%s\" field: \"%s\" "
-      //   "couple_idx: %zu)",
-      //   component_name, grid_name, field_name, couple_idx);
+        // Commented out to allow testing this "unhappy path" in
+        // tests/mci/test_couple_config.
+        //
+        // YAC_ASSERT_F(
+        //   field_role_temp != YAC_EXCHANGE_TYPE_INVALID,
+        //   "ERROR(yac_couple_config_get_field_role): "
+        //   "field cannot be source and target at the same time "
+        //   "(component: \"%s\" grid: \"%s\" field: \"%s\" "
+        //   "couple_idx: %zu)",
+        //   component_name, grid_name, field_name, couple_idx);
 
-      field_role = field_role_temp;
+        field_role = field_role_temp;
+      }
     }
   }
 
