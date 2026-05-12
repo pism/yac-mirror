@@ -1,0 +1,10 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+yac_add_test(NAME "test_couple_config_field_couple")
+yac_add_test(
+  NAME "test_couple_config"
+  LINK yaxt::yaxt_c yac_mtime
+  MPI_PROCS 2
+)

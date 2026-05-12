@@ -9,11 +9,6 @@ yac_add_test(NAME "test_mpi_abort_c")
 yac_add_test(NAME "test_abort" MPI_PROCS 2)
 
 yac_add_test(NAME "test_component_config" MPI_PROCS 8)
-yac_add_test(
-  NAME "test_couple_config"
-  LINK yaxt::yaxt_c yac_mtime
-  MPI_PROCS 2
-)
 yac_add_test(NAME "test_def_comps")
 yac_add_test(NAME "test_def_datetime")
 yac_add_test(NAME "test_def_grid_dble")
@@ -195,3 +190,5 @@ yac_add_test(
   LINK yaxt::yaxt_c tests_file_common yac_mtime
   MPI_PROCS 3
 )
+
+add_subdirectory(couple_config)

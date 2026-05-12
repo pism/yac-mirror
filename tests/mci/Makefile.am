@@ -1,3 +1,5 @@
+SUBDIRS = couple_config
+
 AM_TESTSUITE_SUMMARY_HEADER = ' for $(PACKAGE_STRING) ($(subdir))'
 if ENABLE_OPENMP
 AM_TESTS_ENVIRONMENT = OMP_NUM_THREADS=$${OMP_NUM_THREADS-1}; export OMP_NUM_THREADS;
@@ -18,7 +20,6 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 test_SCRIPTS_ = \
     test_abort.sh \
     test_component_config.sh \
-    test_couple_config.sh \
     test_def_comps.sh \
     test_def_datetime.sh \
     test_def_grid_dble.sh \
@@ -96,7 +97,6 @@ if TEST_MPI
 
 check_PROGRAMS += \
     test_component_config.x \
-    test_couple_config.x \
     test_dummy_coupling4_c.x \
     test_dummy_coupling5_c.x \
     test_dummy_coupling6_c.x \
@@ -235,8 +235,7 @@ test_def_mask.log: test_def_grid_real.log
 test_def_grid_real.log: test_def_grid_dble.log
 test_def_grid_dble.log: test_def_datetime.log
 test_def_datetime.log: test_def_comps.log
-test_def_comps.log: test_couple_config.log
-test_couple_config.log: test_component_config.log
+test_def_comps.log: test_component_config.log
 test_component_config.log: test_abort.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
