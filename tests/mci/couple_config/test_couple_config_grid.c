@@ -38,49 +38,77 @@ int main(void) {
   }
 
   { // init and setters
-    struct yac_couple_config_grid grid;
-    yac_couple_config_grid_init(&grid, "grid_a");
+    struct yac_couple_config_grid * grids = NULL;
+    size_t num_grids = 0;
+    yac_couple_config_grid_append(&grids, &num_grids, "grid_a");
+    struct yac_couple_config_grid * grid = grids;
 
     // check initial values
-    if (strcmp(grid.name, "grid_a"))
+    if (strcmp(grid->name, "grid_a"))
       PUT_ERR("grid_init: wrong name");
-    if (grid.output_filename != NULL)
+    if (grid->output_filename != NULL)
       PUT_ERR("grid_init: output_filename must be NULL");
-    if (grid.metadata != NULL)
+    if (grid->metadata != NULL)
       PUT_ERR("grid_init: metadata must be NULL");
 
     // set output filename
-    yac_couple_config_grid_set_output_filename_value(&grid, "weights.nc");
-    if (strcmp(grid.output_filename, "weights.nc"))
+    yac_couple_config_grid_set_output_filename_value(grid, "weights.nc");
+    if (strcmp(grid->output_filename, "weights.nc"))
       PUT_ERR("set_output_filename_value: wrong value");
 
     // setting the same value again should work
-    yac_couple_config_grid_set_output_filename_value(&grid, "weights.nc");
-    if (strcmp(grid.output_filename, "weights.nc"))
+    yac_couple_config_grid_set_output_filename_value(grid, "weights.nc");
+    if (strcmp(grid->output_filename, "weights.nc"))
       PUT_ERR("set_output_filename_value: wrong value");
 
     // set metadata
-    yac_couple_config_grid_set_metadata_value(&grid, "meta_a");
-    if (strcmp(grid.metadata, "meta_a"))
+    yac_couple_config_grid_set_metadata_value(grid, "meta_a");
+    if (strcmp(grid->metadata, "meta_a"))
       PUT_ERR("set_metadata_value: wrong value");
 
     // setting the same value again should work
-    yac_couple_config_grid_set_metadata_value(&grid, "meta_a");
-    if (strcmp(grid.metadata, "meta_a"))
+    yac_couple_config_grid_set_metadata_value(grid, "meta_a");
+    if (strcmp(grid->metadata, "meta_a"))
       PUT_ERR("set_metadata_value: wrong value");
 
     // free grid
-    yac_couple_config_grid_free(&grid);
+    yac_couple_config_grids_free(&grids, &num_grids);
+  }
+
+  { // append grids and deduplicate by name
+    struct yac_couple_config_grid * grids = NULL;
+    size_t num_grids = 0;
+
+    size_t idx_a_0 =
+      yac_couple_config_grid_append(&grids, &num_grids, "duplicate_grid");
+    size_t idx_a_1 =
+      yac_couple_config_grid_append(&grids, &num_grids, "duplicate_grid");
+
+    if ((num_grids != 1) || (idx_a_0 != idx_a_1))
+      PUT_ERR("grid_append: duplicate append must reuse existing entry");
+
+    size_t idx_b =
+      yac_couple_config_grid_append(&grids, &num_grids, "unique_grid");
+
+    if (num_grids != 2)
+      PUT_ERR("grid_append: unique append must increase number of grids");
+    if (idx_b == idx_a_0)
+      PUT_ERR("grid_append: unique append must return a new index");
+    if (strcmp(grids[idx_b].name, "unique_grid"))
+      PUT_ERR("grid_append: wrong grid name for unique append");
+
+    yac_couple_config_grids_free(&grids, &num_grids);
   }
 
   { // merge and grid-index update in components
-    size_t num_grids = 2;
-    struct yac_couple_config_grid * grids = malloc(num_grids * sizeof(*grids));
+    size_t num_grids = 0;
+    struct yac_couple_config_grid * grids = NULL;
 
     // initialize grids
     // rank 0: "shared", "r0"; rank 1: "shared", "r1"
-    yac_couple_config_grid_init(grids + 0, "shared");
-    yac_couple_config_grid_init(grids + 1, (comm_rank == 0) ? "r0" : "r1");
+    yac_couple_config_grid_append(&grids, &num_grids, "shared");
+    yac_couple_config_grid_append(
+      &grids, &num_grids, (comm_rank == 0) ? "r0" : "r1");
 
     // create two fields that reference the grids
     struct yac_couple_config_field fields[2] =

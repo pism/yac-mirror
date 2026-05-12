@@ -124,22 +124,9 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
 static size_t yac_couple_config_add_grid_(
   struct yac_couple_config * couple_config, char const * name) {
 
-  YAC_ASSERT(
-    name != NULL,
-    "ERROR(yac_couple_config_add_grid_): "
-    "invalid name (NULL is not allowed)")
-
-  for (size_t i = 0; i < couple_config->num_grids; ++i)
-    if (!strcmp(couple_config->grids[i].name, name)) return i;
-
-  size_t grid_idx = couple_config->num_grids;
-  couple_config->num_grids++;
-  couple_config->grids =
-    xrealloc(
-      couple_config->grids,
-      couple_config->num_grids * sizeof(*(couple_config->grids)));
-  yac_couple_config_grid_init(couple_config->grids + grid_idx, name);
-  return grid_idx;
+  return
+    yac_couple_config_grid_append(
+      &(couple_config->grids), &(couple_config->num_grids), name);
 }
 
 void yac_couple_config_add_grid(

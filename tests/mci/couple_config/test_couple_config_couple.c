@@ -98,12 +98,10 @@ int main(void) {
            (cfg.couples[0].component_indices[1] != 1)))
         PUT_ERR("couples_append: component indices not normalized");
 
-      cfg.num_grids = 1;
-      cfg.grids = malloc(cfg.num_grids * sizeof(*(cfg.grids)));
-      if (cfg.grids == NULL)
-        PUT_ERR("malloc failed for cfg.grids");
-      if (cfg.grids != NULL)
-        yac_couple_config_grid_init(cfg.grids + 0, "tgt_grid");
+      cfg.num_grids = 0;
+      cfg.grids = NULL;
+      yac_couple_config_grid_append(
+        &(cfg.grids), &(cfg.num_grids), "tgt_grid");
 
       cfg.num_components = 2;
       cfg.components = malloc(cfg.num_components * sizeof(*(cfg.components)));

@@ -267,9 +267,10 @@ int main(void) {
       1, NULL, 1.0, 0.0, YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
       0, NULL, NULL, NULL, NULL, 0);
 
-    struct yac_couple_config_grid grids[2];
-    yac_couple_config_grid_init(&grids[0], "grid_src");
-    yac_couple_config_grid_init(&grids[1], "grid_tgt");
+    struct yac_couple_config_grid * grids = NULL;
+    size_t num_grids = 0;
+    yac_couple_config_grid_append(&grids, &num_grids, "grid_src");
+    yac_couple_config_grid_append(&grids, &num_grids, "grid_tgt");
 
     struct yac_couple_config_field tgt_fields[1];
     tgt_fields[0].name = "temp";
@@ -295,7 +296,7 @@ int main(void) {
     couple_config.config_outputs = NULL;
     couple_config.num_config_outputs = 0;
     couple_config.grids = grids;
-    couple_config.num_grids = 2;
+    couple_config.num_grids = num_grids;
     couple_config.components = components;
     couple_config.num_components = 2;
     couple_config.couples = NULL;
@@ -320,6 +321,7 @@ int main(void) {
 
     yac_couple_config_field_couple_free(&field_couple);
     yac_interp_stack_config_delete(stack);
+    yac_couple_config_grids_free(&grids, &num_grids);
   }
 
   /* --------------------------------------------------------------------- */

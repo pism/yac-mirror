@@ -11,7 +11,13 @@
 #include "dist_merge.h"
 #include "utils_common.h"
 
-void yac_couple_config_grid_init(
+/**
+ * Initialize a yac_couple_config_grid.
+ *
+ * @param[in,out] grid Grid.
+ * @param[in]     name Grid name.
+ */
+static void yac_couple_config_grid_init(
   struct yac_couple_config_grid * grid, char const * name) {
 
   YAC_ASSERT(
@@ -22,6 +28,29 @@ void yac_couple_config_grid_init(
   grid->name = yac_string_dup(name);
   grid->output_filename = NULL;
   grid->metadata = NULL;
+}
+
+size_t yac_couple_config_grid_append(
+  struct yac_couple_config_grid ** grids, size_t * num_grids,
+  char const * name) {
+
+  YAC_ASSERT(
+    (grids != NULL) && (num_grids != NULL),
+    "ERROR(yac_couple_config_grid_append): invalid argument")
+
+  YAC_ASSERT(
+    name != NULL,
+    "ERROR(yac_couple_config_grid_append): invalid name (NULL is not allowed)")
+
+  for (size_t i = 0; i < *num_grids; ++i)
+    if (!strcmp((*grids)[i].name, name)) return i;
+
+  size_t grid_idx = *num_grids;
+  (*num_grids)++;
+  *grids = xrealloc(*grids, (*num_grids) * sizeof(**grids));
+  yac_couple_config_grid_init((*grids) + grid_idx, name);
+
+  return grid_idx;
 }
 
 void yac_couple_config_grid_set_output_filename_value(

@@ -19,13 +19,20 @@ struct yac_couple_config_grid {
 };
 
 /**
- * Initialize a yac_couple_config_grid.
+ * Append a grid by name if missing and return its index.
  *
- * @param[in,out] grid Grid.
- * @param[in]     name Grid name.
+ * If a grid with the same name already exists, its existing index is
+ * returned and no new grid is allocated.
+ *
+ * @param[in,out] grids     Grid array pointer.
+ * @param[in,out] num_grids Number of grids.
+ * @param[in]     name      Grid name.
+ *
+ * @return Grid index.
  */
-void yac_couple_config_grid_init(
-  struct yac_couple_config_grid * grid, char const * name);
+size_t yac_couple_config_grid_append(
+  struct yac_couple_config_grid ** grids, size_t * num_grids,
+  char const * name);
 
 /**
  * Set the output filename of a grid.
