@@ -116,25 +116,6 @@ static void yac_couple_config_component_free_(
   yac_couple_config_component_free(component);
 }
 
-void yac_couple_config_component_set_metadata_value(
-  struct yac_couple_config_component * component, char const * metadata) {
-
-  YAC_ASSERT_F(
-    metadata != NULL,
-    "ERROR(yac_couple_config_component_set_metadata_value): "
-    "invalid metadata for component \"%s\" (NULL is not allowed)",
-    component->name);
-  YAC_ASSERT_F(
-    (component->metadata == NULL) || (!strcmp(component->metadata, metadata)),
-    "ERROR(yac_couple_config_component_set_metadata_value): "
-    "metadata for component \"%s\" has already been set "
-    "(\"%s\" != \"%s\")",
-    component->name, component->metadata, metadata);
-
-  if (component->metadata == NULL)
-    component->metadata = xstrdup(metadata);
-}
-
 static struct yac_dist_merge_vtable
   dist_merge_vtable_component =
     {.get_pack_size = yac_couple_config_component_get_pack_size,
@@ -203,6 +184,25 @@ void yac_couple_config_components_free(
   free(*components);
   *components = NULL;
   *num_components = 0;
+}
+
+void yac_couple_config_component_set_metadata_value(
+  struct yac_couple_config_component * component, char const * metadata) {
+
+  YAC_ASSERT_F(
+    metadata != NULL,
+    "ERROR(yac_couple_config_component_set_metadata_value): "
+    "invalid metadata for component \"%s\" (NULL is not allowed)",
+    component->name);
+  YAC_ASSERT_F(
+    (component->metadata == NULL) || (!strcmp(component->metadata, metadata)),
+    "ERROR(yac_couple_config_component_set_metadata_value): "
+    "metadata for component \"%s\" has already been set "
+    "(\"%s\" != \"%s\")",
+    component->name, component->metadata, metadata);
+
+  if (component->metadata == NULL)
+    component->metadata = xstrdup(metadata);
 }
 
 /**
@@ -290,8 +290,7 @@ static size_t yac_couple_config_component_append_field(
   component->num_fields++;
   component->fields =
     xrealloc(
-      component->fields,
-      component->num_fields * sizeof(*component->fields));
+      component->fields, component->num_fields * sizeof(*component->fields));
   yac_couple_config_field_init(
     component->fields + field_idx, field_name, grid_idx,
     timestep, collection_size);
@@ -370,7 +369,8 @@ size_t yac_couple_config_component_get_field_collection_size_by_idx(
     component, field_idx,
     "yac_couple_config_component_get_field_collection_size_by_idx");
 
-  return component->fields[field_idx].collection_size;
+  return
+    yac_couple_config_field_get_collection_size(component->fields + field_idx);
 }
 
 double yac_couple_config_component_get_field_frac_mask_fallback_value_by_idx(
