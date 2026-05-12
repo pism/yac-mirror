@@ -7,7 +7,7 @@
 
 #include "yac_mpi_common.h"
 
-struct yac_couple_config;
+struct yac_couple_config_component;
 
 /**
  * Describes a grid in the coupling configuration.
@@ -58,18 +58,21 @@ void yac_couple_config_grid_set_metadata_value(
  * @param[in,out] num_grids Number of grids.
  */
 void yac_couple_config_grids_free(
-  struct yac_couple_config_grid ** grids,
-  size_t * num_grids);
+  struct yac_couple_config_grid ** grids, size_t * num_grids);
 
 /**
  * Synchronize and merge all grids across ranks and updates grid
  * indices in components accordingly.
  *
- * @param[in,out] couple_config Coupling configuration.
- * @param[in]     comm          MPI communicator.
+ * @param[in,out] grids          Grid array pointer.
+ * @param[in,out] num_grids      Number of grids.
+ * @param[in,out] components     Component array.
+ * @param[in]     num_components Number of components.
+ * @param[in]     comm           MPI communicator.
  */
 void yac_couple_config_grids_merge(
-  struct yac_couple_config * couple_config,
+  struct yac_couple_config_grid ** grids, size_t * num_grids,
+  struct yac_couple_config_component * components, size_t num_components,
   MPI_Comm comm);
 
 #endif // YAC_COUPLE_CONFIG_GRID_H

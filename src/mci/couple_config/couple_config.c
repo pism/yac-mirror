@@ -1370,7 +1370,9 @@ void yac_couple_config_sync(
   couple_config_sync_time(couple_config, comm);
 
   yac_couple_config_merge_config_output(couple_config, comm);
-  yac_couple_config_grids_merge(couple_config, comm);
+  yac_couple_config_grids_merge(
+    &couple_config->grids, &couple_config->num_grids,
+    couple_config->components, couple_config->num_components, comm);
   yac_couple_config_merge_components(couple_config, comm);
   yac_couple_config_merge_couples(couple_config, comm);
 

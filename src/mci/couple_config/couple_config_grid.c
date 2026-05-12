@@ -142,22 +142,26 @@ static struct yac_dist_merge_vtable
      .free_data = (void (*)(void *))yac_couple_config_grid_free};
 
 void yac_couple_config_grids_merge(
-  struct yac_couple_config * couple_config, MPI_Comm comm) {
+  struct yac_couple_config_grid ** grids,
+  size_t * num_grids,
+  struct yac_couple_config_component * components,
+  size_t num_components,
+  MPI_Comm comm) {
+
+  YAC_ASSERT(
+    (grids != NULL) && (num_grids != NULL),
+    "ERROR(yac_couple_config_grids_merge): invalid argument")
 
   size_t * old_to_new_idx;
-  void * p_grids = couple_config->grids;
+  void * p_grids = *grids;
   yac_dist_merge(
-    &couple_config->num_grids, &p_grids,
-      sizeof(couple_config->grids[0]),
-      comm, &dist_merge_vtable_grid, &old_to_new_idx);
-  couple_config->grids = p_grids;
+    num_grids, &p_grids, sizeof((*grids)[0]),
+    comm, &dist_merge_vtable_grid, &old_to_new_idx);
+  *grids = p_grids;
 
-  for (size_t comp_idx = 0; comp_idx < couple_config->num_components;
-       ++comp_idx) {
-    struct yac_couple_config_component * component =
-      couple_config->components + comp_idx;
+  for (size_t comp_idx = 0; comp_idx < num_components; ++comp_idx) {
     yac_couple_config_component_update_all_grid_idx(
-      component, old_to_new_idx);
+      components + comp_idx, old_to_new_idx);
   }
 
   free(old_to_new_idx);
