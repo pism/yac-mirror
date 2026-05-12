@@ -128,22 +128,6 @@ struct yac_couple_config_field * yac_couple_config_component_find_field(
   size_t grid_idx, char const * field_name);
 
 /**
- * Append a new field to a component.
- *
- * @param[in,out] component       Component to append to.
- * @param[in]     field_name      Field name.
- * @param[in]     grid_idx        Grid index.
- * @param[in]     timestep        Timestep string.
- * @param[in]     collection_size Collection size.
- *
- * @return Index of the appended field.
- */
-size_t yac_couple_config_component_append_field(
-  struct yac_couple_config_component * component,
-  char const * field_name, size_t grid_idx,
-  char const * timestep, size_t collection_size);
-
-/**
  * Set the metadata of a field identified by grid index and field name.
  *
  * @param[in,out] component  Component.

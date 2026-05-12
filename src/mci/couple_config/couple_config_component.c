@@ -270,7 +270,18 @@ size_t yac_couple_config_component_get_field_collection_size(
   return yac_couple_config_field_get_collection_size(field);
 }
 
-size_t yac_couple_config_component_append_field(
+/**
+ * Append a new field to a component.
+ *
+ * @param[in,out] component       Component to append to.
+ * @param[in]     field_name      Field name.
+ * @param[in]     grid_idx        Grid index.
+ * @param[in]     timestep        Timestep string.
+ * @param[in]     collection_size Collection size.
+ *
+ * @return Index of the appended field.
+ */
+static size_t yac_couple_config_component_append_field(
   struct yac_couple_config_component * component,
   char const * field_name, size_t grid_idx,
   char const * timestep, size_t collection_size) {
