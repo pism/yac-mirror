@@ -186,10 +186,10 @@ static void yac_couple_config_unpack_field(
     grid_idx_int >= 0,
     "ERROR(yac_couple_config_unpack_field): invalid number of grid_idx_int")
 
+  char * field_name = yac_string_unpack(buffer, buffer_size, position, comm);
   yac_couple_config_field_init(
-    field,
-    yac_string_unpack(buffer, buffer_size, position, comm),
-    (size_t)grid_idx_int, NULL, SIZE_MAX);
+    field, field_name, (size_t)grid_idx_int, NULL, SIZE_MAX);
+  free(field_name);
 }
 
 static int yac_couple_config_field_compare(void const * a_, void const * b_) {
