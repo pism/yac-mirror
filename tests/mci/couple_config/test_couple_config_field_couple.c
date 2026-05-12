@@ -268,12 +268,8 @@ int main(void) {
       0, NULL, NULL, NULL, NULL, 0);
 
     struct yac_couple_config_grid grids[2];
-    grids[0].name = "grid_src";
-    grids[0].metadata = NULL;
-    grids[0].output_filename = NULL;
-    grids[1].name = "grid_tgt";
-    grids[1].metadata = NULL;
-    grids[1].output_filename = NULL;
+    yac_couple_config_grid_init(&grids[0], "grid_src");
+    yac_couple_config_grid_init(&grids[1], "grid_tgt");
 
     struct yac_couple_config_field tgt_fields[1];
     tgt_fields[0].name = "temp";

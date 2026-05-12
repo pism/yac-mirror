@@ -19,6 +19,39 @@ struct yac_couple_config_grid {
 };
 
 /**
+ * Initialize a yac_couple_config_grid.
+ *
+ * @param[in,out] grid Grid.
+ * @param[in]     name Grid name.
+ */
+void yac_couple_config_grid_init(
+  struct yac_couple_config_grid * grid, char const * name);
+
+/**
+ * Set the output filename of a grid.
+ *
+ * The filename must not be NULL. If a filename is already set, it must match
+ * the provided value.
+ *
+ * @param[in,out] grid            Grid.
+ * @param[in]     output_filename Output filename.
+ */
+void yac_couple_config_grid_set_output_filename_value(
+  struct yac_couple_config_grid * grid, char const * output_filename);
+
+/**
+ * Set the metadata of a grid.
+ *
+ * Metadata must not be NULL. If metadata is already set, it must match
+ * the provided value.
+ *
+ * @param[in,out] grid     Grid.
+ * @param[in]     metadata Metadata.
+ */
+void yac_couple_config_grid_set_metadata_value(
+  struct yac_couple_config_grid * grid, char const * metadata);
+
+/**
  * Free all grids and their dynamic data from a coupling configuration.
  *
  * @param[in,out] couple_config Coupling configuration.
@@ -27,7 +60,8 @@ void yac_couple_config_grids_free_all(
   struct yac_couple_config * couple_config);
 
 /**
- * Synchronize and merge all grids across ranks.
+ * Synchronize and merge all grids across ranks and updates grid
+ * indices in components accordingly.
  *
  * @param[in,out] couple_config Coupling configuration.
  * @param[in]     comm          MPI communicator.

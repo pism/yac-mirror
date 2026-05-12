@@ -134,9 +134,7 @@ static size_t yac_couple_config_add_grid_(
     xrealloc(
       couple_config->grids,
       couple_config->num_grids * sizeof(*(couple_config->grids)));
-  couple_config->grids[grid_idx].name = yac_string_dup(name);
-  couple_config->grids[grid_idx].output_filename = NULL;
-  couple_config->grids[grid_idx].metadata = NULL;
+  yac_couple_config_grid_init(couple_config->grids + grid_idx, name);
   return grid_idx;
 }
 
@@ -192,19 +190,8 @@ void yac_couple_config_grid_set_output_filename(
   if(!yac_couple_config_contains_grid_name(couple_config, grid_name))
     yac_couple_config_add_grid(couple_config, grid_name);
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  YAC_ASSERT_F(
-    output_filename != NULL,
-    "ERROR(yac_couple_config_grid_set_output_filename): invalid output filename "
-    "for grid \"%s\" (NULL is not allowed)",
-    grid_name);
-  YAC_ASSERT_F(
-    (couple_config->grids[grid_idx].output_filename == NULL) ||
-    (!strcmp(couple_config->grids[grid_idx].output_filename, output_filename)),
-    "ERROR(yac_couple_config_grid_set_output_filename): output file name for grid "
-    "\"%s\" has already been set (\"%s\" != \"%s\")",
-    grid_name, couple_config->grids[grid_idx].output_filename, output_filename);
-  if (couple_config->grids[grid_idx].output_filename == NULL)
-    couple_config->grids[grid_idx].output_filename = xstrdup(output_filename);
+  yac_couple_config_grid_set_output_filename_value(
+    couple_config->grids + grid_idx, output_filename);
 }
 
 void yac_couple_config_grid_set_metadata(
@@ -213,9 +200,8 @@ void yac_couple_config_grid_set_metadata(
   if(!yac_couple_config_contains_grid_name(couple_config, grid_name))
     yac_couple_config_add_grid(couple_config, grid_name);
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  free(couple_config->grids[grid_idx].metadata);
-  couple_config->grids[grid_idx].metadata
-    = metadata==NULL?NULL:xstrdup(metadata);
+  yac_couple_config_grid_set_metadata_value(
+    couple_config->grids + grid_idx, metadata);
 }
 
 void yac_couple_config_field_set_metadata(

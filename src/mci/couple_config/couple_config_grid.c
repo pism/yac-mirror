@@ -9,6 +9,61 @@
 #include "yac_mpi_common.h"
 #include "yac_mpi_internal.h"
 #include "dist_merge.h"
+#include "utils_common.h"
+
+void yac_couple_config_grid_init(
+  struct yac_couple_config_grid * grid, char const * name) {
+
+  YAC_ASSERT(
+    (name != NULL) && (name[0] != '\0'),
+    "ERROR(yac_couple_config_grid_init): "
+    "invalid name (NULL or empty string is not allowed)")
+
+  grid->name = yac_string_dup(name);
+  grid->output_filename = NULL;
+  grid->metadata = NULL;
+}
+
+void yac_couple_config_grid_set_output_filename_value(
+  struct yac_couple_config_grid * grid,
+  char const * output_filename) {
+
+  YAC_ASSERT_F(
+    output_filename != NULL,
+    "ERROR(yac_couple_config_grid_set_output_filename_value): "
+    "invalid output filename for grid \"%s\" (NULL is not allowed)",
+    grid->name);
+  YAC_ASSERT_F(
+    (grid->output_filename == NULL) ||
+    (!strcmp(grid->output_filename, output_filename)),
+    "ERROR(yac_couple_config_grid_set_output_filename_value): "
+    "output file name for grid \"%s\" has already been set "
+    "(\"%s\" != \"%s\")",
+    grid->name, grid->output_filename, output_filename);
+
+  if (grid->output_filename == NULL)
+    grid->output_filename = xstrdup(output_filename);
+}
+
+void yac_couple_config_grid_set_metadata_value(
+  struct yac_couple_config_grid * grid,
+  char const * metadata) {
+
+  YAC_ASSERT_F(
+    metadata != NULL,
+    "ERROR(yac_couple_config_grid_set_metadata_value): "
+    "invalid metadata for grid \"%s\" (NULL is not allowed)",
+    grid->name);
+  YAC_ASSERT_F(
+    (grid->metadata == NULL) || (!strcmp(grid->metadata, metadata)),
+    "ERROR(yac_couple_config_grid_set_metadata_value): "
+    "metadata for grid \"%s\" has already been set "
+    "(\"%s\" != \"%s\")",
+    grid->name, grid->metadata, metadata);
+
+  if (grid->metadata == NULL)
+    grid->metadata = xstrdup(metadata);
+}
 
 static size_t yac_couple_config_get_grid_pack_size(
   void * grid_, MPI_Comm comm) {
@@ -37,10 +92,8 @@ static void yac_couple_config_unpack_grid(
   struct yac_couple_config_grid * grid =
     (struct yac_couple_config_grid *)grid_;
 
-  grid->name =
-    yac_string_unpack(buffer, buffer_size, position, comm);
-  grid->output_filename = NULL;
-  grid->metadata = NULL;
+  yac_couple_config_grid_init(
+    grid, yac_string_unpack(buffer, buffer_size, position, comm));
 }
 
 static int yac_couple_config_grid_compare(void const * a, void const * b) {
