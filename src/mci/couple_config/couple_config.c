@@ -187,6 +187,10 @@ void yac_couple_config_component_set_metadata(
 void yac_couple_config_grid_set_output_filename(
   struct yac_couple_config * couple_config,
     char const * grid_name, const char* output_filename) {
+  YAC_ASSERT(
+    grid_name != NULL,
+    "ERROR(yac_couple_config_grid_set_output_filename): "
+    "invalid grid_name (NULL is not allowed)");
   if(!yac_couple_config_contains_grid_name(couple_config, grid_name)) {
     yac_couple_config_add_grid(couple_config, grid_name);
   }
@@ -198,6 +202,10 @@ void yac_couple_config_grid_set_output_filename(
 void yac_couple_config_grid_set_metadata(
   struct yac_couple_config * couple_config,
     char const * grid_name, const char* metadata) {
+  YAC_ASSERT(
+    grid_name != NULL,
+    "ERROR(yac_couple_config_grid_set_metadata): "
+    "invalid grid_name (NULL is not allowed)");
   if(!yac_couple_config_contains_grid_name(couple_config, grid_name)) {
     yac_couple_config_add_grid(couple_config, grid_name);
   }
@@ -1275,15 +1283,29 @@ void yac_couple_config_def_couple(
   // check if definition of couple with given field as target is consistent
   // with previous definitions including this field
   if (orig_tgt_field_role == YAC_EXCHANGE_TYPE_TARGET) {
+
     // field may only be defined once as target. However, redefinition of an
     // already defined couple is allowed. So we need to check if the couple we
     // are trying to define is a redefinition.
     struct yac_couple_config_couple mask;
     yac_couple_config_couple_init(&mask, src_comp_idx, tgt_comp_idx);
-    struct yac_couple_config_couple * couple = yac_couple_config_couple_find(
-      couple_config->num_couples, couple_config->couples, &mask);
-    int const is_redefinition = yac_couple_config_couple_has_field_couple(
-      couple, src_comp_idx, src_field_idx, tgt_comp_idx, tgt_field_idx);
+    struct yac_couple_config_couple * couple =
+      yac_couple_config_couple_find(
+        couple_config->num_couples, couple_config->couples, &mask);
+
+    YAC_ASSERT_F(
+      couple != NULL,
+      "ERROR(yac_couple_config_couple_append_or_merge_field_couple): "
+      "Internal error. Trying to find couple for redefinition but it cannot be found. "
+       "(src_component_name: \"%s\" src_grid_name: \"%s\" src_field_name: \"%s\") "
+       "(tgt_component_name: \"%s\" tgt_grid_name: \"%s\" tgt_field_name: \"%s\")",
+       src_comp_name, src_grid_name, src_field_name,
+       tgt_comp_name, tgt_grid_name, tgt_field_name);
+
+    int const is_redefinition =
+      yac_couple_config_couple_has_field_couple(
+        couple, src_comp_idx, src_field_idx, tgt_comp_idx, tgt_field_idx);
+
     char const * _src_comp_name;
     char const * _src_grid_name;
     char const * _src_field_name;
