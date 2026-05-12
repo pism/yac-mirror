@@ -128,4 +128,16 @@ void yac_couple_config_field_set_frac_mask_fallback_value(
 size_t yac_couple_config_field_get_collection_size(
   struct yac_couple_config_field const * field);
 
+/**
+ * Check if a field has a valid definition.
+ *
+ * A field has a valid definition if it has a defined
+ * timestep and collection size.
+ *
+ * @param[in] field Field.
+ * @return Non-zero if the field has a valid definition.
+ */
+int yac_couple_config_field_has_valid_definition(
+  struct yac_couple_config_field const * field);
+
 #endif // COUPLE_CONFIG_FIELD_H

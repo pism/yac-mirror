@@ -358,8 +358,7 @@ int yac_couple_config_component_field_is_valid(
   struct yac_couple_config_field const * field =
     component->fields + field_idx;
 
-  return (field->collection_size != SIZE_MAX) &&
-         (field->timestep != NULL);
+  return yac_couple_config_field_has_valid_definition(field);
 }
 
 size_t yac_couple_config_component_get_field_collection_size_by_idx(

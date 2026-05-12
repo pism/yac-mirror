@@ -380,3 +380,10 @@ struct yac_couple_config_field * yac_couple_config_field_find(
 
   return found_field;
 }
+
+int yac_couple_config_field_has_valid_definition(
+  struct yac_couple_config_field const * field) {
+
+  return
+    (field->collection_size != SIZE_MAX) && (field->timestep != NULL);
+}
