@@ -164,12 +164,16 @@ void yac_couple_config_merge_grids(
 }
 
 void yac_couple_config_grids_free_all(
-  struct yac_couple_config * couple_config) {
+  struct yac_couple_config_grid ** grids, size_t * num_grids) {
 
-  for (size_t i = 0; i < couple_config->num_grids; ++i)
-    yac_couple_config_grid_free(couple_config->grids + i);
+  YAC_ASSERT(
+    (grids != NULL) && (num_grids != NULL),
+    "ERROR(yac_couple_config_grids_free_all): invalid argument")
 
-  free(couple_config->grids);
-  couple_config->grids = NULL;
-  couple_config->num_grids = 0;
+  for (size_t i = 0; i < *num_grids; ++i)
+    yac_couple_config_grid_free((*grids) + i);
+
+  free(*grids);
+  *grids = NULL;
+  *num_grids = 0;
 }

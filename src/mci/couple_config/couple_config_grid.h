@@ -52,12 +52,14 @@ void yac_couple_config_grid_set_metadata_value(
   struct yac_couple_config_grid * grid, char const * metadata);
 
 /**
- * Free all grids and their dynamic data from a coupling configuration.
+ * Free all grids and their dynamic data.
  *
- * @param[in,out] couple_config Coupling configuration.
+ * @param[in,out] grids     Grid array pointer.
+ * @param[in,out] num_grids Number of grids.
  */
 void yac_couple_config_grids_free_all(
-  struct yac_couple_config * couple_config);
+  struct yac_couple_config_grid ** grids,
+  size_t * num_grids);
 
 /**
  * Synchronize and merge all grids across ranks and updates grid
