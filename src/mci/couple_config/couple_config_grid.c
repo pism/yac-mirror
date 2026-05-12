@@ -123,7 +123,7 @@ static void yac_couple_config_grid_merge(
   yac_couple_config_sync_string("grid metadata", (char **)&(a->metadata), comm);
 }
 
-static void yac_couple_config_grid_free(struct yac_couple_config_grid * grid) {
+void yac_couple_config_grid_free(struct yac_couple_config_grid * grid) {
   free((void*)grid->name);
   grid->name = NULL;
   free((void*)grid->output_filename);

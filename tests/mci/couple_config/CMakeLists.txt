@@ -7,6 +7,10 @@ yac_add_test(
   MPI_PROCS 2
 )
 yac_add_test(
+  NAME "test_couple_config_grid"
+  MPI_PROCS 2
+)
+yac_add_test(
   NAME "test_couple_config"
   LINK yaxt::yaxt_c yac_mtime
   MPI_PROCS 2

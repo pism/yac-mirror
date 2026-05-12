@@ -52,6 +52,13 @@ void yac_couple_config_grid_set_metadata_value(
   struct yac_couple_config_grid * grid, char const * metadata);
 
 /**
+ * Free a grid and its dynamic data.
+ *
+ * @param[in,out] grid Grid.
+ */
+void yac_couple_config_grid_free(struct yac_couple_config_grid * grid);
+
+/**
  * Free all grids and their dynamic data.
  *
  * @param[in,out] grids     Grid array pointer.
