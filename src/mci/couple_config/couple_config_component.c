@@ -301,8 +301,9 @@ struct yac_couple_config_field * yac_couple_config_component_find_field(
     .collection_size = 0,
   };
 
-  return yac_couple_config_field_find(
-    component->num_fields, component->fields, &search_field);
+  return
+    yac_couple_config_field_find(
+      component->num_fields, component->fields, &search_field);
 }
 
 #define CHECK_FIELD_IDX(COMPONENT, FIELD_IDX, ROUTINE) \
@@ -312,8 +313,7 @@ struct yac_couple_config_field * yac_couple_config_component_find_field(
     __FILE__, __LINE__, (ROUTINE))
 
 char const * yac_couple_config_component_get_field_name(
-  struct yac_couple_config_component const * component,
-  size_t field_idx) {
+  struct yac_couple_config_component const * component, size_t field_idx) {
 
   CHECK_FIELD_IDX(
     component, field_idx, "yac_couple_config_component_get_field_name");
@@ -322,8 +322,7 @@ char const * yac_couple_config_component_get_field_name(
 }
 
 size_t yac_couple_config_component_get_field_grid_idx(
-  struct yac_couple_config_component const * component,
-  size_t field_idx) {
+  struct yac_couple_config_component const * component, size_t field_idx) {
 
   CHECK_FIELD_IDX(
     component, field_idx, "yac_couple_config_component_get_field_grid_idx");
@@ -364,10 +363,9 @@ size_t yac_couple_config_component_get_field_collection_size_by_idx(
   return component->fields[field_idx].collection_size;
 }
 
-double
-  yac_couple_config_component_get_field_frac_mask_fallback_value_by_idx(
-    struct yac_couple_config_component const * component,
-    size_t field_idx) {
+double yac_couple_config_component_get_field_frac_mask_fallback_value_by_idx(
+  struct yac_couple_config_component const * component,
+  size_t field_idx) {
 
   CHECK_FIELD_IDX(
     component, field_idx,
