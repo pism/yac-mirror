@@ -90,6 +90,15 @@ void yac_couple_config_field_set_collection_size(
   size_t collection_size);
 
 /**
+ * Set or validate the metadata of a field.
+ *
+ * @param[in,out] field     Field.
+ * @param[in]     metadata  Metadata string (NULL is not allowed).
+ */
+void yac_couple_config_field_set_metadata_value(
+  struct yac_couple_config_field * field, char const * metadata);
+
+/**
  * Return the metadata of a field.
  *
  * @param[in] field Field.

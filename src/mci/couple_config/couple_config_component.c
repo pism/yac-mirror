@@ -410,8 +410,7 @@ void yac_couple_config_component_set_field_metadata(
   struct yac_couple_config_field * field =
     yac_couple_config_component_get_field(component, grid_idx, field_name);
 
-  free(field->metadata);
-  field->metadata = (metadata == NULL) ? NULL : xstrdup(metadata);
+  yac_couple_config_field_set_metadata_value(field, metadata);
 }
 
 size_t yac_couple_config_component_update_or_append_field(
