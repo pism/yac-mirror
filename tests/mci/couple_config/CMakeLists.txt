@@ -3,6 +3,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 yac_add_test(
+  NAME "test_couple_config_config_output"
+  MPI_PROCS 2
+)
+yac_add_test(
   NAME "test_couple_config_field"
   MPI_PROCS 2
 )
