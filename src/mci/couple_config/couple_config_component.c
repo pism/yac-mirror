@@ -195,8 +195,7 @@ void yac_couple_config_components_merge(
 }
 
 void yac_couple_config_components_free(
-  struct yac_couple_config_component ** components,
-  size_t * num_components) {
+  struct yac_couple_config_component ** components, size_t * num_components) {
 
   for (size_t i = 0; i < *num_components; ++i)
     yac_couple_config_component_free((*components) + i);
@@ -343,8 +342,7 @@ void yac_couple_config_component_update_all_grid_idx(
 }
 
 int yac_couple_config_component_field_is_valid(
-  struct yac_couple_config_component const * component,
-  size_t field_idx) {
+  struct yac_couple_config_component const * component, size_t field_idx) {
 
   CHECK_FIELD_IDX(
     component, field_idx, "yac_couple_config_component_field_is_valid");
@@ -357,8 +355,7 @@ int yac_couple_config_component_field_is_valid(
 }
 
 size_t yac_couple_config_component_get_field_collection_size_by_idx(
-  struct yac_couple_config_component const * component,
-  size_t field_idx) {
+  struct yac_couple_config_component const * component, size_t field_idx) {
 
   CHECK_FIELD_IDX(
     component, field_idx,
@@ -390,8 +387,7 @@ char const * yac_couple_config_component_get_field_timestep(
 }
 
 char const * yac_couple_config_component_get_field_timestep_by_idx(
-  struct yac_couple_config_component const * component,
-  size_t field_idx) {
+  struct yac_couple_config_component const * component, size_t field_idx) {
 
   CHECK_FIELD_IDX(
     component, field_idx,
