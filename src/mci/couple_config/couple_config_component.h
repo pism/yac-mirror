@@ -24,7 +24,7 @@ struct yac_couple_config_component {
  *
  * @param[in,out] couple_config Coupling configuration.
  */
-void yac_couple_config_components_free_all(
+void yac_couple_config_components_free(
   struct yac_couple_config * couple_config);
 
 /**
@@ -33,7 +33,7 @@ void yac_couple_config_components_free_all(
  * @param[in,out] couple_config Coupling configuration.
  * @param[in]     comm          MPI communicator.
  */
-void yac_couple_config_merge_components(
+void yac_couple_config_components_merge(
   struct yac_couple_config * couple_config, MPI_Comm comm);
 
 /**

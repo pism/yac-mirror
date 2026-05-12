@@ -135,7 +135,7 @@ static void merge_fields(
   free(old_to_new_idx);
 }
 
-void yac_couple_config_merge_components(
+void yac_couple_config_components_merge(
   struct yac_couple_config * couple_config, MPI_Comm comm) {
 
   size_t * old_to_new_idx;
@@ -161,7 +161,7 @@ void yac_couple_config_merge_components(
     merge_fields(couple_config, comp_idx, comm);
 }
 
-void yac_couple_config_components_free_all(
+void yac_couple_config_components_free(
   struct yac_couple_config * couple_config) {
 
   for (size_t i = 0; i < couple_config->num_components; ++i)
