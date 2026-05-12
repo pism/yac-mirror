@@ -293,9 +293,8 @@ static size_t yac_couple_config_component_append_field(
       component->fields,
       component->num_fields * sizeof(*component->fields));
   yac_couple_config_field_init(
-    component->fields + field_idx,
-    xstrdup(field_name), grid_idx,
-    yac_string_dup(timestep), collection_size);
+    component->fields + field_idx, field_name, grid_idx,
+    timestep, collection_size);
   return field_idx;
 }
 

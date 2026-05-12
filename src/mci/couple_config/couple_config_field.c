@@ -16,12 +16,17 @@
 #include <limits.h>
 
 void yac_couple_config_field_init(
-  struct yac_couple_config_field * field,
-  char * name, size_t grid_idx, char * timestep, size_t collection_size) {
+  struct yac_couple_config_field * field, char const * name, size_t grid_idx,
+  char const * timestep, size_t collection_size) {
 
-  field->name = name;
+  YAC_ASSERT(
+    (name != NULL) && (name[0] != '\0'),
+    "ERROR(yac_couple_config_field_init): "
+    "invalid name (NULL or empty string is not allowed)")
+
+  field->name = xstrdup(name);
   field->grid_idx = grid_idx;
-  field->timestep = timestep;
+  field->timestep = yac_string_dup(timestep);
   field->metadata = NULL;
   field->frac_mask_fallback_value = YAC_FRAC_MASK_NO_VALUE;
   field->collection_size = collection_size;

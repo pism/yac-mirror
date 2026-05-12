@@ -66,8 +66,8 @@ struct yac_couple_config_field * yac_couple_config_field_find(
  * @param[in]     collection_size Collection size.
  */
 void yac_couple_config_field_init(
-  struct yac_couple_config_field * field,
-  char * name, size_t grid_idx, char * timestep, size_t collection_size);
+  struct yac_couple_config_field * field, char const * name, size_t grid_idx,
+  char const * timestep, size_t collection_size);
 
 /**
  * Set or validate the timestep of a field.
