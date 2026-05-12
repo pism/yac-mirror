@@ -304,9 +304,10 @@ static void yac_couple_config_unpack_field_couple(
       buffer, buffer_size, position, comm);
 }
 
-int yac_couple_config_field_couple_compare(void const * a_, void const * b_) {
-  struct yac_couple_config_field_couple const * a = a_;
-  struct yac_couple_config_field_couple const * b = b_;
+int yac_couple_config_field_couple_compare(
+  struct yac_couple_config_field_couple const * a,
+  struct yac_couple_config_field_couple const * b) {
+
   int ret;
   ret = (a->source.component_idx > b->source.component_idx) -
         (a->source.component_idx < b->source.component_idx);
@@ -321,14 +322,19 @@ int yac_couple_config_field_couple_compare(void const * a_, void const * b_) {
          (a->target.field_idx < b->target.field_idx);
 }
 
-void yac_couple_config_field_couple_merge(void * a_, void * b_, MPI_Comm comm) {
+int yac_couple_config_field_couple_compare_(
+  void const * a, void const * b) {
+
+  return yac_couple_config_field_couple_compare(a, b);
+}
+
+void yac_couple_config_field_couple_merge(
+  struct yac_couple_config_field_couple * a,
+  struct yac_couple_config_field_couple * b, MPI_Comm comm) {
 
   UNUSED(comm);
 
-  if (b_ == NULL) return;
-
-  struct yac_couple_config_field_couple * a = a_;
-  struct yac_couple_config_field_couple * b = b_;
+  if (b == NULL) return;
 
   YAC_ASSERT_F(
     (a->source.lag == b->source.lag),
@@ -437,13 +443,18 @@ void yac_couple_config_field_couple_merge(void * a_, void * b_, MPI_Comm comm) {
     a->use_raw_exchange, b->use_raw_exchange)
 }
 
+void yac_couple_config_field_couple_merge_(void * a, void * b, MPI_Comm comm) {
+
+  yac_couple_config_field_couple_merge(a, b, comm);
+}
+
 static struct yac_dist_merge_vtable
   dist_merge_vtable_field_couple =
     {.get_pack_size = yac_couple_config_get_field_couple_pack_size,
      .pack = yac_couple_config_pack_field_couple,
      .unpack = yac_couple_config_unpack_field_couple,
-     .compare = yac_couple_config_field_couple_compare,
-     .merge = yac_couple_config_field_couple_merge,
+     .compare = yac_couple_config_field_couple_compare_,
+     .merge = yac_couple_config_field_couple_merge_,
      .free_data = yac_couple_config_field_couple_free_};
 
 void yac_couple_config_field_couples_merge(

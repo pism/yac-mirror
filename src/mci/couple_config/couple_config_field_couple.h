@@ -83,18 +83,24 @@ struct yac_couple_config_field_couple * yac_couple_config_field_couple_find(
  * @param[in]     comm MPI communicator.
  */
 void yac_couple_config_field_couple_merge(
-  void * a, void * b, MPI_Comm comm);
+  struct yac_couple_config_field_couple * a,
+  struct yac_couple_config_field_couple * b, MPI_Comm comm);
 
 /**
- * Compare two field couples.
+ * Compare basic components of two field couples.
+ *
+ * Compares source and target component and field indices.
  *
  * @param[in] a First field couple.
  * @param[in] b Second field couple.
  *
- * @return 0 if both field couples are equal, non-zero otherwise.
+ * @return `< 0` if `a < b`,\n
+ *         `0` if `a == b`,\n
+ *         `> 0` if `a > b`.
  */
 int yac_couple_config_field_couple_compare(
-  void const * a, void const * b);
+  struct yac_couple_config_field_couple const * a,
+  struct yac_couple_config_field_couple const * b);
 
 /**
  * Get target component of a field couple.
