@@ -1129,11 +1129,13 @@ char const * yac_couple_config_get_grid_name(
 int yac_couple_config_contains_grid_name(
   struct yac_couple_config const * couple_config, char const * grid_name) {
 
-  for (size_t grid_idx = 0; grid_idx < couple_config->num_grids;
-       ++grid_idx)
-    if (!strcmp(couple_config->grids[grid_idx].name, grid_name))
-      return 1;
-  return 0;
+  int found_flag = 0;
+
+  for (size_t grid_idx = 0;
+       (grid_idx < couple_config->num_grids) && !found_flag; ++grid_idx) {
+    found_flag = !strcmp(couple_config->grids[grid_idx].name, grid_name);
+  }
+  return found_flag;
 }
 
 static size_t yac_couple_config_add_couple_(
