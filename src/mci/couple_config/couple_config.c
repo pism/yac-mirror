@@ -364,11 +364,15 @@ int yac_couple_config_is_valid_component_name(
     "ERROR(yac_couple_config_is_valid_component_name): "
     "component name is too long (maximum is YAC_MAX_CHARLEN)")
 
-  for (size_t component_idx = 0; component_idx < couple_config->num_components;
-       ++component_idx)
-    if (!strcmp(component_name, couple_config->components[component_idx].name))
-      return 1;
-  return 0;
+  int found_flag = 0;
+
+  for (size_t component_idx = 0;
+       (component_idx < couple_config->num_components) && !found_flag;
+       ++component_idx) {
+    found_flag =
+      !strcmp(component_name, couple_config->components[component_idx].name);
+  }
+  return found_flag;
 }
 
 size_t yac_couple_config_get_num_components(
