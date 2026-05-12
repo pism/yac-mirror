@@ -37,22 +37,17 @@ void yac_couple_config_field_set_timestep(
   char const * timestep) {
 
   YAC_ASSERT_F(
-    timestep != NULL,
-    "ERROR(yac_couple_config_field_set_timestep): "
-    "invalid timestep for field \"%s\" (NULL is not allowed)",
-    field->name);
-  YAC_ASSERT_F(
-    (field->timestep == NULL) || !strcmp(timestep, field->timestep),
+    (timestep == NULL) || (field->timestep == NULL) ||
+    !strcmp(timestep, field->timestep),
     "ERROR(yac_couple_config_field_set_timestep): "
     "timestep for field \"%s\" has already been set "
      "(\"%s\" != \"%s\")",
     field->name, timestep, field->timestep);
 
-  if (field->timestep == NULL) {
+  if ((field->timestep == NULL) && (timestep != NULL)) {
     field->timestep = xstrdup(timestep);
   }
 }
-
 
 char const * yac_couple_config_field_get_timestep(
   struct yac_couple_config_field const * field) {
@@ -64,11 +59,7 @@ void yac_couple_config_field_set_collection_size(
   size_t collection_size) {
 
   YAC_ASSERT_F(
-    collection_size != SIZE_MAX,
-    "ERROR(yac_couple_config_field_set_collection_size): "
-    "invalid collection size for field \"%s\" (SIZE_MAX is not allowed)",
-    field->name);
-  YAC_ASSERT_F(
+    (collection_size == SIZE_MAX) ||
     (field->collection_size == SIZE_MAX) ||
     (collection_size == field->collection_size),
     "ERROR(yac_couple_config_field_set_collection_size): "
@@ -76,7 +67,7 @@ void yac_couple_config_field_set_collection_size(
     "(\"%zu\" != \"%zu\")",
     field->name, collection_size, field->collection_size);
 
-  if (field->collection_size == SIZE_MAX) {
+  if ((field->collection_size == SIZE_MAX) && (collection_size != SIZE_MAX)) {
     field->collection_size = collection_size;
   }
 }
