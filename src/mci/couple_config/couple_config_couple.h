@@ -36,6 +36,14 @@ void yac_couple_config_couple_init(
   struct yac_couple_config_couple * couple,
   size_t component_idx_a, size_t component_idx_b);
 
+
+/**
+ * Free a couple and all its dynamic data, including field couples.
+ *
+ * @param[in,out] couple Couple.
+ */
+void yac_couple_config_couple_free(struct yac_couple_config_couple * couple);
+
 /**
  * Update component indices of a couple and all contained field couples.
  *
@@ -59,12 +67,13 @@ void yac_couple_config_couple_update_field_indices(
   size_t num_couples, size_t comp_idx, size_t const * old_to_new_idx);
 
 /**
- * Free all couples and their dynamic data from a coupling configuration.
+ * Free all couples and their dynamic data.
  *
- * @param[in,out] couple_config Coupling configuration.
+ * @param[in,out] couples     Array of couples.
+ * @param[in,out] num_couples Number of couples in @p couples.
  */
-void yac_couple_config_couples_free_all(
-  struct yac_couple_config * couple_config);
+void yac_couple_config_couples_free(
+  struct yac_couple_config_couple ** couples, size_t * num_couples);
 
 /**
  * Synchronize and merge all couples across ranks.
@@ -72,7 +81,7 @@ void yac_couple_config_couples_free_all(
  * @param[in,out] couple_config Coupling configuration.
  * @param[in]     comm          MPI communicator.
  */
-void yac_couple_config_merge_couples(
+void yac_couple_config_couples_merge(
   struct yac_couple_config * couple_config, MPI_Comm comm);
 
 /**
@@ -222,7 +231,7 @@ struct yac_interp_stack_config * yac_couple_config_couple_get_interp_stack(
  *
  * @return Mapping-on-source flag.
  */
-int yac_couple_config_couple_mapping_on_source(
+int yac_couple_config_couple_get_mapping_on_source(
   struct yac_couple_config_couple const * couple,
   size_t field_couple_idx);
 
@@ -282,7 +291,7 @@ enum yac_reduction_type yac_couple_config_couple_get_coupling_period_operation(
  *
  * @return Non-zero if weight file writing is enforced.
  */
-int yac_couple_config_couple_enforce_write_weight_file(
+int yac_couple_config_couple_get_enforce_write_weight_file(
   struct yac_couple_config_couple const * couple,
   size_t field_couple_idx);
 

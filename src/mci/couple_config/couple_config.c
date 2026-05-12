@@ -116,7 +116,8 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
     &couple_config->grids, &couple_config->num_grids);
   yac_couple_config_components_free(
     &couple_config->components, &couple_config->num_components);
-  yac_couple_config_couples_free_all(couple_config);
+  yac_couple_config_couples_free(
+    &couple_config->couples, &couple_config->num_couples);
   free(couple_config);
 }
 
@@ -644,7 +645,7 @@ int yac_couple_config_mapping_on_source(
   struct yac_couple_config_couple const * couple =
     couple_config->couples + couple_idx;
 
-  return yac_couple_config_couple_mapping_on_source(
+  return yac_couple_config_couple_get_mapping_on_source(
     couple, field_couple_idx);
 }
 
@@ -715,7 +716,7 @@ int yac_couple_config_enforce_write_weight_file(
   struct yac_couple_config_couple const * couple =
     couple_config->couples + couple_idx;
 
-  return yac_couple_config_couple_enforce_write_weight_file(
+  return yac_couple_config_couple_get_enforce_write_weight_file(
     couple, field_couple_idx);
 }
 
@@ -1375,7 +1376,7 @@ void yac_couple_config_sync(
   yac_couple_config_components_merge(
     &couple_config->components, &couple_config->num_components,
     couple_config->couples, couple_config->num_couples, comm);
-  yac_couple_config_merge_couples(couple_config, comm);
+  yac_couple_config_couples_merge(couple_config, comm);
 
   yac_couple_config_sync_flag_value(
     "missing_definition_is_fatal",
@@ -1582,7 +1583,7 @@ struct yac_interpolation_gen_config *
 
   // set reorder type
   int const is_mapping_on_source =
-    yac_couple_config_couple_mapping_on_source(
+    yac_couple_config_couple_get_mapping_on_source(
       couple, field_couple_idx);
   yac_interpolation_gen_config_set_reorder(
     interp_gen_config,
