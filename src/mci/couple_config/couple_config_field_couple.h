@@ -103,32 +103,6 @@ int yac_couple_config_field_couple_compare(
   struct yac_couple_config_field_couple const * b);
 
 /**
- * Get target component of a field couple.
- *
- * @param[in] couple_config Coupling configuration.
- * @param[in] field_couple  Field couple.
- *
- * @return Target component.
- */
-struct yac_couple_config_component const *
-  yac_couple_config_field_couple_get_target_component(
-    struct yac_couple_config const * couple_config,
-    struct yac_couple_config_field_couple const * field_couple);
-
-/**
- * Get target field of a field couple.
- *
- * @param[in] couple_config Coupling configuration.
- * @param[in] field_couple  Field couple.
- *
- * @return Target field.
- */
-struct yac_couple_config_field const *
-  yac_couple_config_field_couple_get_target_field(
-    struct yac_couple_config const * couple_config,
-    struct yac_couple_config_field_couple const * field_couple);
-
-/**
  * Check if target of a field couple matches given field, grid, and component name.
  *
  * @param[in] couple_config  Coupling configuration.

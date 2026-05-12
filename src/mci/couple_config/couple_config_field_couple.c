@@ -533,7 +533,15 @@ void yac_couple_config_field_couple_init(
   field_couple->use_raw_exchange = use_raw_exchange != 0;
 }
 
-struct yac_couple_config_component const *
+/**
+ * Get target component of a field couple.
+ *
+ * @param[in] couple_config Coupling configuration.
+ * @param[in] field_couple  Field couple.
+ *
+ * @return Target component.
+ */
+static struct yac_couple_config_component const *
   yac_couple_config_field_couple_get_target_component(
     struct yac_couple_config const * couple_config,
     struct yac_couple_config_field_couple const * field_couple) {
@@ -542,7 +550,15 @@ struct yac_couple_config_component const *
   return couple_config->components + tgt_component_idx;
 }
 
-struct yac_couple_config_field const *
+/**
+ * Get target field of a field couple.
+ *
+ * @param[in] couple_config Coupling configuration.
+ * @param[in] field_couple  Field couple.
+ *
+ * @return Target field.
+ */
+static struct yac_couple_config_field const *
   yac_couple_config_field_couple_get_target_field(
     struct yac_couple_config const * couple_config,
     struct yac_couple_config_field_couple const * field_couple) {
