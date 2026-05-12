@@ -187,8 +187,9 @@ void yac_couple_config_component_set_metadata(
 void yac_couple_config_grid_set_output_filename(
   struct yac_couple_config * couple_config,
     char const * grid_name, const char* output_filename) {
-  if(!yac_couple_config_contains_grid_name(couple_config, grid_name))
+  if(!yac_couple_config_contains_grid_name(couple_config, grid_name)) {
     yac_couple_config_add_grid(couple_config, grid_name);
+  }
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
   yac_couple_config_grid_set_output_filename_value(
     couple_config->grids + grid_idx, output_filename);
@@ -197,8 +198,9 @@ void yac_couple_config_grid_set_output_filename(
 void yac_couple_config_grid_set_metadata(
   struct yac_couple_config * couple_config,
     char const * grid_name, const char* metadata) {
-  if(!yac_couple_config_contains_grid_name(couple_config, grid_name))
+  if(!yac_couple_config_contains_grid_name(couple_config, grid_name)) {
     yac_couple_config_add_grid(couple_config, grid_name);
+  }
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
   yac_couple_config_grid_set_metadata_value(
     couple_config->grids + grid_idx, metadata);
@@ -301,15 +303,23 @@ size_t yac_couple_config_get_num_couples(
 int yac_couple_config_get_missing_definition_is_fatal(
   struct yac_couple_config const * couple_config) {
 
+  int ret = MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE;
+
   switch(couple_config->missing_definition_is_fatal) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_couple_config_get_missing_definition_is_fatal): "
+      "invalid value of missing_definition_is_fatal-flag");
     case(YAC_COUPLE_CONFIG_FLAG_FALSE):
-      return 0;
+      ret = 0;
+      break;
     case(YAC_COUPLE_CONFIG_FLAG_TRUE):
-      return 1;
-    default:
+      ret = 1;
+      break;
     case(YAC_COUPLE_CONFIG_FLAG_UNSET):
-      return MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE;
+      ret = MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE;
+      break;
   }
+  return ret;
 }
 
 void yac_couple_config_set_missing_definition_is_fatal(

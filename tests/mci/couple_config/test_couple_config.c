@@ -412,6 +412,51 @@ int main(int argc, char** argv) {
     yac_couple_config_delete(couple_config);
   }
 
+  { // tests implicit grid creation by grid metadata/output setters
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+
+    size_t num_grids = yac_couple_config_get_num_grids(couple_config);
+
+    yac_couple_config_grid_set_metadata(
+      couple_config, "meta_grid", "meta_grid_data");
+    if (yac_couple_config_get_num_grids(couple_config) != (num_grids + 1))
+      PUT_ERR("ERROR in yac_couple_config_grid_set_metadata");
+    if (!yac_couple_config_contains_grid_name(couple_config, "meta_grid"))
+      PUT_ERR("ERROR in yac_couple_config_contains_grid_name");
+    if (utest_compare_string(
+          yac_couple_config_grid_get_metadata(couple_config, "meta_grid"),
+          "meta_grid_data"))
+      PUT_ERR("ERROR in yac_couple_config_grid_get_metadata");
+
+    yac_couple_config_grid_set_output_filename(
+      couple_config, "output_grid", "output_grid_data.nc");
+    if (yac_couple_config_get_num_grids(couple_config) != (num_grids + 2))
+      PUT_ERR("ERROR in yac_couple_config_grid_set_output_filename");
+    if (!yac_couple_config_contains_grid_name(couple_config, "output_grid"))
+      PUT_ERR("ERROR in yac_couple_config_contains_grid_name");
+    if (utest_compare_string(
+          yac_couple_config_grid_get_output_filename(
+            couple_config, "output_grid"),
+          "output_grid_data.nc"))
+      PUT_ERR("ERROR in yac_couple_config_grid_get_output_filename");
+
+    yac_couple_config_delete(couple_config);
+  }
+
+  { // tests missing_definition_is_fatal flag defaults and FALSE-branch
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+
+    if (yac_couple_config_get_missing_definition_is_fatal(couple_config) != 1)
+      PUT_ERR("ERROR in yac_couple_config_get_missing_definition_is_fatal");
+
+    yac_couple_config_set_missing_definition_is_fatal(couple_config, 0);
+
+    if (yac_couple_config_get_missing_definition_is_fatal(couple_config) != 0)
+      PUT_ERR("ERROR in yac_couple_config_get_missing_definition_is_fatal");
+
+    yac_couple_config_delete(couple_config);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
