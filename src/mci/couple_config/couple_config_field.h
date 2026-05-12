@@ -76,8 +76,16 @@ void yac_couple_config_field_init(
  * @param[in]     timestep Timestep string.
  */
 void yac_couple_config_field_set_timestep(
-  struct yac_couple_config_field * field,
-  char const * timestep);
+  struct yac_couple_config_field * field, char const * timestep);
+
+/**
+ * Return the timestep of a field.
+ *
+ * @param[in] field Field.
+ * @return Timestep string, or NULL if timestep is not set.
+ */
+char const * yac_couple_config_field_get_timestep(
+  struct yac_couple_config_field const * field);
 
 /**
  * Set or validate the collection size of a field.
@@ -86,8 +94,17 @@ void yac_couple_config_field_set_timestep(
  * @param[in]     collection_size Collection size.
  */
 void yac_couple_config_field_set_collection_size(
-  struct yac_couple_config_field * field,
-  size_t collection_size);
+  struct yac_couple_config_field * field, size_t collection_size);
+
+/**
+ * Return the collection size of a field.
+ *
+ * @param[in] field Field.
+ *
+ * @return Collection size.
+ */
+size_t yac_couple_config_field_get_collection_size(
+  struct yac_couple_config_field const * field);
 
 /**
  * Set or validate the metadata of a field.
@@ -109,16 +126,6 @@ char const * yac_couple_config_field_get_metadata(
   struct yac_couple_config_field const * field);
 
 /**
- * Return the fractional mask fallback value of a field.
- *
- * @param[in] field Field.
- *
- * @return Fractional mask fallback value.
- */
-double yac_couple_config_field_get_frac_mask_fallback_value(
-  struct yac_couple_config_field const * field);
-
-/**
  * Set the fractional mask fallback value of a field.
  *
  * @param[in,out] field Field.
@@ -128,13 +135,13 @@ void yac_couple_config_field_set_frac_mask_fallback_value(
   struct yac_couple_config_field * field, double value);
 
 /**
- * Return the collection size of a field.
+ * Return the fractional mask fallback value of a field.
  *
  * @param[in] field Field.
  *
- * @return Collection size.
+ * @return Fractional mask fallback value.
  */
-size_t yac_couple_config_field_get_collection_size(
+double yac_couple_config_field_get_frac_mask_fallback_value(
   struct yac_couple_config_field const * field);
 
 /**

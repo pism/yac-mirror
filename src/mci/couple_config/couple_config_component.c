@@ -389,8 +389,9 @@ char const * yac_couple_config_component_get_field_timestep(
   struct yac_couple_config_component const * component,
   size_t grid_idx, char const * field_name) {
 
-  return yac_couple_config_component_get_field(
-    component, grid_idx, field_name)->timestep;
+  struct yac_couple_config_field const * field =
+    yac_couple_config_component_get_field(component, grid_idx, field_name);
+  return yac_couple_config_field_get_timestep(field);
 }
 
 char const * yac_couple_config_component_get_field_timestep_by_idx(
@@ -400,7 +401,7 @@ char const * yac_couple_config_component_get_field_timestep_by_idx(
     component, field_idx,
     "yac_couple_config_component_get_field_timestep_by_idx");
 
-  return component->fields[field_idx].timestep;
+  return yac_couple_config_field_get_timestep(component->fields + field_idx);
 }
 
 void yac_couple_config_component_set_field_metadata(

@@ -37,15 +37,26 @@ void yac_couple_config_field_set_timestep(
   char const * timestep) {
 
   YAC_ASSERT_F(
-    (timestep == NULL) || (field->timestep == NULL) ||
-    !strcmp(timestep, field->timestep),
+    timestep != NULL,
     "ERROR(yac_couple_config_field_set_timestep): "
-    "inconsistent timestep definition (field: \"%s\", \"%s\" != \"%s\")",
+    "invalid timestep for field \"%s\" (NULL is not allowed)",
+    field->name);
+  YAC_ASSERT_F(
+    (field->timestep == NULL) || !strcmp(timestep, field->timestep),
+    "ERROR(yac_couple_config_field_set_timestep): "
+    "timestep for field \"%s\" has already been set "
+     "(\"%s\" != \"%s\")",
     field->name, timestep, field->timestep);
 
-  if ((field->timestep == NULL) && (timestep != NULL)) {
+  if (field->timestep == NULL) {
     field->timestep = xstrdup(timestep);
   }
+}
+
+
+char const * yac_couple_config_field_get_timestep(
+  struct yac_couple_config_field const * field) {
+  return field->timestep;
 }
 
 void yac_couple_config_field_set_collection_size(
@@ -53,11 +64,16 @@ void yac_couple_config_field_set_collection_size(
   size_t collection_size) {
 
   YAC_ASSERT_F(
-    (collection_size == SIZE_MAX) ||
+    collection_size != SIZE_MAX,
+    "ERROR(yac_couple_config_field_set_collection_size): "
+    "invalid collection size for field \"%s\" (SIZE_MAX is not allowed)",
+    field->name);
+  YAC_ASSERT_F(
     (field->collection_size == SIZE_MAX) ||
     (collection_size == field->collection_size),
     "ERROR(yac_couple_config_field_set_collection_size): "
-    "inconsistent collection_size definition (field: \"%s\", %zu != %zu)",
+    "collection size for field \"%s\" has already been set "
+    "(\"%zu\" != \"%zu\")",
     field->name, collection_size, field->collection_size);
 
   if (field->collection_size == SIZE_MAX) {
@@ -129,7 +145,7 @@ size_t yac_couple_config_field_get_collection_size(
   return field->collection_size;
 }
 
-static size_t yac_couple_config_get_field_pack_size(
+static size_t yac_couple_config_field_get_pack_size(
   void * field_, MPI_Comm comm) {
 
   struct yac_couple_config_field * field =
@@ -137,20 +153,20 @@ static size_t yac_couple_config_get_field_pack_size(
 
   YAC_ASSERT(
     field->grid_idx <= INT_MAX,
-    "ERROR(yac_couple_config_get_field_pack_size):"
+    "ERROR(yac_couple_config_field_get_pack_size):"
     "grid_idx is too big")
 
   int int_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
   size_t name_pack_size =
     yac_string_get_pack_size(
-      "yac_couple_config_get_field_pack_size", field->name, comm, 1);
+      "yac_couple_config_field_get_pack_size", field->name, comm, 1);
 
   return int_pack_size + // grid_idx
          name_pack_size;
 }
 
-static void yac_couple_config_pack_field(
+static void yac_couple_config_field_pack(
   void * field_, void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
   struct yac_couple_config_field * field =
@@ -158,7 +174,7 @@ static void yac_couple_config_pack_field(
 
   YAC_ASSERT(
     field->grid_idx <= INT_MAX,
-    "ERROR(yac_couple_config_pack_field): grid_idx is too big")
+    "ERROR(yac_couple_config_field_pack): grid_idx is too big")
 
   int grid_idx = (int)field->grid_idx;
 
@@ -166,11 +182,11 @@ static void yac_couple_config_pack_field(
     MPI_Pack(
       &grid_idx, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
   yac_string_pack(
-    "yac_couple_config_pack_field", field->name, buffer,
+    "yac_couple_config_field_pack", field->name, buffer,
     buffer_size, position, comm, 1);
 }
 
-static void yac_couple_config_unpack_field(
+static void yac_couple_config_field_unpack(
   void * buffer, int buffer_size, int * position, void * field_,
   MPI_Comm comm) {
 
@@ -184,7 +200,7 @@ static void yac_couple_config_unpack_field(
 
   YAC_ASSERT(
     grid_idx_int >= 0,
-    "ERROR(yac_couple_config_unpack_field): invalid number of grid_idx_int")
+    "ERROR(yac_couple_config_field_unpack): invalid number of grid_idx_int")
 
   char * field_name = yac_string_unpack(buffer, buffer_size, position, comm);
   yac_couple_config_field_init(
@@ -364,19 +380,21 @@ void yac_couple_config_field_free(struct yac_couple_config_field * field){
   field->metadata = NULL;
 }
 
+static void yac_couple_config_field_free_(void * field) {
+  yac_couple_config_field_free(field);
+}
+
 static struct yac_dist_merge_vtable
   dist_merge_vtable_field =
-    {.get_pack_size = yac_couple_config_get_field_pack_size,
-     .pack = yac_couple_config_pack_field,
-     .unpack = yac_couple_config_unpack_field,
+    {.get_pack_size = yac_couple_config_field_get_pack_size,
+     .pack = yac_couple_config_field_pack,
+     .unpack = yac_couple_config_field_unpack,
      .compare = yac_couple_config_field_compare,
      .merge = yac_couple_config_field_merge,
-     .free_data = (void (*)(void *))yac_couple_config_field_free};
+     .free_data = yac_couple_config_field_free_};
 
 void yac_couple_config_fields_merge(
-  size_t * num_fields,
-  struct yac_couple_config_field ** fields,
-  MPI_Comm comm,
+  size_t * num_fields, struct yac_couple_config_field ** fields, MPI_Comm comm,
   size_t ** old_to_new_idx) {
 
   void * p_fields = *fields;
