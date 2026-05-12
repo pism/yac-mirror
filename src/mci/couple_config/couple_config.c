@@ -138,23 +138,9 @@ void yac_couple_config_add_grid(
 static size_t yac_couple_config_add_component_(
   struct yac_couple_config * couple_config, char const * name) {
 
-  YAC_ASSERT(
-    name != NULL,
-    "ERROR(yac_couple_config_add_component_): "
-    "invalid name (NULL is not allowed)")
-
-  for (size_t i = 0; i < couple_config->num_components; ++i)
-    if (!strcmp(couple_config->components[i].name, name)) return i;
-
-  size_t component_idx = couple_config->num_components;
-  couple_config->num_components++;
-  couple_config->components =
-    xrealloc(
-      couple_config->components,
-      couple_config->num_components * sizeof(*(couple_config->components)));
-  yac_couple_config_component_init(
-    couple_config->components + component_idx, name);
-  return component_idx;
+  return
+    yac_couple_config_component_append(
+      &(couple_config->components), &(couple_config->num_components), name);
 }
 
 void yac_couple_config_add_component(

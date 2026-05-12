@@ -103,13 +103,13 @@ int main(void) {
       yac_couple_config_grid_append(
         &(cfg.grids), &(cfg.num_grids), "tgt_grid");
 
-      cfg.num_components = 2;
-      cfg.components = malloc(cfg.num_components * sizeof(*(cfg.components)));
-      if (cfg.components == NULL)
-        PUT_ERR("malloc failed for cfg.components");
+      cfg.num_components = 0;
+      cfg.components = NULL;
+      yac_couple_config_component_append(
+        &cfg.components, &cfg.num_components, "src_comp");
+      yac_couple_config_component_append(
+        &cfg.components, &cfg.num_components, "tgt_comp");
       if (cfg.components != NULL) {
-        yac_couple_config_component_init(cfg.components + 0, "src_comp");
-        yac_couple_config_component_init(cfg.components + 1, "tgt_comp");
         yac_couple_config_component_update_or_append_field(
           cfg.components + 1, "tgt_field", 0, "PT10M", 1);
       }

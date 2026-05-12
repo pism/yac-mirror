@@ -22,13 +22,17 @@ struct yac_couple_config_component {
 struct yac_couple_config_couple;
 
 /**
- * Initialise a component with the given name and zero fields.
+ * Append a component with the given name to the array, or return the index of
+ * an existing component with the same name (deduplication).
  *
- * @param[in,out] component Component to initialise.
- * @param[in]     name      Component name (will be duplicated).
+ * @param[in,out] components     Component array pointer.
+ * @param[in,out] num_components Array length.
+ * @param[in]     name           Component name.
+ * @returns Index of the (new or existing) component.
  */
-void yac_couple_config_component_init(
-  struct yac_couple_config_component * component, char const * name);
+size_t yac_couple_config_component_append(
+  struct yac_couple_config_component ** components, size_t * num_components,
+  char const * name);
 
 /**
  * Free a component and all its dynamic data.

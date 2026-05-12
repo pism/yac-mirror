@@ -81,7 +81,13 @@ static void yac_couple_config_component_merge(
     "component metadata", (char **)&(a->metadata), comm);
 }
 
-void yac_couple_config_component_init(
+/**
+ * Initialise a component with the given name and zero fields.
+ *
+ * @param[in,out] component Component to initialise.
+ * @param[in]     name      Component name (will be duplicated).
+ */
+static void yac_couple_config_component_init(
   struct yac_couple_config_component * component, char const * name) {
 
   YAC_ASSERT(
@@ -93,6 +99,30 @@ void yac_couple_config_component_init(
   component->metadata = NULL;
   component->fields = NULL;
   component->num_fields = 0;
+}
+
+size_t yac_couple_config_component_append(
+  struct yac_couple_config_component ** components, size_t * num_components,
+  char const * name) {
+
+  YAC_ASSERT(
+    (components != NULL) && (num_components != NULL),
+    "ERROR(yac_couple_config_component_append): invalid argument")
+
+  YAC_ASSERT(
+    (name != NULL) && (name[0] != '\0'),
+    "ERROR(yac_couple_config_component_append): "
+    "invalid name (NULL or empty string is not allowed)")
+
+  for (size_t i = 0; i < *num_components; ++i)
+    if (!strcmp((*components)[i].name, name)) return i;
+
+  size_t component_idx = *num_components;
+  (*num_components)++;
+  *components =
+    xrealloc(*components, (*num_components) * sizeof(**components));
+  yac_couple_config_component_init((*components) + component_idx, name);
+  return component_idx;
 }
 
 void yac_couple_config_component_free(

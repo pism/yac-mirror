@@ -39,112 +39,105 @@ int main(void) {
 
   /* --------------------------------------------------------------------- */
   { // init, update/find field, getters, and free helpers
-    struct yac_couple_config_component component;
-    yac_couple_config_component_init(&component, "comp_a");
+    struct yac_couple_config_component * components = NULL;
+    size_t num_components = 0;
+    yac_couple_config_component_append(&components, &num_components, "comp_a");
 
-    if (strcmp(component.name, "comp_a"))
-      PUT_ERR("component_init: wrong name");
-    if (component.metadata != NULL)
-      PUT_ERR("component_init: metadata must be NULL");
-    if (component.fields != NULL)
-      PUT_ERR("component_init: fields must be NULL");
-    if (component.num_fields != 0)
-      PUT_ERR("component_init: num_fields must be zero");
+    if (strcmp(components->name, "comp_a"))
+      PUT_ERR("component_append: wrong name");
+    if (components->metadata != NULL)
+      PUT_ERR("component_append: metadata must be NULL");
+    if (components->fields != NULL)
+      PUT_ERR("component_append: fields must be NULL");
+    if (components->num_fields != 0)
+      PUT_ERR("component_append: num_fields must be zero");
 
-    yac_couple_config_component_set_metadata_value(&component, "meta_comp_a");
-    yac_couple_config_component_set_metadata_value(&component, "meta_comp_a");
-    if (strcmp(component.metadata, "meta_comp_a"))
+    yac_couple_config_component_set_metadata_value(components, "meta_comp_a");
+    yac_couple_config_component_set_metadata_value(components, "meta_comp_a");
+    if (strcmp(components->metadata, "meta_comp_a"))
       PUT_ERR("set_metadata_value: wrong metadata value");
 
     size_t field_idx =
       yac_couple_config_component_update_or_append_field(
-        &component, "temp", 2, "PT01H", 1);
+        components, "temp", 2, "PT01H", 1);
     if (field_idx != 0)
       PUT_ERR("update_or_append_field: wrong index for first append");
-    if (component.num_fields != 1)
+    if (components->num_fields != 1)
       PUT_ERR("update_or_append_field: wrong num_fields after append");
 
     // update existing field; index and count must remain unchanged
     field_idx = yac_couple_config_component_update_or_append_field(
-      &component, "temp", 2, "PT01H", 1);
+      components, "temp", 2, "PT01H", 1);
     if (field_idx != 0)
       PUT_ERR("update_or_append_field: wrong index for field update");
-    if (component.num_fields != 1)
+    if (components->num_fields != 1)
       PUT_ERR("update_or_append_field: update must not append a field");
 
     struct yac_couple_config_field * field =
-      yac_couple_config_component_find_field(&component, 2, "temp");
+      yac_couple_config_component_find_field(components, 2, "temp");
     if (field == NULL)
       PUT_ERR("find_field: expected to find appended field");
-    if (yac_couple_config_component_find_field(&component, 2, "salt") != NULL)
+    if (yac_couple_config_component_find_field(components, 2, "salt") != NULL)
       PUT_ERR("find_field: unexpected hit for unknown field");
 
-    if (strcmp(yac_couple_config_component_get_field_name(&component, 0), "temp"))
+    if (strcmp(yac_couple_config_component_get_field_name(components, 0), "temp"))
       PUT_ERR("get_field_name: wrong value");
-    if (yac_couple_config_component_get_field_grid_idx(&component, 0) != 2)
+    if (yac_couple_config_component_get_field_grid_idx(components, 0) != 2)
       PUT_ERR("get_field_grid_idx: wrong value");
     if (strcmp(
-          yac_couple_config_component_get_field_timestep(&component, 2, "temp"),
+          yac_couple_config_component_get_field_timestep(components, 2, "temp"),
           "PT01H"))
       PUT_ERR("get_field_timestep: wrong value");
     if (strcmp(
-          yac_couple_config_component_get_field_timestep_by_idx(&component, 0),
+          yac_couple_config_component_get_field_timestep_by_idx(components, 0),
           "PT01H"))
       PUT_ERR("get_field_timestep_by_idx: wrong value");
-    if (!yac_couple_config_component_field_is_valid(&component, 0))
+    if (!yac_couple_config_component_field_is_valid(components, 0))
       PUT_ERR("field_is_valid: expected valid field");
 
-    yac_couple_config_component_set_field_metadata(&component, 2, "temp", "meta_t");
+    yac_couple_config_component_set_field_metadata(components, 2, "temp", "meta_t");
     if (strcmp(
-          yac_couple_config_component_get_field_metadata(&component, 2, "temp"),
+          yac_couple_config_component_get_field_metadata(components, 2, "temp"),
           "meta_t"))
       PUT_ERR("field metadata set/get mismatch");
 
     yac_couple_config_component_set_field_frac_mask_fallback_value(
-      &component, 2, "temp", 0.25);
+      components, 2, "temp", 0.25);
     if (yac_couple_config_component_get_field_frac_mask_fallback_value(
-          &component, 2, "temp") != 0.25)
+          components, 2, "temp") != 0.25)
       PUT_ERR("get_field_frac_mask_fallback_value: wrong value");
     if (yac_couple_config_component_get_field_frac_mask_fallback_value_by_idx(
-          &component, 0) != 0.25)
+          components, 0) != 0.25)
       PUT_ERR("get_field_frac_mask_fallback_value_by_idx: wrong value");
     if (yac_couple_config_component_get_field_collection_size(
-          &component, 2, "temp") != 1)
+          components, 2, "temp") != 1)
       PUT_ERR("get_field_collection_size: wrong value");
     if (yac_couple_config_component_get_field_collection_size_by_idx(
-          &component, 0) != 1)
+          components, 0) != 1)
       PUT_ERR("get_field_collection_size_by_idx: wrong value");
 
     size_t const old_to_new_idx[] = {7, 8, 3};
-    yac_couple_config_component_update_all_grid_idx(&component, old_to_new_idx);
-    if (yac_couple_config_component_get_field_grid_idx(&component, 0) != 3)
+    yac_couple_config_component_update_all_grid_idx(components, old_to_new_idx);
+    if (yac_couple_config_component_get_field_grid_idx(components, 0) != 3)
       PUT_ERR("update_all_grid_idx: field grid index not remapped");
 
-    struct yac_couple_config_component * arr =
-      malloc(2 * sizeof(*arr));
-    if (arr == NULL)
-      PUT_ERR("malloc failed for component array");
-    arr[0] = component;
-    yac_couple_config_component_init(arr + 1, "comp_b");
-    yac_couple_config_component_set_metadata_value(arr + 1, "meta_comp_b");
+    yac_couple_config_component_append(&components, &num_components, "comp_b");
+    yac_couple_config_component_set_metadata_value(components + 1, "meta_comp_b");
 
-    size_t num_components = 2;
-    yac_couple_config_components_free(&arr, &num_components);
-    if ((arr != NULL) || (num_components != 0))
+    yac_couple_config_components_free(&components, &num_components);
+    if ((components != NULL) || (num_components != 0))
       PUT_ERR("components_free must reset pointer and count");
   }
 
   /* --------------------------------------------------------------------- */
   { // distributed merge over MPI_COMM_WORLD
-    size_t num_components = 2;
-    struct yac_couple_config_component * components =
-      malloc(num_components * sizeof(*components));
-    if (components == NULL)
-      PUT_ERR("malloc failed for merge component array");
+    size_t num_components = 0;
+    struct yac_couple_config_component * components = NULL;
 
-    yac_couple_config_component_init(components + 0, "shared");
-    yac_couple_config_component_init(
-      components + 1, (comm_rank == 0) ? "comp_r0" : "comp_r1");
+    yac_couple_config_component_append(&components, &num_components, "shared");
+    yac_couple_config_component_append(
+      &components, &num_components,
+      (comm_rank == 0) ? "comp_r0" : "comp_r1");
 
     if (comm_rank == 0)
       yac_couple_config_component_set_metadata_value(
@@ -233,6 +226,43 @@ int main(void) {
     yac_couple_config_components_free(&components, &num_components);
     if ((components != NULL) || (num_components != 0))
       PUT_ERR("components_free after merge must reset pointer and count");
+  }
+
+  /* --------------------------------------------------------------------- */
+  { // append/deduplicate
+    struct yac_couple_config_component * components = NULL;
+    size_t num_components = 0;
+
+    size_t idx_a =
+      yac_couple_config_component_append(&components, &num_components, "comp_a");
+    if (idx_a != 0)
+      PUT_ERR("component_append: wrong index for first component");
+    if (num_components != 1)
+      PUT_ERR("component_append: num_components must be 1 after first append");
+
+    size_t idx_b =
+      yac_couple_config_component_append(&components, &num_components, "comp_b");
+    if (idx_b != 1)
+      PUT_ERR("component_append: wrong index for second component");
+    if (num_components != 2)
+      PUT_ERR("component_append: num_components must be 2 after second append");
+
+    // duplicate insert must return existing index without growing the array
+    size_t idx_a_again =
+      yac_couple_config_component_append(&components, &num_components, "comp_a");
+    if (idx_a_again != idx_a)
+      PUT_ERR("component_append: duplicate must return original index");
+    if (num_components != 2)
+      PUT_ERR("component_append: duplicate must not grow the array");
+
+    if (strcmp(components[idx_a].name, "comp_a"))
+      PUT_ERR("component_append: wrong name for comp_a");
+    if (strcmp(components[idx_b].name, "comp_b"))
+      PUT_ERR("component_append: wrong name for comp_b");
+
+    yac_couple_config_components_free(&components, &num_components);
+    if ((components != NULL) || (num_components != 0))
+      PUT_ERR("components_free must reset pointer and count after append test");
   }
 
   MPI_Finalize();
