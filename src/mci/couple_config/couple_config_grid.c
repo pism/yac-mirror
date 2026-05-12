@@ -141,7 +141,7 @@ static struct yac_dist_merge_vtable
      .merge = yac_couple_config_grid_merge,
      .free_data = (void (*)(void *))yac_couple_config_grid_free};
 
-void yac_couple_config_merge_grids(
+void yac_couple_config_grids_merge(
   struct yac_couple_config * couple_config, MPI_Comm comm) {
 
   size_t * old_to_new_idx;
@@ -163,12 +163,12 @@ void yac_couple_config_merge_grids(
   free(old_to_new_idx);
 }
 
-void yac_couple_config_grids_free_all(
+void yac_couple_config_grids_free(
   struct yac_couple_config_grid ** grids, size_t * num_grids) {
 
   YAC_ASSERT(
     (grids != NULL) && (num_grids != NULL),
-    "ERROR(yac_couple_config_grids_free_all): invalid argument")
+    "ERROR(yac_couple_config_grids_free): invalid argument")
 
   for (size_t i = 0; i < *num_grids; ++i)
     yac_couple_config_grid_free((*grids) + i);

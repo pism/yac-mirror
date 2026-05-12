@@ -57,7 +57,7 @@ void yac_couple_config_grid_set_metadata_value(
  * @param[in,out] grids     Grid array pointer.
  * @param[in,out] num_grids Number of grids.
  */
-void yac_couple_config_grids_free_all(
+void yac_couple_config_grids_free(
   struct yac_couple_config_grid ** grids,
   size_t * num_grids);
 
@@ -68,7 +68,7 @@ void yac_couple_config_grids_free_all(
  * @param[in,out] couple_config Coupling configuration.
  * @param[in]     comm          MPI communicator.
  */
-void yac_couple_config_merge_grids(
+void yac_couple_config_grids_merge(
   struct yac_couple_config * couple_config,
   MPI_Comm comm);
 

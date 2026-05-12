@@ -111,7 +111,7 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
   deallocateDateTime((void*)couple_config->end_datetime);
 
   yac_couple_config_config_outputs_free_all(couple_config);
-  yac_couple_config_grids_free_all(
+  yac_couple_config_grids_free(
     &couple_config->grids, &couple_config->num_grids);
   yac_couple_config_components_free_all(couple_config);
   yac_couple_config_couples_free_all(couple_config);
@@ -1370,7 +1370,7 @@ void yac_couple_config_sync(
   couple_config_sync_time(couple_config, comm);
 
   yac_couple_config_merge_config_output(couple_config, comm);
-  yac_couple_config_merge_grids(couple_config, comm);
+  yac_couple_config_grids_merge(couple_config, comm);
   yac_couple_config_merge_components(couple_config, comm);
   yac_couple_config_merge_couples(couple_config, comm);
 
