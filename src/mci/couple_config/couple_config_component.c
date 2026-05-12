@@ -15,7 +15,7 @@
 #include "dist_merge.h"
 #include "utils_core.h"
 
-static size_t yac_couple_config_get_component_pack_size(
+static size_t yac_couple_config_component_get_pack_size(
   void * component_, MPI_Comm comm) {
 
   struct yac_couple_config_component * component =
@@ -23,11 +23,11 @@ static size_t yac_couple_config_get_component_pack_size(
 
   return
     yac_string_get_pack_size(
-      "yac_couple_config_get_component_pack_size",
+      "yac_couple_config_component_get_pack_size",
       component->name, comm, 1);
 }
 
-static void yac_couple_config_pack_component(
+static void yac_couple_config_component_pack(
   void * component_, void * buffer, int buffer_size,
   int * position, MPI_Comm comm) {
 
@@ -35,11 +35,11 @@ static void yac_couple_config_pack_component(
     (struct yac_couple_config_component *)component_;
 
   yac_string_pack(
-    "yac_couple_config_pack_component", component->name,
+    "yac_couple_config_component_pack", component->name,
     buffer, buffer_size, position, comm, 1);
 }
 
-static void yac_couple_config_unpack_component(
+static void yac_couple_config_component_unpack(
   void * buffer, int buffer_size, int * position, void * component_,
   MPI_Comm comm) {
 
@@ -137,9 +137,9 @@ void yac_couple_config_component_set_metadata_value(
 
 static struct yac_dist_merge_vtable
   dist_merge_vtable_component =
-    {.get_pack_size = yac_couple_config_get_component_pack_size,
-     .pack = yac_couple_config_pack_component,
-     .unpack = yac_couple_config_unpack_component,
+    {.get_pack_size = yac_couple_config_component_get_pack_size,
+     .pack = yac_couple_config_component_pack,
+     .unpack = yac_couple_config_component_unpack,
      .compare = yac_couple_config_component_compare,
      .merge = yac_couple_config_component_merge,
      .free_data = yac_couple_config_component_free_};
