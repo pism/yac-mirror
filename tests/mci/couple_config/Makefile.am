@@ -9,6 +9,7 @@ TEST_EXTENSIONS = .x .sh
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
+    test_couple_config_component.sh \
     test_couple_config_grid.sh \
     test_couple_config_field_couple.sh \
     test_couple_config.sh
@@ -17,8 +18,9 @@ test_SCRIPTS_ = \
 
 if TEST_MPI
 check_PROGRAMS += \
-    test_couple_config_grid.x \
+    test_couple_config_component.x \
     test_couple_config_field_couple.x \
+    test_couple_config_grid.x \
     test_couple_config.x
 endif TEST_MPI
 
@@ -37,8 +39,9 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
 #   The following dependencies are generated with
 #   $(top_srcdir)/config/mpi_test_deps.sh.
-test_couple_config_field_couple.log: test_couple_config_grid.log
-test_couple_config.log: test_couple_config_field_couple.log
+test_couple_config_grid.log: test_couple_config_field_couple.log
+test_couple_config_field_couple.log: test_couple_config_component.log
+test_couple_config_component.log: test_couple_config.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 

@@ -964,6 +964,7 @@ AS_VAR_IF([enable_mci], [yes],
   [AC_CONFIG_FILES([
      tests/mci/test_abort.sh
      tests/mci/test_component_config.sh
+     tests/mci/couple_config/test_couple_config_component.sh
      tests/mci/couple_config/test_couple_config_field_couple.sh
      tests/mci/couple_config/test_couple_config_grid.sh
      tests/mci/couple_config/test_couple_config.sh
