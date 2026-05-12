@@ -31,6 +31,14 @@ void yac_couple_config_component_init(
   struct yac_couple_config_component * component, char const * name);
 
 /**
+ * Free a component and all its dynamic data.
+ *
+ * @param[in,out] component Component to free.
+ */
+static void yac_couple_config_component_free(
+  struct yac_couple_config_component * component);
+
+/**
  * Free all components and their dynamic data from a coupling configuration.
  *
  * @param[in,out] components     Component array.

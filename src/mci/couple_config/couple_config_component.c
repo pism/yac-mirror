@@ -95,7 +95,7 @@ void yac_couple_config_component_init(
   component->num_fields = 0;
 }
 
-static void yac_couple_config_component_free(
+void yac_couple_config_component_free(
   struct yac_couple_config_component * component) {
 
   for (size_t i = 0; i < component->num_fields; ++i) {
