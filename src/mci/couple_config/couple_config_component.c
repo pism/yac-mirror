@@ -2,6 +2,9 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <stdint.h>
+#include <string.h>
+
 #include "couple_config_internal.h"
 #include "couple_config_component.h"
 #include "couple_config_couple.h"
@@ -10,9 +13,6 @@
 #include "yac_mpi_common.h"
 #include "yac_mpi_internal.h"
 #include "dist_merge.h"
-
-#include <stdint.h>
-#include <string.h>
 #include "utils_core.h"
 
 static size_t yac_couple_config_get_component_pack_size(

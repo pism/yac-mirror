@@ -7,7 +7,7 @@
 
 #include <stddef.h>
 
-#include "couple_config.h"
+#include "yac_mpi_common.h"
 
 /**
  * Describes a component in the coupling configuration.

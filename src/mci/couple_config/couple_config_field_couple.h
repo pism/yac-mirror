@@ -9,6 +9,7 @@
 
 #include "couple_config_component.h"
 #include "couple_config_field.h"
+#include "couple_config.h"
 
 /**
  * Describes a coupling between two fields in the coupling configuration.

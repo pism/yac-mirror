@@ -11,6 +11,7 @@
 #include "couple_config/couple_config_grid.h"
 #include "couple_config/couple_config_component.h"
 #include "couple_config/couple_config_field.h"
+#include "interpolation/interpolation.h"
 #include "yac_mpi_common.h"
 
 /** \file test_couple_config_grid.c
