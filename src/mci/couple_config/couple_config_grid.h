@@ -5,6 +5,8 @@
 #ifndef YAC_COUPLE_CONFIG_GRID_H
 #define YAC_COUPLE_CONFIG_GRID_H
 
+#include <stddef.h>
+
 #include "yac_mpi_common.h"
 
 struct yac_couple_config_component;

@@ -48,9 +48,9 @@ void yac_couple_config_config_output_append(
 
   YAC_ASSERT_F(
     (config_output == NULL) ||
-    !strcmp(config_output->name, filename) &&
-    (config_output->type == filetype) &&
-     (config_output->include_definitions == include_definitions),
+    (!strcmp(config_output->name, filename) &&
+     (config_output->type == filetype) &&
+     (config_output->include_definitions == include_definitions)),
     "ERROR(yac_couple_config_config_output_append): "
     "a filename has already been set for reference \"%s\""
     "(curr filename \"%s\" filetype %d include_definitions %d; "

@@ -125,7 +125,7 @@ size_t yac_couple_config_component_append(
   return component_idx;
 }
 
-void yac_couple_config_component_free(
+static void yac_couple_config_component_free(
   struct yac_couple_config_component * component) {
 
   for (size_t i = 0; i < component->num_fields; ++i) {

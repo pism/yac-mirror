@@ -373,7 +373,6 @@ int main(void) {
 
     struct yac_interp_stack_config * stack = utest_make_avg_stack();
     char const * shared_src_masks[] = {"shared_mask_a", "shared_mask_b"};
-    char const * rank0_src_masks[] = {"r0_mask"};
     char const * rank1_src_masks[] = {"r1_mask"};
 
     // shared by both ranks: src_comp=0, tgt_comp=1
