@@ -2,17 +2,17 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <stdint.h>
+#include <string.h>
+
 #include "couple_config_config_output.h"
 
 #include "yac_mpi_common.h"
-#include "collection_selection_internal.h"
+#include "yac_mpi_internal.h"
 #include "dist_merge.h"
-
-#include <stdint.h>
-#include <string.h>
 #include "utils_core.h"
 
-static size_t yac_couple_config_get_config_output_pack_size(
+static size_t yac_couple_config_config_output_get_pack_size(
   void * config_output_, MPI_Comm comm) {
 
   struct yac_couple_config_config_output * config_output = config_output_;
@@ -24,14 +24,14 @@ static size_t yac_couple_config_get_config_output_pack_size(
   return
     filetype_pack_size +
     yac_string_get_pack_size(
-      "yac_couple_config_get_config_output_pack_size",
+      "yac_couple_config_config_output_get_pack_size",
       config_output->name, comm, 1) +
     yac_string_get_pack_size(
-      "yac_couple_config_get_config_output_pack_size",
+      "yac_couple_config_config_output_get_pack_size",
       config_output->ref, comm, 1);
 }
 
-static void yac_couple_config_pack_config_output(
+static void yac_couple_config_config_output_pack(
   void * config_output_, void * buffer, int buffer_size, int * position,
   MPI_Comm comm) {
 
@@ -39,18 +39,18 @@ static void yac_couple_config_pack_config_output(
     (struct yac_couple_config_config_output *)config_output_;
 
   yac_string_pack(
-    "yac_couple_config_pack_config_output",
+    "yac_couple_config_config_output_pack",
     config_output->name, buffer, buffer_size, position, comm, 1);
   int filetype_int = (int)config_output->type;
   yac_mpi_call(
     MPI_Pack(
       &filetype_int, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
   yac_string_pack(
-    "yac_couple_config_pack_config_output",
+    "yac_couple_config_config_output_pack",
     config_output->ref, buffer, buffer_size, position, comm, 1);
 }
 
-static void yac_couple_config_unpack_config_output(
+static void yac_couple_config_config_output_unpack(
   void * buffer, int buffer_size, int * position, void * config_output_,
   MPI_Comm comm) {
 
@@ -107,7 +107,7 @@ static void yac_couple_config_config_output_merge(
     "include definitions", &(a->include_definitions), comm);
 }
 
-static void yac_couple_config_config_output_free(
+void yac_couple_config_config_output_free(
   struct yac_couple_config_config_output * config_output) {
 
   free((void*)config_output->name);
@@ -116,16 +116,35 @@ static void yac_couple_config_config_output_free(
   config_output->ref = NULL;
 }
 
+static void yac_couple_config_config_output_free_(void * config_output) {
+
+  yac_couple_config_config_output_free(config_output);
+}
+
 static struct yac_dist_merge_vtable
   dist_merge_vtable_config_output =
-    {.get_pack_size = yac_couple_config_get_config_output_pack_size,
-     .pack = yac_couple_config_pack_config_output,
-     .unpack = yac_couple_config_unpack_config_output,
+    {.get_pack_size = yac_couple_config_config_output_get_pack_size,
+     .pack = yac_couple_config_config_output_pack,
+     .unpack = yac_couple_config_config_output_unpack,
      .compare = yac_couple_config_config_output_compare,
      .merge = yac_couple_config_config_output_merge,
-     .free_data = (void (*)(void *))yac_couple_config_config_output_free};
+     .free_data = yac_couple_config_config_output_free_};
 
-enum yac_couple_config_flag_value yac_couple_config_config_output_get_include_definitions(
+void yac_couple_config_config_outputs_merge(
+  struct yac_couple_config_config_output ** config_outputs,
+  size_t * num_config_outputs, MPI_Comm comm) {
+
+  void * p_config_outputs = *config_outputs;
+
+  yac_dist_merge(
+    num_config_outputs, &p_config_outputs,
+    sizeof((*config_outputs)[0]),
+    comm, &dist_merge_vtable_config_output, NULL);
+  *config_outputs = p_config_outputs;
+}
+
+enum yac_couple_config_flag_value
+  yac_couple_config_config_output_get_include_definitions(
   struct yac_couple_config_config_output const * config_output) {
   enum yac_couple_config_flag_value include_definitions =
     YAC_COUPLE_CONFIG_FLAG_FALSE; // default value
@@ -135,25 +154,14 @@ enum yac_couple_config_flag_value yac_couple_config_config_output_get_include_de
   return include_definitions;
 }
 
-void yac_couple_config_merge_config_output(
-  struct yac_couple_config * couple_config, MPI_Comm comm) {
+void yac_couple_config_config_outputs_free(
+  struct yac_couple_config_config_output ** config_outputs,
+  size_t * num_config_outputs) {
 
-  void * p_config_outputs = couple_config->config_outputs;
+  for (size_t i = 0; i < *num_config_outputs; ++i)
+    yac_couple_config_config_output_free((*config_outputs) + i);
 
-  yac_dist_merge(
-    &couple_config->num_config_outputs, &p_config_outputs,
-    sizeof(couple_config->config_outputs[0]),
-    comm, &dist_merge_vtable_config_output, NULL);
-  couple_config->config_outputs = p_config_outputs;
-}
-
-void yac_couple_config_config_outputs_free_all(
-  struct yac_couple_config * couple_config) {
-
-  for (size_t i = 0; i < couple_config->num_config_outputs; ++i)
-    yac_couple_config_config_output_free(couple_config->config_outputs + i);
-
-  free((void*)couple_config->config_outputs);
-  couple_config->config_outputs = NULL;
-  couple_config->num_config_outputs = 0;
+  free((void*)*config_outputs);
+  *config_outputs = NULL;
+  *num_config_outputs = 0;
 }

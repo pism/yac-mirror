@@ -5,6 +5,7 @@
 #ifndef YAC_COUPLE_CONFIG_CONFIG_OUTPUT_H
 #define YAC_COUPLE_CONFIG_CONFIG_OUTPUT_H
 
+#include "yac_mpi_common.h"
 #include "couple_config.h"
 #include "couple_config_internal.h"
 
@@ -20,13 +21,23 @@ struct yac_couple_config_config_output {
 };
 
 /**
+ * Free a config output entry and all its dynamic data.
+ *
+ * @param[in,out] config_output Config output entry.
+ */
+void yac_couple_config_config_output_free(
+  struct yac_couple_config_config_output * config_output);
+
+/**
  * Free all config outputs and their dynamic data from a coupling
  * configuration.
  *
- * @param[in,out] couple_config Coupling configuration.
+ * @param[in,out] config_outputs Config output entries.
+ * @param[in,out] num_config_outputs Number of config output entries.
  */
-void yac_couple_config_config_outputs_free_all(
-  struct yac_couple_config * couple_config);
+void yac_couple_config_config_outputs_free(
+  struct yac_couple_config_config_output ** config_outputs,
+  size_t * num_config_outputs);
 
 /**
  * Get the include_definitions flag from a config output entry,
@@ -42,10 +53,12 @@ enum yac_couple_config_flag_value
 /**
  * Synchronize and merge all config output entries across ranks.
  *
- * @param[in,out] couple_config Coupling configuration.
+ * @param[in,out] config_outputs Config output entries.
+ * @param[in,out] num_config_outputs Number of config output entries.
  * @param[in]     comm          MPI communicator.
  */
-void yac_couple_config_merge_config_output(
-  struct yac_couple_config * couple_config, MPI_Comm comm);
+void yac_couple_config_config_outputs_merge(
+  struct yac_couple_config_config_output ** config_outputs,
+  size_t * num_config_outputs, MPI_Comm comm);
 
 #endif // YAC_COUPLE_CONFIG_CONFIG_OUTPUT_H
