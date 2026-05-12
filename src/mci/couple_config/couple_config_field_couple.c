@@ -193,6 +193,10 @@ void yac_couple_config_field_couple_free(
   field_couple->collection_selection = NULL;
 }
 
+static void yac_couple_config_field_couple_free_(void *ptr) {
+  yac_couple_config_field_couple_free(ptr);
+}
+
 static void yac_couple_config_unpack_field_couple(
   void * buffer, int buffer_size, int * position, void * field_couple_,
   MPI_Comm comm) {
@@ -440,7 +444,7 @@ static struct yac_dist_merge_vtable
      .unpack = yac_couple_config_unpack_field_couple,
      .compare = yac_couple_config_field_couple_compare,
      .merge = yac_couple_config_field_couple_merge,
-     .free_data = (void (*)(void *))yac_couple_config_field_couple_free};
+     .free_data = yac_couple_config_field_couple_free_};
 
 void yac_couple_config_field_couples_merge(
   size_t * num_field_couples,
