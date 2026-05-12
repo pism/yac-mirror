@@ -110,6 +110,12 @@ static void yac_couple_config_component_free(
   component->metadata = NULL;
 }
 
+static void yac_couple_config_component_free_(
+  void * component) {
+
+  yac_couple_config_component_free(component);
+}
+
 void yac_couple_config_component_set_metadata_value(
   struct yac_couple_config_component * component, char const * metadata) {
 
@@ -136,7 +142,7 @@ static struct yac_dist_merge_vtable
      .unpack = yac_couple_config_unpack_component,
      .compare = yac_couple_config_component_compare,
      .merge = yac_couple_config_component_merge,
-     .free_data = (void (*)(void *))yac_couple_config_component_free};
+     .free_data = yac_couple_config_component_free_};
 
 static void merge_fields(
   struct yac_couple_config * couple_config, size_t comp_idx, MPI_Comm comm) {
