@@ -21,6 +21,25 @@ struct yac_couple_config_config_output {
 };
 
 /**
+ * Append a config output entry to the list of config outputs, checking for
+ * consistency with existing entries.
+ *
+ * @param[in,out] config_outputs      Config output entries.
+ * @param[in,out] num_config_outputs  Current number of config output entries.
+ * @param[in]     filename            Name of the output file
+ *                                    (must not be NULL or empty).
+ * @param[in]     filetype            Type of the output file.
+ * @param[in]     ref                 Reference name for synchronization
+ *                                    (must not be NULL or empty).
+ * @param[in]     include_definitions Flag indicating whether to include
+ *                                    definitions
+ */
+void yac_couple_config_config_output_append(
+  struct yac_couple_config_config_output ** config_outputs,
+  size_t * num_config_outputs, char const * filename,
+  enum yac_text_filetype filetype, char const * ref, int include_definitions);
+
+/**
  * Free a config output entry and all its dynamic data.
  *
  * @param[in,out] config_output Config output entry.

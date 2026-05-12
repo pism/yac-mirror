@@ -1441,53 +1441,10 @@ void yac_couple_config_set_config_output_filename(
   char const * filename, enum yac_text_filetype filetype, char const * ref,
   int include_definitions) {
 
-  YAC_ASSERT(
-    filename != NULL,
-    "ERROR(yac_couple_config_set_config_output_filename): filename is NULL");
-
-  YAC_ASSERT_F(
-    (filetype == YAC_TEXT_FILETYPE_YAML) ||
-    (filetype == YAC_TEXT_FILETYPE_JSON),
-    "ERROR(yac_couple_config_set_config_output_filename): "
-    "invalid output configuration filetype (type = %d)",
-    (int)filetype);
-
-  YAC_ASSERT(
-    ref != NULL,
-    "ERROR(yac_couple_config_set_config_output_filename): ref is NULL");
-
-  // check whether there already exists a config output with the same reference
-  for (size_t i = 0; i < couple_config->num_config_outputs; ++i) {
-    if (!strcmp(couple_config->config_outputs[i].ref, ref)) {
-      YAC_ASSERT_F(
-        !strcmp(couple_config->config_outputs[i].name, filename) &&
-        couple_config->config_outputs[i].type == filetype,
-        "ERROR(yac_couple_config_set_config_output_filename): "
-        "an filename has already been set for reference "
-        "(ref \"%s\" curr filename \"%s\" filetype %d; "
-        "new filename \"%s\" filetype %d",
-        ref, couple_config->config_outputs[i].name,
-        couple_config->config_outputs[i].type, filename, filetype);
-      return;
-    }
-  }
-
-  couple_config->config_outputs =
-    xrealloc(
-      couple_config->config_outputs,
-      (couple_config->num_config_outputs + 1) *
-      sizeof(*(couple_config->config_outputs)));
-
-  couple_config->config_outputs[
-    couple_config->num_config_outputs].name = xstrdup(filename);
-  couple_config->config_outputs[
-    couple_config->num_config_outputs].type = filetype;
-  couple_config->config_outputs[
-    couple_config->num_config_outputs].ref = xstrdup(ref);
-  couple_config->config_outputs[
-    couple_config->num_config_outputs].include_definitions =
-      (enum yac_couple_config_flag_value)(include_definitions != 0);
-  couple_config->num_config_outputs++;
+  yac_couple_config_config_output_append(
+    &couple_config->config_outputs,
+    &couple_config->num_config_outputs,
+    filename, filetype, ref, include_definitions);
 }
 
 /**

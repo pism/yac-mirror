@@ -12,6 +12,75 @@
 #include "dist_merge.h"
 #include "utils_core.h"
 
+void yac_couple_config_config_output_append(
+  struct yac_couple_config_config_output ** config_outputs,
+  size_t * num_config_outputs, char const * filename,
+  enum yac_text_filetype filetype, char const * ref, int include_definitions_) {
+
+  YAC_ASSERT(
+    (filename != NULL) && (filename[0] != '\0'),
+    "ERROR(yac_couple_config_config_output_append): "
+    "invalid filename (NULL or empty string is not allowed)")
+  YAC_ASSERT_F(
+    (filetype == YAC_TEXT_FILETYPE_YAML) ||
+    (filetype == YAC_TEXT_FILETYPE_JSON),
+    "ERROR(yac_couple_config_config_output_append): "
+    "invalid output configuration filetype (filetype = %d)",
+    (int)filetype)
+  YAC_ASSERT(
+    (ref != NULL) && (ref[0] != '\0'),
+    "ERROR(yac_couple_config_config_output_append): "
+    "invalid ref (NULL or empty string is not allowed)")
+
+  enum yac_couple_config_flag_value include_definitions =
+    (include_definitions_) ?
+      YAC_COUPLE_CONFIG_FLAG_TRUE : YAC_COUPLE_CONFIG_FLAG_FALSE;
+
+  struct yac_couple_config_config_output * config_output = NULL;
+
+  // check whether there already exists a config output with the same reference
+  for (size_t i = 0; (i < *num_config_outputs) && (config_output == NULL);
+       ++i) {
+    if (!strcmp((*config_outputs)[i].ref, ref)) {
+      config_output = (*config_outputs) + i;
+    }
+  }
+
+  YAC_ASSERT_F(
+    (config_output == NULL) ||
+    !strcmp(config_output->name, filename) &&
+    (config_output->type == filetype) &&
+     (config_output->include_definitions == include_definitions),
+    "ERROR(yac_couple_config_config_output_append): "
+    "a filename has already been set for reference \"%s\""
+    "(curr filename \"%s\" filetype %d include_definitions %d; "
+      "new filename \"%s\" filetype %d include_definitions %d)",
+    ref, config_output->name, config_output->type,
+    (int)(config_output->include_definitions),
+    filename, filetype, (int)include_definitions);
+
+  if (config_output == NULL) {
+
+    *config_outputs = xrealloc(
+      *config_outputs, (*num_config_outputs + 1) * sizeof(**config_outputs));
+    (*config_outputs)[*num_config_outputs].name = xstrdup(filename);
+    (*config_outputs)[*num_config_outputs].type = filetype;
+    (*config_outputs)[*num_config_outputs].ref = xstrdup(ref);
+    (*config_outputs)[*num_config_outputs].include_definitions =
+      include_definitions;
+    (*num_config_outputs)++;
+  }
+}
+
+void yac_couple_config_config_output_free(
+  struct yac_couple_config_config_output * config_output) {
+
+  free((void*)config_output->name);
+  config_output->name = NULL;
+  free((void*)config_output->ref);
+  config_output->ref = NULL;
+}
+
 static size_t yac_couple_config_config_output_get_pack_size(
   void * config_output_, MPI_Comm comm) {
 
@@ -105,15 +174,6 @@ static void yac_couple_config_config_output_merge(
 
   yac_couple_config_sync_flag_value(
     "include definitions", &(a->include_definitions), comm);
-}
-
-void yac_couple_config_config_output_free(
-  struct yac_couple_config_config_output * config_output) {
-
-  free((void*)config_output->name);
-  config_output->name = NULL;
-  free((void*)config_output->ref);
-  config_output->ref = NULL;
 }
 
 static void yac_couple_config_config_output_free_(void * config_output) {
