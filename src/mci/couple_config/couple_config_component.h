@@ -13,11 +13,20 @@
  * Describes a component in the coupling configuration.
  */
 struct yac_couple_config_component {
-  struct yac_couple_config_field * fields;
-  size_t num_fields;
   char const * name;
   char * metadata;
+  struct yac_couple_config_field * fields;
+  size_t num_fields;
 };
+
+/**
+ * Initialise a component with the given name and zero fields.
+ *
+ * @param[in,out] component Component to initialise.
+ * @param[in]     name      Component name (will be duplicated).
+ */
+void yac_couple_config_component_init(
+  struct yac_couple_config_component * component, char const * name);
 
 /**
  * Free all components and their dynamic data from a coupling configuration.
@@ -26,6 +35,15 @@ struct yac_couple_config_component {
  */
 void yac_couple_config_components_free(
   struct yac_couple_config * couple_config);
+
+/**
+ * Set the metadata of a component.
+ *
+ * @param[in,out] component Component.
+ * @param[in]     metadata  Metadata string (NULL is not allowed).
+ */
+void yac_couple_config_component_set_metadata_value(
+  struct yac_couple_config_component * component, char const * metadata);
 
 /**
  * Synchronize and merge all components (including their fields) across ranks

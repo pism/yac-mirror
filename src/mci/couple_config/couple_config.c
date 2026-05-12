@@ -162,10 +162,8 @@ static size_t yac_couple_config_add_component_(
     xrealloc(
       couple_config->components,
       couple_config->num_components * sizeof(*(couple_config->components)));
-  couple_config->components[component_idx].fields = NULL;
-  couple_config->components[component_idx].num_fields = 0;
-  couple_config->components[component_idx].name = xstrdup(name);
-  couple_config->components[component_idx].metadata = NULL;
+  yac_couple_config_component_init(
+    couple_config->components + component_idx, name);
   return component_idx;
 }
 
@@ -180,9 +178,7 @@ void yac_couple_config_component_set_metadata(
     char const * comp_name, const char* metadata) {
   struct yac_couple_config_component * component =
     yac_couple_config_get_component(couple_config, comp_name);
-  free(component->metadata);
-  component->metadata
-    = metadata==NULL?NULL:xstrdup(metadata);
+  yac_couple_config_component_set_metadata_value(component, metadata);
 }
 
 void yac_couple_config_grid_set_output_filename(

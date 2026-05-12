@@ -81,6 +81,20 @@ static void yac_couple_config_component_merge(
     "component metadata", (char **)&(a->metadata), comm);
 }
 
+void yac_couple_config_component_init(
+  struct yac_couple_config_component * component, char const * name) {
+
+  YAC_ASSERT(
+    (name != NULL) && (name[0] != '\0'),
+    "ERROR(yac_couple_config_component_init): "
+    "invalid name (NULL or empty string is not allowed)")
+
+  component->name = xstrdup(name);
+  component->metadata = NULL;
+  component->fields = NULL;
+  component->num_fields = 0;
+}
+
 static void yac_couple_config_component_free(
   struct yac_couple_config_component * component) {
 
@@ -94,6 +108,25 @@ static void yac_couple_config_component_free(
   component->name = NULL;
   free(component->metadata);
   component->metadata = NULL;
+}
+
+void yac_couple_config_component_set_metadata_value(
+  struct yac_couple_config_component * component, char const * metadata) {
+
+  YAC_ASSERT_F(
+    metadata != NULL,
+    "ERROR(yac_couple_config_component_set_metadata_value): "
+    "invalid metadata for component \"%s\" (NULL is not allowed)",
+    component->name);
+  YAC_ASSERT_F(
+    (component->metadata == NULL) || (!strcmp(component->metadata, metadata)),
+    "ERROR(yac_couple_config_component_set_metadata_value): "
+    "metadata for component \"%s\" has already been set "
+    "(\"%s\" != \"%s\")",
+    component->name, component->metadata, metadata);
+
+  if (component->metadata == NULL)
+    component->metadata = xstrdup(metadata);
 }
 
 static struct yac_dist_merge_vtable
