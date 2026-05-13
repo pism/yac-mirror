@@ -3113,8 +3113,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return timestep timestep that has been given to yac_cdef_field
-             iso8601 string (array of length YAC_MAX_CHARLEN)
+     @return if timestep is defined for this field, then the timestep is
+             returned (as iso8601 string), otherwise NULL is returned
 
 */
 
@@ -3128,8 +3128,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return timestep timestep that has been given to yac_cdef_field
-             iso8601 string (array of length YAC_MAX_CHARLEN)
+     @return if timestep is defined for this field, then the timestep is
+             returned (as iso8601 string), otherwise NULL is returned
 
 */
 
