@@ -230,6 +230,17 @@ int main(void) {
           &field_couple_self, 0, 5) != YAC_EXCHANGE_TYPE_INVALID)
       PUT_ERR("role: source==target should be INVALID");
 
+    // another source==target setup with different indices should also be INVALID
+    struct yac_couple_config_field_couple field_couple_self_2;
+    yac_couple_config_field_couple_init(
+      &field_couple_self_2, 3, 9, 2, 3, 9, -2, "PT30M", TIME_AVERAGE, stack,
+      0, NULL, 2.0, -1.0, YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
+      0, NULL, NULL, NULL, NULL, 1);
+    if (yac_couple_config_field_couple_get_field_role_from_field_idx(
+          &field_couple_self_2, 3, 9) != YAC_EXCHANGE_TYPE_INVALID)
+      PUT_ERR("role: source==target should be INVALID (second case)");
+
+    yac_couple_config_field_couple_free(&field_couple_self_2);
     yac_couple_config_field_couple_free(&field_couple_self);
     yac_couple_config_field_couple_free(&field_couple);
     yac_interp_stack_config_delete(stack);

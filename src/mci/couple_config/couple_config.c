@@ -579,24 +579,20 @@ int yac_couple_config_get_field_role(
       int const couple_has_component =
         yac_couple_config_couple_has_component(couple, component_idx);
 
-      if(couple_has_component) {
+      if (couple_has_component) {
 
-        int const field_role_temp =
+        field_role =
           yac_couple_config_couple_get_field_role_from_field_idx(
             couple, component_idx, field_idx);
 
-        // Commented out to allow testing this "unhappy path" in
-        // tests/mci/test_couple_config.
-        //
-        // YAC_ASSERT_F(
-        //   field_role_temp != YAC_EXCHANGE_TYPE_INVALID,
-        //   "ERROR(yac_couple_config_get_field_role): "
-        //   "field cannot be source and target at the same time "
-        //   "(component: \"%s\" grid: \"%s\" field: \"%s\" "
-        //   "couple_idx: %zu)",
-        //   component_name, grid_name, field_name, couple_idx);
-
-        field_role = field_role_temp;
+        // the couple config interface should prevent this case from happening
+        YAC_ASSERT_F(
+          field_role != YAC_EXCHANGE_TYPE_INVALID,
+          "ERROR(yac_couple_config_get_field_role): "
+          "field cannot be source and target at the same time "
+          "(component: \"%s\" grid: \"%s\" field: \"%s\" "
+          "couple_idx: %zu)",
+          component_name, grid_name, field_name, couple_idx);
       }
     }
   }

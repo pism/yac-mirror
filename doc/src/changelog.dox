@@ -9,9 +9,6 @@
 
 \section develop Development
 
-- adds \ref YAC_EXCHANGE_TYPE_INVALID as field role returned by
-  \ref yac_cget_field_role and \ref yac_fget_field_role if field has been
-  configured in an unexpected or invalid manner.
 - fixes dynamic fractional masking formula for interpolation methods whose
   weights do not sum to `1.0` (see \ref frac_mask_desc)
   ([merge request 543](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/543))

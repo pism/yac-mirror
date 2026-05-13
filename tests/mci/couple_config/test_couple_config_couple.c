@@ -261,6 +261,36 @@ int main(void) {
         YAC_EXCHANGE_TYPE_NONE)
       PUT_ERR("get_field_role_from_field_idx: expected NONE");
 
+    // INVALID: a field couple whose source and target are the same
+    // (component_idx, field_idx) pair causes the inner
+    // yac_couple_config_field_couple_get_field_role_from_field_idx to set
+    // both role_is_source and role_is_target, which falls through the switch
+    // default, returning YAC_EXCHANGE_TYPE_INVALID.
+    {
+      struct yac_interp_stack_config * stack_inv = utest_make_avg_stack();
+      struct yac_couple_config_field_couple fc_self;
+      yac_couple_config_field_couple_init(
+        &fc_self,
+        /* src */ 3, 6, 0,
+        /* tgt */ 3, 6, 0,
+        "PT01H", TIME_NONE, stack_inv,
+        1, NULL, 1.0, 0.0,
+        YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE,
+        0, NULL, NULL, NULL, NULL, 0);
+      yac_interp_stack_config_delete(stack_inv);
+
+      struct yac_couple_config_couple couple_inv;
+      yac_couple_config_couple_init(&couple_inv, 3, 3);
+      yac_couple_config_couple_append_or_merge_field_couple(
+        &couple_inv, &fc_self);
+
+      if (yac_couple_config_couple_get_field_role_from_field_idx(
+            &couple_inv, 3, 6) != YAC_EXCHANGE_TYPE_INVALID)
+        PUT_ERR("get_field_role_from_field_idx: source==target should be INVALID");
+
+      yac_couple_config_couple_free(&couple_inv);
+    }
+
     // Merging a duplicate definition must keep exactly one field couple.
     stack = utest_make_avg_stack();
     yac_couple_config_field_couple_init(
