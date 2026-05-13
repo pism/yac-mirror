@@ -4798,10 +4798,21 @@ int yac_cget_field_collection_size_instance ( int yac_instance_id,
   const char* comp_name, const char* grid_name, const char* field_name ) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
-  return
-    yac_couple_config_get_field_collection_size(
+
+  size_t collection_size =
+     yac_couple_config_get_field_collection_size(
       yac_instance_get_couple_config(instance),
       comp_name, grid_name, field_name);
+
+  YAC_ASSERT_F(
+    (collection_size == SIZE_MAX) ||
+    (collection_size <= (size_t)INT_MAX),
+    "ERROR(yac_cget_field_collection_size_instance): "
+    "collection size for field \"%s\" on component \"%s\" and grid \"%s\" is "
+    "too large to be represented as an int (collection_size = %zu)",
+    field_name, comp_name, grid_name, collection_size);
+
+  return (collection_size == SIZE_MAX)?-1:(int)collection_size;
 }
 
 double yac_cget_field_frac_mask_fallback_value(
@@ -4815,8 +4826,9 @@ double yac_cget_field_frac_mask_fallback_value(
 int yac_cget_field_collection_size ( const char* comp_name,
   const char* grid_name, const char* field_name ) {
   check_default_instance_id("yac_cget_field_collection_size");
-  return yac_cget_field_collection_size_instance(default_instance_id, comp_name,
-    grid_name, field_name);
+  return
+    yac_cget_field_collection_size_instance(
+      default_instance_id, comp_name, grid_name, field_name);
 }
 
 int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,

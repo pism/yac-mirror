@@ -3158,7 +3158,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return collection_size
+     @return if collection size is defined for this field, then the
+             collection size, otherwise -1
 
 */
 
@@ -3190,7 +3191,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return collection_size
+     @return if collection size is defined for this field, then the
+             collection size, otherwise -1
 
 */
 
