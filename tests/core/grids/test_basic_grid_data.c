@@ -1685,6 +1685,29 @@ int main (void) {
       yac_basic_grid_data_free(reg_rot_grid);
    }
 
+   { // test freeing of basic grid data with separately allocated offset arrays
+
+      double coord_x[2] = {0.5,1.5};
+      double coord_y[2] = {0.5,1.5};
+
+      size_t num_vertices[2] = {2,2};
+      int cyclic[2] = {0,0};
+
+      struct yac_basic_grid_data reg_grid =
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, coord_x, coord_y);
+
+      reg_grid.cell_to_edge_offsets =
+        malloc(reg_grid.num_cells * sizeof(*(reg_grid.cell_to_edge_offsets)));
+      memcpy(reg_grid.cell_to_edge_offsets, reg_grid.cell_to_vertex_offsets,
+             reg_grid.num_cells * sizeof(*(reg_grid.cell_to_vertex_offsets)));
+
+      utest_test_grid_data__1x1(
+        reg_grid, "regular 2d grid (with separate offset arrays)", REG2D);
+
+      yac_basic_grid_data_free(reg_grid);
+   }
+
 #ifdef NOT_YET_SUPPORTED
    { // test setting up of cyclic 2d regular 6x4 grids (that cover the pole)
 
