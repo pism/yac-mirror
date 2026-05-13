@@ -182,7 +182,9 @@ coupling:
           weighted: rbf_weighted
           rbf_scale: 1.0
           search_distance:
-            cell_area: 1.0
+            cell_area # "cell_area" should be a map,
+                      # by using it as a scalar,
+                      # its default configuration (1.0) is used
       - fixed:
          user_value: -1.0
     field: grid_eastward_wind
