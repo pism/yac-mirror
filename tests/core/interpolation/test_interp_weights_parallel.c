@@ -3025,6 +3025,44 @@ int main(int argc, char** argv) {
     if (comm_rank == 0) unlink(weight_file_name);
   }
 
+  { // check that targets with zero sources are skipped for sum and wsum
+    struct yac_interp_weights * weights =
+      yac_interp_weights_new(
+        MPI_COMM_WORLD, YAC_LOC_CELL, (enum yac_location[]){YAC_LOC_CELL}, 1);
+
+    struct remote_point tgts_data[2] = {{0}};
+    struct remote_points tgts = {.data = tgts_data, .count = 2};
+    for (size_t i = 0; i < tgts.count; ++i) {
+      tgts.data[i].global_id = (yac_int)(100 + i);
+      tgts.data[i].data.count = 1;
+      tgts.data[i].data.data.single.rank = comm_rank;
+      tgts.data[i].data.data.single.orig_pos = i;
+    }
+
+    size_t num_src_per_tgt[2] = {0, 1};
+    struct remote_point srcs[1] = {{
+      .global_id = 200,
+      .data = {
+        .count = 1, .data = {.single = {.rank = comm_rank, .orig_pos = 0}}}
+    }};
+    double w[1] = {2.0};
+
+    yac_interp_weights_add_wsum(weights, &tgts, num_src_per_tgt, srcs, w);
+
+    size_t interp_count = yac_interp_weights_get_interp_count(weights);
+    if (interp_count != 1)
+      PUT_ERR("ERROR(yac_interp_weights_add_wsum): "
+              "unexpected number of generated stencils");
+
+    yac_int * interp_tgts = yac_interp_weights_get_interp_tgt(weights);
+    if (interp_tgts[0] != tgts.data[1].global_id)
+      PUT_ERR("ERROR(yac_interp_weights_add_wsum): "
+              "target with zero sources was not skipped");
+
+    free(interp_tgts);
+    yac_interp_weights_delete(weights);
+  }
+
   { // test handling of existing weight file
     // (the last test is expected to call abort, so no further tests afterwards)
 
