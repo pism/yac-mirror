@@ -626,7 +626,7 @@ static void utest_test_grid_data__6x4_cyclic(
   check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
-static void check_cell_triangulation(
+static void utest_check_cell_triangulation(
   double * coordinates_x, double * coordinates_y, size_t num_corners) {
 
   enum yac_edge_type tmp_edge_type[num_corners];
@@ -1615,16 +1615,16 @@ int main (void) {
 
    { // test triangulation of cells
 
-      check_cell_triangulation((double[]){0,1,0}, (double[]){0,0,1}, 3);
-      check_cell_triangulation((double[]){0,1,1,0}, (double[]){0,0,1,1}, 4);
-      check_cell_triangulation(
+      utest_check_cell_triangulation((double[]){0,1,0}, (double[]){0,0,1}, 3);
+      utest_check_cell_triangulation((double[]){0,1,1,0}, (double[]){0,0,1,1}, 4);
+      utest_check_cell_triangulation(
         (double[]){0,1,1,0.5,0}, (double[]){0,0,1,1.5,1}, 5);
-      check_cell_triangulation(
+      utest_check_cell_triangulation(
         (double[]){0,0.5,1,1,0.5,0}, (double[]){0,-0.5,0,1,1.5,1}, 6);
-      check_cell_triangulation(
+      utest_check_cell_triangulation(
         (double[]){-0.25,0, 0.5,1,1.25,1,0},
         (double[]){ 0.5 ,0,-0.5,0,0.5 ,1,1}, 7);
-      check_cell_triangulation(
+      utest_check_cell_triangulation(
         (double[]){-0.25,0, 0.5,1,1.25,1,0.5,0},
         (double[]){ 0.5 ,0,-0.5,0,0.5 ,1,1.5,1}, 8);
    }
