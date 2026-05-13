@@ -264,6 +264,149 @@ int main(void) {
     yac_basic_grid_delete(grids[0]);
   }
 
+  {// stack with average interpolation followed by unlimited creep
+   // from a single source cell to a 3x3 target with a masked center cell
+
+   // The interpolation stack consists of the average interpolation method
+   // followed by the creep method with an unlimited creep distance.
+   //
+   // The central cell in the 3x3 target grid is masked out. Only target cell 0
+   // is interpolated by the average method. The creep method then fills the
+   // remaining target cells by creeping from cell 0. When reaching cell 8
+   // (cell on the other size of the masked cell), creep will assigne values
+   // from two different path. Since both path originate from the same
+   // source cell, the same value will be assigned to cell 8 from both paths,
+   // resulting in a merge of the two stencils, which is the aim for this test.
+
+    // the global source grid is a 1x1 grid
+    // the global target grid is a 3x3 grid
+    //
+    //---------------
+    // setup
+    //---------------
+
+    int is_tgt = split_comm_size == 1;
+    double coordinates_x[2][4] = {{0.0,1.0,0.0,0.0},
+                                  {0.0,1.0,2.0,3.0}};
+    double coordinates_y[2][4] = {{0.0,1.0,0.0,0.0},
+                                  {0.0,1.0,2.0,3.0}};
+    double tgt_cell_coordinates_x[] = {0.5,1.5,2.5};
+    double tgt_cell_coordinates_y[] = {0.5,1.5,2.5};
+    double tgt_cell_coordinates[9][3];
+    int cell_mask[9] = {1,1,1,
+                        1,0,1,
+                        1,1,1};
+    size_t const num_cells[2][2] = {{1,1}, {3,3}};
+    size_t local_start[2][2][2] = {{{0,0},{1,0}}, {{0,0}}};
+    size_t local_count[2][2][2] = {{{1,1},{0,1}}, {{3,3}}};
+    int with_halo = 0;
+    for (size_t i = 0; i <= num_cells[is_tgt][0]; ++i)
+      coordinates_x[is_tgt][i] *= YAC_RAD;
+    for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i)
+      coordinates_y[is_tgt][i] *= YAC_RAD;
+
+    struct yac_basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg2d(
+        coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
+        local_start[is_tgt][split_comm_rank],
+        local_count[is_tgt][split_comm_rank], with_halo);
+
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new(grid_names[is_tgt], grid_data),
+       yac_basic_grid_empty_new(grid_names[is_tgt^1])};
+
+    if (is_tgt) {
+      for (size_t j = 0, k = 0; j < num_cells[is_tgt][1]; ++j)
+        for (size_t l = 0; l < num_cells[is_tgt][0]; ++l, ++k)
+          LLtoXYZ_deg(
+            tgt_cell_coordinates_x[l], tgt_cell_coordinates_y[j],
+            tgt_cell_coordinates[k]);
+      yac_basic_grid_add_coordinates(
+        grids[0], YAC_LOC_CELL, tgt_cell_coordinates, grid_data.num_cells);
+      int temp_cell_mask[9];
+      for (size_t i = 0; i < grid_data.num_cells; ++i)
+        temp_cell_mask[i] = cell_mask[grid_data.cell_ids[i]];
+      yac_basic_grid_add_mask(
+        grids[0], YAC_LOC_CELL, temp_cell_mask, grid_data.num_cells, NULL);
+    }
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(grids[is_tgt], grids[is_tgt^1], MPI_COMM_WORLD);
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX,
+        .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CELL, .coordinates_idx = 0, .masks_idx = 0};
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
+                          num_src_fields, src_fields, tgt_field);
+
+    struct interp_method * method_stack[] =
+      {yac_interp_method_avg_new(YAC_INTERP_AVG_ARITHMETIC, 0),
+       yac_interp_method_creep_new(-1), NULL};
+
+    struct yac_interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+
+    enum yac_interp_weights_reorder_type reorder_type[2] =
+      {YAC_MAPPING_ON_SRC, YAC_MAPPING_ON_TGT};
+
+    for (size_t i = 0; i < 2; ++i) {
+
+      struct yac_interpolation * interpolation =
+        yac_interp_weights_get_interpolation(
+          weights, reorder_type[i], 1,
+          YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+
+      // check generated interpolation
+      {
+        double * src_field = NULL;
+        double ** src_fields = &src_field;
+        double * tgt_field = NULL;
+        double * ref_tgt_field = NULL;
+        double ref_global_tgt_field[9] =
+          {42.0, 42.0, 42.0,
+           42.0, -2.0, 42.0,
+           42.0, 42.0, 42.0};
+
+        if (is_tgt) {
+          tgt_field = xmalloc(grid_data.num_cells * sizeof(*tgt_field));
+          ref_tgt_field = xmalloc(grid_data.num_cells * sizeof(*ref_tgt_field));
+          for (size_t j = 0; j < grid_data.num_cells; ++j) {
+            tgt_field[j] = -2.0;
+            ref_tgt_field[j] = ref_global_tgt_field[grid_data.cell_ids[j]];
+          }
+        } else {
+          src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
+          for (size_t j = 0; j < grid_data.num_vertices; ++j)
+            src_field[j] = 42.0;
+        }
+
+        yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+        if (is_tgt)
+          for (size_t j = 0; j < grid_data.num_cells; ++j)
+            if (fabs(ref_tgt_field[j] - tgt_field[j]) > 1e-9)
+              PUT_ERR("wrong interpolation result");
+
+        free(src_field);
+        free(tgt_field);
+        free(ref_tgt_field);
+      }
+
+      yac_interpolation_delete(interpolation);
+    }
+
+    yac_interp_weights_delete(weights);
+    yac_interp_method_delete(method_stack);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
+  }
+
   {// stack that starts with linear point interpolation, followed by creep
    // fill and fixed as backup with two source processes and a single target
    // process
@@ -554,7 +697,7 @@ int main(void) {
           }
 
           yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
- 
+
           if (is_tgt)
             for (size_t i = 0; i < grid_data.num_cells; ++i)
               if (fabs(ref_tgt_field[i] - tgt_field[i]) > 1e-9)
