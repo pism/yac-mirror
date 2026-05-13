@@ -15,7 +15,8 @@
 - changes YAML coupling parsing: only single source grid per coupling is
   allowed
   ([merge request 559](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/559))
-- fixes importing python bindings if the MCI is disabled. ([merge request 560](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/560))
+- fixes importing python bindings if the MCI is disabled.
+  ([merge request 560](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/560))
 
 \section version_3_15_0 Version 3.15.0 (Apr 2026)
 
