@@ -6201,16 +6201,22 @@ void yac_interp_weights_write_to_file(
   int num_io_ranks;
   yac_get_io_ranks(comm, &io_flag, &io_ranks, &num_io_ranks);
 
+  int io_root = io_ranks[0];
+
   // check for existing weight file
   int weight_file_exists =
-    (io_ranks[0] == comm_rank)?yac_file_exists(filename):0;
+    (io_root == comm_rank)?yac_file_exists(filename):0;
   yac_mpi_call(
-    MPI_Bcast(&weight_file_exists, 1, MPI_INT, io_ranks[0], comm), comm);
+    MPI_Bcast(&weight_file_exists, 1, MPI_INT, io_root, comm), comm);
 
   // return if the weight file already exists and is supposed to be kept
-  if ((on_existing == YAC_WEIGHT_FILE_KEEP) && weight_file_exists) return;
+  if ((on_existing == YAC_WEIGHT_FILE_KEEP) && weight_file_exists) {
+    free(io_ranks);
+    return;
+  }
+
   if ((on_existing == YAC_WEIGHT_FILE_ERROR) && weight_file_exists) {
-    if (io_ranks[0] == comm_rank) {
+    if (io_root == comm_rank) {
       char const msg_fmt[] =
         "ERROR(yac_interp_weights_write_to_file): "
         "weight file already exists (%s)";
@@ -6218,6 +6224,7 @@ void yac_interp_weights_write_to_file(
       sprintf(msg, msg_fmt, filename);
       yac_abort(comm, msg, __FILE__, __LINE__);
     }
+    free(io_ranks);
     return;
   }
 
