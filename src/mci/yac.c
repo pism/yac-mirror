@@ -5456,38 +5456,61 @@ void yac_cset_ext_spmap_config_tgt_cell_area_config_yac(
   ext_spmap_config->tgt_cell_area_config.data.yac.sphere_radius = sphere_radius;
 }
 
+void set_cell_area_config_file(
+  CellAreaConfig * cell_area_config, char const * filename,
+  char const * varname, int min_global_id, char const * role) {
+
+  YAC_ASSERT_F(
+    (filename != NULL) && (*filename != '\0'),
+    "ERROR(set_cell_area_config_file): missing file name (%s)", role);
+  YAC_ASSERT_F(
+    (varname != NULL) && (*varname != '\0'),
+    "ERROR(set_cell_area_config_file): missing variable name (%s)", role);
+
+  // in case cell area config is already set to file, check consistency of new
+  // file name, variable name, and min global ID with existing ones
+  YAC_ASSERT_F(
+    (cell_area_config->type != YAC_INTERP_SPMAP_CELL_AREA_FILE) ||
+    !strcmp(cell_area_config->data.file.filename, filename),
+    "ERROR(set_cell_area_config_file): "
+    "file name mismatch with existing file name in %s config "
+    "(old \"%s\" vs new \"%s\")",
+    role, cell_area_config->data.file.filename, filename)
+  YAC_ASSERT_F(
+    (cell_area_config->type != YAC_INTERP_SPMAP_CELL_AREA_FILE) ||
+    !strcmp(cell_area_config->data.file.varname, varname),
+    "ERROR(set_cell_area_config_file): "
+    "variable name mismatch with existing variable name in %s config "
+    "(old \"%s\" vs new \"%s\")",
+    role, cell_area_config->data.file.varname, varname)
+  YAC_ASSERT_F(
+    (cell_area_config->type != YAC_INTERP_SPMAP_CELL_AREA_FILE) ||
+    (cell_area_config->data.file.min_global_id ==
+     min_global_id),
+    "ERROR(set_cell_area_config_file): "
+    "min global ID mismatch with existing min global ID in %s config "
+    "(old %d vs new %d)",
+    role, cell_area_config->data.file.min_global_id,
+    min_global_id)
+
+  if (cell_area_config->type != YAC_INTERP_SPMAP_CELL_AREA_FILE) {
+    cell_area_config->type = YAC_INTERP_SPMAP_CELL_AREA_FILE;
+    cell_area_config->data.file.filename = xstrdup(filename);
+    cell_area_config->data.file.varname = xstrdup(varname);
+    cell_area_config->data.file.min_global_id = min_global_id;
+  }
+}
+
 void yac_cset_ext_spmap_config_src_cell_area_config_file(
   int ext_spmap_config_id, char const * filename,
   char const * varname, int min_global_id) {
 
   ExtSpmapConfig * ext_spmap_config =
-    yac_unique_id_to_pointer(
-      ext_spmap_config_id, "ext_spmap_config_id");
+    yac_unique_id_to_pointer(ext_spmap_config_id, "ext_spmap_config_id");
 
-  YAC_ASSERT(
-    (filename != NULL) && (*filename != '\0'),
-    "ERROR(yac_cset_ext_spmap_config_src_cell_area_config_file): "
-    "missing file name");
-
-  YAC_ASSERT(
-    (varname != NULL) && (*varname != '\0'),
-    "ERROR(yac_cset_ext_spmap_config_src_cell_area_config_file): "
-    "missing variable name");
-
-  if (ext_spmap_config->src_cell_area_config.type ==
-      YAC_INTERP_SPMAP_CELL_AREA_FILE) {
-    free(ext_spmap_config->src_cell_area_config.data.file.filename);
-    free(ext_spmap_config->src_cell_area_config.data.file.varname);
-  }
-
-  ext_spmap_config->src_cell_area_config.type =
-    YAC_INTERP_SPMAP_CELL_AREA_FILE;
-  ext_spmap_config->src_cell_area_config.data.file.filename =
-    xstrdup(filename);
-  ext_spmap_config->src_cell_area_config.data.file.varname =
-    xstrdup(varname);
-  ext_spmap_config->src_cell_area_config.data.file.min_global_id =
-    min_global_id;
+  set_cell_area_config_file(
+    &ext_spmap_config->src_cell_area_config, filename, varname, min_global_id,
+    "source");
 }
 
 void yac_cset_ext_spmap_config_tgt_cell_area_config_file(
@@ -5495,33 +5518,11 @@ void yac_cset_ext_spmap_config_tgt_cell_area_config_file(
   char const * varname, int min_global_id) {
 
   ExtSpmapConfig * ext_spmap_config =
-    yac_unique_id_to_pointer(
-      ext_spmap_config_id, "ext_spmap_config_id");
+    yac_unique_id_to_pointer(ext_spmap_config_id, "ext_spmap_config_id");
 
-  YAC_ASSERT(
-    (filename != NULL) && (*filename != '\0'),
-    "ERROR(yac_cset_ext_spmap_config_tgt_cell_area_config_file): "
-    "missing file name");
-
-  YAC_ASSERT(
-    (varname != NULL) && (*varname != '\0'),
-    "ERROR(yac_cset_ext_spmap_config_tgt_cell_area_config_file): "
-    "missing variable name");
-
-  if (ext_spmap_config->tgt_cell_area_config.type ==
-      YAC_INTERP_SPMAP_CELL_AREA_FILE) {
-    free(ext_spmap_config->tgt_cell_area_config.data.file.filename);
-    free(ext_spmap_config->tgt_cell_area_config.data.file.varname);
-  }
-
-  ext_spmap_config->tgt_cell_area_config.type =
-    YAC_INTERP_SPMAP_CELL_AREA_FILE;
-  ext_spmap_config->tgt_cell_area_config.data.file.filename =
-    xstrdup(filename);
-  ext_spmap_config->tgt_cell_area_config.data.file.varname =
-    xstrdup(varname);
-  ext_spmap_config->tgt_cell_area_config.data.file.min_global_id =
-    min_global_id;
+  set_cell_area_config_file(
+    &ext_spmap_config->tgt_cell_area_config, filename, varname, min_global_id,
+    "target");
 }
 
 void yac_cget_spmap_overwrite_config(int * spmap_overwrite_config_id) {
