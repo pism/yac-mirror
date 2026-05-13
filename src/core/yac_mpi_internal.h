@@ -97,28 +97,6 @@ void yac_free_comm_buffers(
   size_t * sendcounts, size_t * recvcounts,
   size_t * sdispls, size_t * rdispls);
 
-
-/**
- * @brief Unpack a string of known maximum length from an MPI buffer.
- *
- * Unpacks a string from @p buffer at *@p position using MPI_Unpack semantics.
- * The string is written into @p string, which must have space for at least
- * @p max_string_len characters (including the null terminator). The function
- * will assert if the unpacked string is too long or invalid.
- *
- * @param[in]  caller         Name of the calling function (for diagnostics)
- * @param[in]  buffer         Source buffer containing packed data.
- * @param[in]  buffer_size    Size of @p buffer in bytes.
- * @param[in,out] position    Pointer to current unpack position; updated on return.
- * @param[out] string         Output buffer for unpacked string (NUL-terminated).
- * @param[in]  max_string_len Maximum allowed string length (including NUL).
- * @param[in]  comm           MPI communicator used for unpacking.
- */
-void yac_string_n_unpack(
-  const char *caller,
-  void * buffer, int buffer_size, int * position,
-  char * string, int max_string_len, MPI_Comm comm);
-
 /**
  * @brief Compute number of bytes required to pack a string for MPI transport.
  *
