@@ -681,6 +681,7 @@ include:
     YAC_WITH_EXTERNAL_MTIME: true
     CFLAGS: -O2 -g -Wall
     FCFLAGS: -O2 -g -Wall
+    UCX_TLS: ^shm
 
 # Specialization of .test_levante for jobs that build with GCC.
 #
