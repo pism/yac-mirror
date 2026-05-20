@@ -18,6 +18,29 @@
 - fixes use-after-free in the `sum_mvp_at_tgt` interpolation operator when
   an asynchronous get is issued
   ([merge request 565](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/565))
+- adds support for named point sets
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_cdef_points_reg2d_named \n
+      \ref yac_cdef_points_curve2d_named \n
+      \ref yac_cdef_points_unstruct_named \n
+      \ref yac_cdef_points_reg2d_rot_named
+    - associated Fortran interfaces: \n
+      \ref yac::yac_fdef_points::yac_fdef_points_reg2d_named_real \n
+      \ref yac::yac_fdef_points::yac_fdef_points_reg2d_named_dble \n
+      \ref yac::yac_fdef_points::yac_fdef_points_curve2d_named_real \n
+      \ref yac::yac_fdef_points::yac_fdef_points_curve2d_named_dble \n
+      \ref yac::yac_fdef_points::yac_fdef_points_unstruct_named_real \n
+      \ref yac::yac_fdef_points::yac_fdef_points_unstruct_named_dble \n
+      \ref yac::yac_fdef_points::yac_fdef_points_reg2d_rot_named_real \n
+      \ref yac::yac_fdef_points::yac_fdef_points_reg2d_rot_named_dble
+    - associated Python interfaces (optional `name`
+      argument to `def_points` interfaces): \n
+      \ref yac.Reg2dGrid.def_points \n
+      \ref yac.Curve2dGrid.def_points \n
+      \ref yac._UnstructuredGridBase.def_points "yac.UnstructuredGrid.def_points" \n
+      \ref yac._UnstructuredGridBase.def_points "yac.UnstructuredGridEdge.def_points" \n
+      \ref yac.CloudGrid.def_points
 
 \section version_3_16_0 Version 3.16.0 (May 2026)
 
