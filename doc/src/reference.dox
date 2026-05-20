@@ -289,9 +289,13 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_cdef_points_reg2d
+        <li> \ref yac_cdef_points_reg2d_named
         <li> \ref yac_cdef_points_curve2d
+        <li> \ref yac_cdef_points_curve2d_named
         <li> \ref yac_cdef_points_unstruct
+        <li> \ref yac_cdef_points_unstruct_named
         <li> \ref yac_cdef_points_reg2d_rot
+        <li> \ref yac_cdef_points_reg2d_rot_named
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fdef_points "yac_fdef_points (*)"
