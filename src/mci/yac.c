@@ -166,8 +166,8 @@ static int pointer_lookup_table_size = 0;
 static struct yac_basic_grid ** global_grids = NULL;
 static size_t num_global_grids = 0;
 
-static struct user_input_data_component ** components = NULL;
-static size_t num_components = 0;
+static struct user_input_data_component ** global_components = NULL;
+static size_t num_global_components = 0;
 
 static struct user_input_data_points ** points = NULL;
 static size_t num_points = 0;
@@ -351,15 +351,15 @@ static void yac_free_masks() {
 
 /* ---------------------------------------------------------------------- */
 
-static void yac_free_components() {
+static void yac_free_global_components() {
 
-  for (size_t i = 0; i < num_components; ++i){
-    free(components[i]->name);
-    free(components[i]);
+  for (size_t i = 0; i < num_global_components; ++i){
+    free(global_components[i]->name);
+    free(global_components[i]);
   }
-  free(components);
-  components = NULL;
-  num_components = 0;
+  free(global_components);
+  global_components = NULL;
+  num_global_components = 0;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -705,9 +705,9 @@ static void yac_ccleanup_instance_(int yac_instance_id) {
     default_instance_id = INT_MAX;
 
   // remove dangeling pointers from components
-  for(size_t i = 0; i<num_components;++i){
-    if(components[i]->instance == instance){
-      components[i]->instance = NULL;
+  for(size_t i = 0; i<num_global_components;++i){
+    if(global_components[i]->instance == instance){
+      global_components[i]->instance = NULL;
     }
   }
 }
@@ -735,7 +735,7 @@ static void cleanup() {
   yac_free_global_grids();
   yac_free_points();
   yac_free_masks();
-  yac_free_components();
+  yac_free_global_components();
   yac_free_interp_stack_configs();
   yac_interp_method_cleanup();
 }
@@ -959,23 +959,24 @@ void yac_cpredef_comp_instance(
     (name != NULL) && (*name != '\0'),
     "ERROR(yac_cpredef_comp_instance): missing component name");
 
-  for (size_t i = 0; i < num_components; ++i) {
+  for (size_t i = 0; i < num_global_components; ++i) {
     YAC_ASSERT_F(
-      (components[i]->instance != instance) ||
-      strcmp(components[i]->name, name),
+      (global_components[i]->instance != instance) ||
+      strcmp(global_components[i]->name, name),
       "ERROR(yac_cpredef_comp_instance): "
       "component \"%s\" is already defined", name);
   }
 
-  components =
+  global_components =
     xrealloc(
-      components, (num_components + 1) * sizeof(*components));
+      global_components,
+      (num_global_components + 1) * sizeof(*global_components));
 
-  components[num_components] = xmalloc(1 * sizeof(**components));
-  components[num_components]->instance = instance;
-  components[num_components]->name = xstrdup(name);
-  *comp_id = yac_pointer_to_unique_id(components[num_components]);
-  num_components++;
+  global_components[num_global_components] = xmalloc(1 * sizeof(**global_components));
+  global_components[num_global_components]->instance = instance;
+  global_components[num_global_components]->name = xstrdup(name);
+  *comp_id = yac_pointer_to_unique_id(global_components[num_global_components]);
+  num_global_components++;
 }
 
 void yac_cpredef_comp(char const * name, int * comp_id){
@@ -995,10 +996,11 @@ void yac_cdef_comps_instance(
 
   // count predefined components and set their index
   size_t comp_counter = 0;
-  char const ** all_comp_names = xmalloc(num_components * sizeof(*all_comp_names));
-  for(size_t i = 0; i<num_components; ++i){
-    if(components[i]->instance == instance){
-      all_comp_names[comp_counter] = components[i]->name;
+  char const ** all_comp_names =
+    xmalloc(num_global_components * sizeof(*all_comp_names));
+  for(size_t i = 0; i<num_global_components; ++i){
+    if(global_components[i]->instance == instance){
+      all_comp_names[comp_counter] = global_components[i]->name;
       comp_counter++;
     }
   }
