@@ -1256,7 +1256,7 @@ void yac_cdef_points_reg2d_rot ( int const grid_id,
 
   double north_pole[3];
   LLtoXYZ(x_north_pole, y_north_pole, north_pole);
-  yac_rotate_coordinates(coordinates, num_points, north_pole);
+  yac_rotate_coordinates(coordinates, data_size, north_pole);
 
   *point_id = user_input_data_add_points(grid, location, coordinates);
 }
