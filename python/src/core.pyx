@@ -874,36 +874,46 @@ cdef class InterpolationStack:
 
     @register_interpolation("average")
     def add_average(self,
-                    reduction_type : yac_interp_avg_weight_type = YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
+                    weight_type : yac_interp_avg_weight_type | str = YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
                     partial_coverage : bool = YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT):
+        if isinstance(weight_type, str):
+            weight_type = getattr(yac_interp_avg_weight_type, weight_type)
         logger.info("calling yac_interp_stack_config_add_average")
         yac_interp_stack_config_add_average(
-            self._ptr, reduction_type, partial_coverage);
+            self._ptr, weight_type, partial_coverage);
 
     @register_interpolation("ncc")
     def add_ncc(self,
-                weight_type : yac_interp_ncc_weight_type = YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT,
+                weight_type : yac_interp_ncc_weight_type | str = YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT,
                 partial_coverage : bool = YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT):
+        if isinstance(weight_type, str):
+            weight_type = getattr(yac_interp_ncc_weight_type, weight_type)
         logger.info("calling yac_interp_stack_config_add_ncc")
         yac_interp_stack_config_add_ncc(self._ptr, weight_type, partial_coverage);
 
     @register_interpolation("dnn")
     def add_dnn(self,
-                weight_type : yac_interp_dnn_weight_type = YAC_INTERP_DNN_WEIGHT_DEFAULT,
-                search_distance_type : yac_interp_dnn_search_distance_type = YAC_INTERP_DNN_SEARCH_DISTANCE_TYPE_DEFAULT,
+                weight_type : yac_interp_dnn_weight_type | str = YAC_INTERP_DNN_WEIGHT_DEFAULT,
+                search_distance_type : yac_interp_dnn_search_distance_type | str = YAC_INTERP_DNN_SEARCH_DISTANCE_TYPE_DEFAULT,
                 search_distance : float = YAC_INTERP_DNN_SEARCH_DISTANCE_DEFAULT,
                 scale : float = YAC_INTERP_DNN_SCALE_DEFAULT):
+        if isinstance(weight_type, str):
+            weight_type = getattr(yac_interp_dnn_weight_type, weight_type)
+        if isinstance(search_distance_type, str):
+            search_distance_type = getattr(yac_interp_dnn_search_distance_type, search_distance_type)
         logger.info("calling yac_interp_stack_config_add_dnn")
         yac_interp_stack_config_add_dnn(
             self._ptr, weight_type, search_distance_type, search_distance, scale);
 
     @register_interpolation("nnn")
     def add_nnn(self,
-                nnn_type : yac_interp_nnn_weight_type = YAC_INTERP_NNN_WEIGHTED_DEFAULT,
+                nnn_type : yac_interp_nnn_weight_type | str = YAC_INTERP_NNN_WEIGHTED_DEFAULT,
                 n : int = YAC_INTERP_NNN_N_DEFAULT,
                 max_search_distance: float = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
                 scale : float = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT,
                 ):
+        if isinstance(nnn_type, str):
+            nnn_type = getattr(yac_interp_nnn_weight_type, nnn_type)
         logger.info("calling yac_interp_stack_config_add_nnn")
         yac_interp_stack_config_add_nnn(
             self._ptr, nnn_type, n, max_search_distance, scale);
@@ -913,9 +923,11 @@ cdef class InterpolationStack:
                          order : int = YAC_INTERP_CONSERV_ORDER_DEFAULT,
                          enforced_conserv : bool = YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT,
                          partial_coverage : bool = YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT,
-                         normalisation : yac_interp_method_conserv_normalisation = YAC_INTERP_CONSERV_NORMALISATION_DEFAULT
+                         normalisation : yac_interp_method_conserv_normalisation | str = YAC_INTERP_CONSERV_NORMALISATION_DEFAULT
                          ):
         assert order in {1,2}, "Invalid order"
+        if isinstance(normalisation, str):
+            normalisation = getattr(yac_interp_method_conserv_normalisation, normalisation)
         logger.info("calling yac_interp_stack_config_add_conservative")
         yac_interp_stack_config_add_conservative(
             self._ptr, order, enforced_conserv, partial_coverage, normalisation);
@@ -924,8 +936,8 @@ cdef class InterpolationStack:
     def add_source_to_target_map(self,
                                  spread_distance : float = YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT,
                                  max_search_distance : float = YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
-                                 weight_type : yac_interp_spmap_weight_type = YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
-                                 scale_type : yac_interp_spmap_scale_type = YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT,
+                                 weight_type : yac_interp_spmap_weight_type | str = YAC_INTERP_SPMAP_WEIGHTED_DEFAULT,
+                                 scale_type : yac_interp_spmap_scale_type | str = YAC_INTERP_SPMAP_SCALE_TYPE_DEFAULT,
                                  src_sphere_radius : float = 0.0,
                                  src_filename : str | None = None,
                                  src_varname : str | None = None,
@@ -951,6 +963,10 @@ cdef class InterpolationStack:
         if src_varname is not None:
             src_varname_bytes = bytes(src_varname)
             _src_varname = src_varname_bytes
+        if isinstance(weight_type, str):
+            weight_type = getattr(yac_interp_spmap_weight_type, weight_type)
+        if isinstance(scale_type, str):
+            scale_type = getattr(yac_interp_spmap_scale_type, scale_type)
         logger.info("calling yac_interp_stack_config_add_spmap")
         yac_interp_stack_config_add_spmap(
             self._ptr, spread_distance, max_search_distance, weight_type,
@@ -967,12 +983,16 @@ cdef class InterpolationStack:
     @register_interpolation("user_file")
     def add_user_file(self,
                       filename : str | None = None,
-                      on_missing_file : yac_interp_file_on_missing_file = YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
-                      on_success : yac_interp_file_on_success = YAC_INTERP_FILE_ON_SUCCESS_DEFAULT):
+                      on_missing_file : yac_interp_file_on_missing_file | str = YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
+                      on_success : yac_interp_file_on_success | str = YAC_INTERP_FILE_ON_SUCCESS_DEFAULT):
         cdef const char* _filename = NULL
         if filename is not None:
             filename_bytes = filename.encode()
             _filename = filename_bytes
+        if isinstance(on_missing_file, str):
+            on_missing_file = getattr(yac_interp_file_on_missing_file, on_missing_file)
+        if isinstance(on_success, str):
+            on_success = getattr(yac_interp_file_on_success, on_success)
         logger.info("calling yac_interp_stack_config_add_user_file")
         yac_interp_stack_config_add_user_file(
             self._ptr, _filename, on_missing_file, on_success);

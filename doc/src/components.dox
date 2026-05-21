@@ -105,13 +105,19 @@ can be used to visualise weights using
 <a href="https://www.paraview.org/">Paraview</a>.<br>
 (for more Information see \ref weight_files)
 
-\section grid_utils grid_utils.py
+\section yac_plot_grids yac_plot_grids.py
 
-Contains functionallity for handling grid files in Python.
+Tool for plotting YAC debug grid files on an interactive map.  Accepts one
+or more NetCDF grid files, auto-discovers all grids contained in them, and
+renders each grid in a distinct colour.  Supports the same projection,
+centre, radius, and coastline options as \ref yac_plot_weights.  Core and
+halo cells are distinguished visually; cell IDs can be toggled via
+keyboard shortcuts. (for more Information see \ref yac_plot_grids_page)
 
-\section plot_weights plot_weights.py
+\section yac_plot_weights yac_plot_weights.py
 
-Tool for plotting weights and weight stencils from YAC-created weight files.<br>
+Tool for plotting weights and weight stencils from YAC-created weight files on
+an interactive map.<br>
 (for more Information see \ref weight_files)
 
 \section record_replay yac_record.py & yac_replay.py
@@ -142,10 +148,12 @@ supports diverse grid formats including ICON, FESOM, and HEALPix. <br>
 
 <hr>
 
-\subpage record_replay_page "Recording and Replaying Coupling Data"
-\subpage weight_files "Weight files"
-\subpage yac_compute_weights_page
-\subpage yac_generate_weights_page
+- \subpage record_replay_page "Recording and Replaying Coupling Data"
+- \subpage weight_files "Weight files"
+- \subpage yac_compute_weights_page
+- \subpage yac_generate_weights_page
+- \subpage yac_plot_grids_page
+- \subpage yac_plot_weights_page
 
 
 */

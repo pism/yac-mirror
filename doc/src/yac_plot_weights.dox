@@ -1,0 +1,127 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page yac_plot_weights_page YAC Weight Visualisation Tool
+   \tableofcontents
+
+Python tool for visualising YAC interpolation weight files on an interactive map.
+It draws source and target grids and connects interpolation links with weighted
+lines, making it easy to inspect and debug the interpolation stencil for any
+source or target point.
+
+\section yac_plot_weights_page_usage Usage
+
+\code{.unparsed}
+yac_plot_weights.py [options] weightfile gridfile [gridfile2]
+
+where:
+    weightfile
+             Path to the YAC weight file in netCDF format (as produced by
+             \ref yac_generate_weights_page or by YAC itself).
+             Only weight files with a single weight per link (num_wgts == 1)
+             are supported.
+
+    gridfile
+             Path to a grid file in netCDF format. The tool searches this file
+             for the source and target grid names stored inside the weight file.
+             Both grids may reside in the same file.
+
+    gridfile2
+             Path to an optional second grid file. Use this when the source and
+             target grids are stored in separate files.
+
+    --source-index N
+             Focus on a single source point by its global ID. Only the weight
+             links originating from that source point are shown, and the map
+             view is automatically centred on the relevant region.
+
+    --target-index N
+             Focus on a single target point by its global ID. Only the weight
+             links pointing to that target point are shown.
+
+    --center LON LAT / -c LON LAT
+             Center of the map projection in degrees (longitude, latitude).
+             When omitted the view is determined automatically from the
+             selected focus points (if any) or defaults to the origin.
+             Must be set to a longitude/latitude that lies within or near
+             the data region — otherwise the data will fall outside the
+             visible map area and not be displayed.
+
+    --radius RADIUS / -r RADIUS
+             Radius in km of the region to display. Default: 2000
+             Must be large enough to encompass the full extent of the data
+             region — otherwise parts of or all the data will not appear
+             in the plot.
+
+    --coast-res [{10m,50m,110m}]
+             Coastline resolution. Default: 50m.
+             Pass --coast-res without a value to disable coastlines.
+
+    --projection {orthographic,stereographic,platecarree}
+             Map projection type. Default: orthographic
+
+    -v / -vv
+             Increase verbosity (-v for INFO, -vv for DEBUG).
+\endcode
+
+\section yac_plot_weights_page_interaction Interactive Controls
+
+Once the map window is open the following keys are available:
+
+| Key | Action |
+|-----|--------|
+| **S** | Toggle source-point ID labels (shown in green) |
+| **T** | Toggle target-point ID labels (shown in blue) |
+| **W** | Toggle weight value labels on the interpolation links |
+
+The keybinding legend is displayed in the lower part of the figure.
+
+Core (owned) grid cells are drawn with full opacity; halo cells are drawn with
+a dashed, semi-transparent style to distinguish them visually.
+
+\section yac_plot_weights_page_examples Examples
+
+Visualise all interpolation links between two grids:
+
+\code{.sh}
+python yac_plot_weights.py weights.nc source_grid.nc target_grid.nc
+\endcode
+
+Inspect the stencil for source point with global ID 42:
+
+\code{.sh}
+python yac_plot_weights.py weights.nc grids.nc --source-index 42
+\endcode
+
+Focus on a target point and use a stereographic projection centred on the
+North Pole:
+
+\code{.sh}
+python yac_plot_weights.py weights.nc grids.nc \
+  --target-index 100 \
+  --projection stereographic --center 0 90
+\endcode
+
+\section yac_plot_weights_page_notes Implementation Notes
+
+\warning
+Projection parameters are critical for data visibility. Set `--center` to a
+longitude/latitude that lies within or near your data region, and set `--radius`
+large enough to encompass it. If these parameters are not configured correctly,
+the data may fall entirely outside the visible map area and will not be
+displayed — no error is raised in that case.
+
+- The weight file is read with `netCDF4`; grid files are loaded via the shared
+  `_utils.plotting.load_grid` helper (which uses netCDF4 directly).
+- Source and target grid names are read from the weight file attributes
+  (`src_grid_name`, `dst_grid_name`).  They must match the names in the
+  provided grid files.
+- Fixed-value fallback points (from a \ref interp_method_fixed "fixed"
+  interpolation step) are plotted separately on the target grid when present.
+- Dependencies: `netCDF4`, `matplotlib`, `cartopy`, `numpy`.
+
+*/
+
+// EOF yac_plot_weights.dox

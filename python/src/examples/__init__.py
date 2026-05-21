@@ -6,6 +6,8 @@ from .driver import Driver
 from .noisegenerator import NoiseGenerator
 from .statistics import Statistics
 
+import warnings
+
 # matplotlib might not be available
 try:
     from .plotter import Plotter
@@ -16,5 +18,6 @@ except:
 try:
     from .netcdf_reader import NetCDF_Reader
     from .netcdf_writer import NetCDF_Writer
-except:
+except Exception as e:
+    warnings.warn(str(e))
     pass

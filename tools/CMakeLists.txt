@@ -36,8 +36,8 @@ if(DEFINED SKBUILD)
   )
 
   install(
-    FILES grid_utils.py
-          plot_weights.py
+    FILES yac_plot_weights.py
+          yac_plot_grids.py
           yac_generate_weights.py
           yac_record.py
           yac_replay.py

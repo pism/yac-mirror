@@ -20,7 +20,8 @@ endif ENABLE_UTILS
 EXTRA_DIST = \
   yac_replay.py \
   yac_record.py \
-  yac_generate_weights.py
+  yac_generate_weights.py \
+  yac_plot_grids.py
 
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core \

@@ -801,7 +801,8 @@ class YAC:
         @see yac_ccleanup_instance
         """
         if self.owned_instance:
-            _logger.debug(f"cleanup instance_id={self.instance_id}")
+            if _logger is not None:  # might already be deconstructed
+                _logger.debug(f"cleanup instance_id={self.instance_id}")
             yac_ccleanup_instance(self.instance_id)
             self.owned_instance = False
 

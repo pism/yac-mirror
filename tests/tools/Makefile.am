@@ -16,7 +16,9 @@ test_SCRIPTS_ = \
     test_weights2vtk.sh \
     test_debug_grid2vtk.sh \
     test_compute_weights.sh \
-    test_yac_generate_weights.sh
+    test_yac_generate_weights.sh \
+    test_yac_plot_weights.sh \
+    test_yac_plot_grids.sh
 
 xfail_test_SCRIPTS_ =
 

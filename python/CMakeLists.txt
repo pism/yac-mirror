@@ -205,10 +205,10 @@ install(
   PATTERN "*.py"
 )
 
-# Install Python source files from src directory
 install(
   DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/
   DESTINATION ${PYTHON_INSTALL_DIR}
   FILES_MATCHING
   PATTERN "*.py"
+  PATTERN "__init__.py" EXCLUDE
 )

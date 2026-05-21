@@ -25,8 +25,12 @@ python yac_record.py ${ocean_grid} ocean_record.nc \
   eastward_sea_water_velocity \
   northward_sea_water_velocity \
   ocean_sea_ice_bundle \
+  --points cell cell cell cell \
   --log-level INFO --coupling-config record_coupling.yaml
 \endcode
+
+The `--points` option specifies the entity type (cell, edge, or vertex) for each recorded variable.
+If `--points` is given once, it applies to all variables. If omitted, all variables default to `cell`.
 
 The `record_coupling.yaml` file defines the coupling configuration for the record component:
 
@@ -66,5 +70,11 @@ python yac_replay.py ${ocean_grid} ocean_record.nc --compname ocean --gridname i
 \endcode
 
 Here, the component name and grid name for the replay tool are set to `ocean` and `icon_ocean_grid` so that the existing coupling definitions in the run script can be reused. The grid mask is also specified, as this is required for compatibility with ICON-ocean and ensures identical results.
+
+The `datafile` argument accepts multiple files, so you can pass a list of recorded files that will be concatenated along the time dimension:
+
+\code{.sh}
+python yac_replay.py ${ocean_grid} ocean_record_1.nc ocean_record_2.nc --compname ocean --gridname icon_ocean_grid
+\endcode
 
 */

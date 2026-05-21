@@ -1,0 +1,108 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page yac_plot_grids_page YAC Grid Visualisation Tool
+   \tableofcontents
+
+Python tool for visualising grids written by YACs debug mechanism (see \ref weight_files) on an
+interactive map using
+[Cartopy](https://scitools.org.uk/cartopy/docs/latest/).
+
+\section yac_plot_grids_page_usage Usage
+
+\code{.unparsed}
+yac_plot_grids.py [options] gridfile
+
+where:
+    gridfile
+             Path to the netCDF grid file. All grids found in the file
+             (identified by dimensions whose names start with "nv_") are
+             plotted unless filtered with --only.
+
+    --only [NAME ...]
+             Plot only the named grids. Pass one or more grid names to restrict
+             the visualisation to those grids. By default all grids found in
+             the file are plotted.
+
+    --corner
+             Load grid indices on corners instead of cell centres.
+
+    --center LON LAT / -c LON LAT
+             Center of the map projection in degrees (longitude, latitude).
+             Default: 0 0
+             Must be set to a longitude/latitude that lies within or near
+             the data region — otherwise the data will fall outside the
+             visible map area and not be displayed.
+
+    --radius RADIUS / -r RADIUS
+             Radius in km of the region to display. Default: 2000
+             Must be large enough to encompass the full extent of the data
+             region — otherwise parts of or all the data will not appear
+             in the plot. Set to 0 to auto-scale the view to fit all plotted
+             grid data.
+
+    --coast-res [{10m,50m,110m}]
+             Coastline resolution. Default: 50m.
+             Pass --coast-res without a value to disable coastlines.
+
+    --projection {orthographic,stereographic,platecarree}
+             Map projection type. Default: orthographic
+
+    -v / -vv
+             Increase verbosity (-v for INFO, -vv for DEBUG).
+\endcode
+
+\section yac_plot_grids_page_interaction Interactive Controls
+
+Once the map window is open, pressing letter keys toggles point-ID labels for
+each grid in the file:
+
+| Key | Action |
+|-----|--------|
+| **A** | Toggle labels for the first grid |
+| **B** | Toggle labels for the second grid |
+| **C** | Toggle labels for the third grid |
+| … | … (one key per grid, in discovery order) |
+
+\section yac_plot_grids_page_examples Examples
+
+Plot all grids in a file centred on the North Pole:
+
+\code{.sh}
+python yac_plot_grids.py my_grid.nc --center 0 90 --radius 3000
+\endcode
+
+Plot only the grids named "ocean" and "atm" from a multi-grid file:
+
+\code{.sh}
+python yac_plot_grids.py coupled_grids.nc --only ocean atm
+\endcode
+
+Inspect corner-based indices with a stereographic projection:
+
+\code{.sh}
+python yac_plot_grids.py my_grid.nc --corner --projection stereographic
+\endcode
+
+\section yac_plot_grids_page_notes Implementation Notes
+
+\warning
+Projection parameters are critical for data visibility. Set `--center` to a
+longitude/latitude that lies within or near your data region, and set `--radius`
+large enough to encompass it. If these parameters are not configured correctly,
+the data may fall entirely outside the visible map area and will not be
+displayed — no error is raised in that case.
+
+- The grid file is read directly with `netCDF4` (not UXarray).
+- Grids are discovered by scanning the file for dimensions whose names begin
+  with `nv_`; each such dimension corresponds to one grid.
+- When multiple grids are plotted, each is assigned a distinct colour from the
+  built-in cycle: green, blue, red, orange, purple, brown, pink, gray.
+- A legend entry is shown for each grid.
+- Dependencies: `numpy`, `matplotlib`, `netCDF4`, `cartopy`.
+
+*/
+
+// EOF yac_plot_grids.dox

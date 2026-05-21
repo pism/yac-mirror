@@ -8,7 +8,7 @@ TEST_EXTENSIONS = .sh
 TESTS = \
     test_coroutines.sh \
     test_interface.sh \
-    test_multithreading.sh \
+    test_multithreading_python.sh \
     test_nc2plot.sh \
     test_nc2plot_parallel.sh \
     test_noise2nc.sh \

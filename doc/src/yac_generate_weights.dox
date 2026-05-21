@@ -21,7 +21,12 @@ yac_generate_weights.py src_grid_path [options] tgt_grid_path [options] interpol
 
 where:
     src_grid_path
-             Path to source grid file (UXarray compatible format)
+             Path to the source grid file (UXarray compatible format, or a
+             multi-grid file when --src-grid-name is given), or a shorthand:
+             'healpix<N>' for a HEALPix grid at zoom level N (e.g. 'healpix5'),
+             or 'reg[lon_from:lon_to:]<lon_n>,[lat_from:lat_to:]<lat_n>' for a
+             regular structured grid (e.g. 'reg360,180' or
+             'reg-180:180:360,-90:90:181').
 
     --src-location
              Source grid location (cell, corner, edge)
@@ -37,10 +42,22 @@ where:
              Valid values for the source mask (default: [1])
 
     --src-grid-name
-             Name for the source grid (default: "src_grid")
+             Name of the source grid. When given, the grid is loaded from a
+             multi-grid file using uxarray's open_multigrid. When omitted,
+             uxarray's open_grid is used and the grid name defaults to None.
 
     tgt_grid_path
-             Path to target grid file (UXarray compatible format)
+             Path to the target grid file (UXarray compatible format, or a
+             multi-grid file when --tgt-grid-name is given), or a shorthand:
+             'healpix<N>' for a HEALPix grid at zoom level N (e.g. 'healpix5'),
+             or 'reg[lon_from:lon_to:]<lon_n>,[lat_from:lat_to:]<lat_n>' for a
+             regular structured grid (e.g. 'reg360,180' or
+             'reg-180:180:360,-90:90:181').
+
+    --tgt-grid-name / --tgt_grid_name
+             Name of the target grid (same semantics as --src-grid-name).
+             Both the hyphen form (--tgt-grid-name) and the underscore form
+             (--tgt_grid_name) are accepted.
 
     --tgt-location
              Target grid location (cell, corner, edge)
@@ -55,21 +72,26 @@ where:
     --tgt-mask-valid-values
              Valid values for the target mask (default: [1])
 
-    --tgt-grid-name
-             Name for the target grid (default: "tgt_grid")
-
     interpolation_stack
-             Interpolation methods with optional parameters
-             Format: method_name[,JSON_parameters]
-             Multiple methods can be specified (applied in order)
+             One or more interpolation methods. Each entry must be a valid
+             JSON value.
+             Multiple methods can be specified (applied in order).
 
     --output-file
-             Output weight netCDF file name (default: "weights.nc")
+             Output weight netCDF file name (default: "weights.nc").
+             If the file already exists, it will be overwritten.
 
     --log-level
              Logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
              Default: INFO
+
+    --write-debug-grids PATH
+             Write the source and target grids to this file for debugging
+             purposes. If the file already exists it will be overwritten.
+             Default: not written.
 \endcode
+
+For a detailed explanation of the definition of the interpolations stack see \ref yac_generate_weights_page_interpolation_stack. A overview of interpolation methods can be found in \ref interp_methods "interpolation methods".
 
 \section yac_generate_weights_page_examples Examples
 
@@ -79,11 +101,13 @@ uxarray-compatible grid to another uxarray-compatible grid.
 \code{.unparsed}
 ./yac_generate_weights.py \
   src_grid.nc \
+  --src-grid-name src \
   --src-location cell \
   tgt_grid.nc \
+  --tgt-grid-name tgt \
   --tgt-location cell \
-  conservative,{"order":1,"enforced_conservation":false,"partial_coverage":false,"normalisation":"fracarea"} \
-  fixed,{"user_value":-1} \
+  '["conservative",{"order":1,"enforced_conserv":false,"partial_coverage":false,"normalisation":"YAC_INTERP_CONSERV_FRACAREA"}]' \
+  '["fixed",{"value":-1}]' \
   --output-file weights.nc
 \endcode
 
@@ -96,7 +120,7 @@ target grid with a mask:
   --src-mask-var mask_var \
   target_grid.nc \
   --tgt-mask-var land_sea_mask --tgt-mask-valid-values 0 \
-  nnn \
+  '"nnn"' \
   --output-file nnn_weights.nc \
   --log-level DEBUG
 \endcode
@@ -107,32 +131,30 @@ The interpolation stack consists of one or more interpolation methods that are
 applied in sequence. Each method processes target points that haven't been
 interpolated by previous methods in the stack.
 
-The format for each interpolation method is:
+Each entry on the command line is parsed as a JSON value:
+
+- A method without parameters is a JSON string (note the shell quoting
+  required to preserve the JSON double quotes):
 \code{.unparsed}
-method_name[,{"param1":value1,"param2":value2,...}]
+'"nnn"'
 \endcode
 
-Common interpolation methods include:
-
-- \c conservative: Conservative interpolation
-  - Parameters: order (1 or 2), enforced_conservation (true/false), 
-                partial_coverage (true/false), normalisation ("fracarea" or "none")
-- \c average: Average-based interpolation
-  - Parameters: weighted ("barycentric_coordinate" or "distance_weighted"), 
-                partial_coverage (true/false)
-- \c ncc: Nearest Cell Centers interpolation
-  - Parameters: weighted ("distance_weighted" or "arithmetic_average"),
-                partial_coverage (true/false)
-- \c nnn: Nearest Neighbor interpolation
-  - Parameters: n (number of neighbors), 
-                weighted ("arithmetic_average" or "distance_weighted")
-- \c fixed: Fixed value fallback
-  - Parameter: user_value (the value to assign)
+- A method with parameters is a JSON array whose first element is the method
+  name and whose second element is a JSON object of parameters:
+\code{.unparsed}
+'["conservative",{"order":1,"enforced_conserv":false,"partial_coverage":false,"normalisation":"YAC_INTERP_CONSERV_FRACAREA"}]'
+\endcode
 
 \section yac_generate_weights_page_notes Implementation Notes
 
 - Grids are handled through uxarray, supporting various grid formats including
   ICON, FESOM, UGRID, Exodus, and others compatible with uxarray
+- When `--src-grid-name` or `--tgt-grid-name` is given, the grid is loaded
+  from a multi-grid file via uxarray's `open_multigrid`; otherwise `open_grid`
+  is used
+- The source and target grid names are written into the output weight file and
+  are used by \ref yac_plot_weights and \ref yac_generate_weights_page to
+  identify the grids
 - Masks can be used to restrict interpolation to specific regions of the grids
 - The generated weights file follows the YAC netCDF format convention and can
   be used with YAC for actual field interpolation

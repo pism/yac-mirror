@@ -21,7 +21,7 @@ WEIGHT_FILE=test_yac_generate_weights.nc
            $GRID_DIR/icon_grid_R03B01.nc \
            $GRID_DIR/icon_grid_R02B01.nc \
            "conservative" \
-           "fixed,{\"value\": 42}" \
+           "[\"fixed\",{\"value\": 42}]" \
            --output-file=$WEIGHT_FILE
 
 rm $WEIGHT_FILE
@@ -29,16 +29,14 @@ rm $WEIGHT_FILE
 @MPI_LAUNCH@ -n 1 \
            @PYTHON@ @top_srcdir@/tools/yac_generate_weights.py \
            $GRID_DIR/icon_grid_R03B01.nc \
-           --src-location YAC_LOC_CELL \
-           --tgt-mask-var "cell_sea_land_mask" \
-           --tgt-mask-valid-values 2 \
-           --src-grid-name OCEAN \
            $GRID_DIR/icon_grid_R02B01.nc \
-           --src-location YAC_LOC_EDGE \
+           "[\"nnn\",{\"n\": 3}]" \
+           --src-location YAC_LOC_CELL \
+           --src-mask-var "cell_sea_land_mask" \
+           --src-mask-valid-values 2 \
+           --tgt-location YAC_LOC_EDGE \
            --tgt-mask-var "edge_sea_land_mask" \
            --tgt-mask-valid-values 1 2 \
-           --tgt-grid-name ATMO \
-           "nnn,{\"n\": 3}" \
            --output-file=$WEIGHT_FILE \
            --log-level DEBUG
 

@@ -1078,6 +1078,8 @@ AS_VAR_IF([enable_tools], [yes],
      tests/tools/test_debug_grid2vtk.sh
      tests/tools/test_compute_weights.sh
      tests/tools/test_yac_generate_weights.sh
+     tests/tools/test_yac_plot_weights.sh
+     tests/tools/test_yac_plot_grids.sh
 ], [chmod a+x "$ac_file"])])
 
 AS_VAR_IF([enable_deprecated], [yes],
@@ -1089,7 +1091,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
   [AC_CONFIG_FILES([
      tests/python/test_coroutines.sh
      tests/python/test_interface.sh
-     tests/python/test_multithreading.sh
+     tests/python/test_multithreading_python.sh
      tests/python/test_nc2plot.sh
      tests/python/test_nc2plot_parallel.sh
      tests/python/test_noise2nc.sh
