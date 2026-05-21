@@ -169,8 +169,8 @@ static size_t num_global_grids = 0;
 static struct user_input_data_component ** global_components = NULL;
 static size_t num_global_components = 0;
 
-static struct user_input_data_points ** points = NULL;
-static size_t num_points = 0;
+static struct user_input_data_points ** global_points = NULL;
+static size_t num_global_points = 0;
 
 static struct user_input_data_masks ** masks = NULL;
 static size_t num_masks = 0;
@@ -331,12 +331,14 @@ static void yac_free_global_grids() {
 
 /* ---------------------------------------------------------------------- */
 
-static void yac_free_points() {
+static void yac_free_global_points() {
 
-  for (size_t i = 0; i < num_points; ++i) free(points[i]);
-  free(points);
-  points = NULL;
-  num_points = 0;
+  for (size_t i = 0; i < num_global_points; ++i) {
+    free(global_points[i]);
+  }
+  free(global_points);
+  global_points = NULL;
+  num_global_points = 0;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -733,7 +735,7 @@ static void cleanup() {
   yac_mpi_finalize();
   yac_free_pointer_unique_lookup();
   yac_free_global_grids();
-  yac_free_points();
+  yac_free_global_points();
   yac_free_masks();
   yac_free_global_components();
   yac_free_interp_stack_configs();
@@ -1042,9 +1044,10 @@ static int user_input_data_add_points(
   curr_points->coordinates_idx =
     yac_basic_grid_add_coordinates_nocpy(grid, location, coordinates);
 
-  points = xrealloc(points, (num_points + 1) * sizeof(*points));
-  points[num_points] = curr_points;
-  num_points++;
+  global_points =
+    xrealloc(global_points, (num_global_points + 1) * sizeof(*global_points));
+  global_points[num_global_points] = curr_points;
+  num_global_points++;
 
   return yac_pointer_to_unique_id(curr_points);
 }
