@@ -3487,7 +3487,7 @@ static void * yac_cput_pre_processing(
     YAC_OMP_PARALLEL \
     { \
       YAC_OMP_FOR \
-      for (size_t j = 0; j < num_points; ++j) { \
+      for (size_t j = 0; j < data_size; ++j) { \
         double frac_mask = send_frac_mask[h][i][j]; \
         double send_field_value = send_field[h][i][j] * frac_mask; \
         if (CHECK && (EXTRA_CHECK)) { \
@@ -3504,7 +3504,7 @@ static void * yac_cput_pre_processing(
     YAC_OMP_PARALLEL \
     { \
       YAC_OMP_FOR \
-      for (size_t j = 0; j < num_points; ++j) {\
+      for (size_t j = 0; j < data_size; ++j) {\
         double send_field_value = send_field[h][i][j]; \
         if (CHECK && (EXTRA_CHECK)) \
           send_field_acc[h][i][j] ACCU_OP send_field_value; \
@@ -3515,7 +3515,7 @@ static void * yac_cput_pre_processing(
   { \
     for (int h = 0; h < collection_size; h++) { \
       for (size_t i = 0; i < num_interp_fields; i++) { \
-        size_t num_points = \
+        size_t data_size = \
           yac_coupling_field_get_data_size( \
             cpl_field, \
             yac_coupling_field_get_interp_fields(cpl_field)[i].location); \
@@ -3573,7 +3573,7 @@ static void * yac_cput_pre_processing(
 #define PUT_CHECK (put_mask[i][j])
 #define WEIGHT_ACC_(ACC, CHECK, EXTRA_CHECK) \
   { \
-    for (size_t j = 0; j < num_points; j++) \
+    for (size_t j = 0; j < data_size; j++) \
       if (CHECK && (EXTRA_CHECK)) ACC[h][i][j] *= weight; \
   }
 #define WEIGHT_ACC(ACC, EXTRA_CHECK) \
@@ -3584,7 +3584,7 @@ static void * yac_cput_pre_processing(
 
     for (int h = 0; h < collection_size; ++h) {
       for (size_t i = 0; i < num_interp_fields; i++) {
-        size_t num_points =
+        size_t data_size =
           yac_coupling_field_get_data_size(
             cpl_field,
             yac_coupling_field_get_interp_fields(cpl_field)[i].location);
