@@ -175,8 +175,8 @@ static size_t num_global_points = 0;
 static struct user_input_data_masks ** global_masks = NULL;
 static size_t num_global_masks = 0;
 
-static struct yac_interp_stack_config ** interp_stack_configs = NULL;
-static size_t num_interp_stack_configs = 0;
+static struct yac_interp_stack_config ** global_interp_stack_configs = NULL;
+static size_t num_global_interp_stack_configs = 0;
 
 struct yac_ext_couple_config {
   char * weight_file;
@@ -366,14 +366,14 @@ static void yac_free_global_components() {
 
 /* ---------------------------------------------------------------------- */
 
-static void yac_free_interp_stack_configs() {
+static void yac_free_global_interp_stack_configs() {
 
-  for (size_t i = 0; i < num_interp_stack_configs; ++i)
-    if (interp_stack_configs[i] != NULL)
-      yac_interp_stack_config_delete(interp_stack_configs[i]);
-  free(interp_stack_configs);
-  interp_stack_configs = NULL;
-  num_interp_stack_configs = 0;
+  for (size_t i = 0; i < num_global_interp_stack_configs; ++i)
+    if (global_interp_stack_configs[i] != NULL)
+      yac_interp_stack_config_delete(global_interp_stack_configs[i]);
+  free(global_interp_stack_configs);
+  global_interp_stack_configs = NULL;
+  num_global_interp_stack_configs = 0;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -738,7 +738,7 @@ static void cleanup() {
   yac_free_global_points();
   yac_free_global_masks();
   yac_free_global_components();
-  yac_free_interp_stack_configs();
+  yac_free_global_interp_stack_configs();
   yac_interp_method_cleanup();
 }
 
@@ -5193,16 +5193,18 @@ size_t yac_cget_points_size ( int points_id  ) {
 
 void yac_cget_interp_stack_config(int * interp_stack_config_id) {
 
-  interp_stack_configs =
+  global_interp_stack_configs =
     xrealloc(
-      interp_stack_configs,
-      (num_interp_stack_configs + 1) * sizeof(*interp_stack_configs));
+      global_interp_stack_configs,
+      (num_global_interp_stack_configs + 1) *
+      sizeof(*global_interp_stack_configs));
 
-  interp_stack_configs[num_interp_stack_configs] =
+  global_interp_stack_configs[num_global_interp_stack_configs] =
     yac_interp_stack_config_new();
   *interp_stack_config_id =
-    yac_pointer_to_unique_id(interp_stack_configs[num_interp_stack_configs]);
-  num_interp_stack_configs++;
+    yac_pointer_to_unique_id(
+      global_interp_stack_configs[num_global_interp_stack_configs]);
+  num_global_interp_stack_configs++;
 }
 
 void yac_cfree_interp_stack_config(int interp_stack_config_id) {
@@ -5213,15 +5215,15 @@ void yac_cfree_interp_stack_config(int interp_stack_config_id) {
   yac_interp_stack_config_delete(interp_stack_config);
 
   int flag = 0;
-  for (size_t i = 0; i < num_interp_stack_configs; ++i) {
-    if (interp_stack_configs[i] == interp_stack_config)
-      interp_stack_configs[i] = NULL;
-    flag |= (interp_stack_configs[i] != NULL);
+  for (size_t i = 0; i < num_global_interp_stack_configs; ++i) {
+    if (global_interp_stack_configs[i] == interp_stack_config)
+      global_interp_stack_configs[i] = NULL;
+    flag |= (global_interp_stack_configs[i] != NULL);
   }
   if (!flag) {
-    free(interp_stack_configs);
-    interp_stack_configs = NULL;
-    num_interp_stack_configs = 0;
+    free(global_interp_stack_configs);
+    global_interp_stack_configs = NULL;
+    num_global_interp_stack_configs = 0;
   }
 }
 
@@ -5963,18 +5965,20 @@ static int yac_cget_interp_stack_config_from_string(
   char const * interp_stack_config, int parse_flags) {
 
 
-  interp_stack_configs =
+  global_interp_stack_configs =
     xrealloc(
-      interp_stack_configs,
-      (num_interp_stack_configs + 1) * sizeof(*interp_stack_configs));
+      global_interp_stack_configs,
+      (num_global_interp_stack_configs + 1) *
+      sizeof(*global_interp_stack_configs));
 
-  interp_stack_configs[num_interp_stack_configs] =
+  global_interp_stack_configs[num_global_interp_stack_configs] =
     yac_yaml_parse_interp_stack_config_string(
       interp_stack_config, parse_flags);
 
   int interp_stack_config_id =
-    yac_pointer_to_unique_id(interp_stack_configs[num_interp_stack_configs]);
-  num_interp_stack_configs++;
+    yac_pointer_to_unique_id(
+      global_interp_stack_configs[num_global_interp_stack_configs]);
+  num_global_interp_stack_configs++;
 
   return interp_stack_config_id;
 }
