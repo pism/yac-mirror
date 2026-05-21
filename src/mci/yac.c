@@ -172,8 +172,8 @@ static size_t num_global_components = 0;
 static struct user_input_data_points ** global_points = NULL;
 static size_t num_global_points = 0;
 
-static struct user_input_data_masks ** masks = NULL;
-static size_t num_masks = 0;
+static struct user_input_data_masks ** global_masks = NULL;
+static size_t num_global_masks = 0;
 
 static struct yac_interp_stack_config ** interp_stack_configs = NULL;
 static size_t num_interp_stack_configs = 0;
@@ -343,12 +343,12 @@ static void yac_free_global_points() {
 
 /* ---------------------------------------------------------------------- */
 
-static void yac_free_masks() {
+static void yac_free_global_masks() {
 
-  for (size_t i = 0; i < num_masks; ++i) free(masks[i]);
-  free(masks);
-  masks = NULL;
-  num_masks = 0;
+  for (size_t i = 0; i < num_global_masks; ++i) free(global_masks[i]);
+  free(global_masks);
+  global_masks = NULL;
+  num_global_masks = 0;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -736,7 +736,7 @@ static void cleanup() {
   yac_free_pointer_unique_lookup();
   yac_free_global_grids();
   yac_free_global_points();
-  yac_free_masks();
+  yac_free_global_masks();
   yac_free_global_components();
   yac_free_interp_stack_configs();
   yac_interp_method_cleanup();
@@ -1280,9 +1280,10 @@ static int user_input_data_add_mask(
   curr_mask->masks_idx =
     yac_basic_grid_add_mask(grid, location, is_valid, nbr_points, name);
 
-  masks = xrealloc(masks, (num_masks + 1) * sizeof(*masks));
-  masks[num_masks] = curr_mask;
-  num_masks++;
+  global_masks =
+    xrealloc(global_masks, (num_global_masks + 1) * sizeof(*global_masks));
+  global_masks[num_global_masks] = curr_mask;
+  num_global_masks++;
 
   return yac_pointer_to_unique_id(curr_mask);
 }
