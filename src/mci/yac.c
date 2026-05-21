@@ -1378,18 +1378,18 @@ void yac_cdef_field_mask ( char const * name,
     size_t masks_idx;
     if (mask_ids[i] != INT_MAX) {
 
-      struct user_input_data_masks * mask =
+      struct user_input_data_masks * curr_mask =
         yac_unique_id_to_pointer(mask_ids[i], "mask_ids[i]");
 
       YAC_ASSERT(
-        mask->grid == curr_points->grid,
+        curr_mask->grid == curr_points->grid,
         "ERROR(yac_cdef_field_mask): "
         "grids of mask and points do not match")
       YAC_ASSERT(
-        mask->location == curr_points->location,
+        curr_mask->location == curr_points->location,
         "ERROR(yac_cdef_field_mask): "
         "location of mask and points do not match")
-      masks_idx = mask->masks_idx;
+      masks_idx = curr_mask->masks_idx;
     } else {
       masks_idx = SIZE_MAX;
     }
