@@ -132,6 +132,10 @@ int const YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF =
 int const YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF =
   YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF_;
 
+struct user_input_data_grid {
+  struct yac_basic_grid * grid;
+};
+
 struct user_input_data_component {
   struct yac_instance * instance;
   char * name;
@@ -164,7 +168,7 @@ static int yac_instance_count = 0;
 static void ** pointer_lookup_table = NULL;
 static int pointer_lookup_table_size = 0;
 
-static struct yac_basic_grid ** global_grids = NULL;
+static struct user_input_data_grid ** global_grids = NULL;
 static size_t num_global_grids = 0;
 
 static struct user_input_data_component ** global_components = NULL;
@@ -305,7 +309,7 @@ static int yac_add_grid(
 
   for (size_t i = 0; i < num_global_grids; ++i)
     YAC_ASSERT(
-      strcmp(yac_basic_grid_get_name(global_grids[i]), grid_name),
+      strcmp(yac_basic_grid_get_name(global_grids[i]->grid), grid_name),
       "ERROR(yac_add_grid): multiple definitions of grid with identical name")
 
   YAC_ASSERT(
@@ -316,7 +320,7 @@ static int yac_add_grid(
 
   global_grids =
     xrealloc(global_grids, (num_global_grids + 1) * sizeof(*global_grids));
-  global_grids[num_global_grids] = grid;
+  global_grids[num_global_grids]->grid = grid;
   num_global_grids++;
   return yac_pointer_to_unique_id(grid);
 }
@@ -324,7 +328,7 @@ static int yac_add_grid(
 static void yac_free_global_grids() {
 
   for (size_t i = 0; i < num_global_grids; ++i)
-    yac_basic_grid_delete(global_grids[i]);
+    yac_basic_grid_delete(global_grids[i]->grid);
   free(global_grids);
   global_grids = NULL;
   num_global_grids = 0;
@@ -1153,7 +1157,9 @@ void yac_cdef_points_reg2d_named ( int const grid_id,
                                    int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
+  struct yac_basic_grid * grid =
+    ((struct user_input_data_grid*)
+       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
 
   YAC_ASSERT(
     location != YAC_LOC_EDGE,
@@ -1206,7 +1212,9 @@ void yac_cdef_points_curve2d_named ( int const grid_id,
                                      int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
+  struct yac_basic_grid * grid =
+    ((struct user_input_data_grid*)
+       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
 
   YAC_ASSERT(
     location != YAC_LOC_EDGE,
@@ -1259,7 +1267,9 @@ void yac_cdef_points_unstruct_named ( int const grid_id,
                                       int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
+  struct yac_basic_grid * grid =
+    ((struct user_input_data_grid*)
+       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
 
   YAC_ASSERT_F(
     (size_t)nbr_points == yac_basic_grid_get_data_size(grid, location),
@@ -1304,7 +1314,9 @@ void yac_cdef_points_reg2d_rot_named ( int const grid_id,
                                        int *point_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
+  struct yac_basic_grid * grid =
+    ((struct user_input_data_grid*)
+       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
 
   YAC_ASSERT(
     location != YAC_LOC_EDGE,
@@ -1384,7 +1396,9 @@ void yac_cdef_mask_named ( int const grid_id,
                            int *mask_id ) {
 
   enum yac_location location = yac_get_location(located);
-  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
+  struct yac_basic_grid * grid =
+    ((struct user_input_data_grid*)
+       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
 
   YAC_ASSERT_F(
     (size_t)nbr_points == yac_basic_grid_get_data_size(grid, location),
@@ -4522,9 +4536,16 @@ void yac_csync_def_comps (
 
 void yac_cenddef_instance(int yac_instance_id) {
 
+  struct yac_basic_grid ** grids = xmalloc(num_global_grids * sizeof(*grids));
+  for (size_t i = 0; i < num_global_grids; ++i) {
+    grids[i] = global_grids[i]->grid;
+  }
+
   yac_instance_setup(
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-    global_grids, num_global_grids);
+    grids, num_global_grids);
+
+  free(grids);
 }
 
 void yac_cenddef (void) {
@@ -4536,10 +4557,17 @@ void yac_cenddef (void) {
 void yac_cenddef_and_emit_config_instance(
   int yac_instance_id, int emit_flags, char ** config) {
 
+  struct yac_basic_grid ** grids = xmalloc(num_global_grids * sizeof(*grids));
+  for (size_t i = 0; i < num_global_grids; ++i) {
+    grids[i] = global_grids[i]->grid;
+  }
+
   *config =
     yac_instance_setup_and_emit_config(
       yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-      global_grids, num_global_grids, emit_flags);
+      grids, num_global_grids, emit_flags);
+
+  free(grids);
 }
 
 void yac_cenddef_and_emit_config ( int emit_flags, char ** config ) {
@@ -5145,7 +5173,9 @@ static void get_global_ids_reference(
   yac_int ** grid_global_ids, size_t * count) {
 
   struct yac_basic_grid_data * grid_data =
-    yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id, "grid_id"));
+    yac_basic_grid_get_data(
+      ((struct user_input_data_grid*)
+         yac_unique_id_to_pointer(grid_id, "grid_id"))->grid);
 
   yac_int ** temp_grid_global_ids;
 
@@ -5209,7 +5239,9 @@ void yac_cset_core_mask(
   int const * is_core, int location, int grid_id) {
 
   struct yac_basic_grid_data * grid_data =
-    yac_basic_grid_get_data(yac_unique_id_to_pointer(grid_id, "grid_id"));
+    yac_basic_grid_get_data(
+      ((struct user_input_data_grid*)
+         yac_unique_id_to_pointer(grid_id, "grid_id"))->grid);
 
   int ** grid_core_mask;
   size_t count;
@@ -5248,7 +5280,8 @@ void yac_cset_core_mask(
 size_t yac_cget_grid_size ( int located, int grid_id ) {
 
   struct yac_basic_grid * grid =
-    yac_unique_id_to_pointer(grid_id, "grid_id");
+    ((struct user_input_data_grid*)
+       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
   enum yac_location location = yac_get_location(located);
 
   return yac_basic_grid_get_data_size(grid, location);
@@ -5258,7 +5291,9 @@ size_t yac_cget_grid_size ( int located, int grid_id ) {
 
 void yac_ccompute_grid_cell_areas ( int grid_id, double * cell_areas) {
 
-  struct yac_basic_grid * grid = yac_unique_id_to_pointer(grid_id, "grid_id");
+  struct yac_basic_grid * grid =
+    ((struct user_input_data_grid*)
+       yac_unique_id_to_pointer(grid_id, "grid_id"))->grid;
 
   yac_basic_grid_compute_cell_areas(grid, cell_areas);
 }
