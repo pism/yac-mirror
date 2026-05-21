@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section develop Development
+\section version_3_16_0 Version 3.16.0 (May 2026)
 
 - adds assertions for Fortran getters for timestep and collection size to
   improve error if trying to get timestep/collection size for declared but not
