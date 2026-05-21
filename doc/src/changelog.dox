@@ -21,6 +21,18 @@
   ([merge request 559](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/559))
 - fixes importing python bindings if the MCI is disabled.
   ([merge request 560](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/560))
+- fixes bug in point definiton for rotated regular grids,
+  rotation was not applied to point coordinates
+  ([merge request 564](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/564))
+  - affected interfaces:\n
+    - C:\n
+      \ref yac_cdef_points_reg2d_rot,
+    - Fortran:\n
+      \ref yac::yac_fdef_points::yac_fdef_points_reg2d_rot_real,
+      \ref yac::yac_fdef_points::yac_fdef_points_reg2d_rot_dble,
+    - Python:\n
+      \ref yac.Reg2dGrid.def_points_unstruct (with `north_pole` argument)
+
 
 \section version_3_15_0 Version 3.15.0 (Apr 2026)
 
