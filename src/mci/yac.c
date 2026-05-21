@@ -1037,7 +1037,8 @@ static int user_input_data_add_points(
   struct yac_basic_grid * grid, enum yac_location location,
   yac_coordinate_pointer coordinates) {
 
-  struct user_input_data_points * curr_points = xmalloc(1 * sizeof(*curr_points));
+  struct user_input_data_points * curr_points =
+    xmalloc(1 * sizeof(*curr_points));
   curr_points->default_mask_id = INT_MAX;
   curr_points->grid = grid;
   curr_points->location = location;
@@ -1320,18 +1321,18 @@ void yac_cdef_mask ( int const grid_id,
 
 void yac_cset_mask ( int const * is_valid, int points_id ) {
 
-  struct user_input_data_points * points =
+  struct user_input_data_points * curr_points =
     yac_unique_id_to_pointer(points_id, "points_id");
 
   YAC_ASSERT(
-    points->default_mask_id == INT_MAX,
+    curr_points->default_mask_id == INT_MAX,
     "ERROR(yac_cset_mask): default mask has already been set before")
 
-  struct yac_basic_grid * grid = points->grid;
-  enum yac_location location = points->location;
+  struct yac_basic_grid * grid = curr_points->grid;
+  enum yac_location location = curr_points->location;
   size_t nbr_points = yac_basic_grid_get_data_size(grid, location);
 
-  points->default_mask_id =
+  curr_points->default_mask_id =
     user_input_data_add_mask(grid, location, is_valid, nbr_points, NULL);
 }
 
@@ -1354,7 +1355,7 @@ void yac_cdef_field_mask ( char const * name,
   YAC_ASSERT(
     point_ids != NULL,"ERROR(yac_cdef_field_mask): no point_ids provided")
 
-  struct yac_basic_grid * grid =
+  struct yac_basic_grid * curr_grid =
     ((struct user_input_data_points *)
       yac_unique_id_to_pointer(point_ids[0], "point_ids[0]"))->grid;
 
@@ -1366,11 +1367,11 @@ void yac_cdef_field_mask ( char const * name,
 
   for (int i = 0; i < num_pointsets; ++i) {
 
-    struct user_input_data_points * points =
+    struct user_input_data_points * curr_points =
       yac_unique_id_to_pointer(point_ids[i], "point_ids[i]");
 
     YAC_ASSERT(
-      grid == points->grid,
+      curr_grid == curr_points->grid,
       "ERROR(yac_cdef_field_mask): grid of point_ids do not match")
 
     size_t masks_idx;
@@ -1380,11 +1381,11 @@ void yac_cdef_field_mask ( char const * name,
         yac_unique_id_to_pointer(mask_ids[i], "mask_ids[i]");
 
       YAC_ASSERT(
-        mask->grid == points->grid,
+        mask->grid == curr_points->grid,
         "ERROR(yac_cdef_field_mask): "
         "grids of mask and points do not match")
       YAC_ASSERT(
-        mask->location == points->location,
+        mask->location == curr_points->location,
         "ERROR(yac_cdef_field_mask): "
         "location of mask and points do not match")
       masks_idx = mask->masks_idx;
@@ -1392,8 +1393,8 @@ void yac_cdef_field_mask ( char const * name,
       masks_idx = SIZE_MAX;
     }
 
-    interp_fields[i].location = points->location;
-    interp_fields[i].coordinates_idx = points->coordinates_idx;
+    interp_fields[i].location = curr_points->location;
+    interp_fields[i].coordinates_idx = curr_points->coordinates_idx;
     interp_fields[i].masks_idx = masks_idx;
   }
 
@@ -1404,7 +1405,7 @@ void yac_cdef_field_mask ( char const * name,
     yac_pointer_to_unique_id(
       yac_instance_add_field(
         comp_info->instance, name, comp_info->name,
-        grid, interp_fields, num_pointsets, collection_size,
+        curr_grid, interp_fields, num_pointsets, collection_size,
         yac_time_to_ISO(timestep, (enum yac_time_unit_type)time_unit)));
 
   if (num_pointsets > 1) free(interp_fields);
@@ -5179,10 +5180,10 @@ void yac_ccompute_grid_cell_areas ( int grid_id, double * cell_areas) {
 
 size_t yac_cget_points_size ( int points_id  ) {
 
-  struct user_input_data_points * points =
+  struct user_input_data_points * curr_points =
     yac_unique_id_to_pointer(points_id, "points_id");
-  struct yac_basic_grid * grid = points->grid;
-  enum yac_location location = points->location;
+  struct yac_basic_grid * grid = curr_points->grid;
+  enum yac_location location = curr_points->location;
 
   return yac_basic_grid_get_data_size(grid, location);
 }
