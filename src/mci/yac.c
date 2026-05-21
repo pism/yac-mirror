@@ -163,8 +163,8 @@ static int yac_instance_count = 0;
 static void ** pointer_lookup_table = NULL;
 static int pointer_lookup_table_size = 0;
 
-static struct yac_basic_grid ** grids = NULL;
-static size_t num_grids = 0;
+static struct yac_basic_grid ** global_grids = NULL;
+static size_t num_global_grids = 0;
 
 static struct user_input_data_component ** components = NULL;
 static size_t num_components = 0;
@@ -302,9 +302,9 @@ static void yac_free_pointer_unique_lookup() {
 static int yac_add_grid(
   const char * grid_name, struct yac_basic_grid_data grid_data) {
 
-  for (size_t i = 0; i < num_grids; ++i)
+  for (size_t i = 0; i < num_global_grids; ++i)
     YAC_ASSERT(
-      strcmp(yac_basic_grid_get_name(grids[i]), grid_name),
+      strcmp(yac_basic_grid_get_name(global_grids[i]), grid_name),
       "ERROR(yac_add_grid): multiple definitions of grid with identical name")
 
   YAC_ASSERT(
@@ -313,19 +313,20 @@ static int yac_add_grid(
 
   struct yac_basic_grid * grid = yac_basic_grid_new(grid_name, grid_data);
 
-  grids = xrealloc(grids, (num_grids + 1) * sizeof(*grids));
-  grids[num_grids] = grid;
-  num_grids++;
+  global_grids =
+    xrealloc(global_grids, (num_global_grids + 1) * sizeof(*global_grids));
+  global_grids[num_global_grids] = grid;
+  num_global_grids++;
   return yac_pointer_to_unique_id(grid);
 }
 
-static void yac_free_grids() {
+static void yac_free_global_grids() {
 
-  for (size_t i = 0; i < num_grids; ++i)
-    yac_basic_grid_delete(grids[i]);
-  free(grids);
-  grids = NULL;
-  num_grids = 0;
+  for (size_t i = 0; i < num_global_grids; ++i)
+    yac_basic_grid_delete(global_grids[i]);
+  free(global_grids);
+  global_grids = NULL;
+  num_global_grids = 0;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -731,7 +732,7 @@ void yac_ccleanup () {
 static void cleanup() {
   yac_mpi_finalize();
   yac_free_pointer_unique_lookup();
-  yac_free_grids();
+  yac_free_global_grids();
   yac_free_points();
   yac_free_masks();
   yac_free_components();
@@ -4430,7 +4431,7 @@ void yac_cenddef_instance(int yac_instance_id) {
 
   yac_instance_setup(
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-    grids, num_grids);
+    global_grids, num_global_grids);
 }
 
 void yac_cenddef (void) {
@@ -4445,7 +4446,7 @@ void yac_cenddef_and_emit_config_instance(
   *config =
     yac_instance_setup_and_emit_config(
       yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"),
-      grids, num_grids, emit_flags);
+      global_grids, num_global_grids, emit_flags);
 }
 
 void yac_cenddef_and_emit_config ( int emit_flags, char ** config ) {
@@ -4670,7 +4671,8 @@ void yac_cget_comp_grid_names_instance (
 void yac_cget_comp_grid_names ( const char* comp_name, int nbr_grids,
                                 const char ** grid_names ) {
   check_default_instance_id("yac_cget_grid_names");
-  yac_cget_comp_grid_names_instance(default_instance_id, comp_name, nbr_grids, grid_names);
+  yac_cget_comp_grid_names_instance(
+    default_instance_id, comp_name, nbr_grids, grid_names);
 }
 
 void yac_cget_field_names_instance ( int yac_instance_id,
