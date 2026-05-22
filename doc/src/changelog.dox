@@ -15,6 +15,9 @@
   ([merge request 508](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/508))
 - adds `yac_plot_grids.py`, a tool for visualising YAC debug grid files on
   an interactive map (see \ref yac_plot_grids)
+- fixes use-after-free in the `sum_mvp_at_tgt` interpolation operator when
+  an asynchronous get is issued
+  ([merge request 565](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/565))
 
 \section version_3_16_0 Version 3.16.0 (May 2026)
 
