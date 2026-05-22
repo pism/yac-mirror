@@ -681,6 +681,74 @@ int main(void) {
                 tgt_field_collection);
             }
 
+            { // regression test: async get with freed pointer array
+              // (mimics yac_cget_async_ which frees the pointer array
+              // immediately after execute_get_async returns)
+              //
+              // get_async is called BEFORE put so that the exchange has not
+              // yet started when the pointer array is freed; this guarantees
+              // that compute_tgt runs after the free and reliably exposes the
+              // use-after-free bug that was present before the fix.
+
+              // initialise source and target fields
+              double *** src_fields_collection;
+              double *** src_fields_frac_mask_collection;
+              double ** tgt_field_collection;
+              utest_init_data(
+                sel, &src_fields_collection, &src_fields_frac_mask_collection,
+                &tgt_field_collection);
+
+              // build a transient pointer array over tgt_field_collection,
+              // as yac_get_ does in yac.c
+              size_t collection_size =
+                yac_collection_selection_get_collection_size(sel);
+              double ** tgt_field_ptr =
+                xmalloc(collection_size * sizeof(*tgt_field_ptr));
+              for (size_t c = 0; c < collection_size; ++c)
+                tgt_field_ptr[c] = tgt_field_collection[c];
+
+              yac_interp_operator_execute_get_async(
+                interp, tgt_field_ptr,
+                frac_mask_fallback_value, 1.0, 0.0);
+
+              // free the transient pointer array immediately, reproducing the
+              // use-after-free that occurred before the fix
+              free(tgt_field_ptr);
+
+              yac_interp_operator_execute_put(
+                interp, src_fields_collection,
+                src_fields_frac_mask_collection,
+                1, frac_mask_fallback_value, 1.0, 0.0);
+              yac_interp_operator_execute_wait(interp);
+
+              // there should be no open put or get operation
+              if (yac_interp_operator_execute_put_test(interp) !=
+                  YAC_INTERP_COMPLETE)
+                PUT_ERR("ERROR in execute_put_test");
+              if (yac_interp_operator_execute_get_test(interp) !=
+                  YAC_INTERP_COMPLETE)
+                PUT_ERR("ERROR in execute_get_test");
+
+              // check results
+              utest_check_sum_mvp_at_tgt(
+                sel, src_redists,
+                interp_configs[interp_config_idx].interp_data[comm_rank].num_src_points_per_field,
+                interp_configs[interp_config_idx].interp_data[comm_rank].tgt_pos,
+                interp_configs[interp_config_idx].interp_data[comm_rank].tgt_count,
+                interp_configs[interp_config_idx].interp_data[comm_rank].num_src_per_tgt,
+                weights,
+                interp_configs[interp_config_idx].interp_data[comm_rank].src_field_idx,
+                interp_configs[interp_config_idx].interp_data[comm_rank].src_idx,
+                num_src_fields, frac_mask_fallback_value,
+                src_fields_collection, src_fields_frac_mask_collection,
+                tgt_field_collection);
+
+              // free source and target fields
+              utest_free_data(
+                sel, src_fields_collection, src_fields_frac_mask_collection,
+                tgt_field_collection);
+            }
+
           } // use_copy
 
           yac_interp_operator_delete(interp);

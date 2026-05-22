@@ -122,6 +122,9 @@ struct yac_interp_operator_sum_mvp_at_tgt {
 
   int async_get_is_active;
 
+  // pre-allocated buffer for tgt_field pointers during async get
+  double ** tgt_field_buffer;
+
   // temporary data
   double ** tgt_field;
   double frac_mask_fallback_value;
@@ -296,6 +299,8 @@ static struct yac_interp_operator * yac_interp_operator_sum_mvp_at_tgt_new_(
     local_src_data_is_used(prefix_num_src_per_tgt[tgt_count], src_field_idx);
   mvp_at_tgt->is_target = tgt_count > 0;
   mvp_at_tgt->async_get_is_active = 0;
+  mvp_at_tgt->tgt_field_buffer =
+    xmalloc(collection_size * sizeof(*mvp_at_tgt->tgt_field_buffer));
 
   mvp_at_tgt->ref_count =
     (ref_count == NULL)?xcalloc(1, sizeof(*mvp_at_tgt->ref_count)):ref_count;
@@ -636,7 +641,12 @@ static void yac_interp_operator_sum_mvp_at_tgt_execute_get_async(
     yac_interp_operator_sum_mvp_at_tgt_execute_wait(interp);
 
   sum_mvp_at_tgt->async_get_is_active = 1;
-  sum_mvp_at_tgt->tgt_field = tgt_field;
+  size_t collection_size =
+    yac_collection_selection_get_collection_size(
+      sum_mvp_at_tgt->collection_selection);
+  for (size_t i = 0; i < collection_size; ++i)
+    sum_mvp_at_tgt->tgt_field_buffer[i] = tgt_field[i];
+  sum_mvp_at_tgt->tgt_field = sum_mvp_at_tgt->tgt_field_buffer;
   sum_mvp_at_tgt->frac_mask_fallback_value = frac_mask_fallback_value;
   sum_mvp_at_tgt->scale_factor = scale_factor;
   sum_mvp_at_tgt->scale_summand = scale_summand;
@@ -750,6 +760,7 @@ static void yac_interp_operator_sum_mvp_at_tgt_delete(
   yac_interpolation_buffer_free(&(sum_mvp_at_tgt->src_send_data));
   yac_interpolation_buffer_free(&(sum_mvp_at_tgt->src_recv_data));
   free(sum_mvp_at_tgt->src_fields_buffer);
+  free(sum_mvp_at_tgt->tgt_field_buffer);
 
   if (!--(*(sum_mvp_at_tgt->ref_count))) {
     free(sum_mvp_at_tgt->tgt_pos);
