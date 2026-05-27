@@ -16,7 +16,6 @@ authors = [
     {name = "The YAC Authors"},
 ]
 dependencies = [
-    "cython",
     "numpy",
 ]
 
