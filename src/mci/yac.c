@@ -297,9 +297,9 @@ static int yac_lookup_pointer(void const * pointer) {
 /**
  * frees all memory used for the pointer/unique_id conversion
  * \remarks this should only be called after the last call to
- *          \ref yac_pointer_to_unique_id and \ref yac_unique_id_to_pointer, because afterwards
- *          \ref yac_unique_id_to_pointer will not be able to return the respective pointers
- *          for previously valid unique ids
+ * \ref yac_pointer_to_unique_id and \ref yac_unique_id_to_pointer, because
+ * afterwards \ref yac_unique_id_to_pointer will not be able to return the
+ * respective pointers for previously valid unique ids
  */
 static void yac_free_pointer_unique_lookup() {
 
