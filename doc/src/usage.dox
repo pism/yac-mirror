@@ -715,6 +715,54 @@ set when defining them.
 
 </div>
 
+\subsection phase_def_name_getters Name-Based ID Lookup
+
+In some coupling setups, the IDs returned by the definition routines for
+components, grids, point sets, and masks cannot easily be threaded through
+to every part of the code that requires them. YAC provides name-based
+getter routines as a solution: given only the name (and, for point sets
+and masks, the grid ID and location), they return the corresponding ID.
+
+<div class="tabbed">
+
+- <b class="tab-title">C</b>
+  \code{.c}
+    int comp_id   = yac_cget_comp_id("atm");
+    int grid_id   = yac_cget_grid_id("atm_grid");
+    int points_id = yac_cget_points_id(grid_id, YAC_LOCATION_CELL, "cell_centers");
+    int mask_id   = yac_cget_mask_id (grid_id, YAC_LOCATION_CELL, "ocean mask");
+  \endcode
+- <b class="tab-title">Fortran</b>
+  \code{.f90}
+    INTEGER :: comp_id, grid_id, points_id, mask_id
+
+    comp_id   = yac_fget_comp_id("atm")
+    grid_id   = yac_fget_grid_id("atm_grid")
+    points_id = yac_fget_points_id(grid_id, YAC_LOCATION_CELL, "cell_centers")
+    mask_id   = yac_fget_mask_id (grid_id, YAC_LOCATION_CELL, "ocean mask")
+  \endcode
+- <b class="tab-title">Python</b>
+  \code{.py}
+    comp_id   = yac.get_component_id("atm")
+    grid_id   = yac.get_grid_id("atm_grid")
+    points_id = yac.get_points_id(grid_id, Location.CELL, "cell_centers")
+    mask_id   = yac.get_mask_id (grid_id, Location.CELL, "ocean mask")
+  \endcode
+
+</div>
+
+If the requested entity has not been defined yet, a preliminary object is
+created internally and its ID is returned. A later call to the
+corresponding definition routine (e.g. \ref phase_def_comp or
+\ref phase_def_grid) will recognise the name and return the same ID rather than
+allocating a new one. Every preliminary object must be fully defined before the
+\ref phase_enddef; otherwise YAC will raise an error.
+
+\note For point sets and masks to be retrievable by name they must be
+defined with an explicit name. Points can be given a name via the
+\ref routine_ref_def_points "yac_cdef_points_*_named" variants and
+masks via \ref routine_ref_def_mask "yac_cdef_mask_named".
+
 \subsection phase_def_field Definition of Coupling Fields
 
 \anchor phase_def_field_desc
