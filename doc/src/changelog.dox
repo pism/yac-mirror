@@ -41,6 +41,24 @@
       \ref yac._UnstructuredGridBase.def_points "yac.UnstructuredGrid.def_points" \n
       \ref yac._UnstructuredGridBase.def_points "yac.UnstructuredGridEdge.def_points" \n
       \ref yac.CloudGrid.def_points
+- adds support for name-based ID getters
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_cget_comp_id \n
+      \ref yac_cget_comp_id_instance \n
+      \ref yac_cget_grid_id \n
+      \ref yac_cget_mask_id \n
+      \ref yac_cget_points_id
+    - associated Fortran interfaces: \n
+      \ref yac::yac_fget_comp_id \n
+      \ref yac::yac_fget_grid_id \n
+      \ref yac::yac_fget_mask_id \n
+      \ref yac::yac_fget_points_id
+    - associated Python interfaces: \n
+      \ref yac.YAC.get_component_id \n
+      \ref yac.YAC.get_grid_id \n
+      \ref yac.YAC.get_mask_id \n
+      \ref yac.YAC.get_points_id
 
 \section version_3_16_0 Version 3.16.0 (May 2026)
 
