@@ -93,26 +93,18 @@ PROGRAM test_query_routines
 
       WRITE (grid_name , "('grid_',I0,'_0')") global_rank
       prelim_id = yac_fget_grid_id(grid_name)
-      prelim_id_instance = yac_fget_grid_id(yac_id, grid_name)
-      CALL test(prelim_id == prelim_id_instance)
       CALL yac_fdef_grid( &
         grid_name, [2, 2], [0,0], [0.,180.]*YAC_RAD, &
         [-45.,45.]*YAC_RAD, grid_id)
       CALL test(prelim_id == grid_id)
 
       prelim_id = yac_fget_points_id(grid_id, YAC_LOCATION_CELL, "points_0")
-      prelim_id_instance = &
-        yac_fget_points_id(yac_id, grid_id, YAC_LOCATION_CELL, "points_0")
-      CALL test(prelim_id == prelim_id_instance)
       CALL yac_fdef_points( &
         grid_id, [1,1], YAC_LOCATION_CELL, &
         [90.]*YAC_RAD, [0.]*YAC_RAD, "points_0", point_id)
       CALL test(prelim_id == point_id)
 
       prelim_id = yac_fget_mask_id(grid_id, YAC_LOCATION_CELL, "mask_0")
-      prelim_id_instance = &
-        yac_fget_mask_id(yac_id, grid_id, YAC_LOCATION_CELL, "mask_0")
-      CALL test(prelim_id == prelim_id_instance)
       mask_valid(1) = 1
       CALL yac_fdef_mask_named( &
         grid_id, 1, YAC_LOCATION_CELL, mask_valid, "mask_0", mask_id)

@@ -109,9 +109,6 @@ int main(void) {
       int grid_id;
       sprintf(grid_name, "grid_%d_0", global_rank);
       int prelim_grid_id = yac_cget_grid_id(grid_name);
-      int prelim_grid_id_instance = yac_cget_grid_id_instance(yac_id, grid_name);
-      if (prelim_grid_id != prelim_grid_id_instance)
-        PUT_ERR("ERROR in yac_cget_grid_id_instance");
       yac_cdef_grid_reg2d(
         grid_name, (int[]){2, 2}, (int[]){0,0},
         (double[]){0.*YAC_RAD,180.*YAC_RAD},
@@ -124,11 +121,6 @@ int main(void) {
       sprintf(point_name, "p_%d_0", global_rank);
       int prelim_point_id =
         yac_cget_points_id(grid_id, YAC_LOCATION_CELL, point_name);
-      int prelim_point_id_instance =
-        yac_cget_points_id_instance(
-          yac_id, grid_id, YAC_LOCATION_CELL, point_name);
-      if (prelim_point_id != prelim_point_id_instance)
-        PUT_ERR("ERROR in yac_cget_points_id_instance");
       yac_cdef_points_reg2d_named(
         grid_id, (int[]){1,1}, YAC_LOCATION_CELL,
         (double[]){90.*YAC_RAD}, (double[]){0.*YAC_RAD}, point_name,
@@ -139,10 +131,6 @@ int main(void) {
       int mask_id;
       int prelim_mask_id =
         yac_cget_mask_id(grid_id, YAC_LOCATION_CELL, "mask_0");
-      int prelim_mask_id_instance =
-        yac_cget_mask_id_instance(yac_id, grid_id, YAC_LOCATION_CELL, "mask_0");
-      if (prelim_mask_id != prelim_mask_id_instance)
-        PUT_ERR("ERROR in yac_cget_mask_id_instance");
       yac_cdef_mask_named(
         grid_id, 1, YAC_LOCATION_CELL, (int[]){1}, "mask_0", &mask_id);
       if (prelim_mask_id != mask_id)

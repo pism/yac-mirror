@@ -10199,36 +10199,6 @@ function yac_fget_grid_id(grid_name) result(grid_id)
 
 end function yac_fget_grid_id
 
-function yac_fget_grid_id_instance(yac_id, grid_name) result(grid_id)
-
-  use yac, dummy => yac_fget_grid_id_instance
-  use, intrinsic :: iso_c_binding, only : c_null_char
-
-  implicit none
-
-  interface
-
-     function yac_cget_grid_id_instance_c(yac_id, grid_name) result(grid_id) &
-       bind ( c, name='yac_cget_grid_id_instance' )
-
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-       integer ( kind=c_int ), value, intent(in) :: yac_id
-       character ( kind=c_char ), dimension(*) :: grid_name
-       integer ( kind=c_int ) :: grid_id
-
-     end function yac_cget_grid_id_instance_c
-
-  end interface
-
-  integer, intent(in) :: yac_id
-  character(len=*), intent(in) :: grid_name
-  integer :: grid_id
-
-  grid_id = yac_cget_grid_id_instance_c(yac_id, TRIM(grid_name)//c_null_char)
-
-end function yac_fget_grid_id_instance
-
 function yac_fget_points_id(grid_id, location, point_name) result(point_id)
 
   use yac, dummy => yac_fget_points_id
@@ -10262,43 +10232,6 @@ function yac_fget_points_id(grid_id, location, point_name) result(point_id)
 
 end function yac_fget_points_id
 
-function yac_fget_points_id_instance(yac_id, grid_id, location, point_name) &
-  result(point_id)
-
-  use yac, dummy => yac_fget_points_id_instance
-  use, intrinsic :: iso_c_binding, only : c_null_char
-
-  implicit none
-
-  interface
-
-     function yac_cget_points_id_instance_c(yac_id, grid_id, location, &
-       point_name) result(point_id) bind ( c, name='yac_cget_points_id_instance' )
-
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-       integer ( kind=c_int ), value, intent(in) :: yac_id
-       integer ( kind=c_int ), value, intent(in) :: grid_id
-       integer ( kind=c_int ), value, intent(in) :: location
-       character ( kind=c_char ), dimension(*) :: point_name
-       integer ( kind=c_int ) :: point_id
-
-     end function yac_cget_points_id_instance_c
-
-  end interface
-
-  integer, intent(in) :: yac_id
-  integer, intent(in) :: grid_id
-  integer, intent(in) :: location
-  character(len=*), intent(in) :: point_name
-  integer :: point_id
-
-  point_id = &
-    yac_cget_points_id_instance_c( &
-      yac_id, grid_id, location, TRIM(point_name)//c_null_char)
-
-end function yac_fget_points_id_instance
-
 function yac_fget_mask_id(grid_id, location, mask_name) result(mask_id)
 
   use yac, dummy => yac_fget_mask_id
@@ -10330,43 +10263,6 @@ function yac_fget_mask_id(grid_id, location, mask_name) result(mask_id)
   mask_id = yac_cget_mask_id_c(grid_id, location, TRIM(mask_name)//c_null_char)
 
 end function yac_fget_mask_id
-
-function yac_fget_mask_id_instance(yac_id, grid_id, location, mask_name) &
-  result(mask_id)
-
-  use yac, dummy => yac_fget_mask_id_instance
-  use, intrinsic :: iso_c_binding, only : c_null_char
-
-  implicit none
-
-  interface
-
-     function yac_cget_mask_id_instance_c(yac_id, grid_id, location, mask_name) &
-       result(mask_id) bind ( c, name='yac_cget_mask_id_instance' )
-
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
-
-       integer ( kind=c_int ), value, intent(in) :: yac_id
-       integer ( kind=c_int ), value, intent(in) :: grid_id
-       integer ( kind=c_int ), value, intent(in) :: location
-       character ( kind=c_char ), dimension(*) :: mask_name
-       integer ( kind=c_int ) :: mask_id
-
-     end function yac_cget_mask_id_instance_c
-
-  end interface
-
-  integer, intent(in) :: yac_id
-  integer, intent(in) :: grid_id
-  integer, intent(in) :: location
-  character(len=*), intent(in) :: mask_name
-  integer :: mask_id
-
-  mask_id = &
-    yac_cget_mask_id_instance_c( &
-      yac_id, grid_id, location, TRIM(mask_name)//c_null_char)
-
-end function yac_fget_mask_id_instance
 
 ! ---------------------------------------------------------------------
 

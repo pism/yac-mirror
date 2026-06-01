@@ -151,16 +151,13 @@ cdef extern from "yac.h":
                                        int nbr_fields, const char ** field_names )
   int yac_cget_comp_id_instance ( int yac_instance_id,
                                   const char* comp_name )
-  int yac_cget_grid_id_instance ( int yac_instance_id,
-                                  const char* grid_name )
-  int yac_cget_points_id_instance ( int yac_instance_id,
-                                    int grid_id,
-                                    int location,
-                                    const char* point_name )
-  int yac_cget_mask_id_instance ( int yac_instance_id,
-                                  int grid_id,
-                                  int location,
-                                  const char* mask_name )
+  int yac_cget_grid_id ( const char* grid_name )
+  int yac_cget_points_id ( int grid_id,
+                           int location,
+                           const char* point_name )
+  int yac_cget_mask_id ( int grid_id,
+                         int location,
+                         const char* mask_name )
   int yac_cget_field_is_defined_instance ( int yac_instance_id, const char* comp_name,
                                            const char* grid_name,
                                            const char* field_name )
@@ -1030,27 +1027,27 @@ class YAC:
 
     def get_grid_id(self, grid_name : str):
         """
-        @see yac_cget_grid_id_instance
+        @see yac_cget_grid_id
         """
-        return yac_cget_grid_id_instance(self.instance_id, grid_name.encode())
+        return yac_cget_grid_id(grid_name.encode())
 
     def get_points_id(self, grid_id : int, location : Location,
                       point_name : str):
         """
-        @see yac_cget_points_id_instance
+        @see yac_cget_points_id
         """
-        return yac_cget_points_id_instance(self.instance_id, grid_id,
-                                           location.value,
-                                           point_name.encode())
+        return yac_cget_points_id(grid_id,
+                                  location.value,
+                                  point_name.encode())
 
     def get_mask_id(self, grid_id : int, location : Location,
                     mask_name : str):
         """
-        @see yac_cget_mask_id_instance
+        @see yac_cget_mask_id
         """
-        return yac_cget_mask_id_instance(self.instance_id, grid_id,
-                                         location.value,
-                                         mask_name.encode())
+        return yac_cget_mask_id(grid_id,
+                                location.value,
+                                mask_name.encode())
 
     @property
     def component_names(self):

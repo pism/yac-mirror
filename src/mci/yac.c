@@ -4970,72 +4970,43 @@ int yac_cget_comp_id(const char* comp_name) {
   return yac_cget_comp_id_instance(default_instance_id, comp_name);
 }
 
-int yac_cget_grid_id_instance(int yac_instance_id, const char* grid_name) {
+int yac_cget_grid_id(const char* grid_name) {
 
-  yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
-
-  check_name_string(grid_name, "grid_name", "yac_cget_grid_id_instance");
+  check_name_string(grid_name, "grid_name", "yac_cget_grid_id");
 
   int grid_id;
   user_input_data_get_or_create_grid(
-    grid_name, "yac_cget_grid_id_instance", &grid_id);
+    grid_name, "yac_cget_grid_id", &grid_id);
 
   return grid_id;
 }
 
-int yac_cget_grid_id(const char* grid_name) {
+int yac_cget_points_id(int grid_id, int location, const char* point_name) {
 
-  check_default_instance_id("yac_cget_grid_id");
-  return yac_cget_grid_id_instance(default_instance_id, grid_name);
-}
-
-int yac_cget_points_id_instance(
-  int yac_instance_id, int grid_id, int location, const char* point_name) {
-
-  yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
-
-  check_name_string(point_name, "point_name", "yac_cget_points_id_instance");
+  check_name_string(point_name, "point_name", "yac_cget_points_id");
 
   enum yac_location loc = yac_get_location(location);
   struct user_input_data_grid * grid_info =
-    get_grid_info(grid_id, "yac_cget_points_id_instance", 1);
+    get_grid_info(grid_id, "yac_cget_points_id", 1);
 
   int points_id;
   user_input_data_get_or_create_points(
-    grid_info, loc, point_name, "yac_cget_points_id_instance", &points_id);
+    grid_info, loc, point_name, "yac_cget_points_id", &points_id);
   return points_id;
-}
-
-int yac_cget_points_id(int grid_id, int location, const char* point_name) {
-
-  check_default_instance_id("yac_cget_points_id");
-  return
-    yac_cget_points_id_instance(
-      default_instance_id, grid_id, location, point_name);
-}
-
-int yac_cget_mask_id_instance(
-  int yac_instance_id, int grid_id, int location, const char* mask_name) {
-
-  yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
-
-  check_name_string(mask_name, "mask_name", "yac_cget_mask_id_instance");
-
-  enum yac_location loc = yac_get_location(location);
-  struct user_input_data_grid * grid_info =
-    get_grid_info(grid_id, "yac_cget_mask_id_instance", 1);
-
-  int mask_id;
-  user_input_data_get_or_create_masks(
-    grid_info, loc, mask_name, "yac_cget_mask_id_instance", &mask_id);
-  return mask_id;
 }
 
 int yac_cget_mask_id(int grid_id, int location, const char* mask_name) {
 
-  check_default_instance_id("yac_cget_mask_id");
-  return yac_cget_mask_id_instance(default_instance_id, grid_id, location,
-                                   mask_name);
+  check_name_string(mask_name, "mask_name", "yac_cget_mask_id");
+
+  enum yac_location loc = yac_get_location(location);
+  struct user_input_data_grid * grid_info =
+    get_grid_info(grid_id, "yac_cget_mask_id", 1);
+
+  int mask_id;
+  user_input_data_get_or_create_masks(
+    grid_info, loc, mask_name, "yac_cget_mask_id", &mask_id);
+  return mask_id;
 }
 
 int yac_cget_field_is_defined_instance(int yac_instance_id, const char* comp_name,
