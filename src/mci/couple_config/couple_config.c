@@ -1352,7 +1352,7 @@ void yac_couple_config_def_couple(
       "target in another couple previously. This is not allowed. "
       "(tgt_component_name: \"%s\" tgt_grid_name: \"%s\" tgt_field_name: \"%s\") "
       "(new_src_component_name: \"%s\" new_src_grid_name: \"%s\" new_src_field_name: \"%s\")"
-      "(existing_src_component_name: \"%s\" extisting_src_grid_name: \"%s\" existing_src_field_name: \"%s\")",
+      "(existing_src_component_name: \"%s\" existing_src_grid_name: \"%s\" existing_src_field_name: \"%s\")",
       tgt_comp_name, tgt_grid_name, tgt_field_name,
       src_comp_name, src_grid_name, src_field_name,
       _src_comp_name, _src_grid_name, _src_field_name

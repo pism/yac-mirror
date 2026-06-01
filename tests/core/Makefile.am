@@ -40,6 +40,7 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 test_SCRIPTS_ = \
     test_collection_selection.sh \
     test_core_version.sh \
+    test_expect_abort.sh \
     test_fortran_api.sh \
     test_group_comm.sh \
     test_io_config.sh \
@@ -68,6 +69,7 @@ if TEST_MPI
 
 check_PROGRAMS += \
     test_collection_selection.x \
+    test_expect_abort.x \
     test_group_comm.x \
     test_io_config.x \
     test_utils_common.x \
@@ -113,7 +115,8 @@ test_param_utils.log: test_mpi_error.log
 test_mpi_error.log: test_io_config.log
 test_io_config.log: test_group_comm.log
 test_group_comm.log: test_fortran_api.log
-test_fortran_api.log: test_collection_selection.log
+test_fortran_api.log: test_expect_abort.log
+test_expect_abort.log: test_collection_selection.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 

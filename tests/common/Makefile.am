@@ -5,6 +5,7 @@ libtest_a_SOURCES = \
     dist_grid_utils.h \
     test_common.c \
     test_common.h \
+    test_expect_abort.h \
     test_macros.inc \
     tests.c \
     tests.h

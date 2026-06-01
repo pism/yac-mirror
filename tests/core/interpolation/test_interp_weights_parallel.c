@@ -12,6 +12,7 @@
 
 #include "tests.h"
 #include "test_common.h"
+#include "test_expect_abort.h"
 #include "geometry.h"
 #include "read_icon_grid.h"
 #include "interpolation/methods/interp_method_internal.h"
@@ -60,8 +61,6 @@ static int utest_check_results_ref(
 
 static void utest_get_basic_weight_file_info(
   char const * weight_file_name, int * contains_links, int * contains_fixed);
-static void on_existing_abort_handler(
-  MPI_Comm comm, char const * msg, char const * source, int line);
 static char const * weight_file_name_on_existing =
   "test_interp_weights_parallel_on_existing.nc";
 
@@ -3064,7 +3063,6 @@ int main(int argc, char** argv) {
   }
 
   { // test handling of existing weight file
-    // (the last test is expected to call abort, so no further tests afterwards)
 
     char const * src_grid_name = "src_grid";
     char const * tgt_grid_name = "tgt_grid";
@@ -3105,7 +3103,6 @@ int main(int argc, char** argv) {
     for (int with_existing_weight_file = 0; with_existing_weight_file < 2;
          ++with_existing_weight_file) {
 
-      // the last test should be "error on existing file"
       enum yac_weight_file_on_existing on_existing[] = {
         YAC_WEIGHT_FILE_KEEP,
         YAC_WEIGHT_FILE_OVERWRITE,
@@ -3123,23 +3120,34 @@ int main(int argc, char** argv) {
         enum yac_weight_file_on_existing curr_on_existing =
           on_existing[on_existing_idx];
 
-        // in case we test for an error for an existing weight file,
-        // we expect the custom abort handler to be called
-        if ((curr_on_existing == YAC_WEIGHT_FILE_ERROR) &&
-            with_existing_weight_file)
-          yac_set_abort_handler((yac_abort_func)on_existing_abort_handler);
-        else
-          yac_restore_default_abort_handler();
+        // an already existing weight file is only an error for
+        // YAC_WEIGHT_FILE_ERROR
+        int abort_is_expected =
+          (curr_on_existing == YAC_WEIGHT_FILE_ERROR) &&
+          with_existing_weight_file;
 
         MPI_Barrier(MPI_COMM_WORLD);
-        yac_interp_weights_write_to_file(
-          weights, weight_file_name_on_existing, src_grid_name, tgt_grid_name,
-          0, 0, curr_on_existing);
 
+        // only the io root process raises the abort, all other processes
+        // return from the routine without any further communication, hence
+        // jumping out of it cannot leave unmatched MPI communication
+        int test_failed;
+        YAC_TEST_EXPECT_ABORT_PAR_ANY(
+          test_failed,
+          abort_is_expected?YAC_TEST_ABORT_EXPECTED:YAC_TEST_ABORT_NO_CALL,
+          "weight file already exists", MPI_COMM_WORLD,
+          yac_interp_weights_write_to_file(
+            weights, weight_file_name_on_existing, src_grid_name,
+            tgt_grid_name, 0, 0, curr_on_existing));
+        if (test_failed)
+          PUT_ERR("error in yac_interp_weights_write_to_file");
+
+        // Check the content of the weight file.
+        // (unless we expected an error for an existing file, in which case
+        //  the routine may not even have been executed)
         int contains_links = 0;
         int contains_fixed = 0;
-        if (!((curr_on_existing == YAC_WEIGHT_FILE_ERROR) &&
-              with_existing_weight_file))
+        if (!abort_is_expected)
           utest_get_basic_weight_file_info(
             weight_file_name_on_existing, &contains_links, &contains_fixed);
 
@@ -3160,29 +3168,10 @@ int main(int argc, char** argv) {
               PUT_ERR("error in yac_interp_weights_write_to_file");
             break;
           case(YAC_WEIGHT_FILE_ERROR):
-            // if there was no existing weight file
-            if (!with_existing_weight_file) {
-              // the new weight file only contains links but no fixed value
-              if (contains_fixed || !contains_links)
-                PUT_ERR("error in yac_interp_weights_write_to_file");
-            } else {
-
-              // at least on process should have called the custom abort handler
-              int abort_handler_was_called = 0;
-              MPI_Allreduce(
-                MPI_IN_PLACE, &abort_handler_was_called, 1,
-                MPI_INT, MPI_MAX, MPI_COMM_WORLD);
-
-              if (!abort_handler_was_called)
-                PUT_ERR("error in yac_interp_weights_write_to_file");
-
-              MPI_Barrier(MPI_COMM_WORLD);
-              if (comm_rank == 0) unlink(weight_file_name_on_existing);
-
-              xt_finalize();
-              MPI_Finalize();
-              exit(TEST_EXIT_CODE);
-            }
+            // if there was no existing weight file, the new weight file only
+            // contains links but no fixed value
+            if (!abort_is_expected && (contains_fixed || !contains_links))
+              PUT_ERR("error in yac_interp_weights_write_to_file");
             break;
           default:
             PUT_ERR("internal test error");
@@ -3190,15 +3179,18 @@ int main(int argc, char** argv) {
         } // switch(curr_on_existing)
 
         MPI_Barrier(MPI_COMM_WORLD);
-        if (comm_rank == 0) unlink(weight_file_name_on_existing);
+
+        if (comm_rank == 0) {
+          unlink(weight_file_name_on_existing);
+        }
+
       } // on_existing_idx
     } // with_existing_weight_file
+
+    yac_interp_weights_delete(weights);
+    yac_interp_weights_delete(weights_existing);
   }
 
-  // The test above is expected to call the abort handler, hence the code
-  // should never reach this point. New tests should be added above.
-
-  PUT_ERR("internal test error");
   xt_finalize();
   MPI_Finalize();
 
@@ -4071,27 +4063,3 @@ static void utest_get_basic_weight_file_info(
   YAC_HANDLE_ERROR(nc_close(ncid));
 }
 
-static void on_existing_abort_handler(
-  MPI_Comm comm, char const * msg, char const * source, int line) {
-
-  UNUSED(comm);
-  UNUSED(msg);
-  UNUSED(source);
-  UNUSED(line);
-
-  int abort_handler_was_called = 1;
-  MPI_Allreduce(
-    MPI_IN_PLACE, &abort_handler_was_called, 1,
-    MPI_INT, MPI_MAX, MPI_COMM_WORLD);
-
-  int comm_rank;
-  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
-  MPI_Barrier(MPI_COMM_WORLD);
-  if (comm_rank == 0) unlink(weight_file_name_on_existing);
-
-  // MPI_Abort may yield non-zero error codes of mpirun hence we
-  // terminate the programm gracefully
-  xt_finalize();
-  MPI_Finalize();
-  exit(TEST_EXIT_CODE);
-}

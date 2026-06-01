@@ -15,6 +15,7 @@ yac_add_test(NAME "test_cell_bnd_circle")
 yac_add_test(NAME "test_circle")
 yac_add_test(NAME "test_clipping")
 yac_add_test(NAME "test_collection_selection")
+yac_add_test(NAME "test_expect_abort" MPI_PROCS 2)
 yac_add_test(NAME "test_compute_overlap_area")
 yac_add_test(
   NAME "test_fortran_api"

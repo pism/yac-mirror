@@ -11,6 +11,7 @@
 #include <yaxt.h>
 
 #include "tests.h"
+#include "test_expect_abort.h"
 #include "yac.h"
 #include "config_yaml.h"
 #include "instance.h"
@@ -367,29 +368,47 @@ int main(int argc, char** argv) {
     yac_couple_config_delete(couple_config);
   }
 
-  // { // tests where "tgttgt_field" triggers error as it is defined as
-  //   // target for two fields.
+  { // tests where "tgttgt_field" triggers error as it is defined as
+    // target for two fields.
 
-  //   struct yac_couple_config * couple_config = yac_couple_config_new();
-  //   struct yac_interp_stack_config * interp_stack_config =
-  //     yac_interp_stack_config_new();
-  //   yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
-  //   struct yac_collection_selection * collection_selection = NULL;
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+    struct yac_interp_stack_config * interp_stack_config =
+      yac_interp_stack_config_new();
+    yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
+    struct yac_collection_selection * collection_selection = NULL;
 
-  //   yac_couple_config_def_couple(
-  //     couple_config, "comp", "grid", "src1_field",
-  //     "comp", "grid", "tgttgt_field", "1", YAC_REDUCTION_TIME_NONE,
-  //     interp_stack_config, 0, 0, NULL,
-  //     YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
-  //     NULL, NULL, NULL, collection_selection, 0);
-  //   yac_couple_config_def_couple(
-  //     couple_config, "comp", "grid", "src2_field",
-  //     "comp", "grid", "tgttgt_field", "1", YAC_REDUCTION_TIME_NONE,
-  //     interp_stack_config, 0, 0, NULL,
-  //     YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
-  //     NULL, NULL, NULL, collection_selection, 0);
-  //   yac_couple_config_delete(couple_config);
-  // }
+    yac_couple_config_def_couple(
+      couple_config, "comp", "grid", "src1_field",
+      "comp", "grid", "tgttgt_field", "1", YAC_REDUCTION_TIME_NONE,
+      interp_stack_config, 0, 0, NULL,
+      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, collection_selection, 0);
+
+    // tgttgt_field is already a target, but is being defined as target again
+    // (which is forbidden)
+    int test_failed;
+    YAC_TEST_EXPECT_ABORT_PAR_ALL(
+      test_failed, YAC_TEST_ABORT_EXPECTED,
+      "Trying to define field as target which has already been defined as "
+      "target in another couple previously. This is not allowed. "
+      "(tgt_component_name: \"comp\" tgt_grid_name: \"grid\" tgt_field_name: "
+      "\"tgttgt_field\") (new_src_component_name: \"comp\" new_src_grid_name: "
+      "\"grid\" new_src_field_name: \"src2_field\")"
+      "(existing_src_component_name: \"comp\" existing_src_grid_name: \"grid\" "
+      "existing_src_field_name: \"src1_field\")",
+      MPI_COMM_WORLD,
+      yac_couple_config_def_couple(
+        couple_config, "comp", "grid", "src2_field",
+        "comp", "grid", "tgttgt_field", "1", YAC_REDUCTION_TIME_NONE,
+        interp_stack_config, 0, 0, NULL,
+        YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+        NULL, NULL, NULL, collection_selection, 0));
+    if (test_failed)
+      PUT_ERR("ERROR: expected abort for duplicate target field");
+
+    yac_interp_stack_config_delete(interp_stack_config);
+    yac_couple_config_delete(couple_config);
+  }
 
   { // tests where "srcsrc_field" is defined as source for two fields.
 
