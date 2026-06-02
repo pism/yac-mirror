@@ -7,6 +7,15 @@
 
 \tableofcontents
 
+\section develop Development
+
+- fixes stack buffer overflow in bundled CLAPACK (`ilaenv_`) triggered when
+  Intel's Fortran runtime (`libifcore`) or MKL is present in the same link and
+  interposes `s_cmp`/`s_copy` with an incompatible ABI; f2c helper and LAPACK
+  utility symbols are now renamed via `blaswrap.h` to prevent symbol
+  interposition
+  ([merge request 568](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/568))
+
 \section version_3_17_0 Version 3.17.0 (Jun 2026)
 
 - improves `yac_plot_weights.py` for weight visualisation: adds hover
