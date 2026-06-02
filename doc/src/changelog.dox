@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section develop Development
+\section version_3_17_0 Version 3.17.0 (Jun 2026)
 
 - improves `yac_plot_weights.py` for weight visualisation: adds hover
   tooltips, core/halo cell distinction, and fixed-value target point markers
