@@ -10,7 +10,7 @@
 #define __BLASWRAP_H
 
 #ifndef NO_BLAS_WRAP
- 
+
 /* BLAS1 routines */
 #define srotg_ f2c_srotg
 #define crotg_ f2c_crotg
@@ -58,7 +58,7 @@
 #define idamax_ f2c_idamax
 #define icamax_ f2c_icamax
 #define izamax_ f2c_izamax
- 
+
 /* BLAS2 routines */
 #define sgemv_ f2c_sgemv
 #define dgemv_ f2c_dgemv
@@ -126,7 +126,7 @@
 #define dsyr2_ f2c_dsyr2
 #define sspr2_ f2c_sspr2
 #define dspr2_ f2c_dspr2
- 
+
 /* BLAS3 routines */
 #define sgemm_ f2c_sgemm
 #define dgemm_ f2c_dgemm
@@ -158,6 +158,27 @@
 #define dtrsm_ f2c_dtrsm
 #define ctrsm_ f2c_ctrsm
 #define ztrsm_ f2c_ztrsm
+
+/* f2c string/arithmetic helper routines
+ * These are also exported by Intel's Fortran runtime (libifcore) with a
+ * different ABI (32-bit vs 64-bit ftnlen), causing silent mis-dispatch when
+ * Intel libraries appear alongside yac_clapack in the same link.  Rename
+ * them to prevent symbol interposition.
+ */
+#define s_cmp   f2c_s_cmp
+#define s_copy  f2c_s_copy
+#define s_cat   f2c_s_cat
+#define i_nint  f2c_i_nint
+#define d_sign  f2c_d_sign
+#define d_lg10  f2c_d_lg10
+#define pow_di  f2c_pow_di
+
+/* LAPACK utility routines also present in MKL / Intel Fortran runtime */
+#define lsame_   f2c_lsame_
+#define xerbla_  f2c_xerbla_
+#define ilaenv_  f2c_ilaenv_
+#define ieeeck_  f2c_ieeeck_
+#define iparmq_  f2c_iparmq_
 
 #endif /* NO_BLAS_WRAP */
 

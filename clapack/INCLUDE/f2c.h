@@ -224,5 +224,9 @@ typedef doublereal E_f;	/* real function with -R not specified */
 #undef unix
 #undef vax
 #endif
+/* Rename f2c helper and LAPACK utility symbols to avoid interposition by
+ * Intel's Fortran runtime (libifcore) or MKL, which export the same names
+ * with an incompatible ABI (32-bit vs 64-bit ftnlen). */
+#include "blaswrap.h"
 #endif
 
