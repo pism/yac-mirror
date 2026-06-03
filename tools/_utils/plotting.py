@@ -204,6 +204,8 @@ def plot_grid_edges_in_ax(ax, clo, cla, plot_kwargs):
     clo, cla, cell_mask = transform_and_filter_points(ax, clo, cla)
     ncells = clo.shape[0]
     logger.debug(f"Plotting {ncells} cells in view")
+    if ncells > 1000:
+        logger.warning(f"You are trying to plot {ncells:,} cells. This may take a while.")
 
     # Count valid nodes per cell (non-NaN values)
     n_nodes_per_cell = np.sum(~np.isnan(clo), axis=1)
