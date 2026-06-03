@@ -146,12 +146,20 @@ yac_compute_weights.x but uses uxarray for grid processing. This implementation
 supports diverse grid formats including ICON, FESOM, and HEALPix. <br>
 (for more Information see \ref yac_generate_weights_page)
 
+\section yac_plot_coupling_config yac_plot_coupling_config.py
+
+Tool for visualising a YAC coupling configuration as a directed graph.
+It reads a \ref yaml_file "coupling config YAML file" and renders the
+components and their field couplings as an SVG graph. <br>
+(for more Information see \ref yac_plot_coupling_config_page)
+
 <hr>
 
 - \subpage record_replay_page "Recording and Replaying Coupling Data"
 - \subpage weight_files "Weight files"
 - \subpage yac_compute_weights_page
 - \subpage yac_generate_weights_page
+- \subpage yac_plot_coupling_config_page
 - \subpage yac_plot_grids_page
 - \subpage yac_plot_weights_page
 

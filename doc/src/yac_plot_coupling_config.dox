@@ -1,0 +1,69 @@
+# Copyright (c) 2024 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page yac_plot_coupling_config_page YAC Coupling Configuration Visualisation Tool
+   \tableofcontents
+
+Python tool for visualising a YAC coupling configuration as a directed graph.
+It reads a coupling config YAML file and renders the components and their
+field couplings using [Graphviz](https://graphviz.readthedocs.io/).
+
+A convenient way to obtain the coupling config YAML is to enable the debug
+dump in the YAC configuration file:
+
+\code{.yaml}
+debug:
+  global_config:
+    enddef: coupling_config_after_enddef.yaml
+\endcode
+
+\section yac_plot_coupling_config_page_usage Usage
+
+\code{.unparsed}
+yac_plot_coupling_config.py [options] coupling_config
+
+where:
+    coupling_config
+             Path to the coupling configuration file in YAML format.
+
+    --show
+             Open the generated file after rendering.
+
+    --outfile FILE
+             Output file path. Default: coupling.svg
+\endcode
+
+\section yac_plot_coupling_config_page_examples Examples
+
+Generate an SVG graph from a coupling config file:
+
+\code{.sh}
+python yac_plot_coupling_config.py coupling_config_after_enddef.yaml
+\endcode
+
+Generate the graph, save it to a custom path, and open it immediately:
+
+\code{.sh}
+python yac_plot_coupling_config.py coupling_config_after_enddef.yaml \
+    --outfile my_coupling.svg --show
+\endcode
+
+\section yac_plot_coupling_config_page_output Output
+
+The tool produces a directed graph (left-to-right layout) where each YAC
+component is a node and each coupling entry becomes a directed edge from the
+source component to the target component.  The edge is labelled with the
+field name; if the source and target field names differ, the tail of the edge
+carries the source name and the head carries the target name.
+
+\section yac_plot_coupling_config_page_notes Notes
+
+- Dependencies: `graphviz` (Python package), `pyyaml`.
+- The output format is determined by the file extension of `--outfile`
+  (e.g. `.svg`, `.pdf`, `.png`).
+
+*/
+
+// EOF yac_plot_coupling_config.dox
