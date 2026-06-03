@@ -33,8 +33,11 @@ _GRID_COLORS = ["green", "blue", "red", "orange", "purple", "brown", "pink", "gr
 
 def find_grids_in_file(filename):
     ds = netCDF4.Dataset(filename, mode="r")
-    return [d[3:] for d in ds.dimensions
-            if d.startswith("nv_")]
+    yac_grid_names = [d[3:] for d in ds.dimensions
+                       if d.startswith("nv_")]
+    if len(yac_grid_names) == 0:
+        logging.warning(f"No yac grids found in {filename!r}")
+    return yac_grid_names
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
