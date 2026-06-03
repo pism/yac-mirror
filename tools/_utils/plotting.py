@@ -253,14 +253,16 @@ def add_label_in_extent(ax, lon, lat, labels, text_args, toggle_key, transform=T
         # ax.text() uses data coordinates by default, which is correct here.
         x, y, mask = lon, lat, slice(None)
     labels = labels[mask]
-    artists = [
-        ax.text(xx, yy, ll, ha="center", va="center", zorder=100, **text_args)
-        for xx, yy, ll in zip(x, y, labels)
-    ]
+    artists = []
 
     def toggle_labels(event):
         if event.key == toggle_key:
-            toggle_labels.label_visibility ^= True  # toggle
+            if not artists:
+                for xx, yy, ll in zip(x, y, labels):
+                    artists.append(
+                        ax.text(xx, yy, ll, ha="center", va="center", zorder=100, **text_args)
+                    )
+            toggle_labels.label_visibility ^= True
             for label in artists:
                 label.set_visible(toggle_labels.label_visibility)
             ax.figure.canvas.draw_idle()
