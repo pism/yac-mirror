@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "yac_config.h"
+
 #include <stdio.h>
 #include <string.h>
 #ifdef YAC_NETCDF_ENABLED
