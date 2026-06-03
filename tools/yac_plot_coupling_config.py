@@ -8,7 +8,8 @@ from argparse import ArgumentParser, FileType, RawDescriptionHelpFormatter
 import yaml
 
 parser = ArgumentParser(description="""
-Generates a graph plot from a coupling_config. This could for example be genreated by setting
+Generates a graph plot from a coupling configuration.
+This could for example be genreated by setting
 
 debug:
   global_config:
