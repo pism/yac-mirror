@@ -33,20 +33,51 @@ dot.attr(rankdir='LR')
 
 coupling = config["coupling"]
 
-for comp in ({c["src_component"] for c in coupling} |
-             {c["tgt_component"] for c in coupling}):
+
+def get_src_tgt(c):
+    """Return (src_component, tgt_component) for a coupling entry.
+
+    Supports both the explicit-key form (src_component / tgt_component) and
+    the nested-dict form (source.component / target.component).
+    Both sides may also be mixed (e.g. source: ... with tgt_component: ...).
+    """
+    if "source" in c:
+        src = c["source"]["component"]
+    else:
+        src = c["src_component"]
+    if "target" in c:
+        tgt = c["target"]["component"]
+    else:
+        tgt = c["tgt_component"]
+    return src, tgt
+
+
+def iter_field_attrs(field):
+    """Yield one graphviz edge-attribute dict per logical field.
+
+    Handles all field forms described in the YAML configuration reference:
+    - plain string:           field: SST
+    - list of strings:        field: [TAUX, TAUY]
+    - src/tgt dict:           field: {src: TAUX_out, tgt: TAUX_in}
+    - mixed list:             field: [{src: TAUX_out, tgt: TAUX_in}, SST]
+    """
+    if isinstance(field, str):
+        yield {"label": field}
+    elif isinstance(field, list):
+        for item in field:
+            yield from iter_field_attrs(item)
+    elif isinstance(field, dict):
+        yield {"taillabel": field.get("src", ""),
+               "headlabel": field.get("tgt", "")}
+
+
+for comp in ({get_src_tgt(c)[0] for c in coupling} |
+             {get_src_tgt(c)[1] for c in coupling}):
     dot.node(comp)
 
-
-def get_edge_attr(field):
-    if type(field) is str:
-        return {"label": field}
-    else:
-        return {"taillabel": field["src"],
-                "headlabel": field["tgt"]}
-
-
 for c in coupling:
-    dot.edge(c["src_component"], c["tgt_component"], **get_edge_attr(c["field"]))
+    src, tgt = get_src_tgt(c)
+    for edge_attr in iter_field_attrs(c["field"]):
+        dot.edge(src, tgt, **edge_attr)
 
 dot.render(outfile=args.outfile, view=args.show)
