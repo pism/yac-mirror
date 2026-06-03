@@ -19,6 +19,7 @@ path = [
   "doc/Figures/*.ico",
   "doc/Figures/*.jpg",
   "doc/Figures/*.png",
+  "doc/Figures/*.svg",
   "doc/src/*.idox",
   "input/*.csv",
   "input/*.json",

@@ -10,8 +10,9 @@ Python tool for visualising a YAC coupling configuration as a directed graph.
 It reads a coupling config YAML file and renders the components and their
 field couplings using [Graphviz](https://graphviz.readthedocs.io/).
 
-A convenient way to obtain the coupling config YAML is to enable the debug
-dump in the YAC configuration file:
+A convenient way to obtain the coupling config YAML with the full information
+used by a coupled run, is to enable the debug dump by adding the following to
+the main YAML config file:
 
 \code{.yaml}
 debug:
@@ -57,6 +58,8 @@ component is a node and each coupling entry becomes a directed edge from the
 source component to the target component.  The edge is labelled with the
 field name; if the source and target field names differ, the tail of the edge
 carries the source name and the head carries the target name.
+
+\image html plot_couple_config.svg "Example coupling graph"
 
 \section yac_plot_coupling_config_page_notes Notes
 
