@@ -103,6 +103,14 @@ respective components are being ignored.
       Name of the grid file\n
       Multiple grids can be written to the same file
 
+    \code{.yaml}
+      output_grids:
+        - grid_name: ocean_grid
+          file_name: output_grids.nc
+        - grid_name: atmosphere_grid
+          file_name: output_grids.nc
+    \endcode
+
   - **missing_definition_is_fatal**  (optional; default value: *true*) \anchor yaml_missing_definition_is_fatal
 
     Determines whether YAC aborts if for a defined couple at least one
@@ -441,6 +449,11 @@ debug:
   global_config:
     enddef: coupling_config_after_enddef.yaml
   missing_definition_is_fatal: false
+  output_grids:
+    - grid_name: dummy_atmosphere_grid
+      file_name: output_grids.nc
+    - grid_name: dummy_ocean_grid
+      file_name: output_grids.nc
 coupling:
   - source: *atm
     target: *ocn
