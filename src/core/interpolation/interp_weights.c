@@ -24,6 +24,10 @@
 #include "interpolation/interpolation_gen_config_internal.h"
 #include "collection_selection_internal.h"
 
+#ifdef YAC_NETCDF_ENABLED
+#include <netcdf.h>
+#endif
+
 #define YAC_YAXT_EXCHANGER_STR "YAC_YAXT_EXCHANGER"
 
 enum yac_interp_weight_stencil_type {

@@ -16,6 +16,10 @@
 #include "io_utils.h"
 #include "yac_mpi_common.h"
 
+#ifdef YAC_NETCDF_ENABLED
+#include <netcdf.h>
+#endif
+
 static size_t do_search_file(struct interp_method * method,
                               struct yac_interp_grid * interp_grid,
                               size_t * tgt_points, size_t count,

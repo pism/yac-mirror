@@ -7,6 +7,10 @@
 #include "io_utils.h"
 #include "math.h"
 
+#ifdef YAC_NETCDF_ENABLED
+#include <netcdf.h>
+#endif
+
 #define IO_RANK_LIST_STR "YAC_IO_RANK_LIST"
 #define IO_MAX_NUM_RANKS_STR "YAC_IO_MAX_NUM_RANKS"
 #define IO_RANK_EXCLUDE_LIST_STR "YAC_IO_RANK_EXCLUDE_LIST"

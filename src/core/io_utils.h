@@ -7,10 +7,6 @@
 
 #include "yac_config.h"
 
-#ifdef YAC_NETCDF_ENABLED
-#include <netcdf.h>
-#endif
-
 #include <mpi.h>
 
 #include "yac_assert.h"

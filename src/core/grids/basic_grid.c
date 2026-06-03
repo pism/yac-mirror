@@ -17,6 +17,10 @@
 #include "yac_config.h"
 #include "geometry.h"
 
+#ifdef YAC_NETCDF_ENABLED
+#include <netcdf.h>
+#endif
+
 struct yac_basic_grid {
   char * name;
   int is_empty;
