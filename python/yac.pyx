@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 import cython
+import sys
+import traceback
 from enum import Enum
 import numpy as _np
 import logging
@@ -16,6 +18,7 @@ cdef import from "<mpi.h>" nogil:
   ctypedef _mpi_comm_t* MPI_Comm
   int MPI_Comm_c2f(MPI_Comm)
   MPI_Comm MPI_Comm_f2c(int)
+  MPI_Comm MPI_COMM_WORLD
 
 cdef extern from "Python.h":
     int Py_AtExit(void (*)())
@@ -2413,8 +2416,17 @@ cdef yac_abort_func _prev_abort_func = yac_get_abort_handler()
 
 cdef void yac_python_abort(MPI_Comm comm, const char* msg,
                            const char* source, int line) noexcept with gil:
-    import traceback
     traceback.print_stack()
     _prev_abort_func(comm, msg, source, line)
 
 yac_set_abort_handler(yac_python_abort)
+
+
+def _yac_excepthook(typ, value, tb):
+    traceback.print_tb(tb)
+    _prev_abort_func(MPI_COMM_WORLD,
+                     str(value).encode(),
+                     tb.tb_frame.f_code.co_filename.encode(),
+                     tb.tb_frame.f_lineno)
+
+sys.excepthook = _yac_excepthook
