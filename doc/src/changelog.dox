@@ -9,6 +9,10 @@
 
 \section develop Development
 
+- fixes intermittent assertion failure in the Python interface caused by
+  stale pointer-lookup-table entries after `yac_ccleanup_instance` and
+  related free functions
+  ([merge request 570](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/570))
 - fixes stack buffer overflow in bundled CLAPACK (`ilaenv_`) triggered when
   Intel's Fortran runtime (`libifcore`) or MKL is present in the same link and
   interposes `s_cmp`/`s_copy` with an incompatible ABI; f2c helper and LAPACK
