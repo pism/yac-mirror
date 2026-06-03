@@ -19,6 +19,9 @@
   utility symbols are now renamed via `blaswrap.h` to prevent symbol
   interposition
   ([merge request 568](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/568))
+- set the excepthook in python to a custom hook that prints the traceback and
+  calls the yac abort handler. Avoids deadlocks in case of uncaught exceptions
+  ([merge request 571](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/571))
 
 \section version_3_17_0 Version 3.17.0 (Jun 2026)
 
