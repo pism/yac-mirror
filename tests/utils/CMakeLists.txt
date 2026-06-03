@@ -6,7 +6,7 @@ set(YAC_TEST_DEFAULT_LABELS "utils")
 set(YAC_TEST_DEFAULT_LINK yac_utils)
 
 add_library(test_read_icon_common test_read_icon_common.c)
-target_link_libraries(test_read_icon_common tests_common)
+target_link_libraries(test_read_icon_common NetCDF::NetCDF_C tests_common)
 
 yac_add_test(
   NAME "test_duplicate_stencils_parallel_c"
