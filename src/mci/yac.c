@@ -245,6 +245,13 @@ typedef struct yac_ext_spmap_config_overwrite_config {
 } ExtSpmapConfigOverwriteConfig;
 
 /**
+ * sentinel value used by \ref yac_invalidate_unique_id to mark an id as
+ * invalid; its address can never be returned by malloc, so it will never
+ * be confused with a live registered pointer
+ */
+static int yac_invalid_pointer_sentinel;
+
+/**
  * gives a unique index for a given pointer
  * @param[in] pointer
  * @return unique value associated to pointer
@@ -275,6 +282,9 @@ static void * yac_unique_id_to_pointer(int id, char const * id_name) {
     id < pointer_lookup_table_size &&
     id >= 0,
     "ERROR(yac_unique_id_to_pointer): invalid %s", id_name)
+  YAC_ASSERT_F(
+    pointer_lookup_table[id] != &yac_invalid_pointer_sentinel,
+    "ERROR(yac_unique_id_to_pointer): %s has already been freed", id_name)
   return pointer_lookup_table[id];
 }
 
@@ -306,6 +316,20 @@ static void yac_free_pointer_unique_lookup() {
   free(pointer_lookup_table);
   pointer_lookup_table = NULL;
   pointer_lookup_table_size = 0;
+}
+
+/**
+ * marks the given id as invalid by pointing its table entry to a sentinel,
+ * so that a future allocation at the same address is not confused with
+ * the already freed object
+ * @param[in] id  id previously returned by \ref yac_pointer_to_unique_id
+ */
+static void yac_invalidate_unique_id(int id) {
+
+  YAC_ASSERT_F(
+    id >= 0 && id < pointer_lookup_table_size,
+    "ERROR(yac_invalidate_unique_id): invalid id %d", id)
+  pointer_lookup_table[id] = &yac_invalid_pointer_sentinel;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -815,6 +839,7 @@ static void yac_ccleanup_instance_(int yac_instance_id) {
 
   /* free memory */
   yac_instance_delete(instance);
+  yac_invalidate_unique_id(yac_instance_id);
   --yac_instance_count;
   if(yac_instance_id == default_instance_id)
     default_instance_id = INT_MAX;
@@ -2001,6 +2026,7 @@ void yac_cfree_ext_couple_config(int ext_couple_config_id) {
     yac_unique_id_to_pointer(ext_couple_config_id, "ext_couple_config_id");
   yac_cfree_ext_couple_config_(*ext_couple_config);
   free(ext_couple_config);
+  yac_invalidate_unique_id(ext_couple_config_id);
 }
 
 void yac_cset_ext_couple_config_weight_file_(
@@ -5763,6 +5789,7 @@ void yac_cfree_interp_stack_config(int interp_stack_config_id) {
     yac_unique_id_to_pointer(
       interp_stack_config_id, "interp_stack_config_id");
   yac_interp_stack_config_delete(interp_stack_config);
+  yac_invalidate_unique_id(interp_stack_config_id);
 
   int flag = 0;
   for (size_t i = 0; i < num_global_interp_stack_configs; ++i) {
@@ -5937,6 +5964,7 @@ void yac_cfree_ext_spmap_config(int ext_spmap_config_id) {
   }
 
   free(ext_spmap_config);
+  yac_invalidate_unique_id(ext_spmap_config_id);
 }
 
 void yac_cset_ext_spmap_config_spread_distance(
@@ -6123,6 +6151,7 @@ void yac_cfree_spmap_overwrite_config(int spmap_overwrite_config_id) {
       spmap_overwrite_config_id, "spmap_overwrite_config_id");
 
   free(spmap_overwrite_config);
+  yac_invalidate_unique_id(spmap_overwrite_config_id);
 }
 
 void yac_cset_spmap_overwrite_config_src_point_selection_bnd_circle(
