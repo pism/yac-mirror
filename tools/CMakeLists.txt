@@ -38,6 +38,7 @@ if(DEFINED SKBUILD)
   install(
     FILES yac_plot_weights.py
           yac_plot_grids.py
+          yac_plot_coupling_config.py
           yac_generate_weights.py
           yac_record.py
           yac_replay.py
