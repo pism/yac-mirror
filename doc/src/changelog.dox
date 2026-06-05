@@ -25,6 +25,8 @@
 - adds `yac_plot_coupling_config.py`, a tool for visualising YAC coupling
   configurations as directed graphs (see \ref yac_plot_coupling_config)
   ([merge request 304](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/304))
+- fix installing the wrong __init__.py in setup.py
+  ([merge request 569](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/569))
 
 \section version_3_17_0 Version 3.17.0 (Jun 2026)
 
