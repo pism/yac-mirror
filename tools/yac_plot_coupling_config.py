@@ -3,6 +3,11 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["yaml", "graphviz"]
+# ///
+
 import graphviz
 from argparse import ArgumentParser, FileType, RawDescriptionHelpFormatter
 import yaml
