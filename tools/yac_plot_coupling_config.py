@@ -94,12 +94,11 @@ in the coupling.yaml.
     dot = build_graph(config["coupling"])
 
     if args.show and args.outfile is None:
-        # --show only: open interactive viewer, no permanent file
-        dot.view()
-    elif args.show:
-        # both --show and --outfile: write file and display
-        dot.render(outfile=args.outfile, view=True)
+        # --show only: no permanent file; render into a temp directory
+        import os
+        import tempfile
+        outfile = os.path.join(tempfile.mkdtemp(), "coupling.svg")
     else:
-        # --outfile only, or neither (use default name)
-        dot.render(outfile=args.outfile or "coupling.svg", view=False)
+        outfile = args.outfile or "coupling.svg"
+    dot.render(outfile=outfile, view=args.show, cleanup=True)
 

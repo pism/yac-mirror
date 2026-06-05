@@ -74,6 +74,10 @@ carries the source name and the head carries the target name.
 - Dependencies: `graphviz` (Python package), `pyyaml`.
 - The output format is determined by the file extension of `--outfile`
   (e.g. `.svg`, `.pdf`, `.png`).
+- The Python `graphviz` library writes an intermediate Graphviz DOT source
+  file (`.gv`) before invoking the `dot` binary.  The tool passes
+  `cleanup=True` to `render()` so this intermediate file is always removed
+  after rendering.
 
 */
 

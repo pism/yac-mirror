@@ -257,6 +257,22 @@ def test_cli_outfile_does_not_write_coupling_svg():
         assert not (pathlib.Path(tmpdir) / "coupling.svg").exists()
 
 
+def test_cli_no_gv_left_behind():
+    """No intermediate .gv file is left in the working directory."""
+    import subprocess
+    tool = str(TOOLS_DIR / "yac_plot_coupling_config.py")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        cfg = pathlib.Path(tmpdir) / "cfg.yaml"
+        cfg.write_text(_SIMPLE_YAML)
+        result = subprocess.run(
+            [sys.executable, tool, str(cfg)],
+            capture_output=True, text=True, cwd=tmpdir,
+        )
+        assert result.returncode == 0, result.stderr
+        gv_files = list(pathlib.Path(tmpdir).glob("*.gv"))
+        assert gv_files == [], f"Unexpected .gv files: {gv_files}"
+
+
 # ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
@@ -282,6 +298,7 @@ if __name__ == "__main__":
         test_cli_default_writes_coupling_svg,
         test_cli_outfile_writes_named_file,
         test_cli_outfile_does_not_write_coupling_svg,
+        test_cli_no_gv_left_behind,
     ]
 
     failed = 0
