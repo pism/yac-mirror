@@ -9,34 +9,7 @@
 # ///
 
 import graphviz
-from argparse import ArgumentParser, FileType, RawDescriptionHelpFormatter
 import yaml
-
-parser = ArgumentParser(description="""
-Generates a graph plot from a coupling configuration.
-This could for example be genreated by setting
-
-debug:
-  global_config:
-    enddef: coupling_config_after_enddef.yaml
-
-in the coupling.yaml.
-""",
-                        formatter_class=RawDescriptionHelpFormatter)
-parser.add_argument("coupling_config", type=FileType("r"),
-                    help="coupling config file in YAML format")
-parser.add_argument("--show", action="store_true",
-                    help="open the generated file after rendering.")
-parser.add_argument("--outfile", type=str, default="coupling.svg",
-                    help="output file path")
-
-args = parser.parse_args()
-config = yaml.safe_load(args.coupling_config)
-
-dot = graphviz.Digraph(comment='Coupling')
-dot.attr(rankdir='LR')
-
-coupling = config["coupling"]
 
 
 def get_src_tgt(c):
@@ -76,13 +49,46 @@ def iter_field_attrs(field):
                "headlabel": field.get("tgt", "")}
 
 
-for comp in ({get_src_tgt(c)[0] for c in coupling} |
-             {get_src_tgt(c)[1] for c in coupling}):
-    dot.node(comp)
+def build_graph(coupling):
+    """Build and return a graphviz.Digraph from a coupling list."""
+    dot = graphviz.Digraph(comment='Coupling')
+    dot.attr(rankdir='LR')
 
-for c in coupling:
-    src, tgt = get_src_tgt(c)
-    for edge_attr in iter_field_attrs(c["field"]):
-        dot.edge(src, tgt, **edge_attr)
+    for comp in ({get_src_tgt(c)[0] for c in coupling} |
+                 {get_src_tgt(c)[1] for c in coupling}):
+        dot.node(comp)
 
-dot.render(outfile=args.outfile, view=args.show)
+    for c in coupling:
+        src, tgt = get_src_tgt(c)
+        for edge_attr in iter_field_attrs(c["field"]):
+            dot.edge(src, tgt, **edge_attr)
+
+    return dot
+
+
+if __name__ == "__main__":
+    from argparse import ArgumentParser, FileType, RawDescriptionHelpFormatter
+
+    parser = ArgumentParser(description="""
+Generates a graph plot from a coupling configuration.
+This could for example be genreated by setting
+
+debug:
+  global_config:
+    enddef: coupling_config_after_enddef.yaml
+
+in the coupling.yaml.
+""",
+                            formatter_class=RawDescriptionHelpFormatter)
+    parser.add_argument("coupling_config", type=FileType("r"),
+                        help="coupling config file in YAML format")
+    parser.add_argument("--show", action="store_true",
+                        help="open the generated file after rendering.")
+    parser.add_argument("--outfile", type=str, default="coupling.svg",
+                        help="output file path")
+
+    args = parser.parse_args()
+    config = yaml.safe_load(args.coupling_config)
+    dot = build_graph(config["coupling"])
+    dot.render(outfile=args.outfile, view=args.show)
+
