@@ -30,10 +30,12 @@ where:
              Path to the coupling configuration file in YAML format.
 
     --show
-             Open the generated file after rendering.
+             Display the graph interactively.  When given without
+             `--outfile`, no permanent file is written.
 
     --outfile FILE
-             Output file path. Default: coupling.svg
+             Write the graph to FILE.  When neither `--show` nor
+             `--outfile` is given, the graph is written to `coupling.svg`.
 \endcode
 
 \section yac_plot_coupling_config_page_examples Examples
@@ -44,7 +46,13 @@ Generate an SVG graph from a coupling config file:
 python yac_plot_coupling_config.py coupling_config_after_enddef.yaml
 \endcode
 
-Generate the graph, save it to a custom path, and open it immediately:
+Display the graph interactively without writing a file:
+
+\code{.sh}
+python yac_plot_coupling_config.py coupling_config_after_enddef.yaml --show
+\endcode
+
+Write to a specific path and display:
 
 \code{.sh}
 python yac_plot_coupling_config.py coupling_config_after_enddef.yaml \

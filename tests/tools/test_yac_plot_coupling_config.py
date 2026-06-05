@@ -197,6 +197,67 @@ def test_build_graph_renders_to_file():
 
 
 # ---------------------------------------------------------------------------
+# Tests: CLI argument behaviour (via subprocess)
+# ---------------------------------------------------------------------------
+
+
+_SIMPLE_YAML = """
+coupling:
+  - src_component: atm
+    tgt_component: oce
+    field: SST
+"""
+
+
+def test_cli_default_writes_coupling_svg():
+    """No flags: coupling.svg is written in the cwd."""
+    import subprocess
+    tool = str(TOOLS_DIR / "yac_plot_coupling_config.py")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        cfg = pathlib.Path(tmpdir) / "cfg.yaml"
+        cfg.write_text(_SIMPLE_YAML)
+        result = subprocess.run(
+            [sys.executable, tool, str(cfg)],
+            capture_output=True, text=True, cwd=tmpdir,
+        )
+        assert result.returncode == 0, result.stderr
+        assert (pathlib.Path(tmpdir) / "coupling.svg").exists()
+
+
+def test_cli_outfile_writes_named_file():
+    """--outfile writes to the named path."""
+    with tempfile.TemporaryDirectory() as outer:
+        tool = str(TOOLS_DIR / "yac_plot_coupling_config.py")
+        cfg = pathlib.Path(outer) / "cfg.yaml"
+        cfg.write_text(_SIMPLE_YAML)
+        outfile = pathlib.Path(outer) / "my.svg"
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, tool, "--outfile", str(outfile), str(cfg)],
+            capture_output=True, text=True,
+        )
+        assert result.returncode == 0, result.stderr
+        assert outfile.exists()
+
+
+def test_cli_outfile_does_not_write_coupling_svg():
+    """--outfile: only the named file is written, not coupling.svg."""
+    import subprocess
+    tool = str(TOOLS_DIR / "yac_plot_coupling_config.py")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        cfg = pathlib.Path(tmpdir) / "cfg.yaml"
+        cfg.write_text(_SIMPLE_YAML)
+        outfile = pathlib.Path(tmpdir) / "my.svg"
+        result = subprocess.run(
+            [sys.executable, tool, "--outfile", str(outfile), str(cfg)],
+            capture_output=True, text=True, cwd=tmpdir,
+        )
+        assert result.returncode == 0, result.stderr
+        assert outfile.exists()
+        assert not (pathlib.Path(tmpdir) / "coupling.svg").exists()
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -218,6 +279,9 @@ if __name__ == "__main__":
         test_build_graph_src_tgt_field_dict,
         test_build_graph_from_yaml_coupling_yaml,
         test_build_graph_renders_to_file,
+        test_cli_default_writes_coupling_svg,
+        test_cli_outfile_writes_named_file,
+        test_cli_outfile_does_not_write_coupling_svg,
     ]
 
     failed = 0

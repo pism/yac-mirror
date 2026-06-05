@@ -83,12 +83,23 @@ in the coupling.yaml.
     parser.add_argument("coupling_config", type=FileType("r"),
                         help="coupling config file in YAML format")
     parser.add_argument("--show", action="store_true",
-                        help="open the generated file after rendering.")
-    parser.add_argument("--outfile", type=str, default="coupling.svg",
-                        help="output file path")
+                        help="display the graph interactively (without "
+                             "--outfile, no file is written)")
+    parser.add_argument("--outfile", type=str, default=None,
+                        help="write the graph to this file "
+                             "(default when --show is not given: coupling.svg)")
 
     args = parser.parse_args()
     config = yaml.safe_load(args.coupling_config)
     dot = build_graph(config["coupling"])
-    dot.render(outfile=args.outfile, view=args.show)
+
+    if args.show and args.outfile is None:
+        # --show only: open interactive viewer, no permanent file
+        dot.view()
+    elif args.show:
+        # both --show and --outfile: write file and display
+        dot.render(outfile=args.outfile, view=True)
+    else:
+        # --outfile only, or neither (use default name)
+        dot.render(outfile=args.outfile or "coupling.svg", view=False)
 
