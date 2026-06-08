@@ -15,5 +15,5 @@ int main (void) {
 
   MPI_Finalize();
 
-  return EXIT_SUCCESS;
+  return 0;
 }
