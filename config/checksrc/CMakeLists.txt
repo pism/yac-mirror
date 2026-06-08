@@ -96,9 +96,7 @@ You can disable this checks with -DYAC_ENABLE_MPI_CHECKS=OFF
 endmacro()
 
 # Add checks for known bugs
-add_mpi_bug_check(
-  mpirun_check "Check if launching mpi programs works" MPI_PROCS 1
-)
+add_mpi_bug_check(mpirun_check "launching mpi programs works" MPI_PROCS 1)
 add_mpi_bug_check(
   mpich_3.4.x_ddt_hole
   "MPICH 3.4.x bug: derived datatypes with holes (padding) not transferred correctly"
