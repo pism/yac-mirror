@@ -210,6 +210,89 @@ struct yac_interp_method_config *yac_interp_method_config_default_from_name_new(
 struct interp_method *yac_interp_method_config_generate(
 	struct yac_interp_method_config const *config);
 
+//------------------------------------------------------------------------------
+// User-oriented parameter access convenience functions
+//
+// These functions navigate the parameter tree by a dot-separated path such as
+// "n" or "search_distance.fixed" and set or get the scalar value at that leaf.
+// On any error (NULL config, unknown path component, wrong type) the program
+// aborts via YAC_ASSERT rather than returning an error code.
+//------------------------------------------------------------------------------
+
+/**
+ * Set a parameter of the config identified by a dot-separated path to a
+ * string value (parsed according to the parameter's type).
+ *
+ * @param config Pointer to config (must not be NULL).
+ * @param path   Dot-separated path to the target parameter, e.g.\ "n" or
+ *               "search_distance.fixed".
+ * @param value  String representation of the new value.
+ */
+void yac_interp_method_config_set_param_str(
+	struct yac_interp_method_config *config,
+	const char *path,
+	const char *value);
+
+/**
+ * Set a parameter of the config identified by a dot-separated path to an
+ * integer value.
+ *
+ * @param config Pointer to config (must not be NULL).
+ * @param path   Dot-separated path to the target parameter.
+ * @param value  Integer value to set.
+ */
+void yac_interp_method_config_set_param_int(
+	struct yac_interp_method_config *config,
+	const char *path,
+	int value);
+
+/**
+ * Set a parameter of the config identified by a dot-separated path to a
+ * double value.
+ *
+ * @param config Pointer to config (must not be NULL).
+ * @param path   Dot-separated path to the target parameter.
+ * @param value  Double value to set.
+ */
+void yac_interp_method_config_set_param_dble(
+	struct yac_interp_method_config *config,
+	const char *path,
+	double value);
+
+/**
+ * Get the integer value of a parameter identified by a dot-separated path.
+ *
+ * @param config Pointer to config (must not be NULL).
+ * @param path   Dot-separated path to the target parameter.
+ * @return Integer value of the parameter.
+ */
+int yac_interp_method_config_get_param_int(
+	struct yac_interp_method_config const *config,
+	const char *path);
+
+/**
+ * Get the double value of a parameter identified by a dot-separated path.
+ *
+ * @param config Pointer to config (must not be NULL).
+ * @param path   Dot-separated path to the target parameter.
+ * @return Double value of the parameter.
+ */
+double yac_interp_method_config_get_param_dble(
+	struct yac_interp_method_config const *config,
+	const char *path);
+
+/**
+ * Get a copy of the string representation of a parameter identified by a
+ * dot-separated path.
+ *
+ * @param config Pointer to config (must not be NULL).
+ * @param path   Dot-separated path to the target parameter.
+ * @return Newly allocated string with the parameter value; caller must free().
+ */
+char *yac_interp_method_config_get_param_str_dup(
+	struct yac_interp_method_config const *config,
+	const char *path);
+
 // YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_CONFIG_H
