@@ -9,7 +9,7 @@
 # These checks can be disabled with -DYAC_ENABLE_MPI_CHECKS=OFF
 
 # Helper macro to add an MPI bug check
-macro(add_mpi_bug_check check_name description)
+macro(add_mpi_bug_check check_name source description)
   set(options)
   set(oneValueArgs MPI_PROCS)
   set(multiValueArgs)
@@ -37,11 +37,10 @@ macro(add_mpi_bug_check check_name description)
 
   # Try to compile the check
   try_compile(
-    COMPILE_RESULT ${CMAKE_BINARY_DIR}/config/checksrc
-    ${CMAKE_SOURCE_DIR}/config/checksrc/${check_name}.c
+    COMPILE_RESULT ${CMAKE_CURRENT_BINARY_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/${source}
     LINK_LIBRARIES MPI::MPI_C
-    CMAKE_FLAGS "-DINCLUDE_DIRECTORIES=${MPI_C_INCLUDE_DIRS}"
-    COPY_FILE ${CMAKE_BINARY_DIR}/config/checksrc/${check_name}
+    COPY_FILE ${CMAKE_CURRENT_BINARY_DIR}/${check_name}
     OUTPUT_VARIABLE COMPILE_OUTPUT
   )
 
@@ -55,7 +54,7 @@ macro(add_mpi_bug_check check_name description)
     execute_process(
       COMMAND
         ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ARG_MPI_PROCS}
-        ${CMAKE_BINARY_DIR}/config/checksrc/${check_name}
+        ${CMAKE_CURRENT_BINARY_DIR}/${check_name}
       RESULT_VARIABLE MPI_RUN_RESULT
       OUTPUT_VARIABLE MPI_RUN_OUTPUT
       ERROR_VARIABLE MPI_RUN_ERROR
@@ -96,27 +95,33 @@ You can disable this checks with -DYAC_ENABLE_MPI_CHECKS=OFF
 endmacro()
 
 # Add checks for known bugs
-add_mpi_bug_check(mpirun_check "launching mpi programs works" MPI_PROCS 1)
+add_mpi_bug_check(
+  mpirun_check 0_mpirun_check.c "launching mpi programs works" MPI_PROCS 1
+)
 add_mpi_bug_check(
   mpich_3.4.x_ddt_hole
+  mpich_3.4.x_ddt_hole.c
   "MPICH 3.4.x bug: derived datatypes with holes (padding) not transferred correctly"
   MPI_PROCS
   1
 )
 add_mpi_bug_check(
   mpich_3.4.x_mpi_waitall
+  mpich_3.4.x_mpi_waitall.c
   "MPICH 3.4.x bug: segfault when calling MPI_Waitall after freeing communicator and datatype"
   MPI_PROCS
   1
 )
 add_mpi_bug_check(
   mpich_4.0_4.0.2_uint64_allreduce
+  mpich_4.0_4.0.2_uint64_allreduce.c
   "MPICH 4.0.0-4.0.2 bug: MPI_Allreduce produces incorrect results for MPI_UINT64_T"
   MPI_PROCS
   2
 )
 add_mpi_bug_check(
   mpich_4.0.x_ddt_transfer
+  mpich_4.0.x_ddt_transfer.c
   "MPICH 4.0.x bug: segfault when using multiple derived datatypes in communication"
   MPI_PROCS
   2

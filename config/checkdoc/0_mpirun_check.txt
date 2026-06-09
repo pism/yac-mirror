@@ -1,0 +1,1 @@
+This is a simple test to verify mpirun functionality. This must be confirmed before other tests to prevent false-positive results from subsequent checks.
