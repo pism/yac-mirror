@@ -96,7 +96,10 @@ endmacro()
 
 # Add checks for known bugs
 add_mpi_bug_check(
-  mpirun_check 0_mpirun_check.c "launching mpi programs works" MPI_PROCS 1
+  0_mpirun_check
+  0_mpirun_check.c
+  "launching mpi programs works"
+  MPI_PROCS 1
 )
 add_mpi_bug_check(
   mpich_3.4.x_ddt_hole
