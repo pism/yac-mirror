@@ -259,14 +259,14 @@ static int parse_index(char const * str, size_t * idx) {
 }
 
 /**
- * Navigate the parameter tree by the dot-separated @p path starting from
- * @p root.  Named components are resolved via yac_param_get_sub_by_name;
+ * Navigate the parameter tree by the dot-separated `path` starting from
+ * `root`. Named components are resolved via yac_param_get_sub_by_name;
  * purely-numeric components are resolved via yac_param_get_sub_by_index so
  * that list elements can be addressed (e.g. "overwrite.0.spread_distance").
  * Aborts via YAC_ASSERT on any navigation error.
  *
  * Returns the leaf param handle (NOT owned by caller; lives inside the tree
- * rooted at @p root).
+ * rooted at `root`).
  */
 static struct yac_param * navigate_param_path(
   struct yac_param * root,
@@ -316,8 +316,7 @@ static struct yac_param * navigate_param_path(
 
 void yac_interp_method_config_set_param_str(
   struct yac_interp_method_config *config,
-  char const *path,
-  char const *value) {
+  char const *path, char const *value) {
 
   char const * const routine = "yac_interp_method_config_set_param_str";
   YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
@@ -339,8 +338,7 @@ void yac_interp_method_config_set_param_str(
 
 void yac_interp_method_config_set_param_int(
   struct yac_interp_method_config *config,
-  char const *path,
-  int value) {
+  char const *path, int value) {
 
   char const * const routine = "yac_interp_method_config_set_param_int";
   YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
@@ -361,8 +359,7 @@ void yac_interp_method_config_set_param_int(
 
 void yac_interp_method_config_set_param_dble(
   struct yac_interp_method_config *config,
-  char const *path,
-  double value) {
+  char const *path, double value) {
 
   char const * const routine = "yac_interp_method_config_set_param_dble";
   YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
