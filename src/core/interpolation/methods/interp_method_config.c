@@ -428,3 +428,21 @@ char * yac_interp_method_config_get_param_str_dup(
   yac_param_delete(root);
   return result;
 }
+
+void yac_interp_method_config_get_param_str_f2c(
+  struct yac_interp_method_config const *config,
+  char const *path,
+  char *buf,
+  int buflen) {
+
+  char const * const routine = "yac_interp_method_config_get_param_str_f2c";
+  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
+  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
+  YAC_ASSERT_F(buf != NULL, "ERROR(%s): buf is NULL", routine);
+  YAC_ASSERT_F(buflen > 0, "ERROR(%s): buflen must be positive", routine);
+
+  char * str = yac_interp_method_config_get_param_str_dup(config, path);
+  strncpy(buf, str, (size_t)buflen);
+  buf[buflen - 1] = '\0';
+  free(str);
+}

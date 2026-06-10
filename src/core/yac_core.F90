@@ -849,6 +849,117 @@ module yac_core
 
   end interface
 
+  !----------------------------------------------------
+  ! Handling of interpolation method configurations
+  !----------------------------------------------------
+
+  interface
+
+    function yac_interp_method_config_default_from_name_new_c(method_name) &
+      bind ( C, name='yac_interp_method_config_default_from_name_new' )
+
+      use, intrinsic :: iso_c_binding
+
+      character(kind=c_char) :: method_name(*)
+
+      ! struct yac_interp_method_config *
+      type(c_ptr) :: yac_interp_method_config_default_from_name_new_c
+    end function yac_interp_method_config_default_from_name_new_c
+
+    subroutine yac_interp_method_config_delete_c(config) &
+      bind ( C, name='yac_interp_method_config_delete' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_interp_method_config *
+      type(c_ptr), value :: config
+    end subroutine yac_interp_method_config_delete_c
+
+    subroutine yac_interp_method_config_set_param_str_c( &
+      config, path, value) &
+      bind ( C, name='yac_interp_method_config_set_param_str' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_interp_method_config *
+      type(c_ptr), value     :: config
+      character(kind=c_char) :: path(*)
+      character(kind=c_char) :: value(*)
+    end subroutine yac_interp_method_config_set_param_str_c
+
+    subroutine yac_interp_method_config_set_param_int_c( &
+      config, path, value) &
+      bind ( C, name='yac_interp_method_config_set_param_int' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_interp_method_config *
+      type(c_ptr), value         :: config
+      character(kind=c_char)     :: path(*)
+      integer(kind=c_int), value :: value
+    end subroutine yac_interp_method_config_set_param_int_c
+
+    subroutine yac_interp_method_config_set_param_dble_c( &
+      config, path, value) &
+      bind ( C, name='yac_interp_method_config_set_param_dble' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_interp_method_config *
+      type(c_ptr), value         :: config
+      character(kind=c_char)     :: path(*)
+      real(kind=c_double), value :: value
+    end subroutine yac_interp_method_config_set_param_dble_c
+
+    function yac_interp_method_config_get_param_int_c(config, path) &
+      bind ( C, name='yac_interp_method_config_get_param_int' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_interp_method_config const *
+      type(c_ptr), value     :: config
+      character(kind=c_char) :: path(*)
+
+      integer(kind=c_int) :: yac_interp_method_config_get_param_int_c
+    end function yac_interp_method_config_get_param_int_c
+
+    function yac_interp_method_config_get_param_dble_c(config, path) &
+      bind ( C, name='yac_interp_method_config_get_param_dble' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_interp_method_config const *
+      type(c_ptr), value     :: config
+      character(kind=c_char) :: path(*)
+
+      real(kind=c_double) :: yac_interp_method_config_get_param_dble_c
+    end function yac_interp_method_config_get_param_dble_c
+
+    subroutine yac_interp_method_config_get_param_str_f2c_c( &
+      config, path, buf, buflen) &
+      bind ( C, name='yac_interp_method_config_get_param_str_f2c' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_interp_method_config const *
+      type(c_ptr), value         :: config
+      character(kind=c_char)     :: path(*)
+      character(kind=c_char)     :: buf(*)
+      integer(kind=c_int), value :: buflen
+    end subroutine yac_interp_method_config_get_param_str_f2c_c
+
+    subroutine yac_interp_stack_config_add_c( &
+      interp_stack_config, method_config) &
+      bind ( C, name='yac_interp_stack_config_add' )
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: interp_stack_config
+      type(c_ptr), value :: method_config
+    end subroutine yac_interp_stack_config_add_c
+
+  end interface
+
   !--------------------------------
   ! Handling of interpolation stack
   !--------------------------------

@@ -650,6 +650,89 @@ PROGRAM main
   CALL yac_basic_grid_delete_c(basic_grid_reg_2d)
   CALL yac_basic_grid_delete_c(basic_grid_empty)
 
+  ! --- Test user-oriented interpolation method config parameter API ---
+
+  ! Test convenience set/get int (nnn.n)
+  BLOCK
+    TYPE(c_ptr) :: method_config
+    INTEGER(kind=c_int) :: n_val
+
+    method_config = &
+      yac_interp_method_config_default_from_name_new_c( &
+        "nnn" // c_null_char)
+    CALL yac_interp_method_config_set_param_int_c( &
+      method_config, "n" // c_null_char, 7_c_int)
+    n_val = yac_interp_method_config_get_param_int_c( &
+      method_config, "n" // c_null_char)
+    CALL test(n_val == 7_c_int)
+    CALL yac_interp_method_config_delete_c(method_config)
+  END BLOCK
+
+  ! Test convenience set/get dble (nnn.max_search_distance)
+  BLOCK
+    TYPE(c_ptr) :: method_config
+    REAL(kind=c_double) :: d_val
+
+    method_config = &
+      yac_interp_method_config_default_from_name_new_c( &
+        "nnn" // c_null_char)
+    CALL yac_interp_method_config_set_param_dble_c( &
+      method_config, "max_search_distance" // c_null_char, 0.5_c_double)
+    d_val = yac_interp_method_config_get_param_dble_c( &
+      method_config, "max_search_distance" // c_null_char)
+    CALL test(d_val == 0.5_c_double)
+    CALL yac_interp_method_config_delete_c(method_config)
+  END BLOCK
+
+  ! Test convenience set/get str (nnn.weighted)
+  BLOCK
+    TYPE(c_ptr) :: method_config
+    CHARACTER(kind=c_char, len=64) :: str_buf
+
+    method_config = &
+      yac_interp_method_config_default_from_name_new_c( &
+        "nnn" // c_null_char)
+    CALL yac_interp_method_config_set_param_str_c( &
+      method_config, "weighted" // c_null_char, &
+      "gauss_weighted" // c_null_char)
+    CALL yac_interp_method_config_get_param_str_f2c_c( &
+      method_config, "weighted" // c_null_char, &
+      str_buf, INT(LEN(str_buf), c_int))
+    CALL test(str_buf(1:14) == "gauss_weighted")
+    CALL yac_interp_method_config_delete_c(method_config)
+  END BLOCK
+
+  ! Test convenience with dot-separated path (dnn.search_distance.fixed)
+  BLOCK
+    TYPE(c_ptr) :: method_config
+    REAL(kind=c_double) :: d_val
+
+    method_config = &
+      yac_interp_method_config_default_from_name_new_c( &
+        "dnn" // c_null_char)
+    CALL yac_interp_method_config_set_param_dble_c( &
+      method_config, "search_distance.fixed" // c_null_char, &
+      1.0_c_double * YAC_RAD)
+    d_val = yac_interp_method_config_get_param_dble_c( &
+      method_config, "search_distance.fixed" // c_null_char)
+    CALL test(d_val == 1.0_c_double * YAC_RAD)
+    CALL yac_interp_method_config_delete_c(method_config)
+  END BLOCK
+
+  ! Test add to interp stack via generic yac_interp_stack_config_add_c
+  BLOCK
+    TYPE(c_ptr) :: method_config, stack
+
+    method_config = &
+      yac_interp_method_config_default_from_name_new_c( &
+        "nnn" // c_null_char)
+    CALL yac_interp_method_config_set_param_int_c( &
+      method_config, "n" // c_null_char, 3_c_int)
+    stack = yac_interp_stack_config_new_c()
+    CALL yac_interp_stack_config_add_c(stack, method_config)
+    CALL yac_interp_stack_config_delete_c(stack)
+  END BLOCK
+
   CALL yac_mpi_cleanup_c()
   CALL yac_mpi_finalize_c()
 
