@@ -22,6 +22,7 @@
 #include "interp_method_hcsbb.h"
 #include "interp_method_spmap.h"
 #include "interp_method_callback.h"
+#include "parameter/param.h"
 #include "yac_assert.h"
 #include "utils_common.h"
 
@@ -73,6 +74,10 @@ static struct yac_name_type_pair const interp_method_name_ctor_map[] = {
 
 void yac_interp_method_config_delete(struct yac_interp_method_config *config) {
   if (config) {
+    if (config->root_param_cache != NULL) {
+      yac_param_delete(config->root_param_cache);
+      config->root_param_cache = NULL;
+    }
     YAC_ASSERT_VTABLE_FUNC(config, delete);
     config->vtable->delete(config);
   }
@@ -196,8 +201,12 @@ struct yac_param *yac_interp_method_config_get_param(
   struct yac_interp_method_config const *config) {
   struct yac_param *param = NULL;
   if (config) {
-    YAC_ASSERT_VTABLE_FUNC(config, get_param);
-    param = config->vtable->get_param(config);
+    if (config->root_param_cache == NULL) {
+      YAC_ASSERT_VTABLE_FUNC(config, get_param);
+      ((struct yac_interp_method_config *)config)->root_param_cache =
+        config->vtable->get_param(config);
+    }
+    param = config->root_param_cache;
   }
   return param;
 }
@@ -345,8 +354,6 @@ void yac_interp_method_config_set_param_str(
     ierr == 0,
     "ERROR(%s): failed to set \"%s\" to \"%s\": %s",
     routine, path, value, yac_param_get_last_error());
-
-  yac_param_delete(root);
 }
 
 void yac_interp_method_config_set_param_int(
@@ -366,8 +373,6 @@ void yac_interp_method_config_set_param_int(
     ierr == 0,
     "ERROR(%s): failed to set \"%s\" to %d: %s",
     routine, path, value, yac_param_get_last_error());
-
-  yac_param_delete(root);
 }
 
 void yac_interp_method_config_set_param_dble(
@@ -387,8 +392,6 @@ void yac_interp_method_config_set_param_dble(
     ierr == 0,
     "ERROR(%s): failed to set \"%s\": %s",
     routine, path, yac_param_get_last_error());
-
-  yac_param_delete(root);
 }
 
 int yac_interp_method_config_get_param_int(
@@ -410,7 +413,6 @@ int yac_interp_method_config_get_param_int(
     "ERROR(%s): failed to get \"%s\" as int: %s",
     routine, path, yac_param_get_last_error());
 
-  yac_param_delete(root);
   return value;
 }
 
@@ -433,7 +435,6 @@ double yac_interp_method_config_get_param_dble(
     "ERROR(%s): failed to get \"%s\" as double: %s",
     routine, path, yac_param_get_last_error());
 
-  yac_param_delete(root);
   return value;
 }
 
@@ -458,9 +459,8 @@ char * yac_interp_method_config_get_param_str(
     "ERROR(%s): failed to get \"%s\" as string: %s",
     routine, path, yac_param_get_last_error());
 
-  char * result = xstrdup(buf);
-  yac_param_delete(root);
-  return result;
+
+  return xstrdup(buf);
 }
 
 void yac_interp_method_config_get_param_str_f2c(
@@ -500,7 +500,6 @@ size_t yac_interp_method_config_get_list_size(
     "ERROR(%s): failed to get list size at \"%s\": %s",
     routine, path, yac_param_get_last_error());
 
-  yac_param_delete(root);
   return count;
 }
 
@@ -530,6 +529,5 @@ size_t yac_interp_method_config_append_list_element(
     "ERROR(%s): failed to get list size after append at \"%s\": %s",
     routine, path, yac_param_get_last_error());
 
-  yac_param_delete(root);
   return count - 1;
 }

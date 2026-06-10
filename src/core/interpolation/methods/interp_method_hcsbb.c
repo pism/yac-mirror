@@ -2289,6 +2289,7 @@ static void delete_hcsbb(struct interp_method * method) {
 struct yac_interp_method_config_hcsbb {
   //!> vtable pointer, must be first entry
   struct yac_interp_method_config_vtable const *vtable;
+  struct yac_param * root_param_cache;
   //!> method-specific configuration
   struct yac_interp_method_hcsbb_config config;
 };
@@ -2303,6 +2304,7 @@ static struct yac_interp_method_config * config_hcsbb_copy(
   DEF_INTERP_METHOD_CONFIG_TYPE(hcsbb)
   struct yac_interp_method_config_hcsbb *copy = xmalloc(1 * sizeof(*copy));
   copy->vtable = config_hcsbb->vtable;
+  copy->root_param_cache = NULL;
   return (struct yac_interp_method_config *)copy;
 }
 
@@ -2366,6 +2368,7 @@ struct yac_interp_method_config *yac_interp_method_config_default_hcsbb_new(void
   struct yac_interp_method_config_hcsbb *config_hcsbb =
     xmalloc(sizeof(*config_hcsbb));
   config_hcsbb->vtable = &yac_interp_method_config_vtable_hcsbb;
+  config_hcsbb->root_param_cache = NULL;
   config_hcsbb->config = (struct yac_interp_method_hcsbb_config){._dummy = 0};
   return (struct yac_interp_method_config *)config_hcsbb;
 }
@@ -2380,5 +2383,6 @@ struct yac_interp_method_config *yac_interp_method_config_hcsbb_unpack(
   struct yac_interp_method_config_hcsbb *config_hcsbb =
     xmalloc(sizeof(*config_hcsbb));
   config_hcsbb->vtable = &yac_interp_method_config_vtable_hcsbb;
+  config_hcsbb->root_param_cache = NULL;
   return (struct yac_interp_method_config *)config_hcsbb;
 }

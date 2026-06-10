@@ -456,6 +456,7 @@ static void delete_ncc(struct interp_method * method) {
 struct yac_interp_method_config_ncc {
   //!> vtable pointer, must be first entry
   struct yac_interp_method_config_vtable const *vtable;
+  struct yac_param * root_param_cache;
   //!> method-specific configuration
   struct yac_interp_method_ncc_config config;
 };
@@ -471,6 +472,7 @@ static struct yac_interp_method_config * config_ncc_copy(
   struct yac_interp_method_config_ncc *copy =
     xmalloc(sizeof(*copy));
   copy->vtable = config_ncc->vtable;
+  copy->root_param_cache = NULL;
   copy->config = config_ncc->config;
   return (struct yac_interp_method_config *)copy;
 }
@@ -584,6 +586,7 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_nc
 struct yac_interp_method_config *yac_interp_method_config_default_ncc_new(void) {
   struct yac_interp_method_config_ncc *config_ncc = xmalloc(sizeof(*config_ncc));
   config_ncc->vtable = &yac_interp_method_config_vtable_ncc;
+  config_ncc->root_param_cache = NULL;
   config_ncc->config = (struct yac_interp_method_ncc_config){
     .weight_type = YAC_INTERP_NCC_WEIGHT_TYPE_DEFAULT,
     .partial_coverage = YAC_INTERP_NCC_PARTIAL_COVERAGE_DEFAULT,
@@ -597,6 +600,7 @@ struct yac_interp_method_config *yac_interp_method_config_ncc_unpack(
   struct yac_interp_method_config_ncc *config_ncc =
     xmalloc(sizeof(*config_ncc));
   config_ncc->vtable = &yac_interp_method_config_vtable_ncc;
+  config_ncc->root_param_cache = NULL;
   int weight_type;
   yac_mpi_call(
     MPI_Unpack(

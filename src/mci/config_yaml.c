@@ -707,7 +707,6 @@ static void yaml_parse_interp_method(
   yaml_set_interp_method_config_param_from_node(
     root_param, parameter_node, interpolation_type_str, yaml_filename);
 
-  yac_param_delete(root_param);
 
   // add the interpolation method configuration to the interpolation stack
   yac_interp_stack_config_add(interp_stack, method_config);
@@ -2239,7 +2238,6 @@ static fy_node_t yac_yaml_create_interpolation_node(
       yac_yaml_create_scalar(document, interpolation_name);
   }
 
-  yac_param_delete(root_param);
 
   return interpolation_node;
 }

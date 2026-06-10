@@ -84,6 +84,7 @@ struct yac_interp_method_config_fixed {
 
   //!> vtable pointer, must be first entry
   struct yac_interp_method_config_vtable const *vtable;
+  struct yac_param * root_param_cache;
   //!> method-specific configuration
   struct yac_interp_method_fixed_config config;
 };
@@ -99,6 +100,7 @@ static struct yac_interp_method_config * config_fixed_copy(
   struct yac_interp_method_config_fixed *copy =
     xmalloc(sizeof(*copy));
   copy->vtable = config_fixed->vtable;
+  copy->root_param_cache = NULL;
   copy->config = config_fixed->config;
   return (struct yac_interp_method_config *)copy;
 }
@@ -195,6 +197,7 @@ struct yac_interp_method_config *yac_interp_method_config_default_fixed_new(void
   struct yac_interp_method_config_fixed *config_fixed =
     xmalloc(sizeof(*config_fixed));
   config_fixed->vtable = &yac_interp_method_config_vtable_fixed;
+  config_fixed->root_param_cache = NULL;
   config_fixed->config = (struct yac_interp_method_fixed_config){
     .value = YAC_INTERP_FIXED_VALUE_DEFAULT,
   };
@@ -207,6 +210,7 @@ struct yac_interp_method_config *yac_interp_method_config_fixed_unpack(
   struct yac_interp_method_config_fixed *config_fixed =
     xmalloc(sizeof(*config_fixed));
   config_fixed->vtable = &yac_interp_method_config_vtable_fixed;
+  config_fixed->root_param_cache = NULL;
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, &config_fixed->config.value, 1, MPI_DOUBLE,

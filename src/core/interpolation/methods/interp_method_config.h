@@ -187,9 +187,15 @@ enum yac_interpolation_list yac_interp_method_config_get_type(
   struct yac_interp_method_config const *config);
 
 /**
- * Get a handle to the parameter tree for this config.
+ * Get a cached handle to the parameter tree for this config.
+ *
+ * The parameter tree is generated lazily on the first call and then cached
+ * inside the configuration object. The returned pointer is borrowed and must
+ * not be deleted by the caller. It remains valid until the configuration is
+ * deleted with yac_interp_method_config_delete.
+ *
  * @param config Pointer to config.
- * @return Pointer to root yac_param.
+ * @return Borrowed pointer to root yac_param.
  */
 struct yac_param *yac_interp_method_config_get_param(
 	struct yac_interp_method_config const *config);

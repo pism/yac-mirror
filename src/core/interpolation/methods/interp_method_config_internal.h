@@ -10,6 +10,7 @@
 
 struct yac_interp_method_config;
 struct interp_method;
+struct yac_param;
 
 /**
  * Virtual table for interpolation method config operations.
@@ -84,6 +85,7 @@ struct yac_interp_method_config_vtable {
 
 struct yac_interp_method_config {
   struct yac_interp_method_config_vtable const * vtable;
+  struct yac_param * root_param_cache;
 };
 
 // Comparison helper macros

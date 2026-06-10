@@ -556,6 +556,7 @@ void yac_interp_method_callback_get_compute_weights_callback(
 struct yac_interp_method_config_callback {
   //!> vtable pointer, must be first entry
   struct yac_interp_method_config_vtable const *vtable;
+  struct yac_param * root_param_cache;
   //!>   method-specific configuration
   struct yac_interp_method_callback_config config;
 };
@@ -573,6 +574,7 @@ static struct yac_interp_method_config * config_callback_copy(
   DEF_INTERP_METHOD_CONFIG_TYPE(callback)
   struct yac_interp_method_config_callback *copy = xmalloc(sizeof(*copy));
   copy->vtable = config_callback->vtable;
+  copy->root_param_cache = NULL;
   copy->config = config_callback->config;
   copy->config.func_compute_weights_key =
     config_callback->config.func_compute_weights_key
@@ -681,6 +683,7 @@ struct yac_interp_method_config *yac_interp_method_config_default_callback_new(
   struct yac_interp_method_config_callback *config_callback =
     xmalloc(sizeof(*config_callback));
   config_callback->vtable = &yac_interp_method_config_vtable_callback;
+  config_callback->root_param_cache = NULL;
   config_callback->config = (struct yac_interp_method_callback_config){
     .func_compute_weights_key = YAC_INTERP_CALLBACK_COMPUTE_WEIGHTS_KEY_DEFAULT,
     .user_data = NULL,
@@ -694,6 +697,7 @@ struct yac_interp_method_config *yac_interp_method_config_callback_unpack(
   struct yac_interp_method_config_callback *config_callback =
     xmalloc(sizeof(*config_callback));
   config_callback->vtable = &yac_interp_method_config_vtable_callback;
+  config_callback->root_param_cache = NULL;
   config_callback->config.func_compute_weights_key =
     yac_string_unpack(buffer, buffer_size, position, comm);
   config_callback->config.user_data = NULL;

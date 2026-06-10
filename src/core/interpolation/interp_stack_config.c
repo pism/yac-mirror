@@ -549,7 +549,6 @@ void yac_interp_stack_config_add_average(
   set_sub_param_int(root_param, "weighted", (int)reduction_type, routine);
   set_sub_param_int(root_param, "partial_coverage", partial_coverage, routine);
 
-  yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
@@ -584,7 +583,6 @@ void yac_interp_stack_config_add_ncc(
   set_sub_param_int(root_param, "weighted", (int)weight_type, routine);
   set_sub_param_int(root_param, "partial_coverage", partial_coverage, routine);
 
-  yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
@@ -649,7 +647,6 @@ void yac_interp_stack_config_add_dnn(
       break;
   }
 
-  yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
@@ -705,7 +702,6 @@ void yac_interp_stack_config_add_nnn(
   else
     set_sub_param_dble(root_param, "gauss_scale", scale, routine);
 
-  yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
@@ -761,7 +757,6 @@ void yac_interp_stack_config_add_conservative(
   set_sub_param_int(
     root_param, "normalisation", (int)normalisation, routine);
 
-  yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
@@ -935,7 +930,6 @@ void yac_interp_stack_config_add_spmap_ext(
       0, routine);
   }
 
-  yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
@@ -1057,7 +1051,6 @@ void yac_interp_stack_config_add_user_file(
   set_sub_param_int(
     root_param, "on_success", (int)on_success, routine);
 
-  yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
@@ -1096,7 +1089,6 @@ void yac_interp_stack_config_add_fixed(
 
   set_sub_param_dble(root_param, "user_value", value, routine);
 
-  yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
@@ -1127,7 +1119,6 @@ void yac_interp_stack_config_add_check(
   set_sub_param_str(
     root_param, "do_search_key", do_search_key?do_search_key:"", routine);
 
-  yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
@@ -1142,7 +1133,6 @@ void yac_interp_stack_config_add_creep(
 
   set_sub_param_int(root_param, "creep_distance", creep_distance, routine);
 
-  yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
@@ -1163,7 +1153,6 @@ void yac_interp_stack_config_add_user_callback(
   set_sub_param_str(
     root_param, "func_compute_weights", func_compute_weights_key, routine);
 
-  yac_param_delete(root_param);
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
@@ -1229,7 +1218,6 @@ void yac_interp_stack_config_entry_get_average(
       get_sub_param(root_param, "partial_coverage", routine),
       "partial_coverage", routine);
 
-  yac_param_delete(root_param);
 }
 
 void yac_interp_stack_config_entry_get_ncc(
@@ -1255,7 +1243,6 @@ void yac_interp_stack_config_entry_get_ncc(
       get_sub_param(root_param, "partial_coverage", routine),
       "partial_coverage", routine);
 
-  yac_param_delete(root_param);
 }
 
 void yac_interp_stack_config_entry_get_dnn(
@@ -1331,7 +1318,6 @@ void yac_interp_stack_config_entry_get_dnn(
       break;
   }
 
-  yac_param_delete(root_param);
 }
 
 void yac_interp_stack_config_entry_get_nnn(
@@ -1376,7 +1362,6 @@ void yac_interp_stack_config_entry_get_nnn(
         get_sub_param(root_param, "gauss_scale", routine),
         "gauss_scale", routine);
 
-  yac_param_delete(root_param);
 }
 
 void yac_interp_stack_config_entry_get_rbf(
@@ -1404,7 +1389,6 @@ void yac_interp_stack_config_entry_get_rbf(
       get_sub_param(root_param, "rbf_scale", routine),
       "rbf_scale", routine);
 
-  yac_param_delete(root_param);
 }
 
 void yac_interp_stack_config_entry_get_conservative(
@@ -1437,7 +1421,6 @@ void yac_interp_stack_config_entry_get_conservative(
       get_sub_param(root_param, "normalisation", routine),
       "normalisation", routine);
 
-  yac_param_delete(root_param);
 }
 
 void yac_interp_stack_config_entry_get_spmap_ext(
@@ -1477,7 +1460,6 @@ void yac_interp_stack_config_entry_get_spmap_ext(
   *overwrite_configs =
     (struct yac_spmap_overwrite_config const **)cache_entry->overwrite_configs;
 
-  yac_param_delete(root_param);
 }
 
 static void yac_interp_stack_config_entry_get_spmap_cell_area_config(
@@ -1571,7 +1553,6 @@ void yac_interp_stack_config_entry_get_spmap(
     routine, "tgt_cell_area",
     tgt_sphere_radius, tgt_filename, tgt_varname, tgt_min_global_id);
 
-  yac_param_delete(root_param);
 }
 
 void yac_interp_stack_config_entry_get_user_file(
@@ -1603,7 +1584,6 @@ void yac_interp_stack_config_entry_get_user_file(
       get_sub_param(root_param, "on_success", routine),
       "on_success", routine);
 
-  yac_param_delete(root_param);
 }
 
 void yac_interp_stack_config_entry_get_fixed(
@@ -1624,7 +1604,6 @@ void yac_interp_stack_config_entry_get_fixed(
     get_param_dble(
       get_sub_param(root_param, "user_value", routine), "user_value", routine);
 
-  yac_param_delete(root_param);
 }
 
 void yac_interp_stack_config_entry_get_check(
@@ -1650,7 +1629,6 @@ void yac_interp_stack_config_entry_get_check(
       get_sub_param(root_param, "do_search_key", routine),
       "do_search_key", routine);
 
-  yac_param_delete(root_param);
 }
 
 void yac_interp_stack_config_entry_get_creep(
@@ -1672,7 +1650,6 @@ void yac_interp_stack_config_entry_get_creep(
       get_sub_param(root_param, "creep_distance", routine),
       "creep_distance", routine);
 
-  yac_param_delete(root_param);
 }
 
 void yac_interp_stack_config_entry_get_user_callback(
@@ -1694,5 +1671,4 @@ void yac_interp_stack_config_entry_get_user_callback(
       get_sub_param(root_param, "func_compute_weights", routine),
       "func_compute_weights", routine);
 
-  yac_param_delete(root_param);
 }

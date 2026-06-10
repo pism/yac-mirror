@@ -52,7 +52,6 @@ int main(void) {
       PUT_ERR("failed to get avg.partial_coverage parameter");
     if (yac_param_set_scalar_int(partial_coverage_param, 1) != 0)
       PUT_ERR("failed to set avg.partial_coverage parameter");
-    yac_param_delete(config2_param);
     if (yac_interp_method_config_compare(config, config2) == 0)
       PUT_ERR("compare should detect difference");
     yac_interp_method_config_delete(config2);
@@ -63,6 +62,72 @@ int main(void) {
     if (interp_stack[0] == NULL) PUT_ERR("generate should not return NULL");
 
     yac_interp_method_delete(interp_stack);
+    yac_interp_method_config_delete(copy);
+    yac_interp_method_config_delete(config);
+  }
+
+  { // get_param cache and ownership behavior
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("average");
+    if (!config) PUT_ERR("avg_create failed");
+
+    struct yac_param *param_a =
+      yac_interp_method_config_get_param(config);
+    struct yac_param *param_b =
+      yac_interp_method_config_get_param(config);
+    if (param_a != param_b)
+      PUT_ERR("get_param should return cached handle");
+
+    struct yac_param *partial_coverage_a = NULL;
+    if (yac_param_get_sub_by_name(
+          param_a, "partial_coverage", &partial_coverage_a) != 0)
+      PUT_ERR("failed to get avg.partial_coverage parameter");
+    if (yac_param_set_scalar_int(partial_coverage_a, 1) != 0)
+      PUT_ERR("failed to set avg.partial_coverage parameter");
+
+    struct yac_param *partial_coverage_b = NULL;
+    if (yac_param_get_sub_by_name(
+          param_b, "partial_coverage", &partial_coverage_b) != 0)
+      PUT_ERR("failed to re-get avg.partial_coverage parameter");
+    int partial_coverage = 0;
+    if (yac_param_get_scalar_int(partial_coverage_b, &partial_coverage) != 0)
+      PUT_ERR("failed to read avg.partial_coverage parameter");
+    if (partial_coverage != 1)
+      PUT_ERR("cached parameter handle did not expose latest value");
+
+    struct yac_interp_method_config *copy =
+      yac_interp_method_config_copy(config);
+    if (!copy) PUT_ERR("copy failed");
+    struct yac_param *copy_param =
+      yac_interp_method_config_get_param(copy);
+    if (copy_param == param_a)
+      PUT_ERR("copied config must not share cached parameter handle");
+
+    size_t pack_size =
+      yac_interp_method_config_get_pack_size(config, MPI_COMM_SELF);
+    int mpi_pack_size = (int)pack_size;
+    void *sendbuf = malloc(mpi_pack_size);
+    void *recvbuf = malloc(mpi_pack_size);
+    int pos = 0;
+    yac_interp_method_config_pack(
+      config, sendbuf, mpi_pack_size, &pos, MPI_COMM_SELF);
+    MPI_Sendrecv(
+      sendbuf, mpi_pack_size, MPI_PACKED, 0, 0,
+      recvbuf, mpi_pack_size, MPI_PACKED, 0, 0,
+      MPI_COMM_SELF, MPI_STATUS_IGNORE);
+    int rpos = 0;
+    struct yac_interp_method_config *unpacked =
+      yac_interp_method_config_unpack(
+        recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
+    if (!unpacked) PUT_ERR("avg_unpack failed");
+    struct yac_param *unpacked_param =
+      yac_interp_method_config_get_param(unpacked);
+    if (unpacked_param == param_a)
+      PUT_ERR("unpacked config must not share cached parameter handle");
+
+    free(sendbuf);
+    free(recvbuf);
+    yac_interp_method_config_delete(unpacked);
     yac_interp_method_config_delete(copy);
     yac_interp_method_config_delete(config);
   }
@@ -132,7 +197,12 @@ int main(void) {
       MPI_COMM_SELF, MPI_STATUS_IGNORE);
     int rpos = 0;
     struct yac_interp_method_config *recv_config =
-      yac_interp_method_config_unpack(recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
+      yac_interp_method_config_unpack(
+        recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
+
+    free(recvbuf);
+    free(sendbuf);
+
     if (recv_config) PUT_ERR("undefined_unpack failed");
     if (yac_interp_method_config_compare(send_config, recv_config) != 0)
       PUT_ERR("compare failed");
@@ -206,9 +276,6 @@ int main(void) {
             "default config parameters of %s should be in default state",
             test_cases[i].name);
       }
-
-      // cleanup
-      yac_param_delete(param);
 
       // check that copying the config produces an identical config
       struct yac_interp_method_config *copy =
@@ -303,8 +370,6 @@ int main(void) {
     // all at defaults → is_default should be true
     if (yac_param_is_default(param) != 1)
       PUT_ERR("rbf get_param should report all-default");
-
-    yac_param_delete(param);
     yac_interp_method_config_delete(config);
   }
 
@@ -327,8 +392,7 @@ yac_param_set_scalar_int(get_subparam(root, "n"), 8);
 yac_param_set_scalar_dble(get_subparam(root, "max_search_distance"), 0.2);
 yac_param_set_scalar_dble(get_subparam(root, "gauss_scale"), 0.75);
 
-// Free the temporary parameter tree handle.
-yac_param_delete(root);
+// The parameter tree handle is cached and owned by the config.
 
 // Generate an executable interpolation method from the config.
 struct interp_method * method = yac_interp_method_config_generate(config);
@@ -373,7 +437,6 @@ yac_interp_method_delete(stack);
           search_distance_param, "cell_area", &cell_area_param) == 0)
       PUT_ERR("dnn oneof allowed selecting fixed and cell_area together");
 
-    yac_param_delete(root_param);
     yac_interp_method_config_delete(config);
   }
 
@@ -403,7 +466,6 @@ yac_interp_method_delete(stack);
           search_distance_param, "fixed", &fixed_param) == 0)
       PUT_ERR("dnn oneof allowed selecting cell_area and fixed together");
 
-    yac_param_delete(root_param);
     yac_interp_method_config_delete(config);
   }
 
@@ -477,7 +539,6 @@ yac_interp_method_delete(stack);
     if (yac_param_is_default(root) != 1)
       PUT_ERR("dnn root should report all-default");
 
-    yac_param_delete(root);
     yac_interp_method_config_delete(config);
   }
 
@@ -505,7 +566,6 @@ yac_interp_method_delete(stack);
         "config_dnn_search_distance_factory accepted invalid search "
         "distance type name");
 
-    yac_param_delete(root_param);
     yac_interp_method_config_delete(config);
   }
 
@@ -531,7 +591,6 @@ yac_interp_method_delete(stack);
       PUT_ERR(
         "spmap_cell_area_config_factory accepted invalid cell area type");
 
-    yac_param_delete(root_param);
     yac_interp_method_config_delete(config);
   }
 

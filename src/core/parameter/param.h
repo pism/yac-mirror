@@ -404,7 +404,6 @@ int yac_param_get_scalar_dble(
 const char *yac_param_get_last_error(void);
 
 // Delete a parameter handle (if needed)
-void yac_param_delete(
-  struct yac_param *param);
+void yac_param_delete(struct yac_param *param);
 
 #endif // YAC_PARAM_H

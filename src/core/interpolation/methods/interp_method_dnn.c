@@ -391,6 +391,7 @@ static void delete_dnn(struct interp_method * method) {
 struct yac_interp_method_config_dnn {
   //!> vtable pointer, must be first entry
   struct yac_interp_method_config_vtable const *vtable;
+  struct yac_param * root_param_cache;
   //!> method-specific configuration
   struct yac_interp_method_dnn_config config;
 };
@@ -409,6 +410,7 @@ static struct yac_interp_method_config * config_dnn_copy(
   struct yac_interp_method_config_dnn *copy =
     xmalloc(sizeof(*copy));
   copy->vtable = config_dnn->vtable;
+  copy->root_param_cache = NULL;
   copy->config = config_dnn->config;
   copy->config.search_distance =
     copy_search_distance_config(config_dnn->config.search_distance);
@@ -793,6 +795,7 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_dn
 struct yac_interp_method_config *yac_interp_method_config_default_dnn_new(void) {
   struct yac_interp_method_config_dnn *config_dnn = xmalloc(sizeof(*config_dnn));
   config_dnn->vtable = &yac_interp_method_config_vtable_dnn;
+  config_dnn->root_param_cache = NULL;
   config_dnn->config = (struct yac_interp_method_dnn_config){
     .type = YAC_INTERP_DNN_WEIGHT_DEFAULT,
     .search_distance = NULL,
@@ -858,6 +861,7 @@ struct yac_interp_method_config *yac_interp_method_config_dnn_unpack(
     xmalloc(sizeof(*config_dnn));
 
   config_dnn->vtable = &yac_interp_method_config_vtable_dnn;
+  config_dnn->root_param_cache = NULL;
 
   int type;
   yac_mpi_call(

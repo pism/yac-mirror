@@ -272,6 +272,7 @@ void yac_interp_method_check_buf_free() {
 struct yac_interp_method_config_check {
   //!> vtable pointer, must be first entry
   struct yac_interp_method_config_vtable const *vtable;
+  struct yac_param * root_param_cache;
   //!> method-specific configuration
   struct yac_interp_method_check_config config;
 };
@@ -290,6 +291,7 @@ static struct yac_interp_method_config * config_check_copy(
   DEF_INTERP_METHOD_CONFIG_TYPE(check)
   struct yac_interp_method_config_check *copy = xmalloc(sizeof(*copy));
   copy->vtable = config_check->vtable;
+  copy->root_param_cache = NULL;
   copy->config.constructor_key = xstrdup(config_check->config.constructor_key);
   copy->config.do_search_key = xstrdup(config_check->config.do_search_key);
   return (struct yac_interp_method_config *)copy;
@@ -421,6 +423,7 @@ struct yac_interp_method_config *yac_interp_method_config_default_check_new(void
   struct yac_interp_method_config_check *config_check =
     xmalloc(sizeof(*config_check));
   config_check->vtable = &yac_interp_method_config_vtable_check;
+  config_check->root_param_cache = NULL;
   config_check->config.constructor_key =
     xstrdup(YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT);
   config_check->config.do_search_key =
@@ -434,6 +437,7 @@ struct yac_interp_method_config *yac_interp_method_config_check_unpack(
   struct yac_interp_method_config_check *config_check =
     xmalloc(sizeof(*config_check));
   config_check->vtable = &yac_interp_method_config_vtable_check;
+  config_check->root_param_cache = NULL;
   config_check->config.constructor_key =
     yac_string_unpack(buffer, buffer_size, position, comm);
   config_check->config.do_search_key =
