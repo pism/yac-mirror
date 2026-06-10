@@ -246,8 +246,8 @@ struct interp_method *yac_interp_method_config_generate(
 #define YAC_PARAM_PATH_COMPONENT_MAX 128
 
 /**
- * Return non-zero if @p str is a valid non-negative decimal integer and store
- * the parsed value in @p *idx.
+ * Return non-zero if `str` is a valid non-negative decimal integer and store
+ * the parsed value in `*idx`.
  */
 static int parse_index(char const * str, size_t * idx) {
   if (!str || !*str) return 0;
