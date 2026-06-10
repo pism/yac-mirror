@@ -281,6 +281,12 @@ cdef extern from "yac_core.h" nogil:
     char * yac_interp_method_config_get_param_str_dup(
         const yac_interp_method_config * config,
         const char * path);
+    size_t yac_interp_method_config_get_list_size(
+        const yac_interp_method_config * config,
+        const char * path);
+    size_t yac_interp_method_config_append_list_element(
+        yac_interp_method_config * config,
+        const char * path);
 
     struct yac_interpolation:
         pass
@@ -1134,6 +1140,22 @@ cdef class InterpMethodConfig:
         result = raw.decode()
         free(raw)
         return result
+
+    def get_list_size(self, path : str) -> int:
+        """Return the number of elements in the list parameter at *path*."""
+        logger.info("calling yac_interp_method_config_get_list_size")
+        return yac_interp_method_config_get_list_size(
+            self._ptr, path.encode())
+
+    def append_list_element(self, path : str) -> int:
+        """Append a default element to the list parameter at *path*.
+
+        Returns the zero-based index of the newly appended element so that its
+        sub-parameters can be set with paths like ``"listname.<index>.subparam"``.
+        """
+        logger.info("calling yac_interp_method_config_append_list_element")
+        return yac_interp_method_config_append_list_element(
+            self._ptr, path.encode())
 
 cdef class InterpWeights:
     cdef yac_interp_weights* _ptr;

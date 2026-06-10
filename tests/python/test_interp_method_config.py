@@ -55,3 +55,34 @@ for method_name in ("average", "ncc", "dnn", "nnn", "conservative",
                     "source_to_target_map"):
     c = InterpMethodConfig(method_name)
     assert c is not None, f"failed to create default config for '{method_name}'"
+
+# Test list parameter: spmap overwrite (get_list_size, append_list_element, index path)
+spmap = InterpMethodConfig("spmap")
+
+# The overwrite list must be empty by default.
+assert spmap.get_list_size("overwrite") == 0, \
+    "spmap overwrite list should start empty"
+
+# Append first element and verify returned index.
+idx0 = spmap.append_list_element("overwrite")
+assert idx0 == 0, f"expected index 0 for first append, got {idx0}"
+assert spmap.get_list_size("overwrite") == 1, \
+    "expected list size 1 after one append"
+
+# Set and get a sub-parameter of the new element via index path.
+spmap.set_param_dble("overwrite.0.spread_distance", 0.05)
+sd0 = spmap.get_param_dble("overwrite.0.spread_distance")
+assert sd0 == 0.05, f"overwrite.0.spread_distance round-trip failed: {sd0}"
+
+# Append a second element; both elements must be independent.
+idx1 = spmap.append_list_element("overwrite")
+assert idx1 == 1, f"expected index 1 for second append, got {idx1}"
+
+spmap.set_param_dble("overwrite.1.spread_distance", 0.10)
+sd1 = spmap.get_param_dble("overwrite.1.spread_distance")
+assert sd1 == 0.10, f"overwrite.1.spread_distance round-trip failed: {sd1}"
+
+# First element must be unchanged.
+sd0_check = spmap.get_param_dble("overwrite.0.spread_distance")
+assert sd0_check == 0.05, \
+    f"overwrite.0 was modified when setting overwrite.1: {sd0_check}"

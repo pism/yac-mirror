@@ -948,6 +948,30 @@ module yac_core
       integer(kind=c_int), value :: buflen
     end subroutine yac_interp_method_config_get_param_str_f2c_c
 
+    function yac_interp_method_config_get_list_size_c(config, path) &
+      bind ( C, name='yac_interp_method_config_get_list_size' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_interp_method_config const *
+      type(c_ptr), value     :: config
+      character(kind=c_char) :: path(*)
+      ! size_t (returned as c_size_t)
+      integer(kind=c_size_t) :: yac_interp_method_config_get_list_size_c
+    end function yac_interp_method_config_get_list_size_c
+
+    function yac_interp_method_config_append_list_element_c(config, path) &
+      bind ( C, name='yac_interp_method_config_append_list_element' )
+
+      use, intrinsic :: iso_c_binding
+
+      ! struct yac_interp_method_config *
+      type(c_ptr), value     :: config
+      character(kind=c_char) :: path(*)
+      ! zero-based index of the new element (size_t)
+      integer(kind=c_size_t) :: yac_interp_method_config_append_list_element_c
+    end function yac_interp_method_config_append_list_element_c
+
     subroutine yac_interp_stack_config_add_c( &
       interp_stack_config, method_config) &
       bind ( C, name='yac_interp_stack_config_add' )

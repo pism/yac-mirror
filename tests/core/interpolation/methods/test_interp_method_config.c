@@ -670,6 +670,63 @@ yac_interp_method_delete(stack);
     yac_interp_method_config_delete(unpacked);
   }
 
+  // -- Test: list parameter support (spmap overwrite) --
+  {
+    struct yac_interp_method_config * config =
+      yac_interp_method_config_default_from_name_new("spmap");
+    if (!config)
+      PUT_ERR("spmap config creation failed");
+
+    // Default overwrite list should be empty.
+    size_t initial_size =
+      yac_interp_method_config_get_list_size(config, "overwrite");
+    if (initial_size != 0)
+      PUT_ERR("expected empty overwrite list initially");
+
+    // Append a first overwrite element.
+    size_t idx0 =
+      yac_interp_method_config_append_list_element(config, "overwrite");
+    if (idx0 != 0)
+      PUT_ERR("expected index 0 for first appended element");
+
+    size_t size_after_1 =
+      yac_interp_method_config_get_list_size(config, "overwrite");
+    if (size_after_1 != 1)
+      PUT_ERR("expected list size 1 after one append");
+
+    // Set a sub-parameter of the newly appended element via index path.
+    yac_interp_method_config_set_param_dble(
+      config, "overwrite.0.spread_distance", 0.05);
+    double sd =
+      yac_interp_method_config_get_param_dble(
+        config, "overwrite.0.spread_distance");
+    if (sd != 0.05)
+      PUT_ERR("overwrite.0.spread_distance round-trip failed");
+
+    // Append a second overwrite element and verify independent indexing.
+    size_t idx1 =
+      yac_interp_method_config_append_list_element(config, "overwrite");
+    if (idx1 != 1)
+      PUT_ERR("expected index 1 for second appended element");
+
+    yac_interp_method_config_set_param_dble(
+      config, "overwrite.1.spread_distance", 0.10);
+    double sd1 =
+      yac_interp_method_config_get_param_dble(
+        config, "overwrite.1.spread_distance");
+    if (sd1 != 0.10)
+      PUT_ERR("overwrite.1.spread_distance round-trip failed");
+
+    // First element must remain unchanged.
+    double sd0 =
+      yac_interp_method_config_get_param_dble(
+        config, "overwrite.0.spread_distance");
+    if (sd0 != 0.05)
+      PUT_ERR("overwrite.0 was modified when setting overwrite.1");
+
+    yac_interp_method_config_delete(config);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;

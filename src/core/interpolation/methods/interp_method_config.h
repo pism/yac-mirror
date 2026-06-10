@@ -308,6 +308,32 @@ void yac_interp_method_config_get_param_str_f2c(
 	char *buf,
 	int buflen);
 
+/**
+ * Get the number of elements in a list parameter identified by a
+ * dot-separated path.
+ *
+ * @param config Pointer to config (must not be NULL).
+ * @param path   Dot-separated path to the list parameter.
+ * @return Number of elements currently in the list.
+ */
+size_t yac_interp_method_config_get_list_size(
+	struct yac_interp_method_config const *config,
+	const char *path);
+
+/**
+ * Append a new default element to a list parameter identified by a
+ * dot-separated path.  The new element's sub-parameters can then be set using
+ * the scalar setters with a path of the form "listname.N.subparam" where N is
+ * the returned index.
+ *
+ * @param config Pointer to config (must not be NULL).
+ * @param path   Dot-separated path to the list parameter.
+ * @return Zero-based index of the newly appended element.
+ */
+size_t yac_interp_method_config_append_list_element(
+	struct yac_interp_method_config *config,
+	const char *path);
+
 // YAC PUBLIC HEADER STOP
 
 #endif // INTERP_METHOD_CONFIG_H

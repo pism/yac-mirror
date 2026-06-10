@@ -733,6 +733,52 @@ PROGRAM main
     CALL yac_interp_stack_config_delete_c(stack)
   END BLOCK
 
+  ! Test list parameter: spmap overwrite list (get_list_size, append, index path)
+  BLOCK
+    TYPE(c_ptr)            :: method_config
+    INTEGER(kind=c_size_t) :: list_sz, idx0, idx1
+    REAL(kind=c_double)    :: sd0, sd1
+
+    method_config = &
+      yac_interp_method_config_default_from_name_new_c( &
+        "spmap" // c_null_char)
+
+    ! Initially empty
+    list_sz = yac_interp_method_config_get_list_size_c( &
+      method_config, "overwrite" // c_null_char)
+    CALL test(list_sz == 0_c_size_t)
+
+    ! Append first element
+    idx0 = yac_interp_method_config_append_list_element_c( &
+      method_config, "overwrite" // c_null_char)
+    CALL test(idx0 == 0_c_size_t)
+
+    ! Set spread_distance of element 0 via index path "overwrite.0.spread_distance"
+    CALL yac_interp_method_config_set_param_dble_c( &
+      method_config, "overwrite.0.spread_distance" // c_null_char, 0.05_c_double)
+    sd0 = yac_interp_method_config_get_param_dble_c( &
+      method_config, "overwrite.0.spread_distance" // c_null_char)
+    CALL test(sd0 == 0.05_c_double)
+
+    ! Append second element
+    idx1 = yac_interp_method_config_append_list_element_c( &
+      method_config, "overwrite" // c_null_char)
+    CALL test(idx1 == 1_c_size_t)
+
+    CALL yac_interp_method_config_set_param_dble_c( &
+      method_config, "overwrite.1.spread_distance" // c_null_char, 0.10_c_double)
+    sd1 = yac_interp_method_config_get_param_dble_c( &
+      method_config, "overwrite.1.spread_distance" // c_null_char)
+    CALL test(sd1 == 0.10_c_double)
+
+    ! First element must remain unchanged
+    sd0 = yac_interp_method_config_get_param_dble_c( &
+      method_config, "overwrite.0.spread_distance" // c_null_char)
+    CALL test(sd0 == 0.05_c_double)
+
+    CALL yac_interp_method_config_delete_c(method_config)
+  END BLOCK
+
   CALL yac_mpi_cleanup_c()
   CALL yac_mpi_finalize_c()
 

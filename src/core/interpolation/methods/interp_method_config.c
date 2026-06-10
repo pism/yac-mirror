@@ -246,8 +246,23 @@ struct interp_method *yac_interp_method_config_generate(
 #define YAC_PARAM_PATH_COMPONENT_MAX 128
 
 /**
+ * Return non-zero if @p str is a valid non-negative decimal integer and store
+ * the parsed value in @p *idx.
+ */
+static int parse_index(char const * str, size_t * idx) {
+  if (!str || !*str) return 0;
+  for (char const * p = str; *p; ++p)
+    if (*p < '0' || *p > '9') return 0;
+  unsigned long v = strtoul(str, NULL, 10);
+  *idx = (size_t)v;
+  return 1;
+}
+
+/**
  * Navigate the parameter tree by the dot-separated @p path starting from
- * @p root.  Each component is resolved via yac_param_get_sub_by_name.
+ * @p root.  Named components are resolved via yac_param_get_sub_by_name;
+ * purely-numeric components are resolved via yac_param_get_sub_by_index so
+ * that list elements can be addressed (e.g. "overwrite.0.spread_distance").
  * Aborts via YAC_ASSERT on any navigation error.
  *
  * Returns the leaf param handle (NOT owned by caller; lives inside the tree
@@ -277,11 +292,20 @@ static struct yac_param * navigate_param_path(
     component[seg_len] = '\0';
 
     struct yac_param * sub = NULL;
-    int ierr = yac_param_get_sub_by_name(current, component, &sub);
-    YAC_ASSERT_F(
-      ierr == 0,
-      "ERROR(%s): failed to navigate to \"%s\" in path \"%s\": %s",
-      routine, component, path, yac_param_get_last_error());
+    size_t idx;
+    if (parse_index(component, &idx)) {
+      int ierr = yac_param_get_sub_by_index(current, idx, &sub);
+      YAC_ASSERT_F(
+        ierr == 0,
+        "ERROR(%s): failed to navigate to index %zu in path \"%s\": %s",
+        routine, idx, path, yac_param_get_last_error());
+    } else {
+      int ierr = yac_param_get_sub_by_name(current, component, &sub);
+      YAC_ASSERT_F(
+        ierr == 0,
+        "ERROR(%s): failed to navigate to \"%s\" in path \"%s\": %s",
+        routine, component, path, yac_param_get_last_error());
+    }
     current = sub;
 
     if (!dot) break;
@@ -445,4 +469,57 @@ void yac_interp_method_config_get_param_str_f2c(
   strncpy(buf, str, (size_t)buflen);
   buf[buflen - 1] = '\0';
   free(str);
+}
+
+size_t yac_interp_method_config_get_list_size(
+  struct yac_interp_method_config const *config,
+  char const *path) {
+
+  char const * const routine = "yac_interp_method_config_get_list_size";
+  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
+  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
+
+  struct yac_param * root = yac_interp_method_config_get_param(config);
+  YAC_ASSERT_F(root != NULL, "ERROR(%s): failed to get parameter tree", routine);
+
+  struct yac_param * target = navigate_param_path(root, path, routine);
+  size_t count = 0;
+  int ierr = yac_param_get_sub_count(target, &count);
+  YAC_ASSERT_F(
+    ierr == 0,
+    "ERROR(%s): failed to get list size at \"%s\": %s",
+    routine, path, yac_param_get_last_error());
+
+  yac_param_delete(root);
+  return count;
+}
+
+size_t yac_interp_method_config_append_list_element(
+  struct yac_interp_method_config *config,
+  char const *path) {
+
+  char const * const routine = "yac_interp_method_config_append_list_element";
+  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
+  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
+
+  struct yac_param * root = yac_interp_method_config_get_param(config);
+  YAC_ASSERT_F(root != NULL, "ERROR(%s): failed to get parameter tree", routine);
+
+  struct yac_param * list_node = navigate_param_path(root, path, routine);
+  struct yac_param * new_elem = NULL;
+  int ierr = yac_param_append(list_node, &new_elem);
+  YAC_ASSERT_F(
+    ierr == 0,
+    "ERROR(%s): failed to append element to list at \"%s\": %s",
+    routine, path, yac_param_get_last_error());
+
+  size_t count = 0;
+  ierr = yac_param_get_sub_count(list_node, &count);
+  YAC_ASSERT_F(
+    ierr == 0,
+    "ERROR(%s): failed to get list size after append at \"%s\": %s",
+    routine, path, yac_param_get_last_error());
+
+  yac_param_delete(root);
+  return count - 1;
 }
