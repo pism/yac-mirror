@@ -294,21 +294,6 @@ char *yac_interp_method_config_get_param_str(
 	const char *path);
 
 /**
- * Get the string representation of a parameter into a caller-provided buffer.
- * For use from Fortran (or anywhere a heap-allocated string is inconvenient).
- *
- * @param config  Pointer to config (must not be NULL).
- * @param path    Dot-separated path to the target parameter.
- * @param buf     Output buffer.
- * @param buflen  Size of output buffer (including space for NUL terminator).
- */
-void yac_interp_method_config_get_param_str_f2c(
-	struct yac_interp_method_config const *config,
-	const char *path,
-	char *buf,
-	int buflen);
-
-/**
  * Get the number of elements in a list parameter identified by a
  * dot-separated path.
  *
