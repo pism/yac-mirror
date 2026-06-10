@@ -74,3 +74,23 @@ yac_add_test(
   LINK yaxt::yaxt_c
   MPI_PROCS 1
 )
+
+yac_add_test(
+  NAME "test_interp_method_config_param_invalid"
+  LINK yaxt::yaxt_c
+  MPI_PROCS 1
+)
+set_tests_properties(
+  test_interp_method_config_param_invalid
+  PROPERTIES WILL_FAIL TRUE
+)
+
+yac_add_test(
+  NAME "test_interp_method_config_invalid_name"
+  LINK yaxt::yaxt_c
+  MPI_PROCS 1
+)
+set_tests_properties(
+  test_interp_method_config_invalid_name
+  PROPERTIES WILL_FAIL TRUE
+)

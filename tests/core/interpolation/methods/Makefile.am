@@ -26,6 +26,10 @@ test_SCRIPTS_ = \
     test_interp_method_spmap_parallel.sh \
     test_interp_method_config.sh
 
+xfail_test_SCRIPTS_ = \
+    test_interp_method_config_invalid_name.sh \
+    test_interp_method_config_param_invalid.sh
+
 if TEST_MPI
 
 check_PROGRAMS += \
@@ -39,6 +43,8 @@ check_PROGRAMS += \
     test_interp_method_nnn_parallel.x \
     test_interp_method_rbf_parallel.x \
     test_interp_method_conserv_parallel.x \
+    test_interp_method_config_invalid_name.x \
+    test_interp_method_config_param_invalid.x \
     test_interp_method_config.x
 
 if HAVE_NETCDF

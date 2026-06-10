@@ -535,6 +535,141 @@ yac_interp_method_delete(stack);
     yac_interp_method_config_delete(config);
   }
 
+  { // Test convenience set/get int for nnn.n
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("nnn");
+    if (!config) PUT_ERR("nnn_create failed");
+
+    yac_interp_method_config_set_param_int(config, "n", 7);
+
+    int n = yac_interp_method_config_get_param_int(config, "n");
+    if (n != 7)
+      PUT_ERR("convenience set/get int: expected n==7");
+
+    yac_interp_method_config_delete(config);
+  }
+
+  { // Test convenience set/get dble for nnn.max_search_distance
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("nnn");
+    if (!config) PUT_ERR("nnn_create failed");
+
+    yac_interp_method_config_set_param_dble(config, "max_search_distance", 0.5);
+
+    double d = yac_interp_method_config_get_param_dble(config, "max_search_distance");
+    if (d != 0.5)
+      PUT_ERR("convenience set/get dble: expected max_search_distance==0.5");
+
+    yac_interp_method_config_delete(config);
+  }
+
+  { // Test convenience set/get str for nnn.weighted
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("nnn");
+    if (!config) PUT_ERR("nnn_create failed");
+
+    yac_interp_method_config_set_param_str(config, "weighted", "gauss_weighted");
+
+    char *val = yac_interp_method_config_get_param_str_dup(config, "weighted");
+    if (!val || strcmp(val, "gauss_weighted") != 0)
+      PUT_ERR("convenience set/get str: expected 'gauss_weighted'");
+    free(val);
+
+    yac_interp_method_config_delete(config);
+  }
+
+  { // Test convenience with dot-separated path: dnn search_distance.fixed
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("dnn");
+    if (!config) PUT_ERR("dnn_create failed");
+
+    yac_interp_method_config_set_param_dble(
+      config, "search_distance.fixed", 1.0 * YAC_RAD);
+
+    double d =
+      yac_interp_method_config_get_param_dble(config, "search_distance.fixed");
+    if (d != 1.0 * YAC_RAD)
+      PUT_ERR("dot-path set/get dble: wrong value");
+
+    yac_interp_method_config_delete(config);
+  }
+
+  { // Test that modified config generates a valid method
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("nnn");
+    if (!config) PUT_ERR("nnn_create failed");
+
+    yac_interp_method_config_set_param_int(config, "n", 4);
+    yac_interp_method_config_set_param_str(config, "weighted", "arithmetic_average");
+
+    struct interp_method *stack[2] =
+      {yac_interp_method_config_generate(config), NULL};
+    if (stack[0] == NULL)
+      PUT_ERR("generate after convenience set should not return NULL");
+
+    yac_interp_method_delete(stack);
+    yac_interp_method_config_delete(config);
+  }
+
+  { // Test that two configs modified to the same values compare equal
+    struct yac_interp_method_config *a =
+      yac_interp_method_config_default_from_name_new("nnn");
+    struct yac_interp_method_config *b =
+      yac_interp_method_config_default_from_name_new("nnn");
+    if (!a || !b) PUT_ERR("nnn_create failed");
+
+    yac_interp_method_config_set_param_int(a, "n", 5);
+    yac_interp_method_config_set_param_int(b, "n", 5);
+
+    if (yac_interp_method_config_compare(a, b) != 0)
+      PUT_ERR("two configs set to same value should compare equal");
+
+    yac_interp_method_config_set_param_int(b, "n", 6);
+
+    if (yac_interp_method_config_compare(a, b) == 0)
+      PUT_ERR("configs with different n should not compare equal");
+
+    yac_interp_method_config_delete(a);
+    yac_interp_method_config_delete(b);
+  }
+
+  { // Test convenience API round-trip via pack/unpack
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("nnn");
+    if (!config) PUT_ERR("nnn_create failed");
+
+    yac_interp_method_config_set_param_int(config, "n", 9);
+
+    size_t pack_size =
+      yac_interp_method_config_get_pack_size(config, MPI_COMM_SELF);
+    int mpi_pack_size = (int)pack_size;
+    void *sendbuf = malloc(mpi_pack_size);
+    void *recvbuf = malloc(mpi_pack_size);
+    int pos = 0;
+    yac_interp_method_config_pack(
+      config, sendbuf, mpi_pack_size, &pos, MPI_COMM_SELF);
+    MPI_Sendrecv(
+      sendbuf, mpi_pack_size, MPI_PACKED, 0, 0,
+      recvbuf, mpi_pack_size, MPI_PACKED, 0, 0,
+      MPI_COMM_SELF, MPI_STATUS_IGNORE);
+    int rpos = 0;
+    struct yac_interp_method_config *unpacked =
+      yac_interp_method_config_unpack(recvbuf, mpi_pack_size, &rpos, MPI_COMM_SELF);
+    if (!unpacked)
+      PUT_ERR("unpack after convenience set returned NULL");
+    if (yac_interp_method_config_compare(config, unpacked) != 0)
+      PUT_ERR("pack/unpack roundtrip failed after convenience set");
+
+    int n = yac_interp_method_config_get_param_int(unpacked, "n");
+    if (n != 9)
+      PUT_ERR("convenience get after unpack: expected n==9");
+
+    free(sendbuf);
+    free(recvbuf);
+    yac_interp_method_config_delete(config);
+    yac_interp_method_config_delete(unpacked);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;

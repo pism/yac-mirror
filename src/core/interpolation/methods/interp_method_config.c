@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "utils_common.h"
+#include "parameter/param.h"
 
 #include "interp_method_config_internal.h"
 #include "interp_method_avg.h"
