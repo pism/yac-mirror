@@ -570,7 +570,7 @@ yac_interp_method_delete(stack);
 
     yac_interp_method_config_set_param_str(config, "weighted", "gauss_weighted");
 
-    char *val = yac_interp_method_config_get_param_str_dup(config, "weighted");
+    char *val = yac_interp_method_config_get_param_str(config, "weighted");
     if (!val || strcmp(val, "gauss_weighted") != 0)
       PUT_ERR("convenience set/get str: expected 'gauss_weighted'");
     free(val);

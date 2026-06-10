@@ -289,7 +289,7 @@ double yac_interp_method_config_get_param_dble(
  * @param path   Dot-separated path to the target parameter.
  * @return Newly allocated string with the parameter value; caller must free().
  */
-char *yac_interp_method_config_get_param_str_dup(
+char *yac_interp_method_config_get_param_str(
 	struct yac_interp_method_config const *config,
 	const char *path);
 

@@ -278,7 +278,7 @@ cdef extern from "yac_core.h" nogil:
     double yac_interp_method_config_get_param_dble(
         const yac_interp_method_config * config,
         const char * path);
-    char * yac_interp_method_config_get_param_str_dup(
+    char * yac_interp_method_config_get_param_str(
         const yac_interp_method_config * config,
         const char * path);
     size_t yac_interp_method_config_get_list_size(
@@ -1134,8 +1134,8 @@ cdef class InterpMethodConfig:
     def get_param_str(self, path : str) -> str:
         """Get the string value of a parameter by dot-separated path."""
         cdef char * raw
-        logger.info("calling yac_interp_method_config_get_param_str_dup")
-        raw = yac_interp_method_config_get_param_str_dup(
+        logger.info("calling yac_interp_method_config_get_param_str")
+        raw = yac_interp_method_config_get_param_str(
             self._ptr, path.encode())
         result = raw.decode()
         free(raw)
