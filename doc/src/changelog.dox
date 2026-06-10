@@ -88,6 +88,40 @@
   - `YAC PAK` versioning is tracked independently of the YAC library version
 
 
+\subsection core_version_1_1_0 Core-Version 1.1.0
+
+- adds new interfaces for generic interpolation method configuration generation
+  and setting of their parameters
+  ([merge request 578](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/578))
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_interp_stack_config_add \n
+      \ref yac_interp_method_config_default_from_name_new \n
+      \ref yac_interp_method_config_delete \n
+      \ref yac_interp_method_config_set_param_str \n
+      \ref yac_interp_method_config_set_param_dble \n
+      \ref yac_interp_method_config_set_param_str \n
+      \ref yac_interp_method_config_get_param_int \n
+      \ref yac_interp_method_config_get_param_dble \n
+      \ref yac_interp_method_config_get_param_str \n
+      \ref yac_interp_method_config_get_list_size \n
+      \ref yac_interp_method_config_append_list_element
+    - associated Fortran interfaces: \n
+      \ref yac_core::yac_interp_stack_config_add_c \n
+      \ref yac_core::yac_interp_method_config_default_from_name_new_c \n
+      \ref yac_core::yac_interp_method_config_delete_c \n
+      \ref yac_core::yac_interp_method_config_set_param_str_c \n
+      \ref yac_core::yac_interp_method_config_set_param_dble_c \n
+      \ref yac_core::yac_interp_method_config_set_param_str_c \n
+      \ref yac_core::yac_interp_method_config_get_param_int_c \n
+      \ref yac_core::yac_interp_method_config_get_param_dble_c \n
+      \ref yac_core::yac_interp_method_config_get_param_str_c \n
+      \ref yac_core::yac_interp_method_config_get_list_size_c \n
+      \ref yac_core::yac_interp_method_config_append_list_element_c
+    - associated Python interfaces: \n
+      \ref src.core.InterpolationStack.add_from_config \n
+      \ref src.core.InterpMethodConfig
+
 \section version_3_17_0 Version 3.17.0 (Jun 2026)
 
 - improves `yac_plot_weights.py` for weight visualisation: adds hover
