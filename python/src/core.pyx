@@ -254,6 +254,34 @@ cdef extern from "yac_core.h" nogil:
     void yac_interp_stack_config_add_creep(
         yac_interp_stack_config * interp_stack_config, int creep_distance);
 
+    struct yac_interp_method_config:
+        pass
+    yac_interp_method_config * yac_interp_method_config_default_from_name_new(
+        const char * method_name);
+    void yac_interp_method_config_delete(
+        yac_interp_method_config * config);
+    void yac_interp_stack_config_add(
+        yac_interp_stack_config * interp_stack_config,
+        yac_interp_method_config * method_config);
+    void yac_interp_method_config_set_param_str(
+        yac_interp_method_config * config,
+        const char * path, const char * value);
+    void yac_interp_method_config_set_param_int(
+        yac_interp_method_config * config,
+        const char * path, int value);
+    void yac_interp_method_config_set_param_dble(
+        yac_interp_method_config * config,
+        const char * path, double value);
+    int yac_interp_method_config_get_param_int(
+        const yac_interp_method_config * config,
+        const char * path);
+    double yac_interp_method_config_get_param_dble(
+        const yac_interp_method_config * config,
+        const char * path);
+    char * yac_interp_method_config_get_param_str_dup(
+        const yac_interp_method_config * config,
+        const char * path);
+
     struct yac_interpolation:
         pass
     void yac_interpolation_execute_frac(
@@ -1031,6 +1059,81 @@ cdef class InterpolationStack:
                   creep_distance : int = YAC_INTERP_CREEP_DISTANCE_DEFAULT):
         logger.info("calling yac_interp_stack_config_add_creep")
         yac_interp_stack_config_add_creep(self._ptr, creep_distance);
+
+    def add_from_config(self, config : InterpMethodConfig):
+        """Add a method config object to this interpolation stack.
+
+        The stack takes ownership of the config; it must not be used
+        (or deleted) after this call.
+        """
+        logger.info("calling yac_interp_stack_config_add")
+        yac_interp_stack_config_add(self._ptr, config._ptr)
+        config._ptr = NULL  # prevent double-free
+
+cdef class InterpMethodConfig:
+    """User-oriented wrapper around a YAC interpolation method configuration.
+
+    Typical usage::
+
+        cfg = InterpMethodConfig("nnn")
+        cfg.set_param_int("n", 8)
+        cfg.set_param_str("weighted", "gauss_weighted")
+        stack = InterpolationStack()
+        stack.add_from_config(cfg)
+    """
+    cdef yac_interp_method_config* _ptr
+
+    def __init__(self, method_name : str):
+        method_name_bytes = method_name.encode()
+        logger.info("calling yac_interp_method_config_default_from_name_new")
+        self._ptr = yac_interp_method_config_default_from_name_new(
+            method_name_bytes)
+
+    def __del__(self):
+        if self._ptr != NULL:
+            logger.info("calling yac_interp_method_config_delete")
+            yac_interp_method_config_delete(self._ptr)
+            self._ptr = NULL
+
+    def set_param_str(self, path : str, value : str):
+        """Set a parameter by dot-separated path from a string value."""
+        logger.info("calling yac_interp_method_config_set_param_str")
+        yac_interp_method_config_set_param_str(
+            self._ptr, path.encode(), value.encode())
+
+    def set_param_int(self, path : str, value : int):
+        """Set a scalar integer parameter by dot-separated path."""
+        logger.info("calling yac_interp_method_config_set_param_int")
+        yac_interp_method_config_set_param_int(
+            self._ptr, path.encode(), value)
+
+    def set_param_dble(self, path : str, value : float):
+        """Set a scalar double parameter by dot-separated path."""
+        logger.info("calling yac_interp_method_config_set_param_dble")
+        yac_interp_method_config_set_param_dble(
+            self._ptr, path.encode(), value)
+
+    def get_param_int(self, path : str) -> int:
+        """Get the integer value of a parameter by dot-separated path."""
+        logger.info("calling yac_interp_method_config_get_param_int")
+        return yac_interp_method_config_get_param_int(
+            self._ptr, path.encode())
+
+    def get_param_dble(self, path : str) -> float:
+        """Get the double value of a parameter by dot-separated path."""
+        logger.info("calling yac_interp_method_config_get_param_dble")
+        return yac_interp_method_config_get_param_dble(
+            self._ptr, path.encode())
+
+    def get_param_str(self, path : str) -> str:
+        """Get the string value of a parameter by dot-separated path."""
+        cdef char * raw
+        logger.info("calling yac_interp_method_config_get_param_str_dup")
+        raw = yac_interp_method_config_get_param_str_dup(
+            self._ptr, path.encode())
+        result = raw.decode()
+        free(raw)
+        return result
 
 cdef class InterpWeights:
     cdef yac_interp_weights* _ptr;

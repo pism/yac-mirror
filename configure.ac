@@ -1091,6 +1091,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
   [AC_CONFIG_FILES([
      tests/python/test_coroutines.sh
      tests/python/test_interface.sh
+     tests/python/test_interp_method_config.sh
      tests/python/test_multithreading_python.sh
      tests/python/test_nc2plot.sh
      tests/python/test_nc2plot_parallel.sh
