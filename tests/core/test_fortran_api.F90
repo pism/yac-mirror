@@ -695,7 +695,7 @@ PROGRAM main
     CALL yac_interp_method_config_set_param_str_c( &
       method_config, "weighted" // c_null_char, &
       "gauss_weighted" // c_null_char)
-    CALL yac_interp_method_config_get_param_str_f2c_c( &
+    CALL yac_interp_method_config_get_param_str_c( &
       method_config, "weighted" // c_null_char, &
       str_buf, INT(LEN(str_buf), c_int))
     CALL test(str_buf(1:14) == "gauss_weighted")

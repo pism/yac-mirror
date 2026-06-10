@@ -935,7 +935,7 @@ module yac_core
       real(kind=c_double) :: yac_interp_method_config_get_param_dble_c
     end function yac_interp_method_config_get_param_dble_c
 
-    subroutine yac_interp_method_config_get_param_str_f2c_c( &
+    subroutine yac_interp_method_config_get_param_str_c( &
       config, path, buf, buflen) &
       bind ( C, name='yac_interp_method_config_get_param_str_f2c' )
 
@@ -946,7 +946,7 @@ module yac_core
       character(kind=c_char)     :: path(*)
       character(kind=c_char)     :: buf(*)
       integer(kind=c_int), value :: buflen
-    end subroutine yac_interp_method_config_get_param_str_f2c_c
+    end subroutine yac_interp_method_config_get_param_str_c
 
     function yac_interp_method_config_get_list_size_c(config, path) &
       bind ( C, name='yac_interp_method_config_get_list_size' )
