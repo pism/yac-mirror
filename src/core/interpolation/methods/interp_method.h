@@ -49,6 +49,7 @@ enum yac_interpolation_list {
                                  //!< computation callback routine
   YAC_NEAREST_CORNER_CELLS,      //!< Nearest-corner-cell interpolation
   YAC_DISTANCE_NEAREST_NEIGHBOR, //!< Distance-nearest-neighbor interpolation
+  YAC_LAST                       //!< Sentinel value for the end of the list
 };
 
 /**

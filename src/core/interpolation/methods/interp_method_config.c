@@ -225,6 +225,11 @@ struct yac_interp_method_config *yac_interp_method_config_default_from_name_new(
     "ERROR(yac_interp_method_config_default_from_name_new): "
     "method name \"%s\" maps to YAC_UNDEFINED", method_name);
 
+  YAC_ASSERT_F(
+    type < YAC_LAST,
+    "ERROR(yac_interp_method_config_default_from_name_new): "
+    "method name \"%s\" maps to invalid type %d", method_name, type);
+
   return interp_method_default_ctors[type]();
 }
 
