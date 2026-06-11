@@ -24,11 +24,11 @@ test_SCRIPTS_ = \
     test_interp_method_parallel.sh \
     test_interp_method_rbf_parallel.sh \
     test_interp_method_spmap_parallel.sh \
-    test_interp_method_config.sh
-
-xfail_test_SCRIPTS_ = \
+    test_interp_method_config.sh \
     test_interp_method_config_invalid_name.sh \
     test_interp_method_config_param_invalid.sh
+
+xfail_test_SCRIPTS_ =
 
 if TEST_MPI
 
@@ -78,12 +78,14 @@ test_interp_method_rbf_parallel.log: test_interp_method_parallel.log
 test_interp_method_parallel.log: test_interp_method_nnn_parallel.log
 test_interp_method_nnn_parallel.log: test_interp_method_ncc_parallel.log
 test_interp_method_ncc_parallel.log: test_interp_method_hcsbb_parallel.log
-test_interp_method_hcsbb_parallel.log: test_interp_method_file_parallel.log
-test_interp_method_file_parallel.log: test_interp_method_fixed_parallel.log
-test_interp_method_fixed_parallel.log: test_interp_method_dnn_parallel.log
+test_interp_method_hcsbb_parallel.log: test_interp_method_fixed_parallel.log
+test_interp_method_fixed_parallel.log: test_interp_method_file_parallel.log
+test_interp_method_file_parallel.log: test_interp_method_dnn_parallel.log
 test_interp_method_dnn_parallel.log: test_interp_method_creep_parallel.log
 test_interp_method_creep_parallel.log: test_interp_method_conserv_parallel.log
-test_interp_method_conserv_parallel.log: test_interp_method_config.log
+test_interp_method_conserv_parallel.log: test_interp_method_config_param_invalid.log
+test_interp_method_config_param_invalid.log: test_interp_method_config_invalid_name.log
+test_interp_method_config_invalid_name.log: test_interp_method_config.log
 test_interp_method_config.log: test_interp_method_callback_parallel.log
 test_interp_method_callback_parallel.log: test_interp_method_avg_parallel.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
