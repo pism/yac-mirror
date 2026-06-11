@@ -230,7 +230,15 @@ struct yac_interp_method_config *yac_interp_method_config_default_from_name_new(
     "ERROR(yac_interp_method_config_default_from_name_new): "
     "method name \"%s\" maps to invalid type %d", method_name, type);
 
-  return interp_method_default_ctors[type]();
+  interp_method_default_ctor ctor = interp_method_default_ctors[type];
+  YAC_ASSERT_F(
+    ctor != NULL,
+    "ERROR(yac_interp_method_config_default_from_name_new): "
+    "method name \"%s\" maps to NULL constructor", method_name);
+
+  struct yac_interp_method_config * config = ctor();
+
+  return config;
 }
 
 struct interp_method *yac_interp_method_config_generate(
