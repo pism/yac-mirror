@@ -132,6 +132,48 @@ the generated file (optionally
 allows you to verify which components, grids, and fields were actually
 defined and compare them against the coupling configuration.
 
+\subsection known_issues_running_yac_broken_python_install Python bindings installation broken
+
+__Problem:__
+
+The following error can appear if the installation of the Python bindings is
+broken or you tried to install the Python bindings in an unexpected way:
+
+```
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/.../lib/python3.12/site-packages/yac/__init__.py", line 9, in <module>
+    raise ImportError(
+ImportError: This file is intended solely for documentation and should not be imported.
+    Ensure your Python environment is properly configured.
+    If you use the PYTHONPATH mechanism, it must point to the build directory of YAC.
+```
+
+You will probably see this error when running YAC in a more complex setup.
+Generally, it should also be possible to trigger this error by trying to import
+YAC via
+
+```
+python3 -c "import yac"
+```
+
+__Solution:__ (YAC <= 3.17.0)
+
+Please upgrade to an newer version than 3.17.0.
+
+__Workaround:__ (YAC <= 3.17.0)
+
+If you cannot upgrade to a newer YAC version containing the bugfix the error
+message should disappear by exporting the `PYTHONPATH`. If you cloned YAC into
+the folder `$HOME/yac` run
+
+```
+export PYTHONPATH=$HOME/yac/build/python
+```
+
+Consider, adding this line to your runscript or `.bashrc` file.
+
+Refer to \ref python_traditional for detailed information.
 
 \subsection known_issues_running_yac_bit_reproducible Bit-reproducibility of interpolation results
 

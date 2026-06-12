@@ -638,7 +638,7 @@ orte_create_session_dirs=1
 rmaps_default_mapping_policy = :oversubscribe
 ```
 
-\section CMake
+\section building_yac_cmake CMake
 
 YAC includes experimental CMake support as an alternative to the Autotools build system.
 The CMake build system supports all features including:
