@@ -68,6 +68,16 @@ void yac_couple_config_components_merge(
   MPI_Comm comm);
 
 /**
+ * Return the name of a component.
+ *
+ * @param[in] component Component.
+ *
+ * @return Component name.
+ */
+char const * yac_couple_config_component_get_name(
+  struct yac_couple_config_component const * component);
+
+/**
  * Return the metadata for a field identified by grid index and field name.
  *
  * @param[in] component  Component.

@@ -45,6 +45,8 @@ int main(void) {
 
     if (strcmp(components->name, "comp_a"))
       PUT_ERR("component_append: wrong name");
+    if (strcmp(yac_couple_config_component_get_name(components), "comp_a"))
+      PUT_ERR("component_get_name: wrong name");
     if (components->metadata != NULL)
       PUT_ERR("component_append: metadata must be NULL");
     if (components->fields != NULL)
@@ -259,6 +261,10 @@ int main(void) {
       PUT_ERR("component_append: wrong name for comp_a");
     if (strcmp(components[idx_b].name, "comp_b"))
       PUT_ERR("component_append: wrong name for comp_b");
+    if (strcmp(yac_couple_config_component_get_name(components + idx_a), "comp_a"))
+      PUT_ERR("component_get_name: wrong name for comp_a");
+    if (strcmp(yac_couple_config_component_get_name(components + idx_b), "comp_b"))
+      PUT_ERR("component_get_name: wrong name for comp_b");
 
     yac_couple_config_components_free(&components, &num_components);
     if ((components != NULL) || (num_components != 0))

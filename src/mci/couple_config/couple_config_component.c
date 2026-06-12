@@ -235,6 +235,16 @@ void yac_couple_config_set_component_metadata_value(
     component->metadata = xstrdup(metadata);
 }
 
+char const * yac_couple_config_component_get_name(
+  struct yac_couple_config_component const * component) {
+
+  YAC_ASSERT(
+    component != NULL,
+    "ERROR(yac_couple_config_component_get_name): invalid argument")
+
+  return component->name;
+}
+
 /**
  * Return the field identified by grid index and field name.
  *
@@ -254,8 +264,10 @@ static struct yac_couple_config_field * yac_couple_config_component_get_field(
   YAC_ASSERT_F(
     field != NULL,
     "ERROR(yac_couple_config_component_get_field): "
-    "field \"%s\" not found (grid_idx %zu)",
-    field_name, grid_idx);
+    "field \"%s\" not found (component: %s, grid_idx %zu)",
+    field_name,
+    yac_couple_config_component_get_name(component),
+    grid_idx);
 
   return field;
 }
