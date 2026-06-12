@@ -1126,7 +1126,7 @@ cdef class InterpMethodConfig:
         yac_interp_method_config_set_param_dble(
             self._ptr, path.encode(), value)
 
-    def set_param(self, path : str, value : [str, int, float, dict, list]):
+    def set_param(self, path : str, value : str | int | float | dict | list):
         """Set a parameter by dot-separated path, dispatching on type."""
         if isinstance(value, str):
             self.set_param_str(path, value)
