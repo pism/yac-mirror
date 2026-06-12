@@ -1151,9 +1151,14 @@ static void generate_interpolations(
          curr_comp_grid_pair->config[1].grid_name};
 
       int delete_flags[2];
-      struct yac_basic_grid * basic_grid[2] =
-        {get_basic_grid(grid_names[0], grids, num_grids, &delete_flags[0]),
-         get_basic_grid(grid_names[1], grids, num_grids, &delete_flags[1])};
+      struct yac_basic_grid * basic_grid[2];
+      basic_grid[0] = get_basic_grid(grid_names[0], grids, num_grids, &delete_flags[0]);
+      if (!strcmp(grid_names[0], grid_names[1])) {
+        basic_grid[1] = basic_grid[0];
+        delete_flags[1] = 0;
+      } else {
+        basic_grid[1] = get_basic_grid(grid_names[1], grids, num_grids, &delete_flags[1]);
+      }
 
       dist_grid_pair =
         yac_dist_grid_pair_new(basic_grid[0], basic_grid[1], comm);
