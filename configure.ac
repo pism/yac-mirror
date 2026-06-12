@@ -1021,6 +1021,7 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/test_restart_dble.sh
      tests/mci/test_restart2.sh
      tests/mci/test_restart_c.sh
+     tests/mci/test_self_coupling_c.sh
      tests/mci/test_version.sh
 ], [chmod a+x "$ac_file"])
    AC_CONFIG_FILES([

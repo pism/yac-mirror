@@ -90,6 +90,7 @@ yac_add_test(
   MPI_PROCS 3
 )
 yac_add_test(NAME "test_dummy_coupling10_c" MPI_PROCS 4)
+yac_add_test(NAME "test_self_coupling_c" MPI_PROCS 2)
 yac_add_test(
   NAME "test_dummy_coupling_c"
   MPI_PROCS 3
