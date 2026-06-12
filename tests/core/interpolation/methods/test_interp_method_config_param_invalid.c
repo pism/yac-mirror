@@ -37,12 +37,18 @@ int main(void) {
 
   yac_set_abort_handler((yac_abort_func)custom_abort_handler);
 
+// for coverage tests internal asserts are deactivated, therefore the following
+// code cannot safely be executed
+#ifndef YAC_CODE_COVERAGE_TEST
+
   // This must abort because "nonexistent_parameter" is not a valid param name
   // for the "nnn" method.
   yac_interp_method_config_set_param_int(config, "nonexistent_parameter", 42);
 
   // Should never reach here.
   PUT_ERR("should be unreachable");
+
+#endif // YAC_CODE_COVERAGE_TEST
 
   yac_interp_method_config_delete(config);
   MPI_Finalize();

@@ -32,6 +32,10 @@ int main(void) {
 
   yac_set_abort_handler((yac_abort_func)custom_abort_handler);
 
+// for coverage tests internal asserts are deactivated, therefore the following
+// code cannot safely be executed
+#ifndef YAC_CODE_COVERAGE_TEST
+
   // This must abort because "invalid_name" is not a known method name.
   struct yac_interp_method_config *config =
     yac_interp_method_config_default_from_name_new("invalid_name");
@@ -40,6 +44,9 @@ int main(void) {
   PUT_ERR("should be unreachable");
 
   yac_interp_method_config_delete(config);
+
+#endif // YAC_CODE_COVERAGE_TEST
+
   MPI_Finalize();
   return TEST_EXIT_CODE;
 }
