@@ -46,18 +46,22 @@ macro(add_mpi_bug_check check_name source description)
 
   if(NOT COMPILE_RESULT)
     message(
-      WARNING
-        "Failed to compile MPI bug check: ${check_name}\n${COMPILE_OUTPUT}"
+      WARNING "Failed to compile MPI bug check: ${check_name}\n"
+              "${COMPILE_OUTPUT}"
     )
   else()
+    # makes it possible to pass arguments like "--oversubscribe" via
+    # MPIEXEC_EXECUTABLE
+    separate_arguments(MPIEXEC_EXECUTABLE)
     # Run the test with mpiexec
     execute_process(
       COMMAND
         ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${ARG_MPI_PROCS}
-        ${CMAKE_CURRENT_BINARY_DIR}/${check_name}
+        ${MPIEXEC_PREFLAGS} ${CMAKE_CURRENT_BINARY_DIR}/${check_name}
+        ${MPIEXEC_POSTFLAGS}
       RESULT_VARIABLE MPI_RUN_RESULT
       OUTPUT_VARIABLE MPI_RUN_OUTPUT
-      ERROR_VARIABLE MPI_RUN_ERROR
+      ERROR_VARIABLE MPI_RUN_OUTPUT
       TIMEOUT 30
     )
 
@@ -89,17 +93,20 @@ Consider upgrading your MPI implementation or using a different one.
 You can disable this checks with -DYAC_ENABLE_MPI_CHECKS=OFF
 "
       )
-      message(FATAL_ERROR "Faulty MPI implementation detected.")
+      message(
+        FATAL_ERROR
+          "Faulty MPI implementation detected.\n"
+          "ERROR: ${MPI_RUN_RESULT}\n"
+          "MPIEXEC_EXECUTABLE: ${MPIEXEC_EXECUTABLE}\n"
+          "Program output was:\n${MPI_RUN_OUTPUT}"
+      )
     endif()
   endif()
 endmacro()
 
 # Add checks for known bugs
 add_mpi_bug_check(
-  0_mpirun_check
-  0_mpirun_check.c
-  "launching mpi programs works"
-  MPI_PROCS 1
+  0_mpirun_check 0_mpirun_check.c "launching mpi programs works" MPI_PROCS 1
 )
 add_mpi_bug_check(
   mpich_3.4.x_ddt_hole
