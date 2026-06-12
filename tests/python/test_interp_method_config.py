@@ -49,6 +49,38 @@ cfg5 = InterpMethodConfig("nnn")
 cfg5.set_param_int("n", 3)
 stack.add_from_config(cfg5)
 
+# Check generic set_param method
+cfg6 = InterpMethodConfig("nnn")
+cfg6.set_param("n", 5)
+assert cfg6.get_param_int("n") == 5, "set_param int dispatch failed"
+
+cfg6.set_param("max_search_distance", 1.5)
+assert cfg6.get_param_dble("max_search_distance") == 1.5, "set_param float dispatch failed"
+
+cfg6.set_param("weighted", "gauss_weighted")
+assert cfg6.get_param_str("weighted") == "gauss_weighted", "set_param str dispatch failed"
+
+cfg7 = InterpMethodConfig("spmap")
+cfg7.set_param("overwrite", [{"spread_distance": 0.1},
+                            {"spread_distance": 0.2}
+                            ])
+
+assert cfg7.get_param_dble("overwrite.0.spread_distance") == 0.1
+assert cfg7.get_param_dble("overwrite.1.spread_distance") == 0.2
+
+
+# Check constructor with kwargs
+cfg8 = InterpMethodConfig("nnn",
+                          n=3,
+                          weighted="gauss_weighted",
+                          max_search_distance=1.4,
+                          )
+assert cfg8.get_param_int("n") == 3, "set_param int dispatch failed"
+assert cfg8.get_param_str("weighted") == "gauss_weighted", "set_param str dispatch failed"
+assert abs(cfg8.get_param_dble("max_search_distance") - 1.4) < 1e-15, "set_param float dispatch failed"
+
+
+
 # Test constructing multiple method types with default parameters
 for method_name in ("average", "ncc", "dnn", "nnn", "conservative",
                     "fixed", "check", "bernstein_bezier", "creep",
@@ -86,3 +118,14 @@ assert sd1 == 0.10, f"overwrite.1.spread_distance round-trip failed: {sd1}"
 sd0_check = spmap.get_param_dble("overwrite.0.spread_distance")
 assert sd0_check == 0.05, \
     f"overwrite.0 was modified when setting overwrite.1: {sd0_check}"
+
+# Check InterpolationStack add_from_dict
+stack2 = InterpolationStack()
+stack2.add_method("nnn",
+                  n=5,
+                  weighted="distance_weighted",
+                  max_search_distance=2.2
+                  )
+stack2.add_method("spmap",
+                  overwrite=[{"spread_distance": 0.0002}],
+                  )

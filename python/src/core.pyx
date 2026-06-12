@@ -1076,6 +1076,11 @@ cdef class InterpolationStack:
         yac_interp_stack_config_add(self._ptr, config._ptr)
         config._ptr = NULL  # prevent double-free
 
+    # This method should eventually replace `add`
+    def add_method(self, method, **kwargs):
+        cfg = InterpMethodConfig(method, **kwargs)
+        self.add_from_config(cfg)
+
 cdef class InterpMethodConfig:
     """User-oriented wrapper around a YAC interpolation method configuration.
 
@@ -1089,11 +1094,13 @@ cdef class InterpMethodConfig:
     """
     cdef yac_interp_method_config* _ptr
 
-    def __init__(self, method_name : str):
+    def __init__(self, method_name : str, **kwargs):
         method_name_bytes = method_name.encode()
         logger.info("calling yac_interp_method_config_default_from_name_new")
         self._ptr = yac_interp_method_config_default_from_name_new(
             method_name_bytes)
+        for k,v in kwargs.items():
+            self.set_param(k,v)
 
     def __del__(self):
         if self._ptr != NULL:
@@ -1118,6 +1125,24 @@ cdef class InterpMethodConfig:
         logger.info("calling yac_interp_method_config_set_param_dble")
         yac_interp_method_config_set_param_dble(
             self._ptr, path.encode(), value)
+
+    def set_param(self, path : str, value : [str, int, float, dict, list]):
+        """Set a parameter by dot-separated path, dispatching on type."""
+        if isinstance(value, str):
+            self.set_param_str(path, value)
+        elif isinstance(value, int):
+            self.set_param_int(path, value)
+        elif isinstance(value, float):
+            self.set_param_dble(path, value)
+        elif isinstance(value, dict):
+            for k,v in value.items():
+                self.set_param(path+"."+k, v)
+        elif isinstance(value, list):
+            for v in value:
+                i = self.append_list_element(path)
+                self.set_param(path+"."+str(i), v)
+        else:
+            raise TypeError(f"Unsupported type {type(value)} for set_param")
 
     def get_param_int(self, path : str) -> int:
         """Get the integer value of a parameter by dot-separated path."""
