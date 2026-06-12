@@ -2090,7 +2090,7 @@ struct yac_dist_grid_pair * yac_dist_grid_pair_new(
   YAC_ASSERT_F(
     (grid_a == grid_b) || strcmp(grid_name_a, grid_name_b),
     "ERROR(%s): both grids use that same name (\"%s\"), "
-    "but point do different basic grids", routine, grid_name_a);
+    "but point to different basic grids", routine, grid_name_a);
 
   // if both grids are identical
   struct yac_basic_grid * dummy_grid = NULL;
