@@ -174,6 +174,8 @@ cdef extern from "yac_core.h" nogil:
         const char * name, size_t nbr_vertices, size_t nbr_cells, size_t nbr_edges,
         int *num_edges_per_cell, double *x_vertices, double *y_vertices,
         int *cell_to_edge, int *edge_to_vertex);
+    int yac_basic_grid_check_coordinates(
+        yac_basic_grid * grid, int is_fatal);
 
     struct yac_dist_grid_pair:
         pass
@@ -529,6 +531,10 @@ cdef class BasicGrid:
             location,
             <int*>&mask_view[0], len(mask), _mask_name)
         return Mask(basic_grid=self, location=location, mask_idx=idx)
+
+    def check_coordinates(self, is_fatal : bool = True):
+        logger.info("calling yac_basic_grid_check_coordinates")
+        return yac_basic_grid_check_coordinates(self._ptr, 1 if is_fatal else 0) == 0
 
     @classmethod
     def read_icon(cls,

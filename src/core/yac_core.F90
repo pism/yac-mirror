@@ -604,6 +604,17 @@ module yac_core
       type(c_ptr) :: yac_basic_grid_reg_2d_rot_deg_new_c
     end function yac_basic_grid_reg_2d_rot_deg_new_c
 
+    function yac_basic_grid_check_coordinates_c(grid, is_fatal) &
+      bind ( C, name='yac_basic_grid_check_coordinates' )
+
+      use, intrinsic :: iso_c_binding
+
+      type(c_ptr), value :: grid
+      integer(kind=c_int), value :: is_fatal
+
+      integer(kind=c_int) :: yac_basic_grid_check_coordinates_c
+    end function yac_basic_grid_check_coordinates_c
+
     subroutine yac_basic_grid_compute_cell_areas_c(grid, cell_areas) &
       bind ( C, name='yac_basic_grid_compute_cell_areas')
 

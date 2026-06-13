@@ -102,6 +102,8 @@ PROGRAM main
   REAL(kind=c_double), TARGET :: tgt_cell_data(1)
   TYPE(c_ptr), TARGET :: tgt_field_collection(1)
 
+  INTEGER(kind=c_int) :: has_mismatched_coordinates
+
   INTERFACE
     SUBROUTINE C_UNLINK ( path ) BIND ( c, name='unlink' )
       USE, INTRINSIC :: iso_c_binding, only : c_char
@@ -373,6 +375,11 @@ PROGRAM main
     yac_basic_grid_add_mask_c( &
       basic_grid_unstruct_ll, YAC_LOC_CELL, cell_mask, 1_c_size_t, &
       "cell_mask_ll" // c_null_char)
+
+  has_mismatched_coordinates = &
+    yac_basic_grid_check_coordinates_c( &
+      basic_grid_unstruct, is_fatal=0_c_int)
+  CALL test(has_mismatched_coordinates == 0_c_int)
 
   ! distributed grid
   grid_pair = &
