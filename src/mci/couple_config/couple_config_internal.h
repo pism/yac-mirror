@@ -39,6 +39,8 @@ struct yac_couple_config {
   size_t num_couples;
 
   enum yac_couple_config_flag_value missing_definition_is_fatal;
+  enum yac_couple_config_flag_value apply_coordinate_check;
+  enum yac_couple_config_flag_value coordinates_mismatch_is_fatal;
 };
 
 /**

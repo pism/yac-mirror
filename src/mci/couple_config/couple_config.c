@@ -62,6 +62,8 @@ struct yac_couple_config * yac_couple_config_new() {
   couple_config->num_couples = 0;
 
   couple_config->missing_definition_is_fatal = YAC_COUPLE_CONFIG_FLAG_UNSET;
+  couple_config->apply_coordinate_check = YAC_COUPLE_CONFIG_FLAG_UNSET;
+  couple_config->coordinates_mismatch_is_fatal = YAC_COUPLE_CONFIG_FLAG_UNSET;
 
   return couple_config;
 }
@@ -323,6 +325,107 @@ void yac_couple_config_set_missing_definition_is_fatal(
     (user_value == YAC_COUPLE_CONFIG_FLAG_TRUE) ? "TRUE" : "FALSE");
 
   couple_config->missing_definition_is_fatal = user_value;
+}
+
+int yac_couple_config_get_apply_coordinate_check(
+  struct yac_couple_config const * couple_config) {
+
+  int apply_coordinate_check = APPLY_COORDINATE_CHECK_DEFAULT_VALUE;
+
+  switch(couple_config->apply_coordinate_check) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_couple_config_get_apply_coordinate_check): "
+      "invalid value of apply_coordinate_check-flag");
+    case(YAC_COUPLE_CONFIG_FLAG_FALSE): {
+      apply_coordinate_check = 0;
+      break;
+    }
+    case(YAC_COUPLE_CONFIG_FLAG_TRUE): {
+      apply_coordinate_check = 1;
+      break;
+    }
+    case(YAC_COUPLE_CONFIG_FLAG_UNSET): {
+      apply_coordinate_check = APPLY_COORDINATE_CHECK_DEFAULT_VALUE;
+      break;
+    }
+  }
+
+  return apply_coordinate_check;
+}
+
+void yac_couple_config_set_apply_coordinate_check(
+  struct yac_couple_config * couple_config,
+  int apply_coordinate_check) {
+
+  enum yac_couple_config_flag_value user_value =
+    (apply_coordinate_check != 0)
+      ? YAC_COUPLE_CONFIG_FLAG_TRUE
+      : YAC_COUPLE_CONFIG_FLAG_FALSE;
+
+  YAC_ASSERT_F(
+    (couple_config->apply_coordinate_check ==
+       YAC_COUPLE_CONFIG_FLAG_UNSET) ||
+    (couple_config->apply_coordinate_check == user_value),
+    "ERROR(yac_couple_config_set_apply_coordinate_check): "
+    "inconsistent setting of \"apply_coordinate_check\"-flag "
+    "(old: %s new: %s)",
+    (couple_config->apply_coordinate_check ==
+       YAC_COUPLE_CONFIG_FLAG_TRUE) ? "TRUE" : "FALSE",
+    (user_value == YAC_COUPLE_CONFIG_FLAG_TRUE) ? "TRUE" : "FALSE");
+
+  couple_config->apply_coordinate_check = user_value;
+}
+
+int yac_couple_config_get_coordinates_mismatch_is_fatal(
+  struct yac_couple_config const * couple_config) {
+
+  int coordinates_mismatch_is_fatal =
+    COORDINATES_MISMATCH_IS_FATAL_DEFAULT_VALUE;
+
+  switch(couple_config->coordinates_mismatch_is_fatal) {
+    YAC_UNREACHABLE_DEFAULT(
+      "ERROR(yac_couple_config_get_coordinates_mismatch_is_fatal): "
+      "invalid value of coordinates_mismatch_is_fatal-flag");
+    case(YAC_COUPLE_CONFIG_FLAG_FALSE): {
+      coordinates_mismatch_is_fatal = 0;
+      break;
+    }
+    case(YAC_COUPLE_CONFIG_FLAG_TRUE): {
+      coordinates_mismatch_is_fatal = 1;
+      break;
+    }
+    case(YAC_COUPLE_CONFIG_FLAG_UNSET): {
+      coordinates_mismatch_is_fatal =
+        COORDINATES_MISMATCH_IS_FATAL_DEFAULT_VALUE;
+      break;
+    }
+  }
+
+  return coordinates_mismatch_is_fatal;
+}
+
+void yac_couple_config_set_coordinates_mismatch_is_fatal(
+  struct yac_couple_config * couple_config,
+  int coordinates_mismatch_is_fatal) {
+
+  enum yac_couple_config_flag_value user_value =
+    (coordinates_mismatch_is_fatal != 0)
+      ? YAC_COUPLE_CONFIG_FLAG_TRUE
+      : YAC_COUPLE_CONFIG_FLAG_FALSE;
+
+  YAC_ASSERT_F(
+    (couple_config->coordinates_mismatch_is_fatal ==
+       YAC_COUPLE_CONFIG_FLAG_UNSET) ||
+    (couple_config->coordinates_mismatch_is_fatal == user_value),
+    "ERROR(yac_couple_config_set_coordinates_mismatch_is_fatal): "
+    "inconsistent setting of "
+    "\"coordinates_mismatch_is_fatal\"-flag "
+    "(old: %s new: %s)",
+    (couple_config->coordinates_mismatch_is_fatal ==
+       YAC_COUPLE_CONFIG_FLAG_TRUE) ? "TRUE" : "FALSE",
+    (user_value == YAC_COUPLE_CONFIG_FLAG_TRUE) ? "TRUE" : "FALSE");
+
+  couple_config->coordinates_mismatch_is_fatal = user_value;
 }
 
 #define CHECK_COUPLE_IDX(COUPLE_CONFIG, COUPLE_IDX, ROUTINE) \
@@ -1397,6 +1500,12 @@ void yac_couple_config_sync(
   yac_couple_config_sync_flag_value(
     "missing_definition_is_fatal",
     &(couple_config->missing_definition_is_fatal), comm);
+  yac_couple_config_sync_flag_value(
+    "apply_coordinate_check",
+    &(couple_config->apply_coordinate_check), comm);
+  yac_couple_config_sync_flag_value(
+    "coordinates_mismatch_is_fatal",
+    &(couple_config->coordinates_mismatch_is_fatal), comm);
 
   struct yac_couple_config_config_output * config_output = NULL;
   if (output_ref != NULL)

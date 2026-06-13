@@ -33,6 +33,8 @@ enum yac_text_filetype {
 };
 
 #define MISSING_DEFINITION_IS_FATAL_DEFAULT_VALUE (1)
+#define APPLY_COORDINATE_CHECK_DEFAULT_VALUE (1)
+#define COORDINATES_MISMATCH_IS_FATAL_DEFAULT_VALUE (1)
 
 struct yac_couple_config;
 
@@ -286,5 +288,40 @@ int yac_couple_config_get_missing_definition_is_fatal(
 void yac_couple_config_set_missing_definition_is_fatal(
   struct yac_couple_config * couple_config,
   int missing_definition_is_fatal);
+
+/**
+ * returns whether YAC checks point coordinates at enddef
+ * @param[in] couple_config coupling configuration
+ * @return `apply_coordinate_check` flag
+ */
+int yac_couple_config_get_apply_coordinate_check(
+  struct yac_couple_config const * couple_config);
+
+/**
+ * sets whether YAC checks point coordinates at enddef
+ * @param[in] couple_config         coupling configuration
+ * @param[in] apply_coordinate_check `apply_coordinate_check` flag
+ */
+void yac_couple_config_set_apply_coordinate_check(
+  struct yac_couple_config * couple_config,
+  int apply_coordinate_check);
+
+/**
+ * returns whether a coordinate mismatch triggers a fatal error
+ * @param[in] couple_config coupling configuration
+ * @return `coordinates_mismatch_is_fatal` flag
+ */
+int yac_couple_config_get_coordinates_mismatch_is_fatal(
+  struct yac_couple_config const * couple_config);
+
+/**
+ * sets whether a coordinate mismatch triggers a fatal error
+ * @param[in] couple_config                   coupling configuration
+ * @param[in] coordinates_mismatch_is_fatal
+ *            `coordinates_mismatch_is_fatal` flag
+ */
+void yac_couple_config_set_coordinates_mismatch_is_fatal(
+  struct yac_couple_config * couple_config,
+  int coordinates_mismatch_is_fatal);
 
 #endif // COUPLE_CONFIG_H
