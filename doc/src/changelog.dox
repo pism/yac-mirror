@@ -31,6 +31,36 @@
   ([merge request 304](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/304))
 - fix installing the wrong `__init__.py` in `setup.py`
   ([merge request 569](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/569))
+- adds optional consistency check for coordinate definitions, which ensures that
+  that coordinates provided to points definitions (`def_points`) match with the
+  associated grid
+  ([merge request 583](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/583))
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_cset_coordinates_check \n
+      \ref yac_cset_coordinates_check_instance \n
+      \ref yac_cset_coordinates_mismatch_is_fatal \n
+      \ref yac_cset_coordinates_mismatch_is_fatal_instance
+    - associated Fortran interfaces: \n
+      \ref yac::yac_fset_coordinates_check \n
+      \ref yac::yac_fset_coordinates_mismatch_is_fatal
+    - associated Python interfaces: \n
+      \ref yac.YAC.set_coordinates_check \n
+      \ref yac.YAC.set_coordinates_mismatch_is_fatal
+
+\subsection core_version_1_1_0 Core-Version 1.1.0
+
+- adds consistency check for `yac_basic_grid` coordinates, which ensures that
+  the provided coordinates (\ref yac_basic_grid_add_coordinates) match with
+  the associated grid definition
+  ([merge request 583](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/583))
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_basic_grid_check_coordinates
+    - associated Fortran interfaces: \n
+      \ref yac_core::yac_basic_grid_check_coordinates_c
+    - associated Python interfaces: \n
+      \ref src.core.BasicGrid.check_coordinates
 
 \section version_3_17_0 Version 3.17.0 (Jun 2026)
 
