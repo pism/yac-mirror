@@ -505,6 +505,10 @@ cdef extern from "yac.h":
   void yac_cset_grid_output_file_instance( int yac_instance_id,
                                            const char * gridname,
                                            const char * filename);
+  void yac_cset_coordinates_check_instance( int yac_instance_id,
+                                            int apply_check);
+  void yac_cset_coordinates_mismatch_is_fatal_instance(int yac_instance_id,
+                                                       int is_fatal);
   void yac_ccompute_grid_cell_areas(int grid_id, double* cell_areas);
   void yac_cget_raw_interp_weights_data ( const int field_id,
                                           double * frac_mask_fallback_value,
@@ -1278,6 +1282,20 @@ class YAC:
         yac_cset_grid_output_file_instance(self.instance_id,
                                            gridname.encode(),
                                            filename.encode())
+
+    def set_coordinates_check(self, check_coordinates : bool):
+        """
+        @see yac_cset_coordinates_check_instance
+        """
+        yac_cset_coordinates_check_instance(self.instance_id,
+                                            1 if check_coordinates else 0)
+
+    def set_coordinates_mismatch_is_fatal(self, mismatch_is_fatal : bool):
+        """
+        @see yac_cset_coordinates_mismatch_is_fatal_instance
+        """
+        yac_cset_coordinates_mismatch_is_fatal_instance(self.instance_id,
+                                                        1 if mismatch_is_fatal else 0)
 
 class Component:
     """
