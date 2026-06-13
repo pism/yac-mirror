@@ -1177,6 +1177,110 @@ subroutine yac_fset_grid_output_file_instance ( &
 
 end subroutine yac_fset_grid_output_file_instance
 
+! -------------------------- set coordinate checks ---------------------------
+
+subroutine yac_fset_coordinates_check ( apply_check )
+  use yac, dummy => yac_fset_coordinates_check
+  use, intrinsic :: iso_c_binding, only : c_int
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_cset_coordinates_check_c( apply_check ) &
+          bind ( c, name='yac_cset_coordinates_check' )
+       use, intrinsic :: iso_c_binding, only : c_int
+       integer (kind=c_int), value :: apply_check
+     end subroutine yac_cset_coordinates_check_c
+  end interface
+
+  !> [IN] flag for enabling/disabling coordinate check
+  logical, intent(in) :: apply_check
+
+  call yac_cset_coordinates_check_c( merge(1_c_int, 0_c_int, apply_check) )
+
+end subroutine yac_fset_coordinates_check
+
+subroutine yac_fset_coordinates_check_instance ( yac_instance_id, apply_check )
+  use yac, dummy => yac_fset_coordinates_check_instance
+  use, intrinsic :: iso_c_binding, only : c_int
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_cset_coordinates_check_instance_c( &
+          yac_instance_id, apply_check ) &
+          bind ( c, name='yac_cset_coordinates_check_instance' )
+       use, intrinsic :: iso_c_binding, only : c_int
+       integer (kind=c_int), value :: yac_instance_id
+       integer (kind=c_int), value :: apply_check
+     end subroutine yac_cset_coordinates_check_instance_c
+  end interface
+
+  !> [IN] YAC instance identifier
+  integer, intent(in) :: yac_instance_id
+  !> [IN] flag for enabling/disabling coordinate check
+  logical, intent(in) :: apply_check
+
+  call yac_cset_coordinates_check_instance_c( &
+    yac_instance_id, merge(1_c_int, 0_c_int, apply_check) )
+
+end subroutine yac_fset_coordinates_check_instance
+
+! -------------------- set coordinate mismatch fatality ---------------------
+
+subroutine yac_fset_coordinates_mismatch_is_fatal ( is_fatal )
+  use yac, dummy => yac_fset_coordinates_mismatch_is_fatal
+  use, intrinsic :: iso_c_binding, only : c_int
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_cset_coordinates_mismatch_is_fatal_c( is_fatal ) &
+          bind ( c, name='yac_cset_coordinates_mismatch_is_fatal' )
+       use, intrinsic :: iso_c_binding, only : c_int
+       integer (kind=c_int), value :: is_fatal
+     end subroutine yac_cset_coordinates_mismatch_is_fatal_c
+  end interface
+
+  !> [IN] flag for enabling/disabling coordinate mismatch fatality
+  logical, intent(in) :: is_fatal
+
+  call yac_cset_coordinates_mismatch_is_fatal_c( &
+    merge(1_c_int, 0_c_int, is_fatal) )
+
+end subroutine yac_fset_coordinates_mismatch_is_fatal
+
+subroutine yac_fset_coordinates_mismatch_is_fatal_instance ( &
+  yac_instance_id, is_fatal )
+  use yac, dummy => yac_fset_coordinates_mismatch_is_fatal_instance
+  use, intrinsic :: iso_c_binding, only : c_int
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_cset_coordinates_mismatch_is_fatal_instance_c( &
+          yac_instance_id, is_fatal ) &
+          bind ( c, name='yac_cset_coordinates_mismatch_is_fatal_instance' )
+       use, intrinsic :: iso_c_binding, only : c_int
+       integer (kind=c_int), value :: yac_instance_id
+       integer (kind=c_int), value :: is_fatal
+     end subroutine yac_cset_coordinates_mismatch_is_fatal_instance_c
+  end interface
+
+  !> [IN] YAC instance identifier
+  integer, intent(in) :: yac_instance_id
+  !> [IN] flag for enabling/disabling coordinate mismatch fatality
+  logical, intent(in) :: is_fatal
+
+  call yac_cset_coordinates_mismatch_is_fatal_instance_c( &
+    yac_instance_id, merge(1_c_int, 0_c_int, is_fatal) )
+
+end subroutine yac_fset_coordinates_mismatch_is_fatal_instance
+
 ! -------------------------- cleanup -----------------------------------
 
 subroutine yac_fcleanup ( )

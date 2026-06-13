@@ -169,6 +169,9 @@ CONTAINS
 
     CALL yac_fset_grid_output_file("grid1", grid_output_filename)
 
+    CALL yac_fset_coordinates_check(.FALSE.)
+    CALL yac_fset_coordinates_mismatch_is_fatal(.FALSE.)
+
     ! test yac_fpredef_comp:
     CALL yac_fpredef_comp("comp1", comp_id)
     CALL yac_fdef_comp_dummy()
@@ -255,6 +258,9 @@ CONTAINS
          & cell_lon, cell_lat, points_id)
 
     CALL yac_fset_grid_output_file(yac_id, "grid2", grid_output_filename)
+
+    CALL yac_fset_coordinates_check(yac_id, .FALSE.)
+    CALL yac_fset_coordinates_mismatch_is_fatal(yac_id, .FALSE.)
 
     CALL yac_fdef_field( &
       "1", comp_id, [points_id], 1, 1, "1", YAC_TIME_UNIT_SECOND, field_1)

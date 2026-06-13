@@ -394,6 +394,47 @@ module yac
 
   !----------------------------------------------------------------------
   !>
+  !!   Fortran interface for enabling/disabling of coordinate checks
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fset_coordinates_check
+     subroutine yac_fset_coordinates_check ( apply_check )
+       !> [IN] flag for enabling/disabling coordinate check
+       logical, intent(in) :: apply_check
+     end subroutine yac_fset_coordinates_check
+
+     subroutine yac_fset_coordinates_check_instance ( yac_instance_id, apply_check )
+       integer, intent(in) :: yac_instance_id !< [IN] YAC instance id
+       logical, intent(in) :: apply_check     !< [IN] flag for enabling/disabling
+                                              !!      coordinate check
+     end subroutine yac_fset_coordinates_check_instance
+  end interface yac_fset_coordinates_check
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for enabling/disabling of coordinates mismatch fatality
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fset_coordinates_mismatch_is_fatal
+     subroutine yac_fset_coordinates_mismatch_is_fatal ( &
+       mismatch_is_fatal )
+       !> [IN] flag for enabling/disabling coordinates mismatch fatality
+       logical, intent(in) :: mismatch_is_fatal
+     end subroutine yac_fset_coordinates_mismatch_is_fatal
+
+     subroutine yac_fset_coordinates_mismatch_is_fatal_instance ( &
+       yac_instance_id, mismatch_is_fatal )
+       !> [IN] YAC instance id
+       integer, intent(in) :: yac_instance_id
+       !> [IN] flag for enabling/disabling coordinates mismatch fatality
+       logical, intent(in) :: mismatch_is_fatal
+     end subroutine yac_fset_coordinates_mismatch_is_fatal_instance
+  end interface yac_fset_coordinates_mismatch_is_fatal
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran interface for the coupler cleanup before restart
   !!
   !----------------------------------------------------------------------
