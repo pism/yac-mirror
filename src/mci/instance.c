@@ -1361,7 +1361,9 @@ void yac_instance_sync_def_comps(
 }
 
 void yac_instance_setup(
-  struct yac_instance * instance, struct yac_basic_grid ** grids, size_t num_grids) {
+  struct yac_instance * instance, struct yac_basic_grid ** grids,
+  size_t num_grids) {
+
   // if definitions have not yet been synced
   int requires_def_sync = (instance->phase == INSTANCE_DEFINITION_COMP);
   if (requires_def_sync)
@@ -1377,6 +1379,16 @@ void yac_instance_setup(
   yac_couple_config_sync(
     instance->couple_config, instance->comm,
     YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF);
+
+  // check point coordinates against grid topology (configurable)
+  if (yac_couple_config_get_apply_coordinate_check(instance->couple_config)) {
+    int is_fatal =
+      yac_couple_config_get_coordinates_mismatch_is_fatal(
+        instance->couple_config);
+    for (size_t i = 0; i < num_grids; ++i) {
+      yac_basic_grid_check_coordinates(grids[i], is_fatal);
+    }
+  }
 
   // write grids to file (if enabled in coupling configuration)
   write_grids_to_file(instance, grids, num_grids);
