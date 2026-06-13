@@ -104,6 +104,16 @@ int main(int argc, char** argv) {
     (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
     (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD}, &grid_id);
 
+  // define rotated grid for reg2d_rot point definitions
+  int grid_rot_id;
+  char const * src_grid_rot_name = "source_grid_rot";
+  char const * tgt_grid_rot_name = "target_grid_rot";
+  yac_cdef_grid_reg2d_rot(
+    (is_target)?tgt_grid_rot_name:src_grid_rot_name, (int[2]){3,3}, (int[2]){0,0},
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+    45.0 * YAC_RAD, 45.0 * YAC_RAD, &grid_rot_id);
+
   // define unnamed points at the vertices of the grid
   int point_id;
   yac_cdef_points_reg2d(
@@ -147,10 +157,10 @@ int main(int argc, char** argv) {
     PUT_ERR("ERROR in yac_cdef_points_unstruct_named");
 
   yac_cdef_points_reg2d_rot_named(
-    grid_id, (int[2]){3,3}, YAC_LOCATION_CORNER,
+    grid_rot_id, (int[2]){3,3}, YAC_LOCATION_CORNER,
     (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
     (double[]){0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
-    180.0 * YAC_RAD, 89.7 * YAC_RAD,
+    45.0 * YAC_RAD, 45.0 * YAC_RAD,
     "pointset_reg2d_rot", &point_id_named_reg2d_rot);
   if (yac_cget_points_size(point_id_named_reg2d_rot) != NUM_POINTS)
     PUT_ERR("ERROR in yac_cdef_points_reg2d_rot_named");
