@@ -147,6 +147,12 @@ static void utest_comp1_main(void) {
 
   yac_cset_grid_output_file("grid1", grid_output_filename);
 
+  int const apply_check = 0;
+  yac_cset_coordinates_check(apply_check);
+
+  int const coordinates_mismatch_is_fatal = 0;
+  yac_cset_coordinates_mismatch_is_fatal(coordinates_mismatch_is_fatal);
+
   // test yac_cpredef_comp:
   yac_cpredef_comp("comp1", &comp_id);
   yac_cdef_comps(NULL, 0, NULL);
@@ -225,6 +231,13 @@ static void utest_comp2_main(void) {
     grid_id, n_cells, YAC_LOCATION_CELL, cell_lon, cell_lat, &point_id);
 
   yac_cset_grid_output_file_instance(yac_id, "grid2", grid_output_filename);
+
+  int const apply_check = 0;
+  yac_cset_coordinates_check_instance(yac_id, apply_check);
+
+  int const coordinates_mismatch_is_fatal = 0;
+  yac_cset_coordinates_mismatch_is_fatal_instance(
+    yac_id, coordinates_mismatch_is_fatal);
 
   int field_1, field_2, field_3, field_4;
   yac_cdef_field(

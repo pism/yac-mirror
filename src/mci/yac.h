@@ -335,6 +335,36 @@ typedef YAC_INT yac_int;
      void yac_cset_grid_output_file( const char * gridname,
                                      const char * filename);
 
+/** Enables or disables the coordinate consistency check at enddef
+
+     @param[in] yac_instance_id YAC instance_id
+     @param[in] apply_check     non-zero to enable, zero to disable
+*/
+     void yac_cset_coordinates_check_instance(
+       int yac_instance_id, int apply_check);
+
+/** Enables or disables the coordinate consistency check at enddef
+     (default YAC instance)
+
+     @param[in] apply_check non-zero to enable, zero to disable
+*/
+     void yac_cset_coordinates_check(int apply_check);
+
+/** Sets whether a coordinate mismatch is fatal (abort) or a warning
+
+     @param[in] yac_instance_id YAC instance_id
+     @param[in] is_fatal        non-zero for fatal error, zero for warning
+*/
+     void yac_cset_coordinates_mismatch_is_fatal_instance(
+       int yac_instance_id, int is_fatal);
+
+/** Sets whether a coordinate mismatch is fatal (abort) or a warning
+     (default YAC instance)
+
+     @param[in] is_fatal non-zero for fatal error, zero for warning
+*/
+     void yac_cset_coordinates_mismatch_is_fatal(int is_fatal);
+
 /* -------------------------------------------------------------------------------- */
 
 /** \brief Clean-up default YAC instance (see \ref phase_restart)

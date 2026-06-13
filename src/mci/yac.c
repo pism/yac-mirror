@@ -830,6 +830,37 @@ void yac_cset_grid_output_file(const char * gridname, const char * filename) {
   yac_cset_grid_output_file_instance(default_instance_id, gridname, filename);
 }
 
+void yac_cset_coordinates_check_instance(
+  int yac_instance_id, int apply_check) {
+
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  yac_couple_config_set_apply_coordinate_check(
+    yac_instance_get_couple_config(instance), apply_check);
+}
+
+void yac_cset_coordinates_check(int apply_check) {
+
+  check_default_instance_id("yac_cset_coordinates_check");
+  yac_cset_coordinates_check_instance(default_instance_id, apply_check);
+}
+
+void yac_cset_coordinates_mismatch_is_fatal_instance(
+  int yac_instance_id, int is_fatal) {
+
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  yac_couple_config_set_coordinates_mismatch_is_fatal(
+    yac_instance_get_couple_config(instance), is_fatal);
+}
+
+void yac_cset_coordinates_mismatch_is_fatal(int is_fatal) {
+
+  check_default_instance_id("yac_cset_coordinates_mismatch_is_fatal");
+  yac_cset_coordinates_mismatch_is_fatal_instance(
+    default_instance_id, is_fatal);
+}
+
 /* ---------------------------------------------------------------------- */
 
 static void yac_ccleanup_instance_(int yac_instance_id) {
