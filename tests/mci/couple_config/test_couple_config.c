@@ -457,6 +457,34 @@ int main(int argc, char** argv) {
     yac_couple_config_delete(couple_config);
   }
 
+  { // tests apply_coordinate_check flag defaults and FALSE-branch
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+
+    if (yac_couple_config_get_apply_coordinate_check(couple_config) != 1)
+      PUT_ERR("ERROR in yac_couple_config_get_apply_coordinate_check");
+
+    yac_couple_config_set_apply_coordinate_check(couple_config, 0);
+
+    if (yac_couple_config_get_apply_coordinate_check(couple_config) != 0)
+      PUT_ERR("ERROR in yac_couple_config_get_apply_coordinate_check");
+
+    yac_couple_config_delete(couple_config);
+  }
+
+  { // tests coordinates_mismatch_is_fatal flag defaults and FALSE-branch
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+
+    if (yac_couple_config_get_coordinates_mismatch_is_fatal(couple_config) != 1)
+      PUT_ERR("ERROR in yac_couple_config_get_coordinates_mismatch_is_fatal");
+
+    yac_couple_config_set_coordinates_mismatch_is_fatal(couple_config, 0);
+
+    if (yac_couple_config_get_coordinates_mismatch_is_fatal(couple_config) != 0)
+      PUT_ERR("ERROR in yac_couple_config_get_coordinates_mismatch_is_fatal");
+
+    yac_couple_config_delete(couple_config);
+  }
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
@@ -1115,6 +1143,8 @@ static void utest_check_couple_config_no_delete(
     PUT_ERR("ERROR: mismatch between ref_field_couple_data entries and DEF_INTERP_STACK definitions");
 
   int ref_missing_definition_is_fatal = 1;
+  int ref_apply_coordinate_check = 1;
+  int ref_coordinates_mismatch_is_fatal = 1;
 
   //---------------------------------------------------------------------------
   // testing date stuff
@@ -1616,6 +1646,22 @@ static void utest_check_couple_config_no_delete(
   if (yac_couple_config_get_missing_definition_is_fatal(couple_config) !=
       ref_missing_definition_is_fatal)
     PUT_ERR("ERROR in yac_couple_config_get_missing_definition_is_fatal");
+
+  //-------------------------------------------------------------------------
+  // testing coordinate check flags
+  //-------------------------------------------------------------------------
+
+  if (yac_couple_config_get_apply_coordinate_check(couple_config) !=
+      ref_apply_coordinate_check)
+    PUT_ERR("ERROR in yac_couple_config_get_apply_coordinate_check");
+
+  //-------------------------------------------------------------------------
+  // testing coordinates_mismatch_is_fatal-flag
+  //-------------------------------------------------------------------------
+
+  if (yac_couple_config_get_coordinates_mismatch_is_fatal(couple_config) !=
+      ref_coordinates_mismatch_is_fatal)
+    PUT_ERR("ERROR in yac_couple_config_get_coordinates_mismatch_is_fatal");
 }
 
 static void utest_check_couple_config(

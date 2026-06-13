@@ -145,7 +145,9 @@ enum yaml_debug_key_types {
   GLOBAL_CONFIG,
   GLOBAL_DEFS,
   OUTPUT_GRIDS,
-  MISSING_DEF
+  MISSING_DEF,
+  APPLY_COORD_CHECK,
+  COORDS_MISMATCH_FATAL
 };
 
 enum yaml_debug_sync_loc_key_types {
@@ -279,7 +281,9 @@ DEF_NAME_TYPE_PAIRS(
   yaml_debug_keys,
   DEF_NAME_TYPE_PAIR(global_config, GLOBAL_CONFIG),
   DEF_NAME_TYPE_PAIR(output_grids, OUTPUT_GRIDS),
-  DEF_NAME_TYPE_PAIR(missing_definition_is_fatal, MISSING_DEF))
+  DEF_NAME_TYPE_PAIR(missing_definition_is_fatal, MISSING_DEF),
+  DEF_NAME_TYPE_PAIR(apply_coordinate_check, APPLY_COORD_CHECK),
+  DEF_NAME_TYPE_PAIR(coordinates_mismatch_is_fatal, COORDS_MISMATCH_FATAL))
 
 DEF_NAME_TYPE_PAIRS(
   config_filetypes,
@@ -1578,6 +1582,21 @@ static void yaml_parse_debug_map_pair(
           bool_names, bool_names_size, value_node,
           "\"missing definition is fatal\" bool value", yaml_filename));
     break;
+    case(APPLY_COORD_CHECK):
+      yac_couple_config_set_apply_coordinate_check(
+        couple_config,
+        yaml_parse_enum_value(
+          bool_names, bool_names_size, value_node,
+          "\"apply coordinate check\" bool value", yaml_filename));
+    break;
+    case(COORDS_MISMATCH_FATAL):
+      yac_couple_config_set_coordinates_mismatch_is_fatal(
+        couple_config,
+        yaml_parse_enum_value(
+          bool_names, bool_names_size, value_node,
+          "\"coordinates mismatch is fatal\" bool value",
+          yaml_filename));
+    break;
   };
 }
 
@@ -2617,6 +2636,24 @@ static fy_node_t yac_yaml_create_debug_node(
     yac_name_type_pair_get_name(
       bool_names, bool_names_size,
       yac_couple_config_get_missing_definition_is_fatal(couple_config)));
+
+  // add "apply_coordinate_checks" node
+  yac_yaml_map_append_scalar(
+    debug_node,
+    yac_name_type_pair_get_name(
+      yaml_debug_keys, yaml_debug_keys_size, APPLY_COORD_CHECK),
+    yac_name_type_pair_get_name(
+      bool_names, bool_names_size,
+      yac_couple_config_get_apply_coordinate_check(couple_config)));
+
+  // add "coordinates_mismatch_is_fatal" node
+  yac_yaml_map_append_scalar(
+    debug_node,
+    yac_name_type_pair_get_name(
+      yaml_debug_keys, yaml_debug_keys_size, COORDS_MISMATCH_FATAL),
+    yac_name_type_pair_get_name(
+      bool_names, bool_names_size,
+      yac_couple_config_get_coordinates_mismatch_is_fatal(couple_config)));
 
   return debug_node;
 }
