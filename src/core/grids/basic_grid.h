@@ -135,6 +135,9 @@ void yac_rotate_coordinates(
   yac_coordinate_pointer coordinates, size_t num_coordinates,
   double north_pole[3]);
 
+int yac_basic_grid_check_coordinates(
+  struct yac_basic_grid * grid, int is_fatal);
+
 // YAC PUBLIC HEADER STOP
 
 #endif // BASIC_GRID_H

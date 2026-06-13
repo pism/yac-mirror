@@ -885,7 +885,227 @@ int main (void) {
     }
   }
 
-   return TEST_EXIT_CODE;
+  { // test yac_basic_grid_check_coordinates
+
+    size_t nbr_vertices[2] = {2,3};
+    int cyclic[2] = {0,0};
+    double lon_vertices[] = {0,1};
+    double lat_vertices[] = {0,1,2};
+
+    int core_cell_mask[] = {1,0};
+    int core_vertex_mask[] = {1,1,1,1,1,0};
+    int core_edge_mask[] = {1,1,1,1,1,1,0};
+
+    struct yac_basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg_2d_deg(
+        nbr_vertices, cyclic, lon_vertices, lat_vertices);
+
+    // adds core masks for cell, vertices and edges
+    grid_data.core_cell_mask = TO_POINTER(core_cell_mask);
+    grid_data.core_vertex_mask = TO_POINTER(core_vertex_mask);
+    grid_data.core_edge_mask = TO_POINTER(core_edge_mask);
+
+    struct yac_basic_grid * grid = yac_basic_grid_new(grid_name, grid_data);
+
+    // add cell center coordinates
+    yac_coordinate_pointer cell_center_coordinates =
+      malloc(2 * sizeof(*cell_center_coordinates));
+    LLtoXYZ_deg(0.5, 0.5, cell_center_coordinates[0]);
+    LLtoXYZ_deg(90.0, 90.0, cell_center_coordinates[1]);
+    yac_basic_grid_add_coordinates_nocpy(
+      grid, YAC_LOC_CELL, cell_center_coordinates);
+
+    // add cell coordinates for upper left corner of each cell
+    yac_coordinate_pointer cell_upper_left_coordinates =
+      malloc(2 * sizeof(*cell_upper_left_coordinates));
+    LLtoXYZ_deg(0.0, 1.0, cell_upper_left_coordinates[0]);
+    LLtoXYZ_deg(0.0, 2.0, cell_upper_left_coordinates[1]);
+    yac_basic_grid_add_coordinates_nocpy(
+      grid, YAC_LOC_CELL, cell_upper_left_coordinates);
+
+    // add corner coordinates for all vertices
+    yac_coordinate_pointer vertex_coordinates =
+      malloc(6 * sizeof(*vertex_coordinates));
+    LLtoXYZ_deg(0, 0, vertex_coordinates[0]);
+    LLtoXYZ_deg(1, 0, vertex_coordinates[1]);
+    LLtoXYZ_deg(0, 1, vertex_coordinates[2]);
+    LLtoXYZ_deg(1, 1, vertex_coordinates[3]);
+    LLtoXYZ_deg(0, 2, vertex_coordinates[4]);
+    LLtoXYZ_deg(90.0, 90.0, vertex_coordinates[5]);
+    yac_basic_grid_add_coordinates_nocpy(
+      grid, YAC_LOC_CORNER, vertex_coordinates);
+
+    // add edge middle point coordinates for all edges
+    yac_coordinate_pointer edge_middle_coordinates =
+      malloc(7 * sizeof(*edge_middle_coordinates));
+    LLtoXYZ_deg(0.5, 0.0, edge_middle_coordinates[0]);
+    LLtoXYZ_deg(0.0, 0.5, edge_middle_coordinates[1]);
+    LLtoXYZ_deg(1.0, 0.5, edge_middle_coordinates[2]);
+    LLtoXYZ_deg(0.5, 1.0, edge_middle_coordinates[3]);
+    LLtoXYZ_deg(0.0, 1.5, edge_middle_coordinates[4]);
+    LLtoXYZ_deg(1.0, 1.5, edge_middle_coordinates[5]);
+    LLtoXYZ_deg(90.0, 90.0, edge_middle_coordinates[6]);
+    yac_basic_grid_add_coordinates_nocpy(
+      grid, YAC_LOC_EDGE, edge_middle_coordinates);
+
+    // add starting point of each edge as edge coordinates
+    yac_coordinate_pointer edge_start_coordinates =
+      malloc(7 * sizeof(*edge_start_coordinates));
+    LLtoXYZ_deg(0.0, 0.0, edge_start_coordinates[0]);
+    LLtoXYZ_deg(0.0, 0.0, edge_start_coordinates[1]);
+    LLtoXYZ_deg(1.0, 0.0, edge_start_coordinates[2]);
+    LLtoXYZ_deg(0.0, 1.0, edge_start_coordinates[3]);
+    LLtoXYZ_deg(0.0, 1.0, edge_start_coordinates[4]);
+    LLtoXYZ_deg(1.0, 1.0, edge_start_coordinates[5]);
+    LLtoXYZ_deg(0.0, 2.0, edge_start_coordinates[6]);
+    yac_basic_grid_add_coordinates_nocpy(
+      grid, YAC_LOC_EDGE, edge_start_coordinates);
+
+    int is_fatal = 1;
+
+    if (yac_basic_grid_check_coordinates(grid, is_fatal) != 0)
+      PUT_ERR("ERROR in yac_basic_grid_check_coordinates");
+
+    // cleanup
+    yac_basic_grid_delete(grid);
+  }
+
+  { // test yac_basic_grid_check_coordinates with invalid cell coordinates
+
+    size_t nbr_vertices[2] = {2,3};
+    int cyclic[2] = {0,0};
+    double lon_vertices[] = {0,1};
+    double lat_vertices[] = {0,1,2};
+
+    struct yac_basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg_2d_deg(
+        nbr_vertices, cyclic, lon_vertices, lat_vertices);
+
+    struct yac_basic_grid * grid = yac_basic_grid_new(grid_name, grid_data);
+
+    // add invalid cell center coordinates for all cells
+    double deg_offset = 2.0;
+    yac_coordinate_pointer cell_center_coordinates =
+      malloc(2 * sizeof(*cell_center_coordinates));
+    LLtoXYZ_deg(0.5 + deg_offset, 0.5, cell_center_coordinates[0]);
+    LLtoXYZ_deg(0.5 + deg_offset, 1.5, cell_center_coordinates[1]);
+    yac_basic_grid_add_coordinates_nocpy(
+      grid, YAC_LOC_CELL, cell_center_coordinates);
+
+    int is_fatal = 0;
+
+    if (yac_basic_grid_check_coordinates(grid, is_fatal) != 1)
+      PUT_ERR("ERROR in yac_basic_grid_check_coordinates");
+
+    // cleanup
+    yac_basic_grid_delete(grid);
+  }
+
+  { // test yac_basic_grid_check_coordinates with invalid vertex coordinates
+
+    size_t nbr_vertices[2] = {2,3};
+    int cyclic[2] = {0,0};
+    double lon_vertices[] = {0,1};
+    double lat_vertices[] = {0,1,2};
+
+    struct yac_basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg_2d_deg(
+        nbr_vertices, cyclic, lon_vertices, lat_vertices);
+
+    struct yac_basic_grid * grid = yac_basic_grid_new(grid_name, grid_data);
+
+    // add invalid vertex coordinates for all vertices
+    double deg_offset = 0.1;
+    yac_coordinate_pointer vertex_coordinates =
+      malloc(6 * sizeof(*vertex_coordinates));
+    LLtoXYZ_deg(0 + deg_offset, 0, vertex_coordinates[0]);
+    LLtoXYZ_deg(1 + deg_offset, 0, vertex_coordinates[1]);
+    LLtoXYZ_deg(0 + deg_offset, 1, vertex_coordinates[2]);
+    LLtoXYZ_deg(1 + deg_offset, 1, vertex_coordinates[3]);
+    LLtoXYZ_deg(0 + deg_offset, 2, vertex_coordinates[4]);
+    LLtoXYZ_deg(1 + deg_offset, 2, vertex_coordinates[5]);
+    yac_basic_grid_add_coordinates_nocpy(
+      grid, YAC_LOC_CORNER, vertex_coordinates);
+
+    int is_fatal = 0;
+
+    if (yac_basic_grid_check_coordinates(grid, is_fatal) != 1)
+      PUT_ERR("ERROR in yac_basic_grid_check_coordinates");
+
+    // cleanup
+    yac_basic_grid_delete(grid);
+  }
+
+  { // test yac_basic_grid_check_coordinates with invalid edge coordinates
+
+    size_t nbr_vertices[2] = {2,3};
+    int cyclic[2] = {0,0};
+    double lon_vertices[] = {0,1};
+    double lat_vertices[] = {0,1,2};
+
+    struct yac_basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg_2d_deg(
+        nbr_vertices, cyclic, lon_vertices, lat_vertices);
+
+    struct yac_basic_grid * grid = yac_basic_grid_new(grid_name, grid_data);
+
+    // add invalid edge middle point coordinates for all edges
+    double deg_offset = 1.0;
+    yac_coordinate_pointer edge_middle_coordinates =
+      malloc(7 * sizeof(*edge_middle_coordinates));
+    LLtoXYZ_deg(0.5 + deg_offset, 0.0, edge_middle_coordinates[0]);
+    LLtoXYZ_deg(0.0 + deg_offset, 0.5, edge_middle_coordinates[1]);
+    LLtoXYZ_deg(1.0 + deg_offset, 0.5, edge_middle_coordinates[2]);
+    LLtoXYZ_deg(0.5 + deg_offset, 1.0, edge_middle_coordinates[3]);
+    LLtoXYZ_deg(0.0 + deg_offset, 1.5, edge_middle_coordinates[4]);
+    LLtoXYZ_deg(1.0 + deg_offset, 1.5, edge_middle_coordinates[5]);
+    LLtoXYZ_deg(0.5 + deg_offset, 2.0, edge_middle_coordinates[6]);
+    yac_basic_grid_add_coordinates_nocpy(
+      grid, YAC_LOC_EDGE, edge_middle_coordinates);
+
+    int is_fatal = 0;
+
+    if (yac_basic_grid_check_coordinates(grid, is_fatal) != 1)
+      PUT_ERR("ERROR in yac_basic_grid_check_coordinates");
+
+    // cleanup
+    yac_basic_grid_delete(grid);
+  }
+
+  { // test yac_basic_grid_check_coordinates with a regular grid containg
+    // the north pole (results in one edge having a length of 0)
+
+    size_t nbr_vertices[2] = {2,3};
+    int cyclic[2] = {0,0};
+    double lon_vertices[] = {0,1};
+    double lat_vertices[] = {88,89,90};
+
+    struct yac_basic_grid_data grid_data =
+      yac_generate_basic_grid_data_reg_2d_deg(
+        nbr_vertices, cyclic, lon_vertices, lat_vertices);
+
+    struct yac_basic_grid * grid = yac_basic_grid_new(grid_name, grid_data);
+
+    // add edge middle point coordinates for all edges
+    yac_coordinate_pointer edge_middle_coordinates =
+      malloc(7 * sizeof(*edge_middle_coordinates));
+    LLtoXYZ_deg(0.5, 88.0, edge_middle_coordinates[0]);
+    LLtoXYZ_deg(0.0, 88.5, edge_middle_coordinates[1]);
+    LLtoXYZ_deg(1.0, 88.5, edge_middle_coordinates[2]);
+    LLtoXYZ_deg(0.5, 89.0, edge_middle_coordinates[3]);
+    LLtoXYZ_deg(0.0, 89.5, edge_middle_coordinates[4]);
+    LLtoXYZ_deg(1.0, 89.5, edge_middle_coordinates[5]);
+    LLtoXYZ_deg(0.5, 90.0, edge_middle_coordinates[6]);
+    yac_basic_grid_add_coordinates_nocpy(
+      grid, YAC_LOC_EDGE, edge_middle_coordinates);
+
+    int is_fatal = 1;
+
+    if (yac_basic_grid_check_coordinates(grid, is_fatal) != 0)
+      PUT_ERR("ERROR in yac_basic_grid_check_coordinates");
+  }
+
+  return TEST_EXIT_CODE;
 }
 
 static void utest_check_basic_grid(

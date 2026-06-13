@@ -1303,3 +1303,254 @@ void yac_basic_grid_compute_cell_areas(
   yac_basic_grid_data_compute_cell_areas(
     grid->data, cell_areas);
 }
+
+/* ---------------------------------------------------------------------- */
+
+/**
+ * Emit mismatch message. If `is_fatal` is non-zero the function aborts via
+ * YAC_ASSERT_F, otherwise it writes a warning to stderr and returns.
+ */
+static void report_mismatch(
+  const char * grid_name, enum yac_location location,
+  double const * coord, int is_fatal) {
+
+  double lon_rad, lat_rad;
+  XYZtoLL(coord, &lon_rad, &lat_rad);
+
+  char msg[512];
+  snprintf(
+    msg, sizeof(msg),
+    "%s(yac_check_point_coordinates): "
+    "coordinate mismatch: grid '%s', location %s, "
+    "coordinates (%.10g, %.10g) deg\n",
+    is_fatal?"ERROR":"WARNING", grid_name, yac_loc2str(location),
+    lon_rad / YAC_RAD, lat_rad / YAC_RAD);
+
+  YAC_ASSERT(!is_fatal, msg);
+
+  /* non-fatal: print warning and continue */
+  fputs(msg, stderr);
+}
+
+/* ---------------------------------------------------------------------- */
+
+static void get_grid_cell(
+  struct yac_basic_grid_data const * grid_data, size_t cell_idx,
+  struct yac_grid_cell * buffer_cell) {
+
+  size_t num_vertices = (size_t)(grid_data->num_vertices_per_cell[cell_idx]);
+
+  struct yac_grid_cell cell = *buffer_cell;
+
+  if (cell.array_size < num_vertices) {
+    cell.coordinates_xyz =
+      xrealloc(cell.coordinates_xyz, num_vertices *
+               sizeof(*(cell.coordinates_xyz)));
+    cell.edge_type = xrealloc(cell.edge_type, num_vertices *
+                                      sizeof(*(cell.edge_type)));
+    cell.array_size = num_vertices;
+    *buffer_cell = cell;
+  }
+
+  for (size_t i = 0; i < num_vertices; ++i) {
+    size_t vertex_idx =
+      grid_data->cell_to_vertex[
+        grid_data->cell_to_vertex_offsets[cell_idx] + i];
+    cell.coordinates_xyz[i][0] = grid_data->vertex_coordinates[vertex_idx][0];
+    cell.coordinates_xyz[i][1] = grid_data->vertex_coordinates[vertex_idx][1];
+    cell.coordinates_xyz[i][2] = grid_data->vertex_coordinates[vertex_idx][2];
+    size_t edge_idx =
+      grid_data->cell_to_edge[grid_data->cell_to_edge_offsets[cell_idx] + i];
+    cell.edge_type[i] = grid_data->edge_type[edge_idx];
+  }
+  buffer_cell->num_corners = num_vertices;
+}
+
+/**
+ * Check CELL point coordinates.
+ * Each point coordinate should lie inside the bounding circle of the
+ * corresponding cell (the cell bounding circle already includes
+ * SIN_COS_TOL slack, added internally by
+ * \ref yac_get_cell_bounding_circle).
+ */
+static int check_cell_coords(
+    yac_const_coordinate_pointer coords,
+    struct yac_basic_grid * grid, int is_fatal) {
+
+  struct yac_basic_grid_data const *grid_data = &grid->data;
+  const char *grid_name = grid->name;
+
+  size_t const num_cells = grid_data->num_cells;
+  if (num_cells == 0) return 1;
+
+  /* reusable grid cell scratch space */
+  struct yac_grid_cell cell;
+  yac_init_grid_cell(&cell);
+
+  int found_mismatch = 0;
+
+  for (size_t cell_idx = 0; (cell_idx < num_cells) && !found_mismatch;
+       ++cell_idx) {
+
+    /* skip cells flagged as non-core */
+    if (grid_data->core_cell_mask &&
+        !grid_data->core_cell_mask[cell_idx]) continue;
+
+    get_grid_cell(grid_data, cell_idx, &cell);
+
+    struct bounding_circle bc;
+    yac_get_cell_bounding_circle(cell, &bc);
+
+    if (!yac_point_in_bounding_circle_vec(
+          (double *)coords[cell_idx], &bc)) {
+
+      report_mismatch(
+        grid_name, YAC_LOC_CELL, coords[cell_idx], is_fatal);
+      found_mismatch = 1;
+    }
+  }
+
+  yac_free_grid_cell(&cell);
+  return found_mismatch;
+}
+
+/* ---------------------------------------------------------------------- */
+
+/**
+ * Check CORNER point coordinates.
+ * Each coordinate should be identical to the corresponding vertex
+ * coordinate within yac_sq_angle_tol.
+ */
+static int check_corner_coords(
+  yac_const_coordinate_pointer coords,
+    struct yac_basic_grid * grid, int is_fatal) {
+
+  struct yac_basic_grid_data const *grid_data = &grid->data;
+  const char *grid_name = grid->name;
+
+  size_t const num_vertices = grid_data->num_vertices;
+  if (num_vertices == 0) return 1;
+
+  int found_mismatch = 0;
+
+  for (size_t vertex_idx = 0; (vertex_idx < num_vertices) && !found_mismatch;
+       ++vertex_idx) {
+
+    if (grid_data->core_vertex_mask &&
+        !grid_data->core_vertex_mask[vertex_idx]) continue;
+
+    // check if points are identical
+    if (!points_are_identically(
+          coords[vertex_idx], grid_data->vertex_coordinates[vertex_idx])) {
+
+      report_mismatch(
+        grid_name, YAC_LOC_CORNER, coords[vertex_idx], is_fatal);
+      found_mismatch = 1;
+    }
+  }
+  return found_mismatch;
+}
+
+/* ---------------------------------------------------------------------- */
+
+/**
+ * Check EDGE point coordinates.
+ * Each coordinate should lie inside the bounding circle whose centre is
+ * the normalised midpoint of the edge and whose angular radius equals
+ * half the edge length plus SIN_COS_TOL.
+ */
+static int check_edge_coords(
+  yac_const_coordinate_pointer coords,
+    struct yac_basic_grid * grid, int is_fatal) {
+
+  struct yac_basic_grid_data const *grid_data = &grid->data;
+  const char *grid_name = grid->name;
+
+  size_t const num_edges = grid_data->num_edges;
+  if (num_edges == 0) return 1;
+
+  int found_mismatch = 0;
+
+  for (size_t edge_idx = 0; (edge_idx < num_edges) && !found_mismatch;
+       ++edge_idx) {
+
+    if (grid_data->core_edge_mask &&
+        !grid_data->core_edge_mask[edge_idx]) continue;
+
+    size_t v0 = grid_data->edge_to_vertex[edge_idx][0];
+    size_t v1 = grid_data->edge_to_vertex[edge_idx][1];
+    double const * a = grid_data->vertex_coordinates[v0];
+    double const * b = grid_data->vertex_coordinates[v1];
+
+    if (points_are_identically(a, b)) {
+      /* degenerate edge: skip */
+      continue;
+    }
+
+    /* normalised midpoint */
+    double m[3] = {a[0] + b[0], a[1] + b[1], a[2] + b[2]};
+    normalise_vector(m);
+
+    /* angular radius = angle(m, a) + SIN_COS_TOL */
+    struct sin_cos_angle inc = get_vector_angle_2(m, a);
+    struct sin_cos_angle inc_tol = sum_angles_no_check(inc, SIN_COS_TOL);
+
+    struct bounding_circle bnd_circle;
+    bnd_circle.base_vector[0] = m[0];
+    bnd_circle.base_vector[1] = m[1];
+    bnd_circle.base_vector[2] = m[2];
+    bnd_circle.inc_angle = inc_tol;
+    bnd_circle.sq_crd = DBL_MAX;
+
+    if (!yac_point_in_bounding_circle_vec(
+           (double *)coords[edge_idx], &bnd_circle)) {
+
+      report_mismatch(
+        grid_name, YAC_LOC_EDGE, coords[edge_idx], is_fatal);
+      found_mismatch = 1;
+    }
+  }
+  return found_mismatch;
+}
+
+int yac_basic_grid_check_coordinates(struct yac_basic_grid * grid, int fatal) {
+
+  int found_mismatch = 0;
+
+  // check cell center coordinates
+  struct yac_field_data * cell_field =
+    yac_basic_grid_get_field_data(grid, YAC_LOC_CELL);
+  size_t num_cell_coords =
+    cell_field?yac_field_data_get_coordinates_count(cell_field):0;
+
+  for (size_t i = 0; (i < num_cell_coords) && !found_mismatch; ++i) {
+    yac_const_coordinate_pointer cell_center_coords =
+      yac_field_data_get_coordinates_data(cell_field, i);
+    found_mismatch = check_cell_coords(cell_center_coords, grid, fatal);
+  }
+
+  // check vertex coordinates
+  struct yac_field_data * vertex_field =
+    yac_basic_grid_get_field_data(grid, YAC_LOC_CORNER);
+  size_t num_vertex_coords =
+    vertex_field?yac_field_data_get_coordinates_count(vertex_field):0;
+  for (size_t i = 0; (i < num_vertex_coords) && !found_mismatch; ++i) {
+    yac_const_coordinate_pointer vertex_coords =
+      yac_field_data_get_coordinates_data(vertex_field, i);
+    if (vertex_coords) {
+      found_mismatch = check_corner_coords(vertex_coords, grid, fatal);
+    }
+  }
+
+  // check edge coordinates
+  struct yac_field_data * edge_field =
+    yac_basic_grid_get_field_data(grid, YAC_LOC_EDGE);
+  size_t num_edge_coords =
+    edge_field?yac_field_data_get_coordinates_count(edge_field):0;
+  for (size_t i = 0; (i < num_edge_coords) && !found_mismatch; ++i) {
+    yac_const_coordinate_pointer edge_coords =
+      yac_field_data_get_coordinates_data(edge_field, i);
+    found_mismatch = check_edge_coords(edge_coords, grid, fatal);
+  }
+  return found_mismatch;
+}
