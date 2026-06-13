@@ -116,6 +116,36 @@ respective components are being ignored.
     Determines whether YAC aborts if for a defined couple at least one
     associated field was not defined by the user
 
+  - **apply_coordinate_check**  (optional; default value: *true*) \anchor yaml_apply_coordinate_check
+
+    Enables a geometric consistency check at \ref phase_enddef that
+    verifies that user-provided point coordinates match the topology of
+    their underlying grid.
+
+    When enabled YAC performs one of the following checks depending on
+    the location type of the point set:
+
+    - *CELL*: the point coordinate must lie inside the bounding circle
+      of the corresponding cell.
+    - *CORNER*: the point coordinate must be identical to the
+      corresponding grid vertex.
+    - *EDGE*: the point coordinate must lie inside a bounding circle
+      whose centre is the normalised midpoint of the edge and whose
+      angular radius is half the edge length.
+
+    By default, this check is active and YAC will abort with a fatal error if
+    a mismatch is detected
+    (see \ref yaml_coordinates_mismatch_is_fatal "coordinates_mismatch_is_fatal").
+
+  - **coordinates_mismatch_is_fatal**  (optional; default value: *true*) \anchor yaml_coordinates_mismatch_is_fatal
+
+    When \ref yaml_apply_coordinate_check "apply_coordinate_check" is
+    active this option controls the behaviour on the first detected
+    mismatch:
+
+    - *true* (default): YAC aborts with a fatal error.
+    - *false*: YAC prints a warning to *stderr* and continues.
+
 - **coupling**
 
   List of fields to be coupled and their configuration.\n
