@@ -55,6 +55,9 @@ reg_grid.set_global_index(yac_location.YAC_LOC_CORNER, range(400))
 reg_grid.to_file("reg_grid.nc", comm)
 
 coords = reg_grid.add_coordinates(yac_location.YAC_LOC_CORNER)
+
+assert reg_grid.check_coordinates(is_fatal=True) == False
+
 src_field = InterpField(coords)
 
 icon_grid, icon_cell_field = BasicGrid.read_icon(grid_dir+"icon_grid_R02B01.nc",

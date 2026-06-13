@@ -534,7 +534,7 @@ cdef class BasicGrid:
 
     def check_coordinates(self, is_fatal : bool = True):
         logger.info("calling yac_basic_grid_check_coordinates")
-        return yac_basic_grid_check_coordinates(self._ptr, 1 if is_fatal else 0) == 0
+        return yac_basic_grid_check_coordinates(self._ptr, 1 if is_fatal else 0) != 0
 
     @classmethod
     def read_icon(cls,
