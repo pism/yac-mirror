@@ -9,9 +9,9 @@
 
 \section develop Development
 
-- fixes crash in `yac_cenddef()` when a self-coupling (same component, same
-  grid, different source and target field) is defined and the local process
-  does not own that grid
+- fixes erroneous assertion during weight computation, which could occur in case
+  of "self-coupling" (same component, same grid, different source and target field)
+  is defined and the local process does not own the respective grid
   ([merge request 582](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/582))
 - fixes intermittent assertion failure in the Python interface caused by
   stale pointer-lookup-table entries after `yac_ccleanup_instance` and

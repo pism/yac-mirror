@@ -1153,6 +1153,7 @@ static void generate_interpolations(
       int delete_flags[2];
       struct yac_basic_grid * basic_grid[2];
       basic_grid[0] = get_basic_grid(grid_names[0], grids, num_grids, &delete_flags[0]);
+      // in case of identical grid names, reuse basic_grid pointer
       if (!strcmp(grid_names[0], grid_names[1])) {
         basic_grid[1] = basic_grid[0];
         delete_flags[1] = 0;
