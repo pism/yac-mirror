@@ -34,12 +34,14 @@ enum {
 
 static void utest_aggregation();
 static void utest_changing_frac_mask();
+static void utest_self_coupling();
 
 int main (void) {
 
 
   utest_aggregation();
   utest_changing_frac_mask();
+  utest_self_coupling();
 
   yac_cfinalize ();
 
@@ -404,6 +406,94 @@ static void utest_changing_frac_mask() {
           if (fabs(recv_field - ref_recv_field) > 1.e-9)
             PUT_ERR("error in yac_cget_: wrong recv_field");
     }
+  }
+
+  yac_ccleanup();
+}
+
+static void utest_self_coupling() {
+
+  yac_cinit();
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cdef_datetime("1850-01-01T00:00:00", "1850-01-03T00:00:00");
+
+  int comm_rank, comm_size;
+  MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
+
+  if (comm_size != 2) {
+    fputs("wrong number of processes (has to be 2)\n", stderr);
+    exit(EXIT_FAILURE);
+  }
+
+  int is_comp_b = (comm_rank == 1);
+
+  int comp_id;
+  yac_cdef_comp(is_comp_b ? "comp_b" : "comp_a", &comp_id);
+
+  enum { NX = 3, NY = 3, NUM_CELLS = NX * NY };
+  double x_verts[NX + 1], y_verts[NY + 1];
+  double x_cells[NX],     y_cells[NY];
+  for (int i = 0; i <= NX; ++i) x_verts[i] = (double)i * YAC_RAD;
+  for (int j = 0; j <= NY; ++j) y_verts[j] = (double)j * YAC_RAD;
+  for (int i = 0; i < NX;  ++i) x_cells[i] = (0.5 + i) * YAC_RAD;
+  for (int j = 0; j < NY;  ++j) y_cells[j] = (0.5 + j) * YAC_RAD;
+
+  int grid_id, point_id;
+  yac_cdef_grid_reg2d(
+    is_comp_b ? "grid_b" : "grid_a",
+    (int[2]){NX + 1, NY + 1}, (int[2]){0, 0},
+    x_verts, y_verts, &grid_id);
+  yac_cdef_points_reg2d(
+    grid_id, (int[2]){NX, NY}, YAC_LOCATION_CELL,
+    x_cells, y_cells, &point_id);
+
+  int src_field_id = -1, tgt_field_id = -1;
+  if (!is_comp_b) {
+    yac_cdef_field(
+      "src_field", comp_id, &point_id, 1, 1, "1",
+      YAC_TIME_UNIT_SECOND, &src_field_id);
+    yac_cdef_field(
+      "tgt_field", comp_id, &point_id, 1, 1, "1",
+      YAC_TIME_UNIT_SECOND, &tgt_field_id);
+  }
+
+  int interp_stack;
+  yac_cget_interp_stack_config(&interp_stack);
+  yac_cadd_interp_stack_config_nnn(interp_stack, YAC_NNN_AVG, 1, 0.0, 0.0);
+
+  // Regression: on rank 1, grid_a is absent. The bug produced two distinct
+  // yac_basic_grid_empty_new() pointers for the same name, crashing in
+  // yac_dist_grid_pair_new() with "both grids use that same name but point to
+  // different basic grids".
+  yac_cdef_couple(
+    "comp_a", "grid_a", "src_field",
+    "comp_a", "grid_a", "tgt_field",
+    "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
+    interp_stack, 0, 0);
+  yac_cfree_interp_stack_config(interp_stack);
+
+  yac_cenddef();
+
+  if (!is_comp_b) {
+    double src_data[NUM_CELLS], tgt_data[NUM_CELLS];
+    for (int i = 0; i < NUM_CELLS; ++i) {
+      src_data[i] = (double)i;
+      tgt_data[i] = -1.0;
+    }
+    int send_info, recv_info, ierr;
+    yac_cexchange_(
+      src_field_id, tgt_field_id, 1,
+      src_data, tgt_data, &send_info, &recv_info, &ierr);
+    if (send_info != YAC_ACTION_COUPLING)
+      PUT_ERR("wrong send_info in self-coupling exchange");
+    if (recv_info != YAC_ACTION_COUPLING)
+      PUT_ERR("wrong recv_info in self-coupling exchange");
+    if (ierr)
+      PUT_ERR("error in self-coupling exchange");
+    for (int i = 0; i < NUM_CELLS; ++i)
+      if (tgt_data[i] != src_data[i])
+        PUT_ERR("wrong value in self-coupled tgt_field");
   }
 
   yac_ccleanup();
