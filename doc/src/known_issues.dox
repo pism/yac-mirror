@@ -427,4 +427,26 @@ A fix was implemented and is included in YAC \ref version_262 and newer.
 This issue was particularly important for ICON integration, as upgrading to
 NVHPC 23.5 was desired for new compiler features and bugfixes.
 
+\subsection known_compiler_issues_intel_oneapi_fp_model Intel OneAPI test_instance_parallel1 failure
+
+__Problem:__
+
+When using Intel OneAPI compilers, `test_instance_parallel1` fails with the
+following error message:
+
+```
+Fatal error in .../src/core/interpolation/methods/interp_method_spmap.c, line 1097:
+ERROR(do_search_spmap): required target points already in use or not available
+```
+
+__Affected Configuration:__
+- Compiler: Intel OneAPI
+- YAC version: 3.17.0
+- Test: `test_instance_parallel1`
+
+__Solution:__
+
+The issue is caused by floating point optimisations performed by the compiler.
+Adding `-fp-model=precise` to the compiler flags passed to YAC avoids it.
+
  */
