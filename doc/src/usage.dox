@@ -629,7 +629,7 @@ cells, vertices, or edges of the respective grid.
 
 \anchor phase_def_mask_set_desc
 It is also possible to assign a default mask to a set of previously
-define points. The is_valid array should again have the approriate size.
+defined points. The `is_valid` array should again have the approriate size.
 
 <div class="tabbed">
 
