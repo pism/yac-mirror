@@ -610,7 +610,7 @@ static void yac_check_version(MPI_Comm comm) {
   char recv_version[64];
 
   size_t yac_version_len = strlen(yac_version) + 1;
-  size_t recv_version_len = -1;
+  size_t recv_version_len = SIZE_MAX;
 
   // 1) broadcast version string length from root to all processes and check for
   //    consistency
