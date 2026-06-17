@@ -5880,6 +5880,12 @@ static void yac_dist_grid_pair_get_aux_grid_cells(
       for (; vertex_idx < curr_cell_size; ++vertex_idx)
         if (curr_cell_vertices[vertex_idx] == curr_vertex) break;
 
+      YAC_ASSERT_F(
+        vertex_idx != curr_cell_size,
+        "ERROR(yac_dist_grid_pair_get_aux_grid_cells): "
+        "cell %zu does not contain vertex %zu", curr_cell, curr_vertex
+      )
+
       // get the vertex adjacent to the current vertex
       neigh_vertices[j][0] =
         curr_cell_vertices[((vertex_idx + curr_cell_size) - 1)%curr_cell_size];
@@ -6021,6 +6027,12 @@ void yac_dist_grid_pair_get_vertex_neighbours(
       size_t vertex_idx = 0;
       for (; vertex_idx < curr_cell_size; ++vertex_idx)
         if (curr_cell_vertices[vertex_idx] == curr_vertex) break;
+
+      YAC_ASSERT_F(
+        vertex_idx != curr_cell_size,
+        "ERROR(yac_dist_grid_pair_get_vertex_neighbours): "
+        "cell %zu does not contain vertex %zu", curr_cell, curr_vertex
+      )
 
       // get the vertex adjacent to the current vertex
       size_t neigh_vertex_idx =
