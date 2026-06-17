@@ -107,6 +107,7 @@ LDADD_COMMON += \
 endif ENABLE_MCI
 
 LDADD_COMMON += \
+    $(top_builddir)/src/pak/libyac_pak.a \
     $(top_builddir)/src/core/libyac_core.a \
     $(LAPACK_CLIBS) \
     $(MTIME_CLIBS) \

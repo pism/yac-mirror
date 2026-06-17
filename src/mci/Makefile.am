@@ -61,7 +61,10 @@ libyac_mci_a_SOURCES += \
 endif ENABLE_FORTRAN_BINDINGS
 
 AM_CPPFLAGS = \
-    -I$(top_srcdir)/src/core
+    -I$(top_srcdir)/src/core \
+    -I$(top_srcdir)/src/pak \
+    -I$(top_srcdir)/src/utils \
+    -I$(top_builddir)/src/utils
 
 AM_CFLAGS = \
     $(PIC_CFLAGS) \

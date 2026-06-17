@@ -54,6 +54,7 @@ debug_grid2vtk_x_LDADD = \
 yac_compute_weights_x_LDADD = \
     $(top_builddir)/src/utils/libyac_utils.a \
     $(top_builddir)/src/mci/libyac_mci.a \
+    $(top_builddir)/src/pak/libyac_pak.a \
     $(top_builddir)/src/core/libyac_core.a \
     $(LAPACK_CLIBS) \
     $(MTIME_CLIBS) \

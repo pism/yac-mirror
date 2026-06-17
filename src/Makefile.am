@@ -1,6 +1,6 @@
 nodist_include_HEADERS = yac_config.h
 
-SUBDIRS = core utils
+SUBDIRS = core pak utils
 
 if ENABLE_MCI
 SUBDIRS += mci
@@ -17,6 +17,7 @@ manifests = \
 	core/interpolation/operators/manifest.txt \
 	core/interpolation/methods/manifest.txt \
 	core/ppm/manifest.txt \
+	pak/manifest.txt \
 	mci/manifest.txt
 
 libyac.a: $(manifests)

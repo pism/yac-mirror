@@ -1,0 +1,202 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+\page yac_pak_tracing_guide YAC PAK: Event Tracing and Performance Analysis
+
+\tableofcontents
+
+\section yac_pak_overview What is YAC PAK?
+
+YAC provides a lightweight performance analysis toolkit called the
+\ref yac_pak "YAC Performance Analysis Kit (YAC PAK)" for event tracing and
+profiling. YAC PAK supports:
+
+- **Event tracing** for detailed per-rank timeline recording of coupling operations
+- **Setup-phase tracing** for tracking YAC lifecycle events
+- **Flexible output** with CSV files per rank and JSON metadata
+- **Named timers** for measuring performance of code sections (TODO)
+
+Each YAC instance owns an independent PAK object that is created during
+\ref yac_cinit "initialization" and destroyed during \ref yac_cfinalize
+"finalization". Users do not need to interact with the YAC PAK API directly,
+tracing is controlled entirely via
+\ref tracing_events_envvars "environment variables". For advanced or
+embedded use, the low-level C API is available through the header `yac_pak.h`.
+
+\section yac_pak_quickstart Quick Start
+
+No code changes or recompilation are required. Set two environment variables
+and run your application as usual:
+
+```sh
+export YAC_PAK_TRACE=1
+export YAC_PAK_TRACE_LEVEL=1
+mpirun -n 128 ./your_application
+```
+
+YAC PAK simply hooks into the normal YAC coupling cycle and writes one CSV file per rank
+at finalization. The output directory is auto-generated in the current working
+directory and could look like the following:
+
+```
+traces_20260529_143022_N128_v0.1.0/
+├── atmo_r0.csv
+├── atmo_r1.csv
+├── ...
+├── ocean_r124.csv
+├── ...
+└── trace_metadata.json
+```
+
+To also capture setup-phase events (`INIT`, `DEF_COMP`, `ENDDEF`, ...):
+
+```sh
+export YAC_PAK_TRACE_SETUP=1
+```
+
+See \ref tracing_events for the full list of environment variables and other
+options.
+
+\section tracing_events Event Tracing
+
+Event tracing produces detailed timelines of coupling operations and setup events
+to CSV files, enabling post-run performance analysis and timeline visualization.
+
+\subsection tracing_events_enable Enabling Event Tracing
+
+Tracing is controlled by environment variables and must be enabled explicitly:
+
+```sh
+# Enable coupling-level tracing (so far only detail level 1 tracing is available)
+export YAC_PAK_TRACE=1
+export YAC_PAK_TRACE_LEVEL=1
+
+# Optional: also record setup events (INIT, DEF_COMP, SYNC_DEF, ENDDEF, FINALIZE)
+export YAC_PAK_TRACE_SETUP=1
+
+# Optional: customize output
+export YAC_PAK_TRACE_DIR=/path/to/my_trace_output    # Default: auto-generated directory
+export YAC_PAK_TRACE_CAPACITY=8192                   # Default: 4096 events per rank
+export YAC_PAK_TRACE_STRIDE=4                        # Only ranks 0, 4, 8, ... write (default: 1)
+```
+
+YAC automatically initializes tracing when `YAC_PAK_TRACE=1` is set. The trace is
+flushed automatically at finalization unless `YAC_PAK_TRACE_AUTOFLUSH=0` is set.
+
+\subsection tracing_events_envvars Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `YAC_PAK_TRACE` | Enable tracing (0 or 1) | 0 |
+| `YAC_PAK_TRACE_LEVEL` | Coupling trace level (currently only level 1) | 0 |
+| `YAC_PAK_TRACE_SETUP` | Record setup-phase events (0 or 1) | 0 |
+| `YAC_PAK_TRACE_CAPACITY` | Event buffer size per rank. Buffer grows automatically. | 4096 |
+| `YAC_PAK_TRACE_DIR` | Output directory path (see note below) | auto-generated |
+| `YAC_PAK_TRACE_STRIDE` | Only ranks where `rank % stride == 0` write. Capped to component size. | 1 |
+| `YAC_PAK_TRACE_FLUSH_TIME` | Include flush duration in metadata (0 or 1) | 1 |
+| `YAC_PAK_TRACE_AUTOFLUSH` | Flush traces automatically at finalize (0 or 1) | 1 |
+
+\par Note on YAC_PAK_TRACE_DIR
+If not set, the directory name is auto-generated as
+`traces_YYYYMMDD_HHMMSS_N<size>_v<VERSION>/` where `<size>` is the total
+number of MPI processes and `<VERSION>` is the YAC PAK version (both set
+automatically). If the directory (set by the user) already exists, a numeric suffix
+(`_1`, `_2`, ...) is appended to avoid overwriting previous traces.
+
+\subsection tracing_events_output Output Files
+
+Each participating rank writes a CSV file:
+
+```
+traces_20260529_143022_N128_v0.1.0/
+├── atmo_r0.csv
+├── atmo_r1.csv
+├── ...
+├── ocean_r124.csv
+├── ...
+└── trace_metadata.json
+```
+
+\subsubsection tracing_csv_format CSV Format (tab-delimited)
+
+```
+# yac_pak_version=v0.1.0
+# wtime_ref=2.345678901
+# epoch_ref=1776695412.345678901
+# flush_duration_s=0.012345
+# trace_stride=1
+rank  field  component  grid  type  put_idx        datetime     action     tstart      tend    duration
+0     temp   atmo      icogrid PUT   -1     2026-04-20T14:30:22   2     10.123456789  10.153456789  0.030000000
+0     temp   atmo      icogrid GET   -1     2026-04-20T14:30:52   2     10.521234567  11.521246912  1.000012345
+```
+
+\subsubsection tracing_csv_columns Column Descriptions
+
+- `rank`: MPI rank
+- `field`: Field name
+- `component`: Component name
+- `grid`: Grid name
+- `type`: Event type (`PUT`, `GET`, `AGET`, `INIT`, `DEF_COMP`, `SYNC_DEF`, `ENDDEF`, `FINALIZE`)
+- `put_idx`: Put index for source operations (currently always -1; will be implemented when multiple puts need to be distinguished)
+- `datetime`: ISO 8601 datetime of the coupling step
+- `action`: Coupling action (0=NONE, 1=REDUCTION, 2=COUPLING, 3=RESTART, -1=unknown/setup phase)
+- `tstart`, `tend`: Start and end timestamps (`MPI_Wtime()`)
+- `duration`: Event duration in seconds
+
+\subsubsection tracing_metadata Metadata File (trace_metadata.json)
+
+Written by rank 0 alongside the CSV files:
+
+```json
+{
+  "yac_pak_version": "v0.1.0",
+  "yac_version": "v3.15.0",
+  "mpi_size": 128,
+  "trace_stride": 1,
+  "init_epoch_sec": 1776695412.345678901,
+  "wtime_ref_rank0": 2.345678901,
+  "flush_duration_s_rank0": 0.012345
+}
+```
+
+- `yac_pak_version`: YAC PAK version
+- `yac_version`: YAC version
+- `mpi_size`: Total number of MPI processes in the communicator
+- `trace_stride`: Stride used for rank filtering (only every N-th rank writes)
+- `init_epoch_sec`: Unix epoch timestamp (seconds since 1970-01-01) at trace initialization
+- `wtime_ref_rank0`: `MPI_Wtime()` value on rank 0 at trace initialization (all `tstart`/`tend` values in the CSV are relative to the same `MPI_Wtime()` clock)
+- `flush_duration_s_rank0`: Time in seconds rank 0 spent writing the CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
+
+\subsection tracing_events_stride Reducing Output Volume
+
+For large runs, use `YAC_PAK_TRACE_STRIDE` to limit output:
+
+```sh
+# Write only every 8th rank (0, 8, 16, ...)
+export YAC_PAK_TRACE_STRIDE=8
+```
+
+The stride is automatically capped to the component size, so small components
+with fewer ranks than the stride value will not lose data. Rank 0 always writes
+to ensure critical metadata is captured.
+
+
+\subsection key_functions Key Functions (Low-Level API)
+
+The following functions are used internally by the MCI layer. They are only
+relevant for users who embed YAC PAK without the MCI (e.g., in custom
+tooling).
+
+- \ref yac_pak_new() - Allocate a new YAC PAK instance for a given communicator
+- \ref yac_pak_delete() - Destroy YAC PAK instance (auto-flushes pending traces unless `YAC_PAK_TRACE_AUTOFLUSH=0`)
+- \ref yac_pak_enable_trace() - Enable event tracing (reads env vars)
+- \ref yac_pak_trace_is_enabled() / \ref yac_pak_setup_trace_is_enabled() - Query tracing status
+- \ref yac_pak_trace_start_ex() / \ref yac_pak_trace_start_setup() / \ref yac_pak_trace_stop() - Record traces events
+- \ref yac_pak_flush_trace() - Explicitly write buffered traces to disk
+
+All functions accept `NULL` safely (no-op), so call sites do not need to
+check whether tracing is active.
+
+*/

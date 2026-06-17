@@ -8,6 +8,7 @@
 #include "utils_mci.h"
 #include "utils_common.h"
 #include "fields.h"
+#include "yac_pak.h"
 #include "interpolation/interpolation_exchange.h"
 #include "interpolation/interp_weights.h"
 #include "interpolation/interpolation_internal.h"
@@ -56,6 +57,9 @@ struct coupling_field {
       int use_raw_exchange;
     } get;
   } exchange_data;
+
+  /// Borrowed pointer to the YAC PAK object from the owning instance (may be NULL)
+  struct yac_pak * pak;
 };
 
 struct coupling_field *
@@ -74,6 +78,7 @@ yac_coupling_field_new(char const * field_name, char const * component_name,
   cpl_field->collection_size   = collection_size;
   cpl_field->timestep          = xstrdup(timestep);
   cpl_field->exchange_type     = NOTHING;
+  cpl_field->pak               = NULL;
 
   if (num_interp_fields != 0) {
 
@@ -830,4 +835,18 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
   free(cpl_field->interp_fields);
   free(cpl_field->timestep);
   free(cpl_field);
+}
+
+struct yac_pak * yac_coupling_field_get_pak(
+  struct coupling_field * cpl_field) {
+
+  return cpl_field ? cpl_field->pak : NULL;
+}
+
+void yac_coupling_field_set_pak(
+  struct coupling_field * cpl_field, struct yac_pak * pak) {
+
+  if (cpl_field) {
+    cpl_field->pak = pak;
+  }
 }

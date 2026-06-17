@@ -7,7 +7,7 @@ includedir=@includedir@
 cc=@CC@
 yac_cflags=-I${includedir}
 cflags=${yac_cflags} @MPI_CFLAGS@
-yac_clibs=-L${libdir} -lyac_mci
+yac_clibs=-L${libdir} -lyac_mci -lyac_pak
 clibs=${yac_clibs} @LDFLAGS@ @OPENMP_CFLAGS@ @YAC_MTIME_PKGCONF_CLIBS@ @FYAML_CLIBS@ @MPI_CLIBS@ @LIBS@
 
 # Custom variables (Fortran interface):

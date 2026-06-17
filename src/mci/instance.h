@@ -16,6 +16,7 @@
 
 struct yac_collection_selection;
 struct yac_instance;
+struct yac_pak;
 /**
  * Constructor for a YAC instance.
  * @param[in] comm          MPI communicator that contains the processes of
@@ -246,5 +247,20 @@ int yac_instance_get_comp_rank(
 
 struct coupling_field* yac_instance_get_field(struct yac_instance * instance,
   const char * comp_name, const char* grid_name, const char * field_name);
+
+/**
+ * Returns the YAC PAK object owned by this instance (may be NULL)
+ * @param[in] instance YAC instance
+ * @return YAC PAK object pointer, or NULL if tracing is disabled
+ */
+struct yac_pak * yac_instance_get_pak(struct yac_instance * instance);
+
+/**
+ * Sets the YAC PAK object for this instance (takes ownership)
+ * @param[in] instance YAC instance
+ * @param[in] pak      YAC PAK object (ownership transferred to instance)
+ */
+void yac_instance_set_pak(
+  struct yac_instance * instance, struct yac_pak * pak);
 
 #endif // INSTANCE_H

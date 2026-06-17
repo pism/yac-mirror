@@ -259,7 +259,7 @@ include(CMakePackageConfigHelpers)
 
 # Install libraries
 install(
-  TARGETS yac_core yac_utils
+  TARGETS yac_core yac_pak yac_utils
   EXPORT yac_targets
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}

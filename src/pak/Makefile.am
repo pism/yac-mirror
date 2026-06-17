@@ -1,0 +1,36 @@
+lib_LIBRARIES = libyac_pak.a
+
+libyac_pak_a_SOURCES = \
+    yac_pak.c \
+    yac_pak.h
+
+include_HEADERS = \
+    yac_pak.h
+
+AM_CPPFLAGS = \
+    -I$(top_srcdir)/src/core \
+    -I$(top_builddir)/src
+
+AM_CFLAGS = \
+    $(PIC_CFLAGS) \
+    $(OPENMP_CFLAGS) \
+    $(MPI_CFLAGS)
+
+all_local =
+
+if ENABLE_DEPRECATED
+
+all_local += manifest.txt
+
+manifest.txt: $(libyac_pak_a_OBJECTS)
+	$(AM_V_GEN):;{ \
+	  for obj in $(libyac_pak_a_OBJECTS); do \
+	    echo "$(abs_builddir)/$$obj"; \
+	  done; \
+	} >$@
+
+MOSTLYCLEANFILES = manifest.txt
+
+endif ENABLE_DEPRECATED
+
+all-local: $(all_local)

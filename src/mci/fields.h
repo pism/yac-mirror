@@ -20,6 +20,7 @@ enum yac_field_exchange_type {
 
 struct coupling_field;
 struct yac_interpolation;
+struct yac_pak;
 
 // generation of a field
 
@@ -441,5 +442,20 @@ char* yac_coupling_field_get_datetime(
 // destruction of fields
 void yac_coupling_field_delete(struct coupling_field * cpl_field);
 
-#endif // FIELDS_H
+/**
+ * Returns the borrowed YAC PAK object stored in this field (may be NULL)
+ * @param[in] cpl_field coupling field
+ * @return YAC PAK object pointer, or NULL if tracing is disabled
+ */
+struct yac_pak * yac_coupling_field_get_pak(
+  struct coupling_field * cpl_field);
 
+/**
+ * Sets the borrowed YAC PAK pointer for this field
+ * @param[in] cpl_field coupling field
+ * @param[in] pak       YAC PAK object pointer (may be NULL)
+ */
+void yac_coupling_field_set_pak(
+  struct coupling_field * cpl_field, struct yac_pak * pak);
+
+#endif // FIELDS_H

@@ -1173,6 +1173,7 @@ AC_CONFIG_FILES([
   src/core/interpolation/operators/Makefile
   src/core/ppm/Makefile
   src/mci/Makefile
+  src/pak/Makefile
   src/pkgconfig/Makefile
   src/pkgconfig/yac-core-uninstalled.pc
   src/pkgconfig/yac-core.pc
@@ -1186,10 +1187,17 @@ AC_CONFIG_FILES([
   tests/core/interpolation/operators/Makefile
   tests/mci/Makefile
   tests/mci/couple_config/Makefile
+  tests/pak/Makefile
   tests/python/Makefile
   tests/tools/Makefile
   tests/utils/Makefile
   tools/Makefile
 ])
+
+AC_CONFIG_FILES([
+  tests/pak/test_yac_pak_basic.sh
+  tests/pak/test_yac_pak_tracing.sh
+  tests/pak/test_yac_pak_mci.sh
+], [chmod a+x "$ac_file"])
 
 AC_OUTPUT

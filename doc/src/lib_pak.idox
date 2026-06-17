@@ -1,0 +1,6 @@
+YAC PAK (YAC Performance Analysis Kit) is a lightweight per-rank event tracing
+library for load imbalance analysis in coupled runs. It is built as a separate
+library (`libyac_pak.a`) and linked automatically by the MCI. Each YAC instance
+manages its own YAC PAK object internally.
+
+See \subpage yac_pak_tracing_guide "YAC PAK Tracing Guide" for details.

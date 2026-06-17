@@ -5,7 +5,7 @@ abs_top_builddir=@abs_top_builddir@
 cc=@CC@
 yac_cflags=-I${abs_top_srcdir}/src/mci
 cflags=${yac_cflags} @MPI_CFLAGS@
-yac_clibs=${abs_top_builddir}/src/mci/libyac_mci.a
+yac_clibs=${abs_top_builddir}/src/mci/libyac_mci.a ${abs_top_builddir}/src/pak/libyac_pak.a
 clibs=${yac_clibs} @LDFLAGS@ @OPENMP_CFLAGS@ @MTIME_CLIBS@ @FYAML_CLIBS@ @MPI_CLIBS@ @LIBS@
 
 # Custom variables (Fortran interface):

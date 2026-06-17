@@ -72,6 +72,7 @@ AM_CFLAGS = \
 LDADD_COMMON = \
     $(top_builddir)/tests/common/libtest.a \
     $(top_builddir)/src/mci/libyac_mci.a \
+    $(top_builddir)/src/pak/libyac_pak.a \
     $(top_builddir)/src/core/libyac_core.a \
     $(LAPACK_CLIBS) \
     $(MTIME_CLIBS) \

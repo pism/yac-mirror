@@ -21,6 +21,7 @@
 #include "fields.h"
 #include "component.h"
 #include "config_yaml.h"
+#include "yac_pak.h"
 #include "interpolation/interpolation_exchange.h"
 #include "interpolation/interpolation_internal.h"
 #include "interpolation/interpolation_gen_config_internal.h"
@@ -101,6 +102,9 @@ struct yac_instance {
 
   /// Current phase of this YAC instance
   enum yac_instance_phase phase;
+
+  /// YAC PAK object (NULL if tracing is disabled)
+  struct yac_pak * pak;
 };
 
 enum field_type {
@@ -1457,6 +1461,8 @@ struct yac_instance * yac_instance_new(MPI_Comm comm) {
 
   instance->phase = INSTANCE_DEFINITION;
 
+  instance->pak = NULL;
+
   return instance;
 }
 
@@ -1470,6 +1476,9 @@ void yac_instance_dummy_new(MPI_Comm comm) {
 void yac_instance_delete(struct yac_instance * instance) {
 
   if (instance == NULL) return;
+
+  yac_pak_delete(instance->pak);
+  instance->pak = NULL;
 
   yac_component_config_delete(instance->comp_config);
 
@@ -1489,6 +1498,19 @@ MPI_Comm yac_instance_get_comm(struct yac_instance * instance) {
   if (instance == NULL) return MPI_COMM_NULL;
 
   return instance->comm;
+}
+
+struct yac_pak * yac_instance_get_pak(struct yac_instance * instance) {
+
+  return instance ? instance->pak : NULL;
+}
+
+void yac_instance_set_pak(
+  struct yac_instance * instance, struct yac_pak * pak) {
+
+  if (instance) {
+    instance->pak = pak;
+  }
 }
 
 struct yac_couple_config * yac_instance_get_couple_config(
@@ -1615,6 +1637,8 @@ struct coupling_field * yac_instance_add_field(
     yac_coupling_field_new(
       field_name, comp_name, grid, interp_fields, num_interp_fields,
         collection_size, timestep);
+
+  yac_coupling_field_set_pak(cpl_field, instance->pak);
 
   instance->cpl_fields =
     xrealloc(

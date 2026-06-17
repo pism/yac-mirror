@@ -17,6 +17,7 @@
 #include "ensure_array_size.h"
 #include "event.h"
 #include "yac.h"
+#include "yac_pak.h"
 #include "mpi_handshake.h"
 #include "utils_mci.h"
 #include "version.h"
@@ -332,6 +333,80 @@ static void yac_invalidate_unique_id(int id) {
   pointer_lookup_table[id] = &yac_invalid_pointer_sentinel;
 }
 
+/* ----------- Tracing helper for coupling operations ----------- */
+/* -- YAC PAK tracing helpers, wrappers around yac_pak_trace_* -- */
+
+static int trace_coupling_start(int field_id,
+                             yac_pak_event_type_t type, int put_idx, int level) {
+  struct coupling_field *cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+
+  struct yac_pak *pak = yac_coupling_field_get_pak(cpl_field);
+  if (!pak) return -1;
+  if (!yac_pak_trace_is_enabled(pak)) return -1;
+
+  char const *name = yac_get_coupling_field_name(cpl_field);
+  char const *comp = yac_get_coupling_field_comp_name(cpl_field);
+  char const *grid = yac_basic_grid_get_name(
+    yac_coupling_field_get_basic_grid(cpl_field));
+
+  enum yac_field_exchange_type exchange_type =
+    yac_get_coupling_field_exchange_type(cpl_field);
+
+  char const *datetime_str = NULL;
+  int action = -1;
+  char datetime_buf[MAX_DATETIME_STR_LEN];
+
+  /* Only access event if field has proper exchange type.
+   * TODO: For PUT with multiple targets (num_puts > 1), currently
+   *       put_idx=0 is used. Each put_idx has its own event, which may
+   *       need per-put tracing in the future.
+   */
+  if (exchange_type == TARGET) {
+    struct event *event = yac_get_coupling_field_get_op_event(cpl_field);
+    yac_get_event_current_datetime(event, datetime_buf);
+    datetime_str = datetime_buf;
+    action = (int)yac_event_check(event);
+  } else if (exchange_type == SOURCE) {
+    struct event *event =
+      yac_get_coupling_field_put_op_event(cpl_field, 0);
+    yac_get_event_current_datetime(event, datetime_buf);
+    datetime_str = datetime_buf;
+    action = (int)yac_event_check(event);
+  }
+
+  return yac_pak_trace_start_ex(pak, name, comp, grid, type, put_idx,
+                                datetime_str, action, level);
+}
+
+/** Stop a trace event started by trace_coupling_start. */
+static void trace_coupling_stop(int field_id, int h_pak_trace) {
+  if (h_pak_trace < 0) return;
+  struct coupling_field *cpl_field =
+    yac_unique_id_to_pointer(field_id, "field_id");
+  struct yac_pak *pak = yac_coupling_field_get_pak(cpl_field);
+  yac_pak_trace_stop(pak, h_pak_trace);
+}
+
+/** Start a setup-phase trace event for the given instance. */
+static int trace_setup_start(
+  int yac_instance_id, char const *caller, yac_pak_event_type_t type) {
+  struct yac_instance *instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_pak *pak = yac_instance_get_pak(instance);
+  return yac_pak_setup_trace_is_enabled(pak)
+    ? yac_pak_trace_start_setup(pak, caller, type) : -1;
+}
+
+/** Stop a setup-phase trace event started by trace_setup_start. */
+static void trace_setup_stop(int yac_instance_id, int h_pak_trace) {
+  if (h_pak_trace < 0) return;
+  struct yac_instance *instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+  struct yac_pak *pak = yac_instance_get_pak(instance);
+  yac_pak_trace_stop(pak, h_pak_trace);
+}
+
 /* ---------------------------------------------------------------------- */
 
 /**
@@ -610,9 +685,20 @@ static int yac_init(MPI_Comm comm) {
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
   yac_instance_count++;
-  return
-    yac_pointer_to_unique_id(
-      yac_instance_new(comm));
+
+  struct yac_instance * instance = yac_instance_new(comm);
+
+  /* Auto-initialise tracing if YAC_PAK_TRACE=1 */
+  {
+    char const *env_trace = getenv("YAC_PAK_TRACE");
+    if (env_trace && atoi(env_trace) != 0) {
+      struct yac_pak *pak = yac_pak_new(comm);
+      yac_pak_enable_trace(pak, 0);
+      yac_instance_set_pak(instance, pak);
+    }
+  }
+
+  return yac_pointer_to_unique_id(instance);
 }
 
 int yac_cget_default_instance_id(){
@@ -627,7 +713,15 @@ int yac_cdefault_instance_defined(void) {
 void yac_cinit_comm_instance (
   MPI_Comm comm, int * yac_instance_id) {
 
+  double tstart = MPI_Wtime();
   *yac_instance_id = yac_init(comm);
+
+  struct yac_instance *instance =
+    yac_unique_id_to_pointer(*yac_instance_id, "yac_instance_id");
+  struct yac_pak *pak = yac_instance_get_pak(instance);
+  if (yac_pak_setup_trace_is_enabled(pak))
+    yac_pak_trace_record(
+      pak, "yac_init", NULL, NULL, YAC_PAK_EVENT_TYPE_INIT, tstart, MPI_Wtime());
 }
 
 void yac_cinit_comm_instance_f2c (
@@ -901,6 +995,7 @@ void yac_ccleanup () {
 /* ---------------------------------------------------------------------- */
 
 static void cleanup() {
+
   yac_mpi_finalize();
   yac_free_pointer_unique_lookup();
   yac_free_global_grids();
@@ -913,6 +1008,9 @@ static void cleanup() {
 
 void yac_cfinalize_instance(int yac_instance_id) {
 
+  /* Trace will be closed automatically inside yac_ccleanup_instance */
+trace_setup_start(yac_instance_id, "yac_finalize", YAC_PAK_EVENT_TYPE_FINALIZE);
+
   yac_ccleanup_instance_(yac_instance_id);
 
   /* cleanup close MPI */
@@ -921,6 +1019,10 @@ void yac_cfinalize_instance(int yac_instance_id) {
 }
 
 void yac_cfinalize () {
+
+  /* Trace will be closed automatically inside yac_ccleanup_instance */
+  if (default_instance_id_defined())
+    trace_setup_start(default_instance_id, "yac_finalize", YAC_PAK_EVENT_TYPE_FINALIZE);
 
   if (default_instance_id_defined())
     yac_ccleanup_instance_(default_instance_id);
@@ -1234,6 +1336,10 @@ void yac_cdef_comps_instance(
   // Registers all provided components as preliminary forward declarations.
   // Will cause an error if a component with the same name and instance has
   // already been defined (except for preliminary definitions).
+  char const *const label =
+    (num_comps > 0 && comp_names[0]) ? comp_names[0] : "yac_def_comp";
+  int const h_pak_trace =
+    trace_setup_start(yac_instance_id, label, YAC_PAK_EVENT_TYPE_DEF_COMP);
   for(int i = 0; i < num_comps; ++i) {
     yac_cpredef_comp_instance(yac_instance_id, comp_names[i], comp_ids + i);
   }
@@ -1260,6 +1366,7 @@ void yac_cdef_comps_instance(
   yac_instance_def_components(instance, all_comp_names, comp_counter);
 
   free(all_comp_names);
+  trace_setup_stop(yac_instance_id, h_pak_trace);
 }
 
 void yac_cdef_comps (
@@ -3259,7 +3366,9 @@ void yac_cget ( int const field_id,
                 int    *info,
                 int    *ierr ) {
 
+  int h_pak_trace = trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_GET, -1, 1);
   yac_get(field_id, collection_size, recv_field, 0, info, ierr);
+  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 void yac_cget_async ( int const field_id,
@@ -3268,8 +3377,9 @@ void yac_cget_async ( int const field_id,
                       int    *info,
                       int    *ierr ) {
 
-
+  int h_pak_trace = trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_AGET, -1, 1);
   yac_get(field_id, collection_size, recv_field, 1, info, ierr);
+  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 /* ------- user interface routines for get operation with raw exchange ----- */
@@ -4221,9 +4331,10 @@ void yac_cput ( int const field_id,
                                                //           [nPointSets][Points]
                 int    *info,
                 int    *ierr ) {
-
+  int h_pak_trace = trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_PUT, -1, 1);
   yac_cput_frac(
     field_id, collection_size, send_field, NULL, info, ierr);
+  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -4875,8 +4986,11 @@ void yac_cexchange_raw ( int const send_field_id,
 /* ---------------------------------------------------------------------- */
 
 void yac_csync_def_instance ( int yac_instance_id ){
+  int const h_pak_trace =
+    trace_setup_start(yac_instance_id, "yac_sync_def", YAC_PAK_EVENT_TYPE_SYNC_DEF);
   yac_instance_sync_def(
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
+  trace_setup_stop(yac_instance_id, h_pak_trace);
 }
 
 void yac_csync_def ( void ){
@@ -4961,7 +5075,11 @@ void yac_cenddef_instance(int yac_instance_id) {
     }
   }
 
+
+  int const h_pak_trace =
+    trace_setup_start(yac_instance_id, "yac_enddef", YAC_PAK_EVENT_TYPE_ENDDEF);
   yac_instance_setup(instance, basic_grids, num_basic_grids);
+  trace_setup_stop(yac_instance_id, h_pak_trace);
 
   free(basic_grids);
 }
@@ -4989,7 +5107,6 @@ void yac_cenddef_and_emit_config_instance(
       basic_grids[num_basic_grids++] = global_grids[i]->grid;
     }
   }
-
   *config =
     yac_instance_setup_and_emit_config(
       instance, basic_grids, num_basic_grids, emit_flags);
