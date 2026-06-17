@@ -6025,11 +6025,11 @@ void yac_dist_grid_pair_get_vertex_neighbours(
       // get the vertex adjacent to the current vertex
       size_t neigh_vertex_idx =
         curr_cell_vertices[((vertex_idx + curr_cell_size) - 1)%curr_cell_size];
-      if ((vertex_mask != NULL) && (vertex_mask[neigh_vertex_idx]))
+      if ((vertex_mask == NULL) || (vertex_mask[neigh_vertex_idx]))
         temp_neigh_vertices[curr_num_neigh_vertices++] = neigh_vertex_idx;
       neigh_vertex_idx =
         curr_cell_vertices[(vertex_idx + 1)%curr_cell_size];
-      if ((vertex_mask != NULL) && (vertex_mask[neigh_vertex_idx]))
+      if ((vertex_mask == NULL) || (vertex_mask[neigh_vertex_idx]))
         temp_neigh_vertices[curr_num_neigh_vertices++] = neigh_vertex_idx;
     }
 
