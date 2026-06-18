@@ -2976,10 +2976,10 @@ static void add_field_data(
         (void*)yac_field_data_get_mask_data(field_data, i),
         new_count * sizeof(*mask));
     yac_field_data_set_mask_data(field_data, i, mask);
-    for (size_t i = 0, j = old_count; i < add_count; ++i, ++j) {
+    for (size_t j = 0, k = old_count; j < add_count; ++j, ++k) {
       size_t idx =
-        *(size_t*)((unsigned char*)reorder_idx + i * reorder_idx_size);
-      mask[j] = temp_mask[idx];
+        *(size_t*)((unsigned char*)reorder_idx + j * reorder_idx_size);
+      mask[k] = temp_mask[idx];
     }
   }
 
@@ -2990,12 +2990,12 @@ static void add_field_data(
         (void*)yac_field_data_get_coordinates_data(field_data, i),
         new_count * sizeof(*coordinates));
     yac_field_data_set_coordinates_data(field_data, i, coordinates);
-    for (size_t i = 0, j = old_count; i < add_count; ++i, ++j) {
+    for (size_t j = 0, k = old_count; j < add_count; ++j, ++k) {
       size_t idx =
-        *(size_t*)((unsigned char*)reorder_idx + i * reorder_idx_size);
-      coordinates[j][0] = temp_coordinates[idx][0];
-      coordinates[j][1] = temp_coordinates[idx][1];
-      coordinates[j][2] = temp_coordinates[idx][2];
+        *(size_t*)((unsigned char*)reorder_idx + j * reorder_idx_size);
+      coordinates[k][0] = temp_coordinates[idx][0];
+      coordinates[k][1] = temp_coordinates[idx][1];
+      coordinates[k][2] = temp_coordinates[idx][2];
     }
   }
 }
