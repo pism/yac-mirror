@@ -430,7 +430,7 @@ static void remove_duplicated_vertices(
   // sort vertices by grid id and global id, if available otherwise compare
   // coordinates
   qsort(vertices, *num_vertices, sizeof(*vertices), compare_dist_vertices);
-  // on GPU/NEC VE do seperate sorts for each criteria using radix sort
+  // on GPU/NEC VE do separate sorts for each criteria using radix sort
 
   size_t old_num_vertices = *num_vertices;
   size_t new_num_vertices = 0;
@@ -538,7 +538,7 @@ SCOREP_USER_REGION_BEGIN(
   *owners = new_owners;
   *num_owners = new_num_owners;
 
-  // check for duplicated verties
+  // check for duplicated vertices
   // (identified either by global id (if available) or coordinates)
   remove_duplicated_vertices(
     *vertices, num_vertices, *owners, *num_owners,
@@ -706,7 +706,7 @@ SCOREP_USER_REGION_BEGIN( splitting_region, "splitting data", SCOREP_USER_REGION
     }
   }
 
-  // reorder owners accoring to new vertex order
+  // reorder owners according to new vertex order
   ENSURE_ARRAY_SIZE(*reorder_idx, *reorder_idx_array_size, *num_owners);
   size_t * reorder_idx_ = *reorder_idx;
   for (size_t i = 0, k = 0; i < num_vertices_; ++i) {
@@ -841,7 +841,7 @@ static void inform_dist_vertex_owners(
   int **vertex_ranks[2], size_t * num_vertices, MPI_Comm comm) {
 
   // Here we assume that the vertices are sorted first by their grid index and
-  // second by global id/coordinate (depending on availablity).
+  // second by global id/coordinate (depending on availability).
   // Additionally, the vertices should contain no duplications.
 
   int comm_rank, comm_size;
