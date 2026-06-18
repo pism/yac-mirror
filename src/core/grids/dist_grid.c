@@ -34,7 +34,7 @@ static char const yac_dist_grid_dummy_name[] = "yac_dist_grid_dummy";
     (location == YAC_LOC_CELL) || \
     (location == YAC_LOC_CORNER) || \
     (location == YAC_LOC_EDGE), \
-    "ERROR(%s): \"%d\" is not a invalid location", \
+    "ERROR(%s): \"%d\" is not a valid location", \
     caller, (int)location)
 
 #define CHECK_GRID_NAME(caller, GRID_NAME) \
