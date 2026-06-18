@@ -647,12 +647,6 @@ SCOREP_USER_REGION_BEGIN( splitting_region, "splitting data", SCOREP_USER_REGION
   ENSURE_ARRAY_SIZE(*list_flag_, *list_flag_array_size, *num_vertices);
   int * list_flag = *list_flag_;
 
-  // angle between a vertex coord and the great circle plane:
-  // acos(dot(gc_norm_vector, vertex_coord)) = angle(gc_norm_vector, vertex_coord)
-  // acos(dot(gc_norm_vector, vertex_coord)) - PI/2 = angle(gc_plane, vertex_coord)
-  // dot <= 0.0    -> U list
-  // dot >  0.0    -> T list
-
   // compute for each vertex the list it belongs to
   struct dist_vertex * vertices_ = *vertices;
   size_t num_vertices_ = *num_vertices;
@@ -660,13 +654,8 @@ SCOREP_USER_REGION_BEGIN( splitting_region, "splitting data", SCOREP_USER_REGION
   {
     YAC_OMP_FOR
     for (size_t i = 0; i < num_vertices_; ++i) {
-      double * curr_coordinates_xyz = vertices_[i].coord;
-      double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
-                   curr_coordinates_xyz[1] * gc_norm_vector[1] +
-                   curr_coordinates_xyz[2] * gc_norm_vector[2];
-
-      // if (angle >= M_PI_2)
-      list_flag[i] = dot <= 0.0;
+      list_flag[i] =
+        determine_list_type(gc_norm_vector, vertices_[i].coord) == U_LIST;
     }
   }
   size_t U_size = 0, T_size = 0;
@@ -1122,15 +1111,12 @@ static void yac_proc_sphere_part_do_point_search_recursive(
   size_t * search_idx, size_t * temp_search_idx, int * flag,
   size_t count, int * ranks) {
 
+  // Determine for each search point whether it belongs to the U or T list of
+  // the current node.
   for (size_t i = 0; i < count; ++i) {
-
-    // compute cos angle between current search point and norm vector
-    double dot = search_coords[search_idx[i]][0] * node->gc_norm_vector[0] +
-                 search_coords[search_idx[i]][1] * node->gc_norm_vector[1] +
-                 search_coords[search_idx[i]][2] * node->gc_norm_vector[2];
-
-    // if (angle >= M_PI_2)
-    flag[i] = (dot <= 0.0);
+    flag[i] =
+      determine_list_type(
+        node->gc_norm_vector, search_coords[search_idx[i]]) == U_LIST;
   }
 
   size_t u_size = 0, t_size = 0;
@@ -1191,13 +1177,8 @@ void yac_proc_sphere_part_do_point_search(
 
       while (1) {
 
-        // compute cos angle between current search point and norm vector
-        double dot = curr_coord[0] * curr_node->gc_norm_vector[0] +
-                     curr_coord[1] * curr_node->gc_norm_vector[1] +
-                     curr_coord[2] * curr_node->gc_norm_vector[2];
-
-        // if (angle >= M_PI_2)
-        if (dot <= 0.0) {
+        if (determine_list_type(
+              curr_node->gc_norm_vector, curr_coord) == U_LIST) {
           if (curr_node->U.is_leaf) {
             ranks[i] = curr_node->U.data.rank;
             break;
@@ -1205,7 +1186,6 @@ void yac_proc_sphere_part_do_point_search(
             curr_node = curr_node->U.data.node;
             continue;
           }
-        // if (angle < M_PI_2)
         } else {
           if (curr_node->T.is_leaf) {
             ranks[i] = curr_node->T.data.rank;
