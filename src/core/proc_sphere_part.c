@@ -1205,9 +1205,7 @@ static void bnd_circle_search(
   struct proc_sphere_part_node * node, struct bounding_circle bnd_circle,
   int * ranks, int * rank_count) {
 
-  double dot = bnd_circle.base_vector[0] * node->gc_norm_vector[0] +
-               bnd_circle.base_vector[1] * node->gc_norm_vector[1] +
-               bnd_circle.base_vector[2] * node->gc_norm_vector[2];
+  double dot = dotproduct_eft(bnd_circle.base_vector, node->gc_norm_vector);
 
   // angle < M_PI_2 + bnd_circle.inc_angle
   if (dot > - bnd_circle.inc_angle.sin) {
