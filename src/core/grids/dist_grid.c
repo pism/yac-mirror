@@ -3859,7 +3859,7 @@ void yac_dist_grid_pair_do_point_search_(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  int * ranks = xmalloc(count * sizeof(ranks));
+  int * ranks = xmalloc(count * sizeof(*ranks));
 
   //----------------------------------------------------
   // match search points with YAC internal decomposition
