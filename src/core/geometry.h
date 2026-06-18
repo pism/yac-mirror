@@ -428,6 +428,21 @@ static inline void crossproduct_d (
 }
 
 /**
+ * Computes the dot product of two vectors with error compensation using
+ * error-free transformation (EFT)
+ */
+static inline double dotproduct_eft(double const a[], double const b[]) {
+  double accu = 0.0, err = 0.0;
+  accu_product_eft(a[0], b[0], &accu, &err);
+  accu_product_eft(a[1], b[1], &accu, &err);
+  accu_product_eft(a[2], b[2], &accu, &err);
+
+  double result, result_err;
+  sum_eft(accu, -err, &result, &result_err);
+  return result + result_err;
+}
+
+/**
  * computes the great circle distance in rad for two points given in
  * xyz coordinates
  *
