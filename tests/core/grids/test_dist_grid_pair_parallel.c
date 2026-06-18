@@ -32,6 +32,7 @@ static void utest_single_proc_basic_grid_data(MPI_Comm comm);
 static void utest_single_proc_hanging_edge(MPI_Comm comm);
 static void utest_single_proc_duplicated_cell(MPI_Comm comm);
 static void utest_edge_to_cell_pole(MPI_Comm comm);
+static void utest_get_vertex_neighbours(MPI_Comm comm);
 
 int main(int argc, char** argv) {
 
@@ -156,6 +157,13 @@ int main(int argc, char** argv) {
     MPI_Comm comm;
     MPI_Comm_dup(MPI_COMM_WORLD, &comm);
     utest_edge_to_cell_pole(comm);
+    MPI_Comm_free(&comm);
+  }
+
+  { // test routine yac_dist_grid_pair_get_vertex_neighbours
+    MPI_Comm comm;
+    MPI_Comm_dup(MPI_COMM_WORLD, &comm);
+    utest_get_vertex_neighbours(comm);
     MPI_Comm_free(&comm);
   }
 
@@ -1364,4 +1372,250 @@ static void utest_check_dist_owner(
         PUT_ERR("ERROR in yac_dist_grid_pair_determine_dist_owner");
     }
   }
+}
+
+static int yac_int_compare(const void * a_, const void * b_) {
+  yac_int a = *(const yac_int*)a_;
+  yac_int b = *(const yac_int*)b_;
+  return (a > b) - (a < b);
+}
+
+static void utest_get_vertex_neighbours(MPI_Comm comm) {
+
+  int comm_rank, comm_size;
+  MPI_Comm_rank(comm, &comm_rank);
+  MPI_Comm_size(comm, &comm_size);
+
+  // Create a regular 16x16 grid
+  // (only root defines it, other processes create an empty grid)
+  enum {NUM_CELLS_X = 16, NUM_CELLS_Y = 16};
+  double coordinates_x[NUM_CELLS_X + 1];
+  double coordinates_y[NUM_CELLS_Y + 1];
+  yac_int cell_ids[NUM_CELLS_X * NUM_CELLS_Y];
+  yac_int vertex_ids[(NUM_CELLS_X + 1) * (NUM_CELLS_Y + 1)];
+  size_t const num_cells[2] = {NUM_CELLS_X, NUM_CELLS_Y};
+  size_t const local_start[2] = {0, 0};
+  size_t const local_count[2] = {NUM_CELLS_X, NUM_CELLS_Y};
+  int const with_halo = 0;
+  int global_vertex_mask[NUM_CELLS_X + 1][NUM_CELLS_Y + 1];
+
+  for (int i = 0; i <= NUM_CELLS_X; ++i) coordinates_x[i] = i * YAC_RAD;
+  for (int i = 0; i <= NUM_CELLS_Y; ++i) coordinates_y[i] = i * YAC_RAD;
+  for (size_t i = 0; i < NUM_CELLS_X * NUM_CELLS_Y; ++i)
+    cell_ids[i] = (yac_int)i;
+  for (size_t i = 0; i < (NUM_CELLS_X + 1) * (NUM_CELLS_Y + 1); ++i)
+    vertex_ids[i] = (yac_int)i;
+
+  // make the lower left half triangle of the vertices as valid
+  for (int i = 0; i <= NUM_CELLS_X; ++i) {
+    for (int j = 0; j <= NUM_CELLS_Y; ++j) {
+      global_vertex_mask[i][j] = (i + j <= NUM_CELLS_X);
+    }
+  }
+
+  // Define a set of vertices to be tested
+  yac_int test_vertex_indices[] = {
+    0, // lower left corner
+    NUM_CELLS_X / 2, // middle of the lower edge
+    (2 * NUM_CELLS_X) / 3, // another point on the lower edge
+    NUM_CELLS_X, // lower right corner
+    (NUM_CELLS_X + 1) * (NUM_CELLS_Y / 2), // middle of the left edge
+    (NUM_CELLS_X + 1) * (NUM_CELLS_Y / 2) + NUM_CELLS_X / 2, // middle of the grid
+    (NUM_CELLS_X + 1) * (NUM_CELLS_Y / 2) + (3 * NUM_CELLS_X) / 2, // another point in the middle of the grid
+    (NUM_CELLS_X + 1) * (NUM_CELLS_Y / 2) + NUM_CELLS_X, // middle of the right edge
+    (NUM_CELLS_X + 1) * NUM_CELLS_Y, // upper left corner
+    (NUM_CELLS_X + 1) * NUM_CELLS_Y + NUM_CELLS_X / 2, // middle of the upper edge
+    (NUM_CELLS_X + 1) * NUM_CELLS_Y + (2 * NUM_CELLS_X) / 3, // another point on the upper edge
+    (NUM_CELLS_X + 1) * (NUM_CELLS_Y + 1) - 1 // upper right corner
+  };
+  enum {
+    NUM_TEST_VERTICES =
+    sizeof(test_vertex_indices) / sizeof(test_vertex_indices[0])};
+
+  // Define the expected neighbours for each test vertex
+  int temp_ref_num_neighs[NUM_TEST_VERTICES] =
+    {2, 3, 3, 2, 3, 4, 4, 3, 2, 3, 3, 2};
+  enum {
+    BELOW = - (NUM_CELLS_X + 1),
+    LEFT = -1,
+    RIGHT = 1,
+    ABOVE = NUM_CELLS_X + 1
+  };
+  yac_int temp_ref_neighs[NUM_TEST_VERTICES][4] = {
+    // lower left corner
+    {test_vertex_indices[0] + RIGHT,
+     test_vertex_indices[0] + ABOVE},
+    // middle of the lower edge
+    {test_vertex_indices[1] + LEFT,
+     test_vertex_indices[1] + RIGHT,
+     test_vertex_indices[1] + ABOVE},
+    // another point on the lower edge
+    {test_vertex_indices[2] + LEFT,
+     test_vertex_indices[2] + RIGHT,
+     test_vertex_indices[2] + ABOVE},
+    // lower right corner
+    {test_vertex_indices[3] + LEFT,
+     test_vertex_indices[3] + ABOVE},
+    // middle of the left edge
+    {test_vertex_indices[4] + BELOW,
+     test_vertex_indices[4] + RIGHT,
+     test_vertex_indices[4] + ABOVE},
+    // middle of the grid
+    {test_vertex_indices[5] + BELOW,
+     test_vertex_indices[5] + LEFT,
+     test_vertex_indices[5] + RIGHT,
+     test_vertex_indices[5] + ABOVE},
+    // another point in the middle of the grid
+    {test_vertex_indices[6] + BELOW,
+     test_vertex_indices[6] + LEFT,
+     test_vertex_indices[6] + RIGHT,
+     test_vertex_indices[6] + ABOVE},
+    // middle of the right edge
+    {test_vertex_indices[7] + BELOW,
+     test_vertex_indices[7] + LEFT,
+     test_vertex_indices[7] + ABOVE},
+    // upper left corner
+    {test_vertex_indices[8] + BELOW,
+     test_vertex_indices[8] + RIGHT},
+    // middle of the upper edge
+    {test_vertex_indices[9] + BELOW,
+     test_vertex_indices[9] + LEFT,
+     test_vertex_indices[9] + RIGHT},
+    // another point on the upper edge
+    {test_vertex_indices[10] + BELOW,
+     test_vertex_indices[10] + LEFT,
+     test_vertex_indices[10] + RIGHT},
+    // upper right corner
+    {test_vertex_indices[11] + BELOW,
+     test_vertex_indices[11] + LEFT}
+  };
+
+  for (int with_vertex_mask = 0; with_vertex_mask <= 1; ++with_vertex_mask) {
+
+    char const * grid_name = "test_grid";
+    struct yac_basic_grid * test_grid, * empty_grid;
+
+    // Only the root process creates the grid, other processes create an
+    // empty grid
+    if (comm_rank == 0) {
+      struct yac_basic_grid_data grid_data =
+        yac_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start, local_count, with_halo);
+      memcpy(grid_data.cell_ids, cell_ids, sizeof(cell_ids));
+      memcpy(grid_data.vertex_ids, vertex_ids, sizeof(vertex_ids));
+      test_grid = yac_basic_grid_new(grid_name, grid_data);
+      if (with_vertex_mask) {
+        yac_basic_grid_add_mask(
+          test_grid, YAC_LOC_CORNER, (int const *)global_vertex_mask,
+          (NUM_CELLS_X + 1) * (NUM_CELLS_Y + 1), NULL);
+      }
+    } else {
+      test_grid = yac_basic_grid_empty_new(grid_name);
+    }
+    empty_grid = yac_basic_grid_empty_new("empty_grid");
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(test_grid, empty_grid, comm);
+
+    // Set up an interp field for vertices
+    struct yac_interp_field vertex_field =
+      {.location = YAC_LOC_CORNER,
+       .coordinates_idx = SIZE_MAX,
+       .masks_idx = with_vertex_mask ? 0 : SIZE_MAX};
+
+    // The grid is distributed according to YAC-internal decomposition,
+    // so we need to determine which of the test vertices are local to
+    // the current process
+    size_t local_test_vertices[NUM_TEST_VERTICES];
+    size_t num_local_test_vertices = 0;
+    struct yac_const_basic_grid_data * dist_basic_grid_data =
+      yac_dist_grid_get_basic_grid_data(
+        yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name));
+    for (size_t i = 0; i < NUM_TEST_VERTICES; ++i) {
+      for (size_t j = 0; j < dist_basic_grid_data->count[YAC_LOC_CORNER]; ++j) {
+        if (dist_basic_grid_data->ids[YAC_LOC_CORNER][j] ==
+            test_vertex_indices[i]) {
+          local_test_vertices[num_local_test_vertices++] = j;
+          break;
+        }
+      }
+    }
+
+    // Get the neighbours of the local test vertices
+    size_t * neigh_vertices;
+    int num_neigh_vertices[NUM_TEST_VERTICES];
+    yac_dist_grid_pair_get_vertex_neighbours(
+      grid_pair, grid_name, local_test_vertices, num_local_test_vertices,
+      &neigh_vertices, num_neigh_vertices, vertex_field);
+
+    // Generate reference data for the neighbours of the test vertices
+    yac_int ref_neighs[NUM_TEST_VERTICES][4];
+    int ref_num_neighs[NUM_TEST_VERTICES];
+    for (size_t i = 0; i < NUM_TEST_VERTICES; ++i) {
+      ref_num_neighs[i] = 0;
+      for (int j = 0; j < temp_ref_num_neighs[i]; ++j) {
+        if (!with_vertex_mask ||
+            ((int const *)global_vertex_mask)[temp_ref_neighs[i][j]]) {
+            ref_neighs[i][ref_num_neighs[i]++] = temp_ref_neighs[i][j];
+        }
+      }
+    }
+
+    // Check the results
+    for (size_t i = 0, offset = 0; i < num_local_test_vertices; ++i) {
+
+      // Extract the neighbours returned by yac_dist_grid_pair_get_vertex_neighbours
+      size_t vertex_idx = local_test_vertices[i];
+      yac_int vertex_id =
+        dist_basic_grid_data->ids[YAC_LOC_CORNER][vertex_idx];
+      int num_neigh = num_neigh_vertices[i];
+      size_t * neighs = neigh_vertices + offset;
+      offset += num_neigh;
+      yac_int neigh_ids[4];
+      for (int j = 0; j < num_neigh; ++j) {
+        neigh_ids[j] = dist_basic_grid_data->ids[YAC_LOC_CORNER][neighs[j]];
+      }
+
+      // Sort the neighbour ids for easier comparison
+      qsort(neigh_ids, num_neigh, sizeof(neigh_ids[0]), yac_int_compare);
+
+      size_t ref_vertex_idx = SIZE_MAX;
+      for (size_t j = 0; (j < NUM_TEST_VERTICES) &&
+          (ref_vertex_idx == SIZE_MAX); ++j) {
+        if (test_vertex_indices[j] == vertex_id) {
+          ref_vertex_idx = j;
+        }
+      }
+
+      if (ref_vertex_idx == SIZE_MAX) {
+        PUT_ERR(
+          "ERROR in yac_dist_grid_pair_get_vertex_neighbours: "
+          "unexpected vertex id");
+      } else {
+        // Compare the neighbours returned by
+        // yac_dist_grid_pair_get_vertex_neighbours with the expected neighbours
+        if (num_neigh != ref_num_neighs[ref_vertex_idx]) {
+          PUT_ERR(
+            "ERROR in yac_dist_grid_pair_get_vertex_neighbours: "
+            "wrong number of neighbours");
+        } else {
+          for (int j = 0; j < num_neigh; ++j) {
+            if (neigh_ids[j] != ref_neighs[ref_vertex_idx][j]) {
+              PUT_ERR(
+                "ERROR in yac_dist_grid_pair_get_vertex_neighbours: "
+                "wrong neighbour ids");
+            }
+          }
+        }
+      }
+    }
+
+    // Clean up
+    free(neigh_vertices);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(empty_grid);
+    yac_basic_grid_delete(test_grid);
+
+  } // with_vertex_mask
 }
