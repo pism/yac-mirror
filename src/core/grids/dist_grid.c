@@ -2619,41 +2619,50 @@ static void get_pack_sizes_cell(
   int * pack_sizes, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
   MPI_Comm comm) {
 
-  int pack_size_base_cell =
-    get_pack_size_base_cell(
+  // in this routine we compute the pack size in size_t in order to be able to
+  // detect pack sizes that exceed INT_MAX
+
+  size_t pack_size_base_cell =
+    (size_t)get_pack_size_base_cell(
       yac_field_data_set_get_field_data(
         dist_grid->field_data, YAC_LOC_CELL),
       bnd_circle_dt, comm);
-  int pack_size_base_vertex =
-    get_pack_size_base_vertex(
+  size_t pack_size_base_vertex =
+    (size_t)get_pack_size_base_vertex(
       yac_field_data_set_get_field_data(
         dist_grid->field_data, YAC_LOC_CORNER), comm);
-  int pack_size_base_edge =
-    get_pack_size_base_edge(
+  size_t pack_size_base_edge =
+    (size_t)get_pack_size_base_edge(
       yac_field_data_set_get_field_data(
         dist_grid->field_data, YAC_LOC_EDGE), comm);
 
   for (size_t i = 0; i < count; ++i) {
     size_t idx = (size_t)(pos[i]);
-    int num_vertices = dist_grid->num_vertices_per_cell[idx];
+    size_t num_vertices = (size_t)(dist_grid->num_vertices_per_cell[idx]);
     size_t * curr_vertices =
       dist_grid->cell_to_vertex + dist_grid->cell_to_vertex_offsets[idx];
     size_t * curr_edges =
       dist_grid->cell_to_edge + dist_grid->cell_to_edge_offsets[idx];
-    int pack_size =
+    size_t pack_size =
       pack_size_base_cell +
       num_vertices * (pack_size_base_vertex + pack_size_base_edge) +
-      yac_remote_point_infos_get_pack_size(
+      (size_t)yac_remote_point_infos_get_pack_size(
         dist_grid->owners[YAC_LOC_CELL] + idx, point_info_dt, comm);
-    for (int j = 0; j < num_vertices; ++j) {
+    for (size_t j = 0; j < num_vertices; ++j) {
       pack_size +=
-        yac_remote_point_infos_get_pack_size(
+        (size_t)yac_remote_point_infos_get_pack_size(
           dist_grid->owners[YAC_LOC_CORNER] + curr_vertices[j],
           point_info_dt, comm) +
-        yac_remote_point_infos_get_pack_size(
+        (size_t)yac_remote_point_infos_get_pack_size(
           dist_grid->owners[YAC_LOC_EDGE] + curr_edges[j], point_info_dt, comm);
     }
-    pack_sizes[i] = pack_size;
+    YAC_ASSERT(
+      pack_size <= (size_t)INT_MAX,
+      "ERROR(get_pack_sizes_cell): computed pack size exceeds INT_MAX, "
+      "which is not supported by MPI_Pack. Consider reducing the amount of "
+      "field data or the number of vertices per cell.")
+
+    pack_sizes[i] = (int)pack_size;
   }
 }
 
