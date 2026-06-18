@@ -747,8 +747,10 @@ SCOREP_USER_REGION_BEGIN(
   int split_rank =
     MIN(
       (int)MAX(
-        ((global_bucket_sizes[0] * (size_t)group_size +
-          global_num_vertices/2) / global_num_vertices), 1),
+        (((unsigned long long)global_bucket_sizes[0] *
+          (unsigned long long)group_size +
+          (unsigned long long)(global_num_vertices / 2)) /
+          (unsigned long long)global_num_vertices), 1),
       group_size - 1);
 
   // generate processor groups
@@ -1146,7 +1148,7 @@ static void yac_proc_sphere_part_do_point_search_recursive(
   }
 
   if (node->U.is_leaf) {
-    size_t rank = node->U.data.rank;;
+    size_t rank = node->U.data.rank;
     for (size_t i = 0; i < u_size; ++i) ranks[search_idx[i]] = rank;
   } else {
     yac_proc_sphere_part_do_point_search_recursive(
