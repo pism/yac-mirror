@@ -57,6 +57,11 @@ struct neigh_search_data {
   struct proc_sphere_part_node * node;
 };
 
+enum proc_sphere_part_list_type {
+  U_LIST = 0,
+  T_LIST = 1,
+};
+
 static int get_proc_sphere_part_node_data_pack_size(
   struct proc_sphere_part_node_data node_data, MPI_Comm comm);
 
@@ -524,6 +529,34 @@ SCOREP_USER_REGION_BEGIN(
 #ifdef SCOREP_USER_ENABLE
 SCOREP_USER_REGION_END( redist_data_region )
 #endif
+}
+
+/**
+ * Determine the list type (U or T) of a vertex based on its coordinates and
+ * the normal vector of the great circle plane.
+ *
+ * The angle between a vertex coordinate and the great circle plane is computed
+ * using the dot product of the normal vector and the vertex coordinate. The
+ * result of the dot product is the cosine of the angle between the normal
+ * vector and the vertex coordinate. How it is also the sine of the angle
+ * between the great circle plane and the vertex coordinate. Hence, if the dot
+ * product is less than or equal to zero, the vertex is on one side of the
+ * great circle plane (U list), otherwise it is on the other side (T list).
+ *
+ * The dot product is computed using the function dotproduct_eft, which
+ * provides an accurate result by using error-free transformations to
+ * reduce numerical errors in the computation. This is important to ensure
+ * that the classification of vertices into U and T lists is consistent and
+ * not affected by floating-point precision issues, especially when vertices
+ * are close to the great circle plane.
+ */
+static inline enum proc_sphere_part_list_type determine_list_type(
+  double const * restrict normalise_vector,
+  double const * restrict vertex_coord) {
+
+  return
+    (dotproduct_eft(normalise_vector, vertex_coord) <= 0.0)?
+      U_LIST : T_LIST;
 }
 
 static struct proc_sphere_part_node * generate_proc_sphere_part_node_recursive(
