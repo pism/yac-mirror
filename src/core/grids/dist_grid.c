@@ -486,6 +486,19 @@ static void generate_ce_ids(
   int * edge_ranks =
     rank_buffer + ((ids_available_global[0])?0:(num_cells));
 
+  // sets up buffers to be used for collective communication
+  // hint:
+  //   total_sdispls is intentially size "comm_size + 1"!
+  //   When generating this array, the first two entries are set to 0. Then
+  //   the (i+1)'th entry is set to the sum of the (i-1)'th entry and the
+  //   total_sendcounts[i-1] entry. This is contrary to the usual way of
+  //   generating displs arrays. However during packing of sent data, the
+  //   position of an element, whose receiving process is known as "rank", in
+  //   the sent buffer can be computed as:
+  //     pos = total_sdispls[rank]++;
+  //   After all elements have been packed, the contents of total_sdispls
+  //   are in the common state.
+  //
   size_t * size_t_buffer =
     xmalloc((8 * (size_t)comm_size + 1) * sizeof(*size_t_buffer));
   size_t * sendcounts = size_t_buffer + 0 * comm_size;
