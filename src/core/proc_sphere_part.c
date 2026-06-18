@@ -569,11 +569,11 @@ SCOREP_USER_REGION_END( redist_data_region )
  * are close to the great circle plane.
  */
 static inline enum proc_sphere_part_list_type determine_list_type(
-  double const * restrict normalise_vector,
+  double const * restrict gc_norm_vector,
   double const * restrict vertex_coord) {
 
   return
-    (dotproduct_eft(normalise_vector, vertex_coord) <= 0.0)?
+    (dotproduct_eft(gc_norm_vector, vertex_coord) <= 0.0)?
       U_LIST : T_LIST;
 }
 
