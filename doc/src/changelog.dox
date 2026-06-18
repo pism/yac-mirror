@@ -68,6 +68,10 @@
   could generate memory issues and faulty interpolation results in case no
   target mask was used
   ([merge request 585](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/585))
+- improves numerical robustness of internal decomposition, which should reduce
+  issues in case components used YAC builts with different compilers,
+  compiler versions, and/or optimization flags
+  ([merge request 587](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/587))
 
 
 \subsection yac_pak_version_0_1_0 YAC PAK Version 0.1.0 (experimental)
