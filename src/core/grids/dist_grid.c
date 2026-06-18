@@ -719,7 +719,7 @@ static void generate_ce_ids(
       xmalloc(num_cells * sizeof(*grid_data->cell_ids));
   if ((!ids_available_global[1]) && (num_edges > 0))
     grid_data->edge_ids =
-      xmalloc(num_edges * sizeof(grid_data->edge_ids));
+      xmalloc(num_edges * sizeof(*grid_data->edge_ids));
 
   // unpack generated global ids
   if (!ids_available_global[0])
