@@ -148,17 +148,12 @@ foreach(utils_file ${UTILS_FILES})
   endif()
 endforeach()
 
-# Installation Determine install destination - prefer SKBUILD_PLATLIB_DIR for
-# scikit-build-core
 if(DEFINED SKBUILD)
   # When built via pip/scikit-build-core
   set(PYTHON_INSTALL_DIR yac/)
 else()
-  # When built directly via CMake - install to
-  # prefix/lib/pythonX.Y/site-packages
-  set(PYTHON_INSTALL_DIR
-      lib/python${PYTHON_VERSION_MAJOR_MINOR}/site-packages/yac/
-  )
+  # If a venv is found by find_package(Python3) this points in the venv
+  set(PYTHON_INSTALL_DIR ${Python3_SITEARCH})
 endif()
 
 # Calculate RPATH for finding YAC libraries From:
