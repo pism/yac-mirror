@@ -5986,12 +5986,12 @@ void yac_dist_grid_pair_get_vertex_neighbours(
   // This call will make sure that all required cells are available locally. If
   // required, local grid information will be extended by communication with
   // other processes.
-  size_t * result_cells;
-  size_t * num_result_per_vertex =
-    xmalloc(count * sizeof(*num_result_per_vertex));
+  size_t * cell_of_vertex;
+  size_t * num_cells_per_vertex =
+    xmalloc(count * sizeof(*num_cells_per_vertex));
   get_dist_vertex_cells(
-    grid_pair, grid_name, vertices, count, &result_cells,
-    num_result_per_vertex, field);
+    grid_pair, grid_name, vertices, count, &cell_of_vertex,
+    num_cells_per_vertex, field);
 
   // compute the upper limit for the total number of neighbour vertices and
   // the maximum number of neighbour vertices per vertex
@@ -6001,40 +6001,46 @@ void yac_dist_grid_pair_get_vertex_neighbours(
     // maximum number of neighbour vertices per vertex is the number of cells
     // connected to this vertex plus one (in case the vertex is at an edge of
     // the grid)
-    total_num_neigh += num_result_per_vertex[i] + 1;
-    if (num_result_per_vertex[i] > max_num_neigh) {
-      max_num_neigh = num_result_per_vertex[i];
+    total_num_neigh += num_cells_per_vertex[i] + 1;
+    if (num_cells_per_vertex[i] > max_num_neigh) {
+      max_num_neigh = num_cells_per_vertex[i];
     }
   }
 
+  // Get vertex mask in case one is defined
   int const * vertex_mask = NULL;
   if (field.location == YAC_LOC_CORNER)
     vertex_mask = yac_dist_grid_get_field_mask(dist_grid, field);
 
+  // Allocate memory for the result and temporary arrays. Buffer is allocated
+  // to the maximum possible size.
   size_t * neigh_vertices =
     xmalloc(total_num_neigh * sizeof(*neigh_vertices));
   size_t * temp_neigh_vertices =
     xmalloc(2 * max_num_neigh * sizeof(*temp_neigh_vertices));
   total_num_neigh = 0;
 
-  // for all vertices
+  // For all vertices
   for (size_t i = 0, offset = 0; i < count; ++i) {
 
+    // Get the current vertex, connected cells, and number of connected cells.
     size_t curr_vertex = vertices[i];
-    size_t * curr_cells = result_cells + offset;
-    size_t curr_num_cells_per_vertex = num_result_per_vertex[i];
+    size_t * curr_cells_of_vertex = cell_of_vertex + offset;
+    size_t curr_num_cells_per_vertex = num_cells_per_vertex[i];
 
     size_t curr_num_neigh_vertices = 0;
 
-    // remove all cells that do not contain the current vertex
+    // For all cells connected to the current vertex
     for (size_t j = 0; j < curr_num_cells_per_vertex; ++j) {
 
-      size_t curr_cell = curr_cells[j];
+      // Get the current cell
+      size_t curr_cell = curr_cells_of_vertex[j];
       size_t * curr_cell_vertices =
         dist_grid->cell_to_vertex +
         dist_grid->cell_to_vertex_offsets[curr_cell];
       size_t curr_cell_size = dist_grid->num_vertices_per_cell[curr_cell];
 
+      // Locate the current vertex in the list of vertices of the current cell
       size_t vertex_idx = 0;
       for (; vertex_idx < curr_cell_size; ++vertex_idx)
         if (curr_cell_vertices[vertex_idx] == curr_vertex) break;
@@ -6045,7 +6051,8 @@ void yac_dist_grid_pair_get_vertex_neighbours(
         "internal error; cell %zu does not contain vertex %zu",
         curr_cell, curr_vertex)
 
-      // get the vertex adjacent to the current vertex
+      // Get the vertex adjacent to the current vertex
+      // (take mask into account if defined)
       size_t neigh_vertex_idx =
         curr_cell_vertices[((vertex_idx + curr_cell_size) - 1)%curr_cell_size];
       if ((vertex_mask == NULL) || (vertex_mask[neigh_vertex_idx]))
@@ -6056,6 +6063,8 @@ void yac_dist_grid_pair_get_vertex_neighbours(
         temp_neigh_vertices[curr_num_neigh_vertices++] = neigh_vertex_idx;
     }
 
+    // Make list of neighbour vertices unique by first sorting it and
+    // then removing duplicates.
     qsort(temp_neigh_vertices, curr_num_neigh_vertices,
           sizeof(*temp_neigh_vertices), compare_size_t);
     yac_remove_duplicates_size_t(
@@ -6063,6 +6072,8 @@ void yac_dist_grid_pair_get_vertex_neighbours(
     memcpy(neigh_vertices + total_num_neigh, temp_neigh_vertices,
            curr_num_neigh_vertices * sizeof(*neigh_vertices));
 
+    // Count total number of actual neighbour vertices and number of
+    // neighbour vertices for the current vertex
     total_num_neigh += curr_num_neigh_vertices;
     num_neighs_per_vertex[i] = curr_num_neigh_vertices;
 
@@ -6070,10 +6081,12 @@ void yac_dist_grid_pair_get_vertex_neighbours(
   }
   free(temp_neigh_vertices);
 
-  free(result_cells);
-  free(num_result_per_vertex);
+  free(cell_of_vertex);
+  free(num_cells_per_vertex);
 
-  *neigh_vertices_ = neigh_vertices;
+  // Reallocate result array to the actual size
+  *neigh_vertices_ =
+    xrealloc(neigh_vertices, total_num_neigh * sizeof(*neigh_vertices));
 }
 
 void yac_dist_grid_pair_get_corner_cells(
