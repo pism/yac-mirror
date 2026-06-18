@@ -6537,8 +6537,8 @@ void yac_dist_grid_pair_relocate_point_pairs(
     "ERROR(yac_dist_grid_pair_relocate_point_pairs): weights")
 
   // get the owner ranks for the reference points
-  int * ranks = xmalloc(count_ * sizeof(ranks));
-  size_t * reorder_idx = xmalloc(count_ * sizeof(reorder_idx));
+  int * ranks = xmalloc(count_ * sizeof(*ranks));
+  size_t * reorder_idx = xmalloc(count_ * sizeof(*reorder_idx));
   {
     char const * grid_name = (a_is_ref)?grid_name_a:grid_name_b;
     size_t * points = (a_is_ref)?*points_a:*points_b;
