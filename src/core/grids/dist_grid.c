@@ -5982,12 +5982,18 @@ void yac_dist_grid_pair_get_vertex_neighbours(
     grid_pair, grid_name, vertices, count, &result_cells,
     num_result_per_vertex, field);
 
+  // compute the upper limit for the total number of neighbour vertices and
+  // the maximum number of neighbour vertices per vertex
   size_t total_num_neigh = 0;
   size_t max_num_neigh = 0;
   for (size_t i = 0; i < count; ++i) {
-    total_num_neigh += num_result_per_vertex[i];
-    if (num_result_per_vertex[i] > max_num_neigh)
+    // maximum number of neighbour vertices per vertex is the number of cells
+    // connected to this vertex plus one (in case the vertex is at an edge of
+    // the grid)
+    total_num_neigh += num_result_per_vertex[i] + 1;
+    if (num_result_per_vertex[i] > max_num_neigh) {
       max_num_neigh = num_result_per_vertex[i];
+    }
   }
 
   int const * vertex_mask = NULL;
