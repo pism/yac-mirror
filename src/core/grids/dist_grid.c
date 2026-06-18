@@ -2331,6 +2331,11 @@ static void yac_dist_grid_free(struct yac_dist_grid grid) {
   free(grid.num_vertices_per_cell);
   free(grid.cell_to_vertex);
   free(grid.cell_to_vertex_offsets);
+  // usually cell_to_edge_offsets and cell_to_vertex_offsets point to the
+  // same array, so only free it once
+  if (grid.cell_to_vertex_offsets != grid.cell_to_edge_offsets) {
+    free(grid.cell_to_edge_offsets);
+  }
   free(grid.cell_to_edge);
   free(grid.cell_bnd_circles);
   free(grid.edge_type);
