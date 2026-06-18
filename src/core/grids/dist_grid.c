@@ -5883,8 +5883,8 @@ static void yac_dist_grid_pair_get_aux_grid_cells(
       YAC_ASSERT_F(
         vertex_idx != curr_cell_size,
         "ERROR(yac_dist_grid_pair_get_aux_grid_cells): "
-        "cell %zu does not contain vertex %zu", curr_cell, curr_vertex
-      )
+        "internal error; cell %zu does not contain vertex %zu",
+        curr_cell, curr_vertex)
 
       // get the vertex adjacent to the current vertex
       neigh_vertices[j][0] =
@@ -5981,6 +5981,11 @@ void yac_dist_grid_pair_get_vertex_neighbours(
   struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
 
+  // Gets all cells connected to the provided vertices and the respective
+  // number of cells per vertex.
+  // This call will make sure that all required cells are available locally. If
+  // required, local grid information will be extended by communication with
+  // other processes.
   size_t * result_cells;
   size_t * num_result_per_vertex =
     xmalloc(count * sizeof(*num_result_per_vertex));
@@ -6031,8 +6036,8 @@ void yac_dist_grid_pair_get_vertex_neighbours(
       YAC_ASSERT_F(
         vertex_idx != curr_cell_size,
         "ERROR(yac_dist_grid_pair_get_vertex_neighbours): "
-        "cell %zu does not contain vertex %zu", curr_cell, curr_vertex
-      )
+        "internal error; cell %zu does not contain vertex %zu",
+        curr_cell, curr_vertex)
 
       // get the vertex adjacent to the current vertex
       size_t neigh_vertex_idx =
