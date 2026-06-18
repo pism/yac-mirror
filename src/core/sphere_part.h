@@ -22,6 +22,9 @@
  * This tree structure allows to easily search all cells in the given data
  * set that overlaps with another given cell or point (set of cells or points).
  *
+ * Based on the Sphere Partitioning Algorithm, YAC also builds its internal
+ * process decomposition of the sphere (\ref yac_proc_sphere_part).
+ *
  * \section sphere_part_tree_gen Generation of tree structure
  * to partition a set of polygons on the sphere the following data structure can be constructed:
  * - c = center of sphere

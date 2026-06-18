@@ -37,17 +37,33 @@ struct comm_buffers {
   int * rdispls;
 };
 
+// forward declaration of the struct proc_sphere_part_node
 struct proc_sphere_part_node;
 
+/**
+ * @brief Data structure for the process sphere partition.
+ * @ingroup yac_proc_sphere_part
+ */
 struct proc_sphere_part_node_data {
   union {
+    //! pointer to the child node
+    //! (only valid if this is a inner node)
     struct proc_sphere_part_node * node;
+    //! rank of the process responsible for this part of the sphere
+    //! (only valid if this is a leaf node)
     int rank;
   } data;
-  int is_leaf;
+  int is_leaf; //!< 1 if this node is a leaf, 0 for inner nodes
 };
+
+/**
+ * @brief Inner node of the process sphere partition tree.
+ * @ingroup yac_proc_sphere_part
+ */
 struct proc_sphere_part_node {
+  //! Data of the two child nodes (U and T) of this node
   struct proc_sphere_part_node_data U, T;
+  //! Normal vector of the great circle dividing the two child nodes
   double gc_norm_vector[3];
 };
 
@@ -1388,9 +1404,11 @@ void yac_proc_sphere_part_get_neigh_ranks(
   uint64_t min_size, int * send_flags, int * recv_flags,
   int comm_rank, int comm_size) {
 
+  // For each node (not leaf) in the tree, determine the sum of the sizes of
+  // the leaves in its subtree.
+  // (number of nodes cannot exceed number of leaves/processes)
   uint64_t * inner_node_sizes =
     xcalloc((size_t)comm_size, sizeof(*inner_node_sizes));
-
   uint64_t * temp_inner_node_sizes = inner_node_sizes;
   determine_node_sizes(node, leaf_sizes, &temp_inner_node_sizes);
 
