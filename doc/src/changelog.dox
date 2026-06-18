@@ -61,6 +61,10 @@
       \ref yac_core::yac_basic_grid_check_coordinates_c
     - associated Python interfaces: \n
       \ref src.core.BasicGrid.check_coordinates
+- fixes bug in routine \ref yac_dist_grid_pair_get_vertex_neighbours, which
+  could generate memory issues and faulty interpolation results in case no
+  target mask was used
+  ([merge request 585](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/585))
 
 
 \subsection yac_pak_version_0_1_0 YAC PAK Version 0.1.0 (experimental)
