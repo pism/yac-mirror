@@ -1044,19 +1044,18 @@ static void generate_vertex_to_edge(
   }
 
   size_t * vertex_edges_offsets =
-    xmalloc((num_vertices + 1) * sizeof(*vertex_edges_offsets));
+    xmalloc(num_vertices * sizeof(*vertex_edges_offsets));
 
-  vertex_edges_offsets[0] = 0;
   for (size_t i = 0, offset = 0; i < num_vertices; ++i) {
-    vertex_edges_offsets[i + 1] = offset;
+    vertex_edges_offsets[i] = offset;
     offset += (size_t)(num_edges_per_vertex[i]);
   }
 
   for (size_t i = 0; i < num_edges; ++i) {
     for (int j = 0; j < 2; ++j) {
       size_t curr_vertex = edge_to_vertex[i][j];
-      vertex_to_edge[vertex_edges_offsets[curr_vertex+1]] = i;
-      vertex_edges_offsets[curr_vertex+1]++;
+      vertex_to_edge[vertex_edges_offsets[curr_vertex]] = i;
+      vertex_edges_offsets[curr_vertex]++;
     }
   }
 
