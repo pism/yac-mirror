@@ -150,10 +150,10 @@ endforeach()
 
 if(DEFINED SKBUILD)
   # When built via pip/scikit-build-core
-  set(PYTHON_INSTALL_DIR yac/)
+  set(PYTHON_INSTALL_DIR yac)
 else()
   # If a venv is found by find_package(Python3) this points in the venv
-  set(PYTHON_INSTALL_DIR ${Python3_SITEARCH}yac/)
+  set(PYTHON_INSTALL_DIR ${Python3_SITEARCH}/yac)
 endif()
 
 # Calculate RPATH for finding YAC libraries From:
