@@ -1062,7 +1062,7 @@ void yac_cdef_datetime ( const char * start_datetime,
 
 void yac_cdef_calendar ( int calendar ) {
 
-  yac_instance_def_calendar(calendar, "MCI calendar definition");
+  yac_instance_def_calendar(calendar, "MCI calendar definition (def_calendar)");
 }
 
 int yac_cget_calendar ( ) {
