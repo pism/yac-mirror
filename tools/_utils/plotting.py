@@ -590,7 +590,9 @@ def load_grid(filenames, grid_name, loc, ranks=None):
 
                 if loc == "CELL":
                     coords = np.stack([gf[f"{grid_name}.lon"][rnk_mask], gf[f"{grid_name}.lat"][rnk_mask]])
-                    ids = np.asarray(gf[f"{grid_name}.gid"][rnk_mask])
+                    gid_var_name = f"{grid_name}.gid"
+                    assert gid_var_name in gf.variables, "Cannot load global cell indices."
+                    ids = np.asarray(gf[gid_var_name][rnk_mask])
                     mask_var_name = f"{grid_name}.cmk"
                     if mask_var_name in gf.variables:
                         core_mask = np.asarray(gf[mask_var_name][rnk_mask]).astype(bool)
@@ -605,7 +607,9 @@ def load_grid(filenames, grid_name, loc, ranks=None):
                     return corner_coords, coords, ids, core_mask
 
                 elif loc == "CORNER":
-                    ids = np.asarray(gf[f"{grid_name}.vgid"][rnk_mask])
+                    vgid_var_name = f"{grid_name}.vgid"
+                    assert vgid_var_name in gf.variables, "Cannot load global corner indices"
+                    ids = np.asarray(gf[vgid_var_name][rnk_mask])
                     logger.info(f"{ids.shape=}")
                     ids, idx = np.unique(ids, return_index=True)
                     mask_var_name = f"{grid_name}.vcmk"
