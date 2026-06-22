@@ -1062,19 +1062,7 @@ void yac_cdef_datetime ( const char * start_datetime,
 
 void yac_cdef_calendar ( int calendar ) {
 
-  YAC_ASSERT(
-    (calendar == YAC_PROLEPTIC_GREGORIAN) ||
-    (calendar == YAC_YEAR_OF_360_DAYS) ||
-    (calendar == YAC_YEAR_OF_365_DAYS),
-    "ERROR(yac_cdef_calendar): invalid calendar type")
-
-  calendarType curr_calendar = getCalendarType();
-  YAC_ASSERT(
-    (curr_calendar == CALENDAR_NOT_SET) ||
-    (curr_calendar == (calendarType)calendar),
-    "ERROR(yac_cdef_calendar): inconsistent calendar definition")
-
-  initCalendar((calendarType)calendar);
+  yac_instance_def_calendar(calendar, "MCI calendar definition");
 }
 
 int yac_cget_calendar ( ) {

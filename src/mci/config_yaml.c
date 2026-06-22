@@ -1652,9 +1652,10 @@ static void yaml_parse_base_map_pair(
           value_node, base_key_name, yaml_filename);
       break;
     case (CALENDAR):
-      yac_cdef_calendar(
+      yac_instance_def_calendar(
         (int)yaml_parse_calendar_value(
-          value_node, base_key_name, yaml_filename));
+          value_node, base_key_name, yaml_filename),
+        "YAML coupling configuration file");
       break;
     case (TIMESTEP_UNIT): {
       enum yac_time_unit_type time_unit_ =

@@ -32,6 +32,7 @@
 #include "interpolation/interpolation_gen_config.h"
 #include "yac_mpi_internal.h"
 #include "collection_selection_internal.h"
+#include "instance.h"
 
 static size_t yac_couple_config_get_component_idx_unsafe(
   struct yac_couple_config const * couple_config, char const * component_name);
@@ -104,7 +105,7 @@ static void couple_config_sync_calendar(MPI_Comm comm) {
 
   // set calendar (if local process has already defined a calendar,
   // the definition is checked for consistency)
-  yac_cdef_calendar(calendar);
+  yac_instance_def_calendar(calendar, "coupling configuration synchronization");
 }
 
 void yac_couple_config_delete(struct yac_couple_config * couple_config) {

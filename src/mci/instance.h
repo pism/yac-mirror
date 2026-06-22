@@ -48,6 +48,18 @@ void yac_instance_delete(struct yac_instance * instance);
 MPI_Comm yac_instance_get_comm(struct yac_instance * instance);
 
 /**
+ * Definition of calendar type
+ *
+ * The definition is global for all instances. This function will set the
+ * calendar type, if it was unset before, or check that the provided calendar
+ * type is the same as the already set calendar type, if it was set before.
+ * @param[in] calendar_type calendar type to be set or checked
+ * @param[in] source        source of the calendar definition
+ */
+void yac_instance_def_calendar(
+  int calendar_type, char const * source);
+
+/**
  * Definition of job start and end datetime
  * @param[in] instance       YAC instance
  * @param[in] start_datetime calendar job start datetime

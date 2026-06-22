@@ -187,6 +187,13 @@ struct dist_flag {
   size_t idx;
 };
 
+DEF_NAME_TYPE_PAIRS(
+  calendar_type_table,
+  DEF_NAME_TYPE_PAIR(CALENDAR_NOT_SET, CALENDAR_NOT_SET),
+  DEF_NAME_TYPE_PAIR(PROLEPTIC_GREGORIAN, PROLEPTIC_GREGORIAN),
+  DEF_NAME_TYPE_PAIR(YEAR_OF_360_DAYS, YEAR_OF_360_DAYS),
+  DEF_NAME_TYPE_PAIR(YEAR_OF_365_DAYS, YEAR_OF_365_DAYS))
+
 static struct yac_basic_grid * get_basic_grid(
   const char * grid_name, struct yac_basic_grid ** grids, size_t num_grids,
   int * delete_flag) {
@@ -1526,6 +1533,38 @@ void yac_instance_set_couple_config(
   if (instance->couple_config == couple_config) return;
   yac_couple_config_delete(instance->couple_config);
   instance->couple_config = couple_config;
+}
+
+void yac_instance_def_calendar(int calendar_type, char const * source) {
+
+  char const * calendar_name =
+    yac_name_type_pair_get_name(
+      calendar_type_table, calendar_type_table_size, calendar_type);
+
+  YAC_ASSERT_F(
+    calendar_name, "ERROR(yac_instance_def_calendar): "
+    "%d is not a valid calendar type (provided by \"%s\")",
+    calendar_type, source);
+
+  YAC_ASSERT_F(
+    calendar_type != CALENDAR_NOT_SET,
+    "ERROR(yac_instance_def_calendar): "
+    "\"NOT_SET\" calendar type is not supported (provided by \"%s\")",
+    source);
+
+  calendarType curr_calendar_type = getCalendarType();
+  YAC_ASSERT_F(
+    (curr_calendar_type == CALENDAR_NOT_SET) ||
+    (curr_calendar_type == (calendarType)calendar_type),
+    "ERROR(yac_cdef_calendar): inconsistent calendar definition from \"%s\" "
+    "(previously defined calendar type \"%s\" is different "
+    "from the provided \"%s\")",
+    source,
+    yac_name_type_pair_get_name(
+      calendar_type_table, calendar_type_table_size, (int)curr_calendar_type),
+    calendar_name);
+
+  initCalendar((calendarType)calendar_type);
 }
 
 void yac_instance_def_datetime(
