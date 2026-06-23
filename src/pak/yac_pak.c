@@ -158,12 +158,22 @@ static int directory_exists(char const * path) {
 static char const * get_component_name_from_traces(
     struct yac_pak const * pak) {
   char const * comp_name = NULL;
-  for (size_t i = 0;
-       (i < pak->finished_count) && (comp_name == NULL); ++i)
+  char const * def_comp_fallback = NULL;
+  for (size_t i = 0; i < pak->finished_count; ++i) {
     if (pak->finished_events[i].info.component &&
-        pak->finished_events[i].info.component[0] != '\0')
+        pak->finished_events[i].info.component[0] != '\0') {
       comp_name = pak->finished_events[i].info.component;
-  return comp_name ? comp_name : "yac_pak_unknown";
+      break;
+    }
+    if (def_comp_fallback == NULL &&
+        pak->finished_events[i].info.type == YAC_PAK_EVENT_TYPE_DEF_COMP &&
+        pak->finished_events[i].info.field &&
+        pak->finished_events[i].info.field[0] != '\0')
+      def_comp_fallback = pak->finished_events[i].info.field;
+  }
+  return comp_name ? comp_name
+       : def_comp_fallback ? def_comp_fallback
+       : "yac_pak_unknown";
 }
 
 static void pak_make_trace_dir(char const * path) {
