@@ -65,7 +65,7 @@ cfg7 = InterpMethodConfig("spmap")
 cfg7.set_param("overwrite", [
     {
         "condition": {
-            "bounding_circle": {
+            "bounding_circle": {  # amazonas delta
                 "center": {
                     "lon": deg2rad(-50.0),
                     "lat": deg2rad(0.0),
@@ -77,7 +77,7 @@ cfg7.set_param("overwrite", [
     },
     {
         "condition": {
-            "bounding_circle": {
+            "bounding_circle": {  # north pole
                 "center": {
                     "lon": deg2rad(0.0),
                     "lat": deg2rad(90.0),
@@ -152,5 +152,15 @@ stack2.add_method("nnn",
                   max_search_distance=2.2
                   )
 stack2.add_method("spmap",
-                  overwrite=[{"spread_distance": 0.0002}],
+                  overwrite=[{
+                      "condition": {
+                          "bounding_circle": {  # amazonas delta
+                              "center": {
+                                  "lon": deg2rad(-50.0),
+                                  "lat": deg2rad(0.0),
+                              },
+                              "radius": deg2rad(4.0),
+                          }
+                      },
+                      "spread_distance": 0.0002}],
                   )
