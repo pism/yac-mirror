@@ -119,11 +119,9 @@ int yac_param_set_scalar(
   struct yac_param *param, const char *value_str) {
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");
-  YAC_ASSERT_F(param->vtable && param->vtable->set_scalar,
-    "ERROR(yac_param_set_scalar): "
-    "vtable or set_scalar is NULL for parameter '%s'",
-    (param->vtable && param->vtable->get_name) ?
-      yac_param_get_name(param) : "(unknown)");
+  YAC_PARAM_ASSERT(
+    param->vtable && param->vtable->set_scalar,
+    "string-based setter not supported by this parameter");
   return param->vtable->set_scalar(param, value_str);
 }
 
@@ -132,11 +130,9 @@ int yac_param_get_scalar(
   if (!param && buf && buflen) buf[0] = '\0';
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");
-  YAC_ASSERT_F(param->vtable && param->vtable->get_scalar,
-    "ERROR(yac_param_get_scalar): "
-    "vtable or get_scalar is NULL for parameter '%s'",
-    (param->vtable && param->vtable->get_name) ?
-      yac_param_get_name(param) : "(unknown)");
+  YAC_PARAM_ASSERT(
+    param->vtable && param->vtable->get_scalar,
+    "string-based getter not supported by this parameter");
   return param->vtable->get_scalar(param, buf, buflen);
 }
 
@@ -145,7 +141,7 @@ int yac_param_set_scalar_int(struct yac_param *param, int value) {
     param, "unsupported operation for empty parameter");
   YAC_PARAM_ASSERT(
     param->vtable && param->vtable->set_scalar_int,
-    "not supported by this parameter");
+    "integer-based setter not supported by this parameter");
   return param->vtable->set_scalar_int(param, value);
 }
 
@@ -154,7 +150,7 @@ int yac_param_set_scalar_dble(struct yac_param *param, double value) {
     param, "unsupported operation for empty parameter");
   YAC_PARAM_ASSERT(
     param->vtable && param->vtable->set_scalar_dble,
-    "not supported by this parameter");
+    "double-based setter not supported by this parameter");
   return param->vtable->set_scalar_dble(param, value);
 }
 
@@ -163,7 +159,7 @@ int yac_param_get_scalar_int(const struct yac_param *param, int *value) {
     param, "unsupported operation for empty parameter");
   YAC_PARAM_ASSERT(
     param->vtable && param->vtable->get_scalar_int,
-    "not supported by this parameter");
+    "integer-based getter not supported by this parameter");
   return param->vtable->get_scalar_int(param, value);
 }
 
@@ -172,7 +168,7 @@ int yac_param_get_scalar_dble(const struct yac_param *param, double *value) {
     param, "unsupported operation for empty parameter");
   YAC_PARAM_ASSERT(
     param->vtable && param->vtable->get_scalar_dble,
-    "not supported by this parameter");
+    "double-based getter not supported by this parameter");
   return param->vtable->get_scalar_dble(param, value);
 }
 
