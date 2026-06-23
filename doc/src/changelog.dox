@@ -47,6 +47,9 @@
     - associated Python interfaces: \n
       \ref yac.YAC.set_coordinates_check \n
       \ref yac.YAC.set_coordinates_mismatch_is_fatal
+- fix installation path for the python bindings (if not installed
+  with scikit-build / pip)
+  ([merge request 586](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/586))
 
 \subsection core_version_1_1_0 Core-Version 1.1.0
 
