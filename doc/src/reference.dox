@@ -245,6 +245,7 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_cpredef_comp
+        <li> \ref yac_cpredef_comp_instance
         <li> \ref yac_cdef_comp
         <li> \ref yac_cdef_comp_instance
     <td style="vertical-align:top;width:33%">
