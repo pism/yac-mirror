@@ -16,6 +16,7 @@ except ImportError:
     comm = None
 
 import math
+from numpy import deg2rad
 
 from yac.core import InterpMethodConfig, InterpolationStack
 
@@ -39,9 +40,9 @@ assert s == "gauss_weighted", f"set/get str: expected 'gauss_weighted', got '{s}
 
 # Test dot-separated path (dnn.search_distance.fixed)
 cfg4 = InterpMethodConfig("dnn")
-cfg4.set_param_dble("search_distance.fixed", math.pi / 180.0)
+cfg4.set_param_dble("search_distance.fixed", deg2rad(1))
 d4 = cfg4.get_param_dble("search_distance.fixed")
-assert abs(d4 - math.pi / 180.0) < 1e-15, f"dot-path dble: wrong value {d4}"
+assert d4 == deg2rad(1), f"dot-path dble: wrong value {d4}"
 
 # Test add_from_config integrates with InterpolationStack
 stack = InterpolationStack()
@@ -61,12 +62,36 @@ cfg6.set_param("weighted", "gauss_weighted")
 assert cfg6.get_param_str("weighted") == "gauss_weighted", "set_param str dispatch failed"
 
 cfg7 = InterpMethodConfig("spmap")
-cfg7.set_param("overwrite", [{"spread_distance": 0.1},
-                            {"spread_distance": 0.2}
-                            ])
+cfg7.set_param("overwrite", [
+    {
+        "condition": {
+            "bounding_circle": {
+                "center": {
+                    "lon": deg2rad(-50.0),
+                    "lat": deg2rad(0.0),
+                },
+                "radius": deg2rad(4.0),
+            }
+        },
+        "spread_distance": deg2rad(0.3),
+    },
+    {
+        "condition": {
+            "bounding_circle": {
+                "center": {
+                    "lon": deg2rad(0.0),
+                    "lat": deg2rad(90.0),
+                },
+                "radius": deg2rad(2.0),
+            }
+        },
+        "spread_distance": deg2rad(0.4),
+    }
+])
 
-assert cfg7.get_param_dble("overwrite.0.spread_distance") == 0.1
-assert cfg7.get_param_dble("overwrite.1.spread_distance") == 0.2
+assert cfg7.get_param_dble("overwrite.0.spread_distance") == deg2rad(0.3)
+assert cfg7.get_param_dble("overwrite.0.condition.bounding_circle.radius") == deg2rad(4.0)
+assert cfg7.get_param_dble("overwrite.1.spread_distance") == deg2rad(0.4)
 
 
 # Check constructor with kwargs
