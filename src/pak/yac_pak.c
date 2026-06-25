@@ -122,6 +122,8 @@ struct yac_pak {
   int trace_level;
   int setup_trace_enabled;
 
+  char * component_name;
+
   double trace_init_wtime;
   double trace_init_epoch;
 };
@@ -157,23 +159,9 @@ static int directory_exists(char const * path) {
 
 static char const * get_component_name_from_traces(
     struct yac_pak const * pak) {
-  char const * comp_name = NULL;
-  char const * def_comp_fallback = NULL;
-  for (size_t i = 0; i < pak->finished_count; ++i) {
-    if (pak->finished_events[i].info.component &&
-        pak->finished_events[i].info.component[0] != '\0') {
-      comp_name = pak->finished_events[i].info.component;
-      break;
-    }
-    if (def_comp_fallback == NULL &&
-        pak->finished_events[i].info.type == YAC_PAK_EVENT_TYPE_DEF_COMP &&
-        pak->finished_events[i].info.field &&
-        pak->finished_events[i].info.field[0] != '\0')
-      def_comp_fallback = pak->finished_events[i].info.field;
-  }
-  return comp_name ? comp_name
-       : def_comp_fallback ? def_comp_fallback
-       : "yac_pak_unknown";
+  return (pak->component_name && pak->component_name[0] != '\0')
+    ? pak->component_name
+    : "yac_pak_unknown";
 }
 
 static void pak_make_trace_dir(char const * path) {
@@ -359,6 +347,8 @@ struct yac_pak * yac_pak_new(MPI_Comm comm) {
   pak->trace_level = 0;
   pak->setup_trace_enabled = 0;
 
+  pak->component_name = NULL;
+
   pak->trace_init_wtime = -1.0;
   pak->trace_init_epoch = -1.0;
 
@@ -397,6 +387,7 @@ void yac_pak_delete(struct yac_pak * pak) {
     free(pak->finished_events);
   }
 
+  free(pak->component_name);
   free(pak->output_dir);
   free(pak);
 }
@@ -499,6 +490,8 @@ int yac_pak_trace_record(struct yac_pak * pak,
                          double tstart, double tend) {
   if (!pak) return -1;
   if (!pak->trace_enabled || !pak->setup_trace_enabled) return -1;
+  if (!pak->component_name && component && component[0] != '\0')
+    pak->component_name = yac_string_dup(component);
   size_t const idx = get_finished_event_idx(pak);
   pak->finished_events[idx].info.field     = yac_string_dup(field);
   pak->finished_events[idx].info.component = yac_string_dup(component);
@@ -528,6 +521,8 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
     if (!pak->trace_enabled) return -1;
     if (level != pak->trace_level) return -1;
   }
+  if (!pak->component_name && component && component[0] != '\0')
+    pak->component_name = yac_string_dup(component);
   size_t const event_idx = get_open_event_idx(pak);
   pak->pending_events[event_idx].info.field     = yac_string_dup(field);
   pak->pending_events[event_idx].info.component = yac_string_dup(component);
