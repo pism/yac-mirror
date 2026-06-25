@@ -310,7 +310,37 @@ static void test_existing_trace_dir(void) {
   remove_dir("test_exist_dir_1");
 }
 
-/* Test 8: Basic timer API + growth */
+/* Test 8: yac_pak_unknown fallback when no component is provided */
+static void test_unknown_component(void) {
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF);
+
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR", "test_unknown_comp_traces", 1);
+
+  yac_pak_enable_trace(pak, 8);
+
+  int h = yac_pak_trace_start_ex(pak, "field", NULL, "grid",
+                                  YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
+  if (h < 0) {
+    PUT_ERR("  FAIL: trace_start_ex failed");
+  } else if (yac_pak_trace_stop(pak, h) != 0) {
+    PUT_ERR("  FAIL: trace_stop failed");
+  }
+
+  yac_pak_flush_trace(pak);
+
+  if (!file_exists("test_unknown_comp_traces/yac_pak_unknown_r0.csv"))
+    PUT_ERR("  FAIL: yac_pak_unknown fallback filename not used");
+
+  yac_pak_delete(pak);
+  unsetenv("YAC_PAK_TRACE");
+  unsetenv("YAC_PAK_TRACE_LEVEL");
+  unsetenv("YAC_PAK_TRACE_DIR");
+  remove_dir("test_unknown_comp_traces");
+}
+
+/* Test 9: Basic timer API + growth */
 static void test_timer_api(void) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF);
 
@@ -334,7 +364,7 @@ static void test_timer_api(void) {
   yac_pak_delete(pak);
 }
 
-/* Test 9: Multiple independent YAC PAK instances */
+/* Test 10: Multiple independent YAC PAK instances */
 static void test_multi_instance(void) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
@@ -387,6 +417,7 @@ int main(void) {
   test_start_stop_pairing();
   test_tracing_disabled();
   test_existing_trace_dir();
+  test_unknown_component();
   test_timer_api();
   test_multi_instance();
 
