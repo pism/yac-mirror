@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include <limits.h>
 
 #include "param_angle.h"
 #include "param_dble.h"
@@ -95,6 +96,27 @@ static int yac_param_angle_get_scalar(
   return ret;
 }
 
+static int yac_param_angle_set_scalar_int(
+  struct yac_param *param, int value) {
+  return yac_param_angle_set_scalar_dble(param, (double)value);
+}
+
+static int yac_param_angle_get_scalar_int(
+  const struct yac_param *param, int *value) {
+  double dval;
+  int ret = yac_param_angle_get_scalar_dble(param, &dval);
+  if (!ret) {
+    YAC_PARAM_ASSERT(
+      (fmod(dval, 1.0) == 0.0) &&
+      (dval >= (double)INT_MIN) && (dval <= (double)INT_MAX),
+      "angle value %g cannot be converted to integer without loss "
+      "for parameter '%s'",
+      dval, yac_param_get_name(param));
+    *value = (int)dval;
+  }
+  return ret;
+}
+
 static const struct yac_param_vtable
   yac_param_angle_vtable = {
   .get_type = yac_param_angle_get_type,
@@ -107,9 +129,9 @@ static const struct yac_param_vtable
   .append = NULL,
   .set_scalar = yac_param_angle_set_scalar,
   .get_scalar = yac_param_angle_get_scalar,
-  .set_scalar_int = NULL,
+  .set_scalar_int = yac_param_angle_set_scalar_int,
   .set_scalar_dble = yac_param_angle_set_scalar_dble,
-  .get_scalar_int = NULL,
+  .get_scalar_int = yac_param_angle_get_scalar_int,
   .get_scalar_dble = yac_param_angle_get_scalar_dble
 };
 

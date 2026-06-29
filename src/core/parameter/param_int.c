@@ -8,6 +8,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <math.h>
+#include <limits.h>
 
 struct yac_param_int {
   const struct yac_param_vtable *vtable;
@@ -113,6 +115,27 @@ static void yac_param_int_delete(
   free(param);
 }
 
+static int yac_param_int_set_scalar_dble(
+  struct yac_param *param, double value) {
+  YAC_PARAM_ASSERT(
+    (fmod(value, 1.0) == 0.0) &&
+    (value >= (double)INT_MIN) && (value <= (double)INT_MAX),
+    "value %g cannot be converted to integer without loss "
+    "for parameter '%s'",
+    value, yac_param_get_name(param));
+  return yac_param_int_set_scalar_int(param, (int)value);
+}
+
+static int yac_param_int_get_scalar_dble(
+  const struct yac_param *param, double *value) {
+  int ival;
+  int ret = yac_param_int_get_scalar_int(param, &ival);
+  if (!ret) {
+    *value = (double)ival;
+  }
+  return ret;
+}
+
 static const struct yac_param_vtable
   yac_param_int_vtable = {
   .get_type = yac_param_int_get_type,
@@ -126,9 +149,9 @@ static const struct yac_param_vtable
   .set_scalar = yac_param_int_set_scalar,
   .get_scalar = yac_param_int_get_scalar,
   .set_scalar_int = yac_param_int_set_scalar_int,
-  .set_scalar_dble = NULL,
+  .set_scalar_dble = yac_param_int_set_scalar_dble,
   .get_scalar_int = yac_param_int_get_scalar_int,
-  .get_scalar_dble = NULL
+  .get_scalar_dble = yac_param_int_get_scalar_dble
 };
 
 struct yac_param *yac_param_int_new(

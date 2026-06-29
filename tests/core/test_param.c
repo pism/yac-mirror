@@ -1178,18 +1178,25 @@ static void utest_dble_param_interfaces(void) {
     if (ret != 0 || out_val != -5.5)
       PUT_ERR("dble param get_scalar_dble failed");
 
-    // set_scalar_int (should fail)
+    // set_scalar_int (should succeed for integer-valued double)
     ret = yac_param_set_scalar_int(
-      param, 42);
-    if (ret == 0)
-      PUT_ERR("dble param set_scalar_int should fail");
+      param, 5);
+    if (ret != 0 || value != 5.0)
+      PUT_ERR("dble param set_scalar_int should succeed for integer value");
 
-    // get_scalar_int (should fail)
+    // get_scalar_int (should succeed when value is integer)
     int ival = 0;
     ret = yac_param_get_scalar_int(
       param, &ival);
+    if (ret != 0 || ival != 5)
+      PUT_ERR("dble param get_scalar_int should succeed for integer value");
+
+    // get_scalar_int should fail for non-integer value
+    ret = yac_param_set_scalar_dble(param, 2.5);
+    if (ret != 0) PUT_ERR("dble param set_scalar_dble failed");
+    ret = yac_param_get_scalar_int(param, &ival);
     if (ret == 0)
-      PUT_ERR("dble param get_scalar_int should fail");
+      PUT_ERR("dble param get_scalar_int should fail for non-integer value");
 
     // test out-of-range
     ret = yac_param_set_scalar_dble(
@@ -1640,18 +1647,26 @@ static void utest_int_param_interfaces(void) {
     if (ret != 0 || out_val != 77)
       PUT_ERR("int param get_scalar_int failed");
 
-    // set_scalar_dble (should fail)
+    // set_scalar_dble (should succeed for integer-valued double)
+    ret = yac_param_set_scalar_dble(
+      param, 50.0);
+    if (ret != 0 || value != 50)
+      PUT_ERR("int param set_scalar_dble should succeed for integer value");
+
+    // set_scalar_dble should fail for non-integer value
     ret = yac_param_set_scalar_dble(
       param, 3.14);
     if (ret == 0)
-      PUT_ERR("int param set_scalar_dble should fail");
+      PUT_ERR("int param set_scalar_dble should fail for non-integer value");
+    if (value != 50)
+      PUT_ERR("int param value should not change after failed set_scalar_dble");
 
-    // get_scalar_dble (should fail)
+    // get_scalar_dble (should succeed)
     double dval = 0.0;
     ret = yac_param_get_scalar_dble(
       param, &dval);
-    if (ret == 0)
-      PUT_ERR("int param get_scalar_dble should fail");
+    if (ret != 0 || dval != 50.0)
+      PUT_ERR("int param get_scalar_dble should succeed");
 
     // destroy
     yac_param_delete(param);
@@ -1903,18 +1918,25 @@ static void utest_distance_param_interfaces(void) {
     if (ret == 0)
       PUT_ERR("distance param get_scalar should fail for too small buffer");
 
-    // set_scalar_int (should fail)
+    // set_scalar_int (should succeed for integer degree values)
     ret = yac_param_set_scalar_int(
-      param, 42);
-    if (ret == 0)
-      PUT_ERR("distance param set_scalar_int should fail");
+      param, 1);
+    if (ret != 0 || (value !=  1.0))
+      PUT_ERR("distance param set_scalar_int should succeed for 1 deg");
 
-    // get_scalar_int (should fail)
+    // get_scalar_int (should succeed when value is integer degrees)
     int ival = 0;
     ret = yac_param_get_scalar_int(
       param, &ival);
+    if (ret != 0 || ival != 1)
+      PUT_ERR("distance param get_scalar_int should succeed for 1 deg");
+
+    // get_scalar_int should fail for non-integer degree value
+    ret = yac_param_set_scalar_dble(param, 0.5);
+    if (ret != 0) PUT_ERR("distance param set_scalar_dble failed");
+    ret = yac_param_get_scalar_int(param, &ival);
     if (ret == 0)
-      PUT_ERR("distance param get_scalar_int should fail");
+      PUT_ERR("distance param get_scalar_int should fail for non-integer deg");
 
     // test out-of-range (should fail)
     ret = yac_param_set_scalar_dble(
@@ -2095,6 +2117,24 @@ static void utest_angle_param_interfaces(void) {
       param, value_max + 0.1);
     if (ret == 0)
       PUT_ERR("angle param should fail if wrapped value is out of range");
+
+    // set_scalar_int (integer degrees, should succeed)
+    ret = yac_param_set_scalar_int(param, 1);
+    if (ret != 0 || (value !=  1.0))
+      PUT_ERR("angle param set_scalar_int should succeed for 1 deg");
+
+    // get_scalar_int (should succeed when angle is integer degrees)
+    int ival = 0;
+    ret = yac_param_get_scalar_int(param, &ival);
+    if (ret != 0 || ival != 1)
+      PUT_ERR("angle param get_scalar_int should succeed for 1 deg");
+
+    // get_scalar_int should fail for non-integer degree value
+    ret = yac_param_set_scalar_dble(param, 0.5);
+    if (ret != 0) PUT_ERR("angle param set_scalar_dble failed");
+    ret = yac_param_get_scalar_int(param, &ival);
+    if (ret == 0)
+      PUT_ERR("angle param get_scalar_int should fail for non-integer deg");
 
     yac_param_delete(param);
   }
