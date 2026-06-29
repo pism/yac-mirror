@@ -72,24 +72,6 @@
   issues in case components used YAC builts with different compilers,
   compiler versions, and/or optimization flags
   ([merge request 587](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/587))
-
-
-\subsection yac_pak_version_0_1_0 YAC PAK Version 0.1.0 (experimental)
-
-- adds `YAC PAK` (YAC Performance Analysis Kit): a lightweight per-rank event
-  tracing tool for load imbalance analysis in coupled runs
-  (see \ref yac_pak_tracing_guide)
-  - records coupling and lifecycle events (PUT, GET, INIT, DEF_COMP, ENDDEF,
-    FINALIZE) with timestamps to per-rank CSV files
-  - controlled entirely via environment variables (`YAC_PAK_TRACE`,
-    `YAC_PAK_TRACE_LEVEL`, `YAC_PAK_TRACE_SETUP`, `YAC_PAK_TRACE_DIR`,
-    `YAC_PAK_TRACE_STRIDE`, ...)
-  - activated automatically when `YAC_PAK_TRACE=1` is set
-  - `YAC PAK` versioning is tracked independently of the YAC library version
-
-
-\subsection core_version_1_1_0 Core-Version 1.1.0
-
 - adds new interfaces for generic interpolation method configuration generation
   and setting of their parameters
   ([merge request 578](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/578))
@@ -121,6 +103,19 @@
     - associated Python interfaces: \n
       \ref src.core.InterpolationStack.add_from_config \n
       \ref src.core.InterpMethodConfig
+
+\subsection yac_pak_version_0_1_0 YAC PAK Version 0.1.0 (experimental)
+
+- adds `YAC PAK` (YAC Performance Analysis Kit): a lightweight per-rank event
+  tracing tool for load imbalance analysis in coupled runs
+  (see \ref yac_pak_tracing_guide)
+  - records coupling and lifecycle events (PUT, GET, INIT, DEF_COMP, ENDDEF,
+    FINALIZE) with timestamps to per-rank CSV files
+  - controlled entirely via environment variables (`YAC_PAK_TRACE`,
+    `YAC_PAK_TRACE_LEVEL`, `YAC_PAK_TRACE_SETUP`, `YAC_PAK_TRACE_DIR`,
+    `YAC_PAK_TRACE_STRIDE`, ...)
+  - activated automatically when `YAC_PAK_TRACE=1` is set
+  - `YAC PAK` versioning is tracked independently of the YAC library version
 
 \section version_3_17_0 Version 3.17.0 (Jun 2026)
 
