@@ -1956,6 +1956,84 @@ void yac_read_icon_grid_information_parallel(
      "YAC is built without the NetCDF support");
 }
 
+void yac_read_icon_grid_information_parallel_f2c(
+  const char * filename, MPI_Fint comm, int * nbr_vertices, int * nbr_cells,
+  int ** num_vertices_per_cell, int ** cell_to_vertex, int ** global_cell_ids,
+  int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
+  double ** x_vertices, double ** y_vertices,
+  double ** x_cells, double ** y_cells, int ** cell_msk) {
+
+  UNUSED(filename);
+  UNUSED(comm);
+  UNUSED(nbr_vertices);
+  UNUSED(nbr_cells);
+  UNUSED(num_vertices_per_cell);
+  UNUSED(cell_to_vertex);
+  UNUSED(global_cell_ids);
+  UNUSED(cell_owner);
+  UNUSED(global_vertex_ids);
+  UNUSED(vertex_owner);
+  UNUSED(x_vertices);
+  UNUSED(y_vertices);
+  UNUSED(x_cells);
+  UNUSED(y_cells);
+  UNUSED(cell_msk);
+  die(
+    "ERROR(yac_read_icon_grid_information_parallel_f2c): "
+    "YAC is built without the NetCDF support");
+}
+
+void yac_read_icon_grid_information_parallel_2(
+  const char * filename, MPI_Comm comm,
+  double ** x_vertices, double ** y_vertices,
+  yac_int ** cell_ids, yac_int ** vertex_ids, yac_int ** edge_ids,
+  size_t * num_cells, size_t * num_vertices, size_t * num_edges,
+  int ** num_vertices_per_cell, int ** num_cells_per_vertex,
+  size_t ** cell_to_vertex, size_t ** cell_to_edge, size_t ** vertex_to_cell,
+  size_t ** edge_to_vertex, enum yac_edge_type ** edge_type,
+  double ** x_cells, double ** y_cells, int ** cell_msk) {
+
+  UNUSED(filename);
+  UNUSED(comm);
+  UNUSED(x_vertices);
+  UNUSED(y_vertices);
+  UNUSED(cell_ids);
+  UNUSED(vertex_ids);
+  UNUSED(edge_ids);
+  UNUSED(num_cells);
+  UNUSED(num_vertices);
+  UNUSED(num_edges);
+  UNUSED(num_vertices_per_cell);
+  UNUSED(num_cells_per_vertex);
+  UNUSED(cell_to_vertex);
+  UNUSED(cell_to_edge);
+  UNUSED(vertex_to_cell);
+  UNUSED(edge_to_vertex);
+  UNUSED(edge_type);
+  UNUSED(x_cells);
+  UNUSED(y_cells);
+  UNUSED(cell_msk);
+  die(
+    "ERROR(yac_read_icon_grid_information_parallel_2): "
+    "YAC is built without the NetCDF support");
+}
+
+void yac_read_icon_basic_grid_parallel_2(
+  char const * filename, char const * gridname, MPI_Comm comm,
+  struct yac_basic_grid ** basic_grid, size_t * cell_coordinate_idx,
+  int ** cell_mask) {
+
+  UNUSED(filename);
+  UNUSED(gridname);
+  UNUSED(comm);
+  UNUSED(basic_grid);
+  UNUSED(cell_coordinate_idx);
+  UNUSED(cell_mask);
+  die(
+    "ERROR(yac_read_icon_basic_grid_parallel_2): "
+    "YAC is built without the NetCDF support");
+}
+
 struct yac_basic_grid_data yac_read_icon_basic_grid_data_parallel(
   const char * filename, MPI_Comm comm) {
 
@@ -1978,6 +2056,19 @@ struct yac_basic_grid * yac_read_icon_basic_grid_parallel(
    UNUSED(comm);
    die(
      "ERROR(yac_read_icon_basic_grid_parallel): "
+     "YAC is built without the NetCDF support");
+
+   return NULL;
+}
+
+struct yac_basic_grid * yac_read_icon_basic_grid_parallel_f2c(
+  char const * filename, char const * gridname, MPI_Fint comm) {
+
+   UNUSED(filename);
+   UNUSED(gridname);
+   UNUSED(comm);
+   die(
+     "ERROR(yac_read_icon_basic_grid_parallel_f2c): "
      "YAC is built without the NetCDF support");
 
    return NULL;
