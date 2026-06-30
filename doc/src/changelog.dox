@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section develop Development
+\section version_3_18_0 Version 3.18.0 (Jun 2026)
 
 - fixes erroneous assertion during weight computation, which could occur in case
   of "self-coupling" (same component, same grid, different source and target field)

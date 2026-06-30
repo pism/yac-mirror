@@ -5,8 +5,8 @@
 cmake_minimum_required(VERSION 3.18)
 
 include(cmake/Scripts/Versioning.cmake)
-set_version(YAC_VERSION 3 17 0 "")
-set_version(YAC_CORE_VERSION 1 0 0 "")
+set_version(YAC_VERSION 3 18 0 "")
+set_version(YAC_CORE_VERSION 1 1 0 "")
 
 project(
   YAC
