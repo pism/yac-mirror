@@ -7,6 +7,14 @@
 
 \tableofcontents
 
+\section develop Development
+
+- Slight change of how root parameter returned by
+  \ref yac_interp_method_config_get_param is handled. It is now internally
+  cached and deleted by \ref yac_interp_method_config_delete. This change does
+  not affect the Fortran or Python interfaces, which remain unchanged.
+  ([merge request 595](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/595))
+
 \section version_3_18_0 Version 3.18.0 (Jun 2026)
 
 - fixes erroneous assertion during weight computation, which could occur in case
