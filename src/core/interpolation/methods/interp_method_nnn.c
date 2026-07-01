@@ -399,21 +399,19 @@ static void delete_nnn(struct interp_method * method) {
   free(method);
 }
 
-// --- Modular config struct and vtable for CHECK method ---
+// --- Modular config struct and vtable for NNN method ---
 
 /**
  * @brief Concrete implementation of \ref yac_interp_method_config for the NNN
  *        method.
  *
- * The first entry must be a pointer to the vtable
- * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
- * This struct provides the method-specific configuration for the NNN
- * interpolation method.
+ * The first member must be the embedded \ref yac_interp_method_config
+ * base object. This struct provides the method-specific configuration for
+ * the NNN interpolation method.
  */
 struct yac_interp_method_config_nnn {
-  //!> vtable pointer, must be first entry
-  struct yac_interp_method_config_vtable const *vtable;
-  struct yac_param * root_param_cache;
+  //!> base config object, must be first entry
+  struct yac_interp_method_config base;
   //!> method-specific configuration
   struct yac_interp_method_nnn_config config;
   //!> radial basis function kernel (dummy as there is currently only one
@@ -431,8 +429,8 @@ static struct yac_interp_method_config * config_nnn_copy(
   DEF_INTERP_METHOD_CONFIG_TYPE(nnn)
   struct yac_interp_method_config_nnn *copy =
     xmalloc(sizeof(*copy));
-  copy->vtable = config_nnn->vtable;
-  copy->root_param_cache = NULL;
+  copy->base.vtable = config_nnn->base.vtable;
+  copy->base.root_param_cache = NULL;
   copy->config = config_nnn->config;
   copy->rbf_kernel = config_nnn->rbf_kernel;
   return (struct yac_interp_method_config *)copy;
@@ -728,8 +726,8 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_rb
 
 struct yac_interp_method_config *yac_interp_method_config_default_nnn_new(void) {
   struct yac_interp_method_config_nnn *config_nnn = xmalloc(sizeof(*config_nnn));
-  config_nnn->vtable = &yac_interp_method_config_vtable_nnn;
-  config_nnn->root_param_cache = NULL;
+  config_nnn->base.vtable = &yac_interp_method_config_vtable_nnn;
+  config_nnn->base.root_param_cache = NULL;
   config_nnn->rbf_kernel = YAC_INTERP_RBF_KERNEL_DEFAULT;
   config_nnn->config = (struct yac_interp_method_nnn_config){
     .type = YAC_INTERP_NNN_WEIGHTED_DEFAULT,
@@ -742,8 +740,8 @@ struct yac_interp_method_config *yac_interp_method_config_default_nnn_new(void) 
 
 struct yac_interp_method_config *yac_interp_method_config_default_rbf_new(void) {
   struct yac_interp_method_config_nnn *config_nnn = xmalloc(sizeof(*config_nnn));
-  config_nnn->vtable = &yac_interp_method_config_vtable_rbf;
-  config_nnn->root_param_cache = NULL;
+  config_nnn->base.vtable = &yac_interp_method_config_vtable_rbf;
+  config_nnn->base.root_param_cache = NULL;
   config_nnn->rbf_kernel = YAC_INTERP_RBF_KERNEL_DEFAULT;
   config_nnn->config = (struct yac_interp_method_nnn_config){
     .type = YAC_INTERP_NNN_RBF,
@@ -759,7 +757,7 @@ struct yac_interp_method_config *yac_interp_method_config_nnn_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_nnn *config_nnn =
     xmalloc(sizeof(*config_nnn));
-  config_nnn->root_param_cache = NULL;
+  config_nnn->base.root_param_cache = NULL;
   int n;
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position, &n, 1, MPI_INT, comm), comm);
@@ -801,9 +799,9 @@ struct yac_interp_method_config *yac_interp_method_config_nnn_unpack(
     config_nnn->rbf_kernel = YAC_INTERP_RBF_KERNEL_DEFAULT;
   }
   if (config_nnn->config.type == YAC_INTERP_NNN_RBF) {
-    config_nnn->vtable = &yac_interp_method_config_vtable_rbf;
+    config_nnn->base.vtable = &yac_interp_method_config_vtable_rbf;
   } else {
-    config_nnn->vtable = &yac_interp_method_config_vtable_nnn;
+    config_nnn->base.vtable = &yac_interp_method_config_vtable_nnn;
   }
   return (struct yac_interp_method_config *)config_nnn;
 }

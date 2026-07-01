@@ -1015,21 +1015,19 @@ static void delete_avg(struct interp_method * method) {
   free(method);
 }
 
-// --- Modular config struct and vtable for CHECK method ---
+// --- Modular config struct and vtable for AVG method ---
 
 /**
  * @brief Concrete implementation of \ref yac_interp_method_config for the
  *        AVG method.
  *
- * The first entry must be a pointer to the vtable
- * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
- * This struct provides the method-specific configuration for the AVG
- * interpolation method.
+ * The first member must be the embedded \ref yac_interp_method_config
+ * base object. This struct provides the method-specific configuration for
+ * the AVG interpolation method.
  */
 struct yac_interp_method_config_avg {
-  //!> vtable pointer, must be first entry
-  struct yac_interp_method_config_vtable const *vtable;
-  struct yac_param * root_param_cache;
+  //!> base config object, must be first entry
+  struct yac_interp_method_config base;
   //!> method-specific configuration
   struct yac_interp_method_avg_config config;
 };
@@ -1044,8 +1042,8 @@ static struct yac_interp_method_config *config_avg_copy(
   DEF_INTERP_METHOD_CONFIG_TYPE(avg)
   struct yac_interp_method_config_avg *copy =
     xmalloc(sizeof(*copy));
-  copy->vtable = config_avg->vtable;
-  copy->root_param_cache = NULL;
+  copy->base.vtable = config_avg->base.vtable;
+  copy->base.root_param_cache = NULL;
   copy->config = config_avg->config;
   return (struct yac_interp_method_config *)copy;
 }
@@ -1160,8 +1158,8 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_av
 
 struct yac_interp_method_config *yac_interp_method_config_default_avg_new(void) {
   struct yac_interp_method_config_avg *config_avg = xmalloc(sizeof(*config_avg));
-  config_avg->vtable = &yac_interp_method_config_vtable_avg;
-  config_avg->root_param_cache = NULL;
+  config_avg->base.vtable = &yac_interp_method_config_vtable_avg;
+  config_avg->base.root_param_cache = NULL;
   config_avg->config = (struct yac_interp_method_avg_config){
     .weight_type = YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
     .partial_coverage = YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT,
@@ -1174,8 +1172,8 @@ struct yac_interp_method_config *yac_interp_method_config_avg_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_avg *config_avg =
     xmalloc(sizeof(*config_avg));
-  config_avg->vtable = &yac_interp_method_config_vtable_avg;
-  config_avg->root_param_cache = NULL;
+  config_avg->base.vtable = &yac_interp_method_config_vtable_avg;
+  config_avg->base.root_param_cache = NULL;
   int weight_type;
   yac_mpi_call(
     MPI_Unpack(

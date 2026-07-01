@@ -1258,21 +1258,19 @@ static void delete_conserv(struct interp_method * method) {
   free(method);
 }
 
-// --- Modular config struct and vtable for CHECK method ---
+// --- Modular config struct and vtable for CONSERVATIVE method ---
 
 /**
  * @brief Concrete implementation of \ref yac_interp_method_config for the
  *        conservative method.
  *
- * The first entry must be a pointer to the vtable
- * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
- * This struct provides the method-specific configuration for the conservative
- * interpolation method.
+ * The first member must be the embedded \ref yac_interp_method_config
+ * base object. This struct provides the method-specific configuration for
+ * the conservative interpolation method.
  */
 struct yac_interp_method_config_conserv {
-  //!> vtable pointer, must be first entry
-  struct yac_interp_method_config_vtable const *vtable;
-  struct yac_param * root_param_cache;
+  //!> base config object, must be first entry
+  struct yac_interp_method_config base;
   //!> method-specific configuration
   struct yac_interp_method_conserv_config config;
 };
@@ -1287,8 +1285,8 @@ static struct yac_interp_method_config * config_conserv_copy(
   DEF_INTERP_METHOD_CONFIG_TYPE(conserv)
   struct yac_interp_method_config_conserv *copy =
     xmalloc(sizeof(*copy));
-  copy->vtable = config_conserv->vtable;
-  copy->root_param_cache = NULL;
+  copy->base.vtable = config_conserv->base.vtable;
+  copy->base.root_param_cache = NULL;
   copy->config = config_conserv->config;
   return (struct yac_interp_method_config *)copy;
 }
@@ -1445,8 +1443,8 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_co
 struct yac_interp_method_config *yac_interp_method_config_default_conserv_new(void) {
   struct yac_interp_method_config_conserv *config_conserv =
     xmalloc(sizeof(*config_conserv));
-  config_conserv->vtable = &yac_interp_method_config_vtable_conserv;
-  config_conserv->root_param_cache = NULL;
+  config_conserv->base.vtable = &yac_interp_method_config_vtable_conserv;
+  config_conserv->base.root_param_cache = NULL;
   config_conserv->config = (struct yac_interp_method_conserv_config){
     .order = YAC_INTERP_CONSERV_ORDER_DEFAULT,
     .enforced_conserv = YAC_INTERP_CONSERV_ENFORCED_CONSERV_DEFAULT,
@@ -1461,8 +1459,8 @@ struct yac_interp_method_config *yac_interp_method_config_conserv_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_conserv *config_conserv =
     xmalloc(sizeof(*config_conserv));
-  config_conserv->vtable = &yac_interp_method_config_vtable_conserv;
-  config_conserv->root_param_cache = NULL;
+  config_conserv->base.vtable = &yac_interp_method_config_vtable_conserv;
+  config_conserv->base.root_param_cache = NULL;
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, &config_conserv->config.order, 1, MPI_INT,

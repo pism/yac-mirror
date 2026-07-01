@@ -1621,21 +1621,19 @@ static void delete_file(struct interp_method * method) {
   free(method_file);
 }
 
-// --- Modular config struct and vtable for CHECK method ---
+// --- Modular config struct and vtable for FILE method ---
 
 /**
  * @brief Concrete implementation of \ref yac_interp_method_config for the file
  *        method.
  *
- * The first entry must be a pointer to the vtable
- * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
- * This struct provides the method-specific configuration for the file
- * interpolation method.
+ * The first member must be the embedded \ref yac_interp_method_config
+ * base object. This struct provides the method-specific configuration for
+ * the file interpolation method.
  */
 struct yac_interp_method_config_file {
-  //!> vtable pointer, must be first entry
-  struct yac_interp_method_config_vtable const *vtable;
-  struct yac_param * root_param_cache;
+  //!> base config object, must be first entry
+  struct yac_interp_method_config base;
   //!> method-specific configuration
   struct yac_interp_method_file_config config;
 };
@@ -1652,8 +1650,8 @@ static struct yac_interp_method_config * config_file_copy(
   const struct yac_interp_method_config *config) {
   DEF_INTERP_METHOD_CONFIG_TYPE(file)
   struct yac_interp_method_config_file *copy = xmalloc(sizeof(*copy));
-  copy->vtable = config_file->vtable;
-  copy->root_param_cache = NULL;
+  copy->base.vtable = config_file->base.vtable;
+  copy->base.root_param_cache = NULL;
   copy->config = config_file->config;
   copy->config.filename = config_file->config.filename
     ? xstrdup(config_file->config.filename) : NULL;
@@ -1801,8 +1799,8 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_fi
 struct yac_interp_method_config *yac_interp_method_config_default_file_new(void) {
   struct yac_interp_method_config_file *config_file =
     xmalloc(sizeof(*config_file));
-  config_file->vtable = &yac_interp_method_config_vtable_file;
-  config_file->root_param_cache = NULL;
+  config_file->base.vtable = &yac_interp_method_config_vtable_file;
+  config_file->base.root_param_cache = NULL;
   config_file->config = (struct yac_interp_method_file_config){
     .filename = YAC_INTERP_FILE_WEIGHT_FILE_NAME_DEFAULT,
     .on_missing_file = YAC_INTERP_FILE_ON_MISSING_FILE_DEFAULT,
@@ -1816,8 +1814,8 @@ struct yac_interp_method_config *yac_interp_method_config_file_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_file *file_config =
     xmalloc(sizeof(*file_config));
-  file_config->vtable = &yac_interp_method_config_vtable_file;
-  file_config->root_param_cache = NULL;
+  file_config->base.vtable = &yac_interp_method_config_vtable_file;
+  file_config->base.root_param_cache = NULL;
   int on_missing_file;
   yac_mpi_call(
     MPI_Unpack(

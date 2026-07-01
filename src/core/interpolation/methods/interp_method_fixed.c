@@ -69,22 +69,19 @@ static void delete_fixed(struct interp_method * method) {
   free(method);
 }
 
-// --- Modular config struct and vtable for CHECK method ---
+// --- Modular config struct and vtable for FIXED method ---
 
 /**
  * @brief Concrete implementation of \ref yac_interp_method_config
  *        for the fixed value method.
  *
- * The first entry must be a pointer to the vtable
- * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
- * This struct provides the method-specific configuration for the fixed
- * value interpolation method.
+ * The first member must be the embedded \ref yac_interp_method_config
+ * base object. This struct provides the method-specific configuration for
+ * the fixed value interpolation method.
  */
 struct yac_interp_method_config_fixed {
-
-  //!> vtable pointer, must be first entry
-  struct yac_interp_method_config_vtable const *vtable;
-  struct yac_param * root_param_cache;
+  //!> base config object, must be first entry
+  struct yac_interp_method_config base;
   //!> method-specific configuration
   struct yac_interp_method_fixed_config config;
 };
@@ -99,8 +96,8 @@ static struct yac_interp_method_config * config_fixed_copy(
   DEF_INTERP_METHOD_CONFIG_TYPE(fixed)
   struct yac_interp_method_config_fixed *copy =
     xmalloc(sizeof(*copy));
-  copy->vtable = config_fixed->vtable;
-  copy->root_param_cache = NULL;
+  copy->base.vtable = config_fixed->base.vtable;
+  copy->base.root_param_cache = NULL;
   copy->config = config_fixed->config;
   return (struct yac_interp_method_config *)copy;
 }
@@ -196,8 +193,8 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_fi
 struct yac_interp_method_config *yac_interp_method_config_default_fixed_new(void) {
   struct yac_interp_method_config_fixed *config_fixed =
     xmalloc(sizeof(*config_fixed));
-  config_fixed->vtable = &yac_interp_method_config_vtable_fixed;
-  config_fixed->root_param_cache = NULL;
+  config_fixed->base.vtable = &yac_interp_method_config_vtable_fixed;
+  config_fixed->base.root_param_cache = NULL;
   config_fixed->config = (struct yac_interp_method_fixed_config){
     .value = YAC_INTERP_FIXED_VALUE_DEFAULT,
   };
@@ -209,8 +206,8 @@ struct yac_interp_method_config *yac_interp_method_config_fixed_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_fixed *config_fixed =
     xmalloc(sizeof(*config_fixed));
-  config_fixed->vtable = &yac_interp_method_config_vtable_fixed;
-  config_fixed->root_param_cache = NULL;
+  config_fixed->base.vtable = &yac_interp_method_config_vtable_fixed;
+  config_fixed->base.root_param_cache = NULL;
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, &config_fixed->config.value, 1, MPI_DOUBLE,

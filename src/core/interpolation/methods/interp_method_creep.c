@@ -1284,21 +1284,19 @@ static void delete_creep(struct interp_method * method) {
   free(method);
 }
 
-// --- Modular config struct and vtable for CHECK method ---
+// --- Modular config struct and vtable for CREEP method ---
 
 /**
  * @brief Concrete implementation of \ref yac_interp_method_config for the
  *        creep method.
  *
- * The first entry must be a pointer to the vtable
- * (\ref yac_interp_method_config_vtable `struct yac_interp_method_config_vtable const *vtable;`).
- * This struct provides the method-specific configuration for the creep
- * interpolation method.
+ * The first member must be the embedded \ref yac_interp_method_config
+ * base object. This struct provides the method-specific configuration for
+ * the creep interpolation method.
  */
 struct yac_interp_method_config_creep {
-  //!> vtable pointer, must be first entry
-  struct yac_interp_method_config_vtable const *vtable;
-  struct yac_param * root_param_cache;
+  //!> base config object, must be first entry
+  struct yac_interp_method_config base;
   //!> method-specific configuration
   struct yac_interp_method_creep_config config;
 };
@@ -1313,8 +1311,8 @@ static struct yac_interp_method_config * config_creep_copy(
   DEF_INTERP_METHOD_CONFIG_TYPE(creep)
   struct yac_interp_method_config_creep *copy =
     xmalloc(sizeof(*copy));
-  copy->vtable = config_creep->vtable;
-  copy->root_param_cache = NULL;
+  copy->base.vtable = config_creep->base.vtable;
+  copy->base.root_param_cache = NULL;
   copy->config = config_creep->config;
   return (struct yac_interp_method_config *)copy;
 }
@@ -1408,8 +1406,8 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_cr
 struct yac_interp_method_config *yac_interp_method_config_default_creep_new(void) {
   struct yac_interp_method_config_creep *config_creep =
     xmalloc(sizeof(*config_creep));
-  config_creep->vtable = &yac_interp_method_config_vtable_creep;
-  config_creep->root_param_cache = NULL;
+  config_creep->base.vtable = &yac_interp_method_config_vtable_creep;
+  config_creep->base.root_param_cache = NULL;
   config_creep->config = (struct yac_interp_method_creep_config){
     .creep_distance = YAC_INTERP_CREEP_DISTANCE_DEFAULT,
   };
@@ -1421,8 +1419,8 @@ struct yac_interp_method_config *yac_interp_method_config_creep_unpack(
   void *buffer, int buffer_size, int *position, MPI_Comm comm) {
   struct yac_interp_method_config_creep *creep_config =
     xmalloc(sizeof(*creep_config));
-  creep_config->vtable = &yac_interp_method_config_vtable_creep;
-  creep_config->root_param_cache = NULL;
+  creep_config->base.vtable = &yac_interp_method_config_vtable_creep;
+  creep_config->base.root_param_cache = NULL;
   yac_mpi_call(
     MPI_Unpack(
       buffer, buffer_size, position, &creep_config->config.creep_distance, 1,

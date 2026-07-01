@@ -2087,12 +2087,18 @@ void yac_spmap_overwrite_configs_unpack(
 
 // --- Modular config struct and vtable for SPMAP method ---
 
+/**
+ * @brief Concrete implementation of \ref yac_interp_method_config for the
+ *        SPMAP method.
+ *
+ * The first member must be the embedded \ref yac_interp_method_config
+ * base object. This struct provides the method-specific configuration for
+ * the SPMAP interpolation method.
+ */
 struct yac_interp_method_config_spmap {
 
-  // vtable containing function pointers for method-specific config operations
-  struct yac_interp_method_config_vtable const *vtable;
-
-  struct yac_param * root_param_cache;
+  //!> base config object, must be first entry
+  struct yac_interp_method_config base;
 
   // main config struct containing all parameters
   // (including default config parameters)
@@ -2338,8 +2344,8 @@ static struct yac_interp_method_config *config_spmap_copy(
   DEF_INTERP_METHOD_CONFIG_TYPE(spmap)
 
   struct yac_interp_method_config_spmap *copy = xmalloc(sizeof(*copy));
-  copy->vtable = config_spmap->vtable;
-  copy->root_param_cache = NULL;
+  copy->base.vtable = config_spmap->base.vtable;
+  copy->base.root_param_cache = NULL;
   copy->config_spmap.default_config.scale_config.src =
     yac_spmap_cell_area_config_copy(
       config_spmap->config_spmap.default_config.scale_config.src, "source");
@@ -2718,8 +2724,8 @@ static struct yac_interp_method_config_spmap *
   yac_interp_method_config_spmap_new_(void) {
   struct yac_interp_method_config_spmap *config_spmap =
     xmalloc(sizeof(*config_spmap));
-  config_spmap->vtable = &yac_interp_method_config_vtable_spmap;
-  config_spmap->root_param_cache = NULL;
+  config_spmap->base.vtable = &yac_interp_method_config_vtable_spmap;
+  config_spmap->base.root_param_cache = NULL;
   config_spmap->config_spmap.default_config.basic.spread_distance =
     YAC_INTERP_SPMAP_SPREAD_DISTANCE_DEFAULT;
   config_spmap->config_spmap.default_config.basic.max_search_distance =

@@ -83,8 +83,24 @@ struct yac_interp_method_config_vtable {
   struct interp_method *(*generate)(struct yac_interp_method_config const *config);
 };
 
+/**
+ * Base type for all interpolation method configuration objects.
+ *
+ * Every concrete interpolation method config embeds this struct as its first
+ * member so that a pointer to the concrete type can be safely cast to/from
+ * `struct yac_interp_method_config *`.
+ *
+ * @note Do not allocate or use this struct directly; use the concrete
+ *       per-method constructors instead.
+ */
 struct yac_interp_method_config {
+  /** Virtual dispatch table providing type-specific operations. */
   struct yac_interp_method_config_vtable const * vtable;
+  /**
+   * Cached pointer to the root parameter node returned by
+   * `vtable->get_param`.  NULL until the parameter tree has been
+   * requested for the first time.
+   */
   struct yac_param * root_param_cache;
 };
 
