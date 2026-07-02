@@ -607,34 +607,29 @@ static void yac_check_version(MPI_Comm comm) {
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
-  char recv_version[64];
-
-  size_t yac_version_len = strlen(yac_version) + 1;
-
   // 1) broadcast version string length from root to all processes and check for
   //    consistency
 
+  size_t recv_version_len = strlen(yac_version) + 1;
   yac_mpi_call(
-    MPI_Bcast(&yac_version_len, 1, YAC_MPI_SIZE_T, 0, comm), comm);
+    MPI_Bcast(&recv_version_len, 1, YAC_MPI_SIZE_T, 0, comm), comm);
 
   // 2) broadcast version string from root to all processes and check for
   //    consistency
 
-  YAC_ASSERT_F(
-    yac_version_len <= sizeof(recv_version),
-    "ERROR(yac_check_version): "
-    "version string \"%s\" is too long (has to be shorter than %zu)",
-    yac_version, sizeof(recv_version))
-
+  char * recv_version;
+  recv_version = xmalloc(recv_version_len);
   if (comm_rank == 0) strcpy(recv_version, yac_version);
 
   yac_mpi_call(
-    MPI_Bcast(recv_version, (int)yac_version_len, MPI_CHAR, 0, comm), comm);
+    MPI_Bcast(recv_version, (int)recv_version_len, MPI_CHAR, 0, comm), comm);
 
   YAC_ASSERT_F(
     !strcmp(recv_version, yac_version),
     "ERROR(yac_check_version): inconsistent YAC versions between processes "
     "(on local process \"%s\"; on root \"%s\")", yac_version, recv_version)
+
+  free(recv_version);
 }
 
 static void yac_check_yac_int(MPI_Comm comm) {
