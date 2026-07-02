@@ -611,14 +611,24 @@ static void yac_check_version(MPI_Comm comm) {
   //    consistency
 
   size_t recv_version_len = strlen(yac_version) + 1;
+  size_t max_version_string_length = 100;
   yac_mpi_call(
     MPI_Bcast(&recv_version_len, 1, YAC_MPI_SIZE_T, 0, comm), comm);
 
+  // Guard against a garbage value from an older YAC that did not broadcast
+  // the version string length (protocol incompatibility between YAC versions)
+  YAC_ASSERT_F(
+    recv_version_len <= max_version_string_length,
+    "ERROR(yac_check_version): "
+    "received implausible version string length (%zu); this may indicate "
+    "a protocol mismatch with a YAC version < 3.18.0 that does not broadcast "
+    "the version string length before broadcasting the version string. Please "
+    "check the YAC version of all processes used in this run.",
+    recv_version_len)
+
   // 2) broadcast version string from root to all processes and check for
   //    consistency
-
-  char * recv_version;
-  recv_version = xmalloc(recv_version_len);
+  char * recv_version = xmalloc(recv_version_len);
   if (comm_rank == 0) strcpy(recv_version, yac_version);
 
   yac_mpi_call(
