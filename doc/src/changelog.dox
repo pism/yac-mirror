@@ -9,6 +9,17 @@
 
 \section develop Development
 
+- adds support for ISO8601 strings with `+00:00` suffix.
+  Treatment identical to string with `Z` suffix.
+  ([merge request 591](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/591))
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_cdef_datetime \n
+      \ref yac_cdef_datetime_instance
+    - associated Fortran interfaces:\n
+      \ref yac::yac_fdef_datetime "yac::yac_fdef_datetime (*)"
+    - associated Python interfaces:\n
+      \ref yac.YAC.def_datetime
 - Slight change of how root parameter returned by
   \ref yac_interp_method_config_get_param is handled. It is now internally
   cached and deleted by \ref yac_interp_method_config_delete. This change does

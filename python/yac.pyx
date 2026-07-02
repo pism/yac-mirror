@@ -888,6 +888,11 @@ class YAC:
 
         The parameters can be given either as a string in iso8601
         format or as datetime objects
+
+        Datetimes are interpreted with UTC semantics and are stored without a
+        timezone offset. If no time zone is provided, UTC is assumed.
+        Explicitly specifying UTC as `Z` or `+00:00` is allowed; using other
+        time zones than UTC is not supported and will lead to an error.
         """
         try:
             import datetime

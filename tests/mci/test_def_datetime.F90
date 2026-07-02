@@ -72,6 +72,36 @@ PROGRAM test_def_datetime
 
   CALL yac_fcleanup()
 
+  ! test with UTC (defined via Z suffix)
+  CALL yac_finit()
+
+  CALL yac_fdef_datetime( &
+    start_datetime = '2008-03-09T16:05:07Z', &
+    end_datetime = '2008-03-10T16:05:07Z')
+
+  CALL yac_fdef_comp("dummy", comp_id)
+  CALL yac_fsync_def()
+
+  CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07.000')
+  CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07.000')
+
+  CALL yac_fcleanup()
+
+  ! test with UTC (defined via +00:00 suffix)
+  CALL yac_finit()
+
+  CALL yac_fdef_datetime( &
+    start_datetime = '2008-03-09T16:05:07+00:00', &
+    end_datetime = '2008-03-10T16:05:07+00:00')
+
+  CALL yac_fdef_comp("dummy", comp_id)
+  CALL yac_fsync_def()
+
+  CALL test(yac_fget_start_datetime() == '2008-03-09T16:05:07.000')
+  CALL test(yac_fget_end_datetime() ==   '2008-03-10T16:05:07.000')
+
+  CALL yac_fcleanup()
+
   ! test with explicit instance
 
   CALL yac_finit_instance(instance_id)

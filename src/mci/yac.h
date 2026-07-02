@@ -409,7 +409,14 @@ typedef YAC_INT yac_int;
 
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of job start and end datetime for the default YAC instance
+/** \brief Definition of job start and end datetime for the default YAC instance
+
+     Provided start_datetime and end_datetime must follow the ISO 8601 format
+     (YYYY-MM-DDTHH:MM:SS). Datetimes are interpreted with UTC semantics and
+     are stored without a timezone offset. If no time zone is provided, UTC is
+     assumed. Adding the suffix "Z" or "+00:00" for explicitly specifying UTC
+     is allowed. Specifying other time zones than UTC is not supported and will
+     result in an error.
 
      @param[in] start_datetime calendar job start datetime
      @param[in] end_datetime   calendar job end datetime
@@ -418,7 +425,14 @@ typedef YAC_INT yac_int;
      void yac_cdef_datetime ( const char * start_datetime,
                               const char * end_datetime );
 
-/** Definition of job start and end datetime
+/** \brief Definition of job start and end datetime
+
+     Provided start_datetime and end_datetime must follow the ISO 8601 format
+     (YYYY-MM-DDTHH:MM:SS). Datetimes are interpreted with UTC semantics and
+     are stored without a timezone offset. If no time zone is provided, UTC is
+     assumed. Adding the suffix "Z" or "+00:00" for explicitly specifying UTC
+     is allowed. Specifying other time zones than UTC is not supported and will
+     result in an error.
 
      @param[in] yac_instance_id id of the YAC instance
      @param[in] start_datetime  calendar job start datetime

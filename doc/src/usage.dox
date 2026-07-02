@@ -115,7 +115,12 @@ a coupling configuration file.
 </div>
 
 The start- and end date needs to be defined by at least
-one process in the YAC instance.
+one process in the YAC instance. The provided dates must follow the ISO8601
+standard. Datetimes are interpreted by YAC with UTC semantics and are stored
+without a timezone offset. If no time zone is provided, UTC is assumed.
+Explicitly specifying UTC using the suffix `Z` or `+00:00` is allowed. Other
+time zone offsets than UTC are not supported by YAC and will lead to an error.
+
 This information is synchronized across all processes in the YAC
 instance by the \ref phase_sync_def "synchronisation of definitions".
 It can be defined within a coupling configuration file or set through

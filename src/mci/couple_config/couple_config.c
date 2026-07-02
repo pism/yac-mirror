@@ -1151,6 +1151,36 @@ char const * yac_couple_config_get_target_timestep(
   return timestep;
 }
 
+static char * normalise_utc_suffix(const char *src)
+{
+  YAC_ASSERT(src != NULL, "ERROR(normalise_utc_suffix): src is NULL");
+
+  // allocate and copy string
+  size_t const src_len = strlen(src);
+  char * dst = strdup(src);
+
+  char const suffix[] = "+00:00";
+  enum {SUFFIX_LEN = sizeof(suffix) - 1 }; // excludes '\0'
+
+  // if string has "+00:00" suffix
+  if (src_len >= SUFFIX_LEN && strcmp(src + src_len - SUFFIX_LEN, suffix) == 0) {
+    dst[src_len - SUFFIX_LEN] = 'Z';
+    dst[src_len - SUFFIX_LEN + 1] = '\0';
+  }
+  return dst;
+}
+
+static struct _datetime * newDateTime_utc_patch(const char *str_new)
+{
+  // mtime does not support defining UTC with "+00:00" suffix, therefore, need
+  // to replace it with "Z" here before calling newDateTime.
+  // See https://gitlab.dkrz.de/icon-libraries/libmtime/-/work_items/46.
+  char * const str_normalised = normalise_utc_suffix(str_new);
+  struct _datetime * new = newDateTime(str_normalised);
+  free(str_normalised);
+  return new;
+}
+
 static void set_datetime(
   char const * type_datetime, struct _datetime ** old, char const * str_new) {
 
@@ -1160,7 +1190,7 @@ static void set_datetime(
     yac_cget_calendar() != YAC_CALENDAR_NOT_SET,
     "ERROR(set_datetime): calendar has not yet been set");
 
-  struct _datetime * new = newDateTime(str_new);
+  struct _datetime * new = newDateTime_utc_patch(str_new);
 
   YAC_ASSERT_F(
     new != NULL,

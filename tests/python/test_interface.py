@@ -13,6 +13,7 @@ import yac
 from mpi4py import MPI
 import numpy as np
 import os
+import datetime
 
 rank = MPI.COMM_WORLD.rank
 size = MPI.COMM_WORLD.size
@@ -45,7 +46,31 @@ assert rank == yac_comm.rank
 del yac_comm
 yac_instance = yac.YAC()
 
-yac_instance.def_datetime("2020-01-01T00:00:00", "2020-01-02T00:00:00")
+# datetime
+# without timezone
+start_dt = datetime.datetime(
+    year=2020, month=1, day=1, hour=0, minute=0, second=0,
+)
+end_dt = datetime.datetime(
+    year=2020, month=1, day=2, hour=0, minute=0, second=0,
+)
+yac_instance.def_datetime(start_dt, end_dt)
+
+# with UTC (datetime uses Z in isostring to represent utc, not +00:00)
+start_dt = start_dt.replace(tzinfo=datetime.timezone.utc)
+end_dt = end_dt.replace(tzinfo=datetime.timezone.utc)
+yac_instance.def_datetime(start_dt, end_dt)
+
+# raw strings
+# without timezone
+yac_instance.def_datetime("2020-01-01T00:00:00",
+                          "2020-01-02T00:00:00")
+# with UTC as Z
+yac_instance.def_datetime("2020-01-01T00:00:00Z",
+                          "2020-01-02T00:00:00Z")
+# with UTC as +00:00
+yac_instance.def_datetime("2020-01-01T00:00:00+00:00",
+                          "2020-01-02T00:00:00+00:00")
 
 # components
 if rank % 2 == 0:
