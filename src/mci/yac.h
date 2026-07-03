@@ -826,6 +826,8 @@ typedef YAC_INT yac_int;
      @param[in]  y_vertices   array of vertex latitudes, in radians
      @param[out] grid_id      id of generated grid
      @remark
+       - The array `x_vertices` and `y_vertices` are expected to be of size
+         `nbr_vertices[0]` and `nbr_vertices[1]` respectively.
        - This call generate a grid with the following basic grid data:
          \code{.c}
          size_t internal_nbr_cells_2d[2];
@@ -884,8 +886,8 @@ typedef YAC_INT yac_int;
      @param[in]  y_vertices   array of vertex latitudes, in radians
      @param[out] grid_id      id of generated grid
      @remark
-       - The array x_vertices and y_vertices are expected to be of size
-         nbr_vertices[0] * nbr_vertices[1].
+       - The array `x_vertices` and `y_vertices` are expected to be of size
+         `nbr_vertices[0] * nbr_vertices[1]`.
        - This call generate a grid with the following basic grid data:
          \code{.c}
          size_t internal_nbr_cells_2d[2];
@@ -945,6 +947,8 @@ typedef YAC_INT yac_int;
                                        (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
      @param[out] grid_id               id of generated grid
      @remark
+       - The array `x_vertices` and `y_vertices` are expected to be of size
+         `nbr_vertices[0] * nbr_vertices[1]`.
        - The edges of the grid follow great circles.
        - See \ref phase_def_grid_edge_ordering
 */
@@ -971,9 +975,12 @@ typedef YAC_INT yac_int;
                                        (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
      @param[out] grid_id               id of generated grid
      @remark See \ref phase_def_grid_edge_ordering
-     @remark YAC will check all edges of the grid and determine whether they are on
-             circles of longitudes (same x coordinate) or latitudes (same y coordinate).
-             An edge that does not fulfill this condition will cause an error.
+     @remark
+       - The array `x_vertices` and `y_vertices` are expected to be of size
+         `nbr_vertices[0] * nbr_vertices[1]`.
+       - YAC will check all edges of the grid and determine whether they are on
+         circles of longitudes (same x coordinate) or latitudes (same y coordinate).
+         An edge that does not fulfill this condition will cause an error.
 */
      void yac_cdef_grid_unstruct_ll ( const char * grid_name,
                                       int nbr_vertices,
@@ -1000,6 +1007,8 @@ typedef YAC_INT yac_int;
      @param[in]  edge_to_vertex     connectivity of vertices belonging to edges\n
      @param[out] grid_id            id of generated grid
      @remark
+       - The array `x_vertices` and `y_vertices` are expected to be of size
+         `nbr_vertices[0] * nbr_vertices[1]`.
        - The edges of the grid follow great circles.
 */
      void yac_cdef_grid_unstruct_edge ( const char * grid_name,
@@ -1028,9 +1037,12 @@ typedef YAC_INT yac_int;
                                     (the edge indices per cell have to be in clockwise or counterclockwise ordering)
      @param[in]  edge_to_vertex     connectivity of vertices belonging to edges\n
      @param[out] grid_id            id of generated grid
-     @remark YAC will check all edges of the grid and determine whether they are on
-             circles of longitudes (same x coordinate) or latitudes (same y coordinate).
-             An edge that does not fulfill this condition will cause an error.
+     @remark
+       - The array `x_vertices` and `y_vertices` are expected to be of size
+         `nbr_vertices[0] * nbr_vertices[1]`.
+       - YAC will check all edges of the grid and determine whether they are on
+         circles of longitudes (same x coordinate) or latitudes (same y coordinate).
+         An edge that does not fulfill this condition will cause an error.
 */
      void yac_cdef_grid_unstruct_edge_ll ( const char * grid_name,
                                            int nbr_vertices,
@@ -1052,6 +1064,9 @@ typedef YAC_INT yac_int;
      @param[in]  x_points   array of point longitudes, in radians
      @param[in]  y_points   array of point latitudes, in radians
      @param[out] grid_id    id of generated grid
+     @remark
+       - The array `x_points` and `y_points` are expected to be of size
+         `nbr_points`.
 */
      void yac_cdef_grid_cloud ( const char * grid_name,
                                 int nbr_points,
@@ -1070,6 +1085,8 @@ typedef YAC_INT yac_int;
      @param[in]  y_north_pole longitude of the rotated north pole, in radians
      @param[out] grid_id      id of generated grid
      @remark
+       - The array `x_vertices` and `y_vertices` are expected to be of size
+         `nbr_vertices[0]` and `nbr_vertices[1]` respectively.
        - This call generate a grid with the following basic grid data:
          \code{.c}
          size_t internal_nbr_cells_2d[2];
