@@ -538,19 +538,21 @@ MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm) {
 
   struct bounding_circle dummy;
   MPI_Datatype bnd_circle_dt;
-  int array_of_blocklengths[] = {3, 1, 1};
-  const MPI_Aint array_of_displacements[] =
+  enum {NUM_MEMBERS = 3};
+  int array_of_blocklengths[NUM_MEMBERS] = {3, 1, 1};
+  const MPI_Aint array_of_displacements[NUM_MEMBERS] =
     {(MPI_Aint)(intptr_t)(const void *)&(dummy.base_vector[0]) -
        (MPI_Aint)(intptr_t)(const void *)&dummy,
      (MPI_Aint)(intptr_t)(const void *)&(dummy.inc_angle.sin) -
        (MPI_Aint)(intptr_t)(const void *)&dummy,
      (MPI_Aint)(intptr_t)(const void *)&(dummy.inc_angle.cos) -
        (MPI_Aint)(intptr_t)(const void *)&dummy};
-  const MPI_Datatype array_of_types[] =
+  const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE};
   yac_mpi_call(
-    MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &bnd_circle_dt), comm);
+    MPI_Type_create_struct(
+      NUM_MEMBERS, array_of_blocklengths, array_of_displacements,
+      array_of_types, &bnd_circle_dt), comm);
   return yac_create_resized(bnd_circle_dt, sizeof(dummy), comm);
 }
 

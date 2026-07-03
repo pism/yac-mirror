@@ -15,17 +15,19 @@ MPI_Datatype yac_get_remote_point_info_mpi_datatype(MPI_Comm comm) {
 
   struct remote_point_info dummy;
   MPI_Datatype remote_point_info_dt;
-  int array_of_blocklengths[] = {1, 1};
-  const MPI_Aint array_of_displacements[] =
+  enum {NUM_MEMBERS = 2};
+  int array_of_blocklengths[NUM_MEMBERS] = {1, 1};
+  const MPI_Aint array_of_displacements[NUM_MEMBERS] =
     {(MPI_Aint)(intptr_t)(const void *)&(dummy.rank) -
        (MPI_Aint)(intptr_t)(const void *)&dummy,
      (MPI_Aint)(intptr_t)(const void *)&(dummy.orig_pos) -
      (MPI_Aint)(intptr_t)(const void *)&dummy};
-  const MPI_Datatype array_of_types[] =
+  const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {MPI_INT, MPI_UINT64_T};
   yac_mpi_call(
-    MPI_Type_create_struct(2, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &remote_point_info_dt), comm);
+    MPI_Type_create_struct(
+      NUM_MEMBERS, array_of_blocklengths, array_of_displacements,
+      array_of_types, &remote_point_info_dt), comm);
   return yac_create_resized(remote_point_info_dt, sizeof(dummy), comm);
 }
 

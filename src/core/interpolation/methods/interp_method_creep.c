@@ -85,19 +85,21 @@ static MPI_Datatype yac_get_stencil_info_mpi_datatype(MPI_Comm comm) {
 
   struct stencil_info dummy;
   MPI_Datatype stencil_info_dt;
-  int array_of_blocklengths[] = {1, 1, 1};
-  const MPI_Aint array_of_displacements[] =
+  enum {NUM_MEMBERS = 3};
+  int array_of_blocklengths[NUM_MEMBERS] = {1, 1, 1};
+  const MPI_Aint array_of_displacements[NUM_MEMBERS] =
     {(MPI_Aint)(intptr_t)(const void *)&(dummy.rank) -
        (MPI_Aint)(intptr_t)(const void *)&dummy,
      (MPI_Aint)(intptr_t)(const void *)&(dummy.idx) -
        (MPI_Aint)(intptr_t)(const void *)&dummy,
      (MPI_Aint)(intptr_t)(const void *)&(dummy.weight) -
        (MPI_Aint)(intptr_t)(const void *)&dummy};
-  const MPI_Datatype array_of_types[] =
+  const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {MPI_INT, MPI_UINT64_T, MPI_DOUBLE};
   yac_mpi_call(
-    MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &stencil_info_dt), comm);
+    MPI_Type_create_struct(
+      NUM_MEMBERS, array_of_blocklengths, array_of_displacements,
+      array_of_types, &stencil_info_dt), comm);
   return yac_create_resized(stencil_info_dt, sizeof(dummy), comm);
 }
 

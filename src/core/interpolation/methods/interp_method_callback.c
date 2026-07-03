@@ -79,19 +79,21 @@ static MPI_Datatype yac_get_request_data_mpi_datatype(MPI_Comm comm) {
 
   struct tgt_request_data dummy;
   MPI_Datatype tgt_request_data_dt;
-  int array_of_blocklengths[] = {1, 1, 3};
-  const MPI_Aint array_of_displacements[] =
+  enum {NUM_MEMBERS = 3};
+  int array_of_blocklengths[NUM_MEMBERS] = {1, 1, 3};
+  const MPI_Aint array_of_displacements[NUM_MEMBERS] =
     {(MPI_Aint)(intptr_t)(const void *)&(dummy.src_orig_pos) -
        (MPI_Aint)(intptr_t)(const void *)&dummy,
      (MPI_Aint)(intptr_t)(const void *)&(dummy.src_global_id) -
        (MPI_Aint)(intptr_t)(const void *)&dummy,
      (MPI_Aint)(intptr_t)(const void *)&(dummy.tgt_coord[0]) -
        (MPI_Aint)(intptr_t)(const void *)&dummy};
-  const MPI_Datatype array_of_types[] =
+  const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {MPI_UINT64_T, yac_int_dt, MPI_DOUBLE};
   yac_mpi_call(
-    MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &tgt_request_data_dt), comm);
+    MPI_Type_create_struct(
+      NUM_MEMBERS, array_of_blocklengths, array_of_displacements,
+      array_of_types, &tgt_request_data_dt), comm);
   return yac_create_resized(tgt_request_data_dt, sizeof(dummy), comm);
 }
 
