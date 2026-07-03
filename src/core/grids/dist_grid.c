@@ -3771,9 +3771,7 @@ static void yac_dist_grid_single_remote_point_to_local(
     "yac_dist_grid_single_remote_point_to_local", __LINE__);
 
   MPI_Datatype bnd_circle_dt = yac_get_bounding_circle_mpi_datatype(comm);
-  yac_mpi_call(MPI_Type_commit(&bnd_circle_dt), comm);
   MPI_Datatype point_info_dt = yac_get_remote_point_info_mpi_datatype(comm);
-  yac_mpi_call(MPI_Type_commit(&point_info_dt), comm);
 
   void * packed_send_data = NULL;
   int * pack_sizes = xmalloc(recv_count * sizeof(*pack_sizes));
@@ -4606,7 +4604,6 @@ void yac_dist_grid_pair_do_bnd_circle_search(
   }
 
   MPI_Datatype bnd_circle_dt = yac_get_bounding_circle_mpi_datatype(comm);
-  yac_mpi_call(MPI_Type_commit(&bnd_circle_dt), comm);
 
   // exchange bounding circles
   yac_alltoallv_p2p(
@@ -4907,7 +4904,6 @@ void yac_dist_grid_pair_do_dnn_search(
   }
 
   MPI_Datatype bnd_circle_dt = yac_get_bounding_circle_mpi_datatype(comm);
-  yac_mpi_call(MPI_Type_commit(&bnd_circle_dt), comm);
 
   // exchange bounding circles
   yac_alltoallv_p2p(
