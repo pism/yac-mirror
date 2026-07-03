@@ -25,6 +25,8 @@
   cached and deleted by \ref yac_interp_method_config_delete. This change does
   not affect the Fortran or Python interfaces, which remain unchanged.
   ([merge request 595](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/595))
+- adds support for `COMPONENTS` in downstream `find_package(YAC)` CMake calls.
+  (see \ref cmake_downstream, [merge request 599](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/599))
 
 \section version_3_18_0 Version 3.18.0 (Jun 2026)
 
