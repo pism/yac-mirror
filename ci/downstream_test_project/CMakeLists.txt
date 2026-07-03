@@ -6,7 +6,7 @@ cmake_minimum_required(VERSION 3.18)
 
 project(yac_downstream_test LANGUAGES C Fortran)
 
-find_package(YAC REQUIRED COMPONENTS core mci)
+find_package(YAC REQUIRED COMPONENTS mci Fortran)
 
 include(CTest)
 

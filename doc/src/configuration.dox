@@ -715,6 +715,31 @@ find_package(YAC REQUIRED)
 target_link_libraries(your_target YAC::yac_mci)
 \endcode
 
+YAC also supports optional `COMPONENTS` to require specific libraries or
+build-time features:
+
+\code
+find_package(YAC REQUIRED COMPONENTS mci Fortran)
+target_link_libraries(your_target YAC::yac_mci)
+\endcode
+
+If a requested component is unavailable (e.g. YAC was built with
+`YAC_ENABLE_FORTRAN=OFF`), `find_package` fails with an error naming the
+missing component(s). Components can also be requested without `REQUIRED`,
+in which case `YAC_<Component>_FOUND` can be checked manually:
+
+\code
+find_package(YAC COMPONENTS Fortran)
+if(YAC_Fortran_FOUND)
+  # ...
+endif()
+\endcode
+
+Available components:
+- Libraries (map to an exported target `YAC::yac_<name>`): `utils`, `mci`
+- Features (map to a `YAC_ENABLE_<NAME>` build option, no dedicated target):
+  `Fortran`, `NetCDF`, `OpenMP`, `Python`, `Tools`
+
 To guide CMake to find YAC set `YAC_ROOT` to the build or install directory.
 
 If you encounter any issues with the CMake build system, please consider [reporting them](https://gitlab.dkrz.de/dkrz-sw/yac/-/issues/new?type=ISSUE&initialCreationContext=list-route).

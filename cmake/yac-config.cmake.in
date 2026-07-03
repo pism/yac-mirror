@@ -53,12 +53,6 @@ set(CMAKE_MODULE_PATH ${_old_module_path})
 include("${CMAKE_CURRENT_LIST_DIR}/yac-targets.cmake")
 
 # Set component found variables based on available targets
-if(TARGET YAC::yac_core)
-  set(YAC_core_FOUND TRUE)
-else()
-  set(YAC_core_FOUND FALSE)
-endif()
-
 if(TARGET YAC::yac_utils)
   set(YAC_utils_FOUND TRUE)
 else()
@@ -69,6 +63,42 @@ if(TARGET YAC::yac_mci)
   set(YAC_mci_FOUND TRUE)
 else()
   set(YAC_mci_FOUND FALSE)
+endif()
+
+# Feature components: describe optional build-time capabilities that have no
+# dedicated exported target (Fortran sources/modules are merged directly
+# into yac_core/yac_utils/yac_mci; NetCDF/OpenMP are private link
+# dependencies of yac_core; Python bindings and Tools are installed
+# separately and are not part of the yac_targets export set at all). Their
+# availability is baked into this file at YAC's own configure time.
+if(@YAC_ENABLE_FORTRAN@)
+  set(YAC_Fortran_FOUND TRUE)
+else()
+  set(YAC_Fortran_FOUND FALSE)
+endif()
+
+if(@YAC_ENABLE_NETCDF@)
+  set(YAC_NetCDF_FOUND TRUE)
+else()
+  set(YAC_NetCDF_FOUND FALSE)
+endif()
+
+if(@YAC_ENABLE_OPENMP@)
+  set(YAC_OpenMP_FOUND TRUE)
+else()
+  set(YAC_OpenMP_FOUND FALSE)
+endif()
+
+if(@YAC_ENABLE_PYTHON@)
+  set(YAC_Python_FOUND TRUE)
+else()
+  set(YAC_Python_FOUND FALSE)
+endif()
+
+if(@YAC_ENABLE_TOOLS@)
+  set(YAC_Tools_FOUND TRUE)
+else()
+  set(YAC_Tools_FOUND FALSE)
 endif()
 
 # Build list of missing required components for error message
