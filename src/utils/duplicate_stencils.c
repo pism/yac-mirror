@@ -25,43 +25,73 @@ struct stencil_info {
 
 static MPI_Datatype get_dup_info_mpi_datatype(MPI_Comm comm) {
 
-  struct dup_info dummy;
+  struct dup_info dummy = {0};
   MPI_Datatype dup_info_dt;
-  int array_of_blocklengths[] = {1, 1, 1, 1};
-  const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)(intptr_t)(const void *)&(dummy.orig_global_id) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.duplicated_global_id) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.duplicated_orig_pos) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.duplicated_rank) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy};
-  const MPI_Datatype array_of_types[] =
+  enum {NUM_MEMBERS = 4};
+  int array_of_blocklengths[NUM_MEMBERS] = {1, 1, 1, 1};
+  MPI_Aint array_of_displacements[NUM_MEMBERS];
+  {
+    MPI_Aint base_addr;
+    yac_mpi_call(MPI_Get_address(&dummy, &base_addr), comm);
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.orig_global_id),
+        &array_of_displacements[0]), comm);
+    array_of_displacements[0] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.duplicated_global_id),
+        &array_of_displacements[1]), comm);
+    array_of_displacements[1] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.duplicated_orig_pos),
+        &array_of_displacements[2]), comm);
+    array_of_displacements[2] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.duplicated_rank),
+        &array_of_displacements[3]), comm);
+    array_of_displacements[3] -= base_addr;
+  }
+  const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {yac_int_dt, yac_int_dt, YAC_MPI_SIZE_T, MPI_INT};
   yac_mpi_call(
-    MPI_Type_create_struct(4, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &dup_info_dt), comm);
+    MPI_Type_create_struct(
+      NUM_MEMBERS, array_of_blocklengths, array_of_displacements,
+      array_of_types, &dup_info_dt), comm);
   return yac_create_resized(dup_info_dt, sizeof(dummy), comm);
 }
 
 static MPI_Datatype get_stencil_info_mpi_datatype(MPI_Comm comm) {
 
-  struct stencil_info dummy;
+  struct stencil_info dummy = {0};
   MPI_Datatype stencil_info_dt;
-  int array_of_blocklengths[] = {1, 1, 1};
-  const MPI_Aint array_of_displacements[] =
-    {(MPI_Aint)(intptr_t)(const void *)&(dummy.tgt_global_id) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.idx) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.rank) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy};
-  const MPI_Datatype array_of_types[] =
+  enum {NUM_MEMBERS = 3};
+  int array_of_blocklengths[NUM_MEMBERS] = {1, 1, 1};
+  MPI_Aint array_of_displacements[NUM_MEMBERS];
+  {
+    MPI_Aint base_addr;
+    yac_mpi_call(MPI_Get_address(&dummy, &base_addr), comm);
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.tgt_global_id), &array_of_displacements[0]), comm);
+    array_of_displacements[0] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.idx), &array_of_displacements[1]), comm);
+    array_of_displacements[1] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.rank), &array_of_displacements[2]), comm);
+    array_of_displacements[2] -= base_addr;
+  }
+  const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {yac_int_dt, YAC_MPI_SIZE_T, MPI_INT};
   yac_mpi_call(
-    MPI_Type_create_struct(3, array_of_blocklengths, array_of_displacements,
-                           array_of_types, &stencil_info_dt), comm);
+    MPI_Type_create_struct(
+      NUM_MEMBERS, array_of_blocklengths, array_of_displacements,
+      array_of_types, &stencil_info_dt), comm);
   return yac_create_resized(stencil_info_dt, sizeof(dummy), comm);
 }
 

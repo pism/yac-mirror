@@ -809,19 +809,31 @@ SCOREP_USER_REGION_END( comm_split_region )
 
 static MPI_Datatype yac_get_dist_vertex_mpi_datatype(MPI_Comm comm) {
 
-  struct dist_vertex dummy;
+  struct dist_vertex dummy = {0};
   MPI_Datatype dist_vertex_dt;
   enum {NUM_MEMBERS = 4};
   int array_of_blocklengths[NUM_MEMBERS] = {3, 1, 1, 1};
-  const MPI_Aint array_of_displacements[NUM_MEMBERS] =
-    {(MPI_Aint)(intptr_t)(const void *)&(dummy.coord[0]) -
-     (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.grid_idx) -
-     (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.global_id) -
-     (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.num_owners) -
-     (MPI_Aint)(intptr_t)(const void *)&dummy};
+  MPI_Aint array_of_displacements[NUM_MEMBERS];
+  {
+    MPI_Aint base_addr;
+    yac_mpi_call(MPI_Get_address(&dummy, &base_addr), comm);
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.coord[0]), &array_of_displacements[0]), comm);
+    array_of_displacements[0] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.grid_idx), &array_of_displacements[1]), comm);
+    array_of_displacements[1] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.global_id), &array_of_displacements[2]), comm);
+    array_of_displacements[2] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.num_owners), &array_of_displacements[3]), comm);
+    array_of_displacements[3] -= base_addr;
+  }
   const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {MPI_DOUBLE, MPI_INT, yac_int_dt, MPI_INT};
   yac_mpi_call(

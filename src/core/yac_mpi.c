@@ -526,17 +526,30 @@ void yac_group_comm_split(
 
 MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm) {
 
-  struct bounding_circle dummy;
+  struct bounding_circle dummy = {0};
   MPI_Datatype bnd_circle_dt;
   enum {NUM_MEMBERS = 3};
   int array_of_blocklengths[NUM_MEMBERS] = {3, 1, 1};
-  const MPI_Aint array_of_displacements[NUM_MEMBERS] =
-    {(MPI_Aint)(intptr_t)(const void *)&(dummy.base_vector[0]) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.inc_angle.sin) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.inc_angle.cos) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy};
+  MPI_Aint array_of_displacements[NUM_MEMBERS];
+  {
+    MPI_Aint base_addr;
+    yac_mpi_call(MPI_Get_address(&dummy, &base_addr), comm);
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.base_vector[0]),
+        &array_of_displacements[0]), comm);
+    array_of_displacements[0] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.inc_angle.sin),
+        &array_of_displacements[1]), comm);
+    array_of_displacements[1] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.inc_angle.cos),
+        &array_of_displacements[2]), comm);
+    array_of_displacements[2] -= base_addr;
+  }
   const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {MPI_DOUBLE, MPI_DOUBLE, MPI_DOUBLE};
   yac_mpi_call(

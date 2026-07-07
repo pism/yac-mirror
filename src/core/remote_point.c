@@ -13,15 +13,23 @@
 
 MPI_Datatype yac_get_remote_point_info_mpi_datatype(MPI_Comm comm) {
 
-  struct remote_point_info dummy;
+  struct remote_point_info dummy = {0};
   MPI_Datatype remote_point_info_dt;
   enum {NUM_MEMBERS = 2};
   int array_of_blocklengths[NUM_MEMBERS] = {1, 1};
-  const MPI_Aint array_of_displacements[NUM_MEMBERS] =
-    {(MPI_Aint)(intptr_t)(const void *)&(dummy.rank) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.orig_pos) -
-     (MPI_Aint)(intptr_t)(const void *)&dummy};
+  MPI_Aint array_of_displacements[NUM_MEMBERS];
+  {
+    MPI_Aint base_addr;
+    yac_mpi_call(MPI_Get_address(&dummy, &base_addr), comm);
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.rank), &array_of_displacements[0]), comm);
+    array_of_displacements[0] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.orig_pos), &array_of_displacements[1]), comm);
+    array_of_displacements[1] -= base_addr;
+  }
   const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {MPI_INT, MPI_UINT64_T};
   yac_mpi_call(

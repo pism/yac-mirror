@@ -83,17 +83,27 @@ struct comm_stuff {
 
 static MPI_Datatype yac_get_stencil_info_mpi_datatype(MPI_Comm comm) {
 
-  struct stencil_info dummy;
+  struct stencil_info dummy = {0};
   MPI_Datatype stencil_info_dt;
   enum {NUM_MEMBERS = 3};
   int array_of_blocklengths[NUM_MEMBERS] = {1, 1, 1};
-  const MPI_Aint array_of_displacements[NUM_MEMBERS] =
-    {(MPI_Aint)(intptr_t)(const void *)&(dummy.rank) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.idx) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.weight) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy};
+  MPI_Aint array_of_displacements[NUM_MEMBERS];
+  {
+    MPI_Aint base_addr;
+    yac_mpi_call(MPI_Get_address(&dummy, &base_addr), comm);
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.rank), &array_of_displacements[0]), comm);
+    array_of_displacements[0] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.idx), &array_of_displacements[1]), comm);
+    array_of_displacements[1] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.weight), &array_of_displacements[2]), comm);
+    array_of_displacements[2] -= base_addr;
+  }
   const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {MPI_INT, MPI_UINT64_T, MPI_DOUBLE};
   yac_mpi_call(

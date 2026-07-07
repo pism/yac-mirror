@@ -267,15 +267,23 @@ static void generate_owner_masks(
 
 static MPI_Datatype yac_get_id_pos_mpi_datatype(MPI_Comm comm) {
 
-  struct id_pos dummy;
+  struct id_pos dummy = {0};
   MPI_Datatype id_pos_dt;
   enum {NUM_MEMBERS = 2};
   int array_of_blocklengths[NUM_MEMBERS] = {1,1};
-  const MPI_Aint array_of_displacements[NUM_MEMBERS] =
-    {(MPI_Aint)(intptr_t)(const void *)&(dummy.global_id) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.orig_pos) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy};
+  MPI_Aint array_of_displacements[NUM_MEMBERS];
+  {
+    MPI_Aint base_addr;
+    yac_mpi_call(MPI_Get_address(&dummy, &base_addr), comm);
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.global_id), &array_of_displacements[0]), comm);
+    array_of_displacements[0] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.orig_pos), &array_of_displacements[1]), comm);
+    array_of_displacements[1] -= base_addr;
+  }
   const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {yac_int_dt, MPI_UINT64_T};
   yac_mpi_call(
@@ -3811,17 +3819,27 @@ static void yac_dist_grid_single_remote_point_to_local(
 
 static MPI_Datatype yac_get_single_remote_point_mpi_datatype(MPI_Comm comm) {
 
-  struct single_remote_point dummy;
+  struct single_remote_point dummy = {0};
   MPI_Datatype single_id_owner_dt;
   enum {NUM_MEMBERS = 3};
   int array_of_blocklengths[NUM_MEMBERS] = {1, 1, 1};
-  const MPI_Aint array_of_displacements[NUM_MEMBERS] =
-    {(MPI_Aint)(intptr_t)(const void *)&(dummy.global_id) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.data.rank) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy,
-     (MPI_Aint)(intptr_t)(const void *)&(dummy.data.orig_pos) -
-       (MPI_Aint)(intptr_t)(const void *)&dummy};
+  MPI_Aint array_of_displacements[NUM_MEMBERS];
+  {
+    MPI_Aint base_addr;
+    yac_mpi_call(MPI_Get_address(&dummy, &base_addr), comm);
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.global_id), &array_of_displacements[0]), comm);
+    array_of_displacements[0] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.data.rank), &array_of_displacements[1]), comm);
+    array_of_displacements[1] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.data.orig_pos), &array_of_displacements[2]), comm);
+    array_of_displacements[2] -= base_addr;
+  }
   const MPI_Datatype array_of_types[NUM_MEMBERS] =
     {yac_int_dt, MPI_INT, MPI_UINT64_T};
   yac_mpi_call(
