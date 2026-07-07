@@ -274,8 +274,7 @@ int yac_circle_intersect(
     ((b.type == LON_CIRCLE) ||
      (b.type == GREAT_CIRCLE) ||
      (b.type == LAT_CIRCLE) ||
-     (b.type == POINT)),
-    "ERROR(yac_circle_intersect): unknown circle type.")
+     (b.type == POINT)), "unknown circle type.")
 
   if (((a.type == GREAT_CIRCLE) && (b.type == GREAT_CIRCLE)) ||
       ((a.type == GREAT_CIRCLE) && (b.type == LON_CIRCLE)) ||
@@ -370,8 +369,7 @@ static void compute_edge_middle_point_vec(
   YAC_ASSERT(
     (edge_type == YAC_GREAT_CIRCLE_EDGE) ||
     (edge_type == YAC_LAT_CIRCLE_EDGE) ||
-    (edge_type == YAC_LON_CIRCLE_EDGE),
-    "ERROR(compute_edge_middle_point_vec): invalide edge_type")
+    (edge_type == YAC_LON_CIRCLE_EDGE), "invalide edge_type")
 
   if (edge_type == YAC_LAT_CIRCLE_EDGE) {
     middle[0] = a[0]+b[0], middle[1] = a[1]+b[1], middle[2] = a[2];
@@ -651,7 +649,7 @@ static int yac_loncxlatc_vec (
   compute_lon_norm_vector(a, b, norm_vector_ab);
 
   int num_intersections = loncxlatc(norm_vector_ab, c[2], p, q);
-  YAC_ASSERT(num_intersections == 2, "ERROR(yac_loncxlatc_vec): internal error")
+  YAC_ASSERT(num_intersections == 2, "internal error")
 
   return yac_check_pq_gcxlatc(a, b, c, d, p, q);
 }
@@ -865,12 +863,10 @@ int yac_point_on_edge(
     (circle_type == LON_CIRCLE) ||
     (circle_type == LAT_CIRCLE) ||
     (circle_type == GREAT_CIRCLE) ||
-    (circle_type == POINT),
-    "ERROR(yac_point_on_edge): unknown edge type.")
+    (circle_type == POINT), "unknown edge type.")
 
   YAC_ASSERT(
     (circle_type != LAT_CIRCLE) || (fabs(a[2] - b[2]) < tol),
-    "ERROR(yac_point_on_edge): "
     "LAT_CIRCLE but edge vertices do not have the same latitude");
 
   switch (circle_type) {

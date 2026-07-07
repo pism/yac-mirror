@@ -18,8 +18,7 @@ void yac_mpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
   MPI_Comm * group_comms) {
   int is_intercomm;
   yac_mpi_call(MPI_Comm_test_inter(comm, &is_intercomm), comm);
-  YAC_ASSERT(!is_intercomm,
-             "ERROR(yac_mpi_handshake): inter-communicators are not supported");
+  YAC_ASSERT(!is_intercomm, "inter-communicators are not supported");
 
   // STEP 1: Version exchange
   enum {MPI_HANDSHAKE_VERSION = 1};
@@ -29,7 +28,6 @@ void yac_mpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
     comm);
   YAC_ASSERT_F(
     version == MPI_HANDSHAKE_VERSION,
-    "ERROR(yac_mpi_handshake): "
     "Version check failed. YAC only supports MPI handshake version %d",
     MPI_HANDSHAKE_VERSION);
 
@@ -48,7 +46,6 @@ void yac_mpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
       MPI_Allreduce(MPI_IN_PLACE, &broadcasting_rank, 1, MPI_INT, MPI_MIN, comm),
       comm);
     YAC_ASSERT(broadcasting_rank >= 0 && broadcasting_rank <= size,
-      "ERROR(yac_mpi_handshake): "
       "broadcasting rank cannot be negativ or greater than communicator size.");
     if(broadcasting_rank == size) break;
 
@@ -56,8 +53,7 @@ void yac_mpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
     int groupnamelen = 0;
     if(broadcasting_rank == rank){
       size_t len = strlen(group_names[group_idx]);
-      YAC_ASSERT(len <= INT_MAX,
-        "ERROR(yac_mpi_handshake): group name is too long");
+      YAC_ASSERT(len <= INT_MAX, "group name is too long");
       groupnamelen = (int)len;
     }
     yac_mpi_call(
@@ -77,10 +73,8 @@ void yac_mpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
     for (size_t i = 0; (i < n) && (group_idx == SIZE_MAX); ++i)
       if (!strcmp(groupname, group_names[i])){
         YAC_ASSERT_F(group_comms[i] == MPI_COMM_NULL,
-          "ERROR(yac_mpi_handshake): "
           "Group communicator for group '%s' was already created, "
-          "but was broadcasted again.",
-          groupname);
+          "but was broadcasted again.", groupname);
         group_idx = i;
       }
     free(groupname);

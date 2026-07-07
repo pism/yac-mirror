@@ -61,10 +61,8 @@ void yac_event_add ( struct event * event,
                      const char * stopdate) {
 
   YAC_ASSERT(
-    getCalendarType() != CALENDAR_NOT_SET,
-    "ERROR(yac_event_add): no calendar has been defined")
-  YAC_ASSERT(!event->is_set,
-    "ERROR(yac_event_add): event is already initialised.");
+    getCalendarType() != CALENDAR_NOT_SET, "no calendar has been defined")
+  YAC_ASSERT(!event->is_set, "event is already initialised.");
 
   /* set the event triggering parameters */
 
@@ -84,19 +82,18 @@ void yac_event_add ( struct event * event,
 
   YAC_ASSERT_F(
     event->model_time_step,
-    "ERROR(yac_event_add): failed to generate model timestep from \"%s\" "
+    "failed to generate model timestep from \"%s\" "
     "(has to be in ISO 8601 format)", delta_model_time)
   YAC_ASSERT_F(
-    event->coupling_time_step,
-    "ERROR(yac_event_add): failed to generate model timestep from \"%s\""
+    event->coupling_time_step, "failed to generate model timestep from \"%s\" "
     "(has to be in ISO 8601 format)", delta_coupling_time)
 
   compare_return_val compare_timestep =
     compareTimeDelta(event->model_time_step, event->coupling_time_step);
   YAC_ASSERT_F(
     compare_timestep != greater_than,
-    "ERROR(yac_event_add): model timestep is bigger than coupling timestep "
-    "(\"%s\" > \"%s\")", delta_model_time, delta_coupling_time)
+    "model timestep is bigger than coupling timestep (\"%s\" > \"%s\")",
+    delta_model_time, delta_coupling_time)
 
   // if the model time step and the coupling time step are identical, a time
   // operation does not make sense
@@ -169,8 +166,7 @@ void yac_event_add ( struct event * event,
 
 void yac_event_update ( struct event * event ) {
 
-  YAC_ASSERT(event->is_set,
-    "ERROR(yac_event_update): event has not yet been initialised");
+  YAC_ASSERT(event->is_set, "event has not yet been initialised");
 
   event->currentdate =
     addTimeDeltaToDateTime(
@@ -209,7 +205,7 @@ enum yac_action_type yac_event_check ( struct event * event ) {
     (check_stopdate == less_than) ||
     (check_stopdate == equal_to) ||
     (check_stopdate == greater_than),
-    "ERROR(yac_event_check): compareDatetime(currentdate,stopdate) failed")
+    "compareDatetime(currentdate,stopdate) failed")
 
   enum yac_action_type action;
 
@@ -253,8 +249,7 @@ enum yac_action_type yac_event_check ( struct event * event ) {
   YAC_ASSERT(
     (action == NONE) || (action == REDUCTION) ||
     (action == COUPLING) || (action == RESTART) ||
-    (action == OUT_OF_BOUND),
-    "ERROR(yac_event_check): computed action is invalid")
+    (action == OUT_OF_BOUND), "computed action is invalid")
 
   event->action = action;
   return action;
@@ -328,26 +323,23 @@ static int64_t str2int64(char const * time) {
 
   char * endptr;
   int64_t time_int64_t = (int64_t)strtol(time, &endptr, 10);
-  YAC_ASSERT_F(
-    *endptr == '\0', "ERROR(str2int64): invalid time string '%s'", time)
+  YAC_ASSERT_F(*endptr == '\0', "invalid time string '%s'", time)
   return time_int64_t;
 }
 
 char const * yac_time_to_ISO(
   char const * time, enum yac_time_unit_type time_unit) {
 
-  YAC_ASSERT(time, "ERROR(yac_time_to_ISO): time is NULL");
+  YAC_ASSERT(time, "time is NULL");
   YAC_ASSERT(
     (time_unit == C_MILLISECOND) ||
     (time_unit == C_SECOND) ||
     (time_unit == C_MINUTE) ||
     (time_unit == C_HOUR) ||
-    (time_unit == C_ISO_FORMAT),
-    "ERROR(yac_time_to_ISO): unsupported time unit")
+    (time_unit == C_ISO_FORMAT), "unsupported time unit")
 
   YAC_ASSERT(
-    getCalendarType() != CALENDAR_NOT_SET,
-    "ERROR(yac_time_to_ISO): calendar has not yet been set")
+    getCalendarType() != CALENDAR_NOT_SET, "calendar has not yet been set")
 
   static char PT_String_buffer[MAX_TIMEDELTA_STR_LEN];
 

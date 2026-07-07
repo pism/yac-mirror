@@ -166,8 +166,7 @@ static void pack_result_stencils(
     temp_total_pack_size += (size_t)(pack_sizes[i]);
 
   YAC_ASSERT(
-    temp_total_pack_size <= INT_MAX,
-    "ERROR(pack_result_stencils): pack size exceeds INT_MAX")
+    temp_total_pack_size <= INT_MAX, "pack size exceeds INT_MAX")
 
   void * pack_data_ = xmalloc(temp_total_pack_size);
   size_t total_pack_size = 0;
@@ -316,8 +315,8 @@ static struct result_stencils * exchange_interp_results(
       curr_num_results++;
     }
     num_results_per_rank[rank] = curr_num_results;
-    YAC_ASSERT_F(
-      curr_sendcount <= INT_MAX, "ERROR(%s): pack size to big", routine)
+    YAC_ASSERT(
+      curr_sendcount <= INT_MAX, "pack size to big")
     comm.sendcounts[rank] = curr_sendcount;
   }
   free(pack_sizes);
@@ -713,7 +712,7 @@ static void get_tgt_neigh_info(
   YAC_ASSERT(
     (tgt_field_location == YAC_LOC_CELL) ||
     (tgt_field_location == YAC_LOC_CORNER),
-    "ERROR(get_tgt_neigh_info): unsupported target field location")
+    "unsupported target field location")
   if (tgt_field_location == YAC_LOC_CELL)
     get_tgt_neigh_info_cell(
       interp_grid, tgt_local_ids, tgt_global_ids, count,
@@ -1168,11 +1167,11 @@ static size_t do_search_creep (struct interp_method * method,
 
   if (max_creep_distance == 0) return 0;
 
-  YAC_ASSERT_F(
+  YAC_ASSERT(
     (yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CELL) ||
     (yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CORNER),
-    "ERROR(%s): unsupported target field location "
-    "(has to be YAC_LOC_CELL or YAC_LOC_CORNER)", routine)
+    "unsupported target field location "
+    "(has to be YAC_LOC_CELL or YAC_LOC_CORNER)")
 
   MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
   size_t * sendcounts, * recvcounts, * sdispls, * rdispls;

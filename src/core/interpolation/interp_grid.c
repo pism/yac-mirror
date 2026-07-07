@@ -179,8 +179,7 @@ static yac_int const * get_tgt_grid_global_ids(
   YAC_ASSERT(
     (location == YAC_LOC_CELL) ||
     (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(get_tgt_grid_global_ids): invalide target location")
+    (location == YAC_LOC_EDGE), "invalide target location")
 
   return yac_basic_grid_data->ids[location];
 }
@@ -217,8 +216,7 @@ static void yac_interp_grid_get_coordinates(
   yac_const_coordinate_pointer grid_coordinates) {
 
   YAC_ASSERT(
-    (grid_coordinates != NULL) || (count == 0),
-    "ERROR(yac_interp_grid_get_coordinates): grid_coordinates == NULL")
+    (grid_coordinates != NULL) || (count == 0), "grid_coordinates == NULL")
 
   for (size_t i = 0; i < count; ++i)
     for (int j = 0; j < 3; ++j)
@@ -252,8 +250,7 @@ size_t yac_interp_grid_get_num_src_fields(
 enum yac_location yac_interp_grid_get_src_field_location(
   struct yac_interp_grid * interp_grid, size_t src_field_idx) {
 
-  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(
-    interp_grid, src_field_idx, yac_interp_grid_get_src_field_location)
+  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(interp_grid, src_field_idx)
 
   return interp_grid->src_fields[src_field_idx].location;
 }
@@ -261,8 +258,7 @@ enum yac_location yac_interp_grid_get_src_field_location(
 const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
   struct yac_interp_grid * interp_grid, size_t src_field_idx) {
 
-  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(
-    interp_grid, src_field_idx, yac_interp_grid_get_src_field_global_ids)
+  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(interp_grid, src_field_idx)
 
   struct yac_const_basic_grid_data * yac_basic_grid_data =
     yac_dist_grid_get_basic_grid_data(
@@ -272,8 +268,7 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
   const enum yac_location location =
     interp_grid->src_fields[src_field_idx].location;
 
-  CHECK_INTERP_GRID_SRC_FIELD_LOCATION_CORNER_CELL_EDGE(
-    interp_grid, location, yac_interp_grid_get_src_field_global_ids)
+  CHECK_INTERP_GRID_SRC_FIELD_LOCATION_CORNER_CELL_EDGE(interp_grid, location)
 
   return yac_basic_grid_data->ids[location];
 }
@@ -281,8 +276,7 @@ const_yac_int_pointer yac_interp_grid_get_src_field_global_ids(
 yac_const_coordinate_pointer yac_interp_grid_get_src_field_coords(
   struct yac_interp_grid * interp_grid, size_t src_field_idx) {
 
-  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(
-    interp_grid, src_field_idx, yac_interp_grid_get_src_field_coords)
+  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(interp_grid, src_field_idx)
 
   struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
@@ -309,8 +303,7 @@ yac_const_coordinate_pointer yac_interp_grid_get_tgt_field_coords(
 const_int_pointer yac_interp_grid_get_src_field_mask(
   struct yac_interp_grid * interp_grid, size_t src_field_idx) {
 
-  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(
-    interp_grid, src_field_idx, yac_interp_grid_get_src_field_mask)
+  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(interp_grid, src_field_idx)
 
   struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(
@@ -343,8 +336,7 @@ void yac_interp_grid_do_nnn_search_src(
   struct yac_interp_grid * interp_grid, yac_coordinate_pointer search_coords,
   size_t count, size_t n, size_t * src_points, double max_search_distance) {
 
-  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(
-    interp_grid, yac_interp_grid_do_nnn_search_src)
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(interp_grid)
 
   yac_dist_grid_pair_do_nnn_search(
     interp_grid->grid_pair, interp_grid->src_grid_name, search_coords, count,
@@ -366,11 +358,9 @@ void yac_interp_grid_do_bnd_circle_search_src(
   size_t count, size_t src_field_idx, size_t ** src_cells,
   size_t * num_src_per_bnd_circle) {
 
-  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(
-    interp_grid, src_field_idx, yac_interp_grid_do_bnd_circle_search_src)
+  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(interp_grid, src_field_idx)
 
-  CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(
-    interp_grid, src_field_idx, yac_interp_grid_do_bnd_circle_search_src)
+  CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(interp_grid, src_field_idx)
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->src_grid_name, bnd_circles, count,
@@ -382,8 +372,7 @@ void yac_interp_grid_do_bnd_circle_search_tgt(
   const_bounding_circle_pointer bnd_circles,
   size_t count, size_t ** tgt_cells, size_t * num_tgt_per_bnd_circle) {
 
-  CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(
-    interp_grid, yac_interp_grid_do_bnd_circle_search_tgt)
+  CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(interp_grid)
 
   yac_dist_grid_pair_do_bnd_circle_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_name, bnd_circles, count,
@@ -397,8 +386,7 @@ void yac_interp_grid_do_dnn_search_src(
   size_t * num_src_per_bnd_circle) {
 
   YAC_ASSERT(
-    src_field_idx < interp_grid->num_src_fields,
-    "ERROR(yac_interp_grid_do_dnn_search_src): invalid src_field_idx")
+    src_field_idx < interp_grid->num_src_fields, "invalid src_field_idx")
 
   yac_dist_grid_pair_do_dnn_search(
     interp_grid->grid_pair, interp_grid->src_grid_name, bnd_circles, count,
@@ -419,14 +407,11 @@ void yac_interp_grid_do_cell_search_src(
   struct yac_interp_grid * interp_grid, size_t * tgt_cells, size_t count,
   size_t ** src_cells, size_t * num_src_per_tgt) {
 
-  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(
-    interp_grid, yac_interp_grid_do_cell_search_src)
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(interp_grid)
 
-  CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(
-    interp_grid, 0, yac_interp_grid_do_cell_search_src)
+  CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(interp_grid, 0)
 
-  CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(
-    interp_grid, yac_interp_grid_do_cell_search_src)
+  CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(interp_grid)
 
   yac_dist_grid_pair_do_cell_search(
     interp_grid->grid_pair, interp_grid->tgt_grid_name,
@@ -438,14 +423,11 @@ void yac_interp_grid_do_cell_search_tgt(
   struct yac_interp_grid * interp_grid, size_t * src_cells, size_t count,
   size_t ** tgt_cells, size_t * num_tgt_per_src) {
 
-  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(
-    interp_grid, yac_interp_grid_do_cell_search_tgt)
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(interp_grid)
 
-  CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(
-    interp_grid, 0, yac_interp_grid_do_cell_search_tgt)
+  CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(interp_grid, 0)
 
-  CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(
-    interp_grid, yac_interp_grid_do_cell_search_tgt)
+  CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(interp_grid)
 
   yac_dist_grid_pair_do_cell_search(
     interp_grid->grid_pair, interp_grid->src_grid_name,
@@ -519,8 +501,7 @@ void yac_interp_grid_get_aux_grid_src(
   size_t ** vertex_to_cell, size_t ** vertex_to_cell_offsets,
   int ** num_cells_per_vertex) {
 
-  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(
-    interp_grid, yac_interp_grid_get_aux_grid_src)
+  CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(interp_grid)
 
   yac_dist_grid_pair_get_aux_grid(
     interp_grid->grid_pair, interp_grid->src_grid_name, cells, count,

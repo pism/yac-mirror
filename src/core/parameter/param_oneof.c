@@ -48,9 +48,7 @@ static const char *yac_param_oneof_get_name(
 static int yac_param_oneof_get_sub_count(
   const struct yac_param *param, size_t *count) {
   UNUSED(param);
-  YAC_ASSERT(
-    count,
-    "ERROR(yac_param_oneof_get_sub_count): count is NULL");
+  YAC_ASSERT(count, "count is NULL");
   *count = 1;
   return 0;
 }
@@ -61,10 +59,7 @@ static int yac_param_oneof_get_sub_by_index(
 
   struct yac_param_oneof *self =
     (struct yac_param_oneof *)param;
-  YAC_ASSERT(
-    sub_param,
-    "ERROR(yac_param_oneof_get_sub_by_index): "
-    "sub_param is NULL");
+  YAC_ASSERT(sub_param, "sub_param is NULL");
 
   *sub_param = NULL;
 
@@ -90,14 +85,8 @@ static int yac_param_oneof_get_sub_by_name(
 {
   struct yac_param_oneof *self =
     (struct yac_param_oneof *)param;
-  YAC_ASSERT(
-    name,
-    "ERROR(yac_param_oneof_get_sub_by_name): "
-    "name is NULL");
-  YAC_ASSERT(
-    sub_param,
-    "ERROR(yac_param_oneof_get_sub_by_name): "
-    "sub_param is NULL");
+  YAC_ASSERT(name, "name is NULL");
+  YAC_ASSERT(sub_param, "sub_param is NULL");
   // Only allow setting once
   if (self->is_defined) {
 
@@ -158,15 +147,11 @@ struct yac_param * yac_param_oneof_new(
   void **value_ptr, struct yac_param *subparam,
   int subparam_is_default) {
 
-  YAC_PARAM_CHECK_BASIC(
-    "yac_param_oneof_new");
-  YAC_ASSERT(
-    default_factory,
-    "ERROR(yac_param_oneof_new): default_factory is NULL");
+  YAC_PARAM_CHECK_BASIC();
+  YAC_ASSERT(default_factory, "default_factory is NULL");
   YAC_ASSERT(
     ((*value_ptr == NULL) && (subparam == NULL)) ||
       ((*value_ptr != NULL) && (subparam != NULL)),
-    "ERROR(yac_param_oneof_new): "
     "subparam must be NULL if and only if *out_obj is NULL");
 
   struct yac_param_oneof *self =

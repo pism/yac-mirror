@@ -53,7 +53,6 @@ static void get_orig_data(
 
   YAC_ASSERT_F(
     remote_point->data.count > 0,
-    "ERROR(get_orig_data): "
     "owner count has to be > 0 (got %d)", remote_point->data.count)
 
   if (remote_point->data.count == 1) {
@@ -69,7 +68,7 @@ static void get_orig_data(
     }
   }
 
-  YAC_ASSERT(point_infos != NULL, "ERROR(get_orig_data): internal error")
+  YAC_ASSERT(point_infos != NULL, "internal error")
 
   *owner_rank = point_infos->rank;
   *orig_pos = point_infos->orig_pos;
@@ -261,9 +260,9 @@ static size_t do_search_callback (struct interp_method * method,
 
   // the weight computation function should be available on
   // all source
-  YAC_ASSERT_F(
+  YAC_ASSERT(
     (request_count == 0) || (compute_weights != NULL),
-    "ERROR(%s): no callback routine defined on source process", routine)
+    "no callback routine defined on source process")
 
   // compute weights and store results
   for (size_t i = 0, k = 0; i < request_count; ++i) {
@@ -479,10 +478,7 @@ void yac_interp_method_callback_add_compute_weights_callback(
   yac_func_compute_weights compute_weights_callback,
   void * user_data, char const * key) {
 
-  YAC_ASSERT(
-    key != NULL,
-    "ERROR(yac_interp_method_callback_add_compute_weights_callback): "
-    "key is NULL")
+  YAC_ASSERT(key != NULL, "key is NULL")
 
   for (size_t i = 0; i < callback_lookup_table_size; ++i) {
 
@@ -492,7 +488,6 @@ void yac_interp_method_callback_add_compute_weights_callback(
       YAC_ASSERT_F(
         (callback_lookup_table[i].callback == compute_weights_callback) &&
         (callback_lookup_table[i].user_data == user_data),
-        "ERROR(interp_method_callback_add_do_search_callback): "
         "identical key has been set before with different callback "
         "or user data (key = \"%s\")", key)
 
@@ -527,10 +522,7 @@ void yac_interp_method_callback_get_compute_weights_callback(
   char const * key, yac_func_compute_weights * compute_weights_callback,
   void ** user_data) {
 
-  YAC_ASSERT(
-    key != NULL,
-    "ERROR(yac_interp_method_callback_get_compute_weights_callback): "
-    "key is NULL")
+  YAC_ASSERT(key != NULL, "key is NULL")
 
   for (size_t i = 0; i < callback_lookup_table_size; ++i) {
     if (!strcmp(callback_lookup_table[i].key, key)) {

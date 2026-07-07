@@ -12,10 +12,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d_(
   double *lon_vertices, double *lat_vertices,
   void (*LLtoXYZ_ptr)(double, double, double[])) {
 
-  YAC_ASSERT(
-    !cyclic[1],
-    "ERROR(yac_generate_basic_grid_data_curve_2d): "
-    "cyclic[1] != 0 not yet supported")
+  YAC_ASSERT(!cyclic[1], "cyclic[1] != 0 not yet supported")
 
   size_t num_cells_2d[2] =
     {nbr_vertices[0] - (cyclic[0]?0:1), nbr_vertices[1] - (cyclic[1]?0:1)};

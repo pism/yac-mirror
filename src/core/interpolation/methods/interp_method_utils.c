@@ -82,7 +82,6 @@ void yac_interp_compute_weights_gauss(
 
   YAC_ASSERT_F(
     (n == 1) || (src_distances_sum > yac_angle_tol),
-    "ERROR(yac_interp_compute_weights_gauss): "
     "all %zu source points for target point (tgt_coord: %.3lf; %.3lf; %.3lf) "
     "are nearly identical (src_coords[0]: %.3lf; %.3lf; %.3lf)",
     n, tgt_coord[0], tgt_coord[1], tgt_coord[2],

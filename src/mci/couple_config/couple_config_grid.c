@@ -22,7 +22,6 @@ static void yac_couple_config_grid_init(
 
   YAC_ASSERT(
     (name != NULL) && (name[0] != '\0'),
-    "ERROR(yac_couple_config_grid_init): "
     "invalid name (NULL or empty string is not allowed)")
 
   grid->name = yac_string_dup(name);
@@ -34,13 +33,9 @@ size_t yac_couple_config_grid_append(
   struct yac_couple_config_grid ** grids, size_t * num_grids,
   char const * name) {
 
-  YAC_ASSERT(
-    (grids != NULL) && (num_grids != NULL),
-    "ERROR(yac_couple_config_grid_append): invalid argument")
+  YAC_ASSERT((grids != NULL) && (num_grids != NULL), "invalid argument")
 
-  YAC_ASSERT(
-    name != NULL,
-    "ERROR(yac_couple_config_grid_append): invalid name (NULL is not allowed)")
+  YAC_ASSERT(name != NULL, "invalid name (NULL is not allowed)")
 
   for (size_t i = 0; i < *num_grids; ++i)
     if (!strcmp((*grids)[i].name, name)) return i;
@@ -59,13 +54,11 @@ void yac_couple_config_set_grid_output_filename_value(
 
   YAC_ASSERT_F(
     output_filename != NULL,
-    "ERROR(yac_couple_config_set_grid_output_filename_value): "
     "invalid output filename for grid \"%s\" (NULL is not allowed)",
     grid->name);
   YAC_ASSERT_F(
     (grid->output_filename == NULL) ||
     (!strcmp(grid->output_filename, output_filename)),
-    "ERROR(yac_couple_config_set_grid_output_filename_value): "
     "output file name for grid \"%s\" has already been set "
     "(\"%s\" != \"%s\")",
     grid->name, grid->output_filename, output_filename);
@@ -80,12 +73,10 @@ void yac_couple_config_set_grid_metadata_value(
 
   YAC_ASSERT_F(
     metadata != NULL,
-    "ERROR(yac_couple_config_set_grid_metadata_value): "
     "invalid metadata for grid \"%s\" (NULL is not allowed)",
     grid->name);
   YAC_ASSERT_F(
     (grid->metadata == NULL) || (!strcmp(grid->metadata, metadata)),
-    "ERROR(yac_couple_config_set_grid_metadata_value): "
     "metadata for grid \"%s\" has already been set "
     "(\"%s\" != \"%s\")",
     grid->name, grid->metadata, metadata);
@@ -128,7 +119,6 @@ static void yac_couple_config_unpack_grid(
 static int yac_couple_config_grid_compare(void const * a, void const * b) {
   YAC_ASSERT(((struct yac_couple_config_grid const *)a)->name != NULL &&
              ((struct yac_couple_config_grid const *)b)->name != NULL,
-    "ERROR(yac_couple_config_grid_compare): "
     "invalid name (NULL is not allowed)");
   return strcmp(((struct yac_couple_config_grid const *)a)->name,
                 ((struct yac_couple_config_grid const *)b)->name);
@@ -177,9 +167,7 @@ void yac_couple_config_grids_merge(
   size_t num_components,
   MPI_Comm comm) {
 
-  YAC_ASSERT(
-    (grids != NULL) && (num_grids != NULL),
-    "ERROR(yac_couple_config_grids_merge): invalid argument")
+  YAC_ASSERT((grids != NULL) && (num_grids != NULL), "invalid argument")
 
   size_t * old_to_new_idx;
   void * p_grids = *grids;
@@ -199,9 +187,7 @@ void yac_couple_config_grids_merge(
 void yac_couple_config_grids_free(
   struct yac_couple_config_grid ** grids, size_t * num_grids) {
 
-  YAC_ASSERT(
-    (grids != NULL) && (num_grids != NULL),
-    "ERROR(yac_couple_config_grids_free): invalid argument")
+  YAC_ASSERT((grids != NULL) && (num_grids != NULL), "invalid argument")
 
   for (size_t i = 0; i < *num_grids; ++i)
     yac_couple_config_grid_free((*grids) + i);

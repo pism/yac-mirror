@@ -23,9 +23,7 @@ void yac_couple_config_sync_string(
     int rank;
   } data_pair;
   size_t len = (*string != NULL)?(strlen(*string) + 1):0;
-  YAC_ASSERT_F(
-    len <= INT_MAX,
-    "ERROR(yac_couple_config_sync_string): \"%s\" too long", string_name);
+  YAC_ASSERT_F(len <= INT_MAX, "\"%s\" too long", string_name);
   data_pair.len = (int)len;
   data_pair.rank = rank;
 
@@ -49,8 +47,8 @@ void yac_couple_config_sync_string(
     YAC_ASSERT_F(
       (string_bak == NULL) ||
       !strcmp(string_bak, *string),
-      "ERROR(yac_couple_config_sync_string): inconsistent \"%s\" definition "
-      "(\"%s\" != \"%s\")", string_name, string_bak, *string);
+      "inconsistent \"%s\" definition (\"%s\" != \"%s\")",
+      string_name, string_bak, *string);
     free((void*)string_bak);
   }
 }
@@ -72,7 +70,6 @@ void yac_couple_config_sync_flag_value(
   // check for consistency
   YAC_ASSERT_F(
     (*flag == YAC_COUPLE_CONFIG_FLAG_UNSET) || ((int)(*flag) == int_flag),
-    "ERROR(yac_couple_config_sync_flag_value): "
     "inconsistent \"%s\"-flag definition (%s != %s)",
     flag_value_name,
     ((int_flag == YAC_COUPLE_CONFIG_FLAG_TRUE)?"TRUE":"FALSE"),

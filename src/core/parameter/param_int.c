@@ -79,9 +79,7 @@ static int yac_param_int_get_scalar_int(
   const struct yac_param *param, int *value) {
   const struct yac_param_int *self =
     (const struct yac_param_int *)param;
-  YAC_ASSERT(
-    value,
-    "ERROR(yac_param_int_get_scalar_int): value is NULL");
+  YAC_ASSERT(value, "value is NULL");
   YAC_PARAM_ASSERT(
     self->has_default || self->is_defined,
     "value for parameter '%s' is undefined, has to be set first",
@@ -95,8 +93,7 @@ static int yac_param_int_get_scalar(
   int value;
   int rc = yac_param_int_get_scalar_int(param, &value);
   if (rc != 0) return rc;
-  YAC_ASSERT(
-    buf, "ERROR(yac_param_int_get_scalar): buf is NULL");
+  YAC_ASSERT(buf, "buf is NULL");
   int n = snprintf(buf, buflen, "%d", value);
   const struct yac_param_int *self =
     (const struct yac_param_int *)param;
@@ -158,22 +155,18 @@ struct yac_param *yac_param_int_new(
   const char *name, int *value_ptr, int default_value,
   int value_min, int value_max, int has_default, int is_defined) {
 
-  YAC_PARAM_CHECK_BASIC(
-    "yac_param_int_new");
+  YAC_PARAM_CHECK_BASIC();
   YAC_ASSERT_F(
     value_min <= value_max,
-    "ERROR(yac_param_int_new): "
     "value_min (%d) > value_max (%d) for parameter '%s'",
     value_min, value_max, name);
   YAC_ASSERT_F(
     !has_default ||
     ((default_value >= value_min) && (default_value <= value_max)),
-    "ERROR(yac_param_int_new): "
     "default_value %d out of range [%d, %d] for parameter '%s'",
     default_value, value_min, value_max, name);
   YAC_ASSERT_F(
     !is_defined || ((*value_ptr >= value_min) && (*value_ptr <= value_max)),
-    "ERROR(yac_param_int_new): "
     "initial value %d out of range [%d, %d] for parameter '%s'",
     *value_ptr, value_min, value_max, name);
   struct yac_param_int *self = xmalloc(1 * sizeof(*self));

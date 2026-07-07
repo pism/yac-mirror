@@ -132,12 +132,12 @@ static size_t do_search_avg (struct interp_method * method,
   struct interp_method_avg * method_avg = (struct interp_method_avg *)method;
   func_compute_weights compute_weights = method_avg->compute_weights;
 
-  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_avg)
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
   enum yac_location src_field_location =
     yac_interp_grid_get_src_field_location(interp_grid, 0);
 
-  CHECK_SRC_FIELD_LOCATION_CORNER_OR_CELL(interp_grid, do_search_avg)
+  CHECK_SRC_FIELD_LOCATION_CORNER_OR_CELL(interp_grid)
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
@@ -555,7 +555,7 @@ static int compute_barycentric_coords(
   YAC_ASSERT_F(
     !LAPACKE_dgesv(
       LAPACK_COL_MAJOR, n, nrhs, &A[0][0], lda, ipiv, barycentric_coords, ldx),
-    "ERROR(%s::compute_sb_coords): "
+    "(called from %s)"
     "internal error (could not solve linear 3x3 system)\n"
     "(vector:    (% .6e;% .6e;% .6e)\n"
     " triangle: ((% .6e;% .6e;% .6e),\n"
@@ -622,12 +622,12 @@ static void get_cell_lon_lat_bounds(
   if (lon[1] < lon[0]) lon[1] += 2.0 * M_PI;
 
   YAC_ASSERT_F(((lon[0] - lon[1]) != 0.0) && ((lat[0] - lat[1]) != 0.0),
-      "ERROR(get_cell_lon_lat_bounds): internal error\n"
+      "internal error\n"
       "lon[0] = %e lon[1] = %e lat[0] = %e lat[1] = %e\n"
       "cell coords: ((% .4e; % .4e; % .4e),\n"
       "              (% .4e; % .4e; % .4e),\n"
       "              (% .4e; % .4e; % .4e),\n"
-      "              (% .4e; % .4e; % .4e)",
+      "              (% .4e; % .4e; % .4e))",
       lon[0], lon[1], lat[0], lat[1],
       coords[0][0], coords[0][1], coords[0][2],
       coords[1][0], coords[1][1], coords[1][2],
@@ -803,10 +803,9 @@ static int compute_weights_bary(
   // check cell type and apply dedicated handling
   switch (cell_type) {
 
-    YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(%s): barycentric coordinates "
-      "are only supported for great circle edge cells and lon lat cells",
-      routine);
+    YAC_UNREACHABLE_DEFAULT(
+      "barycentric coordinates "
+      "are only supported for great circle edge cells and lon lat cells");
 
     // lon/lat cell
     case (YAC_LON_LAT_CELL) : {
@@ -871,13 +870,11 @@ static int compute_weights_bary(
 
       YAC_ASSERT_F(
         match_index != SIZE_MAX,
-        "ERROR(%s): "
         "internal error (could not compute barycentric coordinates)\n"
         "target coordinates:               (% .6e;% .6e;% .6e)\n"
         "first three source cell vertices: (% .6e;% .6e;% .6e),\n"
         "                                  (% .6e;% .6e;% .6e),\n"
         "                                  (% .6e;% .6e;% .6e))",
-        routine,
         tgt_coords[0], tgt_coords[1], tgt_coords[2],
         src_coords[0][0], src_coords[0][1], src_coords[0][2],
         src_coords[1][0], src_coords[1][1], src_coords[1][2],
@@ -980,8 +977,7 @@ static func_compute_weights select_compute_weight_routine(
   func_compute_weights compute_weights_ptr = NULL;
 
   switch(weight_type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(select_compute_weight_routine): invalid weight type")
+    YAC_UNREACHABLE_DEFAULT("invalid weight type")
     case(YAC_INTERP_AVG_ARITHMETIC):
       compute_weights_ptr =
         (partial_coverage)?compute_weights_avg_yes:compute_weights_avg_no;

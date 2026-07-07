@@ -153,7 +153,6 @@ static void read_weight_file(
   YAC_ASSERT_F(
     (strlen(YAC_WEIGHT_FILE_VERSION_STRING) == version_len) &&
     !strncmp(version, YAC_WEIGHT_FILE_VERSION_STRING, version_len),
-    "ERROR(read_weight_file): "
     "version string from weight file (\"%s\") does not match "
     "with YAC version \"%s\"", version, YAC_WEIGHT_FILE_VERSION_STRING)
   free(version);
@@ -167,7 +166,7 @@ static void read_weight_file(
   YAC_ASSERT_F(
     (strlen(src_grid_name) == grid_name_len) &&
     !strncmp(src_grid_name, grid_name, grid_name_len),
-    "ERROR(read_weight_file): source grid name from weight file (\"%s\") "
+    "source grid name from weight file (\"%s\") "
     "does not match with the one provided through the interface (\"%s\")",
     grid_name, src_grid_name)
 
@@ -180,7 +179,7 @@ static void read_weight_file(
   YAC_ASSERT_F(
     (strlen(tgt_grid_name) == grid_name_len) &&
     !strncmp(tgt_grid_name, grid_name, grid_name_len),
-    "ERROR(read_weight_file): target grid name from weight file (\"%s\") "
+    "target grid name from weight file (\"%s\") "
     "does not match with the one provided through the interface (\"%s\")",
     grid_name, tgt_grid_name)
 
@@ -204,15 +203,14 @@ static void read_weight_file(
     contains_links ||
     ((strlen("FALSE") == str_link_len) &&
      !strncmp("FALSE", str_link, str_link_len)),
-    "ERROR(read_weight_file): invalid global attribute contains_links")
+     "invalid global attribute contains_links")
   free(str_link);
 
   size_t num_wgts = 0;
   if (contains_links) {
     yac_nc_inq_dimid(ncid, "num_wgts", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_wgts));
-    YAC_ASSERT(
-      num_wgts == 1, "ERROR(read_weight_file): YAC only supports num_wgts == 1")
+    YAC_ASSERT(num_wgts == 1, "YAC only supports num_wgts == 1")
   }
 
   // get number of links from file
@@ -221,8 +219,7 @@ static void read_weight_file(
   if (contains_links) {
     yac_nc_inq_dimid(ncid, "num_links", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_links_in_file));
-    YAC_ASSERT(
-      num_links_in_file != 0, "ERROR(read_weight_file): no links defined")
+    YAC_ASSERT(num_links_in_file != 0, "no links defined")
   }
 
   // get number of source fields
@@ -230,12 +227,10 @@ static void read_weight_file(
   if (contains_links) {
     yac_nc_inq_dimid(ncid, "num_src_fields", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &tmp_num_src_fields));
-    YAC_ASSERT(
-      tmp_num_src_fields != 0,
-      "ERROR(read_weight_file): no source fields in file")
+    YAC_ASSERT(tmp_num_src_fields != 0, "no source fields in file")
     YAC_ASSERT_F(
       tmp_num_src_fields == num_src_fields,
-      "ERROR(read_weight_file): number of source fields in file (%zu) does not "
+      "number of source fields in file (%zu) does not "
       "match with the number provided through the interface (%zu)",
       tmp_num_src_fields, num_src_fields)
   }
@@ -246,7 +241,7 @@ static void read_weight_file(
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &max_loc_str_len));
   YAC_ASSERT(
     max_loc_str_len == YAC_MAX_LOC_STR_LEN,
-    "ERROR(read_weight_file): wrong max location string length in weight file")
+    "wrong max location string length in weight file")
 
   // get source locations
   enum yac_location * tmp_src_locations =
@@ -267,7 +262,7 @@ static void read_weight_file(
 
     YAC_ASSERT_F(
       tmp_src_locations[i] == src_locations[i],
-      "ERROR(read_weight_file): source locations in file does not match with "
+      "source locations in file does not match with "
       "the locations provided through the interface\n"
       "location index:          %d\n"
       "location in weight file: %s\n"
@@ -284,7 +279,7 @@ static void read_weight_file(
     YAC_HANDLE_ERROR(nc_get_var_text(ncid, var_id, loc_str));
     YAC_ASSERT(
       tgt_location == yac_str2loc(loc_str),
-      "ERROR(read_weight_file): target locations in file does not match with "
+      "target locations in file does not match with "
       "the locations provided through the interface")
   }
 
@@ -318,8 +313,7 @@ static void read_weight_file(
         ++src_field_idx;
       };
       YAC_ASSERT(
-        src_field_idx < num_src_fields,
-        "ERROR(read_weight_file): problem in num_links_per_src_field")
+        src_field_idx < num_src_fields, "problem in num_links_per_src_field")
       size_t src_field_offset = offset - src_field_start_offset;
       for (size_t k = 0; (src_field_idx < num_src_fields) && (k < count);
            src_field_offset = 0, ++src_field_idx) {
@@ -379,7 +373,7 @@ static void read_weight_file(
     contains_fixed ||
     ((strlen("FALSE") == str_fixed_len) &&
      !strncmp("FALSE", str_fixed, str_fixed_len)),
-    "ERROR(read_weight_file): invalid global attribute contains_fixed_dst")
+     "invalid global attribute contains_fixed_dst")
   free(str_fixed);
 
   if (contains_fixed) {
@@ -438,7 +432,7 @@ static void read_weight_file(
       };
       YAC_ASSERT(
         fixed_value_idx < num_fixed_values,
-        "ERROR(read_weight_file): problem in num_tgt_indices_per_fixed_value")
+        "problem in num_tgt_indices_per_fixed_value")
       size_t fixed_value_offset = offset - fixed_value_start_offset;
       for (size_t k = 0; (fixed_value_idx < num_fixed_values) && (k < count);
            fixed_value_offset = 0, ++fixed_value_idx) {
@@ -667,8 +661,7 @@ static int get_temp_result_pack_size(
   YAC_ASSERT(
     (result->type == LINK) ||
     (result->type == FIXED) ||
-    (result->type == NO_INTERP),
-    "ERROR(get_temp_result_pack_size): invalid result type")
+    (result->type == NO_INTERP), "invalid result type")
   switch(result->type) {
     case(LINK): {
       int count_pack_size;
@@ -714,8 +707,7 @@ static void pack_temp_result(
   YAC_ASSERT(
     (result->type == LINK) ||
     (result->type == FIXED) ||
-    (result->type == NO_INTERP),
-    "ERROR(get_temp_result_pack_size): invalid result type")
+    (result->type == NO_INTERP), "invalid result type")
   switch(result->type) {
     case(LINK): {
       uint64_t temp_count = (uint64_t)(result->data.link.count);
@@ -771,7 +763,7 @@ static void unpack_temp_result(
                MPI_INT, comm), comm);
   YAC_ASSERT(
     (temp_type == LINK) || (temp_type == FIXED) || (temp_type == NO_INTERP),
-    "ERROR(unpack_temp_result): invalid result type")
+    "invalid result type")
   switch (temp_type) {
     case(LINK): {
       result->type = LINK;
@@ -830,8 +822,6 @@ static void redist_weight_file_data(
   size_t * num_interpolated_points,
   struct link_data ** links, size_t * num_links,
   struct fixed_data ** fixed, size_t * num_fixed) {
-
-  char const * routine = "redist_weight_file_data";
 
   MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
 
@@ -948,7 +938,7 @@ static void redist_weight_file_data(
   yac_alltoallv_packed_p2p(
     send_pack_buffer, total_sendcounts, total_sdispls,
     recv_pack_buffer, total_recvcounts, total_rdispls, comm,
-    routine, __LINE__);
+    __func__, __LINE__);
 
   size_t recv_tgt_count = 0, recv_link_count = 0, recv_fixed_count = 0;
   for (int i = 0; i < comm_size; ++i) {
@@ -1020,13 +1010,13 @@ static void redist_weight_file_data(
     while ((fixed_idx < recv_fixed_count) &&
            (recv_fixed[fixed_idx].tgt.global_id < curr_tgt)) ++fixed_idx;
 
-    YAC_ASSERT_F(
+    YAC_ASSERT(
       (link_idx >= recv_link_count) ||
       (recv_links[link_idx].tgt.global_id != curr_tgt) ||
       (fixed_idx >= recv_fixed_count) ||
       (recv_fixed[fixed_idx].tgt.global_id != curr_tgt),
-      "ERROR(%s): inconsistent data in weight file;"
-      "link and fixed data available for a target point", routine)
+      "inconsistent data in weight file;"
+      "link and fixed data available for a target point")
     if ((link_idx < recv_link_count) &&
         (recv_links[link_idx].tgt.global_id == curr_tgt)) {
 
@@ -1074,7 +1064,7 @@ static void redist_weight_file_data(
 
   yac_alltoallv_int_p2p(
     send_pack_sizes, sendcounts, sdispls,
-    recv_pack_sizes, recvcounts, rdispls, comm, routine, __LINE__);
+    recv_pack_sizes, recvcounts, rdispls, comm, __func__, __LINE__);
 
   saccu = 0, raccu = 0;
   for (int i = 0, k = 0, l = 0; i < comm_size; ++i) {
@@ -1114,7 +1104,7 @@ static void redist_weight_file_data(
   yac_alltoallv_p2p(
     send_pack_buffer, sendcounts, sdispls,
     recv_pack_buffer, recvcounts, rdispls,
-    1, MPI_PACKED, comm, routine, __LINE__);
+    1, MPI_PACKED, comm, __func__, __LINE__);
 
   // unpack results
   for (size_t i = 0, offset = 0; i < tgt_count; ++i) {
@@ -1294,7 +1284,7 @@ static size_t do_search_file(struct interp_method * method,
   YAC_ASSERT_F(
     (method_file->on_missing_file == YAC_INTERP_FILE_MISSING_ERROR) ||
     (method_file->on_missing_file == YAC_INTERP_FILE_MISSING_CONT),
-    "ERROR(do_search_file): unsupported value for on_missing_file %d "
+    "unsupported value for on_missing_file %d "
     "(has to be either YAC_INTERP_FILE_MISSING_ERROR(%d) or "
     "YAC_INTERP_FILE_MISSING_CONT (%d))",
     (int)(method_file->on_missing_file), YAC_INTERP_FILE_MISSING_ERROR,
@@ -1582,7 +1572,7 @@ static size_t do_search_file(struct interp_method * method,
   YAC_ASSERT_F(
     (method_file->on_success == YAC_INTERP_FILE_SUCCESS_STOP) ||
     (method_file->on_success == YAC_INTERP_FILE_SUCCESS_CONT),
-    "ERROR(do_search_file): unsupported value for on_success %d "
+    "unsupported value for on_success %d "
     "(has to be either YAC_INTERP_FILE_SUCCESS_STOP(%d) or "
     "YAC_INTERP_FILE_SUCCESS_CONT (%d))",
     (int)(method_file->on_success), YAC_INTERP_FILE_SUCCESS_STOP,
@@ -1602,8 +1592,7 @@ struct interp_method * yac_interp_method_file_new(
   struct interp_method_file * method = xmalloc(1 * sizeof(*method));
 
   YAC_ASSERT(
-    weight_file_name,
-    "ERROR(yac_interp_method_file_new): weight_file_name cannot be NULL");
+    weight_file_name, "weight_file_name cannot be NULL");
 
   method->vtable = &interp_method_file_vtable;
   method->weight_file_name = xstrdup(weight_file_name);

@@ -83,7 +83,7 @@ static size_t do_search_nnn (struct interp_method * method,
 
   struct interp_method_nnn * method_nnn = (struct interp_method_nnn *)method;
 
-  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_nnn)
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
@@ -183,7 +183,7 @@ static size_t do_search_1nn(struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
-  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_1nn)
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
@@ -257,7 +257,7 @@ static size_t do_search_zero(struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
-  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_zero)
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
   UNUSED(method);
 
@@ -285,8 +285,7 @@ static size_t do_search_zero(struct interp_method * method,
     MPI_Allreduce(
       MPI_IN_PLACE, &min_src_global_id, 1, yac_int_dt, MPI_MIN, comm), comm);
   YAC_ASSERT(
-    min_src_global_id != YAC_INT_MAX,
-    "ERROR(do_search_zero): unable to find unmasked source points");
+    min_src_global_id != YAC_INT_MAX, "unable to find unmasked source points");
 
   // get the local id of the source point with the smallest global ids
   // (add it to the local data if it does not yet exist there)
@@ -319,17 +318,15 @@ struct interp_method * yac_interp_method_nnn_new(
   YAC_ASSERT_F(
     (config.max_search_distance >= 0.0) &&
     (config.max_search_distance <= M_PI),
-    "ERROR(yac_interp_method_nnn_new): "
     "unsupported value for max_search_distance (%lf), has to be in [0.0,PI]",
     config.max_search_distance)
 
   if (config.type == YAC_INTERP_NNN_ZERO) {
 
     YAC_ASSERT(
-      config.n == 1,
-      "ERROR(yac_interp_method_nnn_new): n != 1 does not make sense for zero")
+      config.n == 1, "n != 1 does not make sense for zero")
     YAC_ASSERT(
-      config.max_search_distance == 0.0, "ERROR(yac_interp_method_nnn_new): "
+      config.max_search_distance == 0.0,
       "max_search_distance != 0.0 does not make sense for zero")
 
     struct interp_method_zero * method = xmalloc(1 * sizeof(*method));
@@ -357,36 +354,28 @@ struct interp_method * yac_interp_method_nnn_new(
   method->n = config.n;
 
   switch (config.type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_nnn_new): "
-      "invalid n-nearest-neighbour weight type")
+    YAC_UNREACHABLE_DEFAULT("invalid n-nearest-neighbour weight type")
     case(YAC_INTERP_NNN_AVG):
       YAC_ASSERT(
-        config.n >= 1,
-        "ERROR(yac_interp_method_nnn_new): n needs to be at least 1 for "
-        "distance weighted average")
+        config.n >= 1, "n needs to be at least 1 for distance weighted average")
       method->scale = 0.0;
       method->compute_weights = yac_interp_compute_weights_avg;
       break;
     case(YAC_INTERP_NNN_DIST):
       YAC_ASSERT(
-        config.n >= 2,
-        "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for "
-        "distance weighted average")
+        config.n >= 2, "n needs to be at least 2 for distance weighted average")
       method->scale = 0.0;
       method->compute_weights = yac_interp_compute_weights_dist;
       break;
     case(YAC_INTERP_NNN_GAUSS):
       YAC_ASSERT(
-        config.n >= 2,
-        "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for gauss")
+        config.n >= 2, "n needs to be at least 2 for gauss")
       method->scale = config.data.gauss_scale;
       method->compute_weights = yac_interp_compute_weights_gauss;
       break;
     case(YAC_INTERP_NNN_RBF):
       YAC_ASSERT(
-        config.n >= 2,
-        "ERROR(yac_interp_method_nnn_new): n needs to be at least 2 for RBF")
+        config.n >= 2, "n needs to be at least 2 for RBF")
       method->scale = config.data.rbf_scale;
       method->compute_weights = yac_interp_compute_weights_rbf;
       break;
@@ -447,9 +436,7 @@ static int config_nnn_compare(
   CHECK_ENUM(config.type);
   // Compare type-specific scale parameter
   switch (a->config.type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_config_nnn_compare): "
-      "invalid n-nearest-neighbour weight type");
+    YAC_UNREACHABLE_DEFAULT("invalid n-nearest-neighbour weight type");
     case YAC_INTERP_NNN_GAUSS:
       CHECK_DOUBLE(config.data.gauss_scale);
       break;
@@ -488,7 +475,6 @@ static void config_nnn_pack(
   int n = (int)config_nnn->config.n;
   YAC_ASSERT(
     config_nnn->config.n <= INT_MAX,
-    "ERROR(yac_interp_method_config_nnn_pack): "
     "n_nearest_neighbor.config.n bigger than INT_MAX")
   yac_mpi_call(
     MPI_Pack(&n, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
@@ -502,7 +488,6 @@ static void config_nnn_pack(
   double scale_value;
   switch (config_nnn->config.type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_config_nnn_pack): "
       "invalid n-nearest-neighbour weight type");
     // use gauss as fallback
     case YAC_INTERP_NNN_AVG: {__attribute__((fallthrough));}
@@ -761,7 +746,7 @@ struct yac_interp_method_config *yac_interp_method_config_nnn_unpack(
   int n;
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position, &n, 1, MPI_INT, comm), comm);
-  YAC_ASSERT(n >= 0, "ERROR(yac_interp_method_config_nnn_unpack): invalid n")
+  YAC_ASSERT(n >= 0, "invalid n")
   config_nnn->config.n = (size_t)n;
   yac_mpi_call(
     MPI_Unpack(
@@ -777,7 +762,6 @@ struct yac_interp_method_config *yac_interp_method_config_nnn_unpack(
       buffer, buffer_size, position, &scale_value, 1, MPI_DOUBLE, comm), comm);
   switch (config_nnn->config.type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_config_nnn_unpack): "
       "invalid n-nearest-neighbour weight type");
     // fall back to gauss in order to avoid uninitialised value
     case YAC_INTERP_NNN_AVG: {__attribute__((fallthrough));}

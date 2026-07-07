@@ -38,10 +38,7 @@ int yac_remote_point_infos_get_pack_size(
   int pack_size_count,
       pack_size_data;
 
-  YAC_ASSERT_F(
-    infos->count > 0,
-    "ERROR(yac_remote_point_infos_get_pack_size): "
-    "count has to be > 0 (got %d)", infos->count)
+  YAC_ASSERT_F(infos->count > 0, "count has to be > 0 (got %d)",  infos->count)
 
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &pack_size_count), comm);
   yac_mpi_call(
@@ -69,10 +66,7 @@ void yac_remote_point_infos_pack(
 
   int count = infos->count;
 
-  YAC_ASSERT_F(
-    count > 0,
-    "ERROR(yac_remote_point_infos_pack): "
-    "count has to be > 0 (got %d)", count)
+  YAC_ASSERT_F(count > 0, "count has to be > 0 (got %d)",  count)
 
   struct remote_point_info const * info =
     (count == 1)?(&(infos->data.single)):(infos->data.multi);
@@ -106,9 +100,7 @@ void yac_remote_point_infos_unpack(
 
   infos->count = count;
 
-  YAC_ASSERT_F(
-    count > 0, "ERROR(yac_remote_point_infos_unpack): "
-    "count has to be > 0 (got %d)", count)
+  YAC_ASSERT_F(count > 0, "count has to be > 0 (got %d)",  count)
 
   struct remote_point_info * point_infos;
   if (count == 1)

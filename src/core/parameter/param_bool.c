@@ -88,11 +88,8 @@ static int yac_param_bool_get_scalar(
   const char *str =
     yac_name_type_pair_get_name(
       bool_table, BOOL_TABLE_SIZE, *(self->value_ptr));
-  YAC_ASSERT(
-    str, "ERROR(yac_param_bool_get_scalar): "
-    "internal error");
-  YAC_ASSERT(
-    str, "ERROR(yac_param_bool_get_scalar): buf is NULL");
+  YAC_ASSERT(str, "internal error");
+  YAC_ASSERT(str, "buf is NULL");
   int n = snprintf(buf, buflen, "%s", str);
   YAC_PARAM_ASSERT(
     (n >= 0) && ((size_t)n < buflen),
@@ -115,9 +112,7 @@ static int yac_param_bool_get_scalar_int(
   const struct yac_param *param, int *value) {
   const struct yac_param_bool *self =
     (const struct yac_param_bool *)param;
-  YAC_ASSERT(
-    value, "ERROR(yac_param_bool_get_scalar): "
-    "value is NULL");
+  YAC_ASSERT(value, "value is NULL");
   YAC_PARAM_ASSERT(
     self->has_default || self->is_defined,
     "value for parameter '%s' is undefined, user must set it first",
@@ -156,11 +151,9 @@ struct yac_param *yac_param_bool_new(
   const char *name, int *value_ptr, int default_value, int has_default,
   int is_defined) {
 
-  YAC_PARAM_CHECK_BASIC(
-    "yac_param_bool_new");
+  YAC_PARAM_CHECK_BASIC();
   YAC_ASSERT_F(
     !is_defined || ((*value_ptr == 0) || (*value_ptr == 1)),
-    "ERROR(yac_param_bool_new): "
     "initial value %d is not a valid bool for parameter '%s'",
     *value_ptr, name);
   struct yac_param_bool *self = xmalloc(1 * sizeof(*self));

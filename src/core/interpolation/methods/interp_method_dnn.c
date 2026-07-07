@@ -65,8 +65,7 @@ static struct yac_interp_method_dnn_config_search_distance
   YAC_ASSERT(
     YAC_INTERP_DNN_SEARCH_DISTANCE_TYPE_DEFAULT ==
     YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA,
-    "ERROR(get_default_search_distance): internal error "
-    "(default search distance type is assumed to be cell area)");
+    "internal error (default search distance type is assumed to be cell area)");
 
   return
     (struct yac_interp_method_dnn_config_search_distance){
@@ -82,9 +81,7 @@ static void set_dnn_bounding_circles(
 
   switch(method_dnn->search_distance_type) {
 
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(set_dnn_bounding_circles): invalid search distance type"
-    );
+    YAC_UNREACHABLE_DEFAULT("invalid search distance type");
 
     case (YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED): {
 
@@ -158,10 +155,10 @@ static size_t do_search_dnn(struct interp_method * method,
 
   struct interp_method_dnn * method_dnn = (struct interp_method_dnn *)method;
 
-  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_dnn)
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
   YAC_INTERP_GRID_FIELD_ASSERT(
-    interp_grid, do_search_dnn,
+    interp_grid,
     (method_dnn->search_distance_type != YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA) ||
     (yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CELL),
     "search_distance_type == cell_area requires target_field_location == CELL")
@@ -304,21 +301,18 @@ struct interp_method * yac_interp_method_dnn_new(
   struct interp_method_dnn * method = xmalloc(1 * sizeof(*method));
 
   YAC_ASSERT(
-    config.search_distance != NULL,
-    "ERROR(yac_interp_method_dnn_new): search_distance config is NULL")
+    config.search_distance != NULL, "search_distance config is NULL")
 
   method->vtable = &interp_method_dnn_vtable;
   method->search_distance_type = config.search_distance->type;
 
   switch (config.search_distance->type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_dnn_new): unsupported search distance type");
+    YAC_UNREACHABLE_DEFAULT("unsupported search distance type");
     case (YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED): {
 
     YAC_ASSERT_F(
       (config.search_distance->search_distance.fixed > 0.0) &&
       (config.search_distance->search_distance.fixed <= M_PI),
-      "ERROR(yac_interp_method_dnn_new): "
       "unsupported value for search_distance (%lf), has to be in (0.0,PI]",
       config.search_distance->search_distance.fixed)
     method->search_distance.fixed =
@@ -329,7 +323,6 @@ struct interp_method * yac_interp_method_dnn_new(
 
       YAC_ASSERT_F(
         config.search_distance->search_distance.scale > 0.0,
-        "ERROR(yac_interp_method_dnn_new): "
         "search_distance_scale must be positive (%lf)",
         config.search_distance->search_distance.scale)
       method->search_distance.scale =
@@ -338,8 +331,7 @@ struct interp_method * yac_interp_method_dnn_new(
   }
 
   switch (config.type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_dnn_new): unsupported weighting type");
+    YAC_UNREACHABLE_DEFAULT("unsupported weighting type");
     case(YAC_INTERP_DNN_WEIGHT_AVG): {
       method->scale = YAC_INTERP_DNN_DUMMY_SCALE;
       method->compute_weights = yac_interp_compute_weights_avg;
@@ -353,7 +345,6 @@ struct interp_method * yac_interp_method_dnn_new(
     case(YAC_INTERP_DNN_WEIGHT_GAUSS): {
       YAC_ASSERT_F(
         config.gauss_scale > 0.0,
-        "ERROR(yac_interp_method_dnn_new): "
         "gauss_scale must be positive (%lf)", config.gauss_scale)
       method->scale = config.gauss_scale;
       method->compute_weights = yac_interp_compute_weights_gauss;
@@ -362,7 +353,6 @@ struct interp_method * yac_interp_method_dnn_new(
     case(YAC_INTERP_DNN_WEIGHT_RBF): {
       YAC_ASSERT_F(
         config.rbf_scale > 0.0,
-        "ERROR(yac_interp_method_dnn_new): "
         "rbf_scale must be positive (%lf)", config.rbf_scale)
       method->scale = config.rbf_scale;
       method->compute_weights = yac_interp_compute_weights_rbf;
@@ -440,7 +430,6 @@ static int config_dnn_compare(
   // 3. Compare search distance value (fixed or scale, with tolerance)
   switch (a->config.search_distance->type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_config_dnn_compare): "
       "invalid distance-nearest-neighbour search distance type");
     case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
       CHECK_ANGLE(config.search_distance->search_distance.fixed);
@@ -452,7 +441,6 @@ static int config_dnn_compare(
   // 4. Compare scale parameter for GAUSS/RBF types
   switch (a->config.type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_config_dnn_compare): "
       "invalid distance-nearest-neighbour search distance type");
     case YAC_INTERP_DNN_WEIGHT_GAUSS:
       CHECK_DOUBLE(config.gauss_scale);
@@ -495,8 +483,7 @@ static void config_dnn_pack_search_distance(
 
   double search_distance_value;
   switch (search_distance_type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(config_dnn_pack_search_distance): invalid search distance type");
+    YAC_UNREACHABLE_DEFAULT("invalid search distance type");
     case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
       search_distance_value =
         config_dnn->config.search_distance->search_distance.fixed;
@@ -530,8 +517,7 @@ static void config_dnn_pack(
 
   double scale_value;
   switch (config_dnn->config.type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_config_dnn_pack): invalid weight type");
+    YAC_UNREACHABLE_DEFAULT("invalid weight type");
     case YAC_INTERP_DNN_WEIGHT_AVG: {__attribute__((fallthrough));}
     case YAC_INTERP_DNN_WEIGHT_DIST:
       scale_value = 0.0;
@@ -589,17 +575,12 @@ static struct yac_param *
     SCALE_ALLOW_INF = 0,
   };
 
-  YAC_ASSERT(
-    search_distance != NULL,
-    "ERROR(yac_interp_method_dnn_config_search_distance_build_param): "
-    "search_distance is NULL")
+  YAC_ASSERT(search_distance != NULL, "search_distance is NULL")
 
   struct yac_param * param = NULL;
 
   switch (search_distance->type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_dnn_config_search_distance_build_param): "
-      "invalid search distance type");
+    YAC_UNREACHABLE_DEFAULT("invalid search distance type");
     case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
       param =
         yac_param_distance_new(
@@ -628,14 +609,9 @@ static int config_dnn_search_distance_factory(
   char const * name, void ** obj,
   struct yac_param ** param, int * is_default) {
 
-  YAC_ASSERT(
-    obj, "ERROR(config_dnn_search_distance_factory): missing object");
-  YAC_ASSERT(
-    param,
-    "ERROR(config_dnn_search_distance_factory): param is NULL");
-  YAC_ASSERT(
-    is_default,
-    "ERROR(config_dnn_search_distance_factory): is_default is NULL");
+  YAC_ASSERT(obj, "missing object");
+  YAC_ASSERT(param, "param is NULL");
+  YAC_ASSERT(is_default, "is_default is NULL");
 
   *param = NULL;
   *is_default = 0;
@@ -644,9 +620,7 @@ static int config_dnn_search_distance_factory(
     (struct yac_interp_method_dnn_config_search_distance **)(obj);
 
   YAC_ASSERT(
-    *search_distance_ptr == NULL,
-    "ERROR(config_dnn_search_distance_factory): "
-    "search_distance pointer is not NULL");
+    *search_distance_ptr == NULL, "search_distance pointer is not NULL");
 
   DEF_NAME_TYPE_PAIRS(
     search_distance_type_table,
@@ -826,8 +800,7 @@ static struct yac_interp_method_dnn_config_search_distance *
 
   switch (search_distance_enum) {
 
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(config_dnn_unpack_search_distance): invalid search distance type");
+    YAC_UNREACHABLE_DEFAULT("invalid search distance type");
 
     case YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED:
 
@@ -874,8 +847,7 @@ struct yac_interp_method_config *yac_interp_method_config_dnn_unpack(
       comm), comm);
 
   switch (config_dnn->config.type) {
-      YAC_UNREACHABLE_DEFAULT(
-        "ERROR(yac_interp_method_config_dnn_pack): invalid weight type");
+      YAC_UNREACHABLE_DEFAULT("invalid weight type");
     case YAC_INTERP_DNN_WEIGHT_AVG: {__attribute__((fallthrough));}
     case YAC_INTERP_DNN_WEIGHT_DIST:
       config_dnn->config.gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT;

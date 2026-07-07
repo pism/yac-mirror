@@ -192,12 +192,10 @@ static void get_fesom_vertices ( int ncid,
     nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts));
 
   /* Allocate memory to read in coordinates */
-  YAC_ASSERT(
-    glon_type == glat_type,
-    "ERROR(get_fesom_vertices): lon and lat datatypes do not match");
+  YAC_ASSERT(glon_type == glat_type, "lon and lat datatypes do not match");
   YAC_ASSERT(
     glon_ndims == 2 && glat_ndims == 2,
-    "ERROR(get_fesom_vertices): unsupported number of dimensions for lon or lat");
+    "unsupported number of dimensions for lon or lat");
 
   /* get size of arrays */
 
@@ -209,7 +207,7 @@ static void get_fesom_vertices ( int ncid,
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, glat_dimids[i], dimlen_lat + i));
     YAC_ASSERT(
       dimlen_lon[i] == dimlen_lat[i],
-      "ERROR(get_fesom_vertices): mismatching dimension size for lon and lat");
+      "mismatching dimension size for lon and lat");
   }
 
   nbr_vertices = dimlen_lon[0] * dimlen_lon[1];
@@ -261,12 +259,10 @@ static void get_fesom_cell_center ( int ncid,
     nc_inq_var (ncid, glat_id, 0, &glat_type, &glat_ndims, glat_dimids, &nbr_atts));
 
   /* Allocate memory to read in coordinates */
-  YAC_ASSERT(
-    glon_type == glat_type,
-    "ERROR(get_fesom_cell_center): lon and lat datatypes do not match");
+  YAC_ASSERT(glon_type == glat_type, "lon and lat datatypes do not match");
   YAC_ASSERT(
     glon_ndims == 1 && glat_ndims == 1,
-    "ERROR(get_fesom_cell_center): unsupported number of dimensions for lon or lat");
+    "unsupported number of dimensions for lon or lat");
 
   /* get size of arrays */
 
@@ -276,8 +272,7 @@ static void get_fesom_cell_center ( int ncid,
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, glon_dimids[0], &dimlen_lon));
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, glat_dimids[0], &dimlen_lat));
   YAC_ASSERT(
-    dimlen_lon == dimlen_lat,
-    "ERROR(get_fesom_cell_center): mismatching dimension size for lon and lat");
+    dimlen_lon == dimlen_lat, "mismatching dimension size for lon and lat");
 
   *nbr_cells = dimlen_lon;
 

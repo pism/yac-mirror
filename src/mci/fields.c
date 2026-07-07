@@ -177,13 +177,12 @@ static void get_put_op_acc(
   struct coupling_field * field, unsigned put_idx,
   char const * routine_name, double **** acc) {
 
-  YAC_ASSERT_F(
-    field->exchange_type == SOURCE,
-    "ERROR(%s): wrong field exchange type", routine_name)
+  YAC_ASSERT_FUNC(
+    field->exchange_type == SOURCE, routine_name, "wrong field exchange type")
 
-  YAC_ASSERT_F(
-    put_idx < field->exchange_data.put.num_puts,
-    "ERROR(%s): put_idx is invalid", routine_name)
+  YAC_ASSERT_FUNC(
+    put_idx < field->exchange_data.put.num_puts, routine_name,
+    "put_idx is invalid")
 
   if (*acc != NULL) return;
 
@@ -213,7 +212,7 @@ double *** yac_get_coupling_field_put_op_send_field_acc(
   struct coupling_field * field, unsigned put_idx) {
 
   get_put_op_acc(
-    field, put_idx, "yac_get_coupling_field_put_op_send_field_acc",
+    field, put_idx, __func__,
     &(field->exchange_data.put.puts[put_idx].send_field_acc));
 
   return field->exchange_data.put.puts[put_idx].send_field_acc;
@@ -223,7 +222,7 @@ double *** yac_get_coupling_field_put_op_send_frac_mask_acc(
   struct coupling_field * field, unsigned put_idx) {
 
   get_put_op_acc(
-    field, put_idx, "yac_get_coupling_field_put_op_send_frac_mask_acc",
+    field, put_idx, __func__,
     &(field->exchange_data.put.puts[put_idx].send_frac_mask_acc));
 
   return field->exchange_data.put.puts[put_idx].send_frac_mask_acc;
@@ -277,10 +276,7 @@ static int check_field_mask(
 
 int ** yac_get_coupling_field_put_mask(struct coupling_field * field) {
 
-  YAC_ASSERT(
-    field->exchange_type == SOURCE,
-    "ERROR(yac_get_coupling_field_put_mask): "
-    "wrong field exchange type")
+  YAC_ASSERT(field->exchange_type == SOURCE, "wrong field exchange type")
 
   if (field->exchange_data.put.mask != NULL)
     return field->exchange_data.put.mask;
@@ -322,10 +318,7 @@ int ** yac_get_coupling_field_put_mask(struct coupling_field * field) {
 
 int * yac_get_coupling_field_get_mask(struct coupling_field * field) {
 
-  YAC_ASSERT(
-    field->exchange_type == TARGET,
-    "ERROR(yac_get_coupling_field_put_mask): "
-    "wrong field exchange type")
+  YAC_ASSERT(field->exchange_type == TARGET, "wrong field exchange type")
 
   if (field->exchange_data.get.mask != NULL)
     return field->exchange_data.get.mask;
@@ -360,15 +353,9 @@ int * yac_get_coupling_field_get_mask(struct coupling_field * field) {
 void yac_init_coupling_field_put_op_send_field_acc(
   struct coupling_field * field, unsigned put_idx, double init_value) {
 
-  YAC_ASSERT(
-    field->exchange_type == SOURCE,
-    "ERROR(yac_init_coupling_field_put_op_send_field_acc): "
-    "wrong field exchange type")
+  YAC_ASSERT(field->exchange_type == SOURCE, "wrong field exchange type")
 
-  YAC_ASSERT(
-    put_idx < field->exchange_data.put.num_puts,
-    "ERROR(yac_init_coupling_field_put_op_send_field_acc): "
-    "put_idx is invalid")
+  YAC_ASSERT(put_idx < field->exchange_data.put.num_puts, "put_idx is invalid")
 
   double *** send_field_acc =
     (field->exchange_data.put.puts[put_idx].send_field_acc == NULL)?
@@ -381,15 +368,9 @@ void yac_init_coupling_field_put_op_send_field_acc(
 void yac_init_coupling_field_put_op_send_frac_mask_acc(
   struct coupling_field * field, unsigned put_idx, double init_value) {
 
-  YAC_ASSERT(
-    field->exchange_type == SOURCE,
-    "ERROR(yac_init_coupling_field_put_op_send_frac_mask_acc): "
-    "wrong field exchange type")
+  YAC_ASSERT(field->exchange_type == SOURCE, "wrong field exchange type")
 
-  YAC_ASSERT(
-    put_idx < field->exchange_data.put.num_puts,
-    "ERROR(yac_init_coupling_field_put_op_send_frac_mask_acc): "
-    "put_idx is invalid")
+  YAC_ASSERT(put_idx < field->exchange_data.put.num_puts, "put_idx is invalid")
 
   double *** send_frac_mask_acc =
     (field->exchange_data.put.puts[put_idx].send_frac_mask_acc == NULL)?
@@ -402,13 +383,9 @@ void yac_init_coupling_field_put_op_send_frac_mask_acc(
 struct event * yac_get_coupling_field_put_op_event(
   struct coupling_field * field, unsigned put_idx) {
 
-  YAC_ASSERT(
-    field->exchange_type == SOURCE,
-    "ERROR(yac_get_coupling_field_put_op_event): wrong field exchange type")
+  YAC_ASSERT(field->exchange_type == SOURCE, "wrong field exchange type")
 
-  YAC_ASSERT(
-    put_idx < field->exchange_data.put.num_puts,
-    "ERROR(yac_get_coupling_field_put_op_event): put_idx is invalid")
+  YAC_ASSERT(put_idx < field->exchange_data.put.num_puts, "put_idx is invalid")
 
   return field->exchange_data.put.puts[put_idx].event;
 }
@@ -416,19 +393,10 @@ struct event * yac_get_coupling_field_put_op_event(
 struct yac_interpolation * yac_get_coupling_field_put_op_interpolation(
   struct coupling_field * field, unsigned put_idx) {
 
-  YAC_ASSERT(
-    field->exchange_type == SOURCE,
-    "ERROR(yac_get_coupling_field_put_op_interpolation): "
-    "wrong field exchange type")
-
-  YAC_ASSERT(
-    put_idx < field->exchange_data.put.num_puts,
-    "ERROR(yac_get_coupling_field_put_op_interpolation): "
-    "put_idx is invalid")
-
+  YAC_ASSERT(field->exchange_type == SOURCE, "wrong field exchange type")
+  YAC_ASSERT(put_idx < field->exchange_data.put.num_puts, "put_idx is invalid")
   YAC_ASSERT(
     !field->exchange_data.put.puts[put_idx].use_raw_exchange,
-    "ERROR(yac_get_coupling_field_put_op_interpolation): "
     "exchange is configured to use raw data exchange")
 
   return field->exchange_data.put.puts[put_idx].interpolation;
@@ -438,19 +406,10 @@ struct yac_interpolation_exchange *
   yac_get_coupling_field_put_op_interpolation_exchange(
     struct coupling_field * field, unsigned put_idx) {
 
-  YAC_ASSERT(
-    field->exchange_type == SOURCE,
-    "ERROR(yac_get_coupling_field_put_op_interpolation_exchange): "
-    "wrong field exchange type")
-
-  YAC_ASSERT(
-    put_idx < field->exchange_data.put.num_puts,
-    "ERROR(yac_get_coupling_field_put_op_interpolation_exchange): "
-    "put_idx is invalid")
-
+  YAC_ASSERT(field->exchange_type == SOURCE, "wrong field exchange type")
+  YAC_ASSERT(put_idx < field->exchange_data.put.num_puts, "put_idx is invalid")
   YAC_ASSERT(
     field->exchange_data.put.puts[put_idx].use_raw_exchange,
-    "ERROR(yac_get_coupling_field_put_op_interpolation_exchange): "
     "exchange is not configured to use raw data exchange")
 
   return field->exchange_data.put.puts[put_idx].interpolation_exchange;
@@ -459,15 +418,8 @@ struct yac_interpolation_exchange *
 int yac_get_coupling_field_put_op_time_accumulation_count(
   struct coupling_field * field, unsigned put_idx) {
 
-  YAC_ASSERT(
-    field->exchange_type == SOURCE,
-    "ERROR(yac_get_coupling_field_put_op_time_accumulation_count): "
-    "wrong field exchange type")
-
-  YAC_ASSERT(
-    put_idx < field->exchange_data.put.num_puts,
-    "ERROR(yac_get_coupling_field_put_op_time_accumulation_count): "
-    "put_idx is invalid")
+  YAC_ASSERT(field->exchange_type == SOURCE, "wrong field exchange type")
+  YAC_ASSERT(put_idx < field->exchange_data.put.num_puts, "put_idx is invalid")
 
   return field->exchange_data.put.puts[put_idx].time_accumulation_count;
 }
@@ -475,15 +427,8 @@ int yac_get_coupling_field_put_op_time_accumulation_count(
 int yac_get_coupling_field_put_op_use_raw_exchange(
   struct coupling_field * field, unsigned put_idx) {
 
-  YAC_ASSERT(
-    field->exchange_type == SOURCE,
-    "ERROR(yac_get_coupling_field_put_op_use_raw_exchange): "
-    "wrong field exchange type")
-
-  YAC_ASSERT(
-    put_idx < field->exchange_data.put.num_puts,
-    "ERROR(yac_get_coupling_field_put_op_use_raw_exchange): "
-    "put_idx is invalid")
+  YAC_ASSERT(field->exchange_type == SOURCE, "wrong field exchange type")
+  YAC_ASSERT(put_idx < field->exchange_data.put.num_puts, "put_idx is invalid")
 
   return field->exchange_data.put.puts[put_idx].use_raw_exchange;
 }
@@ -491,24 +436,15 @@ int yac_get_coupling_field_put_op_use_raw_exchange(
 void yac_set_coupling_field_put_op_time_accumulation_count(
   struct coupling_field * field, unsigned put_idx, int count) {
 
-  YAC_ASSERT(
-    field->exchange_type == SOURCE,
-    "ERROR(yac_set_coupling_field_put_op_time_accumulation_count): "
-    "wrong field exchange type")
-
-  YAC_ASSERT(
-    put_idx < field->exchange_data.put.num_puts,
-    "ERROR(yac_set_coupling_field_put_op_time_accumulation_count): "
-    "put_idx is invalid")
+  YAC_ASSERT(field->exchange_type == SOURCE, "wrong field exchange type")
+  YAC_ASSERT(put_idx < field->exchange_data.put.num_puts, "put_idx is invalid")
 
   field->exchange_data.put.puts[put_idx].time_accumulation_count = count;
 }
 
 unsigned yac_get_coupling_field_num_puts(struct coupling_field * field) {
 
-  YAC_ASSERT(
-    field->exchange_type == SOURCE,
-    "ERROR(yac_get_coupling_field_num_puts): wrong field exchange type")
+  YAC_ASSERT(field->exchange_type == SOURCE, "wrong field exchange type")
 
   return field->exchange_data.put.num_puts;
 }
@@ -516,10 +452,7 @@ unsigned yac_get_coupling_field_num_puts(struct coupling_field * field) {
 struct event * yac_get_coupling_field_get_op_event(
   struct coupling_field * field) {
 
-  YAC_ASSERT(
-    field->exchange_type == TARGET,
-    "ERROR(yac_get_coupling_field_get_op_event): "
-    "wrong field exchange type")
+  YAC_ASSERT(field->exchange_type == TARGET, "wrong field exchange type")
 
   return field->exchange_data.get.event;
 }
@@ -527,10 +460,7 @@ struct event * yac_get_coupling_field_get_op_event(
 int yac_get_coupling_field_get_op_use_raw_exchange(
   struct coupling_field * field) {
 
-  YAC_ASSERT(
-    field->exchange_type == TARGET,
-    "ERROR(yac_get_coupling_field_get_op_use_raw_exchange): "
-    "wrong field exchange type")
+  YAC_ASSERT(field->exchange_type == TARGET, "wrong field exchange type")
 
   return field->exchange_data.get.use_raw_exchange;
 }
@@ -538,10 +468,7 @@ int yac_get_coupling_field_get_op_use_raw_exchange(
 int yac_get_coupling_field_get_op_with_frac_mask(
   struct coupling_field * field) {
 
-  YAC_ASSERT(
-    field->exchange_type == TARGET,
-    "ERROR(yac_get_coupling_field_get_op_with_frac_mask): "
-    "wrong field exchange type")
+  YAC_ASSERT(field->exchange_type == TARGET, "wrong field exchange type")
 
   return YAC_FRAC_MASK_VALUE_IS_VALID(
     field->exchange_data.get.interp_weights_data.frac_mask_fallback_value);
@@ -550,14 +477,9 @@ int yac_get_coupling_field_get_op_with_frac_mask(
 struct yac_interpolation * yac_get_coupling_field_get_op_interpolation(
   struct coupling_field * field) {
 
-  YAC_ASSERT(
-    field->exchange_type == TARGET,
-    "ERROR(yac_get_coupling_field_get_op_interpolation): "
-    "wrong field exchange type")
-
+  YAC_ASSERT(field->exchange_type == TARGET, "wrong field exchange type")
   YAC_ASSERT(
     !field->exchange_data.get.use_raw_exchange,
-    "ERROR(yac_get_coupling_field_get_op_interpolation): "
     "exchange is configured to use raw data exchange")
 
   return field->exchange_data.get.interpolation;
@@ -567,14 +489,9 @@ struct yac_interpolation_exchange *
   yac_get_coupling_field_get_op_interpolation_exchange(
     struct coupling_field * field) {
 
-  YAC_ASSERT(
-    field->exchange_type == TARGET,
-    "ERROR(yac_get_coupling_field_get_op_interpolation_exchange): "
-    "wrong field exchange type")
-
+  YAC_ASSERT(field->exchange_type == TARGET, "wrong field exchange type")
   YAC_ASSERT(
     field->exchange_data.get.use_raw_exchange,
-    "ERROR(yac_get_coupling_field_get_op_interpolation_exchange): "
     "exchange is not configured to use raw data exchange")
 
   return field->exchange_data.get.interpolation_exchange;
@@ -584,14 +501,9 @@ struct yac_interp_weights_data
   yac_get_coupling_field_get_op_interp_weights_data(
     struct coupling_field * field) {
 
-  YAC_ASSERT(
-    field->exchange_type == TARGET,
-    "ERROR(yac_get_coupling_field_get_op_interp_weights_data): "
-    "wrong field exchange type")
-
+  YAC_ASSERT(field->exchange_type == TARGET, "wrong field exchange type")
   YAC_ASSERT(
     field->exchange_data.get.use_raw_exchange,
-    "ERROR(yac_get_coupling_field_get_op_interp_weights_data): "
     "exchange is not configured to use raw data exchange")
 
   struct yac_interp_weights_data interp_weights_data =
@@ -618,14 +530,9 @@ void yac_coupling_field_get_src_field_buffer_sizes(
   struct coupling_field * field, size_t * num_src_fields,
   size_t const ** src_field_buffer_sizes) {
 
-  YAC_ASSERT(
-    field->exchange_type == TARGET,
-    "ERROR(yac_get_coupling_field_get_op_interp_weights_data): "
-    "wrong field exchange type")
-
+  YAC_ASSERT(field->exchange_type == TARGET, "wrong field exchange type")
   YAC_ASSERT(
     field->exchange_data.get.use_raw_exchange,
-    "ERROR(yac_get_coupling_field_get_op_interp_weights_data): "
     "exchange is not configured to use raw data exchange")
 
   *num_src_fields =
@@ -643,7 +550,6 @@ static void yac_set_coupling_field_put_op_(
 
   YAC_ASSERT_F(
     field->exchange_type != TARGET,
-    "ERROR(yac_set_coupling_field_put_op_): "
     "a get operation has already been set (field \"%s\")", field->name)
 
   if (field->exchange_type == NOTHING) {
@@ -694,7 +600,6 @@ static void yac_set_coupling_field_get_op_(
 
   YAC_ASSERT_F(
     field->exchange_type == NOTHING,
-    "ERROR(yac_set_coupling_field_get_op_): "
     "a put or get operation has already been set (field \"%s\")", field->name)
 
   field->exchange_type = TARGET;
@@ -751,12 +656,12 @@ struct yac_interp_field const * yac_coupling_field_get_interp_fields(
 
 char* yac_coupling_field_get_datetime(
   struct coupling_field * cpl_field) {
-    YAC_ASSERT_F(
+
+  YAC_ASSERT_F(
     (cpl_field->exchange_type == SOURCE) ||
     (cpl_field->exchange_type == TARGET),
-      "ERROR(yac_coupling_field_get_datetime): "
-      "datetime is not defined for non-exchanged fields "
-      "(field \"%s\")", cpl_field->name);
+    "datetime is not defined for non-exchanged fields (field \"%s\")",
+    cpl_field->name);
   struct event * event =
     (cpl_field->exchange_type == SOURCE)?
       cpl_field->exchange_data.put.puts[0].event:

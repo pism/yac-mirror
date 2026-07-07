@@ -310,7 +310,7 @@ static double * compute_weights(
 
   switch (weight_type) {
 
-    YAC_UNREACHABLE_DEFAULT("ERROR(do_search_spmap): invalid weight_type");
+    YAC_UNREACHABLE_DEFAULT("invalid weight_type");
 
     // simple average
     case (YAC_INTERP_SPMAP_AVG): {
@@ -410,7 +410,6 @@ static void compute_cell_areas(
       double cell_area = yac_grid_cell_area(grid_cell) * area_scale;
       YAC_ASSERT_F(
         cell_area > YAC_AREA_TOL,
-        "ERROR(get_cell_areas): "
         "area of %s cell (global id %"YAC_INT_FMT") is close to zero (%e)",
         type, basic_grid_data->ids[YAC_LOC_CELL][i], cell_area);
       cell_areas[i] = cell_area;
@@ -462,7 +461,6 @@ static void dist_read_cell_areas(
 
     YAC_ASSERT_F(
       (ndims == 1) || (ndims == 2),
-      "ERROR(dist_read_cell_areas): "
       "invalid number of dimensions for cell area variable \"%s\" from "
       "file \"%s\" (is %d, but should be either 1 or 2)",
       varname, filename, ndims);
@@ -474,7 +472,6 @@ static void dist_read_cell_areas(
       YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimids[i], &dimlen[i]));
       YAC_ASSERT_F(
         dimlen[i] > 0,
-        "ERROR(dist_read_cell_areas): "
         "invalid dimension size for cell area variable \"%s\" from "
         "file \"%s\" (is %zu, should by > 0)",
         varname, filename, dimlen[i]);
@@ -541,8 +538,6 @@ static void read_cell_areas(
   int const * required_cell_areas, char const * type,
   double * cell_areas) {
 
-  char const * routine = "read_cell_areas";
-
   size_t num_cells = basic_grid_data->count[YAC_LOC_CELL];
 
   // get io configuration
@@ -557,9 +552,9 @@ static void read_cell_areas(
   while ((io_rank_idx < num_io_ranks) &&
           (comm_rank != io_ranks[io_rank_idx]))
     ++io_rank_idx;
-  YAC_ASSERT_F(
+  YAC_ASSERT(
     !local_is_io || (io_rank_idx < num_io_ranks),
-    "ERROR(%s): unable to determine io_rank_idx", routine);
+    "unable to determine io_rank_idx");
 
   double * dist_cell_areas;
   size_t dist_cell_areas_global_size;
@@ -589,16 +584,14 @@ static void read_cell_areas(
   for (size_t i = 0, j = 0; i < num_cells; ++i) {
     if (required_cell_areas[i]) {
       YAC_ASSERT_F(
-        global_cell_ids[i] >= min_global_id,
-        "ERROR(%s): %s global id %" YAC_INT_FMT " is smaller than "
-        "the minimum global id provided by the user (%d)",
-        routine, type, global_cell_ids[i], min_global_id);
+        global_cell_ids[i] >= min_global_id, "%s global id %" YAC_INT_FMT
+        " is smaller than the minimum global id provided by the user (%d)",
+        type, global_cell_ids[i], min_global_id);
       size_t idx = (size_t)(global_cell_ids[i] - min_global_id);
       YAC_ASSERT_F(
-        idx < dist_cell_areas_global_size,
-        "ERROR(%s): %s global id %" YAC_INT_FMT " exceeds "
-        "available size of array \"%s\" in file \"%s\" "
-        "(min_global_id %d)", routine, type, global_cell_ids[i],
+        idx < dist_cell_areas_global_size, "%s global id %" YAC_INT_FMT
+        " exceeds available size of array \"%s\" in file \"%s\" "
+        "(min_global_id %d)", type, global_cell_ids[i],
         file_config.varname, file_config.filename, file_config.min_global_id);
       global_idx[j] = idx;
       reorder_idx[j] = i;
@@ -625,7 +618,7 @@ static void read_cell_areas(
   yac_alltoallv_p2p(
     global_idx, sendcounts, sdispls+1,
     request_global_idx, recvcounts, rdispls,
-    sizeof(*global_idx), YAC_MPI_SIZE_T, comm, routine, __LINE__);
+    sizeof(*global_idx), YAC_MPI_SIZE_T, comm, __func__, __LINE__);
   free(global_idx);
 
   // pack requested cell areas
@@ -646,7 +639,7 @@ static void read_cell_areas(
   yac_alltoallv_p2p(
     requested_cell_areas, recvcounts, rdispls,
     temp_cell_areas, sendcounts, sdispls+1,
-    sizeof(*requested_cell_areas), MPI_DOUBLE, comm, routine, __LINE__);
+    sizeof(*requested_cell_areas), MPI_DOUBLE, comm, __func__, __LINE__);
   free(requested_cell_areas);
 
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
@@ -692,8 +685,7 @@ static double * get_cell_areas(
 
   switch (cell_area_config->type) {
 
-    YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(get_cell_areas): unsupported %s cell area origin", type);
+    YAC_UNREACHABLE_DEFAULT_F("unsupported %s cell area origin", type);
 
     case (YAC_INTERP_SPMAP_CELL_AREA_YAC): {
 
@@ -762,8 +754,7 @@ static void scale_weights(
 }
 
   switch (scale_config->type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(scale_weights): invalid scale_type");
+    YAC_UNREACHABLE_DEFAULT("invalid scale_type");
     case(YAC_INTERP_SPMAP_SRCAREA):
       SCALE_WEIGHTS(src_cell_areas[src_points[offset]], 1.0)
       break;
@@ -1037,11 +1028,11 @@ static size_t do_search_spmap (struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
-  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_spmap)
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
-  CHECK_SRC_FIELD_LOCATION_CELL(interp_grid, do_search_spmap)
+  CHECK_SRC_FIELD_LOCATION_CELL(interp_grid)
 
-  CHECK_TGT_FIELD_LOCATION_CELL(interp_grid, do_search_spmap)
+  CHECK_TGT_FIELD_LOCATION_CELL(interp_grid)
 
   // get coordinates of all source points
   size_t * src_points;
@@ -1133,7 +1124,6 @@ static size_t do_search_spmap (struct interp_method * method,
       }
       YAC_ASSERT(
         (j < tgt_point_count) && (curr_result_tgt == tgt_points[j]),
-        "ERROR(do_search_spmap): "
         "required target points already in use or not available")
       unused_tgt_point_flag[j++] = 0;
     }
@@ -1188,9 +1178,7 @@ static struct yac_spmap_cell_area_config * yac_spmap_cell_area_config_copy(
   struct yac_spmap_cell_area_config * copy;
 
   switch (cell_area_config->type) {
-    YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(yac_spmap_cell_area_config_copy): "
-      "invalid %s cell area provider type", desc);
+    YAC_UNREACHABLE_DEFAULT_F("invalid %s cell area provider type",  desc);
     case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
       copy =
         yac_spmap_cell_area_config_yac_new(cell_area_config->yac.sphere_radius);
@@ -1276,9 +1264,8 @@ struct yac_spmap_cell_area_config * yac_spmap_cell_area_config_yac_new(
   double sphere_radius) {
 
   YAC_ASSERT_F(
-    sphere_radius > 0.0,
-    "ERROR(yac_spmap_cell_area_config_yac_new): "
-    "invalid sphere_radius %lf (has to be >= 0.0)", sphere_radius);
+    sphere_radius > 0.0, "invalid sphere_radius %lf (has to be >= 0.0)",
+    sphere_radius);
 
   struct yac_spmap_cell_area_config * cell_area_config =
     xmalloc(1 * sizeof(*cell_area_config));
@@ -1293,15 +1280,12 @@ struct yac_spmap_cell_area_config * yac_spmap_cell_area_config_file_new(
   char const * filename, char const * varname, yac_int min_global_id) {
 
   YAC_ASSERT(
-    (filename != NULL) && (strlen(filename) > 0),
-    "ERROR(yac_spmap_cell_area_config_file_new): invalid filename for areas");
+    (filename != NULL) && (strlen(filename) > 0), "invalid filename for areas");
   YAC_ASSERT(
-    (varname != NULL) && (strlen(varname) > 0),
-    "ERROR(yac_spmap_cell_area_config_file_new): invalid varname for areas");
+    (varname != NULL) && (strlen(varname) > 0), "invalid varname for areas");
   YAC_ASSERT_F(
     (min_global_id >= INT_MIN) && (min_global_id <= INT_MAX),
-    "ERROR(yac_spmap_cell_area_config_file_new): min_global_id %" YAC_INT_FMT
-    " cannot be represented as int",
+    "min_global_id %" YAC_INT_FMT " cannot be represented as int",
     min_global_id);
 
   struct yac_spmap_cell_area_config * cell_area_config =
@@ -1320,7 +1304,6 @@ struct yac_spmap_cell_area_config * yac_spmap_cell_area_config_file_new_f2c(
 
   YAC_ASSERT_F(
     (min_global_id >= YAC_INT_MIN) && (min_global_id <= YAC_INT_MAX),
-    "ERROR(yac_spmap_cell_area_config_file_new_f2c): "
     "min_global_id %d is outside of the valid range "
     "(%" YAC_INT_FMT " <= min_global_id <= %" YAC_INT_FMT ")",
     min_global_id, YAC_INT_MIN, YAC_INT_MAX);
@@ -1338,7 +1321,6 @@ void yac_spmap_cell_area_config_delete(
 
     switch(cell_area_config->type) {
       YAC_UNREACHABLE_DEFAULT(
-        "ERROR(yac_spmap_cell_area_config_delete): "
         "invalid cell area configuration type");
       case(YAC_INTERP_SPMAP_CELL_AREA_YAC):
         // nothing to be done
@@ -1368,7 +1350,6 @@ double yac_spmap_cell_area_config_get_sphere_radius(
 
   YAC_ASSERT_F(
     cell_area_config->type == YAC_INTERP_SPMAP_CELL_AREA_YAC,
-    "ERROR(yac_spmap_cell_area_config_get_sphere_radius): "
     "invalid cell area configuration type %d "
     "(has to be YAC_INTERP_SPMAP_CELL_AREA_YAC)", (int)cell_area_config->type);
 
@@ -1382,7 +1363,6 @@ char const * yac_spmap_cell_area_config_get_filename(
 
   YAC_ASSERT_F(
     cell_area_config->type == YAC_INTERP_SPMAP_CELL_AREA_FILE,
-    "ERROR(yac_spmap_cell_area_config_get_filename): "
     "invalid cell area configuration type %d "
     "(has to be YAC_INTERP_SPMAP_CELL_AREA_FILE)", (int)cell_area_config->type);
 
@@ -1396,7 +1376,6 @@ char const * yac_spmap_cell_area_config_get_varname(
 
   YAC_ASSERT_F(
     cell_area_config->type == YAC_INTERP_SPMAP_CELL_AREA_FILE,
-    "ERROR(yac_spmap_cell_area_config_get_varname): "
     "invalid cell area configuration type %d "
     "(has to be YAC_INTERP_SPMAP_CELL_AREA_FILE)", (int)cell_area_config->type);
 
@@ -1410,14 +1389,12 @@ yac_int yac_spmap_cell_area_config_get_min_global_id(
 
   YAC_ASSERT_F(
     cell_area_config->type == YAC_INTERP_SPMAP_CELL_AREA_FILE,
-    "ERROR(yac_spmap_cell_area_config_get_min_global_id): "
     "invalid cell area configuration type %d "
     "(has to be YAC_INTERP_SPMAP_CELL_AREA_FILE)", (int)cell_area_config->type);
 
   YAC_ASSERT_F(
     (cell_area_config->file_config.min_global_id >= YAC_INT_MIN) &&
     (cell_area_config->file_config.min_global_id <= YAC_INT_MAX),
-    "ERROR(yac_spmap_cell_area_config_get_min_global_id): "
     "min_global_id %d is outside of yac_int range "
     "(%" YAC_INT_FMT " <= min_global_id <= %" YAC_INT_FMT ")",
     cell_area_config->file_config.min_global_id,
@@ -1439,7 +1416,6 @@ struct yac_spmap_scale_config * yac_spmap_scale_config_new(
     (scale_type == YAC_INTERP_SPMAP_SRCAREA) ||
     (scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
     (scale_type == YAC_INTERP_SPMAP_FRACAREA),
-    "ERROR(yac_spmap_scale_config_new): "
     "invalid scale configuration type (%d)", (int)scale_type);
 
   scale_config->type = scale_type;
@@ -1461,7 +1437,6 @@ struct yac_spmap_scale_config * yac_spmap_scale_config_new_f2c(
     (scale_type == YAC_INTERP_SPMAP_SRCAREA) ||
     (scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
     (scale_type == YAC_INTERP_SPMAP_FRACAREA),
-    "ERROR(yac_spmap_scale_config_new_f2c): "
     "invalid scale configuration type (%d)", scale_type);
 
   return
@@ -1517,18 +1492,17 @@ struct yac_interp_spmap_config * yac_interp_spmap_config_new(
 
   YAC_ASSERT_F(
     (spread_distance >= 0.0) && (spread_distance <= M_PI_2),
-    "ERROR(yac_interp_spmap_config_new): invalid spread_distance "
-    "(has to be >= 0 and <= PI/2 (%lf)", spread_distance);
+    "invalid spread_distance (has to be >= 0 and <= PI/2 (%lf)",
+    spread_distance);
 
   YAC_ASSERT_F(
     (max_search_distance >= 0.0) && (max_search_distance <= M_PI),
-    "ERROR(yac_interp_spmap_config_new): invalid max_search_distance "
-    "(has to be >= 0 and <= PI (%lf)", max_search_distance);
+    "invalid max_search_distance (has to be >= 0 and <= PI (%lf)",
+    max_search_distance);
 
   YAC_ASSERT_F(
     (weight_type == YAC_INTERP_SPMAP_AVG) ||
-    (weight_type == YAC_INTERP_SPMAP_DIST),
-    "ERROR(yac_interp_spmap_config_new): invalid weight type (%d)",
+    (weight_type == YAC_INTERP_SPMAP_DIST), "invalid weight type (%d)",
     (int)weight_type);
 
   spmap_config->basic.spread_distance = spread_distance;
@@ -1550,8 +1524,7 @@ struct yac_interp_spmap_config * yac_interp_spmap_config_new_f2c(
 
   YAC_ASSERT_F(
     (weight_type == YAC_INTERP_SPMAP_AVG) ||
-    (weight_type == YAC_INTERP_SPMAP_DIST),
-    "ERROR(yac_interp_spmap_config_new_f2c): invalid weight type (%d)",
+    (weight_type == YAC_INTERP_SPMAP_DIST), "invalid weight type (%d)",
     weight_type);
 
   return
@@ -1755,7 +1728,6 @@ static size_t yac_spmap_cell_area_config_get_pack_size(
 
   switch (cell_area_config->type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_spmap_cell_area_config_get_pack_size): "
       "invalid cell area provider type");
     case (YAC_INTERP_SPMAP_CELL_AREA_YAC): {
       pack_size += (size_t)dbl_pack_size; // sphere_radius
@@ -1847,7 +1819,6 @@ static void yac_spmap_cell_area_config_pack(
 
   switch (cell_area_config->type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_spmap_cell_area_config_pack): "
       "invalid cell area provider type");
     case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
       yac_mpi_call(
@@ -1969,7 +1940,6 @@ static void yac_spmap_cell_area_config_unpack(
 
   switch ((*cell_area_config)->type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_spmap_cell_area_config_unpack): "
       "invalid cell area provider type");
     case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
       yac_mpi_call(
@@ -2139,7 +2109,6 @@ spmap_cell_area_config_build_subparam(
 
   switch (cell_area_config->type) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(spmap_cell_area_config_build_subparam): "
       "invalid cell area provider type");
     case(YAC_INTERP_SPMAP_CELL_AREA_YAC): {
       double const min_sphere_radius = 1e-9;
@@ -2215,15 +2184,11 @@ static int spmap_cell_area_config_factory(
   int *is_default) {
 
   YAC_ASSERT(
-    obj,
-    "ERROR(spmap_cell_area_config_factory): "
-    "missing SPMAP cell area config object");
+    obj, "missing SPMAP cell area config object");
   YAC_ASSERT(
-    param,
-    "ERROR(spmap_cell_area_config_factory): param is NULL");
+    param, "param is NULL");
   YAC_ASSERT(
-    is_default,
-    "ERROR(spmap_cell_area_config_factory): is_default is NULL");
+    is_default, "is_default is NULL");
 
   *param = NULL;
   *is_default = 0;
@@ -2233,7 +2198,6 @@ static int spmap_cell_area_config_factory(
 
   YAC_ASSERT(
     *cell_area_config_ptr == NULL,
-    "ERROR(spmap_cell_area_config_factory): "
     "SPMAP cell area config object is already defined");
 
   struct yac_spmap_cell_area_config *cell_area_config = NULL;

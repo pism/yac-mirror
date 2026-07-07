@@ -166,10 +166,8 @@ static char const * get_component_name_from_traces(
 
 static void pak_make_trace_dir(char const * path) {
   YAC_ASSERT_F(
-    !mkdir(path, 0755),
-    "ERROR(yac_pak_setup_trace_dir): "
-    "could not create trace directory '%s': %s",
-    path, strerror(errno));
+    !mkdir(path, 0755), "could not create trace directory '%s': %s",
+    path,  strerror(errno));
   fprintf(stderr, "YAC PAK trace: writing to %s/\n", path);
 }
 
@@ -183,9 +181,7 @@ static char * build_output_path_per_rank(
   int const n =
     snprintf(path, len, "%s/%s_r%d%s", dir, comp, rank, suffix);
   YAC_ASSERT_F(
-    n >= 0 && (size_t)n < len,
-    "ERROR(build_output_path_per_rank): "
-    "snprintf failed or truncated (n=%d)", n);
+    n >= 0 && (size_t)n < len, "snprintf failed or truncated (n=%d)", n);
   return path;
 }
 
@@ -198,7 +194,6 @@ static void yac_pak_setup_trace_dir(struct yac_pak * pak) {
     if (dir_env && strlen(dir_env) > 0) {
       YAC_ASSERT_F(
         strlen(dir_env) < sizeof(path),
-        "ERROR(yac_pak_setup_trace_dir): "
         "YAC_PAK_TRACE_DIR path \"%s\" exceeds maximum length of %zu",
         dir_env, sizeof(path) - 1);
       strncpy(path, dir_env, sizeof(path) - 1);
@@ -216,7 +211,6 @@ static void yac_pak_setup_trace_dir(struct yac_pak * pak) {
             snprintf(candidate, sizeof(candidate), "%s_%d", path, s);
           YAC_ASSERT_F(
             n >= 0 && (size_t)n < sizeof(candidate),
-            "ERROR(yac_pak_setup_trace_dir): "
             "candidate path truncated (n=%d)", n);
           if (!directory_exists(candidate)) {
             strncpy(path, candidate, sizeof(path) - 1);
@@ -225,9 +219,9 @@ static void yac_pak_setup_trace_dir(struct yac_pak * pak) {
             break;
           }
         }
-        YAC_ASSERT_F(found,
-          "ERROR(yac_pak_setup_trace_dir): could not find a unique "
-          "trace directory (base: '%s')", dir_env);
+        YAC_ASSERT_F(
+          found, "could not find a unique trace directory (base: '%s')",
+          dir_env);
         pak_make_trace_dir(path);
       } else {
         pak_make_trace_dir(path);
@@ -236,20 +230,15 @@ static void yac_pak_setup_trace_dir(struct yac_pak * pak) {
       /* Auto-generate: traces_YYYYMMDD_HHMMSS_N{size}_v{YAC PAK VER} */
       time_t now = time(NULL);
       struct tm const * tm_info = localtime(&now);
-      YAC_ASSERT(
-        tm_info != NULL,
-        "ERROR(yac_pak_setup_trace_dir): localtime() failed");
+      YAC_ASSERT(tm_info != NULL, "localtime() failed");
       char base[256];
       size_t nbase =
         strftime(base, sizeof(base), "traces_%Y%m%d_%H%M%S", tm_info);
-      YAC_ASSERT(
-        nbase > 0,
-        "ERROR(yac_pak_setup_trace_dir): strftime() failed");
+      YAC_ASSERT(nbase > 0, "strftime() failed");
       int npath = snprintf(path, sizeof(path), "%s_N%d_v%s",
                      base, pak->size, YAC_PAK_VERSION_STRING);
       YAC_ASSERT_F(
         npath >= 0 && (size_t)npath < sizeof(path),
-        "ERROR(yac_pak_setup_trace_dir): "
         "auto-generated path exceeds maximum length of %zu",
         sizeof(path) - 1);
       pak_make_trace_dir(path);
@@ -318,8 +307,7 @@ static void release_open_event(struct yac_pak * pak, size_t handle) {
 /* ------------------------------------------------------------------ */
 
 struct yac_pak * yac_pak_new(MPI_Comm comm) {
-  YAC_ASSERT(comm != MPI_COMM_NULL,
-    "ERROR(yac_pak_new): comm must not be MPI_COMM_NULL");
+  YAC_ASSERT(comm != MPI_COMM_NULL, "comm must not be MPI_COMM_NULL");
 
   struct yac_pak * pak = xmalloc(1 * sizeof(*pak));
 
@@ -409,16 +397,11 @@ int yac_pak_enable_trace(struct yac_pak * pak, int capacity) {
 
   YAC_ASSERT_F(
     !pak->trace_enabled || (pak->trace_level > 0),
-    "ERROR(yac_pak_enable_trace): If " YAC_PAK_TRACE_ENV "=1, "
-    YAC_PAK_TRACE_LEVEL_ENV " must be > 0, "
-    "but " YAC_PAK_TRACE_LEVEL_ENV "=%d was specified",
-    pak->trace_level);
+    "If =1,  must be > 0, but =%d was specified", pak->trace_level);
 
   YAC_ASSERT_F(
     !pak->trace_enabled || (pak->trace_level == 1),
-    "ERROR(yac_pak_enable_trace): tracing only supports "
-    "trace level 1 at the moment, "
-    "but " YAC_PAK_TRACE_LEVEL_ENV "=%d was specified",
+    "tracing only supports trace level 1 at the moment, but =%d was specified",
     pak->trace_level);
 
   pak->output_mode = YAC_PAK_OUTPUT_FILE_PER_RANK;
@@ -612,8 +595,7 @@ int yac_pak_flush_trace(struct yac_pak * pak) {
           dt, pak->finished_events[i].info.action,
           pak->finished_events[i].tstart, pak->finished_events[i].tend,
           dur);
-        YAC_ASSERT_F(n >= 0,
-          "ERROR(yac_pak_flush_trace): snprintf failed (n=%d)", n);
+        YAC_ASSERT_F(n >= 0, "snprintf failed (n=%d)", n);
         p += n;
         row_buf_len += (size_t)n;
       }
@@ -622,42 +604,34 @@ int yac_pak_flush_trace(struct yac_pak * pak) {
 
       char * filepath =
         build_output_path_per_rank(pak, ".csv", pak->rank);
-      if (filepath) {
-        FILE * file_out = fopen(filepath, "w");
-        if (file_out) {
-          if (pak->rank == 0) {
-            char const * comp = get_component_name_from_traces(pak);
-            fprintf(stderr,
-              "[%s] YAC PAK: Writing per-rank traces"
-              " to %s/*.csv (stride=%d)\n",
-              comp, pak->output_dir ? pak->output_dir : ".",
-              pak->trace_stride);
-          }
-          fprintf(file_out,
-            "# yac_pak_version=v" YAC_PAK_VERSION_STRING "\n");
-          fprintf(file_out, "# wtime_ref=%.9f\n",
-            pak->trace_init_wtime);
-          fprintf(file_out, "# epoch_ref=%.9f\n",
-            pak->trace_init_epoch);
-          if (pak->trace_flush_time)
-            fprintf(file_out,
-              "# flush_duration_s=%.6f\n", flush_dur);
-          fprintf(file_out, "# trace_stride=%d\n",
-            pak->trace_stride);
-          fprintf(file_out,
-            "rank\tfield\tcomponent\tgrid\ttype"
-            "\tput_idx\tdatetime\taction"
-            "\ttstart\ttend\tduration\n");
-          if (row_buf && row_buf_len > 0)
-            fwrite(row_buf, 1, row_buf_len, file_out);
-          fclose(file_out);
-        } else {
-          YAC_ASSERT_F(0,
-            "ERROR(yac_pak_flush_trace): could not open '%s': %s",
-            filepath, strerror(errno));
-        }
-        free(filepath);
+      YAC_ASSERT_F(
+        filepath, "failed to build output path for rank %d", pak->rank);
+      FILE * file_out = fopen(filepath, "w");
+      YAC_ASSERT_F(
+        file_out, "could not open '%s': %s", filepath,  strerror(errno));
+      if (pak->rank == 0) {
+        char const * comp = get_component_name_from_traces(pak);
+        fprintf(stderr,
+          "[%s] YAC PAK: Writing per-rank traces"
+          " to %s/*.csv (stride=%d)\n",
+          comp, pak->output_dir ? pak->output_dir : ".",
+          pak->trace_stride);
       }
+      fprintf(file_out,
+        "# yac_pak_version=v" YAC_PAK_VERSION_STRING "\n");
+      fprintf(file_out, "# wtime_ref=%.9f\n", pak->trace_init_wtime);
+      fprintf(file_out, "# epoch_ref=%.9f\n", pak->trace_init_epoch);
+      if (pak->trace_flush_time)
+        fprintf(file_out, "# flush_duration_s=%.6f\n", flush_dur);
+      fprintf(file_out, "# trace_stride=%d\n", pak->trace_stride);
+      fprintf(file_out,
+        "rank\tfield\tcomponent\tgrid\ttype"
+        "\tput_idx\tdatetime\taction"
+        "\ttstart\ttend\tduration\n");
+      if (row_buf && row_buf_len > 0)
+        fwrite(row_buf, 1, row_buf_len, file_out);
+      fclose(file_out);
+      free(filepath);
       free(row_buf);
     }
 
@@ -668,34 +642,29 @@ int yac_pak_flush_trace(struct yac_pak * pak) {
         "%s/trace_metadata.json", pak->output_dir);
       YAC_ASSERT_F(
         n >= 0 && (size_t)n < sizeof(meta_path),
-        "ERROR(yac_pak_flush_trace): metadata path truncated (n=%d)",
-        n);
+        "metadata path truncated (n=%d)", n);
       FILE * mf = fopen(meta_path, "w");
-      if (mf) {
-        char const * yac_ver = "v" YAC_VERSION;
-        char const * yac_pak_ver = "v" YAC_PAK_VERSION_STRING;
+      YAC_ASSERT_F(
+        mf, "could not open '%s': %s", meta_path,  strerror(errno));
+      char const * yac_ver = "v" YAC_VERSION;
+      char const * yac_pak_ver = "v" YAC_PAK_VERSION_STRING;
+      fprintf(mf,
+        "{\n"
+        "  \"yac_pak_version\": \"%s\",\n"
+        "  \"yac_version\": \"%s\",\n"
+        "  \"mpi_size\": %d,\n"
+        "  \"trace_stride\": %d,\n"
+        "  \"init_epoch_sec\": %.9f,\n"
+        "  \"wtime_ref_rank0\": %.9f",
+        yac_pak_ver, yac_ver,
+        pak->size, pak->trace_stride,
+        pak->trace_init_epoch, pak->trace_init_wtime);
+      if (pak->trace_flush_time && rank0_flush_dur >= 0.0)
         fprintf(mf,
-          "{\n"
-          "  \"yac_pak_version\": \"%s\",\n"
-          "  \"yac_version\": \"%s\",\n"
-          "  \"mpi_size\": %d,\n"
-          "  \"trace_stride\": %d,\n"
-          "  \"init_epoch_sec\": %.9f,\n"
-          "  \"wtime_ref_rank0\": %.9f",
-          yac_pak_ver, yac_ver,
-          pak->size, pak->trace_stride,
-          pak->trace_init_epoch, pak->trace_init_wtime);
-        if (pak->trace_flush_time && rank0_flush_dur >= 0.0)
-          fprintf(mf,
-            ",\n  \"flush_duration_s_rank0\": %.6f",
-            rank0_flush_dur);
-        fprintf(mf, "\n}\n");
-        fclose(mf);
-      } else {
-        YAC_ASSERT_F(0,
-          "ERROR(yac_pak_flush_trace): could not open '%s': %s",
-          meta_path, strerror(errno));
-      }
+          ",\n  \"flush_duration_s_rank0\": %.6f",
+          rank0_flush_dur);
+      fprintf(mf, "\n}\n");
+      fclose(mf);
     }
   }
 

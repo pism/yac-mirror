@@ -42,9 +42,6 @@ for this project to ensure consistency, readability, and maintainability.
 - Use the prefix `yac_` for exported symbols (`yac_c` for C, `yac_f` for
   Fortran).  
   _Example:_ `yac_cinit()`
-- Messages in `YAC_ASSERT(...)`, `YAC_ASSERT_F(...)`, and
-  `YAC_FASSERT(...)` must start with `ERROR(function_name): ...`.
-  _Example:_ `"ERROR(yac_couple_config_add_component_field): ..."`
 
 \subsection style_C_coding_conventions C
 - Use `snake_case` per default (for naming variables, functions...).
@@ -68,10 +65,7 @@ for this project to ensure consistency, readability, and maintainability.
   CHECK_FIELD_COUPLE_IDX(
     couple, field_couple_idx, "routine_name");
 
-  YAC_ASSERT_F(
-    condition,
-    "ERROR(routine_name): message %s %d",
-    string_arg, int_arg);
+  YAC_ASSERT_F(condition, "message %s %d", string_arg, int_arg);
   \endcode
 - Larger modules are organized in subfolders. The folder contains a `.h` file
   named identical to the folder name to offer the public interface, arbitrarily

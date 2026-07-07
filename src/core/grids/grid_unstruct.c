@@ -120,12 +120,11 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge_(
   size_t * cell_to_edge =
     xmalloc(total_num_cell_edges * sizeof(*cell_to_edge));
   for (size_t i = 0; i < total_num_cell_edges; ++i) {
-    YAC_ASSERT_F(cell_to_edge_[i] >= 0,
-      "ERROR(yac_generate_basic_grid_data_unstruct_edge_): "
-      "Index %zu in cell_to_edge (%d) is negative.",
+    YAC_ASSERT_F(
+      cell_to_edge_[i] >= 0, "Index %zu in cell_to_edge (%d) is negative.",
       i, cell_to_edge_[i])
-    YAC_ASSERT_F((size_t)(cell_to_edge_[i]) < nbr_edges,
-      "ERROR(yac_generate_basic_grid_data_unstruct_edge_): "
+    YAC_ASSERT_F(
+      (size_t)(cell_to_edge_[i]) < nbr_edges,
       "Index %zu in cell_to_edge (%d) is not smaller than nbr_edges (%zu).",
         i, cell_to_edge_[i], nbr_edges)
     cell_to_edge[i] = (size_t)(cell_to_edge_[i]);
@@ -135,12 +134,11 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge_(
   yac_size_t_2_pointer edge_to_vertex =
     xmalloc(nbr_edges * sizeof(*edge_to_vertex));
   for (size_t i = 0; i < 2 * nbr_edges; ++i) {
-    YAC_ASSERT_F(edge_to_vertex_[i] >= 0,
-      "ERROR(yac_generate_basic_grid_data_unstruct_edge_): "
-      "Index %zu in edge_to_vertex (%d) is negative.",
+    YAC_ASSERT_F(
+      edge_to_vertex_[i] >= 0, "Index %zu in edge_to_vertex (%d) is negative.",
       i, edge_to_vertex_[i])
-    YAC_ASSERT_F((size_t)(edge_to_vertex_[i]) < nbr_vertices,
-      "ERROR(yac_generate_basic_grid_data_unstruct_edge_): "
+    YAC_ASSERT_F(
+      (size_t)(edge_to_vertex_[i]) < nbr_vertices,
       "Index %zu in edge_to_vertex (%d) is not smaller than nbr_vertices (%zu).",
         i, edge_to_vertex_[i], nbr_edges)
     ((size_t*)edge_to_vertex)[i] = (size_t)(edge_to_vertex_[i]);
@@ -152,7 +150,6 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge_(
   for (size_t i = 0, k = 0; i < nbr_cells; ++i) {
     YAC_ASSERT_F(
       (num_edges_per_cell[i] == 0) || (num_edges_per_cell[i] >= 2),
-      "ERROR(yac_generate_basic_grid_data_unstruct_edge_): "
       "invalid number of edges per cell (num_edges_per_cell[%zu] = %d)",
       i, num_edges_per_cell[i])
     size_t curr_num_vertices = (size_t)(num_edges_per_cell[i]);
@@ -172,12 +169,10 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge_(
       YAC_ASSERT(
         (curr_edge_vertices[0] == prev_vertex) ||
         (curr_edge_vertices[1] == prev_vertex),
-        "ERROR(yac_generate_basic_grid_data_unstruct_edge_): "
         "inconsistent definition of cell_to_edge or edge_to_vertex")
     }
     YAC_ASSERT(
       first_vertex == curr_vertex,
-      "ERROR(yac_generate_basic_grid_data_unstruct_edge_): "
       "inconsistent definition of cell_to_edge or edge_to_vertex")
   }
 
@@ -202,12 +197,12 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
   size_t * cell_to_vertex =
     xmalloc(total_num_cell_corners * sizeof(*cell_to_vertex));
   for (size_t i = 0; i < total_num_cell_corners; ++i) {
-    YAC_ASSERT_F(cell_to_vertex_[i] >= 0,
-      "ERROR(yac_generate_basic_grid_data_unstruct_): "
+    YAC_ASSERT_F(
+      cell_to_vertex_[i] >= 0,
       "Index %zu in cell_to_vertex (%d) is negative.",
       i, cell_to_vertex_[i])
-    YAC_ASSERT_F((size_t)(cell_to_vertex_[i]) < nbr_vertices,
-      "ERROR(yac_generate_basic_grid_data_unstruct_): "
+    YAC_ASSERT_F(
+      (size_t)(cell_to_vertex_[i]) < nbr_vertices,
       "Index %zu in cell_to_vertex (%d) is not smaller than nbr_vertices (%zu).",
         i, cell_to_vertex_[i], nbr_vertices)
     cell_to_vertex[i] = (size_t)(cell_to_vertex_[i]);
@@ -325,7 +320,6 @@ static void set_ll_edge_type(
            y_vertices[grid_data.edge_to_vertex[i][1]]) < angle_tol;
     YAC_ASSERT_F(
       is_lon_edge || is_lat_edge,
-      "ERROR(yac_generate_basic_grid_data_unstruct_ll): "
       "edge is neither lon nor lat ((%lf,%lf),(%lf,%lf))",
       x_vertices[grid_data.edge_to_vertex[i][0]],
       y_vertices[grid_data.edge_to_vertex[i][0]],

@@ -50,8 +50,7 @@ static size_t * get_buffer_sizes(
   enum yac_interpolation_buffer_type type) {
 
   YAC_ASSERT(
-    (type == SEND_BUFFER) || (type == RECV_BUFFER),
-    "ERROR(get_buffer_sizes): invalid buffer type");
+    (type == SEND_BUFFER) || (type == RECV_BUFFER), "invalid buffer type");
 
   size_t (*xt_redist_get_buffer_size)(Xt_redist) =
     (type == SEND_BUFFER)?

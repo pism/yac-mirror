@@ -76,9 +76,7 @@ struct yac_basic_grid * yac_basic_grid_empty_new(char const * name) {
 
 void yac_basic_grid_delete(struct yac_basic_grid * grid) {
 
-  YAC_ASSERT(
-    grid, "ERROR(yac_basic_grid_delete): "
-    "NULL is not a valid value for argument grid")
+  YAC_ASSERT(grid, "NULL is not a valid value for argument grid")
   free(grid->name);
   yac_field_data_set_delete(grid->field_data_set);
   yac_basic_grid_data_free(grid->data);
@@ -88,9 +86,7 @@ void yac_basic_grid_delete(struct yac_basic_grid * grid) {
 yac_const_coordinate_pointer yac_basic_grid_get_field_coordinates(
   struct yac_basic_grid * grid, struct yac_interp_field field) {
 
-  YAC_ASSERT(
-    grid, "ERROR(yac_basic_grid_get_field_coordinates): "
-    "NULL is not a valid value for argument grid")
+  YAC_ASSERT(grid, "NULL is not a valid value for argument grid")
 
   yac_const_coordinate_pointer coords =
     (field.coordinates_idx != SIZE_MAX)?
@@ -111,8 +107,7 @@ int const * yac_basic_grid_get_core_mask(
   YAC_ASSERT(
     (location == YAC_LOC_CELL) ||
     (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_basic_grid_get_core_mask): invalid location")
+    (location == YAC_LOC_EDGE), "invalid location")
 
   switch (location) {
     default:
@@ -134,9 +129,7 @@ int const * yac_basic_grid_get_field_mask(
 
 char const * yac_basic_grid_get_name(struct yac_basic_grid * grid) {
 
-  YAC_ASSERT(
-    grid, "ERROR(yac_basic_grid_get_name): "
-    "NULL is not a valid value for argument grid")
+  YAC_ASSERT(grid, "NULL is not a valid value for argument grid")
 
   return grid->name;
 }
@@ -144,9 +137,7 @@ char const * yac_basic_grid_get_name(struct yac_basic_grid * grid) {
 struct yac_basic_grid_data * yac_basic_grid_get_data(
   struct yac_basic_grid * grid) {
 
-  YAC_ASSERT(
-    grid, "ERROR(yac_basic_grid_get_data): "
-    "NULL is not a valid value for argument grid")
+  YAC_ASSERT(grid, "NULL is not a valid value for argument grid")
 
   return &(grid->data);
 }
@@ -154,14 +145,11 @@ struct yac_basic_grid_data * yac_basic_grid_get_data(
 size_t yac_basic_grid_get_data_size(
   struct yac_basic_grid * grid, enum yac_location location) {
 
-  YAC_ASSERT(
-    grid, "ERROR(yac_basic_grid_get_data_size): "
-    "NULL is not a valid value for argument grid")
+  YAC_ASSERT(grid, "NULL is not a valid value for argument grid")
   YAC_ASSERT(
     (location == YAC_LOC_CELL) ||
     (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_basic_grid_get_data_size): invalid location")
+    (location == YAC_LOC_EDGE), "invalid location")
 
   switch (location) {
     default:
@@ -205,9 +193,8 @@ size_t yac_basic_grid_get_named_mask_idx(
 
   YAC_ASSERT_F(
     mask_idx != SIZE_MAX,
-    "ERROR(yac_basic_grid_get_named_mask_idx): grid \"%s\" does not contain "
-    "%s-mask with the name \"%s\"",
-    grid->name, yac_loc2str(location), mask_name)
+    "grid \"%s\" does not contain %s-mask with the name \"%s\"",
+    grid->name,  yac_loc2str(location),  mask_name)
 
   return mask_idx;
 }
@@ -216,12 +203,8 @@ size_t yac_basic_grid_add_coordinates_nocpy(
   struct yac_basic_grid * grid,
   enum yac_location location, yac_coordinate_pointer coordinates) {
 
-  YAC_ASSERT(
-    grid, "ERROR(yac_basic_grid_add_coordinates_nocpy): "
-    "NULL is not a valid value for argument grid")
-  YAC_ASSERT_F(
-    !grid->is_empty, "ERROR(yac_basic_grid_add_coordinates_nocpy): "
-    "grid \"%s\" is an empty grid", grid->name)
+  YAC_ASSERT(grid, "NULL is not a valid value for argument grid")
+  YAC_ASSERT_F(!grid->is_empty, "grid \"%s\" is an empty grid",  grid->name)
 
   return
     yac_field_data_set_add_coordinates_nocpy(
@@ -240,12 +223,8 @@ size_t yac_basic_grid_add_coordinates(
   struct yac_basic_grid * grid, enum yac_location location,
   yac_coordinate_pointer coordinates, size_t count) {
 
-  YAC_ASSERT(
-    grid, "ERROR(yac_basic_grid_add_coordinates): "
-    "NULL is not a valid value for argument grid")
-  YAC_ASSERT_F(
-    !grid->is_empty, "ERROR(yac_basic_grid_add_coordinates): "
-    "grid \"%s\" is an empty grid", grid->name)
+  YAC_ASSERT(grid, "NULL is not a valid value for argument grid")
+  YAC_ASSERT_F(!grid->is_empty, "grid \"%s\" is an empty grid",  grid->name)
 
   return
     yac_field_data_set_add_coordinates(
@@ -267,12 +246,8 @@ size_t yac_basic_grid_add_mask_nocpy(
   enum yac_location location, int const * mask,
   char const * mask_name) {
 
-  YAC_ASSERT(
-    grid, "ERROR(yac_basic_grid_add_mask_nocpy): "
-    "NULL is not a valid value for argument grid")
-  YAC_ASSERT_F(
-    !grid->is_empty, "ERROR(yac_basic_grid_add_mask_nocpy): "
-    "grid \"%s\" is an empty grid", grid->name)
+  YAC_ASSERT(grid, "NULL is not a valid value for argument grid")
+  YAC_ASSERT_F(!grid->is_empty, "grid \"%s\" is an empty grid",  grid->name)
 
   return
     yac_field_data_set_add_mask_nocpy(
@@ -292,12 +267,8 @@ size_t yac_basic_grid_add_mask(
   struct yac_basic_grid * grid, enum yac_location location,
   int const * mask, size_t count, char const * mask_name) {
 
-  YAC_ASSERT(
-    grid, "ERROR(yac_basic_grid_add_mask): "
-    "NULL is not a valid value for argument grid")
-  YAC_ASSERT_F(
-    !grid->is_empty, "ERROR(yac_basic_grid_add_mask): "
-    "grid \"%s\" is an empty grid", grid->name)
+  YAC_ASSERT(grid, "NULL is not a valid value for argument grid")
+  YAC_ASSERT_F(!grid->is_empty, "grid \"%s\" is an empty grid",  grid->name)
 
   return
     yac_field_data_set_add_mask(
@@ -316,9 +287,7 @@ size_t yac_basic_grid_add_mask_f2c(
 struct yac_field_data * yac_basic_grid_get_field_data(
   struct yac_basic_grid * grid, enum yac_location location) {
 
-  YAC_ASSERT(
-    grid, "ERROR(yac_basic_grid_get_field_data): "
-    "NULL is not a valid value for argument grid")
+  YAC_ASSERT(grid, "NULL is not a valid value for argument grid")
 
   if (grid->is_empty)
     return NULL;
@@ -545,9 +514,9 @@ static int def_dim(
 
       YAC_ASSERT_F(
         dim_len == temp_dim_len,
-        "ERROR(def_dim): file \"%s\" already contains dimension \"%s\", "
+        "file \"%s\" already contains dimension \"%s\", "
         "but it has a different size %zu != %zu",
-        filename, name, dim_len, temp_dim_len);
+        filename,  name,  dim_len,  temp_dim_len);
     }
   }
 
@@ -584,20 +553,19 @@ static void def_var(
           ncid, var_id, NULL, &temp_type, &temp_ndims, temp_dimids, NULL));
       YAC_ASSERT_F(
         type == temp_type,
-        "ERROR(def_var): file \"%s\" already contains variable \"%s\", "
+        "file \"%s\" already contains variable \"%s\", "
         "but it has a different data type %d != %d",
-        filename, name, type, temp_type);
+        filename,  name,  type,  temp_type);
       YAC_ASSERT_F(
-        ndims == temp_ndims,
-        "ERROR(def_var): file \"%s\" already contains variable \"%s\", "
+        ndims == temp_ndims, "file \"%s\" already contains variable \"%s\", "
         "but it has a different number of dimensions %d != %d",
-        filename, name, ndims, temp_ndims);
+        filename,  name,  ndims,  temp_ndims);
       for (int i = 0; i < ndims; ++i) {
         YAC_ASSERT_F(
           dimids[i] == temp_dimids[i],
-          "ERROR(def_var): file \"%s\" already contains variable \"%s\", "
+          "file \"%s\" already contains variable \"%s\", "
           "but it has a different dimensions dimid[%d] %d != %d",
-          filename, name, i, dimids[i], temp_dimids[i])
+          filename,  name,  i,  dimids[i],  temp_dimids[i]);
       }
 
       if (att_name != NULL) {
@@ -610,10 +578,10 @@ static void def_var(
 
         YAC_ASSERT_F(
           !strcmp(att_value, temp_att_value),
-          "ERROR(def_var): file \"%s\" already contains variable \"%s\", "
-          "but it has a different attribute value (name: \"%s\") "
-          "\"%s\" != \"%s\"",
-          filename, name, att_name, att_value, temp_att_value);
+          "file \"%s\" already contains variable \"%s\", "
+          "but it has a different attribute value "
+          "(name: \"%s\") \"%s\" != \"%s\"",
+          filename,  name,  att_name,  att_value,  temp_att_value);
         free(temp_att_value);
       }
     }
@@ -805,9 +773,8 @@ void yac_basic_grid_to_file_parallel(
 
     YAC_ASSERT_F(
       !strcmp(filename, filename_buffer),
-      "ERROR(yac_basic_grid_to_file_parallel): "
       "inconsistent filename (\"%s\" on rank 0 != \"%s\" on rank %d)",
-      filename_buffer, filename, comm_rank);
+      filename_buffer,  filename,  comm_rank);
     free(filename_buffer);
   }
 
@@ -873,10 +840,7 @@ void yac_basic_grid_to_file_parallel(
   for (int i = 0; i < comm_size; ++i)
     global_cell_count += (size_t)(global_cell_counts[i]);
 
-  YAC_ASSERT_F(
-    global_cell_count > 0,
-    "ERROR(yac_basic_grid_to_file_parallel): grid \"%s\" has no cells",
-    grid->name);
+  YAC_ASSERT_F(global_cell_count > 0, "grid \"%s\" has no cells", grid->name);
 
   // create the grid file
   if (comm_rank == 0)

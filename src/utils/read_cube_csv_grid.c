@@ -19,7 +19,6 @@ static void close_cube_csv_file   ( FILE * file );
 #define READ_LINE(format, ...) \
   YAC_ASSERT_F( \
     fscanf(file, format, __VA_ARGS__) == COUNT_ARGS(__VA_ARGS__), \
-    "ERROR(yac_read_cube_csv_grid_information): " \
     "failed while reading a line from file %s", filename)
 
 void yac_read_cube_csv_grid_information(const char * filename, int * nbr_vertices,
@@ -96,7 +95,7 @@ static FILE * open_cube_csv_file (const char *filename) {
   FILE * file = xfopen(filename, "r");
 
   YAC_ASSERT_F(
-    file, "ERROR(open_cube_csv_file): could not open file %s", filename);
+    file, "could not open file %s",  filename);
 
   return file;
 }

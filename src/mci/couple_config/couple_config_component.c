@@ -56,9 +56,8 @@ static int yac_couple_config_component_compare(
   void const * a_, void const * b_) {
   struct yac_couple_config_component const * a = a_;
   struct yac_couple_config_component const * b = b_;
-  YAC_ASSERT(a->name != NULL && b->name != NULL,
-    "ERROR(yac_couple_config_component_compare): "
-    "invalid name (NULL is not allowed)");
+  YAC_ASSERT(
+    a->name != NULL && b->name != NULL, "invalid name (NULL is not allowed)");
   return strcmp(a->name, b->name);
 }
 
@@ -92,7 +91,6 @@ static void yac_couple_config_component_init(
 
   YAC_ASSERT(
     (name != NULL) && (name[0] != '\0'),
-    "ERROR(yac_couple_config_component_init): "
     "invalid name (NULL or empty string is not allowed)")
 
   component->name = xstrdup(name);
@@ -106,12 +104,10 @@ size_t yac_couple_config_component_append(
   char const * name) {
 
   YAC_ASSERT(
-    (components != NULL) && (num_components != NULL),
-    "ERROR(yac_couple_config_component_append): invalid argument")
+    (components != NULL) && (num_components != NULL), "invalid argument")
 
   YAC_ASSERT(
     (name != NULL) && (name[0] != '\0'),
-    "ERROR(yac_couple_config_component_append): "
     "invalid name (NULL or empty string is not allowed)")
 
   for (size_t i = 0; i < *num_components; ++i)
@@ -221,14 +217,11 @@ void yac_couple_config_set_component_metadata_value(
 
   YAC_ASSERT_F(
     metadata != NULL,
-    "ERROR(yac_couple_config_set_component_metadata_value): "
     "invalid metadata for component \"%s\" (NULL is not allowed)",
     component->name);
   YAC_ASSERT_F(
     (component->metadata == NULL) || (!strcmp(component->metadata, metadata)),
-    "ERROR(yac_couple_config_set_component_metadata_value): "
-    "metadata for component \"%s\" has already been set "
-    "(\"%s\" != \"%s\")",
+    "metadata for component \"%s\" has already been set (\"%s\" != \"%s\")",
     component->name, component->metadata, metadata);
 
   if (component->metadata == NULL)
@@ -238,9 +231,7 @@ void yac_couple_config_set_component_metadata_value(
 char const * yac_couple_config_component_get_name(
   struct yac_couple_config_component const * component) {
 
-  YAC_ASSERT(
-    component != NULL,
-    "ERROR(yac_couple_config_component_get_name): invalid argument")
+  YAC_ASSERT(component != NULL, "invalid argument")
 
   return component->name;
 }
@@ -262,12 +253,8 @@ static struct yac_couple_config_field * yac_couple_config_component_get_field(
     yac_couple_config_component_find_field(component, grid_idx, field_name);
 
   YAC_ASSERT_F(
-    field != NULL,
-    "ERROR(yac_couple_config_component_get_field): "
-    "field \"%s\" not found (component: %s, grid_idx %zu)",
-    field_name,
-    yac_couple_config_component_get_name(component),
-    grid_idx);
+    field != NULL, "field \"%s\" not found (component: %s, grid_idx %zu)",
+    field_name, yac_couple_config_component_get_name(component), grid_idx);
 
   return field;
 }
@@ -357,17 +344,16 @@ struct yac_couple_config_field * yac_couple_config_component_find_field(
       component->num_fields, component->fields, &search_field);
 }
 
-#define CHECK_FIELD_IDX(COMPONENT, FIELD_IDX, ROUTINE) \
+#define CHECK_FIELD_IDX() \
   YAC_ASSERT_F( \
-    (FIELD_IDX) < (COMPONENT)->num_fields, \
-    "ERROR(%s:%d:%s): invalid field_idx", \
-    __FILE__, __LINE__, (ROUTINE))
+    field_idx < component->num_fields, \
+    "invalid field_idx %zu (num_fields: %zu)", \
+    field_idx, component->num_fields)
 
 char const * yac_couple_config_component_get_field_name(
   struct yac_couple_config_component const * component, size_t field_idx) {
 
-  CHECK_FIELD_IDX(
-    component, field_idx, "yac_couple_config_component_get_field_name");
+  CHECK_FIELD_IDX();
 
   return component->fields[field_idx].name;
 }
@@ -375,8 +361,7 @@ char const * yac_couple_config_component_get_field_name(
 size_t yac_couple_config_component_get_field_grid_idx(
   struct yac_couple_config_component const * component, size_t field_idx) {
 
-  CHECK_FIELD_IDX(
-    component, field_idx, "yac_couple_config_component_get_field_grid_idx");
+  CHECK_FIELD_IDX();
 
   return component->fields[field_idx].grid_idx;
 }
@@ -394,8 +379,7 @@ void yac_couple_config_component_update_all_grid_idx(
 int yac_couple_config_component_field_is_valid(
   struct yac_couple_config_component const * component, size_t field_idx) {
 
-  CHECK_FIELD_IDX(
-    component, field_idx, "yac_couple_config_component_field_is_valid");
+  CHECK_FIELD_IDX();
 
   struct yac_couple_config_field const * field =
     component->fields + field_idx;
@@ -406,9 +390,7 @@ int yac_couple_config_component_field_is_valid(
 size_t yac_couple_config_component_get_field_collection_size_by_idx(
   struct yac_couple_config_component const * component, size_t field_idx) {
 
-  CHECK_FIELD_IDX(
-    component, field_idx,
-    "yac_couple_config_component_get_field_collection_size_by_idx");
+  CHECK_FIELD_IDX();
 
   return
     yac_couple_config_field_get_collection_size(component->fields + field_idx);
@@ -418,10 +400,7 @@ double yac_couple_config_component_get_field_frac_mask_fallback_value_by_idx(
   struct yac_couple_config_component const * component,
   size_t field_idx) {
 
-  CHECK_FIELD_IDX(
-    component, field_idx,
-    "yac_couple_config_component_"
-    "get_field_frac_mask_fallback_value_by_idx");
+  CHECK_FIELD_IDX();
 
   return yac_couple_config_field_get_frac_mask_fallback_value(
     component->fields + field_idx);
@@ -439,9 +418,7 @@ char const * yac_couple_config_component_get_field_timestep(
 char const * yac_couple_config_component_get_field_timestep_by_idx(
   struct yac_couple_config_component const * component, size_t field_idx) {
 
-  CHECK_FIELD_IDX(
-    component, field_idx,
-    "yac_couple_config_component_get_field_timestep_by_idx");
+  CHECK_FIELD_IDX();
 
   return yac_couple_config_field_get_timestep(component->fields + field_idx);
 }

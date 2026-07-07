@@ -44,8 +44,7 @@ struct yac_field_data * yac_field_data_set_get_field_data(
   YAC_ASSERT(
     (location == YAC_LOC_CELL) ||
     (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_field_data_set_get_field_data): invalid location")
+    (location == YAC_LOC_EDGE), "invalid location")
 
   switch (location) {
     default:

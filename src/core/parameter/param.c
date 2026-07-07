@@ -26,8 +26,8 @@ enum yac_param_type yac_param_get_type(const struct yac_param *param) {
     // Empty parameter
     return YAC_PARAM_TYPE_EMPTY;
   }
-  YAC_ASSERT_F(param->vtable && param->vtable->get_type,
-    "ERROR(yac_param_get_type): "
+  YAC_ASSERT_F(
+    param->vtable && param->vtable->get_type,
     "vtable or get_type is NULL for parameter '%s'",
     (param->vtable && param->vtable->get_name) ?
       yac_param_get_name(param) : "(unknown)");
@@ -39,8 +39,8 @@ int yac_param_is_default(const struct yac_param *param) {
     // Empty parameter is always default
     return 1;
   }
-  YAC_ASSERT_F(param->vtable && param->vtable->is_default,
-    "ERROR(yac_param_is_default): "
+  YAC_ASSERT_F(
+    param->vtable && param->vtable->is_default,
     "vtable or is_default is NULL for parameter '%s'",
     (param->vtable && param->vtable->get_name) ?
       yac_param_get_name(param) : "(unknown)");
@@ -52,20 +52,20 @@ const char *yac_param_get_name(const struct yac_param *param) {
     // Empty parameter has no name
     return NULL;
   }
-  YAC_ASSERT(param->vtable && param->vtable->get_name,
-    "ERROR(yac_param_get_name): vtable or get_name is NULL");
+  YAC_ASSERT(
+    param->vtable && param->vtable->get_name,
+    "vtable or get_name is NULL");
   return param->vtable->get_name(param);
 }
 
 int yac_param_get_sub_count(const struct yac_param *param, size_t *count) {
-  YAC_ASSERT(
-    count, "ERROR(yac_param_get_sub_count): count is NULL");
+  YAC_ASSERT(count, "count is NULL");
   if (!param) {
     *count = 0;
     return 0;
   }
-  YAC_ASSERT_F(param->vtable && param->vtable->get_sub_count,
-    "ERROR(yac_param_get_sub_count): "
+  YAC_ASSERT_F(
+    param->vtable && param->vtable->get_sub_count,
     "vtable or get_sub_count is NULL for parameter '%s'",
     (param->vtable && param->vtable->get_name) ?
       yac_param_get_name(param) : "(unknown)");
@@ -74,15 +74,12 @@ int yac_param_get_sub_count(const struct yac_param *param, size_t *count) {
 
 int yac_param_get_sub_by_name(
   struct yac_param *param, const char *name, struct yac_param **sub_param) {
-  YAC_ASSERT(
-    name, "ERROR(yac_param_get_sub_by_name): name is NULL");
-  YAC_ASSERT(
-    sub_param,
-    "ERROR(yac_param_get_sub_by_name): sub_param is NULL");
+  YAC_ASSERT(name, "name is NULL");
+  YAC_ASSERT(sub_param, "sub_param is NULL");
   *sub_param = NULL;
   YAC_PARAM_ASSERT(param, "param is NULL");
-  YAC_ASSERT_F(param->vtable && param->vtable->get_sub_by_name,
-    "ERROR(yac_param_get_sub_by_name): "
+  YAC_ASSERT_F(
+    param->vtable && param->vtable->get_sub_by_name,
     "vtable or get_sub_by_name is NULL for parameter '%s'",
     (param->vtable && param->vtable->get_name) ?
       yac_param_get_name(param) : "(unknown)");
@@ -91,13 +88,11 @@ int yac_param_get_sub_by_name(
 
 int yac_param_get_sub_by_index(
   struct yac_param *param, size_t idx, struct yac_param **sub_param) {
-  YAC_ASSERT(
-    sub_param,
-    "ERROR(yac_param_get_sub_by_index): sub_param is NULL");
+  YAC_ASSERT(sub_param, "sub_param is NULL");
   *sub_param = NULL;
   YAC_PARAM_ASSERT(param, "param is NULL");
-  YAC_ASSERT_F(param->vtable && param->vtable->get_sub_by_index,
-    "ERROR(yac_param_get_sub_by_index): "
+  YAC_ASSERT_F(
+    param->vtable && param->vtable->get_sub_by_index,
     "vtable or get_sub_by_index is NULL for parameter '%s'",
     (param->vtable && param->vtable->get_name) ?
       yac_param_get_name(param) : "(unknown)");
@@ -107,8 +102,8 @@ int yac_param_get_sub_by_index(
 int yac_param_append(struct yac_param *param, struct yac_param **sub_param) {
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");
-  YAC_ASSERT_F(param->vtable && param->vtable->append,
-    "ERROR(yac_param_append): "
+  YAC_ASSERT_F(
+    param->vtable && param->vtable->append,
     "vtable or append is NULL for parameter '%s'",
     (param->vtable && param->vtable->get_name) ?
       yac_param_get_name(param) : "(unknown)");
@@ -197,16 +192,9 @@ int yac_param_parse_dble_with_unit(
   const char *value_str, const char *param_name, double *value,
   enum yac_param_angle_unit *unit) {
 
-  YAC_ASSERT(
-    param_name, "ERROR(yac_param_parse_dble_with_unit): param_name is NULL");
-  YAC_ASSERT_F(
-    value,
-    "ERROR(yac_param_parse_dble_with_unit): value is NULL for parameter '%s'",
-    param_name);
-  YAC_ASSERT_F(
-    unit,
-    "ERROR(yac_param_parse_dble_with_unit): unit is NULL for parameter '%s'",
-    param_name);
+  YAC_ASSERT(param_name, "param_name is NULL");
+  YAC_ASSERT_F(value, "value is NULL for parameter '%s'", param_name);
+  YAC_ASSERT_F(unit, "unit is NULL for parameter '%s'", param_name);
 
   YAC_PARAM_ASSERT(value_str, "value_str is NULL");
 
@@ -274,9 +262,7 @@ int yac_param_format_scalar_dble(
     MIN_BUF_LEN = 16,
   };
 
-  YAC_ASSERT(
-    buf,
-    "ERROR(yac_param_format_scalar_dble): buf is NULL");
+  YAC_ASSERT(buf, "buf is NULL");
 
   YAC_PARAM_ASSERT(
     buflen >= MIN_BUF_LEN,
@@ -291,9 +277,7 @@ int yac_param_format_scalar_dble(
   }
 
   YAC_ASSERT_F(
-    ret == 0,
-    "ERROR(yac_param_format_scalar_dble): "
-    "failed to format double value '%g' with any precision", value);
+    ret == 0, "failed to format double value '%g' with any precision",  value);
 
   return ret;
 }
@@ -307,8 +291,8 @@ const char *yac_param_get_last_error(void) {
 void yac_param_delete(
   struct yac_param *param) {
   if (!param) return;
-  YAC_ASSERT_F(param->vtable && param->vtable->delete,
-    "ERROR(yac_param_delete): "
+  YAC_ASSERT_F(
+    param->vtable && param->vtable->delete,
     "vtable or delete is NULL for parameter '%s'",
     (param->vtable && param->vtable->get_name) ?
       yac_param_get_name(param) : "(unknown)");
@@ -324,8 +308,7 @@ double yac_wrap_rad(double value, char const * param_name) {
 
   YAC_ASSERT_F(
     !isnan(value) && !isinf(value),
-    "ERROR(yac_wrap_rad): value is NaN or Inf for parameter '%s'",
-    param_name);
+    "value is NaN or Inf for parameter '%s'", param_name);
 
   while (value < -M_PI) value += two_pi;
   while (value >= M_PI) value -= two_pi;
@@ -337,8 +320,7 @@ double yac_wrap_deg(double value, char const * param_name) {
 
   YAC_ASSERT_F(
     !isnan(value) && !isinf(value),
-    "ERROR(yac_wrap_deg): value is NaN or Inf for parameter '%s'",
-    param_name);
+    "value is NaN or Inf for parameter '%s'", param_name);
 
   while (value < -180.0) value += 360.0;
   while (value >= 180.0) value -= 360.0;
@@ -391,8 +373,7 @@ double yac_deg_to_rad(double deg, char const * param_name) {
 
   YAC_ASSERT_F(
     !isnan(deg) && !isinf(deg),
-    "ERROR(yac_deg_to_rad): value is NaN or Inf for parameter '%s'",
-    param_name);
+    "value is NaN or Inf for parameter '%s'", param_name);
 
   for (size_t i = 0; i < DEG_RAD_LOOKUP_COUNT; ++i) {
     if (deg == deg_rad_lookup[i].deg) return deg_rad_lookup[i].rad;
@@ -405,8 +386,7 @@ double yac_rad_to_deg(double rad, char const * param_name) {
 
   YAC_ASSERT_F(
     !isnan(rad) && !isinf(rad),
-    "ERROR(yac_rad_to_deg): value is NaN or Inf for parameter '%s'",
-    param_name);
+    "value is NaN or Inf for parameter '%s'", param_name);
 
   for (size_t i = 0; i < DEG_RAD_LOOKUP_COUNT; ++i) {
     if (rad == deg_rad_lookup[i].rad) return deg_rad_lookup[i].deg;

@@ -598,7 +598,6 @@ static void partition_data (
             YAC_ASSERT(
               (fabs(bVp[0]) > 1e-9) || (fabs(bVp[1]) > 1e-9) ||
               (fabs(bVp[2]) > 1e-9),
-              "ERROR(partition_data): "
               "projected vector is nearly identical to gc_norm_vector")
             normalise_vector(bVp);
 
@@ -979,7 +978,6 @@ static void search_bnd_circle_I_node(
     crossproduct_kahan(GCp, node->gc_norm_vector, bVp);
     YAC_ASSERT(
       (fabs(bVp[0]) > 1e-9) || (fabs(bVp[1]) > 1e-9) || (fabs(bVp[2]) > 1e-9),
-      "ERROR(search_bnd_circle_I_node): "
       "projected vector is nearly identical to gc_norm_vector")
     normalise_vector(bVp);
 
@@ -1423,7 +1421,6 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
             flags[curr_tree_depth] = T_FLAG;
             YAC_ASSERT(
               curr_node->flags & T_IS_LEAF,
-              "ERROR(yac_point_sphere_part_search_NN): "
               "if one branch is empty, the other has to be a leaf");
             points = (struct point_id_xyz*)(curr_node->T);
             curr_num_points = curr_node->T_size;
@@ -1445,7 +1442,6 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
             flags[curr_tree_depth] = U_FLAG;
             YAC_ASSERT(
               curr_node->flags & U_IS_LEAF,
-              "ERROR(yac_point_sphere_part_search_NN): "
               "if one branch is empty, the other has to be a leaf");
             points = (struct point_id_xyz*)(curr_node->U);
             curr_num_points = curr_node->U_size;
@@ -1988,10 +1984,7 @@ void yac_point_sphere_part_search_NNN_bnd_circle(
       curr_tree_depth++;
     } while (1);
 
-    YAC_ASSERT(
-      curr_num_points > 0,
-    "ERROR(yac_point_sphere_part_search_NNN_bnd_circle): "
-    "insufficient number of points");
+    YAC_ASSERT(curr_num_points > 0, "insufficient number of points");
 
     size_t num_results =
       initial_point_bnd_search_NNN(
@@ -2041,9 +2034,7 @@ void yac_point_sphere_part_search_NNN_ubound(
     search != NULL,
     "ERRROR(yac_point_sphere_part_search_NNN_ubound): "
     "invalid point sphere part search (has to be != NULL)");
-  YAC_ASSERT(
-    n > 0, "ERROR(yac_point_sphere_part_search_NNN_ubound): "
-    "invalid n (has to be > 0)")
+  YAC_ASSERT(n > 0, "invalid n (has to be > 0)")
 
   struct sin_cos_angle * temp_angles = NULL;
   size_t temp_angles_array_size = 0;
@@ -2102,9 +2093,7 @@ void yac_point_sphere_part_search_NNN_ubound(
     } while (1);
 
     YAC_ASSERT(
-      curr_num_points >= n,
-      "ERROR(yac_point_sphere_part_search_NNN_ubound): "
-      "failed to find a sufficient number of points");
+      curr_num_points >= n, "failed to find a sufficient number of points");
 
     // search of the closest "n" points in the current
     // list of points

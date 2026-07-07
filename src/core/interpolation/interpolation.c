@@ -57,16 +57,13 @@ struct yac_interpolation * yac_interpolation_new(
 
   YAC_ASSERT(
     yac_collection_selection_get_collection_size(collection_selection) > 0,
-    "ERROR(yac_interpolation_new): "
     "invalid collection_selection its size has to be > 0");
   YAC_ASSERT_F(
     isnormal(scale_factor) || (fabs(scale_factor) == 0.0),
-    "ERROR(yac_interpolation_new): scale_factor argument is not normale (%f)",
-    scale_factor);
+    "scale_factor argument is not normale (%f)", scale_factor);
   YAC_ASSERT_F(
     isnormal(scale_summand) || (fabs(scale_summand) == 0.0),
-    "ERROR(yac_interpolation_new): scale_summand argument is not normale (%f)",
-    scale_summand);
+    "scale_summand argument is not normale (%f)", scale_summand);
 
   struct yac_interpolation * interp = xmalloc(1 * sizeof(*interp));
 
@@ -83,13 +80,11 @@ struct yac_interpolation * yac_interpolation_new(
   interp->frac_mask_fallback_value = frac_mask_fallback_value;
 
   YAC_ASSERT_F(
-    isnormal(scale_factor),
-    "ERROR(yac_interpolation_new): \"%lf\" is not a valid scaling factor",
+    isnormal(scale_factor), "\"%lf\" is not a valid scaling factor",
     scale_factor);
   YAC_ASSERT_F(
     (scale_summand == 0.0) || isnormal(scale_summand),
-    "ERROR(yac_interpolation_new): \"%lf\" is not a valid scaling summand",
-    scale_summand);
+    "\"%lf\" is not a valid scaling summand", scale_summand);
 
   interp->scale_factor = scale_factor;
   interp->scale_summand = scale_summand;
@@ -234,7 +229,6 @@ void yac_interpolation_execute_frac(
   YAC_ASSERT(
     YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value) ||
     (src_frac_masks == NULL),
-    "ERROR(yac_interpolation_execute_frac): "
     "interpolation was not built for dynamic fractional masking, "
     "use yac_interpolation_execute instead");
 
@@ -256,7 +250,6 @@ void yac_interpolation_execute(
 
   YAC_ASSERT(
     !YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value),
-    "ERROR(yac_interpolation_execute): "
     "interpolation was built for dynamic fractional masking, "
     "use yac_interpolation_execute_frac instead");
 
@@ -276,7 +269,6 @@ void yac_interpolation_execute_put_frac(
   YAC_ASSERT(
     YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value) ||
     (src_frac_masks == NULL),
-    "ERROR(yac_interpolation_execute_put_frac): "
     "interpolation was built for dynamic fractional masking, "
     "use yac_interpolation_execute_put instead");
 
@@ -297,7 +289,6 @@ void yac_interpolation_execute_put(
 
   YAC_ASSERT(
     !YAC_FRAC_MASK_VALUE_IS_VALID(interp->frac_mask_fallback_value),
-    "ERROR(yac_interpolation_execute_put): "
     "interpolation was built for dynamic fractional masking, "
     "use yac_interpolation_execute_put_frac instead");
 

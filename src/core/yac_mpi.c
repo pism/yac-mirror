@@ -41,12 +41,11 @@ int yac_mpi_is_initialised() {
 void yac_yaxt_init(MPI_Comm comm) {
 
   YAC_ASSERT(
-    yac_mpi_is_initialised(),
-    "ERROR(yac_yaxt_init): MPI has not yet been initialised");
+    yac_mpi_is_initialised(), "MPI has not yet been initialised");
 
   YAC_ASSERT(
     (yaxt_init_count == 0) || !yaxt_initialised_by_yac,
-    "ERROR(yac_yaxt_init): yaxt was initialised by YAC. \n"
+    "yaxt was initialised by YAC. \n"
     "In case there are multiple instances of YAC in parallel, the user has "
     "to initialise yaxt such that it is available on all processes that "
     "use YAC.")
@@ -79,10 +78,9 @@ void yac_mpi_init() {
 
   YAC_ASSERT_F(
     sizeof(size_t) == sizeof(YAC_MPI_SIZE_T_TYPE),
-    "ERROR(yac_mpi_init_core): "
     "could not determine MPI data type for size_t "
     "(sizeof(size_t): %zu; sizeof(%s): %zu)",
-    sizeof(size_t), XSTR(YAC_MPI_SIZE_T_TYPE),
+    sizeof(size_t),  XSTR(YAC_MPI_SIZE_T_TYPE),
     sizeof(YAC_MPI_SIZE_T_TYPE))
 
   if ((init_count == 0) && (!yac_mpi_is_initialised())) {
@@ -96,8 +94,7 @@ void yac_mpi_init() {
 void yac_mpi_cleanup() {
 
   if (init_count == 1) {
-    YAC_ASSERT(
-      !comm_buffer_in_use, "ERROR(yac_mpi_finalize): comm_buffer still in use")
+    YAC_ASSERT(!comm_buffer_in_use, "comm_buffer still in use")
     free(comm_buffer);
     comm_buffer = NULL;
     comm_buffer_array_size = 0;
@@ -152,9 +149,8 @@ void yac_alltoallv_p2p(
       if (sendcounts[i] > 0) {
         YAC_ASSERT_F(
           sendcounts[i] <= INT_MAX,
-          "ERROR(%s(%d)::yac_alltoallv_p2p): "
-          "sendcounts[%d] = %zu exceeds INT_MAX (%d)",
-          caller, line, i, sendcounts[i], (int)INT_MAX)
+          "(called from %s:%d) sendcounts[%d] = %zu exceeds INT_MAX (%d)",
+          caller,  line,  i,  sendcounts[i],  (int)INT_MAX)
         yac_mpi_call(
           MPI_Isend(
             (void const *)((unsigned char *)send_buffer +
@@ -166,9 +162,8 @@ void yac_alltoallv_p2p(
       if (recvcounts[i] > 0) {
         YAC_ASSERT_F(
           recvcounts[i] <= INT_MAX,
-          "ERROR(%s(%d)::yac_alltoallv_p2p): "
-          "recvcounts[%d] = %zu exceeds INT_MAX (%d)",
-          caller, line, i, recvcounts[i], (int)INT_MAX)
+          "(called from %s:%d) recvcounts[%d] = %zu exceeds INT_MAX (%d)",
+          caller,  line,  i,  recvcounts[i],  (int)INT_MAX)
         yac_mpi_call(
           MPI_Irecv(
             (void *)((unsigned char *)recv_buffer +
@@ -192,24 +187,20 @@ void yac_alltoallv_p2p(
   for (int i = 0; i < comm_size; ++i) {
     YAC_ASSERT_F(
       sendcounts[i] <= INT_MAX,
-      "ERROR(%s(%d)::yac_alltoallv_p2p): "
-      "sendcounts[%d] = %zu exceeds INT_MAX (%d)",
-      caller, line, i, sendcounts[i], (int)INT_MAX)
+      "(called from %s:%d) sendcounts[%d] = %zu exceeds INT_MAX (%d)",
+      caller,  line,  i,  sendcounts[i],  (int)INT_MAX)
     YAC_ASSERT_F(
       sdispls[i] <= INT_MAX,
-      "ERROR(%s(%d)::yac_alltoallv_p2p): "
-      "sdispls[%d] = %zu exceeds INT_MAX (%d)",
-      caller, line, i, sdispls[i], (int)INT_MAX)
+      "(called from %s:%d) sdispls[%d] = %zu exceeds INT_MAX (%d)",
+      caller,  line,  i,  sdispls[i],  (int)INT_MAX)
     YAC_ASSERT_F(
       recvcounts[i] <= INT_MAX,
-      "ERROR(%s(%d)::yac_alltoallv_p2p): "
-      "recvcounts[%d] = %zu exceeds INT_MAX (%d)",
-      caller, line, i, recvcounts[i], (int)INT_MAX)
+      "(called from %s:%d) recvcounts[%d] = %zu exceeds INT_MAX (%d)",
+      caller,  line,  i,  recvcounts[i],  (int)INT_MAX)
     YAC_ASSERT_F(
       rdispls[i] <= INT_MAX,
-      "ERROR(%s(%d)::yac_alltoallv_p2p): "
-      "rdispls[%d] = %zu exceeds INT_MAX (%d)",
-      caller, line, i, rdispls[i], (int)INT_MAX)
+      "(called from %s:%d) rdispls[%d] = %zu exceeds INT_MAX (%d)",
+      caller,  line,  i,  rdispls[i],  (int)INT_MAX)
     int_sendcounts[i] = (int)(sendcounts[i]);
     int_sdispls[i] = (int)(sdispls[i]);
     int_recvcounts[i] = (int)(recvcounts[i]);
@@ -519,8 +510,7 @@ void yac_group_comm_split(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
   YAC_ASSERT(
-    (split_rank >= 0) && (split_rank < group_comm.size),
-    "ERROR(yac_group_comm_split): invalid split rank")
+    (split_rank >= 0) && (split_rank < group_comm.size), "invalid split rank")
 
   int start[2] = {group_comm.start, group_comm.start + split_rank};
   int size[2] = {split_rank, group_comm.size - split_rank};
@@ -650,13 +640,12 @@ size_t yac_string_get_pack_size(
 
   YAC_ASSERT_F(
   (string != NULL) || allow_null,
-    "ERROR(%s::yac_string_get_pack_size): "
-    "NULL string not allowed when allow_null is false", caller);
+    "(called from %s) NULL string not allowed when allow_null is false",
+    caller);
 
   size_t len = (string == NULL)?0:strlen(string);
   YAC_ASSERT_F(
-    len <= INT_MAX,
-    "ERROR(%s::yac_string_get_pack_size): string too long", caller);
+    len <= INT_MAX, "(called from %s) string too long",  caller);
 
   int strlen_pack_size, string_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &strlen_pack_size), comm);
@@ -672,8 +661,8 @@ void yac_string_pack(
 
   YAC_ASSERT_F(
     (string != NULL) || allow_null,
-    "ERROR(%s::yac_string_pack): "
-    "NULL string not allowed when allow_null is false", caller)
+    "(called from %s) NULL string not allowed when allow_null is false",
+    caller)
 
   int len_int;
 
@@ -682,7 +671,7 @@ void yac_string_pack(
   } else {
     size_t len = strlen(string);
     YAC_ASSERT_F(
-      len <= INT_MAX, "ERROR(%s::yac_string_pack): string too long", caller)
+      len <= INT_MAX, "(called from %s) string too long",  caller)
     len_int = (int)len;
   }
 

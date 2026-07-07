@@ -685,38 +685,33 @@ static inline void compute_tgt_field_direct(
  * carry a pre-checked `with_frac_mask` member.  It guards against cases
  * where a different fallback value is supplied at execution time than was
  * used when the operator was constructed.
- *
- * @param ROUTINE  String literal used in the error message.
  */
-#define CHECK_WITH_FRAC_MASK(ROUTINE) \
+#define CHECK_WITH_FRAC_MASK() \
   YAC_ASSERT_F( \
     with_frac_mask == \
     YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value), \
-    "ERROR(%s) " \
     "with_frac_mask does not match value provided to constructor\n" \
     "(frac_mask_fallback_value = %lf with_frac_mask = %d " \
-    "with_frac_mask(constructor) %d)", (ROUTINE), \
-    frac_mask_fallback_value, \
+    "with_frac_mask(constructor) %d)", frac_mask_fallback_value, \
     frac_mask_fallback_value != YAC_FRAC_MASK_NO_VALUE, with_frac_mask)
 
 // -----------------------------------------------------------------------
 // Base assertion macros for interp_grid operations
 // -----------------------------------------------------------------------
 
-#define YAC_INTERP_GRID_ASSERT_F(INTERP_GRID, ROUTINE_NAME, EXP, FMT, ...) \
+#define YAC_INTERP_GRID_ASSERT_F(INTERP_GRID, EXP, FMT, ...) \
   YAC_ASSERT_F( \
-    (EXP), "ERROR(" #ROUTINE_NAME "): " FMT " " \
-    "(source grid: %s; target grid: %s)", \
+    (EXP), FMT "(source grid: %s; target grid: %s)", \
     __VA_ARGS__, \
     yac_interp_grid_get_src_grid_name(INTERP_GRID), \
     yac_interp_grid_get_tgt_grid_name(INTERP_GRID))
 
-#define YAC_INTERP_GRID_ASSERT(INTERP_GRID, ROUTINE_NAME, EXP, MSG) \
-  YAC_INTERP_GRID_ASSERT_F(INTERP_GRID, ROUTINE_NAME, EXP, MSG "%s", "")
+#define YAC_INTERP_GRID_ASSERT(INTERP_GRID, EXP, MSG) \
+  YAC_INTERP_GRID_ASSERT_F(INTERP_GRID, EXP, MSG "%s", "")
 
-#define YAC_INTERP_GRID_FIELD_ASSERT_F(INTERP_GRID, ROUTINE_NAME, EXP, FMT, ...) \
+#define YAC_INTERP_GRID_FIELD_ASSERT_F(INTERP_GRID, EXP, FMT, ...) \
   YAC_ASSERT_F( \
-    (EXP), "ERROR(" #ROUTINE_NAME "): " FMT " " \
+    (EXP), FMT \
     "(source grid: %s; source field location: %s; " \
     "target grid: %s; target field location: %s)", \
     __VA_ARGS__, \
@@ -725,54 +720,53 @@ static inline void compute_tgt_field_direct(
     yac_interp_grid_get_tgt_grid_name(INTERP_GRID), \
     yac_loc2str(yac_interp_grid_get_tgt_field_location(INTERP_GRID)))
 
-#define YAC_INTERP_GRID_FIELD_ASSERT(INTERP_GRID, ROUTINE_NAME, EXP, MSG) \
-  YAC_INTERP_GRID_FIELD_ASSERT_F(INTERP_GRID, ROUTINE_NAME, EXP, MSG "%s", "")
+#define YAC_INTERP_GRID_FIELD_ASSERT(INTERP_GRID, EXP, MSG) \
+  YAC_INTERP_GRID_FIELD_ASSERT_F(INTERP_GRID, EXP, MSG "%s", "")
 
 // -----------------------------------------------------------------------
 // Validation macros for interp_grid operations
 // -----------------------------------------------------------------------
 
 // Helper macro to check if source fields exist
-#define CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID) \
   YAC_INTERP_GRID_ASSERT( \
-    INTERP_GRID, ROUTINE_NAME, \
-    yac_interp_grid_get_num_src_fields(INTERP_GRID) != 0, \
+    INTERP_GRID, yac_interp_grid_get_num_src_fields(INTERP_GRID) != 0, \
     "Number of source fields is 0.")
 
-#define CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(INTERP_GRID, SRC_FIELD_IDX, ROUTINE_NAME) \
-  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(INTERP_GRID, SRC_FIELD_IDX) \
+  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID) \
   YAC_INTERP_GRID_ASSERT_F( \
-    INTERP_GRID, ROUTINE_NAME, (SRC_FIELD_IDX) < yac_interp_grid_get_num_src_fields(INTERP_GRID), \
+    INTERP_GRID, (SRC_FIELD_IDX) < yac_interp_grid_get_num_src_fields(INTERP_GRID), \
     "invalid src_field_idx. Got %zu, expected < %zu", \
     (size_t)(SRC_FIELD_IDX), yac_interp_grid_get_num_src_fields(INTERP_GRID))
 
-#define CHECK_INTERP_GRID_SRC_FIELD_LOCATION_CORNER_CELL_EDGE(INTERP_GRID, LOCATION, ROUTINE_NAME) \
-  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_INTERP_GRID_SRC_FIELD_LOCATION_CORNER_CELL_EDGE(INTERP_GRID, LOCATION) \
+  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID) \
   YAC_INTERP_GRID_FIELD_ASSERT( \
-    INTERP_GRID, ROUTINE_NAME, \
+    INTERP_GRID, \
     ((LOCATION) == YAC_LOC_CORNER) || \
     ((LOCATION) == YAC_LOC_CELL) || \
     ((LOCATION) == YAC_LOC_EDGE), \
     "Expected source fields defined as CORNER, CELL, or EDGE")
 
-#define CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(INTERP_GRID, ROUTINE_NAME) \
-  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_INTERP_GRID_NUM_SRC_FIELDS_SINGLE(INTERP_GRID) \
+  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID) \
   YAC_INTERP_GRID_FIELD_ASSERT_F( \
-    INTERP_GRID, ROUTINE_NAME, \
+    INTERP_GRID, \
     yac_interp_grid_get_num_src_fields(INTERP_GRID) == 1, \
     "Invalid number of source fields. Got %zu, expected 1.", \
     yac_interp_grid_get_num_src_fields(INTERP_GRID))
 
-#define CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(INTERP_GRID, SRC_FIELD_IDX, ROUTINE_NAME) \
-  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(INTERP_GRID, SRC_FIELD_IDX, ROUTINE_NAME) \
+#define CHECK_INTERP_GRID_SRC_FIELD_IS_CELL(INTERP_GRID, SRC_FIELD_IDX) \
+  CHECK_INTERP_GRID_SRC_FIELD_IDX_VALID(INTERP_GRID, SRC_FIELD_IDX) \
   YAC_INTERP_GRID_FIELD_ASSERT( \
-    INTERP_GRID, ROUTINE_NAME, \
+    INTERP_GRID, \
     yac_interp_grid_get_src_field_location(INTERP_GRID, SRC_FIELD_IDX) == YAC_LOC_CELL, \
     "Expected source fields defined as CELL")
 
-#define CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_INTERP_GRID_TGT_FIELD_IS_CELL(INTERP_GRID) \
   YAC_INTERP_GRID_FIELD_ASSERT( \
-    INTERP_GRID, ROUTINE_NAME, \
+    INTERP_GRID, \
     yac_interp_grid_get_tgt_field_location(INTERP_GRID) == YAC_LOC_CELL, \
     "Expected target fields defined as CELL")
 

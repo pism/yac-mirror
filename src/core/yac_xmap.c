@@ -41,8 +41,7 @@ static struct yac_xmap_msg parse_transfer_pos(
       blocklengths[count] = 1;
       displacements[count] = curr_transfer_pos;
       YAC_ASSERT(
-        count != INT_MAX,
-        "ERROR(parse_transfer_pos): number of elements exceeds INT_MAX");
+        count != INT_MAX, "number of elements exceeds INT_MAX");
       ++count;
     } else {
       blocklengths[count-1]++;
@@ -73,8 +72,7 @@ yac_xmap yac_xmap_from_point_infos(
   for (size_t i = 0; i < count; ++i) {
     YAC_ASSERT_F(
       point_infos[i].count > 0,
-      "ERROR(yac_xmap_from_point_infos): "
-      "owner count has to be > 0 (got %d)", point_infos[i].count)
+      "owner count has to be > 0 (got %d)",  point_infos[i].count)
     struct remote_point_info * curr_info =
       (point_infos[i].count > 1)?
         (point_infos[i].data.multi):

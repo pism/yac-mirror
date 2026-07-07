@@ -280,12 +280,10 @@ static int yac_pointer_to_unique_id(void * pointer) {
 static void * yac_unique_id_to_pointer(int id, char const * id_name) {
 
   YAC_ASSERT_F(
-    id < pointer_lookup_table_size &&
-    id >= 0,
-    "ERROR(yac_unique_id_to_pointer): invalid %s", id_name)
+    id < pointer_lookup_table_size && id >= 0, "invalid %s", id_name)
   YAC_ASSERT_F(
     pointer_lookup_table[id] != &yac_invalid_pointer_sentinel,
-    "ERROR(yac_unique_id_to_pointer): %s has already been freed", id_name)
+    "%s has already been freed", id_name)
   return pointer_lookup_table[id];
 }
 
@@ -327,9 +325,7 @@ static void yac_free_pointer_unique_lookup() {
  */
 static void yac_invalidate_unique_id(int id) {
 
-  YAC_ASSERT_F(
-    id >= 0 && id < pointer_lookup_table_size,
-    "ERROR(yac_invalidate_unique_id): invalid id %d", id)
+  YAC_ASSERT_F(id >= 0 && id < pointer_lookup_table_size, "invalid id %d", id)
   pointer_lookup_table[id] = &yac_invalid_pointer_sentinel;
 }
 
@@ -416,13 +412,12 @@ static void trace_setup_stop(int yac_instance_id, int h_pak_trace) {
 static void check_name_string(
   char const * caller, char const * name, char const * name_type) {
 
-  YAC_ASSERT_F(
-    (name != NULL) && (name[0] != '\0'),
-    "ERROR(%s): missing %s", caller, name_type)
-  YAC_ASSERT_F(
-    strlen(name) <= YAC_MAX_CHARLEN,
-    "ERROR(%s): %s \"%s\" is too long (maximum is %d)",
-    caller, name_type, name, YAC_MAX_CHARLEN)
+  YAC_ASSERT_F_FUNC(
+    (name != NULL) && (name[0] != '\0'), caller, "missing %s", name_type)
+  YAC_ASSERT_F_FUNC(
+    strlen(name) <= YAC_MAX_CHARLEN, caller,
+    "%s \"%s\" is too long (maximum is %d)",
+    name_type, name, YAC_MAX_CHARLEN)
 }
 
 /* ---------------------------------------------------------------------- */
@@ -437,15 +432,13 @@ static struct user_input_data_grid * get_grid_info(
   struct user_input_data_grid * grid_info =
     yac_unique_id_to_pointer(grid_id, "grid_id");
 
-  YAC_ASSERT_F(
-    allow_preliminary || !grid_info->is_preliminary,
-    "ERROR(%s): grid \"%s\" is only preliminarily defined",
-    caller, grid_info->name)
+  YAC_ASSERT_F_FUNC(
+    allow_preliminary || !grid_info->is_preliminary, caller,
+    "grid \"%s\" is only preliminarily defined", grid_info->name)
 
-  YAC_ASSERT_F(
-    grid_info->is_preliminary || grid_info->grid != NULL,
-    "ERROR(%s): internal error while accessing grid \"%s\"",
-    caller, grid_info->name)
+  YAC_ASSERT_F_FUNC(
+    grid_info->is_preliminary || grid_info->grid != NULL, caller,
+    "internal error while accessing grid \"%s\"", grid_info->name)
 
   return grid_info;
 }
@@ -473,10 +466,9 @@ static struct user_input_data_grid * user_input_data_get_or_create_grid(
   if (grid_info != NULL) {
 
     *grid_id = yac_lookup_pointer(grid_info);
-    YAC_ASSERT_F(
-      *grid_id != INT_MAX,
-      "ERROR(%s): internal error while accessing grid \"%s\"",
-      caller, grid_name)
+    YAC_ASSERT_F_FUNC(
+      *grid_id != INT_MAX, caller,
+      "internal error while accessing grid \"%s\"", grid_name)
 
   } else {
 
@@ -505,16 +497,15 @@ static struct user_input_data_grid * user_input_data_get_or_create_grid(
 static int yac_add_grid(
   const char * grid_name, struct yac_basic_grid_data grid_data) {
 
-  check_name_string("yac_add_grid", grid_name, "grid name");
+  check_name_string(__func__, grid_name, "grid name");
 
   int grid_id;
   struct user_input_data_grid * grid_info =
-    user_input_data_get_or_create_grid(grid_name, "yac_add_grid", &grid_id);
+    user_input_data_get_or_create_grid(grid_name, __func__, &grid_id);
 
   // ensure that the grid is only preliminarily defined
   YAC_ASSERT_F(
-    grid_info->is_preliminary,
-    "ERROR(yac_add_grid): multiple definitions of grid with name \"%s\"",
+    grid_info->is_preliminary, "multiple definitions of grid with name \"%s\"",
     grid_name)
 
   // set grid and mark as non-preliminary
@@ -595,9 +586,9 @@ static int default_instance_id_defined() {
 }
 
 static void check_default_instance_id(char const * routine_name) {
-  YAC_ASSERT_F(
-    default_instance_id_defined(),
-    "ERROR(%s): no default YAC instance is defined yet", routine_name)
+  YAC_ASSERT_FUNC(
+    default_instance_id_defined(), routine_name,
+    "no default YAC instance is defined yet")
 }
 
 /* ---------------------------------------------------------------------- */
@@ -619,7 +610,6 @@ static void yac_check_version(MPI_Comm comm) {
   // the version string length (protocol incompatibility between YAC versions)
   YAC_ASSERT_F(
     recv_version_len <= MAX_VERSION_STRING_LENGTH,
-    "ERROR(yac_check_version): "
     "received implausible version string length (%zu); this may indicate "
     "a protocol mismatch with a YAC version < 3.18.0 that does not broadcast "
     "the version string length before broadcasting the version string. Please "
@@ -636,7 +626,7 @@ static void yac_check_version(MPI_Comm comm) {
 
   YAC_ASSERT_F(
     !strcmp(recv_version, yac_version),
-    "ERROR(yac_check_version): inconsistent YAC versions between processes "
+    "inconsistent YAC versions between processes "
     "(on local process \"%s\"; on root \"%s\")", yac_version, recv_version)
 
   free(recv_version);
@@ -655,25 +645,24 @@ static void yac_check_yac_int(MPI_Comm comm) {
 
   YAC_ASSERT_F(
     yac_int_size_local == yac_int_size_root,
-    "ERROR(yac_check_yac_int): inconsistent size of yac_int datatype between "
-    "processes (on local process \"%d\"; on root \"%d\")",
+    "inconsistent size of yac_int datatype between processes "
+    "(on local process \"%d\"; on root \"%d\")",
     yac_int_size_local, yac_int_size_root)
 }
 
 static void check_mpi_initialised(char const * routine_name) {
 
-  YAC_ASSERT_F(
-    yac_mpi_is_initialised(),
-    "ERROR(%s): "
+  YAC_ASSERT_FUNC(
+    yac_mpi_is_initialised(), routine_name,
     "MPI has not yet been initialised, but this call got a "
     "communicator which is not allowed by the MPI standard "
     "(MPI_COMM_WORLD is not to be used before the call to "
-    "MPI_Init or MPI_Init_thread)", routine_name);
+    "MPI_Init or MPI_Init_thread)");
 }
 
 void yac_cmpi_handshake(MPI_Comm comm, size_t n, char const** group_names,
   MPI_Comm * group_comms) {
-  check_mpi_initialised("yac_cmpi_handshake");
+  check_mpi_initialised(__func__);
   yac_mpi_handshake(comm, n, group_names, group_comms);
 }
 
@@ -689,7 +678,7 @@ void yac_cmpi_handshake_f2c(MPI_Fint comm, int n, char const** group_names,
 
 static int yac_init(MPI_Comm comm) {
 
-  check_mpi_initialised("yac_init");
+  check_mpi_initialised(__func__);
   yac_yaxt_init(comm);
   yac_check_version(comm);
   yac_check_yac_int(comm);
@@ -716,7 +705,7 @@ static int yac_init(MPI_Comm comm) {
 }
 
 int yac_cget_default_instance_id(){
-  check_default_instance_id("yac_cget_default_instance_id");
+  check_default_instance_id(__func__);
   return default_instance_id;
 }
 
@@ -747,8 +736,7 @@ void yac_cinit_comm_instance_f2c (
 void yac_cinit_comm ( MPI_Comm comm ) {
 
   YAC_ASSERT(
-    default_instance_id == INT_MAX,
-    "ERROR(yac_cinit_comm): default YAC instance already defined")
+    default_instance_id == INT_MAX, "default YAC instance already defined")
 
   yac_cinit_comm_instance(comm, &default_instance_id);
 }
@@ -772,8 +760,7 @@ void yac_cinit_instance(
 
 void yac_cinit ( void ) {
   YAC_ASSERT(
-    default_instance_id == INT_MAX,
-    "ERROR(yac_cinit_comm): default YAC instance already defined")
+    default_instance_id == INT_MAX, "default YAC instance already defined")
 
   yac_cinit_instance(&default_instance_id);
 }
@@ -782,7 +769,7 @@ void yac_cinit ( void ) {
 
 void yac_cinit_comm_dummy ( MPI_Comm comm ) {
 
-  check_mpi_initialised("yac_cinit_comm_dummy");
+  check_mpi_initialised(__func__);
 
   yac_yaxt_init(comm);
   yac_check_version(comm);
@@ -793,7 +780,7 @@ void yac_cinit_comm_dummy ( MPI_Comm comm ) {
 
 void yac_cinit_comm_dummy_f2c ( MPI_Fint comm_f ) {
 
-  check_mpi_initialised("yac_cinit_comm_dummy_f2c");
+  check_mpi_initialised(__func__);
   yac_cinit_comm_dummy(MPI_Comm_f2c(comm_f));
 }
 
@@ -852,7 +839,7 @@ void yac_cread_config_yaml_instance( int yac_instance_id,
 }
 
 void yac_cread_config_yaml( const char * yaml_filename) {
-  check_default_instance_id("read_config_yaml");
+  check_default_instance_id(__func__);
   yac_cread_config_yaml_instance(default_instance_id, yaml_filename);
 }
 
@@ -866,7 +853,7 @@ void yac_cread_config_json_instance( int yac_instance_id,
 }
 
 void yac_cread_config_json( const char * yaml_filename) {
-  check_default_instance_id("read_config_yaml");
+  check_default_instance_id(__func__);
   yac_cread_config_json_instance(default_instance_id, yaml_filename);
 }
 
@@ -879,18 +866,14 @@ void yac_cset_config_output_file_instance(
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
-  YAC_ASSERT(
-    filename != NULL,
-    "ERROR(yac_cset_config_output_file_instance): filename is NULL")
+  YAC_ASSERT(filename != NULL, "filename is NULL")
   YAC_ASSERT(
     (fileformat == YAC_TEXT_FILETYPE_YAML) ||
-    (fileformat == YAC_TEXT_FILETYPE_JSON),
-    "ERROR(yac_cset_config_output_file_instance): invalid file format")
+    (fileformat == YAC_TEXT_FILETYPE_JSON), "invalid file format")
   YAC_ASSERT(
     (sync_location == YAC_CONFIG_OUTPUT_SYNC_LOC_DEF_COMP) ||
     (sync_location == YAC_CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF) ||
-    (sync_location == YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF),
-    "ERROR(yac_cset_config_output_file_instance): invalid file format")
+    (sync_location == YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF), "invalid file format")
 
   char const * output_refs[] =
     {YAC_INSTANCE_CONFIG_OUTPUT_REF_COMP,
@@ -907,7 +890,7 @@ void yac_cset_config_output_file(
   const char * filename, int filetype, int sync_location,
   int include_definitions) {
 
-  check_default_instance_id("yac_cset_config_output_file");
+  check_default_instance_id(__func__);
   yac_cset_config_output_file_instance(
     default_instance_id, filename, filetype, sync_location,
     include_definitions);
@@ -921,12 +904,8 @@ void yac_cset_grid_output_file_instance(
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
-  YAC_ASSERT(
-    gridname != NULL,
-    "ERROR(yac_cset_grid_output_file_instance): gridname is NULL")
-  YAC_ASSERT(
-    filename != NULL,
-    "ERROR(yac_cset_grid_output_file_instance): filename is NULL")
+  YAC_ASSERT(gridname != NULL, "gridname is NULL")
+  YAC_ASSERT(filename != NULL, "filename is NULL")
 
   yac_couple_config_set_grid_output_filename(
     yac_instance_get_couple_config(instance), gridname, filename);
@@ -934,7 +913,7 @@ void yac_cset_grid_output_file_instance(
 
 void yac_cset_grid_output_file(const char * gridname, const char * filename) {
 
-  check_default_instance_id("yac_cset_grid_output_file");
+  check_default_instance_id(__func__);
   yac_cset_grid_output_file_instance(default_instance_id, gridname, filename);
 }
 
@@ -949,7 +928,7 @@ void yac_cset_coordinates_check_instance(
 
 void yac_cset_coordinates_check(int apply_check) {
 
-  check_default_instance_id("yac_cset_coordinates_check");
+  check_default_instance_id(__func__);
   yac_cset_coordinates_check_instance(default_instance_id, apply_check);
 }
 
@@ -964,7 +943,7 @@ void yac_cset_coordinates_mismatch_is_fatal_instance(
 
 void yac_cset_coordinates_mismatch_is_fatal(int is_fatal) {
 
-  check_default_instance_id("yac_cset_coordinates_mismatch_is_fatal");
+  check_default_instance_id(__func__);
   yac_cset_coordinates_mismatch_is_fatal_instance(
     default_instance_id, is_fatal);
 }
@@ -1001,7 +980,7 @@ void yac_ccleanup_instance (int yac_instance_id) {
 
 void yac_ccleanup () {
 
-  check_default_instance_id("yac_ccleanup");
+  check_default_instance_id(__func__);
 
   yac_ccleanup_instance(default_instance_id);
 }
@@ -1060,7 +1039,7 @@ void yac_cdef_datetime_instance (
 void yac_cdef_datetime ( const char * start_datetime,
                          const char * end_datetime ) {
 
-  check_default_instance_id("yac_cdef_datetime");
+  check_default_instance_id(__func__);
   yac_cdef_datetime_instance(
     default_instance_id, start_datetime, end_datetime);
 }
@@ -1086,7 +1065,7 @@ char * yac_cget_start_datetime_instance(int yac_instance_id) {
 
 char * yac_cget_start_datetime ( void ) {
 
-  check_default_instance_id("yac_cget_start_datetime");
+  check_default_instance_id(__func__);
   return yac_cget_start_datetime_instance(default_instance_id);
 }
 
@@ -1101,7 +1080,7 @@ char * yac_cget_end_datetime_instance(int yac_instance_id) {
 
 char * yac_cget_end_datetime ( void ) {
 
-  check_default_instance_id("yac_cget_end_datetime");
+  check_default_instance_id(__func__);
   return yac_cget_end_datetime_instance(default_instance_id);
 }
 
@@ -1128,15 +1107,13 @@ static struct user_input_data_component * get_comp_info(
   struct user_input_data_component * comp_info =
     yac_unique_id_to_pointer(comp_id, "comp_id");
 
-  YAC_ASSERT_F(
-    !comp_info->is_preliminary,
-    "ERROR(%s): component \"%s\" is only preliminarily defined",
-    routine, comp_info->name);
+  YAC_ASSERT_F_FUNC(
+    !comp_info->is_preliminary, routine,
+    "component \"%s\" is only preliminarily defined", comp_info->name);
 
-  YAC_ASSERT_F(
-    comp_info->instance != NULL,
-    "ERROR(%s): instance of component \"%s\" is already finalized",
-    routine, comp_info->name);
+  YAC_ASSERT_F_FUNC(
+    comp_info->instance != NULL, routine,
+    "instance of component \"%s\" is already finalized", comp_info->name);
 
   return comp_info;
 }
@@ -1149,10 +1126,10 @@ static struct user_input_data_points * get_points_info(
   struct user_input_data_points * points_info =
     yac_unique_id_to_pointer(points_id, "points_id");
 
-  YAC_ASSERT_F(
-    !points_info->is_preliminary,
-    "ERROR(%s): points \"%s\" are only preliminarily defined",
-    routine, points_info->name?points_info->name:"(unnamed)");
+  YAC_ASSERT_F_FUNC(
+    !points_info->is_preliminary, routine,
+    "points \"%s\" are only preliminarily defined",
+    points_info->name?points_info->name:"(unnamed)");
 
   return points_info;
 }
@@ -1164,7 +1141,7 @@ static struct user_input_data_points * get_points_info(
 void yac_cget_comp_comm ( int comp_id, MPI_Comm *comp_comm ) {
 
   struct user_input_data_component * comp_info =
-    get_comp_info(comp_id, "yac_cget_comp_comm");
+    get_comp_info(comp_id, __func__);
 
   *comp_comm =
     yac_instance_get_comps_comm(
@@ -1185,14 +1162,14 @@ void yac_get_comp_comm_f2c ( int comp_id, MPI_Fint *comp_comm_f ) {
 
 void yac_cget_comp_size_c2py(int comp_id, int* size){
   struct user_input_data_component * comp_info =
-    get_comp_info(comp_id, "yac_cget_comp_size_c2py");
+    get_comp_info(comp_id, __func__);
 
   *size = yac_instance_get_comp_size(comp_info->instance, comp_info->name);
 }
 
 void yac_cget_comp_rank_c2py(int comp_id, int* rank){
   struct user_input_data_component * comp_info =
-    get_comp_info(comp_id, "yac_cget_comp_rank_c2py");
+    get_comp_info(comp_id, __func__);
 
   *rank = yac_instance_get_comp_rank(comp_info->instance, comp_info->name);
 }
@@ -1214,7 +1191,7 @@ void yac_cget_comps_comm_instance(
 void yac_cget_comps_comm(
   const char ** comp_names, int num_comps, MPI_Comm * comps_comm) {
 
-  check_default_instance_id("yac_cget_comps_comm");
+  check_default_instance_id(__func__);
   yac_cget_comps_comm_instance(
     default_instance_id, comp_names, num_comps, comps_comm);
 }
@@ -1263,10 +1240,9 @@ static struct user_input_data_component * user_input_data_get_or_create_comp(
       comp_info = global_components[i];
       *comp_id = yac_lookup_pointer(comp_info);
 
-      YAC_ASSERT_F(
-        *comp_id != INT_MAX,
-        "ERROR(%s): internal error while accessing component \"%s\"",
-        caller, name)
+      YAC_ASSERT_F_FUNC(
+        *comp_id != INT_MAX, caller,
+        "internal error while accessing component \"%s\"", name)
     }
   }
 
@@ -1275,9 +1251,9 @@ static struct user_input_data_component * user_input_data_get_or_create_comp(
 
     // creating a new component definition is only allowed if the components
     // for the respective instance have not yet been defined
-    YAC_ASSERT_F(
-      !yac_instance_components_are_defined(instance),
-      "ERROR(%s): components have already been defined", caller)
+    YAC_ASSERT_FUNC(
+      !yac_instance_components_are_defined(instance), caller,
+      "components have already been defined")
 
     global_components =
       xrealloc(
@@ -1299,32 +1275,28 @@ static struct user_input_data_component * user_input_data_get_or_create_comp(
 void yac_cpredef_comp_instance(
   int yac_instance_id, char const * name, int * comp_id) {
 
-  char const * routine = "yac_cpredef_comp_instance";
-
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
-  YAC_ASSERT_F(
+  YAC_ASSERT(
     !yac_instance_components_are_defined(instance),
-    "ERROR(%s): components have already been defined", routine);
+    "components have already been defined");
 
-  check_name_string(routine, name, "component name");
+  check_name_string(__func__, name, "component name");
 
   struct user_input_data_component * comp_info =
-    user_input_data_get_or_create_comp(
-      instance, name, routine, comp_id);
+    user_input_data_get_or_create_comp(instance, name, __func__, comp_id);
 
   // ensure that the component is only preliminarily defined
   YAC_ASSERT_F(
-    comp_info->is_preliminary,
-    "ERROR(%s): component \"%s\" is already defined", routine,name);
+    comp_info->is_preliminary, "component \"%s\" is already defined", name);
 
   // completing a preliminary forward declaration (or new non-preliminary entry)
   comp_info->is_preliminary = 0;
 }
 
 void yac_cpredef_comp(char const * name, int * comp_id){
-  check_default_instance_id("yac_cpredef_comp");
+  check_default_instance_id(__func__);
   yac_cpredef_comp_instance(default_instance_id, name, comp_id);
 }
 
@@ -1351,7 +1323,6 @@ void yac_cdef_comps_instance(
     YAC_ASSERT_F(
       global_components[i]->instance != instance ||
       !global_components[i]->is_preliminary,
-      "ERROR(yac_cdef_comps_instance): "
       "unresolved preliminary component \"%s\"", global_components[i]->name)
 
   // count predefined components and set their index
@@ -1374,7 +1345,7 @@ void yac_cdef_comps_instance(
 void yac_cdef_comps (
   char const ** comp_names, int num_comps, int * comp_ids ) {
 
-  check_default_instance_id("yac_cdef_comps");
+  check_default_instance_id(__func__);
   yac_cdef_comps_instance(
     default_instance_id, comp_names, num_comps, comp_ids);
 }
@@ -1422,10 +1393,10 @@ static struct user_input_data_points * user_input_data_get_or_create_points(
         curr_points = global_points[i];
         *point_id = yac_lookup_pointer(curr_points);
 
-        YAC_ASSERT_F(
-          *point_id != INT_MAX,
-          "ERROR(%s): internal error while accessing point \"%s\" "
-          "for grid \"%s\" and location \"%s\"", caller, name,
+        YAC_ASSERT_F_FUNC(
+          *point_id != INT_MAX, caller,
+          "internal error while accessing point \"%s\" "
+          "for grid \"%s\" and location \"%s\"", name,
           grid_info->name, yac_loc2str(location))
       }
     }
@@ -1464,11 +1435,10 @@ static int user_input_data_add_points(
       grid_info, location, name, caller, &point_id);
 
   // ensure that the point is only preliminarily defined
-  YAC_ASSERT_F(
-    curr_points->is_preliminary,
-    "ERROR(%s): duplicate point name \"%s\" for grid \"%s\" and "
-    "location \"%s\"", caller, name,
-    yac_basic_grid_get_name(grid), yac_loc2str(location))
+  YAC_ASSERT_F_FUNC(
+    curr_points->is_preliminary, caller,
+    "duplicate point name \"%s\" for grid \"%s\" and location \"%s\"",
+    name, yac_basic_grid_get_name(grid), yac_loc2str(location))
 
   // set the coordinates and mark the point as non-preliminary
   curr_points->coordinates_idx =
@@ -1484,21 +1454,21 @@ static void check_x_vertices(
   double const * x_vertices, size_t count, char const * routine_name) {
 
   for (size_t i = 0; i < count; ++i)
-    YAC_ASSERT_F(
+    YAC_ASSERT_F_FUNC(
       (x_vertices[i] >= -4.0 * M_PI) && (x_vertices[i] <= 4.0 * M_PI),
-      "ERROR(%s): x_vertices[%zu] = %lf outside of valid range [-4*PI;4*PI]",
-      routine_name, i, x_vertices[i]);
+      routine_name, "x_vertices[%zu] = %lf outside of valid range [-4*PI;4*PI]",
+      i, x_vertices[i]);
 }
 
 static void check_y_vertices(
   double const * y_vertices, size_t count, char const * routine_name) {
 
   for (size_t i = 0; i < count; ++i)
-    YAC_ASSERT_F(
+    YAC_ASSERT_F_FUNC(
       (y_vertices[i] >= - (M_PI_2 + 1e-5)) &&
-      (y_vertices[i] <=   (M_PI_2 + 1e-5)),
-      "ERROR(%s): y_vertices[%zu] = %.10lf outside of valid range [-PI/2;PI/2]",
-      routine_name, i, y_vertices[i]);
+      (y_vertices[i] <=   (M_PI_2 + 1e-5)), routine_name,
+      "y_vertices[%zu] = %.10lf outside of valid range [-PI/2;PI/2]",
+      i, y_vertices[i]);
 }
 
 static void check_cell_to_vertex(
@@ -1507,18 +1477,17 @@ static void check_cell_to_vertex(
 
   size_t count = 0;
   for (int i = 0; i < nbr_cells; ++i) {
-    YAC_ASSERT_F(
-      num_vertices_per_cell[i] >= 0,
-      "ERROR(%s): num_vertices_per_cell[%d] = %d ",
-      routine_name, i, num_vertices_per_cell[i]);
+    YAC_ASSERT_F_FUNC(
+      num_vertices_per_cell[i] >= 0, routine_name,
+      "num_vertices_per_cell[%d] = %d ", i, num_vertices_per_cell[i]);
     count += num_vertices_per_cell[i];
   }
   for (size_t i = 0; i < count; ++i)
-    YAC_ASSERT_F(
+    YAC_ASSERT_F_FUNC(
       (cell_to_vertex[i] >= 0) && (cell_to_vertex[i] < nbr_vertices),
-      "ERROR(%s): cell_to_vertex[%zu] = %d "
-      "invalid value (nbr_vertices = %d)",
-      routine_name, i, cell_to_vertex[i], nbr_vertices);
+      routine_name,
+      "cell_to_vertex[%zu] = %d invalid value (nbr_vertices = %d)",
+      i, cell_to_vertex[i], nbr_vertices);
 }
 
 static void check_cell_to_edge(
@@ -1527,18 +1496,16 @@ static void check_cell_to_edge(
 
   size_t count = 0;
   for (int i = 0; i < nbr_cells; ++i) {
-    YAC_ASSERT_F(
-      num_edges_per_cell[i] >= 0,
-      "ERROR(%s): num_edges_per_cell[%d] = %d ",
-      routine_name, i, num_edges_per_cell[i]);
+    YAC_ASSERT_F_FUNC(
+      num_edges_per_cell[i] >= 0, routine_name, "num_edges_per_cell[%d] = %d ",
+      i, num_edges_per_cell[i]);
     count += num_edges_per_cell[i];
   }
   for (size_t i = 0; i < count; ++i)
-    YAC_ASSERT_F(
-      (cell_to_edge[i] >= 0) && (cell_to_edge[i] < nbr_edges),
-      "ERROR(%s): cell_to_edge[%zu] = %d "
-      "invalid value (nbr_edges = %d)",
-      routine_name, i, cell_to_edge[i], nbr_edges);
+    YAC_ASSERT_F_FUNC(
+      (cell_to_edge[i] >= 0) && (cell_to_edge[i] < nbr_edges), routine_name,
+      "cell_to_edge[%zu] = %d invalid value (nbr_edges = %d)",
+      i, cell_to_edge[i], nbr_edges);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -1553,26 +1520,25 @@ void yac_cdef_points_reg2d_named ( int const grid_id,
 
   enum yac_location location = yac_get_location(located);
   struct user_input_data_grid * grid_info =
-    get_grid_info(grid_id, "yac_cdef_points_reg2d_named", 0);
+    get_grid_info(grid_id, __func__, 0);
   struct yac_basic_grid * grid = grid_info->grid;
 
   YAC_ASSERT(
     location != YAC_LOC_EDGE,
-    "ERROR(yac_cdef_points_reg2d): "
     "edge-location is not supported, use yac_cdef_points_unstruct instead.");
 
   size_t data_size = yac_basic_grid_get_data_size(grid, location);
 
   YAC_ASSERT_F(
     ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == data_size,
-    "ERROR(yac_cdef_points_reg2d): nbr_points does not match with grid. "
+    "nbr_points does not match with grid. "
     "Given nbr_points[0] * nbr_points[1] != Expected (%zu*%zu != %zu)",
     (size_t)nbr_points[0], (size_t)nbr_points[1], data_size);
 
   check_x_vertices(
-    x_points, (size_t)(nbr_points[0]), "yac_cdef_points_reg2d");
+    x_points, (size_t)(nbr_points[0]), __func__);
   check_y_vertices(
-    y_points, (size_t)(nbr_points[1]), "yac_cdef_points_reg2d");
+    y_points, (size_t)(nbr_points[1]), __func__);
 
   yac_coordinate_pointer coordinates =
     xmalloc(data_size * sizeof(*coordinates));
@@ -1608,26 +1574,25 @@ void yac_cdef_points_curve2d_named ( int const grid_id,
 
   enum yac_location location = yac_get_location(located);
   struct user_input_data_grid * grid_info =
-    get_grid_info(grid_id, "yac_cdef_points_curve2d_named", 0);
+    get_grid_info(grid_id, __func__, 0);
   struct yac_basic_grid * grid = grid_info->grid;
 
   YAC_ASSERT(
     location != YAC_LOC_EDGE,
-    "ERROR(yac_cdef_points_curve2d): "
     "edge-location is not supported, use yac_cdef_points_unstruct instead.");
 
   size_t data_size = yac_basic_grid_get_data_size(grid, location);
 
   YAC_ASSERT_F(
     ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == data_size,
-    "ERROR(yac_cdef_points_curve2d): nbr_points does not match with grid. "
+    "nbr_points does not match with grid. "
     "Given nbr_points[0] * nbr_points[1] != Expected (%zu*%zu != %zu)",
     (size_t)nbr_points[0], (size_t)nbr_points[1], data_size);
 
   check_x_vertices(
-    x_points, (size_t)(nbr_points[0]), "yac_cdef_points_curve2d");
+    x_points, (size_t)(nbr_points[0]), __func__);
   check_y_vertices(
-    y_points, (size_t)(nbr_points[1]), "yac_cdef_points_curve2d");
+    y_points, (size_t)(nbr_points[1]), __func__);
 
   yac_coordinate_pointer coordinates =
     xmalloc(data_size * sizeof(*coordinates));
@@ -1663,17 +1628,17 @@ void yac_cdef_points_unstruct_named ( int const grid_id,
 
   enum yac_location location = yac_get_location(located);
   struct user_input_data_grid * grid_info =
-    get_grid_info(grid_id, "yac_cdef_points_unstruct_named", 0);
+    get_grid_info(grid_id, __func__, 0);
   struct yac_basic_grid * grid = grid_info->grid;
 
   YAC_ASSERT_F(
     (size_t)nbr_points == yac_basic_grid_get_data_size(grid, location),
-    "ERROR(yac_cdef_points_unstruct): nbr_points does not match with grid. "
+    "nbr_points does not match with grid. "
     "Given nbr_points != Expected (%zu != %zu)",
     (size_t)nbr_points, yac_basic_grid_get_data_size(grid, location));
 
-  check_x_vertices(x_points, (size_t)nbr_points, "yac_cdef_points_unstruct");
-  check_y_vertices(y_points, (size_t)nbr_points, "yac_cdef_points_unstruct");
+  check_x_vertices(x_points, (size_t)nbr_points, __func__);
+  check_y_vertices(y_points, (size_t)nbr_points, __func__);
 
   yac_coordinate_pointer coordinates =
     xmalloc((size_t)nbr_points * sizeof(*coordinates));
@@ -1710,26 +1675,25 @@ void yac_cdef_points_reg2d_rot_named ( int const grid_id,
 
   enum yac_location location = yac_get_location(located);
   struct user_input_data_grid * grid_info =
-    get_grid_info(grid_id, "yac_cdef_points_reg2d_rot_named", 0);
+    get_grid_info(grid_id, __func__, 0);
   struct yac_basic_grid * grid = grid_info->grid;
 
   YAC_ASSERT(
     location != YAC_LOC_EDGE,
-    "ERROR(yac_cdef_points_reg2d_rot): "
     "edge-location is not supported, use yac_cdef_points_unstruct instead.");
 
   size_t data_size = yac_basic_grid_get_data_size(grid, location);
 
   YAC_ASSERT_F(
     ((size_t)nbr_points[0] * (size_t)nbr_points[1]) == data_size,
-    "ERROR(yac_cdef_points_reg2d_rot): nbr_points does not match with grid. "
+    "nbr_points does not match with grid. "
     "Given nbr_points[0] * nbr_points[1] != Expected (%zu*%zu != %zu)",
     (size_t)nbr_points[0], (size_t)nbr_points[1], data_size);
 
   check_x_vertices(
-    x_points, (size_t)(nbr_points[0]), "yac_cdef_points_reg2d_rot");
+    x_points, (size_t)(nbr_points[0]), __func__);
   check_y_vertices(
-    y_points, (size_t)(nbr_points[1]), "yac_cdef_points_reg2d_rot");
+    y_points, (size_t)(nbr_points[1]), __func__);
 
   yac_coordinate_pointer coordinates =
     xmalloc(data_size * sizeof(*coordinates));
@@ -1793,10 +1757,10 @@ static struct user_input_data_masks * user_input_data_get_or_create_masks(
         curr_mask = global_masks[i];
         *mask_id = yac_lookup_pointer(curr_mask);
 
-        YAC_ASSERT_F(
-          *mask_id != INT_MAX,
-          "ERROR(%s): internal error while accessing mask \"%s\" "
-          "for grid \"%s\" and location \"%s\"", caller, name,
+        YAC_ASSERT_F_FUNC(
+          *mask_id != INT_MAX, caller,
+          "internal error while accessing mask \"%s\" "
+          "for grid \"%s\" and location \"%s\"", name,
           grid_info->name, yac_loc2str(location))
       }
     }
@@ -1830,12 +1794,11 @@ static int user_input_data_add_mask(
   int mask_id;
   struct user_input_data_masks * curr_mask =
     user_input_data_get_or_create_masks(
-      grid_info, location, name, "user_input_data_add_mask", &mask_id);
+      grid_info, location, name, __func__, &mask_id);
 
   // ensure that the mask is only preliminarily defined
   YAC_ASSERT_F(
     curr_mask->is_preliminary,
-    "ERROR(user_input_data_add_mask): "
     "duplicate mask name \"%s\" for grid \"%s\" and location \"%s\"",
     name, grid_info->name, yac_loc2str(location))
 
@@ -1858,12 +1821,12 @@ void yac_cdef_mask_named ( int const grid_id,
 
   enum yac_location location = yac_get_location(located);
   struct user_input_data_grid * grid_info =
-    get_grid_info(grid_id, "yac_cdef_mask_named", 0);
+    get_grid_info(grid_id, __func__, 0);
   struct yac_basic_grid * grid = grid_info->grid;
 
   YAC_ASSERT_F(
     (size_t)nbr_points == yac_basic_grid_get_data_size(grid, location),
-    "ERROR(yac_cdef_mask_named): nbr_points does not match with grid. "
+    "nbr_points does not match with grid. "
     "Given nbr_points != Expected (%zu != %zu)",
     (size_t)nbr_points, yac_basic_grid_get_data_size(grid, location));
 
@@ -1884,11 +1847,10 @@ void yac_cdef_mask ( int const grid_id,
 void yac_cset_mask ( int const * is_valid, int points_id ) {
 
   struct user_input_data_points * curr_points =
-    get_points_info(points_id, "yac_cset_mask");
+    get_points_info(points_id, __func__);
 
   YAC_ASSERT_F(
     curr_points->default_mask_id == INT_MAX,
-    "ERROR(yac_cset_mask): "
     "default mask for points \"%s\" has already been set before",
     curr_points->name?curr_points->name:"(unnamed)");
 
@@ -1913,12 +1875,9 @@ void yac_cdef_field_mask ( char const * name,
                            int time_unit,
                            int * field_id ) {
 
-  YAC_ASSERT(
-    num_pointsets >= 1,
-    "ERROR(yac_cdef_field_mask): invalid number of pointsets")
+  YAC_ASSERT(num_pointsets >= 1, "invalid number of pointsets")
 
-  YAC_ASSERT(
-    point_ids != NULL,"ERROR(yac_cdef_field_mask): no point_ids provided")
+  YAC_ASSERT(point_ids != NULL, "no point_ids provided")
 
   struct user_input_data_grid * grid_info =
     ((struct user_input_data_points *)
@@ -1934,11 +1893,9 @@ void yac_cdef_field_mask ( char const * name,
   for (int i = 0; i < num_pointsets; ++i) {
 
     struct user_input_data_points * curr_points =
-      get_points_info(point_ids[i], "yac_cdef_field_mask");
+      get_points_info(point_ids[i], __func__);
 
-    YAC_ASSERT(
-      grid_info == curr_points->grid,
-      "ERROR(yac_cdef_field_mask): grid of point_ids do not match")
+    YAC_ASSERT(grid_info == curr_points->grid, "grid of point_ids do not match")
 
     size_t masks_idx;
     if (mask_ids[i] != INT_MAX) {
@@ -1947,20 +1904,16 @@ void yac_cdef_field_mask ( char const * name,
         yac_unique_id_to_pointer(mask_ids[i], "mask_ids[i]");
 
       YAC_ASSERT_F(
-        !curr_mask->is_preliminary,
-        "ERROR(yac_cdef_field_mask): "
-        "mask \"%s\" is only preliminarily defined",
+        !curr_mask->is_preliminary, "mask \"%s\" is only preliminarily defined",
         curr_mask->name?curr_mask->name:"(unnamed)");
 
       YAC_ASSERT_F(
         curr_mask->grid == curr_points->grid,
-        "ERROR(yac_cdef_field_mask): "
         "grids of mask \"%s\" and points \"%s\" do not match",
         curr_mask->name?curr_mask->name:"(unnamed)",
         curr_points->name?curr_points->name:"(unnamed)");
       YAC_ASSERT_F(
         curr_mask->location == curr_points->location,
-        "ERROR(yac_cdef_field_mask): "
         "location of mask \"%s\" and points \"%s\" do not match",
         curr_mask->name?curr_mask->name:"(unnamed)",
         curr_points->name?curr_points->name:"(unnamed)");
@@ -1975,7 +1928,7 @@ void yac_cdef_field_mask ( char const * name,
   }
 
   struct user_input_data_component * comp_info =
-    get_comp_info(comp_id, "yac_cdef_field_mask");
+    get_comp_info(comp_id, __func__);
 
   *field_id =
     yac_pointer_to_unique_id(
@@ -1996,12 +1949,9 @@ void yac_cdef_field ( char const * name,
                       int time_unit,
                       int * field_id ) {
 
-  YAC_ASSERT(
-    num_pointsets >= 1,
-    "ERROR(yac_cdef_field): invalid number of pointsets")
+  YAC_ASSERT(num_pointsets >= 1, "invalid number of pointsets")
 
-  YAC_ASSERT(
-    point_ids != NULL, "ERROR(yac_cdef_field): no point_ids provided")
+  YAC_ASSERT(point_ids != NULL, "no point_ids provided")
 
   int * mask_ids = xmalloc((size_t)num_pointsets * sizeof(*mask_ids));
 
@@ -2033,7 +1983,7 @@ void yac_cenable_field_frac_mask_instance(
 void yac_cenable_field_frac_mask(
   const char* comp_name, const char* grid_name, const char* field_name,
   double frac_mask_fallback_value) {
-  check_default_instance_id("yac_cenable_field_frac_mask");
+  check_default_instance_id(__func__);
   yac_cenable_field_frac_mask_instance(
     default_instance_id, comp_name, grid_name, field_name,
     frac_mask_fallback_value);
@@ -2048,7 +1998,7 @@ void yac_cdef_component_metadata_instance(int yac_instance_id,
 }
 
 void yac_cdef_component_metadata(const char* comp_name, const char* metadata) {
-  check_default_instance_id("yac_cdef_component_metadata");
+  check_default_instance_id(__func__);
   yac_cdef_component_metadata_instance(default_instance_id, comp_name, metadata);
 }
 
@@ -2062,7 +2012,7 @@ void yac_cdef_grid_metadata_instance(int yac_instance_id, const char* grid_name,
 }
 
 void yac_cdef_grid_metadata(const char* grid_name, const char* metadata) {
-  check_default_instance_id("yac_cdef_grid_metadata");
+  check_default_instance_id(__func__);
   yac_cdef_grid_metadata_instance(default_instance_id, grid_name, metadata);
 }
 
@@ -2077,7 +2027,7 @@ void yac_cdef_field_metadata_instance(int yac_instance_id, const char* comp_name
 
 void yac_cdef_field_metadata(const char* comp_name, const char* grid_name,
   const char* field_name, const char* metadata) {
-  check_default_instance_id("yac_cdef_field_metadata");
+  check_default_instance_id(__func__);
   yac_cdef_field_metadata_instance(default_instance_id, comp_name, grid_name,
     field_name, metadata);
 }
@@ -2091,7 +2041,7 @@ const char* yac_cget_component_metadata_instance(int yac_instance_id,
 }
 
 const char* yac_cget_component_metadata(const char* comp_name) {
-  check_default_instance_id("yac_cget_component_metadata");
+  check_default_instance_id(__func__);
   return yac_cget_component_metadata_instance(default_instance_id, comp_name);
 }
 
@@ -2104,7 +2054,7 @@ const char* yac_cget_grid_metadata_instance(int yac_instance_id,
 }
 
 const char* yac_cget_grid_metadata(const char* grid_name) {
-  check_default_instance_id("yac_cget_grid_metadata");
+  check_default_instance_id(__func__);
   return yac_cget_grid_metadata_instance(default_instance_id, grid_name);
 }
 
@@ -2119,7 +2069,7 @@ const char* yac_cget_field_metadata_instance(int yac_instance_id,
 
 const char* yac_cget_field_metadata(const char* comp_name, const char* grid_name,
   const char* field_name) {
-  check_default_instance_id("yac_cget_field_metadata");
+  check_default_instance_id(__func__);
   return yac_cget_field_metadata_instance(default_instance_id, comp_name,
     grid_name, field_name);
 }
@@ -2198,7 +2148,6 @@ void yac_cset_ext_couple_config_weight_file_on_existing_(
     (weight_file_on_existing == YAC_WGT_ON_EXISTING_ERROR) ||
     (weight_file_on_existing == YAC_WGT_ON_EXISTING_KEEP) ||
     (weight_file_on_existing == YAC_WGT_ON_EXISTING_OVERWRITE),
-    "ERROR(yac_cset_ext_couple_config_weight_file_on_existing_): "
     "\"%d\" is not a valid weight file on existing value "
     "(has to be YAC_WGT_ON_EXISTING_ERROR (%d), "
     "YAC_WGT_ON_EXISTING_KEEP(%d), or "
@@ -2228,7 +2177,6 @@ void yac_cset_ext_couple_config_mapping_side_(
   YAC_ASSERT_F(
     (mapping_side == 0) ||
     (mapping_side == 1),
-    "ERROR(yac_cset_ext_couple_config_mapping_side_): "
     "\"%d\" is not a valid mapping side (has to be 0 or 1)",
     mapping_side);
   ext_couple_config->mapping_side = mapping_side;
@@ -2252,7 +2200,6 @@ void yac_cset_ext_couple_config_scale_factor_(
   struct yac_ext_couple_config * ext_couple_config,
   double scale_factor) {
   YAC_ASSERT_F(isnormal(scale_factor),
-    "ERROR(yac_cset_ext_couple_config_scale_factor_): "
     "\"%lf\" is not a valid scale factor", scale_factor);
   ext_couple_config->scale_factor = scale_factor;
 }
@@ -2275,7 +2222,6 @@ void yac_cset_ext_couple_config_scale_summand_(
   struct yac_ext_couple_config * ext_couple_config,
   double scale_summand) {
   YAC_ASSERT_F((scale_summand == 0.0) || isnormal(scale_summand),
-    "ERROR(yac_cset_ext_couple_config_scale_summand_): "
     "\"%lf\" is not a valid scale summand", scale_summand);
   ext_couple_config->scale_summand = scale_summand;
 }
@@ -2396,7 +2342,6 @@ void yac_cset_ext_couple_config_collection_selection_(
   int const * collection_indices) {
   YAC_ASSERT_F(
     (collection_size >= 0),
-    "ERROR(yac_cset_ext_couple_config_collection_selection): "
     "collection_size has to be non-negative (%d given)",
     collection_size);
   if (ext_couple_config->collection_selection != NULL) {
@@ -2411,7 +2356,6 @@ void yac_cset_ext_couple_config_collection_selection_(
     for (int i = 0; i < collection_size; ++i) {
       YAC_ASSERT_F(
         collection_indices[i] >= 0,
-        "ERROR(yac_cset_ext_couple_config_collection_selection): "
         "collection_indices[%d] has to be non-negative (%d given)",
         i, collection_indices[i]);
       size_t_collection_indices[i] = (size_t)collection_indices[i];
@@ -2450,7 +2394,6 @@ void yac_cget_ext_couple_config_collection_selection(
       for (int i = 0; i < *collection_size; ++i) {
         YAC_ASSERT_F(
           indices[i] <= (size_t)INT_MAX,
-          "ERROR(yac_cget_ext_couple_config_collection_selection): "
           "collection_indices[%d] value %zu exceeds INT_MAX",
           i, indices[i]);
         int_indices[i] = (int)indices[i];
@@ -2518,7 +2461,7 @@ void yac_cdef_couple_custom(
   int interp_stack_config_id, int src_lag, int tgt_lag,
   int ext_couple_config_id) {
 
-  check_default_instance_id("yac_cdef_couple_custom");
+  check_default_instance_id(__func__);
   yac_cdef_couple_custom_instance_(default_instance_id,
     src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name, coupling_timestep,
@@ -2549,11 +2492,11 @@ void yac_cdef_couple(
     char const * coupling_timestep, int time_unit, int time_reduction,
     int interp_stack_config_id, int src_lag, int tgt_lag){
 
-  check_default_instance_id("yac_cdef_couple");
+  check_default_instance_id(__func__);
   yac_cdef_couple_instance(default_instance_id,
     src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name,
-    coupling_timestep, time_unit, time_reduction,  interp_stack_config_id,
+    coupling_timestep, time_unit, time_reduction, interp_stack_config_id,
     src_lag, tgt_lag);
 }
 
@@ -2572,11 +2515,9 @@ void yac_cdef_couple_instance_(
 
   YAC_ASSERT_F(
     num_src_mask_names >= 0,
-    "ERROR(yac_cdef_couple_instance_): "
     "\"%d\" is not a valid number of source mask names", num_src_mask_names)
   YAC_ASSERT_F(
     collection_size >= 0,
-    "ERROR(yac_cdef_couple_instance_): "
     "\"%d\" is not a valid collection size", collection_size);
 
   struct yac_ext_couple_config ext_couple_config;
@@ -2624,11 +2565,11 @@ void yac_cdef_couple_(
     char const * tgt_mask_name, char const * yaxt_exchanger_name,
     int collection_size, int const * collection_indices, int use_raw_exchange) {
 
-  check_default_instance_id("yac_cdef_couple_");
+  check_default_instance_id(__func__);
   yac_cdef_couple_instance_(default_instance_id,
     src_comp_name, src_grid_name, src_field_name,
     tgt_comp_name, tgt_grid_name, tgt_field_name,
-    coupling_timestep, time_unit, time_reduction,  interp_stack_config_id,
+    coupling_timestep, time_unit, time_reduction, interp_stack_config_id,
     src_lag, tgt_lag, weight_file, weight_file_on_existing, mapping_side,
     scale_factor, scale_summand,
     num_src_mask_names, src_mask_names, tgt_mask_name,
@@ -2648,8 +2589,7 @@ void yac_ccheck_field_dimensions ( int field_id,
   YAC_ASSERT_F(
     collection_size ==
     (int)yac_get_coupling_field_collection_size(cpl_field),
-    "ERROR(yac_ccheck_field_dimensions): mismatching collection sizes "
-    "for component %s grid %s field %s (%d != %d)",
+    "mismatching collection sizes for component %s grid %s field %s (%d != %d)",
     yac_get_coupling_field_comp_name(cpl_field),
     yac_basic_grid_get_name(
       yac_coupling_field_get_basic_grid(cpl_field)),
@@ -2661,7 +2601,7 @@ void yac_ccheck_field_dimensions ( int field_id,
     YAC_ASSERT_F(
       (size_t)num_interp_fields ==
       yac_coupling_field_get_num_interp_fields(cpl_field),
-    "ERROR(yac_ccheck_field_dimensions): mismatching number of interp fields "
+    "mismatching number of interp fields "
     "for component %s grid %s field %s (%d != %zu)",
     yac_get_coupling_field_comp_name(cpl_field),
     yac_basic_grid_get_name(
@@ -2679,7 +2619,7 @@ void yac_ccheck_field_dimensions ( int field_id,
             cpl_field,
             yac_get_coupling_field_get_interp_field_location(
               cpl_field, (size_t)interp_field_idx)),
-          "ERROR(yac_ccheck_field_dimensions): mismatching interp field size "
+          "mismatching interp field size "
           "for component %s grid %s field %s interp_field_idx %d (%d != %zu)",
           yac_get_coupling_field_comp_name(cpl_field),
           yac_basic_grid_get_name(
@@ -2708,8 +2648,7 @@ void yac_ccheck_src_field_buffer_size ( int field_id,
   YAC_ASSERT_F(
     collection_size ==
     (int)yac_get_coupling_field_collection_size(cpl_field),
-    "ERROR(yac_ccheck_src_field_buffer_size): mismatching collection sizes "
-    "for component %s grid %s field %s (%d != %d)",
+    "mismatching collection sizes for component %s grid %s field %s (%d != %d)",
     yac_get_coupling_field_comp_name(cpl_field),
     yac_basic_grid_get_name(
       yac_coupling_field_get_basic_grid(cpl_field)),
@@ -2726,7 +2665,6 @@ void yac_ccheck_src_field_buffer_size ( int field_id,
 
   YAC_ASSERT_F(
     (size_t)src_field_buffer_size_ == src_field_buffer_size,
-  "ERROR(yac_ccheck_src_field_buffer_size): "
   "mismatching source buffer size "
   "for component %s grid %s field %s (%d != %zu)",
   yac_get_coupling_field_comp_name(cpl_field),
@@ -2747,8 +2685,7 @@ void yac_ccheck_src_field_buffer_sizes ( int field_id,
   YAC_ASSERT_F(
     collection_size ==
     (int)yac_get_coupling_field_collection_size(cpl_field),
-    "ERROR(yac_ccheck_src_field_buffer_sizes): mismatching collection sizes "
-    "for component %s grid %s field %s (%d != %d)",
+    "mismatching collection sizes for component %s grid %s field %s (%d != %d)",
     yac_get_coupling_field_comp_name(cpl_field),
     yac_basic_grid_get_name(
       yac_coupling_field_get_basic_grid(cpl_field)),
@@ -2762,7 +2699,6 @@ void yac_ccheck_src_field_buffer_sizes ( int field_id,
 
   YAC_ASSERT_F(
     (size_t)num_src_fields_ == num_src_fields,
-    "ERROR(yac_ccheck_src_field_buffer_sizes): "
     "mismatching number of source fields "
     "for component %s grid %s field %s (%d != %zu)",
     yac_get_coupling_field_comp_name(cpl_field),
@@ -2773,7 +2709,6 @@ void yac_ccheck_src_field_buffer_sizes ( int field_id,
   for (size_t i = 0; i < num_src_fields; ++i)
     YAC_ASSERT_F(
       (size_t)src_field_buffer_sizes_[i] == src_field_buffer_sizes[i],
-    "ERROR(yac_ccheck_src_field_buffer_sizes): "
     "mismatching source buffer size "
     "for component %s grid %s field %s field_idx %zu (%d != %zu)",
     yac_get_coupling_field_comp_name(cpl_field),
@@ -2854,7 +2789,6 @@ void yac_cget_raw_interp_weights_data_csr ( int const field_id,
 
   YAC_ASSERT_F(
     yac_coupling_field_get_num_interp_fields(cpl_field) == 1,
-    "ERROR(yac_cget_raw_interp_weights_data_csr): "
     "target field \"%s\" has more than one interpolation field",
     yac_get_coupling_field_name(cpl_field));
 
@@ -2882,7 +2816,6 @@ void yac_cget_raw_interp_weights_data_csr ( int const field_id,
 
   YAC_ASSERT_F(
     tgt_sorted,
-    "ERROR(yac_cget_raw_interp_weights_data_csr): "
     "target indices for field \"%s\" are unsorted, which is unexpected, "
     "please contact the author!", yac_get_coupling_field_name(cpl_field));
 
@@ -2954,7 +2887,6 @@ void yac_cget_raw_interp_weights_data_csr_c2f (
 
   YAC_ASSERT_F(
     yac_coupling_field_get_num_interp_fields(cpl_field) == 1,
-    "ERROR(yac_cget_raw_interp_weights_data_csr_c2f): "
     "target field \"%s\" has more than one interpolation field",
     yac_get_coupling_field_name(cpl_field));
 
@@ -2982,8 +2914,7 @@ void yac_cget_action(int field_id, int * action) {
   YAC_ASSERT(
     (exchange_type == NOTHING) ||
     (exchange_type == SOURCE) ||
-    (exchange_type == TARGET),
-    "ERROR(yac_cget_action): invalid field exchange type")
+    (exchange_type == TARGET), "invalid field exchange type")
 
   switch(exchange_type) {
     default:
@@ -3030,7 +2961,7 @@ static inline void yac_cupdate_(
 
   YAC_ASSERT_F(
     (action == NONE) || (action == OUT_OF_BOUND),
-    "ERROR(yac_cupdate): current action of %s field \"%s\" of "
+    "current action of %s field \"%s\" of "
     "componente \"%s\" is not YAC_ACTION_NONE or YAC_ACTION_OUT_OF_BOUND",
     ((is_source)?"source":"target"), yac_get_coupling_field_name(cpl_field),
     yac_get_coupling_field_comp_name(cpl_field))
@@ -3052,8 +2983,7 @@ void yac_cupdate(int field_id) {
   YAC_ASSERT(
     (exchange_type == NOTHING) ||
     (exchange_type == SOURCE) ||
-    (exchange_type == TARGET),
-    "ERROR(yac_cupdate): invalid field exchange type")
+    (exchange_type == TARGET), "invalid field exchange type")
 
   switch(exchange_type) {
     default:
@@ -3090,8 +3020,7 @@ static double ** get_recv_field_pointers(
 
   YAC_ASSERT(
     yac_coupling_field_get_num_interp_fields(cpl_field) == 1,
-    "ERROR(get_recv_field_pointers): invalid number of interpolation fields "
-    "(should be one)")
+    "invalid number of interpolation fields (should be one)")
 
   enum yac_location location =
     yac_coupling_field_get_interp_fields(cpl_field)->location;
@@ -3182,8 +3111,7 @@ static void * yac_cget_pre_processing(
     yac_get_coupling_field_exchange_type(cpl_field);
 
   YAC_ASSERT_F(
-    exchange_type != SOURCE,
-    "ERROR(yac_cget_pre_processing): get was called for field \"%s\" which "
+    exchange_type != SOURCE, "get was called for field \"%s\" which "
     "is configured as source", yac_get_coupling_field_name(cpl_field));
 
   if (exchange_type != TARGET) return NULL;
@@ -3224,7 +3152,7 @@ static void * yac_cget_pre_processing(
   YAC_ASSERT(
     (size_t)collection_size ==
     yac_get_coupling_field_collection_size(cpl_field),
-    "ERROR: collection size does not match with coupling configuration.")
+    "collection size does not match with coupling configuration.")
 
   return
     (yac_get_coupling_field_get_op_use_raw_exchange(cpl_field))?
@@ -3271,16 +3199,14 @@ void yac_get_raw_frac ( int const field_id,
     yac_get_coupling_field_exchange_type(cpl_field);
 
   YAC_ASSERT_F(
-    field_role != INVALID,
-    "ERROR(yac_get_raw_frac): invalid field exchange type for field \"%s\"",
+    field_role != INVALID, "invalid field exchange type for field \"%s\"",
     yac_get_coupling_field_name(cpl_field)
   )
 
   if (field_role == NOTHING) return;
 
   YAC_ASSERT_F(
-    field_role != SOURCE,
-    "ERROR(yac_cget_raw_frac): field \"%s\" is source",
+    field_role != SOURCE, "field \"%s\" is source",
     yac_get_coupling_field_name(cpl_field));
 
   struct yac_interpolation_exchange * interpolation_exchange =
@@ -3293,9 +3219,8 @@ void yac_get_raw_frac ( int const field_id,
 
   YAC_ASSERT_F(
     with_frac_mask == (src_frac_mask_buffer != NULL),
-    "ERROR(yac_get_raw_frac): target field \"%s\" was configured %s "
-    "support for fractional masking, but %s source fractional mask buffer "
-    "was provided to this call",
+    "target field \"%s\" was configured %s support for fractional masking, "
+    "but %s source fractional mask buffer was provided to this call",
     yac_get_coupling_field_name(cpl_field), with_frac_mask?"with":"without",
     with_frac_mask?"no":"a")
 
@@ -3346,7 +3271,7 @@ void yac_get_ ( int const field_id,
 
 void yac_cget_ ( int const field_id,
                  int const collection_size,
-                 double *recv_field,   // recv_field[collection_size*Points]
+                 double *recv_field, // recv_field[collection_size*Points]
                  int    *info,
                  int    *ierr ) {
 
@@ -3357,7 +3282,7 @@ void yac_cget_ ( int const field_id,
 
 void yac_cget_async_ ( int const field_id,
                        int const collection_size,
-                       double *recv_field,   // recv_field[collection_size*Points]
+                       double *recv_field, // recv_field[collection_size*Points]
                        int    *info,
                        int    *ierr ) {
 
@@ -3462,9 +3387,9 @@ static void yac_get_raw_frac_ptr_ ( int const field_id,
 
 void yac_cget_raw_ ( int const field_id,
                      int const collection_size,
-                     double *src_field_buffer,  // src_field_buffer
-                                                //   [collection_size *
-                                                //    SUM(src_field_buffer_size[src_field_idx]]
+                     double *src_field_buffer, // src_field_buffer
+                                               //   [collection_size *
+                                               //    SUM(src_field_buffer_size[src_field_idx]]
                      int    *info,
                      int    *ierr ) {
 
@@ -3474,9 +3399,9 @@ void yac_cget_raw_ ( int const field_id,
 
 void yac_cget_raw_frac_ ( int const field_id,
                           int const collection_size,
-                          double *src_field_buffer,  // src_field_buffer
-                                                     //   [collection_size *
-                                                     //    SUM(src_field_buffer_size[src_field_idx]]
+                          double *src_field_buffer, // src_field_buffer
+                                                    //   [collection_size *
+                                                    //    SUM(src_field_buffer_size[src_field_idx]]
                          double *src_frac_mask_buffer, // src_frac_mask_buffer
                                                        //   [collection_size *
                                                        //    SUM(src_field_buffer_size[src_field_idx]]
@@ -3519,9 +3444,9 @@ void yac_cget_raw_frac_ptr_ ( int const field_id,
 
 void yac_cget_raw_async_ ( int const field_id,
                            int const collection_size,
-                           double *src_field_buffer,  // src_field_buffer
-                                                      //   [collection_size *
-                                                      //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
+                           double *src_field_buffer, // src_field_buffer
+                                                     //   [collection_size *
+                                                     //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                            int    *info,
                            int    *ierr ) {
 
@@ -3531,9 +3456,9 @@ void yac_cget_raw_async_ ( int const field_id,
 
 void yac_cget_raw_frac_async_ ( int const field_id,
                                 int const collection_size,
-                                double *src_field_buffer,  // src_field_buffer
-                                                           //   [collection_size *
-                                                           //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
+                                double *src_field_buffer, // src_field_buffer
+                                                          //   [collection_size *
+                                                          //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                                 double *src_frac_mask_buffer, // src_frac_mask_buffer
                                                               //   [collection_size *
                                                               //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
@@ -3547,9 +3472,9 @@ void yac_cget_raw_frac_async_ ( int const field_id,
 
 void yac_cget_raw_async_ptr_ ( int const field_id,
                            int const collection_size,
-                           double **src_field_buffer,  // src_field_buffer
-                                                       //   [collection_size*num_src_fields]
-                                                       //   [src_field_buffer_size[src_field_idx]]
+                           double **src_field_buffer, // src_field_buffer
+                                                      //   [collection_size*num_src_fields]
+                                                      //   [src_field_buffer_size[src_field_idx]]
                            int    *info,
                            int    *ierr ) {
 
@@ -3559,9 +3484,9 @@ void yac_cget_raw_async_ptr_ ( int const field_id,
 
 void yac_cget_raw_frac_async_ptr_ ( int const field_id,
                                     int const collection_size,
-                                    double **src_field_buffer,  // src_field_buffer
-                                                                //   [collection_size*num_src_fields]
-                                                                //   [src_field_buffer_size[src_field_idx]]
+                                    double **src_field_buffer, // src_field_buffer
+                                                               //   [collection_size*num_src_fields]
+                                                               //   [src_field_buffer_size[src_field_idx]]
                                     double **src_frac_mask_buffer, // src_frac_mask_buffer
                                                                    //   [collection_size*num_src_fields]
                                                                    //   [src_field_buffer_size[src_field_idx]]
@@ -3575,10 +3500,10 @@ void yac_cget_raw_frac_async_ptr_ ( int const field_id,
 
 void yac_cget_raw ( int const field_id,
                     int collection_size,
-                    double ***src_field_buffer,  // src_field_buffer
-                                                 //   [collection_size]
-                                                 //   [num_src_fields]
-                                                 //   [src_field_buffer_size[src_field_idx]]
+                    double ***src_field_buffer, // src_field_buffer
+                                                //   [collection_size]
+                                                //   [num_src_fields]
+                                                //   [src_field_buffer_size[src_field_idx]]
                     int    *info,
                     int    *ierr ) {
 
@@ -3588,10 +3513,10 @@ void yac_cget_raw ( int const field_id,
 
 void yac_cget_raw_async ( int const field_id,
                           int collection_size,
-                          double ***src_field_buffer,  // src_field_buffer
-                                                       //   [collection_size]
-                                                       //   [num_src_fields]
-                                                       //   [src_field_buffer_size[src_field_idx]]
+                          double ***src_field_buffer, // src_field_buffer
+                                                      //   [collection_size]
+                                                      //   [num_src_fields]
+                                                      //   [src_field_buffer_size[src_field_idx]]
                           int    *info,
                           int    *ierr ) {
 
@@ -3602,10 +3527,10 @@ void yac_cget_raw_async ( int const field_id,
 
 void yac_cget_raw_frac ( int const field_id,
                          int collection_size,
-                         double ***src_field_buffer,  // src_field_buffer
-                                                      //   [collection_size]
-                                                      //   [num_src_fields]
-                                                      //   [src_field_buffer_size[src_field_idx]]
+                         double ***src_field_buffer, // src_field_buffer
+                                                     //   [collection_size]
+                                                     //   [num_src_fields]
+                                                     //   [src_field_buffer_size[src_field_idx]]
                          double ***src_frac_mask_buffer, // src_frac_mask_buffer
                                                          //   [collection_size]
                                                          //   [num_src_fields]
@@ -3620,10 +3545,10 @@ void yac_cget_raw_frac ( int const field_id,
 
 void yac_cget_raw_frac_async ( int const field_id,
                                int collection_size,
-                               double ***src_field_buffer,  // src_field_buffer
-                                                            //   [collection_size]
-                                                            //   [num_src_fields]
-                                                            //   [src_field_buffer_size[src_field_idx]]
+                               double ***src_field_buffer, // src_field_buffer
+                                                           //   [collection_size]
+                                                           //   [num_src_fields]
+                                                           //   [src_field_buffer_size[src_field_idx]]
                                double ***src_frac_mask_buffer, // src_frac_mask_buffer
                                                                //   [collection_size]
                                                                //   [num_src_fields]
@@ -3675,9 +3600,9 @@ static double *** get_send_field_pointers(
 
 void yac_cput_ ( int const field_id,
                  int const collection_size,
-                 double *send_field,   // send_field[collection_size *
-                                       //            nPointSets *
-                                       //            Points]
+                 double *send_field,  // send_field[collection_size *
+                                      //            nPointSets *
+                                      //            Points]
                  int    *info,
                  int    *ierr ) {
 
@@ -3695,12 +3620,12 @@ void yac_cput_ ( int const field_id,
 
 void yac_cput_frac_ ( int const field_id,
                       int const collection_size,
-                      double *send_field,   // send_field[collection_size *
-                                            //            nPointSets *
-                                            //            Points]
-                      double *send_frac_mask,   // send_frac_mask[collection_size *
-                                                //                nPointSets *
-                                                //                Points]
+                      double *send_field,  // send_field[collection_size *
+                                           //            nPointSets *
+                                           //            Points]
+                      double *send_frac_mask,  // send_frac_mask[collection_size *
+                                               //                nPointSets *
+                                               //                Points]
                       int    *info,
                       int    *ierr ) {
 
@@ -3772,9 +3697,9 @@ static void get_send_field_pointers_ptr_(
 
 void yac_cput_ptr_ ( int const field_id,
                      int const collection_size,
-                     double ** send_field,   // send_field
-                                             //   [collection_size * nPointSets]
-                                             //   [Points]
+                     double ** send_field,  // send_field
+                                            //   [collection_size * nPointSets]
+                                            //   [Points]
                      int    *info,
                      int    *ierr ) {
 
@@ -3793,9 +3718,9 @@ void yac_cput_ptr_ ( int const field_id,
 
 void yac_cput_frac_ptr_ ( int const field_id,
                           int const collection_size,
-                          double ** send_field,   // send_field
-                                                  //   [collection_size * nPointSets]
-                                                  //   [Points]
+                          double ** send_field,  // send_field
+                                                 //   [collection_size * nPointSets]
+                                                 //   [Points]
                           double ** send_frac_mask, // send_frac_mask
                                                     //   [collection_size * nPointSets]
                                                     //   [Points]
@@ -4022,8 +3947,7 @@ static void * yac_cput_pre_processing(
     (time_operation == TIME_ACCUMULATE) ||
     (time_operation == TIME_AVERAGE) ||
     (time_operation == TIME_MINIMUM) ||
-    (time_operation == TIME_MAXIMUM),
-    "ERROR(yac_cput_pre_processing): invalid time operation type")
+    (time_operation == TIME_MAXIMUM), "invalid time operation type")
 
   int time_accumulation_count =
     yac_get_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx);
@@ -4115,10 +4039,10 @@ static void * yac_cput_pre_processing(
             yac_coupling_field_get_interp_fields(cpl_field)[i].location); \
         if (with_frac_mask) { \
           if (put_mask) AGGREGATE_FRAC(PUT_CHECK, EXTRA_CHECK, ACCU_OP) \
-          else          AGGREGATE_FRAC(NO_CHECK,  EXTRA_CHECK, ACCU_OP) \
+          else          AGGREGATE_FRAC(NO_CHECK, EXTRA_CHECK, ACCU_OP) \
         } else { \
           if (put_mask) AGGREATE_NOFRAC(PUT_CHECK, EXTRA_CHECK, ACCU_OP) \
-          else          AGGREATE_NOFRAC(NO_CHECK,  EXTRA_CHECK, ACCU_OP) \
+          else          AGGREATE_NOFRAC(NO_CHECK, EXTRA_CHECK, ACCU_OP) \
         } \
       } \
     } \
@@ -4173,7 +4097,7 @@ static void * yac_cput_pre_processing(
 #define WEIGHT_ACC(ACC, EXTRA_CHECK) \
   { \
     if (put_mask) WEIGHT_ACC_(ACC, PUT_CHECK, EXTRA_CHECK) \
-    else          WEIGHT_ACC_(ACC, NO_CHECK,  EXTRA_CHECK) \
+    else          WEIGHT_ACC_(ACC, NO_CHECK, EXTRA_CHECK) \
   }
 
     for (int h = 0; h < collection_size; ++h) {
@@ -4213,8 +4137,8 @@ static void * yac_cput_pre_processing(
 
 void yac_cput_frac ( int const field_id,
                      int const collection_size,
-                     double *** const send_field,     // send_field[collection_size]
-                                                      //           [nPointSets][Points]
+                     double *** const send_field,    // send_field[collection_size]
+                                                     //           [nPointSets][Points]
                      double *** const send_frac_mask, // send_frac_mask[collection_size]
                                                       //               [nPointSets][Points]
                      int    *info,
@@ -4233,15 +4157,15 @@ void yac_cput_frac ( int const field_id,
 
   YAC_ASSERT_F(
     exchange_type != TARGET,
-    "ERROR(yac_cput_frac): put was called for field \"%s\" which is "
-    "configured as target", yac_get_coupling_field_name(cpl_field));
+    "put was called for field \"%s\" which is configured as target",
+    yac_get_coupling_field_name(cpl_field));
 
   if (exchange_type != SOURCE) return;
 
   YAC_ASSERT_F(
     (size_t)collection_size ==
     yac_get_coupling_field_collection_size(cpl_field),
-    "ERROR(yac_cput_frac): collection size of field \"%s\" does not match with "
+    "collection size of field \"%s\" does not match with "
     "coupling configuration.", yac_get_coupling_field_name(cpl_field));
 
   for (unsigned put_idx = 0;
@@ -4286,13 +4210,13 @@ void yac_cput_frac ( int const field_id,
       YAC_ASSERT_F(
         (with_frac_mask && (send_frac_mask != NULL)) ||
         !with_frac_mask,
-        "ERROR(yac_cput_frac): interpolation for field \"%s\" was built for "
+        "interpolation for field \"%s\" was built for "
         "dynamic fractional masking, but no mask was provided",
         yac_get_coupling_field_name(cpl_field));
       YAC_ASSERT_F(
         (!with_frac_mask && (send_frac_mask == NULL)) ||
         with_frac_mask,
-        "ERROR(yac_cput_frac): interpolation for field \"%s\" was not built "
+        "interpolation for field \"%s\" was not built "
         "for dynamic fractional masking, but a mask was provided",
         yac_get_coupling_field_name(cpl_field));
 
@@ -4336,8 +4260,8 @@ void yac_cput_frac ( int const field_id,
 
 void yac_cput ( int const field_id,
                 int const collection_size,
-                double *** const send_field,   // send_field[collection_size]
-                                               //           [nPointSets][Points]
+                double *** const send_field, // send_field[collection_size]
+                                             //           [nPointSets][Points]
                 int    *info,
                 int    *ierr ) {
   int h_pak_trace = trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_PUT, -1, 1);
@@ -4445,9 +4369,9 @@ void yac_cexchange_raw_ ( int const send_field_id,
                           double *send_field, // send_field[collection_size *
                                               //            nPointSets *
                                               //            Points]
-                          double *src_field_buffer,  // src_field_buffer
-                                                     //   [collection_size *
-                                                     //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
+                          double *src_field_buffer, // src_field_buffer
+                                                    //   [collection_size *
+                                                    //    SUM(src_field_buffer_sizes[0:num_src_fields-1])]
                           int    *send_info,
                           int    *recv_info,
                           int    *ierr ) {
@@ -4676,13 +4600,11 @@ void yac_cexchange_frac ( int const send_field_id,
   YAC_ASSERT(
     (size_t)collection_size ==
     yac_get_coupling_field_collection_size(send_cpl_field),
-    "ERROR(yac_cexchange_frac): "
     "collection size does not match with coupling configuration.")
 
   YAC_ASSERT(
     yac_get_coupling_field_num_puts(send_cpl_field) == 1,
-    "ERROR(yac_cexchange_frac): more than one put per field is not supported "
-    "for yac_cexchange_frac.")
+    "more than one put per field is not supported for yac_cexchange_frac.")
 
   int send_action;
   int send_ierr;
@@ -4699,9 +4621,8 @@ void yac_cexchange_frac ( int const send_field_id,
 
   YAC_ASSERT_F(
     send_with_frac_mask == (send_frac_mask != NULL),
-    "ERROR(yac_cexchange_frac): source field \"%s\" was configured %s "
-    "support for fractional masking, but %s fractional mask "
-    "was provided to this call",
+    "source field \"%s\" was configured %s support for fractional masking, "
+    "but %s fractional mask was provided to this call",
     yac_get_coupling_field_name(send_cpl_field),
     (send_with_frac_mask?"with":"without"), (send_with_frac_mask?"no":"a"))
 
@@ -4742,7 +4663,7 @@ void yac_cexchange_frac ( int const send_field_id,
 
       YAC_ASSERT(
         get_interpolation == put_interpolation,
-        "ERROR(yac_cexchange): send_field_id and recv_field_id do not match")
+        "send_field_id and recv_field_id do not match")
 
       if (send_with_frac_mask)
         yac_interpolation_execute_frac(
@@ -4770,14 +4691,14 @@ void yac_cexchange_raw_frac ( int const send_field_id,
                                                            //           [nPointSets][Points]
                               double *** const send_frac_mask, // send_frac_mask[collection_size]
                                                                //               [nPointSets][Points]
-                              double ***src_field_buffer,  // source field buffer
-                                                            //   [collection_size]
-                                                            //   [num_src_fields]
-                                                            //   [src_field_buffer_size[src_field_idx]]
-                              double ***src_frac_mask_buffer,  // source fractional mask buffer
-                                                               //   [collection_size]
-                                                               //   [num_src_fields]
-                                                               //   [src_field_buffer_size[src_field_idx]]
+                              double ***src_field_buffer, // source field buffer
+                                                          //   [collection_size]
+                                                          //   [num_src_fields]
+                                                          //   [src_field_buffer_size[src_field_idx]]
+                              double ***src_frac_mask_buffer, // source fractional mask buffer
+                                                              //   [collection_size]
+                                                              //   [num_src_fields]
+                                                              //   [src_field_buffer_size[src_field_idx]]
                               int    *send_info,
                               int    *recv_info,
                               int    *ierr ) {
@@ -4818,26 +4739,22 @@ void yac_cexchange_raw_frac ( int const send_field_id,
 
   YAC_ASSERT_F(
     recv_with_frac_mask == (src_frac_mask_buffer != NULL),
-    "ERROR(yac_cexchange_raw_frac): target field \"%s\" was configured %s "
-    "support for fractional masking, but %s source fractional mask buffer "
-    "was provided to this call",
+    "target field \"%s\" was configured %s support for fractional masking, "
+    "but %s source fractional mask buffer was provided to this call",
     yac_get_coupling_field_name(recv_cpl_field),
     (recv_with_frac_mask?"with":"without"), (recv_with_frac_mask?"no":"a"))
 
   YAC_ASSERT(
     (size_t)collection_size ==
     yac_get_coupling_field_collection_size(send_cpl_field),
-    "ERROR(yac_cexchange_raw_frac): "
     "collection size does not match with coupling configuration.")
 
   YAC_ASSERT(
     yac_get_coupling_field_num_puts(send_cpl_field) == 1,
-    "ERROR(yac_cexchange_raw_frac): "
     "more than one put per field is not supported for yac_cexchange_frac.")
 
   YAC_ASSERT_F(
     yac_get_coupling_field_put_op_use_raw_exchange(send_cpl_field, 0),
-    "ERROR(yac_cexchange_raw_frac): "
     "source field \"%s\" is not configured for raw data exchange",
     yac_get_coupling_field_name(send_cpl_field))
 
@@ -4857,17 +4774,15 @@ void yac_cexchange_raw_frac ( int const send_field_id,
   YAC_ASSERT_F(
     (put_interpolation_exchange == NULL) ||
     (send_with_frac_mask == recv_with_frac_mask),
-    "ERROR(yac_cexchange_raw_frac): fractional mask configuration for "
-    "source field \"%s\" and target field \"%s\" does not match",
+    "fractional mask configuration for source field \"%s\" and target field "
+    "\"%s\" does not match",
     yac_get_coupling_field_name(send_cpl_field),
     yac_get_coupling_field_name(recv_cpl_field));
 
   YAC_ASSERT_F(
-    send_with_frac_mask == (send_frac_mask != NULL),
-    "ERROR(yac_cexchange_raw_frac): source field \"%s\" was configured %s "
-    "support for fractional masking, but %s fractional mask "
-    "was provided to this call",
-    yac_get_coupling_field_name(send_cpl_field),
+    send_with_frac_mask == (send_frac_mask != NULL), "source field \"%s\" "
+    "was configured %s support for fractional masking, but %s fractional mask "
+    "was provided to this call", yac_get_coupling_field_name(send_cpl_field),
     (send_with_frac_mask?"with":"without"), (send_with_frac_mask?"no":"a"))
 
   *send_info = MAX(*send_info, send_action);
@@ -4924,14 +4839,12 @@ void yac_cexchange_raw_frac ( int const send_field_id,
 
     YAC_ASSERT(
       get_interpolation_exchange == put_interpolation_exchange,
-      "ERROR(yac_cexchange_raw_frac): "
       "send_field_id and recv_field_id do not match")
 
     YAC_ASSERT_F(
       recv_with_frac_mask == (src_frac_mask_buffer != NULL),
-      "ERROR(yac_cexchange_raw_frac): target field \"%s\" was configured %s "
-      "support for fractional masking, but %s fractional mask buffer"
-      "was provided to this call",
+      "target field \"%s\" was configured %s support for fractional masking, "
+      "but %s fractional mask bufferwas provided to this call",
       yac_get_coupling_field_name(recv_cpl_field),
       (recv_with_frac_mask?"with":"without"), (recv_with_frac_mask?"no":"a"))
 
@@ -4979,10 +4892,10 @@ void yac_cexchange_raw ( int const send_field_id,
                          int const collection_size,
                          double *** const send_field, // send_field[collection_size]
                                                       //           [nPointSets][Points]
-                         double ***src_field_buffer,  // src_field_buffer
-                                                      //   [collection_size]
-                                                      //   [num_src_fields]
-                                                      //   [src_field_buffer_size[src_field_idx]]
+                         double ***src_field_buffer, // src_field_buffer
+                                                     //   [collection_size]
+                                                     //   [num_src_fields]
+                                                     //   [src_field_buffer_size[src_field_idx]]
                          int    *send_info,
                          int    *recv_info,
                          int    *ierr ) {
@@ -5003,7 +4916,7 @@ void yac_csync_def_instance ( int yac_instance_id ){
 }
 
 void yac_csync_def ( void ){
-  check_default_instance_id("yac_csync");
+  check_default_instance_id(__func__);
   yac_csync_def_instance(default_instance_id);
 }
 
@@ -5016,7 +4929,7 @@ void yac_csync_def_comps_instance (
 
 void yac_csync_def_comps (
   char const ** comp_names, int num_comp_names ){
-  check_default_instance_id("yac_csync_def_comps");
+  check_default_instance_id(__func__);
   yac_csync_def_comps_instance(
     default_instance_id, comp_names, (size_t)num_comp_names);
 }
@@ -5033,11 +4946,10 @@ static void check_preliminary_entries(
   struct yac_instance * instance, char const * caller) {
 
   for (size_t i = 0; i < num_global_components; ++i)
-    YAC_ASSERT_F(
+    YAC_ASSERT_F_FUNC(
       (global_components[i]->instance != instance) ||
-      !global_components[i]->is_preliminary,
-      "ERROR(%s): unresolved preliminary component \"%s\"",
-      caller, global_components[i]->name)
+      !global_components[i]->is_preliminary, caller,
+      "unresolved preliminary component \"%s\"", global_components[i]->name)
 
   // Actually only grids, points, and masks used in a field definition in the
   // current instance need to be checked. However, currently there is no easy
@@ -5045,23 +4957,20 @@ static void check_preliminary_entries(
   // definitions of the instance, so we check all of them.
 
   for (size_t i = 0; i < num_global_grids; ++i)
-    YAC_ASSERT_F(
-      !global_grids[i]->is_preliminary,
-      "ERROR(%s): unresolved preliminary grid \"%s\"",
-      caller, global_grids[i]->name)
+    YAC_ASSERT_F_FUNC(
+      !global_grids[i]->is_preliminary, caller,
+      "unresolved preliminary grid \"%s\"", global_grids[i]->name)
 
   for (size_t i = 0; i < num_global_points; ++i)
-    YAC_ASSERT_F(
-      !global_points[i]->is_preliminary,
-      "ERROR(%s): unresolved preliminary points \"%s\"",
-      caller,
+    YAC_ASSERT_F_FUNC(
+      !global_points[i]->is_preliminary, caller,
+      "unresolved preliminary points \"%s\"",
       (global_points[i]->name != NULL)?global_points[i]->name:"<unnamed>")
 
   for (size_t i = 0; i < num_global_masks; ++i)
-    YAC_ASSERT_F(
-      !global_masks[i]->is_preliminary,
-      "ERROR(%s): unresolved preliminary mask \"%s\"",
-      caller,
+    YAC_ASSERT_F_FUNC(
+      !global_masks[i]->is_preliminary, caller,
+      "unresolved preliminary mask \"%s\"",
       (global_masks[i]->name != NULL)?global_masks[i]->name:"<unnamed>")
 }
 
@@ -5073,7 +4982,7 @@ void yac_cenddef_instance(int yac_instance_id) {
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
   // ensure that there are no unresolved preliminary entries
-  check_preliminary_entries(instance, "yac_cenddef_instance");
+  check_preliminary_entries(instance, __func__);
 
   size_t num_basic_grids = 0;
   struct yac_basic_grid ** basic_grids =
@@ -5095,7 +5004,7 @@ void yac_cenddef_instance(int yac_instance_id) {
 
 void yac_cenddef (void) {
 
-  check_default_instance_id("yac_cenddef");
+  check_default_instance_id(__func__);
   yac_cenddef_instance(default_instance_id);
 }
 
@@ -5106,7 +5015,7 @@ void yac_cenddef_and_emit_config_instance(
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
   // ensure that there are no unresolved preliminary entries
-  check_preliminary_entries(instance, "yac_cenddef_and_emit_config_instance");
+  check_preliminary_entries(instance, __func__);
 
   size_t num_basic_grids = 0;
   struct yac_basic_grid ** basic_grids =
@@ -5125,7 +5034,7 @@ void yac_cenddef_and_emit_config_instance(
 
 void yac_cenddef_and_emit_config ( int emit_flags, char ** config ) {
 
-  check_default_instance_id("yac_cenddef");
+  check_default_instance_id(__func__);
   yac_cenddef_and_emit_config_instance(
     default_instance_id, emit_flags, config);
 }
@@ -5139,56 +5048,55 @@ int yac_cget_comp_id_instance(int yac_instance_id, const char* comp_name) {
   struct yac_instance * instance =
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
 
-  check_name_string(comp_name, "comp_name", "yac_cget_comp_id_instance");
+  check_name_string(comp_name, "comp_name", __func__);
 
   int comp_id;
   user_input_data_get_or_create_comp(
-    instance, comp_name, "yac_cget_comp_id_instance", &comp_id);
+    instance, comp_name, __func__, &comp_id);
   return comp_id;
 }
 
 int yac_cget_comp_id(const char* comp_name) {
 
-  check_default_instance_id("yac_cget_comp_id");
+  check_default_instance_id(__func__);
   return yac_cget_comp_id_instance(default_instance_id, comp_name);
 }
 
 int yac_cget_grid_id(const char* grid_name) {
 
-  check_name_string(grid_name, "grid_name", "yac_cget_grid_id");
+  check_name_string(grid_name, "grid_name", __func__);
 
   int grid_id;
-  user_input_data_get_or_create_grid(
-    grid_name, "yac_cget_grid_id", &grid_id);
+  user_input_data_get_or_create_grid(grid_name, __func__, &grid_id);
 
   return grid_id;
 }
 
 int yac_cget_points_id(int grid_id, int location, const char* point_name) {
 
-  check_name_string(point_name, "point_name", "yac_cget_points_id");
+  check_name_string(point_name, "point_name", __func__);
 
   enum yac_location loc = yac_get_location(location);
   struct user_input_data_grid * grid_info =
-    get_grid_info(grid_id, "yac_cget_points_id", 1);
+    get_grid_info(grid_id, __func__, 1);
 
   int points_id;
   user_input_data_get_or_create_points(
-    grid_info, loc, point_name, "yac_cget_points_id", &points_id);
+    grid_info, loc, point_name, __func__, &points_id);
   return points_id;
 }
 
 int yac_cget_mask_id(int grid_id, int location, const char* mask_name) {
 
-  check_name_string(mask_name, "mask_name", "yac_cget_mask_id");
+  check_name_string(mask_name, "mask_name", __func__);
 
   enum yac_location loc = yac_get_location(location);
   struct user_input_data_grid * grid_info =
-    get_grid_info(grid_id, "yac_cget_mask_id", 1);
+    get_grid_info(grid_id, __func__, 1);
 
   int mask_id;
   user_input_data_get_or_create_masks(
-    grid_info, loc, mask_name, "yac_cget_mask_id", &mask_id);
+    grid_info, loc, mask_name, __func__, &mask_id);
   return mask_id;
 }
 
@@ -5203,7 +5111,7 @@ int yac_cget_field_is_defined_instance(int yac_instance_id, const char* comp_nam
 
 int yac_cget_field_is_defined(
   const char* comp_name, const char* grid_name, const char* field_name){
-  check_default_instance_id("yac_cget_field_is_defined");
+  check_default_instance_id(__func__);
   return
     yac_cget_field_is_defined_instance(
       default_instance_id, comp_name, grid_name, field_name);
@@ -5216,14 +5124,13 @@ int yac_cget_field_id_instance(int yac_instance_id, const char* comp_name,
   struct coupling_field* cpl_field =
     yac_instance_get_field(instance, comp_name, grid_name, field_name);
   YAC_ASSERT_F(cpl_field != NULL,
-    "ERROR(yac_cget_field_id_instance): "
     "no field '%s' defined on the local process for "
     "component '%s' and grid '%s'", field_name, comp_name, grid_name);
   return yac_lookup_pointer(cpl_field);
 }
 
 int yac_cget_field_id(const char* comp_name, const char* grid_name, const char* field_name){
-  check_default_instance_id("yac_cget_field_id");
+  check_default_instance_id(__func__);
   return yac_cget_field_id_instance(default_instance_id, comp_name,
       grid_name, field_name);
 }
@@ -5237,7 +5144,7 @@ int yac_cget_nbr_comps_instance ( int yac_instance_id ) {
 }
 
 int yac_cget_nbr_comps ( void ) {
-  check_default_instance_id("yac_cget_nbr_comps");
+  check_default_instance_id(__func__);
   return yac_cget_nbr_comps_instance(default_instance_id);
 }
 
@@ -5250,7 +5157,7 @@ int yac_cget_nbr_grids_instance ( int yac_instance_id ) {
 }
 
 int yac_cget_nbr_grids ( ){
-  check_default_instance_id("yac_cget_nbr_grids");
+  check_default_instance_id(__func__);
   return yac_cget_nbr_grids_instance( default_instance_id );
 }
 
@@ -5264,9 +5171,7 @@ int yac_cget_comp_nbr_grids_instance(
   size_t nbr_couple_config_grids =
     yac_couple_config_get_num_grids(couple_config);
 
-  YAC_ASSERT(comp_name != NULL,
-    "ERROR(yac_cget_comp_grid_names_instance):"
-    "Invalid comp_name. (NULL is not allowed)");
+  YAC_ASSERT(comp_name != NULL, "Invalid comp_name. (NULL is not allowed)");
 
   int nbr_comp_grids = 0;
   for(size_t i = 0; i < nbr_couple_config_grids; ++i)
@@ -5278,7 +5183,7 @@ int yac_cget_comp_nbr_grids_instance(
 }
 
 int yac_cget_comp_nbr_grids ( const char* comp_name ){
-  check_default_instance_id("yac_cget_comp_nbr_grids");
+  check_default_instance_id(__func__);
   return yac_cget_comp_nbr_grids_instance( default_instance_id, comp_name );
 }
 
@@ -5303,7 +5208,7 @@ int yac_cget_nbr_fields_instance ( int yac_instance_id, const char* comp_name,
 }
 
 int yac_cget_nbr_fields ( const char* comp_name, const char* grid_name ) {
-  check_default_instance_id("yac_cget_nbr_fields");
+  check_default_instance_id(__func__);
   return yac_cget_nbr_fields_instance(default_instance_id, comp_name, grid_name);
 }
 
@@ -5319,7 +5224,6 @@ void yac_cget_comp_names_instance (
 
   YAC_ASSERT_F(
     (size_t)nbr_comps == nbr_couple_config_comps,
-    "ERROR(yac_cget_comp_names_instance): "
     "invalid array size (nbr_comps = %d; nbr_couple_config_comps = %zu)",
     nbr_comps, nbr_couple_config_comps);
 
@@ -5328,7 +5232,7 @@ void yac_cget_comp_names_instance (
 }
 
 void yac_cget_comp_names ( int nbr_comps, const char ** comp_names ) {
-  check_default_instance_id("yac_cget_comp_names");
+  check_default_instance_id(__func__);
   yac_cget_comp_names_instance (default_instance_id, nbr_comps,
     comp_names );
 }
@@ -5345,7 +5249,6 @@ void yac_cget_grid_names_instance (
 
   YAC_ASSERT_F(
     (size_t)nbr_grids == nbr_couple_config_grids,
-    "ERROR(yac_cget_grid_names_instance): "
     "invalid array size (nbr_grids = %d, nbr_couple_config_grids = %zu)",
     nbr_grids, nbr_couple_config_grids);
 
@@ -5354,7 +5257,7 @@ void yac_cget_grid_names_instance (
 }
 
 void yac_cget_grid_names ( int nbr_grids, const char ** grid_names ) {
-  check_default_instance_id("yac_cget_grid_names");
+  check_default_instance_id(__func__);
   yac_cget_grid_names_instance(default_instance_id, nbr_grids, grid_names);
 }
 
@@ -5369,9 +5272,8 @@ void yac_cget_comp_grid_names_instance (
   size_t nbr_couple_config_grids =
     yac_couple_config_get_num_grids(couple_config);
 
-  YAC_ASSERT(comp_name != NULL,
-    "ERROR(yac_cget_comp_grid_names_instance): "
-    "Invalid comp_name. (NULL is not allowed)");
+  YAC_ASSERT(
+    comp_name != NULL, "Invalid comp_name. (NULL is not allowed)");
 
   size_t nbr_comp_grid = 0;
   for(size_t i = 0; i < nbr_couple_config_grids; ++i) {
@@ -5384,7 +5286,6 @@ void yac_cget_comp_grid_names_instance (
 
       YAC_ASSERT_F(
         nbr_comp_grid < (size_t)nbr_grids,
-        "ERROR(yac_cget_comp_grid_names_instance): "
         "invalid array size (nbr_grids = %d; nbr_comp_grid > %zu)",
         nbr_grids, nbr_comp_grid);
 
@@ -5395,14 +5296,13 @@ void yac_cget_comp_grid_names_instance (
 
   YAC_ASSERT_F(
     nbr_comp_grid == (size_t)nbr_grids,
-    "ERROR(yac_cget_comp_grid_names_instance): "
     "invalid array size (nbr_grids = %d; nbr_comp_grid = %zu)",
     nbr_grids, nbr_comp_grid);
 }
 
 void yac_cget_comp_grid_names ( const char* comp_name, int nbr_grids,
                                 const char ** grid_names ) {
-  check_default_instance_id("yac_cget_grid_names");
+  check_default_instance_id(__func__);
   yac_cget_comp_grid_names_instance(
     default_instance_id, comp_name, nbr_grids, grid_names);
 }
@@ -5429,7 +5329,6 @@ void yac_cget_field_names_instance ( int yac_instance_id,
 
       YAC_ASSERT_F(
         (size_t)nbr_fields > nbr_comp_grid_fields,
-        "ERROR(yac_cget_field_names_instance): "
         "invalid array size (nbr_fields = %d; nbr_comp_grid_fields > %zu",
         nbr_fields, nbr_comp_fields);
 
@@ -5441,14 +5340,13 @@ void yac_cget_field_names_instance ( int yac_instance_id,
 
   YAC_ASSERT_F(
     (size_t)nbr_fields == nbr_comp_grid_fields,
-    "ERROR(yac_cget_field_names_instance): "
     "invalid array size (nbr_fields = %d; nbr_comp_grid_fields = %zu",
     nbr_fields, nbr_comp_fields);
 }
 
 void yac_cget_field_names ( const char* comp_name, const char* grid_name,
   int nbr_fields, const char ** field_names ) {
-  check_default_instance_id("yac_cget_field_names");
+  check_default_instance_id(__func__);
   yac_cget_field_names_instance ( default_instance_id,
     comp_name, grid_name, nbr_fields, field_names );
 }
@@ -5456,14 +5354,14 @@ void yac_cget_field_names ( const char* comp_name, const char* grid_name,
 const char* yac_cget_component_name_from_field_id ( int field_id ) {
   struct coupling_field * field =
     yac_unique_id_to_pointer(field_id, "field_id");
-  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  YAC_ASSERT(field != NULL, "field ID not defined!");
   return yac_get_coupling_field_comp_name(field);
 }
 
 const char* yac_cget_grid_name_from_field_id ( int field_id ) {
   struct coupling_field * field =
     yac_unique_id_to_pointer(field_id, "field_id");
-  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  YAC_ASSERT(field != NULL, "field ID not defined!");
   struct yac_basic_grid * grid = yac_coupling_field_get_basic_grid(field);
   return yac_basic_grid_get_name(grid);
 }
@@ -5471,28 +5369,28 @@ const char* yac_cget_grid_name_from_field_id ( int field_id ) {
 const char* yac_cget_field_name_from_field_id ( int field_id ) {
   struct coupling_field * field =
     yac_unique_id_to_pointer(field_id, "field_id");
-  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  YAC_ASSERT(field != NULL, "field ID not defined!");
   return yac_get_coupling_field_name(field);
 }
 
 const char* yac_cget_timestep_from_field_id ( int field_id ){
   struct coupling_field * field =
     yac_unique_id_to_pointer(field_id, "field_id");
-  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  YAC_ASSERT(field != NULL, "field ID not defined!");
   return yac_get_coupling_field_timestep(field);
 }
 
 int yac_cget_collection_size_from_field_id ( int field_id ) {
   struct coupling_field * field =
     yac_unique_id_to_pointer(field_id, "field_id");
-  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  YAC_ASSERT(field != NULL, "field ID not defined!");
   return yac_get_coupling_field_collection_size(field);
 }
 
 int yac_cget_role_from_field_id ( int field_id ){
   struct coupling_field * field =
     yac_unique_id_to_pointer(field_id, "field_id");
-  YAC_ASSERT(field != NULL, "ERROR: field ID not defined!");
+  YAC_ASSERT(field != NULL, "field ID not defined!");
   return yac_get_coupling_field_exchange_type(field);
 }
 
@@ -5512,7 +5410,7 @@ const char* yac_cget_field_timestep_instance(
 
 const char* yac_cget_field_timestep ( const char* comp_name, const char* grid_name,
   const char* field_name ) {
-  check_default_instance_id("yac_cget_field_timestep");
+  check_default_instance_id(__func__);
   return yac_cget_field_timestep_instance(default_instance_id, comp_name,
       grid_name, field_name);
 }
@@ -5541,7 +5439,6 @@ int yac_cget_field_collection_size_instance ( int yac_instance_id,
   YAC_ASSERT_F(
     (collection_size == SIZE_MAX) ||
     (collection_size <= (size_t)INT_MAX),
-    "ERROR(yac_cget_field_collection_size_instance): "
     "collection size for field \"%s\" on component \"%s\" and grid \"%s\" is "
     "too large to be represented as an int (collection_size = %zu)",
     field_name, comp_name, grid_name, collection_size);
@@ -5551,7 +5448,7 @@ int yac_cget_field_collection_size_instance ( int yac_instance_id,
 
 double yac_cget_field_frac_mask_fallback_value(
   const char* comp_name, const char* grid_name, const char* field_name) {
-  check_default_instance_id("yac_cget_field_frac_mask_fallback_value");
+  check_default_instance_id(__func__);
   return
     yac_cget_field_frac_mask_fallback_value_instance(
       default_instance_id, comp_name, grid_name, field_name);
@@ -5559,7 +5456,7 @@ double yac_cget_field_frac_mask_fallback_value(
 
 int yac_cget_field_collection_size ( const char* comp_name,
   const char* grid_name, const char* field_name ) {
-  check_default_instance_id("yac_cget_field_collection_size");
+  check_default_instance_id(__func__);
   return
     yac_cget_field_collection_size_instance(
       default_instance_id, comp_name, grid_name, field_name);
@@ -5578,7 +5475,7 @@ int yac_cget_field_role_instance ( int yac_instance_id, const char* comp_name,
 
 int yac_cget_field_role ( const char* comp_name, const char* grid_name,
   const char* field_name ) {
-  check_default_instance_id("yac_cget_field_role");
+  check_default_instance_id(__func__);
   return yac_cget_field_role_instance(default_instance_id, comp_name,
     grid_name, field_name);
 }
@@ -5601,7 +5498,7 @@ void yac_cget_field_source (
   const char* tgt_comp_name, const char* tgt_grid_name,
   const char* tgt_field_name, const char** src_comp_name,
   const char** src_grid_name, const char** src_field_name ) {
-  check_default_instance_id("yac_cget_field_source");
+  check_default_instance_id(__func__);
   yac_cget_field_source_instance(
     default_instance_id,
     tgt_comp_name, tgt_grid_name, tgt_field_name,
@@ -5617,8 +5514,8 @@ void yac_cdef_grid_reg2d(
   size_t nbr_vertices_size_t[2] =
     {(size_t)nbr_vertices[0], (size_t)nbr_vertices[1]};
 
-  check_x_vertices(x_vertices, nbr_vertices[0], "yac_cdef_grid_reg2d");
-  check_y_vertices(y_vertices, nbr_vertices[1], "yac_cdef_grid_reg2d");
+  check_x_vertices(x_vertices, nbr_vertices[0], __func__);
+  check_y_vertices(y_vertices, nbr_vertices[1], __func__);
 
   *grid_id =
     yac_add_grid(
@@ -5635,8 +5532,8 @@ void yac_cdef_grid_curve2d(
   size_t nbr_vertices_size_t[2] =
     {(size_t)nbr_vertices[0], (size_t)nbr_vertices[1]};
 
-  check_x_vertices(x_vertices, nbr_vertices[0], "yac_cdef_grid_curve2d");
-  check_y_vertices(y_vertices, nbr_vertices[1], "yac_cdef_grid_curve2d");
+  check_x_vertices(x_vertices, nbr_vertices[0], __func__);
+  check_y_vertices(y_vertices, nbr_vertices[1], __func__);
 
   *grid_id =
     yac_add_grid(
@@ -5651,11 +5548,10 @@ void yac_cdef_grid_unstruct(
   int nbr_cells, int *num_vertices_per_cell, double *x_vertices,
   double *y_vertices, int *cell_to_vertex, int *grid_id) {
 
-  check_x_vertices(x_vertices, nbr_vertices, "yac_cdef_grid_unstruct");
-  check_y_vertices(y_vertices, nbr_vertices, "yac_cdef_grid_unstruct");
+  check_x_vertices(x_vertices, nbr_vertices, __func__);
+  check_y_vertices(y_vertices, nbr_vertices, __func__);
   check_cell_to_vertex(
-    cell_to_vertex, num_vertices_per_cell, nbr_cells, nbr_vertices,
-    "yac_cdef_grid_unstruct");
+    cell_to_vertex, num_vertices_per_cell, nbr_cells, nbr_vertices, __func__);
 
   *grid_id =
     yac_add_grid(
@@ -5672,11 +5568,10 @@ void yac_cdef_grid_unstruct_ll(
   int nbr_cells, int *num_vertices_per_cell, double *x_vertices,
   double *y_vertices, int *cell_to_vertex, int *grid_id) {
 
-  check_x_vertices(x_vertices, nbr_vertices, "yac_cdef_grid_unstruct_ll");
-  check_y_vertices(y_vertices, nbr_vertices, "yac_cdef_grid_unstruct_ll");
+  check_x_vertices(x_vertices, nbr_vertices, __func__);
+  check_y_vertices(y_vertices, nbr_vertices, __func__);
   check_cell_to_vertex(
-    cell_to_vertex, num_vertices_per_cell, nbr_cells, nbr_vertices,
-    "yac_cdef_grid_unstruct_ll");
+    cell_to_vertex, num_vertices_per_cell, nbr_cells, nbr_vertices, __func__);
 
   *grid_id =
     yac_add_grid(
@@ -5693,11 +5588,10 @@ void yac_cdef_grid_unstruct_edge(
   int *num_edges_per_cell, double *x_vertices, double *y_vertices,
   int *cell_to_edge, int *edge_to_vertex, int *grid_id) {
 
-  check_x_vertices(x_vertices, nbr_vertices, "yac_cdef_grid_unstruct_edge");
-  check_y_vertices(y_vertices, nbr_vertices, "yac_cdef_grid_unstruct_edge");
+  check_x_vertices(x_vertices, nbr_vertices, __func__);
+  check_y_vertices(y_vertices, nbr_vertices, __func__);
   check_cell_to_edge(
-    cell_to_edge, num_edges_per_cell, nbr_cells, nbr_edges,
-    "yac_cdef_grid_unstruct_edge");
+    cell_to_edge, num_edges_per_cell, nbr_cells, nbr_edges, __func__);
 
   *grid_id =
     yac_add_grid(
@@ -5715,11 +5609,10 @@ void yac_cdef_grid_unstruct_edge_ll(
   int *num_edges_per_cell, double *x_vertices, double *y_vertices,
   int *cell_to_edge, int *edge_to_vertex, int *grid_id) {
 
-  check_x_vertices(x_vertices, nbr_vertices, "yac_cdef_grid_unstruct_edge_ll");
-  check_y_vertices(y_vertices, nbr_vertices, "yac_cdef_grid_unstruct_edge_ll");
+  check_x_vertices(x_vertices, nbr_vertices, __func__);
+  check_y_vertices(y_vertices, nbr_vertices, __func__);
   check_cell_to_edge(
-    cell_to_edge, num_edges_per_cell, nbr_cells, nbr_edges,
-    "yac_cdef_grid_unstruct_edge_ll");
+    cell_to_edge, num_edges_per_cell, nbr_cells, nbr_edges, __func__);
 
   *grid_id =
     yac_add_grid(
@@ -5736,8 +5629,8 @@ void yac_cdef_grid_cloud(
   const char * grid_name, int nbr_points,
   double *x_points, double *y_points, int *grid_id) {
 
-  check_x_vertices(x_points, nbr_points, "yac_cdef_grid_cloud");
-  check_y_vertices(y_points, nbr_points, "yac_cdef_grid_cloud");
+  check_x_vertices(x_points, nbr_points, __func__);
+  check_y_vertices(y_points, nbr_points, __func__);
 
   *grid_id =
     yac_add_grid(
@@ -5756,8 +5649,8 @@ void yac_cdef_grid_reg2d_rot(
   size_t nbr_vertices_size_t[2] =
     {(size_t)nbr_vertices[0], (size_t)nbr_vertices[1]};
 
-  check_x_vertices(x_vertices, nbr_vertices[0], "yac_cdef_grid_reg2d_rot");
-  check_y_vertices(y_vertices, nbr_vertices[1], "yac_cdef_grid_reg2d_rot");
+  check_x_vertices(x_vertices, nbr_vertices[0], __func__);
+  check_y_vertices(y_vertices, nbr_vertices[1], __func__);
 
   *grid_id =
     yac_add_grid(
@@ -5792,8 +5685,7 @@ static void get_global_ids_reference(
   yac_int ** temp_grid_global_ids;
 
   switch (location) {
-    YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(%s): invalid location (%d)", caller, location);
+    YAC_UNREACHABLE_DEFAULT_F_FUNC(caller, "invalid location (%d)", location);
     case (YAC_LOC_CELL): {
       temp_grid_global_ids = &(grid_data->cell_ids);
       *count = grid_data->num_cells;
@@ -5825,8 +5717,7 @@ void yac_cset_global_index_yac_int(
   size_t count;
 
   get_global_ids_reference(
-    "yac_cset_global_index_yac_int", location, grid_id,
-    &grid_global_ids, &count);
+    __func__, location, grid_id, &grid_global_ids, &count);
 
   memcpy(grid_global_ids, global_index, count * sizeof(*global_index));
 }
@@ -5838,7 +5729,7 @@ void yac_cset_global_index(
   size_t count;
 
   get_global_ids_reference(
-    "yac_cset_global_index", location, grid_id, &grid_global_ids, &count);
+    __func__, location, grid_id, &grid_global_ids, &count);
 
   for (size_t i = 0; i < count; ++i) {
     grid_global_ids[i] = (yac_int)(global_index[i]);
@@ -5851,7 +5742,7 @@ void yac_cset_core_mask(
   int const * is_core, int location, int grid_id) {
 
   struct user_input_data_grid * grid_info =
-    get_grid_info(grid_id, "yac_cset_core_mask", 0);
+    get_grid_info(grid_id, __func__, 0);
 
   struct yac_basic_grid_data * grid_data =
     yac_basic_grid_get_data(grid_info->grid);
@@ -5862,8 +5753,7 @@ void yac_cset_core_mask(
   YAC_ASSERT(
     (location == YAC_LOC_CELL) ||
     (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(yac_cset_core_mask): invalid location")
+    (location == YAC_LOC_EDGE), "invalid location")
   switch (location) {
     case (YAC_LOC_CELL): {
       grid_core_mask = &(grid_data->core_cell_mask);
@@ -5893,7 +5783,7 @@ void yac_cset_core_mask(
 size_t yac_cget_grid_size ( int located, int grid_id ) {
 
   struct yac_basic_grid * grid =
-    get_grid_info(grid_id, "yac_cget_grid_size", 0)->grid;
+    get_grid_info(grid_id, __func__, 0)->grid;
   enum yac_location location = yac_get_location(located);
 
   return yac_basic_grid_get_data_size(grid, location);
@@ -5904,7 +5794,7 @@ size_t yac_cget_grid_size ( int located, int grid_id ) {
 void yac_ccompute_grid_cell_areas ( int grid_id, double * cell_areas) {
 
   struct yac_basic_grid * grid =
-    get_grid_info(grid_id, "yac_ccompute_grid_cell_areas", 0)->grid;
+    get_grid_info(grid_id, __func__, 0)->grid;
 
   yac_basic_grid_compute_cell_areas(grid, cell_areas);
 }
@@ -5914,7 +5804,7 @@ void yac_ccompute_grid_cell_areas ( int grid_id, double * cell_areas) {
 size_t yac_cget_points_size ( int points_id  ) {
 
   struct user_input_data_points * curr_points =
-    get_points_info(points_id, "yac_cget_points_size");
+    get_points_info(points_id, __func__);
 
   struct yac_basic_grid * grid = curr_points->grid->grid;
   enum yac_location location = curr_points->location;
@@ -5972,8 +5862,7 @@ void yac_cadd_interp_stack_config_average(
   YAC_ASSERT(
     (reduction_type == YAC_INTERP_AVG_ARITHMETIC) ||
     (reduction_type == YAC_INTERP_AVG_DIST) ||
-    (reduction_type == YAC_INTERP_AVG_BARY),
-    "ERROR(yac_add_interp_stack_config_average): invalid reduction type")
+    (reduction_type == YAC_INTERP_AVG_BARY), "invalid reduction type")
 
   yac_interp_stack_config_add_average(
     interp_stack_config, (enum yac_interp_avg_weight_type)reduction_type,
@@ -5990,8 +5879,7 @@ void yac_cadd_interp_stack_config_ncc(
 
   YAC_ASSERT(
     (weight_type == YAC_INTERP_NCC_AVG) ||
-    (weight_type == YAC_INTERP_NCC_DIST),
-    "ERROR(yac_add_interp_stack_config_ncc): invalid reduction type")
+    (weight_type == YAC_INTERP_NCC_DIST), "invalid reduction type")
 
   yac_interp_stack_config_add_ncc(
     interp_stack_config, (enum yac_interp_ncc_weight_type)weight_type,
@@ -6011,8 +5899,7 @@ void yac_cadd_interp_stack_config_nnn(
     (type == YAC_INTERP_NNN_DIST) ||
     (type == YAC_INTERP_NNN_GAUSS) ||
     (type == YAC_INTERP_NNN_RBF) ||
-    (type == YAC_INTERP_NNN_ZERO),
-    "ERROR(yac_add_interp_stack_config_nnn): invalid weightening type")
+    (type == YAC_INTERP_NNN_ZERO), "invalid weightening type")
 
   yac_interp_stack_config_add_nnn(
     interp_stack_config, (enum yac_interp_nnn_weight_type)type, n,
@@ -6031,13 +5918,12 @@ void yac_cadd_interp_stack_config_dnn(
     (weight_type == YAC_INTERP_DNN_WEIGHT_AVG) ||
     (weight_type == YAC_INTERP_DNN_WEIGHT_DIST) ||
     (weight_type == YAC_INTERP_DNN_WEIGHT_GAUSS) ||
-    (weight_type == YAC_INTERP_DNN_WEIGHT_RBF),
-    "ERROR(yac_cadd_interp_stack_config_dnn): invalid weight type")
+    (weight_type == YAC_INTERP_DNN_WEIGHT_RBF), "invalid weight type")
 
   YAC_ASSERT(
     (search_distance_type == YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED) ||
     (search_distance_type == YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA),
-    "ERROR(yac_cadd_interp_stack_config_dnn): invalid search distance type")
+    "invalid search distance type")
 
   yac_interp_stack_config_add_dnn(
     interp_stack_config,
@@ -6069,7 +5955,6 @@ void yac_cadd_interp_stack_config_conservative(
   YAC_ASSERT(
     (normalisation == YAC_INTERP_CONSERV_DESTAREA) ||
     (normalisation == YAC_INTERP_CONSERV_FRACAREA),
-    "ERROR(yac_add_interp_stack_config_conservative):"
     "invalid normalisation type")
 
   yac_interp_stack_config_add_conservative(
@@ -6153,8 +6038,7 @@ void yac_cset_ext_spmap_config_weight_type(
 
   YAC_ASSERT(
     (weight_type == YAC_INTERP_SPMAP_AVG) ||
-    (weight_type == YAC_INTERP_SPMAP_DIST),
-    "ERROR(yac_cset_ext_spmap_config_weight_type): invalid weight type");
+    (weight_type == YAC_INTERP_SPMAP_DIST), "invalid weight type");
 
   ext_spmap_config->weight_type =
     (enum yac_interp_spmap_weight_type)weight_type;
@@ -6171,8 +6055,7 @@ void yac_cset_ext_spmap_config_scale_type(
     (scale_type == YAC_INTERP_SPMAP_NONE) ||
     (scale_type == YAC_INTERP_SPMAP_SRCAREA) ||
     (scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
-    (scale_type == YAC_INTERP_SPMAP_FRACAREA),
-    "ERROR(yac_cset_ext_spmap_config_scale_type): invalid scaling type");
+    (scale_type == YAC_INTERP_SPMAP_FRACAREA), "invalid scaling type");
 
   ext_spmap_config->scale_type =
     (enum yac_interp_spmap_scale_type)scale_type;
@@ -6219,25 +6102,21 @@ void set_cell_area_config_file(
   char const * varname, int min_global_id, char const * role) {
 
   YAC_ASSERT_F(
-    (filename != NULL) && (*filename != '\0'),
-    "ERROR(set_cell_area_config_file): missing file name (%s)", role);
+    (filename != NULL) && (*filename != '\0'), "missing file name (%s)", role);
   YAC_ASSERT_F(
-    (varname != NULL) && (*varname != '\0'),
-    "ERROR(set_cell_area_config_file): missing variable name (%s)", role);
+    (varname != NULL) && (*varname != '\0'), "missing variable name (%s)", role);
 
   // in case cell area config is already set to file, check consistency of new
   // file name, variable name, and min global ID with existing ones
   YAC_ASSERT_F(
     (cell_area_config->type != YAC_INTERP_SPMAP_CELL_AREA_FILE) ||
     !strcmp(cell_area_config->data.file.filename, filename),
-    "ERROR(set_cell_area_config_file): "
     "file name mismatch with existing file name in %s config "
     "(old \"%s\" vs new \"%s\")",
     role, cell_area_config->data.file.filename, filename)
   YAC_ASSERT_F(
     (cell_area_config->type != YAC_INTERP_SPMAP_CELL_AREA_FILE) ||
     !strcmp(cell_area_config->data.file.varname, varname),
-    "ERROR(set_cell_area_config_file): "
     "variable name mismatch with existing variable name in %s config "
     "(old \"%s\" vs new \"%s\")",
     role, cell_area_config->data.file.varname, varname)
@@ -6245,7 +6124,6 @@ void set_cell_area_config_file(
     (cell_area_config->type != YAC_INTERP_SPMAP_CELL_AREA_FILE) ||
     (cell_area_config->data.file.min_global_id ==
      min_global_id),
-    "ERROR(set_cell_area_config_file): "
     "min global ID mismatch with existing min global ID in %s config "
     "(old %d vs new %d)",
     role, cell_area_config->data.file.min_global_id,
@@ -6358,8 +6236,7 @@ void yac_cset_spmap_overwrite_config_weight_type(
 
   YAC_ASSERT(
     (weight_type == YAC_INTERP_SPMAP_AVG) ||
-    (weight_type == YAC_INTERP_SPMAP_DIST),
-    "ERROR(yac_cset_spmap_overwrite_config_weight_type): invalid weight type");
+    (weight_type == YAC_INTERP_SPMAP_DIST), "invalid weight type");
 
   spmap_overwrite_config->weight_type =
     (enum yac_interp_spmap_weight_type)weight_type;
@@ -6379,17 +6256,13 @@ void yac_cadd_interp_stack_config_spmap(
 
   YAC_ASSERT(
     (weight_type == YAC_INTERP_SPMAP_AVG) ||
-    (weight_type == YAC_INTERP_SPMAP_DIST),
-    "ERROR(yac_add_interp_stack_config_spmap):"
-    "invalid weightening type")
+    (weight_type == YAC_INTERP_SPMAP_DIST), "invalid weightening type")
 
   YAC_ASSERT(
     (scale_type == YAC_INTERP_SPMAP_NONE) ||
     (scale_type == YAC_INTERP_SPMAP_SRCAREA) ||
     (scale_type == YAC_INTERP_SPMAP_INVTGTAREA) ||
-    (scale_type == YAC_INTERP_SPMAP_FRACAREA),
-    "ERROR(yac_add_interp_stack_config_spmap):"
-    "invalid scaling type")
+    (scale_type == YAC_INTERP_SPMAP_FRACAREA), "invalid scaling type")
 
   yac_interp_stack_config_add_spmap(
     interp_stack_config, spread_distance, max_search_distance,
@@ -6405,8 +6278,7 @@ static struct yac_spmap_cell_area_config *
   struct yac_spmap_cell_area_config * cell_area_config = NULL;
 
   switch (config.type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(generate_cell_area_config): invalid cell area config type");
+    YAC_UNREACHABLE_DEFAULT("invalid cell area config type");
     case (YAC_INTERP_SPMAP_CELL_AREA_YAC): {
       cell_area_config =
         yac_spmap_cell_area_config_yac_new(config.data.yac.sphere_radius);
@@ -6435,12 +6307,10 @@ static struct yac_spmap_overwrite_config * generate_overwrite_config(
 
   YAC_ASSERT(
     ext_spmap_overwrite_config->src_point_selection.type !=
-    YAC_POINT_SELECTION_TYPE_EMPTY,
-    "ERROR(generate_overwrite_config): missing point selection type");
+    YAC_POINT_SELECTION_TYPE_EMPTY, "missing point selection type");
 
   switch(ext_spmap_overwrite_config->src_point_selection.type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(generate_overwrite_config): invalid point selection type");
+    YAC_UNREACHABLE_DEFAULT("invalid point selection type");
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
       src_point_selection =
         yac_point_selection_bnd_circle_new(
@@ -6545,9 +6415,7 @@ void yac_cadd_interp_stack_config_spmap_f2c(
   } else {
 
     YAC_ASSERT(
-      overwrite_config_ids,
-      "ERROR(yac_cadd_interp_stack_config_spmap_f2c): "
-      "missing overwrite configuration ids");
+      overwrite_config_ids, "missing overwrite configuration ids");
 
     int ext_spmap_config_id;
     yac_cget_ext_spmap_config(&ext_spmap_config_id);
@@ -6561,12 +6429,12 @@ void yac_cadd_interp_stack_config_spmap_f2c(
     if (src_filename != NULL) {
       YAC_ASSERT_F(
         src_varname != NULL,
-        "ERROR(yac_cadd_interp_stack_config_spmap_f2c): source file name "
-        "\"%s\" was provided, but variable name is missing", src_filename);
+        "source file name \"%s\" was provided, but variable name is missing",
+        src_filename);
       YAC_ASSERT_F(
         src_sphere_radius == YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT,
-        "ERROR(yac_cadd_interp_stack_config_spmap_f2c): source file name "
-        "\"%s\" was provided, but sphere radius is set as well", src_filename);
+        "source file name \"%s\" was provided, but sphere radius is set as well",
+        src_filename);
       yac_cset_ext_spmap_config_src_cell_area_config_file(
           ext_spmap_config_id, src_filename, src_varname, src_min_global_id);
     } else {
@@ -6577,12 +6445,12 @@ void yac_cadd_interp_stack_config_spmap_f2c(
     if (tgt_filename != NULL) {
       YAC_ASSERT_F(
         tgt_varname != NULL,
-        "ERROR(yac_cadd_interp_stack_config_spmap_f2c): target file name "
-        "\"%s\" was provided, but variable name is missing", tgt_filename);
+        "target file name \"%s\" was provided, but variable name is missing",
+        tgt_filename);
       YAC_ASSERT_F(
         tgt_sphere_radius == YAC_INTERP_SPMAP_SPHERE_RADIUS_DEFAULT,
-        "ERROR(yac_cadd_interp_stack_config_spmap_f2c): target file name "
-        "\"%s\" was provided, but sphere radius is set as well", tgt_filename);
+        "target file name \"%s\" was provided, but sphere radius is set as well",
+        tgt_filename);
       yac_cset_ext_spmap_config_tgt_cell_area_config_file(
           ext_spmap_config_id, tgt_filename, tgt_varname, tgt_min_global_id);
     } else {
@@ -6618,14 +6486,11 @@ void yac_cadd_interp_stack_config_user_file_2(
   YAC_ASSERT(
     (on_missing_file == YAC_INTERP_FILE_MISSING_ERROR) ||
     (on_missing_file == YAC_INTERP_FILE_MISSING_CONT),
-    "ERROR(yac_cadd_interp_stack_config_user_file_2):"
     "invalid on_missing_file value")
 
   YAC_ASSERT(
     (on_succes == YAC_INTERP_FILE_SUCCESS_STOP) ||
-    (on_succes == YAC_INTERP_FILE_SUCCESS_CONT),
-    "ERROR(yac_cadd_interp_stack_config_user_file_2):"
-    "invalid on_succes value")
+    (on_succes == YAC_INTERP_FILE_SUCCESS_CONT), "invalid on_succes value")
 
   yac_interp_stack_config_add_user_file(
     interp_stack_config, filename,

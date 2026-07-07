@@ -77,38 +77,36 @@ void yac_interp_compute_weights_rbf(
 // Validation macros for interpolation methods
 
 // Helper macro to check if source fields exist
-#define CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID) \
   YAC_INTERP_GRID_ASSERT( \
-    INTERP_GRID, ROUTINE_NAME, \
-    yac_interp_grid_get_num_src_fields(INTERP_GRID) != 0, \
+    INTERP_GRID, yac_interp_grid_get_num_src_fields(INTERP_GRID) != 0, \
     "Number of source fields is 0.")
 
-#define CHECK_SRC_FIELD_COUNT_SINGLE(INTERP_GRID, ROUTINE_NAME) \
-  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_SRC_FIELD_COUNT_SINGLE(INTERP_GRID) \
+  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID) \
   YAC_INTERP_GRID_FIELD_ASSERT_F( \
-    INTERP_GRID, ROUTINE_NAME, \
-    yac_interp_grid_get_num_src_fields(INTERP_GRID) == 1, \
+    INTERP_GRID, yac_interp_grid_get_num_src_fields(INTERP_GRID) == 1, \
     "Invalid number of source fields. Got %zu, expected 1.", \
     yac_interp_grid_get_num_src_fields(INTERP_GRID))
 
-#define CHECK_SRC_FIELD_LOCATION_CORNER_OR_CELL(INTERP_GRID, ROUTINE_NAME) \
-  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_SRC_FIELD_LOCATION_CORNER_OR_CELL(INTERP_GRID) \
+  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID) \
   YAC_INTERP_GRID_FIELD_ASSERT( \
-    INTERP_GRID, ROUTINE_NAME, \
+    INTERP_GRID, \
     (yac_interp_grid_get_src_field_location(INTERP_GRID, 0) == YAC_LOC_CORNER) || \
     (yac_interp_grid_get_src_field_location(INTERP_GRID, 0) == YAC_LOC_CELL), \
     "This interpolation method only supports source fields defined as CORNER or CELL")
 
-#define CHECK_SRC_FIELD_LOCATION_CELL(INTERP_GRID, ROUTINE_NAME) \
-  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_SRC_FIELD_LOCATION_CELL(INTERP_GRID) \
+  CHECK_INTERP_GRID_HAS_SRC_FIELDS(INTERP_GRID) \
   YAC_INTERP_GRID_FIELD_ASSERT( \
-    INTERP_GRID, ROUTINE_NAME, \
+    INTERP_GRID, \
     yac_interp_grid_get_src_field_location(INTERP_GRID, 0) == YAC_LOC_CELL, \
     "This interpolation method only supports source fields defined as CELL")
 
-#define CHECK_TGT_FIELD_LOCATION_CELL(INTERP_GRID, ROUTINE_NAME) \
+#define CHECK_TGT_FIELD_LOCATION_CELL(INTERP_GRID) \
   YAC_INTERP_GRID_FIELD_ASSERT( \
-    INTERP_GRID, ROUTINE_NAME, \
+    INTERP_GRID, \
     yac_interp_grid_get_tgt_field_location(INTERP_GRID) == YAC_LOC_CELL, \
     "This interpolation method only supports target fields defined as CELL")
 

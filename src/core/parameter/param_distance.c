@@ -136,37 +136,27 @@ yac_param_distance_new(
   const char *name, double *value_ptr, double default_value,
   double value_min, double value_max, int has_default, int is_defined) {
 
-  YAC_PARAM_CHECK_BASIC(
-    "yac_param_distance_new");
+  YAC_PARAM_CHECK_BASIC();
   YAC_ASSERT_F(
     !isnan(value_min) && isfinite(value_min),
-    "ERROR(yac_param_distance_new): value_min (%g) is "
-    "not finite for parameter '%s'",
+    "value_min (%g) is not finite for parameter '%s'",
     value_min, name);
   YAC_ASSERT_F(
     !isnan(value_max) && isfinite(value_max),
-    "ERROR(yac_param_distance_new): value_max (%g) is "
-    "not finite for parameter '%s'",
+    "value_max (%g) is not finite for parameter '%s'",
     value_max, name);
   YAC_ASSERT_F(
-    value_min >= 0.0,
-    "ERROR(yac_param_distance_new): value_min (%g) < 0 "
-    "for parameter '%s'",
-    value_min, name);
+    value_min >= 0.0, "value_min (%g) < 0 for parameter '%s'", value_min, name);
   YAC_ASSERT_F(
-    value_max <= M_PI,
-    "ERROR(yac_param_distance_new): value_max (%g) > "
-    "M_PI for parameter '%s'",
+    value_max <= M_PI, "value_max (%g) > M_PI for parameter '%s'",
     value_max, name);
   YAC_ASSERT_F(
     !has_default || (!isnan(default_value) && !isinf(default_value)),
-    "ERROR(yac_param_distance_new): default_value (%g) is "
-    "not finite for parameter '%s' (has_default is true)",
+    "default_value (%g) is not finite for parameter '%s' (has_default is true)",
     default_value, name);
   YAC_ASSERT_F(
     value_min <= value_max,
-    "ERROR(yac_param_distance_new): value_min (%g) is "
-    "greater than value_max (%g) for parameter '%s'",
+    "value_min (%g) is greater than value_max (%g) for parameter '%s'",
     value_min, value_max, name);
   struct yac_param_distance *self =
     malloc(sizeof(*self));

@@ -55,13 +55,10 @@ static void read_rank_list(
       char * rank_str = strtok(rank_list_copy, ",");
       while (rank_str != NULL) {
         int curr_rank = atoi(rank_str);
+        YAC_ASSERT_F(curr_rank >= 0, "\"%s\" is not a valid rank", rank_str);
         YAC_ASSERT_F(
-          curr_rank >= 0, "ERROR(read_rank_list): \"%s\" is not a valid rank",
-          rank_str);
-        YAC_ASSERT_F(
-          curr_rank < world_size,
-          "ERROR(read_rank_list): rank %d exceeds size of MPI_COMM_WORLD (%d)",
-          curr_rank, world_size);
+          curr_rank < world_size, "rank %d exceeds size of MPI_COMM_WORLD (%d)",
+          curr_rank,  world_size);
         world_ranks[num_ranks++] = curr_rank;
         rank_str = strtok(NULL, ",");
       }
@@ -154,9 +151,8 @@ static void check_io_max_num_ranks_per_node(
       max_num_io_rank_per_node = atoi(max_num_io_rank_per_node_str);
       YAC_ASSERT_F(
         (max_num_io_rank_per_node > 0) || (max_num_io_rank_per_node == -1),
-        "ERROR(check_io_max_num_ranks_per_node): "
         "\"%s\" is not a valid value for the maximum number of io ranks "
-        "per node", max_num_io_rank_per_node_str);
+        "per node",  max_num_io_rank_per_node_str);
     } else {
       max_num_io_rank_per_node = DEFAULT_MAX_NUM_IO_RANK_PER_NODE;
     }
@@ -248,7 +244,6 @@ static void check_io_max_num_ranks(
       max_num_ranks = atoi(max_num_ranks_str);
       YAC_ASSERT_F(
         (max_num_ranks > 0) || (max_num_ranks == -1),
-        "ERROR(check_io_max_num_ranks): "
         "\"%s\" is not a valid value for the maximum number of io ranks",
         max_num_ranks_str);
     }
@@ -339,8 +334,7 @@ void yac_get_io_ranks(
   // check maximum number of io ranks
   check_io_max_num_ranks(comm, &num_io_ranks, &io_ranks);
 
-  YAC_ASSERT(
-    num_io_ranks > 0, "ERROR(yac_get_io_ranks): could not determine io ranks");
+  YAC_ASSERT(num_io_ranks > 0, "could not determine io ranks");
 
   int local_is_io = 0;
   for (size_t i = 0; (i < num_io_ranks) && !local_is_io; ++i)
@@ -361,9 +355,7 @@ void yac_nc_open(const char * path, int omode, int * ncidp) {
   die("ERROR(yac_nc_open): YAC is built without the NetCDF support");
 #else
 
-  YAC_ASSERT_F(
-    yac_file_exists(path),
-    "ERROR(yac_nc_open): file \"%s\" does not exist", path);
+  YAC_ASSERT_F(yac_file_exists(path), "file \"%s\" does not exist",  path);
   YAC_HANDLE_ERROR(nc_open(path, omode, ncidp));
 #endif
 }
@@ -381,8 +373,8 @@ void yac_nc_create(const char * path, int cmode, int * ncidp) {
   int status = nc_create(path, cmode, ncidp);
   YAC_ASSERT_F(
     status == NC_NOERR,
-    "ERROR(yac_nc_create): failed to create file \"%s\" "
-    "(NetCDF error message: \"%s\")", path, nc_strerror(status));
+    "failed to create file \"%s\" (NetCDF error message: \"%s\")",
+    path,  nc_strerror(status));
 #endif
 }
 
@@ -405,8 +397,7 @@ void yac_nc_inq_dimid(int ncid, char const * name, int * dimidp) {
     char * path = xmalloc(pathlen * sizeof(*path));
     YAC_HANDLE_ERROR(nc_inq_path(ncid, NULL, path));
     YAC_ASSERT_F(
-      0, "ERROR(yac_nc_inq_dimid): "
-      "dimension \"%s\" could not be found in file \"%s\"", name, path);
+      0, "dimension \"%s\" could not be found in file \"%s\"",  name,  path);
     // GCOVR_EXCL_STOP
   } else YAC_HANDLE_ERROR(status);
 #endif
@@ -431,8 +422,7 @@ void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
     char * path = xmalloc(pathlen * sizeof(*path));
     YAC_HANDLE_ERROR(nc_inq_path(ncid, NULL, path));
     YAC_ASSERT_F(
-      0, "ERROR(yac_nc_inq_varid): "
-      "variable \"%s\" could not be found in file \"%s\"", name, path);
+      0, "variable \"%s\" could not be found in file \"%s\"",  name,  path);
     // GCOVR_EXCL_STOP
   } else YAC_HANDLE_ERROR(status);
 #endif

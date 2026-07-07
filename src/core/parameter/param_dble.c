@@ -85,9 +85,7 @@ static int yac_param_dble_get_scalar_dble(
   const struct yac_param *param, double *value) {
   const struct yac_param_dble *self =
     (const struct yac_param_dble *)param;
-  YAC_ASSERT(
-    value,
-    "ERROR(yac_param_dble_get_scalar_dble): value is NULL");
+  YAC_ASSERT(value, "value is NULL");
   YAC_PARAM_ASSERT(
     self->has_default || self->is_defined,
     "value for parameter '%s' is undefined, user must set it first",
@@ -102,8 +100,7 @@ static int yac_param_dble_get_scalar(
   int ret =
     yac_param_dble_get_scalar_dble(param, &value);
   if (ret) return ret;
-  YAC_ASSERT(
-    buf, "ERROR(yac_param_dble_get_scalar): buf is NULL");
+  YAC_ASSERT(buf, "buf is NULL");
   const struct yac_param_dble *self =
     (const struct yac_param_dble *)param;
   return yac_param_format_scalar_dble(
@@ -162,49 +159,41 @@ struct yac_param *yac_param_dble_new(
   double value_min, double value_max, int allow_nan, int allow_inf,
   int has_default, int is_defined) {
 
-  YAC_PARAM_CHECK_BASIC(
-    "yac_param_dble_new");
+  YAC_PARAM_CHECK_BASIC();
   YAC_ASSERT_F(
     value_min <= value_max,
-    "ERROR(yac_param_dble_new): "
     "value_min (%g) > value_max (%g) for parameter '%s'",
     value_min, value_max, name);
   int default_is_nan = isnan(default_value);
   int default_is_inf = isinf(default_value);
   YAC_ASSERT_F(
     !has_default || (allow_nan || !default_is_nan),
-    "ERROR(yac_param_dble_new): "
     "default_value is NaN but allow_nan is false for parameter '%s'",
     name);
   YAC_ASSERT_F(
     !has_default || (allow_inf || !default_is_inf),
-    "ERROR(yac_param_dble_new): "
     "default_value is Inf but allow_inf is false for parameter '%s'",
     name);
   YAC_ASSERT_F(
     !has_default ||
     (default_is_nan || default_is_inf ||
       (default_value >= value_min && default_value <= value_max)),
-    "ERROR(yac_param_dble_new): "
     "default_value %g out of range [%g, %g] for parameter '%s'",
-      default_value, value_min, value_max, name);
+    default_value, value_min, value_max, name);
   int initial_is_nan = isnan(*value_ptr);
   int initial_is_inf = isinf(*value_ptr);
   YAC_ASSERT_F(
     !is_defined || (allow_nan || !initial_is_nan),
-    "ERROR(yac_param_dble_new): "
     "initial value is NaN but allow_nan is false for parameter '%s'",
     name);
   YAC_ASSERT_F(
     !is_defined || (allow_inf || !initial_is_inf),
-    "ERROR(yac_param_dble_new): "
     "initial value is Inf but allow_inf is false for parameter '%s'",
     name);
   YAC_ASSERT_F(
     !is_defined ||
     (initial_is_nan || initial_is_inf ||
       ((*value_ptr >= value_min) && (*value_ptr <= value_max))),
-    "ERROR(yac_param_dble_new): "
     "initial value %g out of range [%g, %g] for parameter '%s'",
     *value_ptr, value_min, value_max, name);
   struct yac_param_dble *self = xmalloc(1 * sizeof(*self));

@@ -284,8 +284,7 @@ static void compute_redist_recvcounts_rdispls(
       size_t disp = interval_start - local_interval_start;
 
       YAC_ASSERT(
-        (count <= INT_MAX) && (disp <= INT_MAX),
-        "ERROR(compute_redist_recvcounts_rdispls): invalid interval")
+        (count <= INT_MAX) && (disp <= INT_MAX), "invalid interval")
 
       counts[i] = (int)count;
       displs[i] = (int)disp;
@@ -338,8 +337,7 @@ static void compute_redist_sendcounts_sdispls(
                       ((color)?(U_size):(0));
 
       YAC_ASSERT(
-        (count <= INT_MAX) && (disp <= INT_MAX),
-        "ERROR(compute_redist_sendcounts_sdispls): invalid interval")
+        (count <= INT_MAX) && (disp <= INT_MAX), "invalid interval")
 
       counts[i] = (int)count;
       displs[i] = (int)disp;
@@ -423,8 +421,7 @@ static void remove_duplicated_vertices(
     }
     YAC_ASSERT(
       owner_offset == num_owners,
-      "ERROR(remove_duplicated_vertices): internal error "
-      "(owner_offset != num_owners)");
+      "internal error (owner_offset != num_owners)");
   }
 
   // sort vertices by grid id and global id, if available otherwise compare
@@ -506,10 +503,10 @@ SCOREP_USER_REGION_BEGIN(
         recv_count += (size_t)(new_vertices[recv_vertex_idx].num_owners);
       YAC_ASSERT(
         (saccu <= INT_MAX) && (raccu <= INT_MAX),
-        "ERROR(redistribute_dist_vertices): displacement exceeds INT_MAX");
+        "displacement exceeds INT_MAX");
       YAC_ASSERT(
         (send_count <= INT_MAX) && (recv_count <= INT_MAX),
-        "ERROR(redistribute_dist_vertices): counts exceeds INT_MAX");
+        "counts exceeds INT_MAX");
       comm_buffers.sendcounts[i] = (int)send_count;
       comm_buffers.recvcounts[i] = (int)recv_count;
       comm_buffers.sdispls[i] = (int)saccu;
@@ -518,8 +515,7 @@ SCOREP_USER_REGION_BEGIN(
       raccu += recv_count;
     }
     YAC_ASSERT(
-      saccu == *num_owners,
-      "ERROR(redistribute_dist_vertices): inconsistent owner count");
+      saccu == *num_owners, "inconsistent owner count");
     new_num_owners = raccu;
   }
 
@@ -888,7 +884,7 @@ static void inform_dist_vertex_owners(
 
       YAC_ASSERT(
         num_vertices_per_grid[grid_idx] <= (size_t)YAC_INT_MAX,
-        "ERROR(inform_dist_vertex_owners): global_id out of bounds");
+        "global_id out of bounds");
 
       // determine exclusive scan of sum of numbers of unique
       // coordinates on all ranks
@@ -899,8 +895,7 @@ static void inform_dist_vertex_owners(
 
       YAC_ASSERT(
         ((size_t)id_offset + num_vertices_per_grid[grid_idx]) <=
-        (size_t)YAC_INT_MAX,
-        "ERROR(inform_dist_vertex_owners): global_id out of bounds")
+        (size_t)YAC_INT_MAX, "global_id out of bounds")
     }
 
     memset(sendcounts, 0, (size_t)(comm_size + 1) * sizeof(*sendcounts));
@@ -1286,8 +1281,7 @@ void yac_proc_sphere_part_do_bnd_circle_search(
   int * ranks, int * rank_count) {
 
   YAC_ASSERT(
-    compare_angles(bnd_circle.inc_angle, SIN_COS_M_PI) == -1,
-    "ERROR(yac_proc_sphere_part_do_bnd_circle_search): angle is >= PI")
+    compare_angles(bnd_circle.inc_angle, SIN_COS_M_PI) == -1, "angle is >= PI")
 
   // special case in which the proc_sphere_part_node only contains a single
   // rank
@@ -1419,9 +1413,7 @@ void yac_proc_sphere_part_get_neigh_ranks(
   determine_node_sizes(node, leaf_sizes, &temp_inner_node_sizes);
 
   YAC_ASSERT(
-    *inner_node_sizes >= min_size,
-    "ERROR(yac_proc_sphere_part_get_neigh_ranks): sum of global leaf sizes "
-    "is < min_size")
+    *inner_node_sizes >= min_size, "sum of global leaf sizes is < min_size")
 
   struct neigh_search_data search_data = {
     .ranks = xmalloc((size_t)comm_size * sizeof(int)),

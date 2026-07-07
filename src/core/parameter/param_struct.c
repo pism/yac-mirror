@@ -44,9 +44,7 @@ static int yac_param_struct_get_sub_count(
   const struct yac_param *param, size_t *count) {
   const struct yac_param_struct *self =
     (const struct yac_param_struct *)param;
-  YAC_ASSERT(
-    count,
-    "ERROR(yac_param_struct_get_sub_count): count is NULL");
+  YAC_ASSERT(count, "count is NULL");
   *count = self->subparam_count;
   return 0;
 }
@@ -56,14 +54,8 @@ static int yac_param_struct_get_sub_by_name(
   struct yac_param **sub_param) {
   const struct yac_param_struct *self =
     (const struct yac_param_struct *)param;
-  YAC_ASSERT(
-    name,
-    "ERROR(yac_param_struct_get_sub_by_name): "
-    "name is NULL");
-  YAC_ASSERT(
-    sub_param,
-    "ERROR(yac_param_struct_get_sub_by_name): "
-    "sub_param is NULL");
+  YAC_ASSERT(name, "name is NULL");
+  YAC_ASSERT(sub_param, "sub_param is NULL");
   int ret = 1;
   for (size_t i = 0; (i < self->subparam_count) && ret; ++i) {
     const char *subname =
@@ -83,10 +75,7 @@ static int yac_param_struct_get_sub_by_index(
   struct yac_param **sub_param) {
   struct yac_param_struct *self =
     (struct yac_param_struct *)param;
-  YAC_ASSERT(
-    sub_param,
-    "ERROR(yac_param_struct_get_sub_by_index): "
-    "sub_param is NULL");
+  YAC_ASSERT(sub_param, "sub_param is NULL");
   YAC_PARAM_ASSERT(
     idx < self->subparam_count,
     "idx %zu exceeds subparameter count (%zu) for parameter '%s'",
@@ -129,14 +118,9 @@ struct yac_param *yac_param_struct_new(
   const char *name,
   struct yac_param **subparams,
   size_t subparam_count) {
-  YAC_ASSERT(
-    name, "ERROR(yac_param_struct_new): name is NULL");
-  YAC_ASSERT(
-    name[0] != '\0',
-    "ERROR(yac_param_struct_new): name is empty string");
-  YAC_ASSERT(
-    (subparam_count == 0) || (subparams != NULL),
-    "ERROR(yac_param_struct_new): subparams is NULL");
+  YAC_ASSERT(name, "name is NULL");
+  YAC_ASSERT(name[0] != '\0', "name is empty string");
+  YAC_ASSERT((subparam_count == 0) || (subparams != NULL), "subparams is NULL");
   struct yac_param_struct *self = xmalloc(1 * sizeof(*self));
   self->vtable = &yac_param_struct_vtable;
   self->name = xstrdup(name);

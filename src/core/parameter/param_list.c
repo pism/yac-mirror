@@ -41,9 +41,7 @@ static int yac_param_list_get_sub_count(
   const struct yac_param *param, size_t *count) {
   const struct yac_param_list *self =
     (const struct yac_param_list *)param;
-  YAC_ASSERT(
-    count,
-    "ERROR(yac_param_list_get_sub_count): count is NULL");
+  YAC_ASSERT(count, "count is NULL");
   *count = self->size;
   return 0;
 }
@@ -53,10 +51,7 @@ static int yac_param_list_get_sub_by_index(
   struct yac_param **sub_param) {
   struct yac_param_list *self =
     (struct yac_param_list *)param;
-  YAC_ASSERT(
-    sub_param,
-    "ERROR(yac_param_list_get_sub_by_index): "
-    "sub_param is NULL");
+  YAC_ASSERT(sub_param, "sub_param is NULL");
   *sub_param = NULL;
   YAC_PARAM_ASSERT(
     idx < self->size,
@@ -71,9 +66,7 @@ static int yac_param_list_append(
   struct yac_param **sub_param) {
   struct yac_param_list *self =
     (struct yac_param_list *)param;
-  YAC_ASSERT(
-    sub_param,
-    "ERROR(yac_param_list_append): sub_param is NULL");
+  YAC_ASSERT(sub_param, "sub_param is NULL");
 
   void *new_element = NULL;
   struct yac_param *new_param = NULL;
@@ -143,22 +136,13 @@ struct yac_param * yac_param_list_new(
   yac_param_factory_ptr default_factory,
   yac_param_element_get_param_ptr element_get_param) {
 
+  YAC_ASSERT(name, "name is NULL");
   YAC_ASSERT(
-    name,
-    "ERROR(yac_param_list_new): name is NULL");
-  YAC_ASSERT(
-    name[0] != '\0',
-    "ERROR(yac_param_list_new): name is empty");
-  YAC_ASSERT(
-    list,
-    "ERROR(yac_param_list_new): list is NULL");
-  YAC_ASSERT(
-    default_factory,
-    "ERROR(yac_param_list_new): "
-    "default_factory is NULL");
+    name[0] != '\0', "name is empty");
+  YAC_ASSERT(list, "list is NULL");
+  YAC_ASSERT(default_factory, "default_factory is NULL");
   YAC_ASSERT(
     (element_get_param != NULL) || (*list == NULL),
-    "ERROR(yac_param_list_new): "
     "element_get_param is NULL, but *list is not NULL");
 
   struct yac_param_list *self =
@@ -178,10 +162,7 @@ struct yac_param * yac_param_list_new(
     self->params = xmalloc((n + 1) * sizeof(*self->params));
     for (size_t i = 0; i < n; ++i) {
       int ret = element_get_param(arr[i], &self->params[i]);
-      YAC_ASSERT(
-        ret == 0,
-        "ERROR(yac_param_list_new): "
-        "element_get_param failed for existing element");
+      YAC_ASSERT(ret == 0, "element_get_param failed for existing element");
     }
     self->params[n] = NULL;
   }

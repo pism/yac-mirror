@@ -444,7 +444,7 @@ static void utest_artificial_grids(MPI_Comm comm) {
   MPI_Comm_size(comm, &comm_size);
 
   YAC_ASSERT(
-    comm_size == 4, "ERROR(utest_artificial_grids): invalid comm_size");
+    comm_size == 4, "invalid comm_size");
 
   int is_tgt = comm_rank >= 2;
   double coordinates_x[2][5] = {{0.0,1.0,2.0,3.0,4.0}, {0.5,1.5,2.5,3.5,-1.0}};
@@ -687,7 +687,7 @@ static void utest_identical_grids(MPI_Comm comm) {
   MPI_Comm_size(comm, &comm_size);
 
   YAC_ASSERT(
-    comm_size == 4, "ERROR(utest_identical_grids): invalid comm_size");
+    comm_size == 4, "invalid comm_size");
 
   // Use the same artificial grid setup as utest_artificial_grids,
   // but only one grid
@@ -748,7 +748,7 @@ static void utest_dnn_search(MPI_Comm comm) {
   MPI_Comm_rank(comm, &comm_rank);
   MPI_Comm_size(comm, &comm_size);
 
-  YAC_ASSERT(comm_size == 2, "ERROR(utest_dnn_search): invalid comm_size");
+  YAC_ASSERT(comm_size == 2, "invalid comm_size");
 
   // Create a simple 4x3 regular grid
   // Grid spans from 0 to 4 degrees in longitude and
@@ -861,7 +861,7 @@ static void utest_degenerated_grids(MPI_Comm comm) {
   MPI_Comm_size(comm, &comm_size);
 
   YAC_ASSERT(
-    comm_size == 3, "ERROR(utest_degenerated_grids): invalid comm_size");
+    comm_size == 3, "invalid comm_size");
 
   int is_tgt = comm_rank == 2;
 
@@ -947,8 +947,7 @@ static void utest_single_proc_basic_grid_data(MPI_Comm comm) {
   MPI_Comm_size(comm, &comm_size);
 
   YAC_ASSERT(
-    comm_size,
-    "ERROR(utest_single_proc_basic_grid_data): wrong number of processes");
+    comm_size, "wrong number of processes");
 
   double coordinates_x[2][5] = {{0.0,1.0,2.0,3.0,4.0}, {0.5,1.5,2.5,3.5,-1.0}};
   double coordinates_y[2][4] = {{0.0,1.0,2.0,3.0}, {0.5,1.5,2.5,-1.0}};

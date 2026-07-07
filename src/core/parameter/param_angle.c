@@ -139,32 +139,26 @@ struct yac_param *yac_param_angle_new(
   const char *name, double *value_ptr, double default_value,
   double value_min, double value_max, int has_default, int is_defined) {
 
-  YAC_PARAM_CHECK_BASIC(
-    "yac_param_angle_new");
+  YAC_PARAM_CHECK_BASIC();
   YAC_ASSERT_F(
     is_defined || (!isnan(*value_ptr) && !isinf(*value_ptr)),
-    "ERROR(yac_param_angle_new): initial value (%g) is not "
-    "finite for parameter '%s'",
+    "initial value (%g) is not finite for parameter '%s'",
     *value_ptr, name);
   YAC_ASSERT_F(
     !isnan(value_min) && isfinite(value_min),
-    "ERROR(yac_param_angle_new): value_min (%g) is not "
-    "finite for parameter '%s'",
+    "value_min (%g) is not finite for parameter '%s'",
     value_min, name);
   YAC_ASSERT_F(
     !isnan(value_max) && isfinite(value_max),
-    "ERROR(yac_param_angle_new): value_max (%g) is not "
-    "finite for parameter '%s'",
+    "value_max (%g) is not finite for parameter '%s'",
     value_max, name);
   YAC_ASSERT_F(
     !has_default || (!isnan(default_value) && !isinf(default_value)),
-    "ERROR(yac_param_angle_new): default_value (%g) is not "
-    "finite for parameter '%s' (has_default is true)",
+    "default_value (%g) is not finite for parameter '%s' (has_default is true)",
     default_value, name);
   YAC_ASSERT_F(
     value_min <= value_max,
-    "ERROR(yac_param_angle_new): value_min (%g) is greater "
-    "than value_max (%g) for parameter '%s'",
+    "value_min (%g) is greater than value_max (%g) for parameter '%s'",
     value_min, value_max, name);
 
   if (has_default) default_value = yac_wrap_rad(default_value, name);

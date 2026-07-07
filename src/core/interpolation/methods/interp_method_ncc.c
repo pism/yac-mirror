@@ -85,9 +85,9 @@ static size_t do_search_ncc (struct interp_method * method,
 
   struct interp_method_ncc * method_ncc = (struct interp_method_ncc *)method;
 
-  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_ncc)
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
-  CHECK_SRC_FIELD_LOCATION_CELL(interp_grid, do_search_ncc)
+  CHECK_SRC_FIELD_LOCATION_CELL(interp_grid)
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));
@@ -411,8 +411,7 @@ static func_compute_weights select_compute_weight_routine(
 
   YAC_ASSERT(
     (weight_type == YAC_INTERP_NCC_AVG) ||
-    (weight_type == YAC_INTERP_NCC_DIST),
-    "ERROR(select_compute_weight_routine): invalid weight type")
+    (weight_type == YAC_INTERP_NCC_DIST), "invalid weight type")
 
   switch(weight_type) {
     case(YAC_INTERP_NCC_AVG):

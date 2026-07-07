@@ -83,8 +83,7 @@ void yac_dist_merge(
   unsigned char * arr_new = NULL;
   size_t len_new = 0;
 
-  YAC_ASSERT(
-    input_len < INT_MAX, "ERROR(yac_dist_merge): too many elements");
+  YAC_ASSERT(input_len < INT_MAX, "too many elements");
 
   // sort input data so that the processing order on all processes is identical
   if (idx)
@@ -100,8 +99,7 @@ void yac_dist_merge(
     size_t pack_size =
       get_pack_size(
         input_len, input, element_size, comm, vtable->get_pack_size);
-    YAC_ASSERT(
-      pack_size <= LONG_MAX, "ERROR(yac_dist_merge): packing size too big");
+    YAC_ASSERT(pack_size <= LONG_MAX, "packing size too big");
 
     // determine rank with most amount of data
     struct {

@@ -68,7 +68,7 @@ void yac_triangulate_cell(
 
   size_t num_corners = cell.num_corners;
 
-  YAC_ASSERT(num_corners >= 3, "ERROR(yac_triangulate_cell): number < 3")
+  YAC_ASSERT(num_corners >= 3, "number < 3")
 
   switch (num_corners) {
     case(3):
@@ -145,8 +145,7 @@ void yac_triangulate_cell_indices(
   size_t const * corner_indices, size_t num_corners, size_t start_corner,
   size_t (*triangle_indices)[3]) {
 
-  YAC_ASSERT(
-    num_corners >= 3, "ERROR(yac_triangulate_corner_indices): number < 3")
+  YAC_ASSERT(num_corners >= 3, "number < 3")
 
   switch (num_corners) {
     case(3):

@@ -21,7 +21,6 @@ void yac_couple_config_field_init(
 
   YAC_ASSERT(
     (name != NULL) && (name[0] != '\0'),
-    "ERROR(yac_couple_config_field_init): "
     "invalid name (NULL or empty string is not allowed)")
 
   field->name = xstrdup(name);
@@ -39,7 +38,6 @@ void yac_couple_config_field_set_timestep(
   YAC_ASSERT_F(
     (timestep == NULL) || (field->timestep == NULL) ||
     !strcmp(timestep, field->timestep),
-    "ERROR(yac_couple_config_field_set_timestep): "
     "timestep for field \"%s\" has already been set "
      "(\"%s\" != \"%s\")",
     field->name, timestep, field->timestep);
@@ -62,7 +60,6 @@ void yac_couple_config_field_set_collection_size(
     (collection_size == SIZE_MAX) ||
     (field->collection_size == SIZE_MAX) ||
     (collection_size == field->collection_size),
-    "ERROR(yac_couple_config_field_set_collection_size): "
     "collection size for field \"%s\" has already been set "
     "(\"%zu\" != \"%zu\")",
     field->name, collection_size, field->collection_size);
@@ -77,12 +74,10 @@ void yac_couple_config_set_field_metadata_value(
 
   YAC_ASSERT_F(
     metadata != NULL,
-    "ERROR(yac_couple_config_set_field_metadata_value): "
     "invalid metadata for field \"%s\" (NULL is not allowed)",
     field->name);
   YAC_ASSERT_F(
     (field->metadata == NULL) || (!strcmp(metadata, field->metadata)),
-    "ERROR(yac_couple_config_set_field_metadata_value): "
     "metadata for field \"%s\" has already been set "
     "(\"%s\" != \"%s\")",
     field->name, metadata, field->metadata);
@@ -105,7 +100,6 @@ double yac_couple_config_field_get_frac_mask_fallback_value(
 
   YAC_ASSERT_F(
     YAC_FRAC_MASK_VALUE_IS_SET(frac_mask_fallback_value),
-    "ERROR(yac_couple_config_field_get_frac_mask_fallback_value): "
     "no valid fractional mask fallback value defined"
     "(field: \"%s\", grid_idx: %zu)",
     field->name, field->grid_idx);
@@ -122,7 +116,6 @@ void yac_couple_config_field_set_frac_mask_fallback_value(
   YAC_ASSERT_F(
     !YAC_FRAC_MASK_VALUE_IS_VALID(old_value) ||
     !memcmp(&old_value, &value, sizeof(value)),
-    "ERROR(yac_couple_config_field_set_frac_mask_fallback_value): "
     "inconsistent fractional mask fallback value"
     "(old: %lf, new: %lf, field: \"%s\", grid_idx: %zu)",
     old_value, value, field->name, field->grid_idx);
@@ -142,10 +135,7 @@ static size_t yac_couple_config_field_get_pack_size(
   struct yac_couple_config_field * field =
     (struct yac_couple_config_field *)field_;
 
-  YAC_ASSERT(
-    field->grid_idx <= INT_MAX,
-    "ERROR(yac_couple_config_field_get_pack_size):"
-    "grid_idx is too big")
+  YAC_ASSERT(field->grid_idx <= INT_MAX, "grid_idx is too big")
 
   int int_pack_size;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
@@ -163,9 +153,7 @@ static void yac_couple_config_field_pack(
   struct yac_couple_config_field * field =
     (struct yac_couple_config_field *)field_;
 
-  YAC_ASSERT(
-    field->grid_idx <= INT_MAX,
-    "ERROR(yac_couple_config_field_pack): grid_idx is too big")
+  YAC_ASSERT(field->grid_idx <= INT_MAX, "grid_idx is too big")
 
   int grid_idx = (int)field->grid_idx;
 
@@ -189,9 +177,7 @@ static void yac_couple_config_field_unpack(
     MPI_Unpack(
       buffer, buffer_size, position, &grid_idx_int, 1, MPI_INT, comm), comm);
 
-  YAC_ASSERT(
-    grid_idx_int >= 0,
-    "ERROR(yac_couple_config_field_unpack): invalid number of grid_idx_int")
+  YAC_ASSERT(grid_idx_int >= 0, "invalid number of grid_idx_int")
 
   char * field_name = yac_string_unpack(buffer, buffer_size, position, comm);
   yac_couple_config_field_init(
@@ -205,9 +191,7 @@ static int yac_couple_config_field_compare(void const * a_, void const * b_) {
   int ret = (a->grid_idx > b->grid_idx) - (a->grid_idx < b->grid_idx);
   if (ret) return ret;
   YAC_ASSERT(
-    a->name != NULL && b->name != NULL,
-    "ERROR(yac_couple_config_field_compare): "
-    "invalid name (NULL is not allowed)");
+    a->name != NULL && b->name != NULL, "invalid name (NULL is not allowed)");
   return strcmp(a->name, b->name);
 }
 
@@ -235,16 +219,11 @@ static void yac_couple_config_field_merge(
     ((b != NULL) && (b->timestep != NULL))?(strlen(b->timestep) + 1):0;
   size_t metadata_len =
     ((b != NULL) && (b->metadata != NULL))?(strlen(b->metadata) + 1):0;
-  YAC_ASSERT(
-    timestep_len <= INT_MAX,
-    "ERROR(yac_couple_config_field_merge): timestep string too long");
-  YAC_ASSERT(
-    metadata_len <= INT_MAX,
-    "ERROR(yac_couple_config_field_merge): metadata string too long");
+  YAC_ASSERT(timestep_len <= INT_MAX, "timestep string too long");
+  YAC_ASSERT(metadata_len <= INT_MAX, "metadata string too long");
   YAC_ASSERT_F(
     (b == NULL) || (b->collection_size <= INT_MAX) ||
-    (b->collection_size == SIZE_MAX),
-    "ERROR(yac_couple_config_field_merge): invalid collection size \"%zu\"",
+    (b->collection_size == SIZE_MAX), "invalid collection size \"%zu\"",
     b->collection_size);
   data_pairs[TIMESTEP_IDX].len = (int)timestep_len;
   data_pairs[TIMESTEP_IDX].rank = rank;
@@ -280,7 +259,6 @@ static void yac_couple_config_field_merge(
     YAC_ASSERT_F(
       (b == NULL) || (b->timestep == NULL) ||
       !strcmp(b->timestep, timestep_buffer),
-      "ERROR(yac_couple_config_field_merge): "
       "inconsistent timestep definition (field: \"%s\", \"%s\" != \"%s\")",
       b->name, b->timestep, timestep_buffer);
 
@@ -305,7 +283,6 @@ static void yac_couple_config_field_merge(
     YAC_ASSERT_F(
       (b == NULL) || (b->metadata == NULL) ||
       !strcmp(b->metadata, metadata_buffer),
-      "ERROR(yac_couple_config_field_merge): "
       "inconsistent metadata definition (field: \"%s\", \"%s\" != \"%s\")",
       b->name, b->metadata, metadata_buffer);
 
@@ -334,7 +311,6 @@ static void yac_couple_config_field_merge(
       !memcmp(
         &b->frac_mask_fallback_value, &frac_mask_fallback_value,
         sizeof(frac_mask_fallback_value)),
-      "ERROR(yac_couple_config_field_merge): "
       "inconsistent fractional mask fallback value definition "
       "(%lf != %lf, field: \"%s\", grid_idx: %zu)",
       b->frac_mask_fallback_value, frac_mask_fallback_value,
@@ -352,7 +328,6 @@ static void yac_couple_config_field_merge(
     YAC_ASSERT_F(
       (b == NULL) || (b->collection_size == SIZE_MAX) ||
       (b->collection_size == (size_t)(data_pairs[COLLECTION_SIZE_IDX].len)),
-      "ERROR(yac_couple_config_field_merge): "
       "inconsistent collection size definition "
       "(\"%zu\" != \"%d\", field: \"%s\")",
       b->collection_size, data_pairs[COLLECTION_SIZE_IDX].len, b->name);

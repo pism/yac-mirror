@@ -123,9 +123,7 @@ void yac_compute_overlap_info (size_t N,
                                double (*overlap_barycenters)[3]) {
 
   YAC_ASSERT(
-    target_cell.num_corners > 2,
-    "ERROR(yac_compute_overlap_info): "
-    "target cell has too few corners")
+    target_cell.num_corners > 2, "target cell has too few corners")
 
   struct yac_grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
   enum yac_cell_type target_cell_type;
@@ -163,7 +161,6 @@ void yac_compute_overlap_info (size_t N,
               (overlap_barycenters[i][0] != 0.0) ||
               (overlap_barycenters[i][1] != 0.0) ||
               (overlap_barycenters[i][2] != 0.0),
-              "ERROR(yac_compute_overlap_info): "
               "overlap was computed, still barycenter is sphere origin");
             normalise_vector(overlap_barycenters[i]);
           }
@@ -180,8 +177,7 @@ void yac_compute_overlap_info (size_t N,
   // in order to also support other edge types, additional work would be
   // required
   YAC_ASSERT(
-    target_cell_type == YAC_GREAT_CIRCLE_CELL,
-    "ERROR(yac_compute_overlap_info): invalid target cell type")
+    target_cell_type == YAC_GREAT_CIRCLE_CELL, "invalid target cell type")
 
   // data structure to hold the triangles of the target cell
   struct yac_grid_cell target_partial_cell =
@@ -356,8 +352,7 @@ int yac_circle_compare(void const * a, void const * b) {
     ((circle_b->type == GREAT_CIRCLE) ||
      (circle_b->type == LON_CIRCLE) ||
      (circle_b->type == LAT_CIRCLE)/* ||
-     (circle_b->type == POINT)*/),
-    "ERROR(yac_circle_compare): unsupported circle type")
+     (circle_b->type == POINT)*/), "unsupported circle type")
 
   // put lat circles to the end
   int ret = (circle_a->type == LAT_CIRCLE) - (circle_b->type == LAT_CIRCLE);
@@ -436,8 +431,7 @@ void yac_circle_generate(
     YAC_ASSERT(
       (type == YAC_GREAT_CIRCLE_EDGE) ||
       (type == YAC_LON_CIRCLE_EDGE) ||
-      (type == YAC_LAT_CIRCLE_EDGE),
-      "ERROR(yac_circle_generate): invalid edge type")
+      (type == YAC_LAT_CIRCLE_EDGE), "invalid edge type")
 
     switch (type) {
       default:
@@ -477,8 +471,7 @@ int yac_circle_point_is_inside(
     (circle->type == GREAT_CIRCLE) ||
     (circle->type == LON_CIRCLE) ||
     (circle->type == LAT_CIRCLE)/* ||
-    (circle->type == POINT)*/,
-    "ERROR(yac_circle_point_is_inside): unsupported circle type")
+    (circle->type == POINT)*/, "unsupported circle type")
 
   switch (circle->type) {
     default:
@@ -515,8 +508,7 @@ int yac_circle_compare_distances(
     (circle->type == GREAT_CIRCLE) ||
     (circle->type == LON_CIRCLE) ||
     (circle->type == LAT_CIRCLE) ||
-    (circle->type == POINT),
-    "ERROR(yac_circle_compare_distances): invalid circle type")
+    (circle->type == POINT), "invalid circle type")
 
   double dist_a, dist_b;
   switch (circle->type) {
@@ -568,8 +560,7 @@ int yac_circle_contains_north_pole(struct yac_circle * circle) {
     (circle->type == GREAT_CIRCLE) ||
     (circle->type == LAT_CIRCLE) ||
     (circle->type == LON_CIRCLE),
-    "ERROR(yac_circle_contains_north_pole): circle type has to be either "
-    "GREAT_CIRCLE or LAT_CIRCLE")
+    "circle type has to be either GREAT_CIRCLE or LAT_CIRCLE")
 
   switch (circle->type) {
     default:
@@ -653,8 +644,7 @@ static void circle_clipping(
         // determine the intersections of the clipping circle with the cell
         // edge based on the circle intersections
         switch (num_circle_intersections) {
-          YAC_UNREACHABLE_DEFAULT(
-            "ERROR(circle_clipping): Unexpected number of intersections");
+          YAC_UNREACHABLE_DEFAULT("Unexpected number of intersections");
           // special case:
           case (-1): {
             YAC_UNREACHABLE("Unexpected case: both circles are on the same plane");
@@ -847,9 +837,7 @@ static void circle_clipping(
         num_edge_intersections = 0;
       }
 
-      YAC_ASSERT(
-        num_edge_intersections != -1,
-        "ERROR(circle_clipping): internal error");
+      YAC_ASSERT(num_edge_intersections != -1, "internal error");
 
       // here we know the number of intersections and their location and we
       // know the relation of the cell edge vertices to the clipping edge
@@ -1047,9 +1035,7 @@ static void point_list_clipping (
   for (size_t i = 0; i < nct; ++i, curr_tgt_point = curr_tgt_point->next)
     clipping_circles[i] = curr_tgt_point->edge_circle;
 
-  YAC_ASSERT(
-    source_list->start != NULL,
-    "ERROR(point_list_clipping): source cell without corners")
+  YAC_ASSERT(source_list->start != NULL, "source cell without corners")
 
   // count the number of edges in the source cell
   size_t ncs = 1;
@@ -1424,10 +1410,9 @@ void yac_cell_lat_clipping (size_t N,
         }
 
         YAC_ASSERT(
-          flag,
-          "ERROR(yac_cell_lat_clipping): Latitude bounds are within a cell "
-          "covering a pole, this is not supported. Increased grid resolution "
-          "or widen lat bounds may help.")
+          flag, "Latitude bounds are within a cell covering a pole, this is "
+          "not supported. Increased grid resolution or widen lat bounds may "
+          "help.")
       }
 
       circle_clipping(&cell_list, num_corners, lat_circles, num_lat_circles);
@@ -1465,8 +1450,7 @@ void yac_correct_weights ( size_t nSourceCells, double * weight ) {
 
 static int get_cell_points_ordering(struct yac_grid_cell cell) {
 
-  YAC_ASSERT(
-    cell.num_corners > 2, "ERROR(get_cell_points_ordering): invalid cell")
+  YAC_ASSERT(cell.num_corners > 2, "invalid cell")
 
   double edge_norm_vectors[cell.num_corners][3];
   double vertices[cell.num_corners][3];
@@ -1628,9 +1612,7 @@ static size_t generate_point_list(
 
   reset_point_list(list);
 
-  YAC_ASSERT(
-    cell.num_corners >= 2,
-    "ERROR(generate_point_list): too few corners in cell");
+  YAC_ASSERT(cell.num_corners >= 2, "too few corners in cell");
 
   struct point_list_element * curr = get_free_point_list_element(list);
 

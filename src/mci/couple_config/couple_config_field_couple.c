@@ -79,39 +79,30 @@ static void yac_couple_config_pack_field_couple(
 
   YAC_ASSERT(
     field_couple->source.component_idx <= INT_MAX,
-    "ERROR(yac_couple_config_pack_field_couple): "
     "source.component_idx bigger than INT_MAX")
   YAC_ASSERT(
     field_couple->source.field_idx <= INT_MAX,
-    "ERROR(yac_couple_config_pack_field_couple): "
     "source.field_idx bigger than INT_MAX")
   YAC_ASSERT(
     field_couple->target.component_idx <= INT_MAX,
-    "ERROR(yac_couple_config_pack_field_couple): "
     "target.component_idx bigger than INT_MAX")
   YAC_ASSERT(
     field_couple->target.field_idx <= INT_MAX,
-    "ERROR(yac_couple_config_pack_field_couple): "
     "target.field_idx bigger than INT_MAX")
   YAC_ASSERT(
     field_couple->mapping_on_source <= INT_MAX,
-    "ERROR(yac_couple_config_pack_field_couple): "
     "mapping_on_source bigger than INT_MAX")
   YAC_ASSERT(
     field_couple->coupling_period_operation <= INT_MAX,
-    "ERROR(yac_couple_config_pack_field_couple): "
     "coupling_period_operation bigger than INT_MAX")
   YAC_ASSERT(
     field_couple->enforce_write_weight_file <= INT_MAX,
-    "ERROR(yac_couple_config_pack_field_couple): "
     "enforce_write_weight_file bigger than INT_MAX")
   YAC_ASSERT(
     field_couple->weight_file_on_existing <= INT_MAX,
-    "ERROR(yac_couple_config_pack_field_couple): "
     "weight_file_on_existing bigger than INT_MAX")
   YAC_ASSERT(
     field_couple->num_src_mask_names <= INT_MAX,
-    "ERROR(yac_couple_config_pack_field_couple): "
     "num_src_mask_names bigger than INT_MAX")
 
   int ints[] = {
@@ -209,46 +200,16 @@ static void yac_couple_config_unpack_field_couple(
     MPI_Unpack(
       buffer, buffer_size, position, ints, 12, MPI_INT, comm), comm);
 
-  YAC_ASSERT(
-    ints[0] >= 0,
-    "ERROR(yac_couple_config_unpack_field_couple): "
-    "invalid source.component_idx")
-  YAC_ASSERT(
-    ints[1] >= 0,
-    "ERROR(yac_couple_config_unpack_field_couple): "
-    "invalid source.field_idx")
-  YAC_ASSERT(
-    ints[3] >= 0,
-    "ERROR(yac_couple_config_unpack_field_couple): "
-    "target.component_idx bigger than INT_MAX")
-  YAC_ASSERT(
-    ints[4] >= 0,
-    "ERROR(yac_couple_config_unpack_field_couple): "
-    "invalid target.field_idx")
-  YAC_ASSERT(
-    ints[6] >= 0,
-    "ERROR(yac_couple_config_unpack_field_couple): "
-    "invalid mapping_on_source")
-  YAC_ASSERT(
-    ints[7] >= 0,
-    "ERROR(yac_couple_config_unpack_field_couple): "
-    "invalid coupling_period_operation")
-  YAC_ASSERT(
-    ints[8] >= 0,
-    "ERROR(yac_couple_config_unpack_field_couple): "
-    "invalid enforce_write_weight_file")
-  YAC_ASSERT(
-    ints[9] >= 0,
-    "ERROR(yac_couple_config_unpack_field_couple): "
-    "invalid weight_file_on_existing")
-  YAC_ASSERT(
-    ints[10] >= 0,
-    "ERROR(yac_couple_config_unpack_field_couple): "
-    "invalid num_src_mask_names")
-  YAC_ASSERT(
-    (ints[11] == 0) || (ints[11] == 1),
-    "ERROR(yac_couple_config_unpack_field_couple): "
-    "invalid use_raw_exchange")
+  YAC_ASSERT(ints[0] >= 0, "invalid source.component_idx")
+  YAC_ASSERT(ints[1] >= 0, "invalid source.field_idx")
+  YAC_ASSERT(ints[3] >= 0, "invalid target.component_idx")
+  YAC_ASSERT(ints[4] >= 0, "invalid target.field_idx")
+  YAC_ASSERT(ints[6] >= 0, "invalid mapping_on_source")
+  YAC_ASSERT(ints[7] >= 0, "invalid coupling_period_operation")
+  YAC_ASSERT(ints[8] >= 0, "invalid enforce_write_weight_file")
+  YAC_ASSERT(ints[9] >= 0, "invalid weight_file_on_existing")
+  YAC_ASSERT(ints[10] >= 0, "invalid num_src_mask_names")
+  YAC_ASSERT((ints[11] == 0) || (ints[11] == 1), "invalid use_raw_exchange")
 
   field_couple->source.component_idx = (size_t)(ints[0]);
   field_couple->source.field_idx = (size_t)(ints[1]);
@@ -338,107 +299,87 @@ void yac_couple_config_field_couple_merge(
 
   YAC_ASSERT_F(
     (a->source.lag == b->source.lag),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent source lag (%d != %d)", a->source.lag, b->source.lag)
   YAC_ASSERT_F(
     (a->target.lag == b->target.lag),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent target lag (%d != %d)", a->target.lag, b->target.lag)
   YAC_ASSERT_F(
     (a->mapping_on_source == b->mapping_on_source),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent mapping side (%d != %d)",
     a->mapping_on_source, b->mapping_on_source)
   YAC_ASSERT(
     !yac_interp_stack_config_compare(a->interp_stack, b->interp_stack),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent interpolation stack")
   YAC_ASSERT_F(
     a->coupling_period_operation == b->coupling_period_operation,
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent coupling period operation (%d != %d)",
     (int)(a->coupling_period_operation), (int)(b->coupling_period_operation))
   YAC_ASSERT_F(
     !strcmp(a->coupling_period, b->coupling_period),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent coupling period (%s != %s)",
     a->coupling_period, b->coupling_period)
   YAC_ASSERT_F(
     a->enforce_write_weight_file == b->enforce_write_weight_file,
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent definition of enforce_write_weight_file (%d != %d)",
     a->enforce_write_weight_file, b->enforce_write_weight_file)
   YAC_ASSERT_F(
     !a->enforce_write_weight_file ||
     !strcmp(a->weight_file_name, b->weight_file_name),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent weight_file_name (%s != %s)",
     a->weight_file_name, b->weight_file_name)
   YAC_ASSERT_F(
     !a->enforce_write_weight_file ||
     (a->weight_file_on_existing == b->weight_file_on_existing),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent weight_file_on_existing (%d != %d)",
     (int)(a->weight_file_on_existing), (int)(b->weight_file_on_existing))
   YAC_ASSERT_F(
     a->scale_factor == b->scale_factor,
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent scale factor (%lf != %lf)",
     a->scale_factor, b->scale_factor)
   YAC_ASSERT_F(
     a->scale_summand == b->scale_summand,
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent scale summand (%lf != %lf)",
     a->scale_summand, b->scale_summand)
   YAC_ASSERT_F(
     a->num_src_mask_names == b->num_src_mask_names,
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent number of source mask names (%zu != %zu)",
     a->num_src_mask_names, b->num_src_mask_names)
   YAC_ASSERT_F(
     (a->src_mask_names != NULL) == (b->src_mask_names != NULL),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent availability of source mask names (%s != %s)",
     (a->src_mask_names != NULL)?"TRUE":"FALSE",
     (b->src_mask_names != NULL)?"TRUE":"FALSE")
   for (size_t i = 0; i < a->num_src_mask_names; ++i)
     YAC_ASSERT_F(
       !strcmp(a->src_mask_names[i], b->src_mask_names[i]),
-      "ERROR(yac_couple_config_field_couple_merge): "
       "inconsistent source mask names at index %zu (\"%s\" != \"%s\")",
       i, a->src_mask_names[i], b->src_mask_names[i])
   YAC_ASSERT_F(
     (a->tgt_mask_name != NULL) == (b->tgt_mask_name != NULL),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent availability of target mask name (%s != %s)",
     (a->tgt_mask_name != NULL)?"TRUE":"FALSE",
     (b->tgt_mask_name != NULL)?"TRUE":"FALSE")
   YAC_ASSERT_F(
     (a->tgt_mask_name == NULL) ||
     !strcmp(a->tgt_mask_name, b->tgt_mask_name),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent target mask name (\"%s\" != \"%s\")",
     a->tgt_mask_name, b->tgt_mask_name)
   YAC_ASSERT_F(
     (a->yaxt_exchanger_name != NULL) == (b->yaxt_exchanger_name != NULL),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent availability of yaxt exchanger name (%s != %s)",
     (a->yaxt_exchanger_name != NULL)?"TRUE":"FALSE",
     (b->yaxt_exchanger_name != NULL)?"TRUE":"FALSE")
   YAC_ASSERT_F(
     (a->yaxt_exchanger_name == NULL) ||
     !strcmp(a->yaxt_exchanger_name, b->yaxt_exchanger_name),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent yaxt exchanger name (\"%s\" != \"%s\")",
     a->yaxt_exchanger_name, b->yaxt_exchanger_name)
   YAC_ASSERT(
     !yac_collection_selection_compare(
       a->collection_selection, b->collection_selection),
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent collection selection definition")
   YAC_ASSERT_F(
     a->use_raw_exchange == b->use_raw_exchange,
-    "ERROR(yac_couple_config_field_couple_merge): "
     "inconsistent definition of use_raw_exchange (%d != %d)",
     a->use_raw_exchange, b->use_raw_exchange)
 }

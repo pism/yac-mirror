@@ -102,8 +102,7 @@ static int yac_param_str_get_scalar(
   const struct yac_param *param, char *buf, size_t buflen) {
   const struct yac_param_str *self =
     (const struct yac_param_str *)param;
-  YAC_ASSERT(
-    buf, "ERROR(yac_param_str_get_scalar): buf is NULL");
+  YAC_ASSERT(buf, "buf is NULL");
 
   // Check if value is defined (either has default or has been set)
   YAC_PARAM_ASSERT(
@@ -169,37 +168,29 @@ struct yac_param *yac_param_str_new(
   int allow_NULL, int allow_empty, size_t max_str_len, int has_default,
   int is_defined) {
 
-  YAC_PARAM_CHECK_BASIC(
-    "yac_param_str_new");
+  YAC_PARAM_CHECK_BASIC();
   YAC_ASSERT_F(
     !has_default || (allow_NULL || default_value),
-    "ERROR(yac_param_str_new): "
-    "default_value is NULL but allow_NULL is false for parameter '%s'",
-    name);
+    "default_value is NULL but allow_NULL is false for parameter '%s'", name);
   YAC_ASSERT_F(
     !has_default || !default_value || allow_empty ||
     (strlen(default_value) > 0),
-    "ERROR(yac_param_str_new): "
     "default_value is empty but allow_empty is false for parameter '%s'",
     name);
   YAC_ASSERT_F(
     !has_default || !default_value || (strlen(default_value) <= max_str_len),
-    "ERROR(yac_param_str_new): "
     "default_value length %zu exceeds max_str_len %zu for parameter '%s'",
     default_value ? strlen(default_value) : 0, max_str_len, name);
   YAC_ASSERT_F(
     !is_defined || *value_ptr || allow_NULL,
-    "ERROR(yac_param_str_new): "
     "initial value is NULL but allow_NULL is false for parameter '%s'",
     name);
   YAC_ASSERT_F(
     !is_defined || !*value_ptr || allow_empty || ((*value_ptr)[0] != '\0'),
-    "ERROR(yac_param_str_new): "
     "initial value is empty but allow_empty is false for parameter '%s'",
     name);
   YAC_ASSERT_F(
     !is_defined || !*value_ptr || (strlen(*value_ptr) <= max_str_len),
-    "ERROR(yac_param_str_new): "
     "initial value length %zu exceeds max_str_len %zu for parameter '%s'",
     (is_defined && *value_ptr) ? strlen(*value_ptr) : 0, max_str_len, name);
   struct yac_param_str *self = xmalloc(1 * sizeof(*self));

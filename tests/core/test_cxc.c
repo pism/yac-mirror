@@ -168,8 +168,7 @@ void get_edge_middle_point(
   YAC_ASSERT(
     (edge_type == YAC_GREAT_CIRCLE_EDGE) ||
     (edge_type == YAC_LON_CIRCLE_EDGE) ||
-    (edge_type == YAC_LAT_CIRCLE_EDGE),
-    "ERROR(get_edge_middle_point): invalid edge_type")
+    (edge_type == YAC_LAT_CIRCLE_EDGE), "invalid edge_type")
 
   switch (edge_type) {
     default:

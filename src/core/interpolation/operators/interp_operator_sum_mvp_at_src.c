@@ -309,7 +309,6 @@ struct yac_interp_operator * yac_interp_operator_sum_mvp_at_src_new(
   for (size_t i = 0; i < total_num_src; ++i) {
     YAC_ASSERT_F(
       (src_field_idx[i] == SIZE_MAX) || (src_field_idx[i] < num_src_fields),
-      "ERROR(yac_interp_operator_sum_mvp_at_src_new): "
       "invalid src_field_idx value "
       "(has to be either SIZE_MAX or < num_src_fields(= %zu))"
       "src_field_idx[%zu] = %zu", num_src_fields, i, src_field_idx[i]);
@@ -371,7 +370,7 @@ static void yac_interp_operator_sum_mvp_at_src_execute(
   if (sum_mvp_at_src->is_source) {
 
     int with_frac_mask = sum_mvp_at_src->with_frac_mask;
-    CHECK_WITH_FRAC_MASK("yac_interp_operator_sum_mvp_at_src_execute")
+    CHECK_WITH_FRAC_MASK()
 
     size_t collection_size =
       yac_collection_selection_get_collection_size(
@@ -484,7 +483,7 @@ static void yac_interp_operator_sum_mvp_at_src_execute_put(
       "yac_interp_operator_sum_mvp_at_src_execute_put");
 
   int with_frac_mask = sum_mvp_at_src->with_frac_mask;
-  CHECK_WITH_FRAC_MASK("yac_interp_operator_sum_mvp_at_src_execute_put")
+  CHECK_WITH_FRAC_MASK()
 
   size_t collection_size =
     yac_collection_selection_get_collection_size(

@@ -31,14 +31,12 @@ struct yac_point_selection * yac_point_selection_bnd_circle_new(
 
   YAC_ASSERT_F(
     (center_lat >= - M_PI_2) && (center_lat <= M_PI_2),
-    "ERROR(yac_point_selection_bnd_circle_new): "
     "invalid latitude for bounding circle center (%lf) "
-    "(has to be in the range of [-M_PI_2;M_PI_2])", center_lat);
+    "(has to be in the range of [-M_PI_2;M_PI_2])",  center_lat);
   YAC_ASSERT_F(
     (inc_angle >= 0.0) && (inc_angle < M_PI),
-    "ERROR(yac_point_selection_bnd_circle_new): "
     "invalid angle for bounding circle (%lf) "
-    "(has to be in the range of [0;M_PI[)", inc_angle);
+    "(has to be in the range of [0;M_PI[)",  inc_angle);
 
   struct yac_point_selection * point_select =
     xmalloc(1 * sizeof(*point_select));
@@ -59,8 +57,7 @@ struct yac_point_selection * yac_point_selection_copy(
 
   struct yac_point_selection * point_select_copy;
   switch (type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_point_selection_copy): invalid point selection type");
+    YAC_UNREACHABLE_DEFAULT("invalid point selection type");
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
       point_select_copy = NULL;
       break;
@@ -92,8 +89,7 @@ size_t yac_point_selection_get_pack_size(
   size_t pack_size = int_pack_size; // type
 
   switch (type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_point_selection_get_pack_size): invalid point selection type");
+    YAC_UNREACHABLE_DEFAULT("invalid point selection type");
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
@@ -122,8 +118,7 @@ void yac_point_selection_pack(
     MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
 
   switch (type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_point_selection_pack): invalid point selection type");
+    YAC_UNREACHABLE_DEFAULT("invalid point selection type");
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
@@ -154,8 +149,7 @@ struct yac_point_selection * yac_point_selection_unpack(
   struct yac_point_selection * point_select;
 
   switch (type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_point_selection_unpack): invalid point selection type");
+    YAC_UNREACHABLE_DEFAULT("invalid point selection type");
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
       point_select = NULL;
       break;
@@ -193,8 +187,7 @@ int yac_point_selection_compare(
   if (!ret) {
 
     switch (type_a) {
-      YAC_UNREACHABLE_DEFAULT(
-        "ERROR(yac_point_selection_compare): invalid point selection type");
+      YAC_UNREACHABLE_DEFAULT("invalid point selection type");
       case(YAC_POINT_SELECTION_TYPE_EMPTY):
         ret = 0;
         break;
@@ -260,8 +253,7 @@ void yac_point_selection_apply(
     yac_point_selection_get_type(point_select);
 
   switch (type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_point_selection_apply): invalid point selection type");
+    YAC_UNREACHABLE_DEFAULT("invalid point selection type");
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
       *num_selected_points = 0;
       break;
@@ -316,9 +308,7 @@ void yac_point_selection_bnd_circle_get_config(
 
   YAC_ASSERT(
     yac_point_selection_get_type(point_selection) ==
-    YAC_POINT_SELECTION_TYPE_BND_CIRCLE,
-    "ERROR(yac_point_selection_bnd_circle_get_config): "
-    "invalid point selection type");
+    YAC_POINT_SELECTION_TYPE_BND_CIRCLE, "invalid point selection type");
 
   *center_lon = point_selection->data.bnd_circle.center_lon;
   *center_lat = point_selection->data.bnd_circle.center_lat;
@@ -334,8 +324,7 @@ static struct yac_param * point_selection_build_param(
   struct yac_param * param = NULL;
 
   switch (type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(point_selection_build_param): invalid point selection type");
+    YAC_UNREACHABLE_DEFAULT("invalid point selection type");
     case(YAC_POINT_SELECTION_TYPE_EMPTY):
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
@@ -397,15 +386,9 @@ static int point_selection_get_param_factory(
   char const * name, void ** obj,
   struct yac_param ** param, int * is_default) {
 
-  YAC_ASSERT(
-    obj,
-    "ERROR(point_selection_get_param_factory): obj is NULL");
-  YAC_ASSERT(
-    param,
-    "ERROR(point_selection_get_param_factory): param is NULL");
-  YAC_ASSERT(
-    is_default,
-    "ERROR(point_selection_get_param_factory): is_default is NULL");
+  YAC_ASSERT(obj, "obj is NULL");
+  YAC_ASSERT(param, "param is NULL");
+  YAC_ASSERT(is_default, "is_default is NULL");
 
   *param = NULL;
   *is_default = 0;
@@ -414,9 +397,7 @@ static int point_selection_get_param_factory(
     (struct yac_point_selection **)obj;
 
   YAC_ASSERT(
-    (*point_selection_ptr == NULL),
-    "ERROR(point_selection_get_param_factory): "
-    "point_selection pointer is not NULL");
+    (*point_selection_ptr == NULL), "point_selection pointer is not NULL");
 
   DEF_NAME_TYPE_PAIRS(
     type_table,
@@ -429,15 +410,12 @@ static int point_selection_get_param_factory(
       yac_name_type_pair_get_type(type_table, type_table_size, name);
 
   YAC_PARAM_ASSERT(
-    type != INT_MAX,
-    "ERROR(point_selection_get_param_factory): "
-    "invalid point selection type \"%s\"", name);
+    type != INT_MAX, "invalid point selection type \"%s\"", name);
 
   struct yac_point_selection * point_selection = NULL;
 
   switch (type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(point_selection_get_param_factory): invalid point selection type");
+    YAC_UNREACHABLE_DEFAULT("invalid point selection type");
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
 
       double const center_lon_default = 0.0;
@@ -462,15 +440,9 @@ static int point_selection_get_param_factory(
 struct yac_param * yac_point_selection_get_param(
   char const * param_name, struct yac_point_selection ** point_selection) {
 
-  YAC_ASSERT(
-    param_name != NULL,
-    "ERROR(yac_point_selection_get_param): param_name is NULL");
-  YAC_ASSERT(
-    param_name[0] != '\0',
-    "ERROR(yac_point_selection_get_param): param_name is empty");
-  YAC_ASSERT(
-    point_selection,
-    "ERROR(yac_point_selection_get_param): point_selection is NULL");
+  YAC_ASSERT(param_name != NULL, "param_name is NULL");
+  YAC_ASSERT(param_name[0] != '\0', "param_name is empty");
+  YAC_ASSERT(point_selection, "point_selection is NULL");
 
   return
     yac_param_oneof_new(

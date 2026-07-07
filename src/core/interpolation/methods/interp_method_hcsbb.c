@@ -219,8 +219,7 @@ static void compute_sb_coords(
   YAC_ASSERT_F(
     !LAPACKE_dgesv(
       LAPACK_COL_MAJOR, n, nrhs, &A[0][0], lda, ipiv, sb_coords, ldx),
-    "ERROR(%s::compute_sb_coords): "
-    "internal error (could not solve linear 3x3 system)\n"
+    "(called from %s) internal error (could not solve linear 3x3 system)\n"
     "(vector:    (% .6e;% .6e;% .6e)\n"
     " triangle: ((% .6e;% .6e;% .6e),\n"
     "            (% .6e;% .6e;% .6e),\n"
@@ -352,16 +351,13 @@ static void get_unique_interp_data(
   tgt_point_data -= num_edges + num_triangles;
   for (size_t i = 0, j = 0; i < num_edges; ++i, ++tgt_point_data) {
     while (compare_2_size_t(edge_vertices[j], tgt_point_data->src_points)) ++j;
-    YAC_ASSERT(
-      j < *num_unique_edges, "ERROR(get_unique_interp_data): edge ids missmatch")
+    YAC_ASSERT(j < *num_unique_edges, "edge ids missmatch")
     tgt_point_data->interp_data.idx = j;
   }
   for (size_t i = 0, j = 0; i < num_triangles; ++i, ++tgt_point_data) {
     while (compare_3_size_t(triangle_vertices[j], tgt_point_data->src_points))
       ++j;
-    YAC_ASSERT(
-      j < *num_unique_triangles,
-      "ERROR(get_unique_interp_data): triangle ids missmatch")
+    YAC_ASSERT(j < *num_unique_triangles, "triangle ids missmatch")
     tgt_point_data->interp_data.idx = j;
   }
   free(triangle_vertices);
@@ -982,8 +978,7 @@ static size_t get_max_num_weights(
   YAC_ASSERT(
     (tgt_point_data->type_flag == ON_VERTEX) ||
     (tgt_point_data->type_flag == ON_EDGE) ||
-    (tgt_point_data->type_flag == ON_TRIANGLE),
-    "ERROR(get_max_num_weights): invalid type_flag")
+    (tgt_point_data->type_flag == ON_TRIANGLE), "invalid type_flag")
   switch(tgt_point_data->type_flag) {
 
     case (ON_VERTEX):
@@ -1167,8 +1162,7 @@ static void compute_hcsbb_weights(
   YAC_ASSERT(
     (tgt_point_data->type_flag == ON_VERTEX) ||
     (tgt_point_data->type_flag == ON_EDGE) ||
-    (tgt_point_data->type_flag == ON_TRIANGLE),
-    "ERROR(compute_hcsbb_weights): invalid type_flag")
+    (tgt_point_data->type_flag == ON_TRIANGLE), "invalid type_flag")
 
   switch(tgt_point_data->type_flag) {
 
@@ -1977,7 +1971,7 @@ static struct tgt_point_search_data * init_tgt_point_data (
     int successfull;
     YAC_ASSERT(
       (src_location == YAC_LOC_CORNER) || (src_location == YAC_LOC_CELL),
-      "ERROR(init_tgt_point_search_data): invalid source location")
+      "invalid source location")
     if (src_location == YAC_LOC_CORNER) {
       successfull =
         get_matching_vertex_triangle(
@@ -2108,9 +2102,9 @@ static size_t do_search_hcsbb (struct interp_method * method,
 
   UNUSED(method);
 
-  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_hcsbb)
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
-  CHECK_SRC_FIELD_LOCATION_CORNER_OR_CELL(interp_grid, do_search_hcsbb)
+  CHECK_SRC_FIELD_LOCATION_CORNER_OR_CELL(interp_grid)
 
   // get coordinates of target points
   yac_coordinate_pointer tgt_coords = xmalloc(count * sizeof(*tgt_coords));

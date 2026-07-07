@@ -254,7 +254,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   yac_nc_inq_dimid(ncid, "num_wgts", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_wgts));
   YAC_ASSERT(
-    num_wgts == 1, "ERROR(check_weight_file): test only supports num_wgts == 1")
+    num_wgts == 1, "test only supports num_wgts == 1")
 
   // global attributes
   size_t str_version_len;
@@ -280,7 +280,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
     contains_fixed_dst ||
     ((strlen("FALSE") == str_fixed_len) &&
      !strncmp("FALSE", str_fixed, str_fixed_len)),
-    "ERROR(check_weight_file): invalid global attribute contains_fixed_dst")
+     "invalid global attribute contains_fixed_dst")
 
   char * src_grid_name, * tgt_grid_name;
   size_t src_grid_name_len = 0, tgt_grid_name_len = 0;
@@ -310,7 +310,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
     contains_links ||
     ((strlen("FALSE") == str_link_len) &&
      !strncmp("FALSE", str_link, str_link_len)),
-    "ERROR(check_weight_file): invalid global attribute contains_links")
+     "invalid global attribute contains_links")
   free(str_link);
 
   // get number of links from file
@@ -318,7 +318,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   if (contains_links) {
     yac_nc_inq_dimid(ncid, "num_links", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_links));
-    YAC_ASSERT(num_links != 0, "ERROR(check_weight_file): no links defined")
+    YAC_ASSERT(num_links != 0, "no links defined")
   }
   if (ref_num_links != num_links)
     PUT_ERR("wrong number of links in weight file\n");
@@ -329,7 +329,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
     yac_nc_inq_dimid(ncid, "num_src_fields", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_src_fields));
     YAC_ASSERT(
-      num_src_fields != 0, "ERROR(check_weight_file): no source fields")
+      num_src_fields != 0, "no source fields")
     if (ref_num_src_fields != num_src_fields)
       PUT_ERR("wrong number of source fields in weight file\n");
   }
@@ -339,8 +339,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   yac_nc_inq_dimid(ncid, "max_loc_str_len", &dimid);
   YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &max_loc_str_len));
   YAC_ASSERT(
-    max_loc_str_len == YAC_MAX_LOC_STR_LEN,
-    "ERROR(check_weight_file): wrong max location string length")
+    max_loc_str_len == YAC_MAX_LOC_STR_LEN, "wrong max location string length")
 
   size_t num_fixed_values = 0;
   size_t num_fixed_tgt = 0;

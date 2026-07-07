@@ -23,8 +23,7 @@ static size_t check_dimension(int ncid, int varids[2]) {
     int ndims;
     YAC_HANDLE_ERROR(nc_inq_varndims(ncid, varids[i], &ndims));
     YAC_ASSERT(
-      ndims == 1,
-      "ERROR(check_dimension): coordinate array has more than one dimension")
+      ndims == 1, "coordinate array has more than one dimension")
   }
 
   int dimids[2];
@@ -33,7 +32,6 @@ static size_t check_dimension(int ncid, int varids[2]) {
 
   YAC_ASSERT(
     dimids[0] == dimids[1],
-    "ERROR(check_dimension): "
     "lon lat coordinate arrays have differing dimensions")
 
   size_t dimlen;
@@ -62,15 +60,13 @@ int yac_check_coord_units(int ncid, int varid) {
     YAC_HANDLE_ERROR(status);
     // if the attribute is not a string or too long
     YAC_ASSERT(
-      (att_type == NC_CHAR) && (att_len <= 8),
-      "ERROR(yac_check_coord_units): invalid units type or len")
+      (att_type == NC_CHAR) && (att_len <= 8), "invalid units type or len")
     char units[8];
     memset(units, 0, 8 * sizeof(units[0]));
     YAC_HANDLE_ERROR(nc_get_att_text(ncid, varid, "units", units));
     is_degree = !strcmp(units, "degree");
     YAC_ASSERT(
-      is_degree || !strcmp(units, "radian"),
-      "ERROR(yac_check_coord_units): unsupported units type")
+      is_degree || !strcmp(units, "radian"), "unsupported units type")
   }
   return is_degree;
 #endif

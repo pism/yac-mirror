@@ -10,7 +10,6 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_reg2d_common(
 
   YAC_ASSERT(
     !cyclic[1],
-    "ERROR(yac_generate_basic_grid_data_reg2d_common): "
     "grids that are cyclic in the y direction are not yet supported")
 
   size_t num_cells_2d[2] =

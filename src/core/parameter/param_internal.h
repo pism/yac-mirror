@@ -169,11 +169,11 @@ double yac_deg_to_rad(double deg, char const * param_name);
  */
 double yac_rad_to_deg(double rad, char const * param_name);
 
-#define YAC_PARAM_CHECK_BASIC(CALLER) \
-  YAC_ASSERT(name, "ERROR(" CALLER "): name is NULL"); \
-  YAC_ASSERT(name[0] != '\0', "ERROR(" CALLER "): name is empty string"); \
+#define YAC_PARAM_CHECK_BASIC() \
+  YAC_ASSERT(name, "name is NULL"); \
+  YAC_ASSERT(name[0] != '\0', "name is empty string"); \
   YAC_ASSERT_F( \
-    value_ptr, "ERROR(" CALLER "): value_ptr is NULL for parameter '%s'", name);
+    value_ptr, "value_ptr is NULL for parameter '%s'", name);
 
 #define ERROR_BUF_SIZE (256)
 

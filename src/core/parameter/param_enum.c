@@ -80,9 +80,7 @@ static int yac_param_enum_get_scalar_int(
   const struct yac_param *param, int *value) {
   const struct yac_param_enum *self =
     (const struct yac_param_enum *)param;
-  YAC_ASSERT(
-    value,
-    "ERROR(yac_param_enum_get_scalar_int): value is NULL");
+  YAC_ASSERT(value, "value is NULL");
   YAC_PARAM_ASSERT(
     self->has_default || self->is_defined,
     "value for parameter '%s' is undefined, user must set it first",
@@ -103,11 +101,8 @@ static int yac_param_enum_get_scalar(
   const char *name =
     yac_name_type_pair_get_name(self->enum_table, self->enum_table_size, value);
   YAC_ASSERT_F(
-    name,
-    "ERROR(yac_param_enum_get_scalar): "
-    "value %d is not a valid enum for parameter '%s'", value, self->name);
-  YAC_ASSERT(
-    buf, "ERROR(yac_param_enum_get_scalar): buf is NULL");
+    name, "value %d is not a valid enum for parameter '%s'", value, self->name);
+  YAC_ASSERT(buf, "buf is NULL");
   int n = snprintf(buf, buflen, "%s", name);
   YAC_PARAM_ASSERT(
     (n >= 0) && ((size_t)n < buflen),
@@ -146,25 +141,18 @@ struct yac_param *yac_param_enum_new(
   struct yac_name_type_pair const *enum_table, size_t enum_table_size,
   int has_default, int is_defined) {
 
-  YAC_PARAM_CHECK_BASIC(
-    "yac_param_enum_new");
-  YAC_ASSERT(
-    enum_table,
-    "ERROR(yac_param_enum_new): enum_table is NULL");
-  YAC_ASSERT(
-    enum_table_size > 0,
-    "ERROR(yac_param_enum_new): enum_table_size is 0");
+  YAC_PARAM_CHECK_BASIC();
+  YAC_ASSERT(enum_table, "enum_table is NULL");
+  YAC_ASSERT(enum_table_size > 0, "enum_table_size is 0");
   YAC_ASSERT_F(
     !has_default ||
     yac_name_type_pair_get_name(
       enum_table, enum_table_size, default_value),
-    "ERROR(yac_param_enum_new): "
     "default_value %d is not valid enum of parameter '%s'",
     default_value, name);
   YAC_ASSERT_F(
     !is_defined ||
     yac_name_type_pair_get_name(enum_table, enum_table_size, *value_ptr),
-    "ERROR(yac_param_enum_new): "
     "initial value %d is not valid enum of parameter '%s'",
     *value_ptr, name);
   struct yac_param_enum *self = xmalloc(1 * sizeof(*self));

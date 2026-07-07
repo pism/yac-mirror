@@ -141,9 +141,7 @@ static double lat_edge_correction_(
   double const tol = 1e-8;
 
   YAC_ASSERT(
-    fabs(a[2]-b[2]) <= tol,
-    "ERROR(lat_edge_correction_): "
-    "latitude of both corners is not identical")
+    fabs(a[2]-b[2]) <= tol, "latitude of both corners is not identical")
 
   double h = fabs(a[2]);
 

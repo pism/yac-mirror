@@ -4046,7 +4046,6 @@ int get_logical_attribute(int ncid, char const * attribute_name) {
     attribute ||
     ((strlen("FALSE") == attlen) &&
     !strncmp("FALSE", att_text, attlen)),
-    "ERROR(get_logical_attribute): "
     " invalid global %s value %s", attribute_name, att_text);
 
   return attribute;

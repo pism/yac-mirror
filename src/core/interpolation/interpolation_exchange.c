@@ -54,8 +54,7 @@ static Xt_redist combine_redists(
     int redists_are_null = redists[0] == NULL;
     for (size_t i = 1; i < num_redists; ++i)
       YAC_ASSERT(
-        redists_are_null == (redists[i] == NULL),
-        "ERROR(combine_redists): invalid argument")
+        redists_are_null == (redists[i] == NULL), "invalid argument")
     if (redists_are_null) return NULL;
   } else {
     return NULL;
@@ -86,12 +85,11 @@ static Xt_redist combine_redists(
 
 static void do_empty_exchange(
   struct yac_interpolation_exchange * exchange, int is_put,
-  char const * routine_name) {
+  char const * routine) {
 
-  YAC_ASSERT_F(
-    exchange->empty_state != EXCHANGE_INVALID,
-    "ERROR(%s): state of exchange \"%s\" is inconsistent",
-    routine_name, exchange->name);
+  YAC_ASSERT_F_FUNC(
+    exchange->empty_state != EXCHANGE_INVALID, routine,
+    "state of exchange \"%s\" is inconsistent", exchange->name);
 
   if (exchange->empty_state == EXCHANGE_UNSET)
     exchange->empty_state =
@@ -180,17 +178,17 @@ int yac_interpolation_exchange_is_target(
 }
 
 void yac_interpolation_exchange_wait(
-  struct yac_interpolation_exchange * exchange, char const * routine_name) {
+  struct yac_interpolation_exchange * exchange, char const * routine) {
 
   // ensure that the exchange is not in waiting state
-  YAC_ASSERT_F(
-    exchange->state != EXCHANGE_WAIT_PUT, "ERROR(%s): "
+  YAC_ASSERT_F_FUNC(
+    exchange->state != EXCHANGE_WAIT_PUT, routine,
     "the \"%s\"-exchange is currently in wait state (are you missing a get?)",
-    routine_name, exchange->name);
-  YAC_ASSERT_F(
-    exchange->state != EXCHANGE_WAIT_GET, "ERROR(%s): "
+    exchange->name);
+  YAC_ASSERT_F_FUNC(
+    exchange->state != EXCHANGE_WAIT_GET, routine,
     "the \"%s\"-exchange is currently in wait state (are you missing a put?)",
-    routine_name, exchange->name);
+    exchange->name);
 
   // if a previous put has not yet been completed
   if (exchange->state == EXCHANGE_ACTIVE) {
@@ -200,14 +198,13 @@ void yac_interpolation_exchange_wait(
 }
 
 enum YAC_INTERP_EXCH_TEST_STATUS yac_interpolation_exchange_put_test(
-  struct yac_interpolation_exchange * exchange, char const * routine_name) {
+  struct yac_interpolation_exchange * exchange, char const * routine) {
 
-  YAC_ASSERT_F(
+  YAC_ASSERT_FUNC(
     (exchange->state == EXCHANGE_IDLE) ||
     (exchange->state == EXCHANGE_WAIT_PUT) ||
     (exchange->state == EXCHANGE_WAIT_GET) ||
-    (exchange->state == EXCHANGE_ACTIVE),
-    "ERROR(%s): invalid exchange state", routine_name);
+    (exchange->state == EXCHANGE_ACTIVE), routine, "invalid exchange state");
 
   switch (exchange->state) {
     default:
@@ -226,14 +223,13 @@ enum YAC_INTERP_EXCH_TEST_STATUS yac_interpolation_exchange_put_test(
 }
 
 enum YAC_INTERP_EXCH_TEST_STATUS yac_interpolation_exchange_get_test(
-  struct yac_interpolation_exchange * exchange, char const * routine_name) {
+  struct yac_interpolation_exchange * exchange, char const * routine) {
 
-  YAC_ASSERT_F(
+  YAC_ASSERT_FUNC(
     (exchange->state == EXCHANGE_IDLE) ||
     (exchange->state == EXCHANGE_WAIT_PUT) ||
     (exchange->state == EXCHANGE_WAIT_GET) ||
-    (exchange->state == EXCHANGE_ACTIVE),
-    "ERROR(%s): invalid exchange state", routine_name);
+    (exchange->state == EXCHANGE_ACTIVE), routine, "invalid exchange state");
 
   switch (exchange->state) {
     default:
@@ -252,14 +248,13 @@ enum YAC_INTERP_EXCH_TEST_STATUS yac_interpolation_exchange_get_test(
 }
 
 enum YAC_INTERP_EXCH_STATUS yac_interpolation_exchange_status(
-  struct yac_interpolation_exchange * exchange, char const * routine_name) {
+  struct yac_interpolation_exchange * exchange, char const * routine) {
 
-  YAC_ASSERT_F(
+  YAC_ASSERT_FUNC(
     (exchange->state == EXCHANGE_IDLE) ||
     (exchange->state == EXCHANGE_WAIT_PUT) ||
     (exchange->state == EXCHANGE_WAIT_GET) ||
-    (exchange->state == EXCHANGE_ACTIVE),
-    "ERROR(%s): invalid exchange state", routine_name);
+    (exchange->state == EXCHANGE_ACTIVE), routine, "invalid exchange state");
 
   switch (exchange->state) {
     default:
@@ -276,7 +271,7 @@ enum YAC_INTERP_EXCH_STATUS yac_interpolation_exchange_status(
 
 void yac_interpolation_exchange_execute_put(
   struct yac_interpolation_exchange * exchange, double const ** send_data,
-  char const * routine_name) {
+  char const * routine) {
 
   // if we have to do an exchange
   if (exchange->redist != NULL) {
@@ -289,23 +284,23 @@ void yac_interpolation_exchange_execute_put(
       case(0): {
 
         // we should be in idle state
-        YAC_ASSERT_F(
-          exchange->state == EXCHANGE_IDLE,
-          "ERROR(%s): the \"%s\"-exchange is not in idle state, "
-          "internal error?", routine_name, exchange->name);
-        do_empty_exchange(exchange, 1, routine_name);
+        YAC_ASSERT_F_FUNC(
+          exchange->state == EXCHANGE_IDLE, routine,
+          "the \"%s\"-exchange is not in idle state, internal error?",
+          exchange->name);
+        do_empty_exchange(exchange, 1, routine);
         break;
       }
       // only target
       case(1): {
 
         // we should be either in idle or active state
-        YAC_ASSERT_F(
+        YAC_ASSERT_F_FUNC(
           (exchange->state == EXCHANGE_IDLE) ||
-          (exchange->state == EXCHANGE_ACTIVE),
-          "ERROR(%s): the \"%s\"-exchange is invalid state, "
-          "internal error?", routine_name, exchange->name);
-        yac_interpolation_exchange_get_test(exchange, routine_name);
+          (exchange->state == EXCHANGE_ACTIVE), routine,
+          "the \"%s\"-exchange is invalid state, internal error?",
+          exchange->name);
+        yac_interpolation_exchange_get_test(exchange, routine);
         break;
       }
       // only source
@@ -318,10 +313,10 @@ void yac_interpolation_exchange_execute_put(
         }
 
         // ensure that we are in idle state
-        YAC_ASSERT_F(
-          exchange->state == EXCHANGE_IDLE,
-          "ERROR(%s): the \"%s\"-exchange is not in idle state, "
-          "are you missing a get or wait?", routine_name, exchange->name);
+        YAC_ASSERT_F_FUNC(
+          exchange->state == EXCHANGE_IDLE, routine,
+          "the \"%s\"-exchange is not in idle state, "
+          "are you missing a get or wait?",  exchange->name);
 
         // do the actual exchange
         xt_redist_a_exchange(
@@ -340,11 +335,10 @@ void yac_interpolation_exchange_execute_put(
           exchange->state = EXCHANGE_IDLE;
         }
 
-        YAC_ASSERT_F(
+        YAC_ASSERT_F_FUNC(
           (exchange->state == EXCHANGE_IDLE) ||
-          (exchange->state == EXCHANGE_WAIT_GET),
-          "ERROR(%s): the \"%s\"-exchange is in an invalid state",
-          routine_name, exchange->name);
+          (exchange->state == EXCHANGE_WAIT_GET), routine,
+          "the \"%s\"-exchange is in an invalid state",  exchange->name);
 
         switch (exchange->state) {
 
@@ -377,7 +371,7 @@ void yac_interpolation_exchange_execute_put(
 
 static void yac_interpolation_exchange_execute_get_(
   struct yac_interpolation_exchange * exchange, double ** recv_data,
-  int is_async, char const * routine_name) {
+  int is_async, char const * routine) {
 
   // if we have to do an exchange
   if (exchange->redist != NULL) {
@@ -390,11 +384,11 @@ static void yac_interpolation_exchange_execute_get_(
       case(0): {
 
         // we should be in idle state
-        YAC_ASSERT_F(
-          exchange->state == EXCHANGE_IDLE,
-          "ERROR(%s): the \"%s\"-exchange is not in idle state, "
-          "internal error?", routine_name, exchange->name);
-        do_empty_exchange(exchange, 0, routine_name);
+        YAC_ASSERT_F_FUNC(
+          exchange->state == EXCHANGE_IDLE, routine,
+          "the \"%s\"-exchange is not in idle state, internal error?",
+          exchange->name);
+        do_empty_exchange(exchange, 0, routine);
         break;
       }
       // only target
@@ -407,10 +401,10 @@ static void yac_interpolation_exchange_execute_get_(
         }
 
         // we should be in idle state
-        YAC_ASSERT_F(
-          exchange->state == EXCHANGE_IDLE,
-          "ERROR(%s): the \"%s\"-exchange is not in idle state, "
-          "internal error?", routine_name, exchange->name);
+        YAC_ASSERT_F_FUNC(
+          exchange->state == EXCHANGE_IDLE, routine,
+          "the \"%s\"-exchange is not in idle state, internal error?",
+          exchange->name);
 
         // if we have to send data
         void const ** send_data =
@@ -437,7 +431,7 @@ static void yac_interpolation_exchange_execute_get_(
 
           if (is_async) {
 
-            yac_interpolation_exchange_get_test(exchange, routine_name);
+            yac_interpolation_exchange_get_test(exchange, routine);
 
           } else {
 
@@ -456,11 +450,10 @@ static void yac_interpolation_exchange_execute_get_(
           exchange->state = EXCHANGE_IDLE;
         }
 
-        YAC_ASSERT_F(
+        YAC_ASSERT_F_FUNC(
           (exchange->state == EXCHANGE_IDLE) ||
-          (exchange->state == EXCHANGE_WAIT_PUT),
-          "ERROR(%s): the \"%s\"-exchange is in an invalid state",
-          routine_name, exchange->name);
+          (exchange->state == EXCHANGE_WAIT_PUT), routine,
+          "the \"%s\"-exchange is in an invalid state", exchange->name);
 
         switch (exchange->state) {
 
@@ -487,10 +480,10 @@ static void yac_interpolation_exchange_execute_get_(
 
           case (EXCHANGE_IDLE): {
 
-            YAC_ASSERT_F(
-              is_async,
-              "ERROR(%s): the \"%s\"-exchange is in an invalid state, "
-              "is there a put missing?", routine_name, exchange->name);
+            YAC_ASSERT_F_FUNC(
+              is_async, routine,
+              "the \"%s\"-exchange is in an invalid state, "
+              "is there a put missing?", exchange->name);
 
             // we have to wait for the send array before we can start the
             // actual exchange, therefore we just buffer the recv array
@@ -509,22 +502,21 @@ static void yac_interpolation_exchange_execute_get_(
 
 void yac_interpolation_exchange_execute_get(
   struct yac_interpolation_exchange * exchange, double ** recv_data,
-  char const * routine_name) {
+  char const * routine) {
   yac_interpolation_exchange_execute_get_(
-    exchange, recv_data, 0, routine_name);
+    exchange, recv_data, 0, routine);
 }
 
 void yac_interpolation_exchange_execute_get_async(
   struct yac_interpolation_exchange * exchange, double ** recv_data,
-  char const * routine_name) {
+  char const * routine) {
   yac_interpolation_exchange_execute_get_(
-    exchange, recv_data, 1, routine_name);
+    exchange, recv_data, 1, routine);
 }
 
 void yac_interpolation_exchange_execute(
   struct yac_interpolation_exchange * exchange,
-  double const ** send_data_, double ** recv_data_,
-  char const * routine_name) {
+  double const ** send_data_, double ** recv_data_, char const * routine) {
 
   // if we have to do an exchange
   if (exchange->redist != NULL) {
@@ -536,10 +528,10 @@ void yac_interpolation_exchange_execute(
     }
 
     // ensure that the exchange is in idle state
-    YAC_ASSERT_F(
-      exchange->state == EXCHANGE_IDLE, "ERROR(%s): "
-      "the \"%s\"-exchange is not in idle state, are you missing a get or wait?",
-      routine_name, exchange->name);
+    YAC_ASSERT_F_FUNC(
+      exchange->state == EXCHANGE_IDLE, routine,
+      "the \"%s\"-exchange is not in idle state, "
+      "are you missing a get or wait?",  exchange->name);
 
     void const ** send_data =
       exchange->is_source?
@@ -554,10 +546,9 @@ void yac_interpolation_exchange_execute(
   } else {
 
     // ensure that the exchange is in idle state
-    YAC_ASSERT_F(
-      exchange->state == EXCHANGE_IDLE, "ERROR(%s): "
-      "the \"%s\"-exchange is not in idle state",
-      routine_name, exchange->name);
+    YAC_ASSERT_F_FUNC(
+      exchange->state == EXCHANGE_IDLE, routine,
+      "the \"%s\"-exchange is not in idle state", exchange->name);
   }
 }
 
@@ -568,14 +559,14 @@ int yac_interpolation_exchange_with_frac_mask(
 }
 
 void yac_interpolation_exchange_delete(
-  struct yac_interpolation_exchange * exchange, char const * routine_name) {
+  struct yac_interpolation_exchange * exchange, char const * routine) {
 
   if (exchange == NULL) return;
 
   if(--(exchange->ref_count)) return;
 
   if (exchange->state != EXCHANGE_IDLE)
-    yac_interpolation_exchange_wait(exchange, routine_name);
+    yac_interpolation_exchange_wait(exchange, routine);
 
   free(exchange->name);
 

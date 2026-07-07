@@ -202,7 +202,6 @@ static int compute_1st_order_weights(
 
   switch(normalisation) {
     YAC_UNREACHABLE_DEFAULT(
-      "ERROR(compute_weights_order_first_conserv_no_partial): "
       "invalid normalisation option in conservative remapping")
     case(YAC_INTERP_CONSERV_DESTAREA):
       norm_factor = 1.0 / tgt_cell_area;
@@ -244,11 +243,11 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;
 
-  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_conserv)
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
-  CHECK_SRC_FIELD_LOCATION_CELL(interp_grid, do_search_conserv)
+  CHECK_SRC_FIELD_LOCATION_CELL(interp_grid)
 
-  CHECK_TGT_FIELD_LOCATION_CELL(interp_grid, do_search_conserv)
+  CHECK_TGT_FIELD_LOCATION_CELL(interp_grid)
 
   size_t * src_cells = NULL;
   size_t * num_src_per_tgt = xmalloc(count * sizeof(*num_src_per_tgt));
@@ -573,7 +572,6 @@ static void compute_super_cells(
   YAC_ASSERT(
     (normalisation == YAC_INTERP_CONSERV_DESTAREA) ||
     (normalisation == YAC_INTERP_CONSERV_FRACAREA),
-    "ERROR(compute_super_cells): "
     "invalid normalisation option in conservative remapping")
 
   size_t * num_src_per_tgt = xmalloc(count * sizeof(*num_src_per_tgt));
@@ -693,8 +691,7 @@ static void compute_super_cells(
       double norm_factor;
       switch (normalisation) {
         YAC_UNREACHABLE_DEFAULT(
-          "ERROR(compute_super_cells): invalid normalisation option in "
-          "conservative remapping")
+          "invalid normalisation option in conservative remapping")
         case (YAC_INTERP_CONSERV_DESTAREA):
           norm_factor = 1.0 / curr_tgt_cell_area;
           break;
@@ -1099,11 +1096,11 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;
 
-  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid, do_search_conserv)
+  CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
-  CHECK_SRC_FIELD_LOCATION_CELL(interp_grid, do_search_conserv)
+  CHECK_SRC_FIELD_LOCATION_CELL(interp_grid)
 
-  CHECK_TGT_FIELD_LOCATION_CELL(interp_grid, do_search_conserv)
+  CHECK_TGT_FIELD_LOCATION_CELL(interp_grid)
 
   // sort target points
   yac_quicksort_index_size_t_int(tgt_points, count, NULL);
@@ -1179,8 +1176,7 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
     // required source cells
     YAC_ASSERT(
       (j >= num_super_cells) ||
-      (super_cells[j].src.local_id >= curr_src_cell),
-      "ERROR(do_search_conserv_2nd_order): internal error");
+      (super_cells[j].src.local_id >= curr_src_cell), "internal error");
     while ((j < num_super_cells) &&
            (super_cells[j].src.local_id == curr_src_cell)) {
       super_cells[j++].src_cell_gradient = curr_src_cell_gradient;
@@ -1237,11 +1233,10 @@ struct interp_method * yac_interp_method_conserv_new(
 
   YAC_ASSERT(
     (enforced_conserv != 1) || (order == 1),
-    "ERROR(yac_interp_method_conserv_new): interp_method_conserv only "
+    "interp_method_conserv only "
     "supports enforced_conserv with first order conservative remapping")
   YAC_ASSERT(
-    (order == 1) || (order == 2),
-    "ERROR(yac_interp_method_conserv_new): invalid order")
+    (order == 1) || (order == 2), "invalid order")
 
   method->vtable =
     (order == 1)?

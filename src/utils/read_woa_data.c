@@ -87,7 +87,6 @@ void yac_read_woa_dimensions ( int fileId, char const * fieldName,
   YAC_HANDLE_ERROR(nc_inq_vartype(fileId, varId, &varType));
   YAC_ASSERT_F(
     (varType == NC_FLOAT) || (varType == NC_DOUBLE),
-    "ERROR(yac_read_woa_dimensions): "
     "unsupported datatype for variable \"%s\" "
     "(has to be either NC_DOUBLE or NC_FLOAT)", fieldName)
 
@@ -96,7 +95,7 @@ void yac_read_woa_dimensions ( int fileId, char const * fieldName,
   YAC_HANDLE_ERROR(nc_inq_varndims(fileId, varId, &varNdims));
   YAC_ASSERT_F(
     (varNdims > 0) && (varNdims <= 4),
-    "ERROR(read_woa_dimensions): invalid number of dimensions for "
+    "invalid number of dimensions for "
     "variable \"%s\" (has to be between 1 and 4)", fieldName)
 
   // get dimensions of variable
@@ -130,7 +129,6 @@ void yac_read_woa_dimensions ( int fileId, char const * fieldName,
 
     YAC_ASSERT_F(
       (count != NULL) && (idx != NULL),
-      "ERROR(read_woa_dimensions): "
       "supported dimension \"%s\" of variable \"%s\"", dim_name, fieldName)
 
     *count = dim_len;
@@ -178,7 +176,6 @@ void yac_read_woa_timestep_level(
   if ( fieldInfo.levelDimIdx > -1 ) {
     YAC_ASSERT_F(
       ((size_t)level > 0) && ((size_t)level <= fieldInfo.nbrLevels),
-      "ERROR(yac_read_woa_timestep_level): "
       "invalid level (has to be between 1 and %d)",
       (int)(fieldInfo.nbrLevels));
     start[fieldInfo.levelDimIdx] = level-1;
@@ -189,7 +186,6 @@ void yac_read_woa_timestep_level(
   if ( fieldInfo.timeDimIdx > -1 ) {
     YAC_ASSERT_F(
       ((size_t)timeStep > 0) && ((size_t)timeStep <= fieldInfo.nbrTimeSteps),
-      "ERROR(yac_read_woa_timestep_level): "
       "invalid time step (has to be between 1 and %d)",
       (int)(fieldInfo.nbrTimeSteps));
     start[fieldInfo.timeDimIdx] = timeStep-1;

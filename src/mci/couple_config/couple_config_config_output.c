@@ -19,17 +19,14 @@ void yac_couple_config_config_output_append(
 
   YAC_ASSERT(
     (filename != NULL) && (filename[0] != '\0'),
-    "ERROR(yac_couple_config_config_output_append): "
     "invalid filename (NULL or empty string is not allowed)")
   YAC_ASSERT_F(
     (filetype == YAC_TEXT_FILETYPE_YAML) ||
     (filetype == YAC_TEXT_FILETYPE_JSON),
-    "ERROR(yac_couple_config_config_output_append): "
     "invalid output configuration filetype (filetype = %d)",
     (int)filetype)
   YAC_ASSERT(
     (ref != NULL) && (ref[0] != '\0'),
-    "ERROR(yac_couple_config_config_output_append): "
     "invalid ref (NULL or empty string is not allowed)")
 
   enum yac_couple_config_flag_value include_definitions =
@@ -51,7 +48,6 @@ void yac_couple_config_config_output_append(
     (!strcmp(config_output->name, filename) &&
      (config_output->type == filetype) &&
      (config_output->include_definitions == include_definitions)),
-    "ERROR(yac_couple_config_config_output_append): "
     "a filename has already been set for reference \"%s\""
     "(curr filename \"%s\" filetype %d include_definitions %d; "
       "new filename \"%s\" filetype %d include_definitions %d)",
@@ -144,7 +140,6 @@ static int yac_couple_config_config_output_compare(
   YAC_ASSERT(
     ((struct yac_couple_config_config_output const *)a)->ref != NULL &&
     ((struct yac_couple_config_config_output const *)b)->ref != NULL,
-    "ERROR(yac_couple_config_config_output_compare): "
     "invalid ref (NULL is not allowed)");
   return strcmp(((struct yac_couple_config_config_output const *)a)->ref,
                 ((struct yac_couple_config_config_output const *)b)->ref);
@@ -160,12 +155,10 @@ static void yac_couple_config_config_output_merge(
 
     YAC_ASSERT_F(
       !strcmp(a->name, b->name),
-      "ERROR(yac_couple_config_config_output_merge): "
       "inconsistent file names for ref \"%s\" (\"%s\" != \"%s\")",
       a->ref, a->name, b->name)
     YAC_ASSERT_F(
       a->type == b->type,
-      "ERROR(yac_couple_config_config_output_merge): "
       "inconsistent file types for ref \"%s\" (%d != %d)",
       a->ref, a->type, b->type)
 

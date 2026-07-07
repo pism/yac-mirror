@@ -123,9 +123,7 @@ size_t yac_collection_selection_get_max_index(
 
     size_t const * indices = yac_collection_selection_get_indices(selection);
 
-    YAC_ASSERT(
-      indices != NULL, "ERROR(yac_collection_selection_get_max_index): "
-      "internal error");
+    YAC_ASSERT(indices != NULL, "internal error");
 
     max_index = indices[0];
     for (size_t i = 1; i < collection_size; ++i) {
@@ -196,8 +194,7 @@ size_t yac_collection_selection_get_pack_size(
   // if the collection is non-empty and non-contiguous
   if (!sel->is_contiguous && sel->collection_size > 0) {
 
-    YAC_ASSERT(sel->collection_size <= INT_MAX,
-      "ERROR(yac_collection_selection_get_pack_size): collection too large");
+    YAC_ASSERT(sel->collection_size <= INT_MAX, "collection too large");
 
     yac_mpi_call(
       MPI_Pack_size(
@@ -232,8 +229,7 @@ void yac_collection_selection_pack(
   // if the collection is non-empty and non-contiguous
   if (!sel->is_contiguous && sel->collection_size > 0) {
 
-    YAC_ASSERT(sel->collection_size <= INT_MAX,
-      "ERROR(yac_collection_selection_pack): collection too large");
+    YAC_ASSERT(sel->collection_size <= INT_MAX, "collection too large");
 
     yac_mpi_call(
       MPI_Pack(
@@ -268,8 +264,7 @@ struct yac_collection_selection * yac_collection_selection_unpack(
 
     if (!is_contiguous && collection_size > 0) {
 
-      YAC_ASSERT(collection_size <= INT_MAX,
-        "ERROR(yac_collection_selection_unpack): collection too large");
+      YAC_ASSERT(collection_size <= INT_MAX, "collection too large");
 
       yac_mpi_call(
         MPI_Unpack(

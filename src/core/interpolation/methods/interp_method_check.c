@@ -163,7 +163,6 @@ static void interp_method_check_add_callback(
     YAC_ASSERT_F(
       strcmp(callback_lookup_table[i].key, key) ||
       (callback_lookup_table[i].type != type),
-      "ERROR(interp_method_check_add_callback): "
       "key \"%s\" has been set for the same callback type (%d)",
       key, (int)type)
 

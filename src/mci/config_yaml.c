@@ -316,25 +316,20 @@ DEF_NAME_TYPE_PAIRS(
 
 // definition of some assert macros
 #define YAML_ASSERT(CHECK, MSG) \
-  YAC_ASSERT_F((CHECK), \
-    "ERROR(%s): " MSG " in YAML configuration file \"%s\"", \
-    routine_name, yaml_filename)
+  YAC_ASSERT_F( \
+    CHECK, MSG "in YAML configuration file \"%s\"", yaml_filename)
 #define YAML_ASSERT_F(CHECK, MSG, ...) \
-  YAC_ASSERT_F((CHECK), \
-    "ERROR(%s): " MSG " in YAML configuration file \"%s\"", \
-    routine_name, __VA_ARGS__, yaml_filename)
+  YAC_ASSERT_F( \
+    CHECK, MSG "in YAML configuration file \"%s\"", __VA_ARGS__, yaml_filename)
 #define YAML_UNREACHABLE_DEFAULT(MSG) \
   YAC_UNREACHABLE_DEFAULT_F( \
-    "ERROR(%s): " MSG " in YAML configuration file \"%s\"", \
-    routine_name, yaml_filename)
+    MSG "in YAML configuration file \"%s\"", yaml_filename)
 #define YAML_UNREACHABLE_DEFAULT_F(MSG, ...) \
   YAC_UNREACHABLE_DEFAULT_F( \
-    "ERROR(%s): " MSG " in YAML configuration file \"%s\"", \
-    routine_name, __VA_ARGS__, yaml_filename)
+    MSG "in YAML configuration file \"%s\"",  __VA_ARGS__, yaml_filename)
 
 static char const * yaml_parse_string_value(
   fy_node_t value_node, char const * name, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_string_value";
 
   YAML_ASSERT_F(
     value_node && fy_node_is_scalar(value_node),
@@ -346,7 +341,6 @@ static char const * yaml_parse_string_value(
 
 static calendarType yaml_parse_calendar_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_calendar_value";
 
   char const * calendar_name =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -365,7 +359,6 @@ static calendarType yaml_parse_calendar_value(
 static char const * yaml_parse_timestep_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename,
   enum yac_time_unit_type time_unit) {
-  char const * routine_name = "yaml_parse_timestep_value";
 
   YAML_ASSERT(
     time_unit != TIME_UNIT_UNDEFINED, "time unit is not yet defined");
@@ -387,7 +380,6 @@ static char const * yaml_parse_timestep_value(
 
 static enum yac_time_unit_type yaml_parse_timestep_unit_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_timestep_unit_value";
 
   char const * timestep_unit_str =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -405,7 +397,6 @@ static enum yac_time_unit_type yaml_parse_timestep_unit_value(
 
 static enum yac_reduction_type yaml_parse_time_reduction_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_time_reduction_value";
 
   char const * time_reduction_str =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -423,7 +414,6 @@ static enum yac_reduction_type yaml_parse_time_reduction_value(
 
 static int yaml_parse_integer_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_integer_value";
 
   char const * integer_str =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -441,7 +431,6 @@ static int yaml_parse_integer_value(
 
 static size_t yaml_parse_size_t_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_size_t_value";
 
   char const * size_t_str =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -460,7 +449,6 @@ static size_t yaml_parse_size_t_value(
 
 static double yaml_parse_double_value(
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_double_value";
 
   char const * double_str =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -478,7 +466,6 @@ static double yaml_parse_double_value(
 static int yaml_parse_enum_value(
   struct yac_name_type_pair const * valid_values, size_t num_valid_values,
   fy_node_t value_node, char const * key_name, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_enum_value";
 
   char const * value_str =
     yaml_parse_string_value(value_node, key_name, yaml_filename);
@@ -506,7 +493,6 @@ static int yaml_parse_enum_value(
 static void yaml_parse_base_interp_method_node(
   char const ** interpolation_type_str, fy_node_t * parameter_node,
   fy_node_t interp_method_node, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_base_interp_method_node";
 
   fy_node_t interpolation_name_node;
 
@@ -561,8 +547,6 @@ static void yaml_set_interp_method_config_param_from_node(
   fy_node_t value_node,
   char const * interpolation_name,
   char const * yaml_filename) {
-
-  char const * routine_name = "yaml_set_interp_method_config_param_from_node";
 
   char const * param_name = yac_param_get_name(param);
   enum yac_param_type type =
@@ -715,7 +699,6 @@ static void yaml_parse_interp_method(
 static void yaml_parse_interp_stack_value(
   struct yac_interp_stack_config * interp_stack,
   fy_node_t interp_stack_node, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_interp_stack_value";
 
   YAML_ASSERT(
     fy_node_is_sequence(interp_stack_node),
@@ -733,7 +716,6 @@ static void yaml_parse_interp_stack_value(
 
 static struct field_couple_field_names yaml_parse_field_name(
   fy_node_t field_node, const char * yaml_filename) {
-  char const * routine_name = "yaml_parse_field_name";
 
   struct field_couple_field_names field_name;
 
@@ -782,8 +764,6 @@ static void yaml_parse_size_t_sequence(
   fy_node_t values_node, char const * sequence_name,
   const char * yaml_filename) {
 
-  char const * routine_name = "yaml_parse_size_t_sequence";
-
   YAML_ASSERT_F(
     (*values == NULL) && (*num_values == 0),
     "values have already been set for sequence \"%s\"",
@@ -814,8 +794,6 @@ static void yaml_parse_collection_selection_sequence(
   fy_node_t values_node, char const * sequence_name,
   const char * yaml_filename) {
 
-  char const * routine_name = "yaml_parse_collection_selection_sequence";
-
   YAML_ASSERT_F(
     *collection_selection == NULL,
     "values have already been set for sequence \"%s\"",
@@ -837,7 +815,6 @@ static void yaml_parse_string_sequence(
   char const *** values, size_t * num_values,
   fy_node_t values_node, char const * sequence_name,
   const char * yaml_filename) {
-  char const * routine_name = "yaml_parse_string_sequence";
 
   YAML_ASSERT_F(
     (*values == NULL) && (*num_values == 0),
@@ -892,7 +869,6 @@ static void yaml_parse_comp_grid_names(
   char const ** comp_name, char const *** grid_names, size_t * num_grid_names,
   fy_node_t values_node, char const * type_name, const char * yaml_filename,
   int allow_multiple_grids) {
-  char const * routine_name = "yaml_parse_comp_grids_names";
 
   YAML_ASSERT_F(
     *comp_name == NULL, "%s component name already set", type_name);
@@ -950,7 +926,6 @@ static void yaml_parse_weight_file_data(
   char const ** weight_file_name,
   enum yac_weight_file_on_existing * on_existing,
   fy_node_t values_node, char const * type_name, const char * yaml_filename) {
-  char const * routine_name = "yaml_parse_weight_file";
 
   YAML_ASSERT_F(
     *weight_file_name == NULL, "%s weight file name already set", type_name);
@@ -1004,7 +979,6 @@ static void yaml_parse_couple_map_pair(
   struct field_couple_buffer * field_buffer,
   fy_node_pair_t couple_pair, const char * yaml_filename,
   enum yac_time_unit_type time_unit) {
-  char const * routine_name = "yaml_parse_couple_map_pair";
 
   enum yaml_couple_key_types couple_key_type =
     (enum yaml_couple_key_types)
@@ -1161,7 +1135,6 @@ static void yaml_parse_couple_map_pair(
 static void yaml_parse_couple(
   struct yac_couple_config * couple_config, fy_node_t couple_node,
   char const * yaml_filename, enum yac_time_unit_type time_unit) {
-  char const * routine_name = "yaml_parse_couple";
 
   YAML_ASSERT(
     fy_node_is_mapping(couple_node),
@@ -1281,7 +1254,6 @@ static void yaml_parse_coupling(
   struct yac_couple_config * couple_config,
   fy_node_t coupling_node, char const * yaml_filename,
   enum yac_time_unit_type time_unit) {
-  char const * routine_name = "yaml_parse_coupling";
 
   // check if the coupling node is empty -> nothing to be read
   if (!coupling_node) return;
@@ -1301,7 +1273,6 @@ static void yaml_parse_coupling(
 static struct debug_config_file yaml_parse_config_file_value(
   fy_node_t config_file_node, char const * file_type_name,
   const char * yaml_filename) {
-  char const * routine_name = "yaml_parse_config_file_value";
 
   struct debug_config_file config_file =
     {.name = NULL, .type = YAC_TEXT_FILETYPE_YAML, .include_definitions = 0};
@@ -1410,7 +1381,6 @@ static void yaml_parse_debug_config_file_map_pair(
 static struct debug_config_file_buffer yaml_parse_debug_config_file_buffer(
   fy_node_t config_file_node, char const * config_file_type_name,
   char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_debug_config_file_buffer";
 
   YAML_ASSERT_F(
     fy_node_is_mapping(config_file_node),
@@ -1448,7 +1418,6 @@ static struct debug_config_file_buffer yaml_parse_debug_config_file_buffer(
 static void yaml_parse_debug_global_config(
   struct yac_couple_config * couple_config, fy_node_t global_config_node,
   char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_debug_global_config";
 
   char const * config_file_type_name = "debug global config file";
 
@@ -1474,7 +1443,6 @@ static void yaml_parse_debug_global_config(
 static void yaml_parse_output_grid_pair(
   char const ** grid_name, char const ** file_name,
   fy_node_pair_t output_grid_pair, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_output_grid_pair";
 
   enum yaml_debug_output_grid_key_types output_grid_key_type =
     (enum yaml_debug_output_grid_key_types)
@@ -1507,7 +1475,6 @@ static void yaml_parse_output_grid_pair(
 static void yaml_parse_output_grid(
   struct yac_couple_config * couple_config, fy_node_t output_grid_node,
   char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_output_grid";
 
   YAML_ASSERT(
     fy_node_is_mapping(output_grid_node),
@@ -1534,7 +1501,6 @@ static void yaml_parse_output_grid(
 static void yaml_parse_debug_output_grids(
   struct yac_couple_config * couple_config, fy_node_t output_grids_node,
   char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_debug_output_grids";
 
   YAML_ASSERT(
     fy_node_is_sequence(output_grids_node),
@@ -1553,7 +1519,6 @@ static void yaml_parse_debug_output_grids(
 static void yaml_parse_debug_map_pair(
   struct yac_couple_config * couple_config, fy_node_pair_t debug_pair,
   const char * yaml_filename) {
-  char const * routine_name = "yaml_parse_debug_map_pair";
 
   enum yaml_debug_key_types debug_key_type =
     (enum yaml_debug_key_types)
@@ -1602,7 +1567,6 @@ static void yaml_parse_debug_map_pair(
 static void yaml_parse_debug(
   struct yac_couple_config * couple_config,
   fy_node_t debug_node, char const * yaml_filename) {
-  char const * routine_name = "yaml_parse_debug";
 
   // check if the debug node is empty -> nothing to be read
   if (!debug_node) return;
@@ -1623,7 +1587,6 @@ static void yaml_parse_base_map_pair(
   struct yac_couple_config * couple_config, fy_node_pair_t base_pair,
   const char * yaml_filename, enum yac_time_unit_type * time_unit,
   char const ** start_datetime, char const ** end_datetime) {
-  char const * routine_name = "yaml_parse_base_map_pair";
 
   fy_node_t key_node = fy_node_pair_key(base_pair);
 
@@ -1685,7 +1648,6 @@ static void yaml_parse_base_map_pair(
 static void yaml_parse_document(
   struct yac_couple_config * couple_config, fy_document_t document,
   const char * yaml_filename) {
-  char const * routine_name = "yaml_parse_document";
 
   // get root node of document
   fy_node_t root_node = fy_document_root(document);
@@ -1713,7 +1675,6 @@ static void yaml_parse_document(
 
     YAC_ASSERT(
       yac_cget_calendar() != YAC_CALENDAR_NOT_SET,
-      "ERROR(yaml_parse_document): "
       "cannot set start/end datetime because calendar has not yet been set");
 
     yac_couple_config_set_datetime(
@@ -1724,20 +1685,16 @@ static void yaml_parse_document(
 void yac_yaml_read_coupling(
   struct yac_couple_config * couple_config, const char * yaml_filename,
   int parse_flags) {
-  char const * routine_name = "yac_yaml_read_coupling";
 
   // check whether the yaml configuration file exists
   YAC_ASSERT_F(
     yac_file_exists(yaml_filename),
-    "ERROR(%s): YAML configuration file could not be found \"%s\"",
-    routine_name, yaml_filename);
+    "YAML configuration file could not be found \"%s\"", yaml_filename);
 
   // open yaml configuration file
   FILE * config_file = xfopen(yaml_filename, "r");
   YAC_ASSERT_F(
-    config_file,
-    "ERROR(%s): could not open YAML configuration file \"%s\"",
-    routine_name, yaml_filename);
+    config_file, "could not open YAML configuration file \"%s\"", yaml_filename);
 
   // parse yaml configuration file into document
   struct fy_parse_cfg parse_config =
@@ -1750,9 +1707,7 @@ void yac_yaml_read_coupling(
   fy_document_t document =
     fy_document_build_from_fp(&parse_config, config_file);
   YAC_ASSERT_F(
-    document,
-    "ERROR(%s): could not parse YAML configuration file \"%s\"",
-    routine_name, yaml_filename);
+    document, "could not parse YAML configuration file \"%s\"", yaml_filename);
 
   // resolve anchors and merge keys
   YAML_ASSERT(
@@ -1772,8 +1727,6 @@ void yac_yaml_read_coupling(
 struct yac_interp_stack_config *
   yac_yaml_parse_interp_stack_config_string(
     char const * str_interp_stack_config, int parse_flags) {
-  char const * routine_name =
-    "yac_yaml_parse_interp_stack_config_string";
   char const * yaml_filename =
     "user-provided interp stack config string";
 
@@ -1822,9 +1775,7 @@ static fy_node_t yac_yaml_create_scalar(
 
   fy_node_t scalar_node =
     fy_node_create_scalar_copy(document, value, strlen(value));
-  YAC_ASSERT(
-    scalar_node,
-    "ERROR(yac_yaml_create_scalar): failed to create scalar node");
+  YAC_ASSERT(scalar_node, "failed to create scalar node");
 
   return scalar_node;
 }
@@ -1836,7 +1787,6 @@ static fy_node_t yac_yaml_create_scalar_int(
   int value_size = snprintf(str_value, sizeof(str_value), "%d", value);
   YAC_ASSERT_F(
     (value_size >= 0) && ((size_t)value_size < sizeof(str_value)),
-    "ERROR(yac_yaml_create_scalar_int): "
     "could not write \"%d\" to string buffer of size %zu",
     value, sizeof(str_value));
 
@@ -1850,7 +1800,6 @@ static fy_node_t yac_yaml_create_scalar_size_t(
   int value_size = snprintf(str_value, sizeof(str_value), "%zu", value);
   YAC_ASSERT_F(
     (value_size >= 0) && ((size_t)value_size < sizeof(str_value)),
-    "ERROR(yac_yaml_create_scalar_size_t): "
     "could not write \"%zu\" to string buffer of size %zu",
     value, sizeof(str_value));
 
@@ -1864,7 +1813,6 @@ static fy_node_t yac_yaml_create_scalar_dble(
   int value_size = snprintf(str_value, sizeof(str_value), "%g", value);
   YAC_ASSERT_F(
     (value_size >= 0) && ((size_t)value_size < sizeof(str_value)),
-    "ERROR(yac_yaml_create_scalar_dble): "
     "could not write \"%g\" to string buffer of size %zu",
     value, sizeof(str_value));
 
@@ -1877,26 +1825,19 @@ static fy_node_t yac_yaml_create_sequence_scalar(
   // return NULL if sequence is empty
   if (num_values == 0) return (fy_node_t)NULL;
 
-  YAC_ASSERT(
-    values, "ERROR(yac_yaml_create_sequence_scalar): no values provided");
+  YAC_ASSERT(values, "no values provided");
 
   // create sequence node
   fy_node_t sequence_node = fy_node_create_sequence(document);
-  YAC_ASSERT(
-    sequence_node, "ERROR(yac_yaml_create_sequence_scalar): "
-    "failed to create sequence node");
+  YAC_ASSERT(sequence_node, "failed to create sequence node");
 
   for (size_t value_idx = 0; value_idx < num_values; ++value_idx) {
     char const * value = values[value_idx];
-    YAC_ASSERT_F(
-      value, "ERROR(yac_yaml_create_sequence_scalar): "
-      "invalid value at idx %zu", value_idx);
+    YAC_ASSERT_F(value, "invalid value at idx %zu", value_idx);
     int appending_failed =
       fy_node_sequence_append(
         sequence_node, yac_yaml_create_scalar(document, value));
-    YAC_ASSERT(
-      !appending_failed, "ERROR(yac_yaml_create_sequence_scalar): "
-      "failed to append interpolation node");
+    YAC_ASSERT(!appending_failed, "failed to append interpolation node");
   }
 
   return sequence_node;
@@ -1908,15 +1849,11 @@ static fy_node_t yac_yaml_create_sequence_scalar_size_t(
   // return NULL if sequence is empty
   if (num_values == 0) return (fy_node_t)NULL;
 
-  YAC_ASSERT(
-    values, "ERROR(yac_yaml_create_sequence_scalar_size_t): "
-    "no values provided");
+  YAC_ASSERT(values, "no values provided");
 
   // create sequence node
   fy_node_t sequence_node = fy_node_create_sequence(document);
-  YAC_ASSERT(
-    sequence_node, "ERROR(yac_yaml_create_sequence_scalar_size_t): "
-    "failed to create sequence node");
+  YAC_ASSERT(sequence_node, "failed to create sequence node");
 
   char str_value[32]; // enough for any size_t
   for (size_t value_idx = 0; value_idx < num_values; ++value_idx) {
@@ -1924,19 +1861,12 @@ static fy_node_t yac_yaml_create_sequence_scalar_size_t(
       snprintf(str_value, sizeof(str_value), "%zu", values[value_idx]);
     YAC_ASSERT_F(
       (value_size >= 0) && ((size_t)value_size < sizeof(str_value)),
-      "ERROR(yac_yaml_create_sequence_scalar_size_t): "
       "could not write \"%zu\" to string buffer of size %zu",
       values[value_idx], sizeof(str_value));
     fy_node_t scalar_node = yac_yaml_create_scalar(document, str_value);
-    YAC_ASSERT_F(
-      scalar_node,
-      "ERROR(yac_yaml_create_sequence_scalar_size_t): "
-      "failed to create scalar at idx %zu", value_idx);
+    YAC_ASSERT_F(scalar_node, "failed to create scalar at idx %zu", value_idx);
     int appending_failed = fy_node_sequence_append(sequence_node, scalar_node);
-    YAC_ASSERT(
-      !appending_failed,
-      "ERROR(yac_yaml_create_sequence_scalar_size_t): "
-      "failed to append sequence element");
+    YAC_ASSERT(!appending_failed, "failed to append sequence element");
   }
 
   return sequence_node;
@@ -1949,30 +1879,23 @@ static void yac_yaml_map_append(
   // if the value node is empty, return
   if (!value) return;
 
-  YAC_ASSERT(
-    key, "ERROR(yac_yaml_map_append): NULL key is not supported");
+  YAC_ASSERT(key, "NULL key is not supported");
 
   fy_document_t document = fy_node_document(map);
-  YAC_ASSERT(
-    document,
-    "ERROR(yac_yaml_map_append): failed to get document from node");
+  YAC_ASSERT(document, "failed to get document from node");
 
   // set key and value for root node
   int appending_failed =
     fy_node_mapping_append(
       map, yac_yaml_create_scalar(document, key), value);
-  YAC_ASSERT(
-    !appending_failed,
-    "ERROR(yac_yaml_map_append): failed to append mapping node pair");
+  YAC_ASSERT(!appending_failed, "failed to append mapping node pair");
 }
 
 static void yac_yaml_map_append_scalar(
   fy_node_t map, char const * key, char const * value) {
 
   fy_document_t document = fy_node_document(map);
-  YAC_ASSERT(
-    document, "ERROR(yac_yaml_map_append_scalar): "
-    "failed to get document from node");
+  YAC_ASSERT(document, "failed to get document from node");
 
   yac_yaml_map_append(map, key, yac_yaml_create_scalar(document, value));
 }
@@ -1981,9 +1904,7 @@ static void yac_yaml_map_append_scalar_int(
   fy_node_t map, char const * key, int value) {
 
   fy_document_t document = fy_node_document(map);
-  YAC_ASSERT(
-    document, "ERROR(yac_yaml_map_append_scalar_int): "
-    "failed to get document from node");
+  YAC_ASSERT(document, "failed to get document from node");
 
   yac_yaml_map_append(
     map, key, yac_yaml_create_scalar_int(document, value));
@@ -1993,9 +1914,7 @@ static void yac_yaml_map_append_scalar_size_t(
   fy_node_t map, char const * key, size_t value) {
 
   fy_document_t document = fy_node_document(map);
-  YAC_ASSERT(
-    document, "ERROR(yac_yaml_map_append_scalar_size_t): "
-    "failed to get document from node");
+  YAC_ASSERT(document, "failed to get document from node");
 
   yac_yaml_map_append(
     map, key, yac_yaml_create_scalar_size_t(document, value));
@@ -2005,9 +1924,7 @@ static void yac_yaml_map_append_scalar_dble(
   fy_node_t map, char const * key, double value) {
 
   fy_document_t document = fy_node_document(map);
-  YAC_ASSERT(
-    document, "ERROR(yac_yaml_map_append_scalar_dble): "
-    "failed to get document from node");
+  YAC_ASSERT(document, "failed to get document from node");
 
   yac_yaml_map_append(
     map, key, yac_yaml_create_scalar_dble(document, value));
@@ -2029,9 +1946,7 @@ static fy_node_t yac_yaml_create_field_name_node(
 
   // create field name node
   fy_node_t field_name_node = fy_node_create_mapping(document);
-  YAC_ASSERT(
-    field_name_node, "ERROR(yac_yaml_create_field_name_node): "
-    "failed to create mapping node");
+  YAC_ASSERT(field_name_node, "failed to create mapping node");
 
   // add source field name
   yac_yaml_map_append_scalar(field_name_node, "src", src_field_name);
@@ -2057,10 +1972,7 @@ static fy_node_t yac_yaml_create_non_default_scalar_param_node(
   while (1) {
     int ierr = yac_param_get_scalar(param, value_str, buflen);
     if (ierr == 0) break;
-    YAC_ASSERT_F(
-      buflen < (1u << 20),
-      "ERROR(yac_yaml_create_non_default_scalar_param_node): %s",
-      yac_param_get_last_error());
+    YAC_ASSERT_F(buflen < (1u << 20), "%s", yac_param_get_last_error());
     buflen *= 2;
     value_str = xrealloc(value_str, buflen);
   }
@@ -2078,35 +1990,23 @@ static fy_node_t yac_yaml_create_non_default_struct_param_node(
 
   size_t sub_count;
   int ierr = yac_param_get_sub_count(param, &sub_count);
-  YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(yac_yaml_create_non_default_struct_param_node): %s",
-    yac_param_get_last_error());
+  YAC_ASSERT_F(ierr == 0, "%s", yac_param_get_last_error());
 
   fy_node_t map_node = fy_node_create_mapping(document);
-  YAC_ASSERT(
-    map_node,
-    "ERROR(yac_yaml_create_non_default_struct_param_node): "
-    "failed to create mapping node");
+  YAC_ASSERT(map_node, "failed to create mapping node");
 
   int contains_non_default_values = 0;
   for (size_t i = 0; i < sub_count; ++i) {
     struct yac_param * sub_param = NULL;
     ierr = yac_param_get_sub_by_index(param, i, &sub_param);
-    YAC_ASSERT_F(
-      ierr == 0,
-      "ERROR(yac_yaml_create_non_default_struct_param_node): %s",
-      yac_param_get_last_error());
+    YAC_ASSERT_F(ierr == 0, "%s", yac_param_get_last_error());
 
     fy_node_t sub_node =
       yac_yaml_create_non_default_param_node(document, sub_param);
     if (!sub_node) continue;
 
     char const * sub_name = yac_param_get_name(sub_param);
-    YAC_ASSERT(
-      sub_name,
-      "ERROR(yac_yaml_create_non_default_struct_param_node): "
-      "encountered unnamed sub-parameter");
+    YAC_ASSERT(sub_name, "encountered unnamed sub-parameter");
 
     yac_yaml_map_append(map_node, sub_name, sub_node);
     contains_non_default_values = 1;
@@ -2121,16 +2021,10 @@ static fy_node_t yac_yaml_create_non_default_struct_param_node(
     struct yac_param * active_sub_param = NULL;
     ierr = yac_param_get_sub_by_index(param, 0,
       &active_sub_param);
-    YAC_ASSERT_F(
-      ierr == 0,
-      "ERROR(yac_yaml_create_non_default_struct_param_node): %s",
-      yac_param_get_last_error());
+    YAC_ASSERT_F(ierr == 0, "%s", yac_param_get_last_error());
 
     char const * sub_name = yac_param_get_name(active_sub_param);
-    YAC_ASSERT(
-      sub_name,
-      "ERROR(yac_yaml_create_non_default_struct_param_node): "
-      "active sub-parameter has no name");
+    YAC_ASSERT(sub_name, "active sub-parameter has no name");
 
     node = yac_yaml_create_scalar(document, sub_name);
   }
@@ -2147,32 +2041,20 @@ static fy_node_t yac_yaml_create_non_default_list_param_node(
 
   size_t sub_count;
   int ierr = yac_param_get_sub_count(param, &sub_count);
-  YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(yac_yaml_create_non_default_list_param_node): %s",
-    yac_param_get_last_error());
+  YAC_ASSERT_F(ierr == 0, "%s", yac_param_get_last_error());
 
   fy_node_t sequence_node = fy_node_create_sequence(document);
-  YAC_ASSERT(
-    sequence_node,
-    "ERROR(yac_yaml_create_non_default_list_param_node): "
-    "failed to create sequence node");
+  YAC_ASSERT(sequence_node, "failed to create sequence node");
 
   for (size_t i = 0; i < sub_count; ++i) {
     struct yac_param * sub_param = NULL;
     ierr = yac_param_get_sub_by_index(param, i, &sub_param);
-    YAC_ASSERT_F(
-      ierr == 0,
-      "ERROR(yac_yaml_create_non_default_list_param_node): %s",
-      yac_param_get_last_error());
+    YAC_ASSERT_F(ierr == 0, "%s", yac_param_get_last_error());
 
     fy_node_t sub_node =
       yac_yaml_create_non_default_param_node(document, sub_param);
     int appending_failed = fy_node_sequence_append(sequence_node, sub_node);
-    YAC_ASSERT(
-      !appending_failed,
-      "ERROR(yac_yaml_create_non_default_list_param_node): "
-      "failed to append sequence element");
+    YAC_ASSERT(!appending_failed, "failed to append sequence element");
   }
 
   return sequence_node;
@@ -2186,9 +2068,7 @@ static fy_node_t yac_yaml_create_non_default_param_node(
   fy_node_t node = NULL;
 
   switch (type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_yaml_create_non_default_param_node): "
-      "unsupported parameter type");
+    YAC_UNREACHABLE_DEFAULT("unsupported parameter type");
     case (YAC_PARAM_TYPE_SCALAR):
       node = yac_yaml_create_non_default_scalar_param_node(document, param);
       break;
@@ -2211,10 +2091,7 @@ static fy_node_t yac_yaml_create_interpolation_node(
     yac_interp_method_config_get_param(method_config);
   char const * interpolation_name =
     yac_param_get_name(root_param);
-  YAC_ASSERT(
-    interpolation_name,
-    "ERROR(yac_yaml_create_interpolation_node): "
-    "failed to get interpolation method name");
+  YAC_ASSERT(interpolation_name, "failed to get interpolation method name");
 
   fy_node_t parameter_node =
     yac_yaml_create_non_default_param_node(document, root_param);
@@ -2226,10 +2103,7 @@ static fy_node_t yac_yaml_create_interpolation_node(
 
     // create interpolation node
     interpolation_node = fy_node_create_mapping(document);
-    YAC_ASSERT(
-      interpolation_node, "ERROR(yac_yaml_create_interpolation_node): "
-      "failed to create mapping node");
-
+    YAC_ASSERT(interpolation_node, "failed to create mapping node");
     yac_yaml_map_append(
       interpolation_node, interpolation_name, parameter_node);
   } else {
@@ -2250,21 +2124,15 @@ static fy_node_t yac_yaml_create_interpolation_stack_node(
     yac_couple_config_get_interp_stack(
       couple_config, couple_idx, field_couple_idx);
 
-  YAC_ASSERT(
-    interp_stack, "ERROR(yac_yaml_create_interpolation_stack_node): "
-    "invalid interpolation stack");
+  YAC_ASSERT(interp_stack, "invalid interpolation stack");
 
   // create interpolation stack node
   fy_node_t interp_stack_node = fy_node_create_sequence(document);
-  YAC_ASSERT(
-    interp_stack_node, "ERROR(yac_yaml_create_interpolation_stack_node): "
-    "failed to create sequence node");
+  YAC_ASSERT(interp_stack_node, "failed to create sequence node");
 
   size_t interp_stack_size =
     yac_interp_stack_config_get_size(interp_stack);
-  YAC_ASSERT(
-    interp_stack_size, "ERROR(yac_yaml_create_interpolation_stack_node): "
-    "invalid interpolation stack size");
+  YAC_ASSERT(interp_stack_size, "invalid interpolation stack size");
 
   for (size_t interp_stack_idx = 0; interp_stack_idx < interp_stack_size;
        ++interp_stack_idx) {
@@ -2274,10 +2142,7 @@ static fy_node_t yac_yaml_create_interpolation_stack_node(
         yac_yaml_create_interpolation_node(
           document,
           yac_interp_stack_config_get(interp_stack, interp_stack_idx)));
-    YAC_ASSERT(
-      !appending_failed,
-      "ERROR(yac_yaml_create_interpolation_stack_node): "
-      "failed to append interpolation node");
+    YAC_ASSERT(!appending_failed, "failed to append interpolation node");
   }
 
   return interp_stack_node;
@@ -2288,15 +2153,11 @@ static void yac_yaml_append_couple_field_nodes(
   size_t couple_idx, size_t field_couple_idx) {
 
   fy_document_t document = fy_node_document(coupling_node);
-  YAC_ASSERT(
-    document, "ERROR(yac_yaml_append_couple_field_nodes): "
-    "failed to get document from node");
+  YAC_ASSERT(document, "failed to get document from node");
 
   // create couple node
   fy_node_t field_couple_node = fy_node_create_mapping(document);
-  YAC_ASSERT(
-    coupling_node, "ERROR(yac_yaml_append_couple_field_nodes): "
-    "failed to create mapping node");
+  YAC_ASSERT(coupling_node, "failed to create mapping node");
 
   // get component names
   char const * src_component_name;
@@ -2522,10 +2383,7 @@ static void yac_yaml_append_couple_field_nodes(
 
   int appending_failed =
     fy_node_sequence_append(coupling_node, field_couple_node);
-  YAC_ASSERT(
-    !appending_failed,
-    "ERROR(yac_yaml_append_couple_field_nodes): "
-    "failed to append field couple node");
+  YAC_ASSERT(!appending_failed, "failed to append field couple node");
 }
 
 static void yac_yaml_append_couple_nodes(
@@ -2545,9 +2403,7 @@ static fy_node_t yac_yaml_create_output_grid_node(
   fy_document_t document, char const * grid_name, char const * file_name) {
 
   fy_node_t output_grid_node = fy_node_create_mapping(document);
-  YAC_ASSERT(
-    output_grid_node, "ERROR(yac_yaml_create_output_grid_node): "
-    "failed to create mapping node");
+  YAC_ASSERT(output_grid_node, "failed to create mapping node");
 
   yac_yaml_map_append_scalar(
     output_grid_node,
@@ -2584,9 +2440,7 @@ static fy_node_t yac_yaml_create_output_grids_node(
 
     // create output grids node
     output_grids_node = fy_node_create_sequence(document);
-    YAC_ASSERT(
-      output_grids_node, "ERROR(yac_yaml_create_output_grids_node): "
-      "failed to create sequence node");
+    YAC_ASSERT(output_grids_node, "failed to create sequence node");
 
     // for all output grids
     for (size_t grid_idx = 0; grid_idx < num_grids; ++grid_idx) {
@@ -2601,9 +2455,7 @@ static fy_node_t yac_yaml_create_output_grids_node(
           fy_node_sequence_append(
             output_grids_node,
             yac_yaml_create_output_grid_node(document, grid_name, file_name));
-        YAC_ASSERT(
-          !appending_failed, "ERROR(yac_yaml_create_output_grids_node): "
-          "failed to append output grid node");
+        YAC_ASSERT(!appending_failed, "failed to append output grid node");
       }
     }
   }
@@ -2616,9 +2468,7 @@ static fy_node_t yac_yaml_create_debug_node(
 
   // create debug node
   fy_node_t debug_node = fy_node_create_mapping(document);
-  YAC_ASSERT(
-    debug_node, "ERROR(yac_yaml_create_debug_node): "
-    "failed to create mapping node");
+  YAC_ASSERT(debug_node, "failed to create mapping node");
 
   // add output grids node
   yac_yaml_map_append(
@@ -2667,9 +2517,7 @@ static fy_node_t yac_yaml_create_coupling_node(
 
   // create coupling node
   fy_node_t coupling_node = fy_node_create_sequence(document);
-  YAC_ASSERT(
-    coupling_node, "ERROR(yac_yaml_create_coupling_node): "
-    "failed to create sequence node");
+  YAC_ASSERT(coupling_node, "failed to create sequence node");
 
   // for all couples
   for (size_t couple_idx = 0; couple_idx < num_couples; ++couple_idx)
@@ -2684,9 +2532,7 @@ static fy_node_t yac_yaml_create_field_node(
   size_t component_idx, size_t field_idx) {
 
   fy_node_t field_node = fy_node_create_mapping(document);
-  YAC_ASSERT(
-    field_node, "ERROR(yac_yaml_create_field_node): "
-    "failed to create mapping node");
+  YAC_ASSERT(field_node, "failed to create mapping node");
 
   // get field parameters
   char const * component_name =
@@ -2757,9 +2603,7 @@ static fy_node_t yac_yaml_create_fields_node(
   if (num_fields == 0) return (fy_node_t)NULL;
 
   fy_node_t fields_node = fy_node_create_sequence(document);
-  YAC_ASSERT(
-    fields_node, "ERROR(yac_yaml_create_fields_node): "
-    "failed to create sequence node");
+  YAC_ASSERT(fields_node, "failed to create sequence node");
 
   for (size_t field_idx = 0; field_idx < num_fields; ++field_idx) {
 
@@ -2768,9 +2612,7 @@ static fy_node_t yac_yaml_create_fields_node(
         fields_node,
         yac_yaml_create_field_node(
           document, couple_config, component_idx, field_idx));
-    YAC_ASSERT(
-      !appending_failed, "ERROR(yac_yaml_create_fields_node): "
-      "failed to append field node");
+    YAC_ASSERT(!appending_failed, "failed to append field node");
   }
 
   return fields_node;
@@ -2781,9 +2623,7 @@ static fy_node_t yac_yaml_create_component_node(
   size_t component_idx) {
 
   fy_node_t component_node = fy_node_create_mapping(document);
-  YAC_ASSERT(
-    component_node, "ERROR(yac_yaml_create_component_node): "
-    "failed to create mapping node");
+  YAC_ASSERT(component_node, "failed to create mapping node");
 
   // get component name, component metadata, and fields
   char const * component_name =
@@ -2817,9 +2657,7 @@ static fy_node_t yac_yaml_create_components_node(
 
   // create sequence node
   fy_node_t components_node = fy_node_create_sequence(document);
-  YAC_ASSERT(
-    components_node, "ERROR(yac_yaml_create_components_node): "
-    "failed to create sequence node");
+  YAC_ASSERT(components_node, "failed to create sequence node");
 
   for (size_t component_idx = 0; component_idx < num_components;
       ++component_idx) {
@@ -2828,9 +2666,7 @@ static fy_node_t yac_yaml_create_components_node(
       fy_node_sequence_append(
         components_node,
         yac_yaml_create_component_node(document, couple_config, component_idx));
-    YAC_ASSERT(
-      !appending_failed, "ERROR(yac_yaml_create_components_node): "
-      "failed to append component node");
+    YAC_ASSERT(!appending_failed, "failed to append component node");
   }
 
   return components_node;
@@ -2841,9 +2677,7 @@ static fy_node_t yac_yaml_create_grid_node(
   size_t grid_idx) {
 
   fy_node_t grid_node = fy_node_create_mapping(document);
-  YAC_ASSERT(
-    grid_node, "ERROR(yac_yaml_create_grid_node): "
-    "failed to create mapping node");
+  YAC_ASSERT(grid_node, "failed to create mapping node");
 
   // get grid name and metadata
   char const * grid_name =
@@ -2871,9 +2705,7 @@ static fy_node_t yac_yaml_create_grids_node(
 
   // create sequence node
   fy_node_t grids_node = fy_node_create_sequence(document);
-  YAC_ASSERT(
-    grids_node, "ERROR(yac_yaml_create_grids_node): "
-    "failed to create sequence node");
+  YAC_ASSERT(grids_node, "failed to create sequence node");
 
   for (size_t grids_idx = 0; grids_idx < num_grids; ++grids_idx) {
 
@@ -2881,9 +2713,7 @@ static fy_node_t yac_yaml_create_grids_node(
       fy_node_sequence_append(
         grids_node,
         yac_yaml_create_grid_node(document, couple_config, grids_idx));
-    YAC_ASSERT(
-      !appending_failed, "ERROR(yac_yaml_create_grids_node): "
-      "failed to append grid node");
+    YAC_ASSERT(!appending_failed, "failed to append grid node");
   }
 
   return grids_node;
@@ -2894,10 +2724,7 @@ static fy_node_t yac_yaml_create_definitions_node(
 
   // create definition
   fy_node_t definition_node = fy_node_create_mapping(document);
-  YAC_ASSERT(
-    definition_node,
-    "ERROR(yac_yaml_create_definitions_node): "
-    "failed to create mapping node");
+  YAC_ASSERT(definition_node, "failed to create mapping node");
 
   // add components
   yac_yaml_map_append(
@@ -2917,10 +2744,7 @@ static fy_node_t yac_yaml_create_couple_config_nodes(
 
   // create root node
   fy_node_t root_node = fy_node_create_mapping(document);
-  YAC_ASSERT(
-    root_node,
-    "ERROR(yac_yaml_create_couple_config_nodes): "
-    "failed to create mapping node");
+  YAC_ASSERT(root_node, "failed to create mapping node");
 
   // add debug
   yac_yaml_map_append(
@@ -2983,8 +2807,7 @@ char * yac_yaml_emit_coupling(
 
   // create an empty document
   fy_document_t document = fy_document_create(NULL);
-  YAC_ASSERT(
-    document, "ERROR(yac_yaml_emit): failed to create document");
+  YAC_ASSERT(document, "failed to create document");
 
   // create nodes from coupling configuration
   fy_node_t root_node =
@@ -2994,17 +2817,14 @@ char * yac_yaml_emit_coupling(
   // set root node of the document
   int setting_root_failed =
     fy_document_set_root(document, root_node);
-  YAC_ASSERT(
-    !setting_root_failed,
-    "ERROR(yac_yaml_emit): failed to add root node to document");
+  YAC_ASSERT(!setting_root_failed, "failed to add root node to document");
 
   // emit document to string
   char * str_document =
     fy_emit_document_to_string(
       document, (enum fy_emitter_cfg_flags)emit_flags);
 
-  YAC_ASSERT(
-    str_document, "ERROR(yac_yaml_emit): failed to emit document to string");
+  YAC_ASSERT(str_document, "failed to emit document to string");
 
   // destroy document
   fy_document_destroy(document);

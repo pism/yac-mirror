@@ -17,14 +17,12 @@ void yac_rotate_coordinates(
 
   YAC_ASSERT_F(
     compare_angles(rot_angle, SIN_COS_TOL) > 0,
-    "ERROR(yac_rotate_coordinates): "
     "new north pole is the original north pole "
     "(new north pole (%.3lf; %.3lf; %.3lf); angle (sin: %e, cos: %e)",
     north_pole[0], north_pole[1], north_pole[2], rot_angle.sin, rot_angle.cos);
 
   YAC_ASSERT_F(
     compare_angles(rot_angle, SIN_COS_M_PI_2) <= 0,
-    "ERROR(yac_rotate_coordinates): "
     "new north pole is on the southern hemisphere "
     "(new north pole (%.3lf; %.3lf; %.3lf); angle (sin: %e, cos: %e)",
     north_pole[0], north_pole[1], north_pole[2], rot_angle.sin, rot_angle.cos);
@@ -50,10 +48,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_reg_2d_rot_(
   double north_pol_lon, double north_pol_lat,
   void (*LLtoXYZ_ptr)(double, double, double[])) {
 
-  YAC_ASSERT(
-    !cyclic[1],
-    "ERROR(yac_generate_basic_grid_data_reg_2d_rot): "
-    "cyclic[1] != 0 not yet supported")
+  YAC_ASSERT(!cyclic[1], "cyclic[1] != 0 not yet supported")
 
   size_t num_cells_2d[2] =
     {nbr_vertices[0] - (cyclic[0]?0:1), nbr_vertices[1] - (cyclic[1]?0:1)};

@@ -2679,15 +2679,14 @@ static int dummy_sub_factory(
   const char *name, void **obj,
   struct yac_param **param, int *is_default) {
 
-  YAC_ASSERT(obj, "ERROR(dummy_sub_factory): missing dummy sub config object");
-  YAC_ASSERT(param, "ERROR(dummy_sub_factory): param is NULL");
-  YAC_ASSERT(is_default, "ERROR(dummy_sub_factory): is_default is NULL");
+  YAC_ASSERT(obj, "missing dummy sub config object");
+  YAC_ASSERT(param, "param is NULL");
+  YAC_ASSERT(is_default, "is_default is NULL");
 
   struct dummy_sub **dummy_sub_ptr = (struct dummy_sub **)obj;
 
   YAC_ASSERT(
-    *dummy_sub_ptr == NULL,
-    "ERROR(dummy_sub_factory): dummy sub config object is already defined");
+    *dummy_sub_ptr == NULL, "dummy sub config object is already defined");
 
   struct dummy_sub * dummy_sub = xmalloc(1 * sizeof(*dummy_sub));
 

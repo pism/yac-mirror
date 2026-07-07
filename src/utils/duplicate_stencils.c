@@ -99,11 +99,10 @@ void yac_duplicate_stencils(
 
   struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(tgt_grid);
 
-  YAC_ASSERT_F(
+  YAC_ASSERT(
     (location == YAC_LOC_CELL) ||
     (location == YAC_LOC_CORNER) ||
-    (location == YAC_LOC_EDGE),
-    "ERROR(%s): invalid location", routine)
+    (location == YAC_LOC_EDGE), "invalid location")
 
   yac_int * point_ids;
   switch (location) {

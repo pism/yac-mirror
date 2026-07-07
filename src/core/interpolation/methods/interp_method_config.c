@@ -67,10 +67,11 @@ static struct yac_name_type_pair const interp_method_name_ctor_map[] = {
 };
 
 #define YAC_ASSERT_VTABLE_FUNC(CONFIG, FUNC) \
-  YAC_ASSERT((CONFIG)->vtable, \
-    "ERROR(yac_interp_method_config_" #FUNC "): vtable is NULL"); \
-  YAC_ASSERT((CONFIG)->vtable->FUNC, \
-    "ERROR(yac_interp_method_config_" #FUNC "): " #FUNC " function pointer is NULL")
+  YAC_ASSERT_FUNC( \
+    (CONFIG)->vtable, "yac_interp_method_config_" #FUNC, "vtable is NULL"); \
+  YAC_ASSERT_FUNC( \
+    (CONFIG)->vtable->FUNC, "yac_interp_method_config_" #FUNC, \
+    #FUNC " function pointer is NULL")
 
 void yac_interp_method_config_delete(struct yac_interp_method_config *config) {
   if (config) {
@@ -156,8 +157,7 @@ struct yac_interp_method_config *yac_interp_method_config_unpack(
   MPI_Unpack(buffer, buffer_size, position, &type, 1, MPI_INT, comm);
   struct yac_interp_method_config * config = NULL;
   switch ((enum yac_interpolation_list)type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "ERROR(yac_interp_method_config_unpack): invalid method type");
+    YAC_UNREACHABLE_DEFAULT("invalid method type");
 #define YAC_INTERP_METHOD_DISPATCH(ENUM_TYPE, TYPE) \
     case (ENUM_TYPE): \
       config = \
@@ -214,9 +214,7 @@ struct yac_param *yac_interp_method_config_get_param(
 struct yac_interp_method_config *yac_interp_method_config_default_from_name_new(
   char const *method_name) {
 
-  YAC_ASSERT(
-    method_name != NULL,
-    "ERROR(yac_interp_method_config_default_from_name_new): method_name is NULL");
+  YAC_ASSERT(method_name != NULL, "method_name is NULL");
 
   int type_int = yac_name_type_pair_get_type(
     interp_method_name_ctor_map,
@@ -224,26 +222,21 @@ struct yac_interp_method_config *yac_interp_method_config_default_from_name_new(
       sizeof(interp_method_name_ctor_map[0]),
     method_name);
   YAC_ASSERT_F(
-    type_int != INT_MAX,
-    "ERROR(yac_interp_method_config_default_from_name_new): "
-    "unknown interpolation method name \"%s\"", method_name);
+    type_int != INT_MAX, "unknown interpolation method name \"%s\"",
+    method_name);
 
   enum yac_interpolation_list type = (enum yac_interpolation_list)type_int;
   YAC_ASSERT_F(
-    type != YAC_UNDEFINED,
-    "ERROR(yac_interp_method_config_default_from_name_new): "
-    "method name \"%s\" maps to YAC_UNDEFINED", method_name);
+    type != YAC_UNDEFINED, "method name \"%s\" maps to YAC_UNDEFINED",
+    method_name);
 
   YAC_ASSERT_F(
-    type < YAC_LAST,
-    "ERROR(yac_interp_method_config_default_from_name_new): "
-    "method name \"%s\" maps to invalid type %d", method_name, type);
+    type < YAC_LAST, "method name \"%s\" maps to invalid type %d",
+    method_name, type);
 
   interp_method_default_ctor ctor = interp_method_default_ctors[type];
   YAC_ASSERT_F(
-    ctor != NULL,
-    "ERROR(yac_interp_method_config_default_from_name_new): "
-    "method name \"%s\" maps to NULL constructor", method_name);
+    ctor != NULL, "method name \"%s\" maps to NULL constructor", method_name);
 
   struct yac_interp_method_config * config = ctor();
 
@@ -291,9 +284,7 @@ static int parse_index(char const * str, size_t * idx) {
  * rooted at `root`).
  */
 static struct yac_param * navigate_param_path(
-  struct yac_param * root,
-  char const * path,
-  char const * routine) {
+  struct yac_param * root, char const * path, char const * routine) {
 
   struct yac_param * current = root;
 
@@ -304,10 +295,9 @@ static struct yac_param * navigate_param_path(
     char const * dot = strchr(seg_start, '.');
     size_t seg_len = dot ? (size_t)(dot - seg_start) : strlen(seg_start);
 
-    YAC_ASSERT_F(
-      seg_len > 0 && seg_len < YAC_PARAM_PATH_COMPONENT_MAX,
-      "ERROR(%s): invalid path component length in path \"%s\"",
-      routine, path);
+    YAC_ASSERT_F_FUNC(
+      seg_len > 0 && seg_len < YAC_PARAM_PATH_COMPONENT_MAX, routine,
+      "invalid path component length in path \"%s\"", path);
 
     char component[YAC_PARAM_PATH_COMPONENT_MAX];
     memcpy(component, seg_start, seg_len);
@@ -317,16 +307,16 @@ static struct yac_param * navigate_param_path(
     size_t idx;
     if (parse_index(component, &idx)) {
       int ierr = yac_param_get_sub_by_index(current, idx, &sub);
-      YAC_ASSERT_F(
-        ierr == 0,
-        "ERROR(%s): failed to navigate to index %zu in path \"%s\": %s",
-        routine, idx, path, yac_param_get_last_error());
+      YAC_ASSERT_F_FUNC(
+        ierr == 0, routine,
+        "failed to navigate to index %zu in path \"%s\": %s",
+        idx, path, yac_param_get_last_error());
     } else {
       int ierr = yac_param_get_sub_by_name(current, component, &sub);
-      YAC_ASSERT_F(
-        ierr == 0,
-        "ERROR(%s): failed to navigate to \"%s\" in path \"%s\": %s",
-        routine, component, path, yac_param_get_last_error());
+      YAC_ASSERT_F_FUNC(
+        ierr == 0, routine,
+        "failed to navigate to \"%s\" in path \"%s\": %s",
+        component, path, yac_param_get_last_error());
     }
     current = sub;
 
@@ -340,78 +330,72 @@ void yac_interp_method_config_set_param_str(
   struct yac_interp_method_config *config,
   char const *path, char const *value) {
 
-  char const * const routine = "yac_interp_method_config_set_param_str";
-  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
-  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
-  YAC_ASSERT_F(value != NULL, "ERROR(%s): value is NULL", routine);
+  YAC_ASSERT(config != NULL, "config is NULL");
+  YAC_ASSERT(path != NULL, "path is NULL");
+  YAC_ASSERT(value != NULL, "value is NULL");
 
   struct yac_param * root = yac_interp_method_config_get_param(config);
-  YAC_ASSERT_F(root != NULL, "ERROR(%s): failed to get parameter tree", routine);
+  YAC_ASSERT(root != NULL, "failed to get parameter tree");
 
-  struct yac_param * target = navigate_param_path(root, path, routine);
+  struct yac_param * target =
+    navigate_param_path(root, path, "yac_interp_method_config_set_param_str");
   int ierr = yac_param_set_scalar(target, value);
   YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to set \"%s\" to \"%s\": %s",
-    routine, path, value, yac_param_get_last_error());
+    ierr == 0, "failed to set \"%s\" to \"%s\": %s",
+    path, value, yac_param_get_last_error());
 }
 
 void yac_interp_method_config_set_param_int(
   struct yac_interp_method_config *config,
   char const *path, int value) {
 
-  char const * const routine = "yac_interp_method_config_set_param_int";
-  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
-  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
+  YAC_ASSERT(config != NULL, "config is NULL");
+  YAC_ASSERT(path != NULL, "path is NULL");
 
   struct yac_param * root = yac_interp_method_config_get_param(config);
-  YAC_ASSERT_F(root != NULL, "ERROR(%s): failed to get parameter tree", routine);
+  YAC_ASSERT(root != NULL, "failed to get parameter tree");
 
-  struct yac_param * target = navigate_param_path(root, path, routine);
+  struct yac_param * target =
+    navigate_param_path(root, path, "yac_interp_method_config_set_param_int");
   int ierr = yac_param_set_scalar_int(target, value);
   YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to set \"%s\" to %d: %s",
-    routine, path, value, yac_param_get_last_error());
+    ierr == 0, "failed to set \"%s\" to %d: %s",
+    path, value, yac_param_get_last_error());
 }
 
 void yac_interp_method_config_set_param_dble(
   struct yac_interp_method_config *config,
   char const *path, double value) {
 
-  char const * const routine = "yac_interp_method_config_set_param_dble";
-  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
-  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
+  YAC_ASSERT(config != NULL, "config is NULL");
+  YAC_ASSERT(path != NULL, "path is NULL");
 
   struct yac_param * root = yac_interp_method_config_get_param(config);
-  YAC_ASSERT_F(root != NULL, "ERROR(%s): failed to get parameter tree", routine);
+  YAC_ASSERT(root != NULL, "failed to get parameter tree");
 
-  struct yac_param * target = navigate_param_path(root, path, routine);
+  struct yac_param * target =
+    navigate_param_path(root, path, "yac_interp_method_config_set_param_dble");
   int ierr = yac_param_set_scalar_dble(target, value);
   YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to set \"%s\": %s",
-    routine, path, yac_param_get_last_error());
+    ierr == 0, "failed to set \"%s\": %s", path, yac_param_get_last_error());
 }
 
 int yac_interp_method_config_get_param_int(
   struct yac_interp_method_config const *config,
   char const *path) {
 
-  char const * const routine = "yac_interp_method_config_get_param_int";
-  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
-  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
+  YAC_ASSERT(config != NULL, "config is NULL");
+  YAC_ASSERT(path != NULL, "path is NULL");
 
   struct yac_param * root = yac_interp_method_config_get_param(config);
-  YAC_ASSERT_F(root != NULL, "ERROR(%s): failed to get parameter tree", routine);
+  YAC_ASSERT(root != NULL, "failed to get parameter tree");
 
-  struct yac_param * target = navigate_param_path(root, path, routine);
+  struct yac_param * target =
+    navigate_param_path(root, path, "yac_interp_method_config_get_param_int");
   int value = INT_MAX;
   int ierr = yac_param_get_scalar_int(target, &value);
   YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to get \"%s\" as int: %s",
-    routine, path, yac_param_get_last_error());
+    ierr == 0, "failed to get \"%s\" as int: %s", path, yac_param_get_last_error());
 
   return value;
 }
@@ -420,20 +404,19 @@ double yac_interp_method_config_get_param_dble(
   struct yac_interp_method_config const *config,
   char const *path) {
 
-  char const * const routine = "yac_interp_method_config_get_param_dble";
-  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
-  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
+  YAC_ASSERT(config != NULL, "config is NULL");
+  YAC_ASSERT(path != NULL, "path is NULL");
 
   struct yac_param * root = yac_interp_method_config_get_param(config);
-  YAC_ASSERT_F(root != NULL, "ERROR(%s): failed to get parameter tree", routine);
+  YAC_ASSERT(root != NULL, "failed to get parameter tree");
 
-  struct yac_param * target = navigate_param_path(root, path, routine);
+  struct yac_param * target =
+    navigate_param_path(root, path, "yac_interp_method_config_get_param_dble");
   double value = 0.0;
   int ierr = yac_param_get_scalar_dble(target, &value);
   YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to get \"%s\" as double: %s",
-    routine, path, yac_param_get_last_error());
+    ierr == 0, "failed to get \"%s\" as double: %s",
+    path, yac_param_get_last_error());
 
   return value;
 }
@@ -442,22 +425,21 @@ char * yac_interp_method_config_get_param_str(
   struct yac_interp_method_config const *config,
   char const *path) {
 
-  char const * const routine = "yac_interp_method_config_get_param_str";
-  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
-  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
+  YAC_ASSERT(config != NULL, "config is NULL");
+  YAC_ASSERT(path != NULL, "path is NULL");
 
   struct yac_param * root = yac_interp_method_config_get_param(config);
-  YAC_ASSERT_F(root != NULL, "ERROR(%s): failed to get parameter tree", routine);
+  YAC_ASSERT(root != NULL, "failed to get parameter tree");
 
-  struct yac_param * target = navigate_param_path(root, path, routine);
+  struct yac_param * target =
+    navigate_param_path(root, path, "yac_interp_method_config_get_param_str");
 
   // Use a buffer large enough for any reasonable string parameter value.
   char buf[4096];
   int ierr = yac_param_get_scalar(target, buf, sizeof(buf));
   YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to get \"%s\" as string: %s",
-    routine, path, yac_param_get_last_error());
+    ierr == 0, "failed to get \"%s\" as string: %s",
+    path, yac_param_get_last_error());
 
 
   return xstrdup(buf);
@@ -469,11 +451,10 @@ void yac_interp_method_config_get_param_str_f2c(
   char *buf,
   int buflen) {
 
-  char const * const routine = "yac_interp_method_config_get_param_str_f2c";
-  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
-  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
-  YAC_ASSERT_F(buf != NULL, "ERROR(%s): buf is NULL", routine);
-  YAC_ASSERT_F(buflen > 0, "ERROR(%s): buflen must be positive", routine);
+  YAC_ASSERT(config != NULL, "config is NULL");
+  YAC_ASSERT(path != NULL, "path is NULL");
+  YAC_ASSERT(buf != NULL, "buf is NULL");
+  YAC_ASSERT(buflen > 0, "buflen must be positive");
 
   char * str = yac_interp_method_config_get_param_str(config, path);
   strncpy(buf, str, (size_t)buflen);
@@ -485,20 +466,19 @@ size_t yac_interp_method_config_get_list_size(
   struct yac_interp_method_config const *config,
   char const *path) {
 
-  char const * const routine = "yac_interp_method_config_get_list_size";
-  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
-  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
+  YAC_ASSERT(config != NULL, "config is NULL");
+  YAC_ASSERT(path != NULL, "path is NULL");
 
   struct yac_param * root = yac_interp_method_config_get_param(config);
-  YAC_ASSERT_F(root != NULL, "ERROR(%s): failed to get parameter tree", routine);
+  YAC_ASSERT(root != NULL, "failed to get parameter tree");
 
-  struct yac_param * target = navigate_param_path(root, path, routine);
+  struct yac_param * target =
+    navigate_param_path(root, path, "yac_interp_method_config_get_list_size");
   size_t count = 0;
   int ierr = yac_param_get_sub_count(target, &count);
   YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to get list size at \"%s\": %s",
-    routine, path, yac_param_get_last_error());
+    ierr == 0, "failed to get list size at \"%s\": %s",
+    path, yac_param_get_last_error());
 
   return count;
 }
@@ -507,27 +487,25 @@ size_t yac_interp_method_config_append_list_element(
   struct yac_interp_method_config *config,
   char const *path) {
 
-  char const * const routine = "yac_interp_method_config_append_list_element";
-  YAC_ASSERT_F(config != NULL, "ERROR(%s): config is NULL", routine);
-  YAC_ASSERT_F(path != NULL, "ERROR(%s): path is NULL", routine);
+  YAC_ASSERT(config != NULL, "config is NULL");
+  YAC_ASSERT(path != NULL, "path is NULL");
 
   struct yac_param * root = yac_interp_method_config_get_param(config);
-  YAC_ASSERT_F(root != NULL, "ERROR(%s): failed to get parameter tree", routine);
+  YAC_ASSERT(root != NULL, "failed to get parameter tree");
 
-  struct yac_param * list_node = navigate_param_path(root, path, routine);
+  struct yac_param * list_node =
+    navigate_param_path(root, path, "yac_interp_method_config_append_list_element");
   struct yac_param * new_elem = NULL;
   int ierr = yac_param_append(list_node, &new_elem);
   YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to append element to list at \"%s\": %s",
-    routine, path, yac_param_get_last_error());
+    ierr == 0, "failed to append element to list at \"%s\": %s",
+    path, yac_param_get_last_error());
 
   size_t count = 0;
   ierr = yac_param_get_sub_count(list_node, &count);
   YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to get list size after append at \"%s\": %s",
-    routine, path, yac_param_get_last_error());
+    ierr == 0, "failed to get list size after append at \"%s\": %s",
+    path, yac_param_get_last_error());
 
   return count - 1;
 }

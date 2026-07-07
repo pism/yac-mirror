@@ -50,35 +50,31 @@ static const char * yac_instance_phase_str[] =
    "exchange phase",
    "unknown phase"};
 
-#define CHECK_PHASE(FUNC_NAME, REF_PHASE, NEW_PHASE) \
+#define CHECK_PHASE(REF_PHASE, NEW_PHASE) \
   { \
     enum yac_instance_phase ref_phase_ = (REF_PHASE); \
     YAC_ASSERT_F( \
       instance->phase == (ref_phase_), \
-      "ERROR(%s): Invalid phase " \
-      "(current phase: \"%s\" expected phase: \"%s\")", \
-      #FUNC_NAME, yac_instance_phase_str[instance->phase], \
+      "Invalid phase (current phase: \"%s\" expected phase: \"%s\")", \
+      yac_instance_phase_str[instance->phase],  \
       yac_instance_phase_str[(ref_phase_)]); \
     instance->phase = (NEW_PHASE); \
   }
-#define CHECK_MIN_PHASE(FUNC_NAME, MIN_REF_PHASE) \
+#define CHECK_MIN_PHASE(MIN_REF_PHASE) \
   { \
     enum yac_instance_phase ref_min_phase_ = (MIN_REF_PHASE); \
     YAC_ASSERT_F( \
       instance->phase >= (ref_min_phase_), \
-      "ERROR(%s): Invalid phase " \
-      "(current phase: \"%s\" minimum expected phase: \"%s\")", \
-      #FUNC_NAME, yac_instance_phase_str[instance->phase], \
+      "Invalid phase (current phase: \"%s\" minimum expected phase: \"%s\")", \
+      yac_instance_phase_str[instance->phase],  \
       yac_instance_phase_str[(ref_min_phase_)]); \
   }
-#define CHECK_MAX_PHASE(FUNC_NAME, MAX_REF_PHASE) \
+#define CHECK_MAX_PHASE(MAX_REF_PHASE) \
   { \
     enum yac_instance_phase ref_max_phase_ = (MAX_REF_PHASE); \
     YAC_ASSERT_F( \
       instance->phase <= (ref_max_phase_), \
-      "ERROR(%s): Invalid phase " \
-      "(current phase: \"%s\" maximum expected phase: \"%s\")", \
-      #FUNC_NAME, \
+      "Invalid phase (current phase: \"%s\" maximum expected phase: \"%s\")", \
       yac_instance_phase_str[ \
         MIN(instance->phase,INSTANCE_UNKNOWN)], \
       yac_instance_phase_str[(ref_max_phase_)]); \
@@ -421,9 +417,7 @@ static int * determine_valid_field_configurations(
                 (is_valid_field_configuration[i] & TARGET_FLAG)?
                   "defined":"not defined",
                 tgt_component_name, tgt_grid_name, tgt_field_name);
-        YAC_ASSERT(
-          !missing_definition_is_fatal,
-          "ERROR(get_field_configuration): missing definition")
+        YAC_ASSERT(!missing_definition_is_fatal, "missing definition")
       }
       is_valid_field_configuration[i] =
         (SOURCE_TARGET_FLAG == is_valid_field_configuration[i]);
@@ -447,7 +441,6 @@ static void get_interp_fields_from_coupling_field(
 
     YAC_ASSERT_F(
       (num_mask_names == 0) || (num_fields_ == num_mask_names),
-      "ERROR(get_interp_fields_from_coupling_field): "
       "missmatch in number of interpolation fields of coupling field \"%s\" "
       "and number of provided mask names (%zu != %zu)",
       yac_get_coupling_field_name(field), num_fields_, num_mask_names)
@@ -462,16 +455,14 @@ static void get_interp_fields_from_coupling_field(
 
     YAC_ASSERT_F(
       local_counts[0] == global_counts[0],
-      "ERROR(get_interp_fields_from_coupling_field): missmatch in number of"
-      "local interpolation fields for coupling field \"%s\" and global "
-      "(%zu != %zu)",
-      yac_get_coupling_field_name(field), num_fields_, (size_t)(global_counts[0]))
+      "missmatch in number of local interpolation fields for coupling field "
+      "\"%s\" and global (%zu != %zu)", yac_get_coupling_field_name(field),
+      num_fields_, (size_t)(global_counts[0]))
 
     YAC_ASSERT_F(
       (num_mask_names != 0) || (global_counts[1] == 0),
-      "ERROR(get_interp_fields_from_coupling_field): local process did "
-      "not provide mask names for coupling field \"%s\" while others did",
-      yac_get_coupling_field_name(field));
+      "local process did not provide mask names for coupling field \"%s\" "
+      "while others did", yac_get_coupling_field_name(field));
 
     // make a copy of the interpolation fields of the coupling field
     interp_fields_ = xmalloc(num_fields_ * sizeof(*interp_fields_));
@@ -483,10 +474,7 @@ static void get_interp_fields_from_coupling_field(
     struct yac_basic_grid * grid = yac_coupling_field_get_basic_grid(field);
     for (size_t i = 0; i < num_mask_names; ++i) {
       char const * mask_name = mask_names[i];
-      YAC_ASSERT_F(
-        mask_name != NULL,
-        "ERROR(get_interp_fields_from_coupling_field): "
-        "make_names[%zu] is NULL", i);
+      YAC_ASSERT_F(mask_name != NULL, "make_names[%zu] is NULL", i);
       interp_fields_[i].masks_idx =
         yac_basic_grid_get_named_mask_idx(
           grid, interp_fields_[i].location, mask_name);
@@ -508,14 +496,12 @@ static void get_interp_fields_from_coupling_field(
     for (size_t i = 0; i < num_fields_; ++i) {
       YAC_ASSERT(
         data[i][0] == (uint64_t)(interp_fields_[i].location),
-        "ERROR(get_interp_fields_from_coupling_field): location mismatch")
+        "location mismatch")
       YAC_ASSERT(
         data[i][1] == (uint64_t)(interp_fields_[i].coordinates_idx),
-        "ERROR(get_interp_fields_from_coupling_field): "
         "coordinates index mismatch")
       YAC_ASSERT(
         data[i][2] == (uint64_t)(interp_fields_[i].masks_idx),
-        "ERROR(get_interp_fields_from_coupling_field): "
         "masks index mismatch")
     }
 
@@ -617,9 +603,7 @@ static struct tgt_field_config get_tgt_interp_config(
     &interp_field, &num_interp_field, comm);
 
   YAC_ASSERT(
-    num_interp_field == 1,
-    "ERROR(get_tgt_interp_config): "
-    "only one point set per target field supported")
+    num_interp_field == 1, "only one point set per target field supported")
 
   return
     (struct tgt_field_config) {
@@ -979,7 +963,7 @@ int compare_field_config(const void * a, const void * b) {
     ret = strcmp(a_->tgt_interp_config.name,
                  b_->tgt_interp_config.name);
   YAC_ASSERT_F(
-    ret, "ERROR(compare_field_config): "
+    ret,
     "duplicated coupling field configuration detected:\n"
     "\tcomponent name: \n"
     "\t        source:\"%s\"\n"
@@ -1338,10 +1322,8 @@ static void generate_interpolations(
 }
 
 void yac_instance_sync_def(struct yac_instance * instance) {
-  CHECK_PHASE(
-    yac_instance_sync_def, INSTANCE_DEFINITION_COMP, INSTANCE_DEFINITION_SYNC);
-  YAC_ASSERT(instance->comp_config,
-    "ERROR(yac_instance_sync_def): no components have been defined");
+  CHECK_PHASE(INSTANCE_DEFINITION_COMP, INSTANCE_DEFINITION_SYNC);
+  YAC_ASSERT(instance->comp_config, "no components have been defined");
   yac_couple_config_sync(
     instance->couple_config, instance->comm,
     YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC);
@@ -1350,18 +1332,15 @@ void yac_instance_sync_def(struct yac_instance * instance) {
 void yac_instance_sync_def_comps(
   struct yac_instance * instance,
   char const ** comp_names, size_t num_comp_names) {
-  CHECK_MIN_PHASE(yac_instance_sync_def_comps, INSTANCE_DEFINITION_COMP);
-  CHECK_MAX_PHASE(yac_instance_sync_def_comps, INSTANCE_DEFINITION_SYNC);
-  YAC_ASSERT(instance->comp_config,
-    "ERROR(yac_instance_sync_def_comps): no components have been defined");
+  CHECK_MIN_PHASE(INSTANCE_DEFINITION_COMP);
+  CHECK_MAX_PHASE(INSTANCE_DEFINITION_SYNC);
+  YAC_ASSERT(instance->comp_config, "no components have been defined");
 
   // Create communicator for the provided components
   MPI_Comm comps_comm = yac_instance_get_comps_comm(
     instance, comp_names, num_comp_names);
 
-  YAC_ASSERT(
-    comps_comm != MPI_COMM_NULL,
-    "ERROR(yac_instance_sync_def_comps): invalid list of component names");
+  YAC_ASSERT(comps_comm != MPI_COMM_NULL, "invalid list of component names");
 
   // Synchronize definitions using the components communicator
   yac_couple_config_sync(
@@ -1379,11 +1358,9 @@ void yac_instance_setup(
   int requires_def_sync = (instance->phase == INSTANCE_DEFINITION_COMP);
   if (requires_def_sync)
     yac_instance_sync_def(instance);
-  CHECK_PHASE(yac_instance_setup, INSTANCE_DEFINITION_SYNC, INSTANCE_EXCHANGE);
+  CHECK_PHASE(INSTANCE_DEFINITION_SYNC, INSTANCE_EXCHANGE);
 
-  YAC_ASSERT(
-    instance->comp_config,
-    "ERROR(yac_instance_setup): no components have been defined");
+  YAC_ASSERT(instance->comp_config, "no components have been defined");
 
   // sync again, in case a process has done additional definitions
   // after the yac_instance_sync_def call
@@ -1422,14 +1399,14 @@ char * yac_instance_setup_and_emit_config(
 MPI_Comm yac_instance_get_comps_comm(
   struct yac_instance * instance,
   char const ** comp_names, size_t num_comp_names) {
-  CHECK_MIN_PHASE(yac_instance_get_comps_comm, INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE(INSTANCE_DEFINITION_COMP);
   return
     yac_component_config_get_comps_comm(
       instance->comp_config, comp_names, num_comp_names);
 }
 
 int yac_instance_get_nbr_comps(struct yac_instance * instance) {
-  CHECK_MIN_PHASE(yac_instance_get_nbr_comps, INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE(INSTANCE_DEFINITION_COMP);
   struct yac_couple_config * couple_config =
     yac_instance_get_couple_config(instance);
   return yac_couple_config_get_num_components(couple_config);
@@ -1438,7 +1415,7 @@ int yac_instance_get_nbr_comps(struct yac_instance * instance) {
 int yac_instance_get_comp_size(
   struct yac_instance * instance,
   const char* comp_name){
-  CHECK_MIN_PHASE(yac_instance_get_comp_size, INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE(INSTANCE_DEFINITION_COMP);
   return
     yac_component_config_comp_size(
       instance->comp_config, comp_name);
@@ -1447,7 +1424,7 @@ int yac_instance_get_comp_size(
 int yac_instance_get_comp_rank(
   struct yac_instance * instance,
   const char* comp_name){
-  CHECK_MIN_PHASE(yac_instance_get_comp_rank, INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE(INSTANCE_DEFINITION_COMP);
   return
     yac_component_config_comp_rank(
       instance->comp_config, comp_name);
@@ -1529,7 +1506,7 @@ struct yac_couple_config * yac_instance_get_couple_config(
 void yac_instance_set_couple_config(
   struct yac_instance * instance,
     struct yac_couple_config * couple_config) {
-  CHECK_MAX_PHASE("yac_instance_set_couple_config", INSTANCE_DEFINITION);
+  CHECK_MAX_PHASE(INSTANCE_DEFINITION);
   if (instance->couple_config == couple_config) return;
   yac_couple_config_delete(instance->couple_config);
   instance->couple_config = couple_config;
@@ -1542,24 +1519,20 @@ void yac_instance_def_calendar(int calendar_type, char const * source) {
       calendar_type_table, calendar_type_table_size, calendar_type);
 
   YAC_ASSERT_F(
-    calendar_name, "ERROR(yac_instance_def_calendar): "
-    "%d is not a valid calendar type (provided by \"%s\")",
+    calendar_name, "%d is not a valid calendar type (provided by \"%s\")",
     calendar_type, source);
 
   YAC_ASSERT_F(
     calendar_type != CALENDAR_NOT_SET,
-    "ERROR(yac_instance_def_calendar): "
-    "\"NOT_SET\" calendar type is not supported (provided by \"%s\")",
-    source);
+    "\"NOT_SET\" calendar type is not supported (provided by \"%s\")", source);
 
   calendarType curr_calendar_type = getCalendarType();
   YAC_ASSERT_F(
     (curr_calendar_type == CALENDAR_NOT_SET) ||
     (curr_calendar_type == (calendarType)calendar_type),
-    "ERROR(yac_cdef_calendar): inconsistent calendar definition from \"%s\" "
+    "inconsistent calendar definition from \"%s\" "
     "(previously defined calendar type \"%s\" is different "
-    "from the provided \"%s\")",
-    source,
+    "from the provided \"%s\")", source,
     yac_name_type_pair_get_name(
       calendar_type_table, calendar_type_table_size, (int)curr_calendar_type),
     calendar_name);
@@ -1570,30 +1543,27 @@ void yac_instance_def_calendar(int calendar_type, char const * source) {
 void yac_instance_def_datetime(
   struct yac_instance * instance, const char * start_datetime,
   const char * end_datetime ) {
-  CHECK_MAX_PHASE("yac_instance_def_datetime", INSTANCE_DEFINITION_COMP);
+  CHECK_MAX_PHASE(INSTANCE_DEFINITION_COMP);
   yac_couple_config_set_datetime(
     instance->couple_config, start_datetime, end_datetime);
 }
 
 char * yac_instance_get_start_datetime(struct yac_instance * instance) {
-  CHECK_MIN_PHASE("yac_instance_get_start_datetime", INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE(INSTANCE_DEFINITION_COMP);
   return (char*)yac_couple_config_get_start_datetime(instance->couple_config);
 }
 
 char * yac_instance_get_end_datetime(struct yac_instance * instance) {
-  CHECK_MIN_PHASE("yac_instance_get_end_datetime", INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE(INSTANCE_DEFINITION_COMP);
   return (char*)yac_couple_config_get_end_datetime(instance->couple_config);
 }
 
 void yac_instance_def_components(
   struct yac_instance * instance,
   char const ** comp_names, size_t num_comps) {
-  CHECK_PHASE(
-    yac_instance_def_components, INSTANCE_DEFINITION, INSTANCE_DEFINITION_COMP);
+  CHECK_PHASE(INSTANCE_DEFINITION, INSTANCE_DEFINITION_COMP);
 
-  YAC_ASSERT(
-    !instance->comp_config,
-    "ERROR(yac_instance_def_components): components have already been defined")
+  YAC_ASSERT(!instance->comp_config, "components have already been defined")
 
   // add components to coupling configuration
   for (size_t i = 0; i < num_comps; ++i)
@@ -1627,30 +1597,27 @@ struct coupling_field * yac_instance_add_field(
   char const * comp_name, struct yac_basic_grid * grid,
     struct yac_interp_field * interp_fields, size_t num_interp_fields,
     int collection_size, char const * timestep) {
-  CHECK_MIN_PHASE(yac_instance_add_field, INSTANCE_DEFINITION_COMP);
-  CHECK_MAX_PHASE(yac_instance_add_field, INSTANCE_DEFINITION_SYNC);
+  CHECK_MIN_PHASE(INSTANCE_DEFINITION_COMP);
+  CHECK_MAX_PHASE(INSTANCE_DEFINITION_SYNC);
 
   struct yac_couple_config * couple_config = instance->couple_config;
   char const * grid_name = yac_basic_grid_get_name(grid);
   if(!yac_couple_config_contains_grid_name(couple_config, grid_name))
     yac_couple_config_add_grid(couple_config, grid_name);
 
-  YAC_ASSERT(
-    field_name, "ERROR(yac_instance_add_field): "
-    "\"NULL\" is not a valid field name")
+  YAC_ASSERT(field_name, "\"NULL\" is not a valid field name")
   YAC_ASSERT(
     strlen(field_name) <= YAC_MAX_CHARLEN,
-    "ERROR(yac_instance_add_field): field name is too long "
-    "(maximum is YAC_MAX_CHARLEN)")
+    "field name is too long (maximum is YAC_MAX_CHARLEN)")
   YAC_ASSERT_F(
     (collection_size > 0) && (collection_size < INT_MAX),
-    "ERROR(yac_instance_add_field): \"%d\" is not a valid collection size "
+    "\"%d\" is not a valid collection size "
     "(component \"%s\" grid \"%s\" field \"%s\")",
     collection_size, comp_name, grid_name, field_name)
 
   YAC_ASSERT_F(
     check_timedelta_positive(timestep),
-    "ERROR(yac_instance_add_field): timestep must be positive. Got \"%s\" "
+    "timestep must be positive. Got \"%s\" "
     "(component \"%s\" grid \"%s\" field \"%s\")",
     timestep, comp_name, grid_name, field_name);
 
@@ -1667,7 +1634,6 @@ struct coupling_field * yac_instance_add_field(
       (strcmp(
         yac_get_coupling_field_comp_name(cpl_field), comp_name)) ||
       (yac_coupling_field_get_basic_grid(cpl_field) != grid),
-      "ERROR(yac_instance_add_field): "
       "field with the name \"%s\" has already been defined",
       field_name);
   }
@@ -1703,8 +1669,8 @@ void yac_instance_def_couple(
   struct yac_collection_selection const * collection_selection,
   int use_raw_exchange) {
 
-  CHECK_MIN_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION);
-  CHECK_MAX_PHASE(yac_instance_def_couple, INSTANCE_DEFINITION_SYNC);
+  CHECK_MIN_PHASE(INSTANCE_DEFINITION);
+  CHECK_MAX_PHASE(INSTANCE_DEFINITION_SYNC);
 
   yac_couple_config_def_couple(
     instance->couple_config, src_comp_name, src_grid_name, src_field_name,
@@ -1717,7 +1683,7 @@ void yac_instance_def_couple(
 
 struct coupling_field* yac_instance_get_field(struct yac_instance * instance,
   const char * comp_name, const char* grid_name, const char * field_name){
-  CHECK_MIN_PHASE("yac_instance_get_field", INSTANCE_DEFINITION_COMP);
+  CHECK_MIN_PHASE(INSTANCE_DEFINITION_COMP);
   return get_coupling_field(comp_name, field_name,
     grid_name, instance->num_cpl_fields, instance->cpl_fields);
 }

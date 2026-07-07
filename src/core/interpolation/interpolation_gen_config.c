@@ -104,13 +104,10 @@ void yac_interpolation_gen_config_set_reorder(
   struct yac_interpolation_gen_config * config,
   enum yac_interp_weights_reorder_type reorder) {
 
+  YAC_ASSERT(config != NULL, "config is NULL");
   YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_set_reorder): config is NULL");
-  YAC_ASSERT(
-    (reorder == YAC_MAPPING_ON_SRC) ||
-    (reorder == YAC_MAPPING_ON_TGT),
-    "ERROR(yac_interpolation_gen_config_set_reorder): invalid reorder value");
+    (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
+    "invalid reorder value");
 
   config->reorder = reorder;
 }
@@ -119,13 +116,10 @@ void yac_interpolation_gen_config_set_reorder(
 void yac_interpolation_gen_config_set_reorder_f2c(
   struct yac_interpolation_gen_config * config, int reorder) {
 
+  YAC_ASSERT(config != NULL, "config is NULL");
   YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_set_reorder): config is NULL");
-  YAC_ASSERT(
-    (reorder == YAC_MAPPING_ON_SRC) ||
-    (reorder == YAC_MAPPING_ON_TGT),
-    "ERROR(yac_interpolation_gen_config_set_reorder): invalid reorder value");
+    (reorder == YAC_MAPPING_ON_SRC) || (reorder == YAC_MAPPING_ON_TGT),
+    "invalid reorder value");
 
   yac_interpolation_gen_config_set_reorder(
     config, (enum yac_interp_weights_reorder_type)reorder);
@@ -134,17 +128,10 @@ void yac_interpolation_gen_config_set_reorder_f2c(
 void yac_interpolation_gen_config_set_collection_size(
   struct yac_interpolation_gen_config * config, size_t collection_size) {
 
+  YAC_ASSERT(config != NULL, "config is NULL");
   YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_set_collection_size): config is NULL");
-  YAC_ASSERT(
-    collection_size != SIZE_MAX,
-    "ERROR(yac_interpolation_gen_config_set_collection_size): "
-    "collection_size must be != SIZE_MAX");
-  YAC_ASSERT(
-    collection_size > 0,
-    "ERROR(yac_interpolation_gen_config_set_collection_size): "
-    "collection_size must be > 0");
+    collection_size != SIZE_MAX, "collection_size must be != SIZE_MAX");
+  YAC_ASSERT(collection_size > 0, "collection_size must be > 0");
 
   yac_collection_selection_delete(config->collection_selection);
   config->collection_selection =
@@ -155,16 +142,11 @@ void yac_interpolation_gen_config_set_collection_selection(
   struct yac_interpolation_gen_config * config,
   struct yac_collection_selection const * collection_selection) {
 
+  YAC_ASSERT(config != NULL, "config is NULL");
   YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_set_collection_selection): config is NULL");
-  YAC_ASSERT(
-    collection_selection != NULL,
-    "ERROR(yac_interpolation_gen_config_set_collection_selection): "
-    "collection_selection must be != NULL");
+    collection_selection != NULL, "collection_selection must be != NULL");
   YAC_ASSERT(
     yac_collection_selection_get_collection_size(collection_selection) > 0,
-    "ERROR(yac_interpolation_gen_config_set_collection_selection): "
     "collection_size of collection_selection must be > 0");
 
   yac_collection_selection_delete(config->collection_selection);
@@ -176,13 +158,9 @@ void yac_interpolation_gen_config_set_frac_mask_fallback_value(
   struct yac_interpolation_gen_config * config,
   double frac_mask_fallback_value) {
 
-  YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_set_frac_mask_fallback_value): "
-    "config is NULL");
+  YAC_ASSERT(config != NULL, "config is NULL");
   YAC_ASSERT_F(
     YAC_FRAC_MASK_VALUE_IS_VALID(frac_mask_fallback_value),
-    "ERROR(yac_interpolation_gen_config_set_frac_mask_fallback_value): "
     "%lf is not a valid fractional masking fallback value",
     frac_mask_fallback_value);
 
@@ -192,12 +170,9 @@ void yac_interpolation_gen_config_set_frac_mask_fallback_value(
 void yac_interpolation_gen_config_set_scaling_factor(
   struct yac_interpolation_gen_config * config, double scaling_factor) {
 
-  YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_set_scaling_factor): config is NULL");
+  YAC_ASSERT(config != NULL, "config is NULL");
   YAC_ASSERT_F(
     isnormal(scaling_factor) || (fabs(scaling_factor) == 0.0),
-    "ERROR(yac_interpolation_gen_config_set_scaling_factor): "
     "%lf is not a valid scaling factor", scaling_factor);
 
   config->scaling_factor = scaling_factor;
@@ -206,12 +181,9 @@ void yac_interpolation_gen_config_set_scaling_factor(
 void yac_interpolation_gen_config_set_scaling_summand(
   struct yac_interpolation_gen_config * config, double scaling_summand) {
 
-  YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_set_scaling_summand): config is NULL");
+  YAC_ASSERT(config != NULL, "config is NULL");
   YAC_ASSERT_F(
     isnormal(scaling_summand) || (fabs(scaling_summand) == 0.0),
-    "ERROR(yac_interpolation_gen_config_set_scaling_summand): "
     "%lf is not a valid scaling summand", scaling_summand);
 
   config->scaling_summand = scaling_summand;
@@ -220,10 +192,7 @@ void yac_interpolation_gen_config_set_scaling_summand(
 void yac_interpolation_gen_config_set_yaxt_exchanger_name(
   struct yac_interpolation_gen_config * config, char const * name) {
 
-  YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_set_yaxt_exchanger_name): "
-    "config is NULL");
+  YAC_ASSERT(config != NULL, "config is NULL");
 
   free(config->yaxt_exchanger_name);
   config->yaxt_exchanger_name = (name == NULL)?NULL:xstrdup(name);
@@ -232,10 +201,7 @@ void yac_interpolation_gen_config_set_yaxt_exchanger_name(
 void yac_interpolation_gen_config_set_yaxt_exchanger_name_f2c(
   struct yac_interpolation_gen_config * config, char const * name) {
 
-  YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_set_yaxt_exchanger_name_f2c): "
-    "config is NULL");
+  YAC_ASSERT(config != NULL, "config is NULL");
 
   if ((name != NULL) && strlen(name) == 0) name = NULL;
   yac_interpolation_gen_config_set_yaxt_exchanger_name(config, name);
@@ -246,9 +212,7 @@ void yac_interpolation_gen_config_set_yaxt_exchanger_name_f2c(
 enum yac_interp_weights_reorder_type yac_interpolation_gen_config_get_reorder(
   struct yac_interpolation_gen_config const * config) {
 
-  YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_get_reorder): config is NULL");
+  YAC_ASSERT(config != NULL, "config is NULL");
 
   return config->reorder;
 }
@@ -257,14 +221,9 @@ struct yac_collection_selection const *
   yac_interpolation_gen_config_get_collection_selection(
   struct yac_interpolation_gen_config const * config) {
 
+  YAC_ASSERT(config != NULL, "config is NULL");
   YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_get_collection_selection): "
-    "config is NULL");
-  YAC_ASSERT(
-    config->collection_selection != NULL,
-    "ERROR(yac_interpolation_gen_config_get_collection_selection): "
-    "collection_selection is unset");
+    config->collection_selection != NULL, "collection_selection is unset");
 
   return config->collection_selection;
 }
@@ -272,10 +231,7 @@ struct yac_collection_selection const *
 double yac_interpolation_gen_config_get_frac_mask_fallback_value(
   struct yac_interpolation_gen_config const * config) {
 
-  YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_get_frac_mask_fallback_value): "
-    "config is NULL");
+  YAC_ASSERT(config != NULL, "config is NULL");
 
   return config->frac_mask_fallback_value;
 }
@@ -283,9 +239,7 @@ double yac_interpolation_gen_config_get_frac_mask_fallback_value(
 double yac_interpolation_gen_config_get_scaling_factor(
   struct yac_interpolation_gen_config const * config) {
 
-  YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_get_scaling_factor): config is NULL");
+  YAC_ASSERT(config != NULL, "config is NULL");
 
   return config->scaling_factor;
 }
@@ -293,9 +247,7 @@ double yac_interpolation_gen_config_get_scaling_factor(
 double yac_interpolation_gen_config_get_scaling_summand(
   struct yac_interpolation_gen_config const * config) {
 
-  YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_get_scaling_summand): config is NULL");
+  YAC_ASSERT(config != NULL, "config is NULL");
 
   return config->scaling_summand;
 }
@@ -303,10 +255,7 @@ double yac_interpolation_gen_config_get_scaling_summand(
 const char * yac_interpolation_gen_config_get_yaxt_exchanger_name(
   struct yac_interpolation_gen_config const * config) {
 
-  YAC_ASSERT(
-    config != NULL,
-    "ERROR(yac_interpolation_gen_config_get_yaxt_exchanger_name): "
-    "config is NULL");
+  YAC_ASSERT(config != NULL, "config is NULL");
 
   return config->yaxt_exchanger_name;
 }
@@ -370,8 +319,7 @@ int yac_interpolation_gen_config_compare(
 size_t yac_interpolation_gen_config_get_pack_size(
   struct yac_interpolation_gen_config const *cfg, MPI_Comm comm) {
 
-  YAC_ASSERT(
-    cfg != NULL, "ERROR(yac_interpolation_gen_config_pack): config is NULL");
+  YAC_ASSERT(cfg != NULL, "config is NULL");
 
   int pack_size_int, pack_size_dble;
   yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &pack_size_int), comm);
@@ -392,8 +340,7 @@ void yac_interpolation_gen_config_pack(
   struct yac_interpolation_gen_config const * cfg,
   void * buffer, int buffer_size, int * position, MPI_Comm comm) {
 
-  YAC_ASSERT(
-    cfg != NULL, "ERROR(yac_interpolation_gen_config_pack): config is NULL");
+  YAC_ASSERT(cfg != NULL, "config is NULL");
 
   int reorder = (int)cfg->reorder;
   yac_mpi_call(

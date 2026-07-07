@@ -193,7 +193,6 @@ static void yac_read_scrip_basic_grid_information(
       nc_inq_var(ncid, cla_var_id, NULL, NULL, &ndims, dim_ids, NULL));
     YAC_ASSERT_F(
       ndims == 3,
-      "ERROR(yac_read_scrip_basic_grid_information): "
       "invalid number of dimensions for variable \"%s\" (has to be 3 not %d)",
       cla_var_name, ndims);
   } else {
@@ -202,7 +201,6 @@ static void yac_read_scrip_basic_grid_information(
       nc_inq_var(ncid, lat_var_id, NULL, NULL, &ndims, dim_ids, NULL));
     YAC_ASSERT_F(
       ndims == 2,
-      "ERROR(yac_read_scrip_basic_grid_information): "
       "invalid number of dimensions for variable \"%s\" (has to be 2 not %d)",
       lat_var_name, ndims);
     dim_ids[2] = dim_ids[1];
@@ -227,7 +225,6 @@ static void yac_read_scrip_basic_grid_information(
 
   YAC_ASSERT(
     num_cells == cell_mask_size,
-    "ERROR(yac_read_scrip_basic_grid_information): "
     "cell mask size is inconsistent with number of grid cells")
 
   if ((x_cells != NULL) && (y_cells != NULL)) {
@@ -253,7 +250,6 @@ static void yac_read_scrip_basic_grid_information(
 
     YAC_ASSERT(
       (x_cells != NULL) && (y_cells != NULL),
-      "ERROR(yac_read_scrip_basic_grid_information): "
       "no pointers for cell coordinates were provided")
 
     memcpy(cla, *y_cells, num_cells * sizeof(*cla));
@@ -436,7 +432,6 @@ static void yac_read_part_scrip_basic_grid_information(
         nc_inq_var(ncid, cla_var_id, NULL, NULL, &ndims, dim_ids, NULL));
       YAC_ASSERT_F(
         ndims == 3,
-        "ERROR(yac_read_part_scrip_basic_grid_information): "
         "invalid number of dimensions for variable \"%s\" (has to be 3 not %d)",
         cla_var_name, ndims);
     } else {
@@ -445,7 +440,6 @@ static void yac_read_part_scrip_basic_grid_information(
         nc_inq_var(ncid, lat_var_id, NULL, NULL, &ndims, dim_ids, NULL));
       YAC_ASSERT_F(
         ndims == 2,
-        "ERROR(yac_read_part_scrip_basic_grid_information): "
         "invalid number of dimensions for variable \"%s\" (has to be 2 not %d)",
         lat_var_name, ndims);
       dim_ids[2] = dim_ids[1];
@@ -490,7 +484,6 @@ static void yac_read_part_scrip_basic_grid_information(
 
     YAC_ASSERT(
       num_cells == cell_mask_size,
-      "ERROR(yac_read_part_scrip_basic_grid_information): "
       "cell mask size is inconsistent with number of grid cells")
 
     if ((x_cells_ != NULL) && (y_cells_ != NULL)) {
@@ -525,7 +518,6 @@ static void yac_read_part_scrip_basic_grid_information(
 
       YAC_ASSERT(
         (x_cells_ != NULL) && (y_cells_ != NULL),
-        "ERROR(yac_read_part_scrip_basic_grid_information): "
         "no pointers for cell coordinates were provided")
 
       memcpy(x_vertices, x_cells, num_cells * sizeof(*x_vertices));
@@ -550,7 +542,6 @@ static void yac_read_part_scrip_basic_grid_information(
 
     YAC_ASSERT_F(
       (y_dim_len * x_dim_len * crn_dim_len) <= YAC_INT_MAX,
-      "ERROR(yac_read_part_scrip_basic_grid_information): "
       "number of vertices exceed maximum global id (%zu)",
       (size_t)YAC_INT_MAX);
 
@@ -690,7 +681,6 @@ static void yac_read_scrip_mask_information(
     nc_inq_var(ncid, msk_var_id, NULL, NULL, &ndims, dim_ids, NULL));
   YAC_ASSERT_F(
     ndims == 2,
-    "ERROR(yac_read_scrip_mask_information): "
     "invalid number of dimensions for variable \"%s\" (has to be 2 not %d)",
     msk_var_name, ndims);
   int x_dim_id = dim_ids[1];
@@ -740,7 +730,6 @@ static void yac_read_part_scrip_mask_information(
       nc_inq_var(ncid, msk_var_id, NULL, NULL, &ndims, dim_ids, NULL));
     YAC_ASSERT_F(
       ndims == 2,
-      "ERROR(yac_read_part_scrip_mask_information): "
       "invalid number of dimensions for variable \"%s\" (has to be 2 not %d)",
       msk_var_name, ndims);
     int x_dim_id = dim_ids[1];
@@ -820,13 +809,8 @@ static void yac_read_scrip_grid_information_(
   }
 
   YAC_ASSERT(
-    !with_vertices || (*num_vertices <= INT_MAX),
-    "ERROR(yac_read_scrip_grid_information): "
-    "too man vertices in grid")
-  YAC_ASSERT(
-    *num_cells <= INT_MAX,
-    "ERROR(yac_read_scrip_grid_information): "
-    "too man cells in grid")
+    !with_vertices || (*num_vertices <= INT_MAX), "too man vertices in grid")
+  YAC_ASSERT(*num_cells <= INT_MAX, "too man cells in grid")
 
   *cell_core_mask = cell_mask;
 }
@@ -862,7 +846,7 @@ static int get_io_configuration(
     ++*io_rank_idx;
   YAC_ASSERT(
     !local_is_io || (*io_rank_idx < *num_io_ranks),
-    "ERROR(get_io_configuration): unable to determine io_rank_idx");
+    "unable to determine io_rank_idx");
   free(io_ranks);
 
   return local_is_io;
@@ -942,16 +926,11 @@ static void yac_read_part_scrip_grid_information(
     }
 
     YAC_ASSERT(
-      !with_vertices || (*num_vertices <= INT_MAX),
-      "ERROR(yac_read_part_scrip_grid_information): "
-      "too man vertices in grid")
+      !with_vertices || (*num_vertices <= INT_MAX), "too man vertices in grid")
     YAC_ASSERT(
-      *num_cells <= INT_MAX,
-      "ERROR(yac_read_part_scrip_grid_information): "
-      "too man cells in grid")
+      *num_cells <= INT_MAX, "too man cells in grid")
     YAC_ASSERT_F(
       cell_mask_size == *num_cells,
-      "ERROR(yac_read_part_scrip_grid_information): "
       "mask and grid size do not match "
       "(mask_file: \"%s\" grid_file: \"%s\" grid_name: \"%s\"",
       mask_filename, grid_filename, grid_name)

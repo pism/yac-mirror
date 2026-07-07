@@ -98,11 +98,9 @@ void yac_read_exodus_grid_information_parallel(
 
     YAC_ASSERT(
       num_el_blk == 1,
-      "ERROR(yac_read_exodus_grid_information_parallel): "
       "reader currently only supports a single block of elements");
     YAC_ASSERT(
       num_global_elem == num_el_in_blk1,
-      "ERROR(yac_read_exodus_grid_information_parallel): "
       "total number of elements and number of elements in first block "
       "of elements do not match");
 
@@ -506,7 +504,6 @@ struct yac_basic_grid_data yac_read_exodus_basic_grid_data_parallel(
           check_lat_edge(edge_vertex_a, edge_vertex_b);
         YAC_ASSERT_F(
           is_lon_edge || is_lat_edge,
-          "ERROR(yac_read_exodus_basic_grid_data_parallel): "
           "\"use_ll_edges == true\" but edge is neither lon nor lat "
           "((%lf,%lf,%lf),(%lf,%lf,%lf))",
           edge_vertex_a[0], edge_vertex_a[1], edge_vertex_a[2],
