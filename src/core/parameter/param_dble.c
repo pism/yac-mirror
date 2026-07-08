@@ -107,6 +107,14 @@ static int yac_param_dble_get_scalar(
     buf, buflen, value, "value", self->name);
 }
 
+static int yac_param_dble_get_scalar_kind(
+  const struct yac_param *param,
+  enum yac_param_scalar_kind *scalar_kind) {
+  UNUSED(param);
+  *scalar_kind = YAC_PARAM_SCALAR_KIND_DBLE;
+  return 0;
+}
+
 static int yac_param_dble_set_scalar_int(
   struct yac_param *param, int value) {
   return yac_param_dble_set_scalar_dble(param, (double)value);
@@ -148,6 +156,7 @@ static const struct yac_param_vtable
   .append = NULL,
   .set_scalar = yac_param_dble_set_scalar,
   .get_scalar = yac_param_dble_get_scalar,
+  .get_scalar_kind = yac_param_dble_get_scalar_kind,
   .set_scalar_int = yac_param_dble_set_scalar_int,
   .set_scalar_dble = yac_param_dble_set_scalar_dble,
   .get_scalar_int = yac_param_dble_get_scalar_int,

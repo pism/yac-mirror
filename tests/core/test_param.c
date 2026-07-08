@@ -177,6 +177,12 @@ static void utest_oneof_param_interfaces(void) {
     if (type != YAC_PARAM_TYPE_STRUCT)
       PUT_ERR("oneof param get_type should return TYPE_STRUCT");
 
+    enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INT;
+    int scalar_kind_ret = yac_param_get_scalar_kind(param, &scalar_kind);
+    if ((scalar_kind_ret == 0) ||
+        (scalar_kind != YAC_PARAM_SCALAR_KIND_INVALID))
+      PUT_ERR("oneof param get_scalar_kind should fail");
+
     // get_name
     const char *name = yac_param_get_name(param);
     if (!name || strcmp(name, param_name) != 0)
@@ -500,6 +506,11 @@ static void utest_struct_param_interfaces(void) {
   if (type != YAC_PARAM_TYPE_STRUCT)
     PUT_ERR("struct param get_type should return TYPE_STRUCT");
 
+  enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INT;
+  ret = yac_param_get_scalar_kind(param, &scalar_kind);
+  if ((ret == 0) || (scalar_kind != YAC_PARAM_SCALAR_KIND_INVALID))
+    PUT_ERR("struct param get_scalar_kind should fail");
+
   // get_name
   const char *name = yac_param_get_name(param);
   if (!name || strcmp(name, param_name) != 0)
@@ -601,6 +612,11 @@ static void utest_enum_param_interfaces(void) {
       yac_param_get_type(param);
     if (type != YAC_PARAM_TYPE_SCALAR)
       PUT_ERR("enum param get_type should return TYPE_SCALAR");
+
+    enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INVALID;
+    ret = yac_param_get_scalar_kind(param, &scalar_kind);
+    if ((ret != 0) || (scalar_kind != YAC_PARAM_SCALAR_KIND_INT))
+      PUT_ERR("enum param get_scalar_kind should return INT");
 
     // get_name
     const char *name = yac_param_get_name(param);
@@ -767,6 +783,11 @@ static void utest_str_param_interfaces(void) {
       yac_param_get_type(param);
     if (type != YAC_PARAM_TYPE_SCALAR)
       PUT_ERR("str param get_type should return TYPE_SCALAR");
+
+    enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INVALID;
+    ret = yac_param_get_scalar_kind(param, &scalar_kind);
+    if ((ret != 0) || (scalar_kind != YAC_PARAM_SCALAR_KIND_STR))
+      PUT_ERR("str param get_scalar_kind should return STR");
 
     // get_name
     const char *name = yac_param_get_name(param);
@@ -1112,6 +1133,11 @@ static void utest_dble_param_interfaces(void) {
     if (type != YAC_PARAM_TYPE_SCALAR)
       PUT_ERR("dble param get_type should return TYPE_SCALAR");
 
+    enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INVALID;
+    ret = yac_param_get_scalar_kind(param, &scalar_kind);
+    if ((ret != 0) || (scalar_kind != YAC_PARAM_SCALAR_KIND_DBLE))
+      PUT_ERR("dble param get_scalar_kind should return DBLE");
+
     // get_name
     const char *name = yac_param_get_name(param);
     if (!name || strcmp(name, param_name) != 0)
@@ -1402,6 +1428,11 @@ static void utest_bool_param_interfaces(void) {
     if (type != YAC_PARAM_TYPE_SCALAR)
       PUT_ERR("bool param get_type should return TYPE_SCALAR");
 
+    enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INVALID;
+    ret = yac_param_get_scalar_kind(param, &scalar_kind);
+    if ((ret != 0) || (scalar_kind != YAC_PARAM_SCALAR_KIND_INT))
+      PUT_ERR("bool param get_scalar_kind should return INT");
+
     // get_name
     const char *name = yac_param_get_name(param);
     if (!name || strcmp(name, param_name) != 0)
@@ -1563,6 +1594,11 @@ static void utest_int_param_interfaces(void) {
       yac_param_get_type(param);
     if (type != YAC_PARAM_TYPE_SCALAR)
       PUT_ERR("int param get_type should return TYPE_SCALAR");
+
+    enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INVALID;
+    ret = yac_param_get_scalar_kind(param, &scalar_kind);
+    if ((ret != 0) || (scalar_kind != YAC_PARAM_SCALAR_KIND_INT))
+      PUT_ERR("int param get_scalar_kind should return INT");
 
     // get_name
     const char *name = yac_param_get_name(param);
@@ -1743,6 +1779,11 @@ static void utest_null_param_interfaces(void) {
   if (type != YAC_PARAM_TYPE_EMPTY)
     PUT_ERR("get_type(NULL) should return TYPE_EMPTY");
 
+  enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INT;
+  ret = yac_param_get_scalar_kind(null_param, &scalar_kind);
+  if ((ret != 1) || (scalar_kind != YAC_PARAM_SCALAR_KIND_INVALID))
+    PUT_ERR("get_scalar_kind(NULL) should return error and INVALID");
+
   // is_default
   ret = yac_param_is_default(null_param);
   if (!ret) PUT_ERR("is_default(NULL) should return 1");
@@ -1843,6 +1884,11 @@ static void utest_distance_param_interfaces(void) {
     enum yac_param_type type = yac_param_get_type(param);
     if (type != YAC_PARAM_TYPE_SCALAR)
       PUT_ERR("distance param get_type should return TYPE_SCALAR");
+
+    enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INVALID;
+    ret = yac_param_get_scalar_kind(param, &scalar_kind);
+    if ((ret != 0) || (scalar_kind != YAC_PARAM_SCALAR_KIND_DBLE))
+      PUT_ERR("distance param get_scalar_kind should return DBLE");
 
     // get_name
     const char *name = yac_param_get_name(param);
@@ -2049,6 +2095,11 @@ static void utest_angle_param_interfaces(void) {
       yac_param_get_type(param);
     if (type != YAC_PARAM_TYPE_SCALAR)
       PUT_ERR("angle param get_type should return TYPE_SCALAR");
+
+    enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INVALID;
+    ret = yac_param_get_scalar_kind(param, &scalar_kind);
+    if ((ret != 0) || (scalar_kind != YAC_PARAM_SCALAR_KIND_DBLE))
+      PUT_ERR("angle param get_scalar_kind should return DBLE");
 
     // get_name
     const char *name = yac_param_get_name(param);
@@ -2373,6 +2424,11 @@ static void utest_list_param_interfaces(void) {
       yac_param_get_type(param);
     if (type != YAC_PARAM_TYPE_LIST)
       PUT_ERR("list param get_type should return TYPE_LIST");
+
+    enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INT;
+    ret = yac_param_get_scalar_kind(param, &scalar_kind);
+    if ((ret == 0) || (scalar_kind != YAC_PARAM_SCALAR_KIND_INVALID))
+      PUT_ERR("list param get_scalar_kind should fail");
 
     // get_name
     const char *name = yac_param_get_name(param);

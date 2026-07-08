@@ -41,6 +41,8 @@ struct yac_param_vtable {
                     const char *value_str);
   int (*get_scalar)(const struct yac_param *param,
                     char *buf, size_t buflen);
+  int (*get_scalar_kind)(const struct yac_param *param,
+                         enum yac_param_scalar_kind *scalar_kind);
 
   // Optional: set/get as int/double (only if supported by parameter)
   int (*set_scalar_int)(struct yac_param *param,

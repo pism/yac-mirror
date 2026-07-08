@@ -131,6 +131,21 @@ int yac_param_get_scalar(
   return param->vtable->get_scalar(param, buf, buflen);
 }
 
+int yac_param_get_scalar_kind(
+  const struct yac_param *param,
+  enum yac_param_scalar_kind *scalar_kind) {
+  YAC_ASSERT(
+    scalar_kind,
+    "ERROR(yac_param_get_scalar_kind): scalar_kind is NULL");
+  *scalar_kind = YAC_PARAM_SCALAR_KIND_INVALID;
+  YAC_PARAM_ASSERT(
+    param, "unsupported operation for empty parameter");
+  YAC_PARAM_ASSERT(
+    param->vtable && param->vtable->get_scalar_kind,
+    "scalar kind query not supported by this parameter");
+  return param->vtable->get_scalar_kind(param, scalar_kind);
+}
+
 int yac_param_set_scalar_int(struct yac_param *param, int value) {
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");

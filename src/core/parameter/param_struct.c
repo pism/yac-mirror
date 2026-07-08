@@ -108,6 +108,7 @@ static const struct yac_param_vtable
   .append = NULL,
   .set_scalar = NULL,
   .get_scalar = NULL,
+  .get_scalar_kind = NULL,
   .set_scalar_int = NULL,
   .set_scalar_dble = NULL,
   .get_scalar_int = NULL,

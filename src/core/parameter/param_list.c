@@ -120,6 +120,7 @@ yac_param_list_vtable = {
   .append           = yac_param_list_append,
   .set_scalar       = NULL,
   .get_scalar       = NULL,
+  .get_scalar_kind  = NULL,
   .set_scalar_int   = NULL,
   .set_scalar_dble  = NULL,
   .get_scalar_int   = NULL,

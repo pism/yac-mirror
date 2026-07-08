@@ -104,6 +104,14 @@ static int yac_param_int_get_scalar(
   return 0;
 }
 
+static int yac_param_int_get_scalar_kind(
+  const struct yac_param *param,
+  enum yac_param_scalar_kind *scalar_kind) {
+  UNUSED(param);
+  *scalar_kind = YAC_PARAM_SCALAR_KIND_INT;
+  return 0;
+}
+
 static void yac_param_int_delete(
   struct yac_param *param) {
   struct yac_param_int *self =
@@ -145,6 +153,7 @@ static const struct yac_param_vtable
   .append = NULL,
   .set_scalar = yac_param_int_set_scalar,
   .get_scalar = yac_param_int_get_scalar,
+  .get_scalar_kind = yac_param_int_get_scalar_kind,
   .set_scalar_int = yac_param_int_set_scalar_int,
   .set_scalar_dble = yac_param_int_set_scalar_dble,
   .get_scalar_int = yac_param_int_get_scalar_int,

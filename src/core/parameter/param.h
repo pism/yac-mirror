@@ -74,6 +74,7 @@
  * | \ref yac_param_append           | Append new subparameter to list parameter |
  * | \ref yac_param_set_scalar       | Set scalar parameter value from string |
  * | \ref yac_param_get_scalar       | Get scalar parameter value as string |
+ * | \ref yac_param_get_scalar_kind  | Get scalar parameter storage kind |
  * | \ref yac_param_set_scalar_int   | Set scalar parameter value as int |
  * | \ref yac_param_get_scalar_int   | Get scalar parameter value as int |
  * | \ref yac_param_set_scalar_dble  | Set scalar parameter value as double |
@@ -178,6 +179,18 @@ enum yac_param_type {
   YAC_PARAM_TYPE_STRUCT,
   //! Ordered, growable list of subparameters
   YAC_PARAM_TYPE_LIST
+};
+
+//! Scalar parameter storage kind.
+enum yac_param_scalar_kind {
+  //! Invalid or unsupported scalar kind
+  YAC_PARAM_SCALAR_KIND_INVALID = 0,
+  //! Scalar value backed by int storage
+  YAC_PARAM_SCALAR_KIND_INT,
+  //! Scalar value backed by double storage
+  YAC_PARAM_SCALAR_KIND_DBLE,
+  //! Scalar value backed by string storage
+  YAC_PARAM_SCALAR_KIND_STR
 };
 
 //------------------------------------------------------------------------------
@@ -335,6 +348,20 @@ int yac_param_set_scalar(
  */
 int yac_param_get_scalar(
   const struct yac_param *param, char *buf, size_t buflen);
+
+/**
+ * @brief Get the storage kind of a scalar parameter.
+ *
+ * Reports whether a scalar parameter is internally backed by int, double,
+ * or string storage.
+ *
+ * @param param Parameter handle
+ * @param[out] scalar_kind Pointer to output storage kind
+ * @return 0 on success, nonzero on error
+ */
+int yac_param_get_scalar_kind(
+  const struct yac_param *param,
+  enum yac_param_scalar_kind *scalar_kind);
 
 /**
  * @brief Set the value of a scalar parameter as an int.
