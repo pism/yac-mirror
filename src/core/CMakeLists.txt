@@ -121,6 +121,7 @@ add_library(
   parameter/param_oneof.c
   parameter/param_str.c
   parameter/param_struct.c
+  parameter/param_utils.c
   interpolation/operators/interp_operator.c
   interpolation/operators/interp_operator_direct.c
   interpolation/operators/interp_operator_direct_mf.c

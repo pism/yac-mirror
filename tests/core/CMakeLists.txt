@@ -60,6 +60,7 @@ endif()
 
 yac_add_test(NAME "test_core_version")
 yac_add_test(NAME "test_param")
+yac_add_test(NAME "test_param_utils" MPI_PROCS 1)
 
 add_subdirectory(grids)
 add_subdirectory(interpolation)

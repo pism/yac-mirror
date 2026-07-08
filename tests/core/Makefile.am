@@ -45,6 +45,7 @@ test_SCRIPTS_ = \
     test_io_config.sh \
     test_utils_common.sh \
     test_openmp.sh \
+    test_param_utils.sh \
     test_point_selection.sh \
     test_proc_sphere_part_parallel.sh \
     test_yac_mpi.sh \
@@ -71,6 +72,7 @@ check_PROGRAMS += \
     test_io_config.x \
     test_utils_common.x \
     test_mpi_error.x \
+    test_param_utils.x \
     test_point_selection.x \
     test_proc_sphere_part_parallel.x \
     test_yac_mpi.x \
@@ -106,7 +108,8 @@ test_yac_xmap.log: test_yac_mpi.log
 test_yac_mpi.log: test_utils_common.log
 test_utils_common.log: test_proc_sphere_part_parallel.log
 test_proc_sphere_part_parallel.log: test_point_selection.log
-test_point_selection.log: test_mpi_error.log
+test_point_selection.log: test_param_utils.log
+test_param_utils.log: test_mpi_error.log
 test_mpi_error.log: test_io_config.log
 test_io_config.log: test_group_comm.log
 test_group_comm.log: test_fortran_api.log

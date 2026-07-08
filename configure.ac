@@ -1130,6 +1130,7 @@ AC_CONFIG_FILES([
   tests/core/test_io_utils.sh
   tests/core/test_mpi_error.sh
   tests/core/test_openmp.sh
+  tests/core/test_param_utils.sh
   tests/core/test_point_selection.sh
   tests/core/test_proc_sphere_part_parallel.sh
   tests/core/test_utils_common.sh

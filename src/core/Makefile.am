@@ -73,6 +73,8 @@ libyac_core_a_SOURCES = \
     parameter/param_str.h \
     parameter/param_struct.c \
     parameter/param_struct.h \
+    parameter/param_utils.c \
+    parameter/param_utils.h \
     point_selection.c \
     point_selection.h \
     proc_sphere_part.c \
