@@ -8,7 +8,10 @@
 
 #include "utils_common.h"
 #include "parameter/param.h"
+#include "parameter/param_utils.h"
+#include "yac_mpi_internal.h"
 
+#include "interp_method_config.h"
 #include "interp_method_config_internal.h"
 #include "interp_method_avg.h"
 #include "interp_method_check.h"
@@ -44,27 +47,27 @@ static interp_method_default_ctor const interp_method_default_ctors[] = {
   [YAC_SOURCE_TO_TARGET_MAP]      = yac_interp_method_config_default_spmap_new,
 };
 
-static struct yac_name_type_pair const interp_method_name_ctor_map[] = {
-  {"average",              YAC_AVERAGE},
-  {"avg",                  YAC_AVERAGE},
-  {"ncc",                  YAC_NEAREST_CORNER_CELLS},
-  {"nnn",                  YAC_N_NEAREST_NEIGHBOR},
-  {"rbf",                  YAC_RADIAL_BASIS_FUNCTION},
-  {"dnn",                  YAC_DISTANCE_NEAREST_NEIGHBOR},
-  {"conservative",         YAC_CONSERVATIVE},
-  {"conserv",              YAC_CONSERVATIVE},
-  {"fixed",                YAC_FIXED_VALUE},
-  {"user_file",            YAC_USER_FILE},
-  {"file",                 YAC_USER_FILE},
-  {"check",                YAC_CHECK},
-  {"bernstein_bezier",     YAC_BERNSTEIN_BEZIER},
-  {"hcsbb",                YAC_BERNSTEIN_BEZIER},
-  {"creep",                YAC_CREEP},
-  {"user_callback",        YAC_USER_CALLBACK},
-  {"callback",             YAC_USER_CALLBACK},
-  {"source_to_target_map", YAC_SOURCE_TO_TARGET_MAP},
-  {"spmap",                YAC_SOURCE_TO_TARGET_MAP},
-};
+DEF_NAME_TYPE_PAIRS(
+  interp_method_name_ctor_map,
+  DEF_NAME_TYPE_PAIR(average,              YAC_AVERAGE),
+  DEF_NAME_TYPE_PAIR(avg,                  YAC_AVERAGE),
+  DEF_NAME_TYPE_PAIR(ncc,                  YAC_NEAREST_CORNER_CELLS),
+  DEF_NAME_TYPE_PAIR(nnn,                  YAC_N_NEAREST_NEIGHBOR),
+  DEF_NAME_TYPE_PAIR(rbf,                  YAC_RADIAL_BASIS_FUNCTION),
+  DEF_NAME_TYPE_PAIR(dnn,                  YAC_DISTANCE_NEAREST_NEIGHBOR),
+  DEF_NAME_TYPE_PAIR(conservative,         YAC_CONSERVATIVE),
+  DEF_NAME_TYPE_PAIR(conserv,              YAC_CONSERVATIVE),
+  DEF_NAME_TYPE_PAIR(fixed,                YAC_FIXED_VALUE),
+  DEF_NAME_TYPE_PAIR(user_file,            YAC_USER_FILE),
+  DEF_NAME_TYPE_PAIR(file,                 YAC_USER_FILE),
+  DEF_NAME_TYPE_PAIR(check,                YAC_CHECK),
+  DEF_NAME_TYPE_PAIR(bernstein_bezier,     YAC_BERNSTEIN_BEZIER),
+  DEF_NAME_TYPE_PAIR(hcsbb,                YAC_BERNSTEIN_BEZIER),
+  DEF_NAME_TYPE_PAIR(creep,                YAC_CREEP),
+  DEF_NAME_TYPE_PAIR(user_callback,        YAC_USER_CALLBACK),
+  DEF_NAME_TYPE_PAIR(callback,             YAC_USER_CALLBACK),
+  DEF_NAME_TYPE_PAIR(source_to_target_map, YAC_SOURCE_TO_TARGET_MAP),
+  DEF_NAME_TYPE_PAIR(spmap,                YAC_SOURCE_TO_TARGET_MAP))
 
 #define YAC_ASSERT_VTABLE_FUNC(CONFIG, FUNC) \
   YAC_ASSERT_FUNC( \
@@ -126,62 +129,63 @@ int yac_interp_method_config_compare(
 
 size_t yac_interp_method_config_get_pack_size(
     const struct yac_interp_method_config *config, MPI_Comm comm) {
-  int type_size = 0;
-  MPI_Pack_size(1, MPI_INT, comm, &type_size);
-  size_t config_pack_size = 0;
-  if (config) {
-    YAC_ASSERT_VTABLE_FUNC(config, get_pack_size);
-    config_pack_size = config->vtable->get_pack_size(config, comm);
+
+  int type_pack_size = 0;
+  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &type_pack_size), comm);
+  size_t pack_size = (size_t)type_pack_size;
+
+  if (config != NULL) {
+
+    struct yac_param * root_param = yac_interp_method_config_get_param(config);
+    YAC_ASSERT(root_param != NULL, "failed to get method parameter tree");
+
+    pack_size += yac_param_get_pack_size(root_param, comm, __func__);
   }
-  return (size_t)type_size + config_pack_size;
+
+  return pack_size;
 }
 
 void yac_interp_method_config_pack(
     const struct yac_interp_method_config *config,
     void *buffer, int buffer_size, int *position, MPI_Comm comm) {
+
   int type = YAC_UNDEFINED;
-  if (config) {
+  if (config != NULL) {
     YAC_ASSERT_VTABLE_FUNC(config, get_type);
     type = (int)config->vtable->get_type();
   }
-  MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm);
-  if (config) {
-    YAC_ASSERT_VTABLE_FUNC(config, pack);
-    config->vtable->pack(config, buffer, buffer_size, position, comm);
-  }
+  yac_mpi_call(
+    MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+
+  if (config == NULL) return;
+
+  struct yac_param * root_param = yac_interp_method_config_get_param(config);
+  YAC_ASSERT(root_param != NULL, "failed to get method parameter tree");
+
+  yac_param_pack(root_param, buffer, buffer_size, position, comm, __func__);
 }
 
 struct yac_interp_method_config *yac_interp_method_config_unpack(
     void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  int type;
-  MPI_Unpack(buffer, buffer_size, position, &type, 1, MPI_INT, comm);
-  struct yac_interp_method_config * config = NULL;
-  switch ((enum yac_interpolation_list)type) {
-    YAC_UNREACHABLE_DEFAULT("invalid method type");
-#define YAC_INTERP_METHOD_DISPATCH(ENUM_TYPE, TYPE) \
-    case (ENUM_TYPE): \
-      config = \
-        yac_interp_method_config_ ## TYPE ## _unpack( \
-          buffer, buffer_size, position, comm); \
-      break;
-    YAC_INTERP_METHOD_DISPATCH(YAC_CONSERVATIVE, conserv)
-    YAC_INTERP_METHOD_DISPATCH(YAC_AVERAGE, avg)
-    YAC_INTERP_METHOD_DISPATCH(YAC_USER_CALLBACK, callback)
-    YAC_INTERP_METHOD_DISPATCH(YAC_CHECK, check)
-    YAC_INTERP_METHOD_DISPATCH(YAC_CREEP, creep)
-    YAC_INTERP_METHOD_DISPATCH(YAC_DISTANCE_NEAREST_NEIGHBOR, dnn)
-    YAC_INTERP_METHOD_DISPATCH(YAC_USER_FILE, file)
-    YAC_INTERP_METHOD_DISPATCH(YAC_FIXED_VALUE, fixed)
-    YAC_INTERP_METHOD_DISPATCH(YAC_BERNSTEIN_BEZIER, hcsbb)
-    YAC_INTERP_METHOD_DISPATCH(YAC_NEAREST_CORNER_CELLS, ncc)
-    YAC_INTERP_METHOD_DISPATCH(YAC_RADIAL_BASIS_FUNCTION, nnn)
-    YAC_INTERP_METHOD_DISPATCH(YAC_N_NEAREST_NEIGHBOR, nnn)
-    YAC_INTERP_METHOD_DISPATCH(YAC_SOURCE_TO_TARGET_MAP, spmap)
-#undef YAC_INTERP_METHOD_DISPATCH
-    case (YAC_UNDEFINED):
-      config = NULL;
-      break;
-  }
+
+  int type = YAC_UNDEFINED;
+  yac_mpi_call(
+    MPI_Unpack(buffer, buffer_size, position, &type, 1, MPI_INT, comm), comm);
+  if (type == YAC_UNDEFINED) return NULL;
+
+  char const * method_name =
+    yac_name_type_pair_get_name(
+      interp_method_name_ctor_map, interp_method_name_ctor_map_size, type);
+  YAC_ASSERT_F(method_name != NULL, "invalid method type %d", type);
+
+  struct yac_interp_method_config * config =
+    yac_interp_method_config_default_from_name_new(method_name);
+
+  struct yac_param * root_param = yac_interp_method_config_get_param(config);
+  YAC_ASSERT_F(root_param != NULL, "failed to get method parameter tree");
+
+  yac_param_unpack(root_param, buffer, buffer_size, position, comm, __func__);
+
   return config;
 }
 
@@ -216,11 +220,10 @@ struct yac_interp_method_config *yac_interp_method_config_default_from_name_new(
 
   YAC_ASSERT(method_name != NULL, "method_name is NULL");
 
-  int type_int = yac_name_type_pair_get_type(
-    interp_method_name_ctor_map,
-    sizeof(interp_method_name_ctor_map) /
-      sizeof(interp_method_name_ctor_map[0]),
-    method_name);
+  int type_int =
+    yac_name_type_pair_get_type(
+      interp_method_name_ctor_map, interp_method_name_ctor_map_size,
+      method_name);
   YAC_ASSERT_F(
     type_int != INT_MAX, "unknown interpolation method name \"%s\"",
     method_name);
@@ -395,7 +398,8 @@ int yac_interp_method_config_get_param_int(
   int value = INT_MAX;
   int ierr = yac_param_get_scalar_int(target, &value);
   YAC_ASSERT_F(
-    ierr == 0, "failed to get \"%s\" as int: %s", path, yac_param_get_last_error());
+    ierr == 0, "failed to get \"%s\" as int: %s",
+    path, yac_param_get_last_error());
 
   return value;
 }

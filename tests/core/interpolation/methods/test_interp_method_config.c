@@ -285,6 +285,17 @@ int main(void) {
       if (yac_interp_method_config_compare(config, copy) != 0)
         PUT_ERR("yac_interp_method_config_compare failed for copied config");
 
+      // user_file method requires a filename to be set
+      if (test_cases[i].type == YAC_USER_FILE) {
+        yac_interp_method_config_set_param_str(config, "filename", "test.txt");
+      }
+
+      // user_callback method requires a callback function to be set
+      if (test_cases[i].type == YAC_USER_CALLBACK) {
+        yac_interp_method_config_set_param_str(
+          config, "func_compute_weights", "test_callback");
+      }
+
       // check packing and unpacking of the config
       size_t pack_size =
         yac_interp_method_config_get_pack_size(config, MPI_COMM_SELF);
