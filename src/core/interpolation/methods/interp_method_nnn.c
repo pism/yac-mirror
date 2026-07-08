@@ -453,65 +453,6 @@ static int config_nnn_compare(
   return 0;
 }
 
-// Returns the MPI pack size for a nnn config
-static size_t config_nnn_get_pack_size(
-  struct yac_interp_method_config const *config, MPI_Comm comm) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(nnn)
-  int int_pack_size, dbl_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
-  yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &dbl_pack_size), comm);
-  // n (int), max_search_distance (double), type (int), scale (double)
-  return
-    2 * (size_t)int_pack_size + 2 * (size_t)dbl_pack_size +
-    ((config_nnn->config.type == YAC_INTERP_NNN_RBF)?
-       (size_t)int_pack_size:0);
-}
-
-// Packs a nnn config into a buffer
-static void config_nnn_pack(
-  struct yac_interp_method_config const *config,
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(nnn)
-  int n = (int)config_nnn->config.n;
-  YAC_ASSERT(
-    config_nnn->config.n <= INT_MAX,
-    "n_nearest_neighbor.config.n bigger than INT_MAX")
-  yac_mpi_call(
-    MPI_Pack(&n, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
-  yac_mpi_call(
-    MPI_Pack(
-      &config_nnn->config.max_search_distance, 1, MPI_DOUBLE, buffer, buffer_size,
-      position, comm), comm);
-  int type = (int)config_nnn->config.type;
-  yac_mpi_call(
-    MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
-  double scale_value;
-  switch (config_nnn->config.type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "invalid n-nearest-neighbour weight type");
-    // use gauss as fallback
-    case YAC_INTERP_NNN_AVG: {__attribute__((fallthrough));}
-    case YAC_INTERP_NNN_DIST: {__attribute__((fallthrough));}
-    case YAC_INTERP_NNN_ZERO: {__attribute__((fallthrough));}
-    case YAC_INTERP_NNN_GAUSS:
-      scale_value = config_nnn->config.data.gauss_scale;
-      break;
-    case YAC_INTERP_NNN_RBF:
-      scale_value = config_nnn->config.data.rbf_scale;
-      break;
-  }
-  yac_mpi_call(
-    MPI_Pack(
-      &scale_value, 1, MPI_DOUBLE, buffer, buffer_size, position, comm), comm);
-
-  if (config_nnn->config.type == YAC_INTERP_NNN_RBF) {
-    yac_mpi_call(
-      MPI_Pack(
-        &config_nnn->rbf_kernel, 1, MPI_INT,
-        buffer, buffer_size, position, comm), comm);
-  }
-}
-
 // Gets interpolation method
 static enum yac_interpolation_list config_nnn_get_type() {
   return YAC_N_NEAREST_NEIGHBOR;
@@ -641,8 +582,6 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_nn
   .delete = config_nnn_delete,
   .copy = config_nnn_copy,
   .compare = config_nnn_compare,
-  .get_pack_size = config_nnn_get_pack_size,
-  .pack = config_nnn_pack,
   .get_type = config_nnn_get_type,
   .generate = config_nnn_generate,
   .get_param = config_nnn_get_param
@@ -702,8 +641,6 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_rb
   .delete = config_nnn_delete,
   .copy = config_nnn_copy,
   .compare = config_nnn_compare,
-  .get_pack_size = config_nnn_get_pack_size,
-  .pack = config_nnn_pack,
   .get_type = config_rbf_get_type,
   .generate = config_nnn_generate,
   .get_param = config_rbf_get_param
@@ -734,58 +671,5 @@ struct yac_interp_method_config *yac_interp_method_config_default_rbf_new(void) 
     .max_search_distance = YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
     .data = {.rbf_scale = YAC_INTERP_RBF_SCALE_DEFAULT},
   };
-  return (struct yac_interp_method_config *)config_nnn;
-}
-
-// Unpacks a nnn config from a buffer
-struct yac_interp_method_config *yac_interp_method_config_nnn_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct yac_interp_method_config_nnn *config_nnn =
-    xmalloc(sizeof(*config_nnn));
-  config_nnn->base.root_param_cache = NULL;
-  int n;
-  yac_mpi_call(
-    MPI_Unpack(buffer, buffer_size, position, &n, 1, MPI_INT, comm), comm);
-  YAC_ASSERT(n >= 0, "invalid n")
-  config_nnn->config.n = (size_t)n;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position,
-      &config_nnn->config.max_search_distance, 1, MPI_DOUBLE, comm), comm);
-  int type;
-  yac_mpi_call(
-    MPI_Unpack(buffer, buffer_size, position, &type, 1, MPI_INT, comm), comm);
-  config_nnn->config.type = (enum yac_interp_nnn_weight_type)type;
-  double scale_value;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &scale_value, 1, MPI_DOUBLE, comm), comm);
-  switch (config_nnn->config.type) {
-    YAC_UNREACHABLE_DEFAULT(
-      "invalid n-nearest-neighbour weight type");
-    // fall back to gauss in order to avoid uninitialised value
-    case YAC_INTERP_NNN_AVG: {__attribute__((fallthrough));}
-    case YAC_INTERP_NNN_DIST: {__attribute__((fallthrough));}
-    case YAC_INTERP_NNN_ZERO: {__attribute__((fallthrough));}
-    case YAC_INTERP_NNN_GAUSS:
-      config_nnn->config.data.gauss_scale = scale_value;
-      break;
-    case YAC_INTERP_NNN_RBF:
-      config_nnn->config.data.rbf_scale = scale_value;
-      break;
-  }
-  if (config_nnn->config.type == YAC_INTERP_NNN_RBF) {
-    yac_mpi_call(
-      MPI_Unpack(
-        buffer, buffer_size, position, &config_nnn->rbf_kernel,
-        1, MPI_INT, comm), comm);
-  } else {
-    config_nnn->rbf_kernel = YAC_INTERP_RBF_KERNEL_DEFAULT;
-  }
-  if (config_nnn->config.type == YAC_INTERP_NNN_RBF) {
-    config_nnn->base.vtable = &yac_interp_method_config_vtable_rbf;
-  } else {
-    config_nnn->base.vtable = &yac_interp_method_config_vtable_nnn;
-  }
   return (struct yac_interp_method_config *)config_nnn;
 }

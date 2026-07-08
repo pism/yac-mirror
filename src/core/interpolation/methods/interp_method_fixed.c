@@ -110,26 +110,6 @@ static int config_fixed_compare(
   return 0;
 }
 
-// Returns the MPI pack size for a fixed config
-static size_t config_fixed_get_pack_size(
-  struct yac_interp_method_config const *config, MPI_Comm comm) {
-  UNUSED(config);
-  int dbl_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_DOUBLE, comm, &dbl_pack_size), comm);
-  return (size_t)dbl_pack_size;
-}
-
-// Packs a fixed config into a buffer
-static void config_fixed_pack(
-  struct yac_interp_method_config const *config,
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(fixed)
-  yac_mpi_call(
-    MPI_Pack(
-      &config_fixed->config.value, 1, MPI_DOUBLE, buffer, buffer_size, position,
-      comm), comm);
-}
-
 // Gets interpolation method typed_config_hcsbb_get_type
 static enum yac_interpolation_list config_fixed_get_type() {
   return YAC_FIXED_VALUE;
@@ -183,8 +163,6 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_fi
   .delete = config_fixed_delete,
   .copy = config_fixed_copy,
   .compare = config_fixed_compare,
-  .get_pack_size = config_fixed_get_pack_size,
-  .pack = config_fixed_pack,
   .get_type = config_fixed_get_type,
   .generate = config_fixed_generate,
   .get_param = config_fixed_get_param
@@ -198,19 +176,5 @@ struct yac_interp_method_config *yac_interp_method_config_default_fixed_new(void
   config_fixed->config = (struct yac_interp_method_fixed_config){
     .value = YAC_INTERP_FIXED_VALUE_DEFAULT,
   };
-  return (struct yac_interp_method_config *)config_fixed;
-}
-
-// Unpacks a fixed config from a buffer
-struct yac_interp_method_config *yac_interp_method_config_fixed_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct yac_interp_method_config_fixed *config_fixed =
-    xmalloc(sizeof(*config_fixed));
-  config_fixed->base.vtable = &yac_interp_method_config_vtable_fixed;
-  config_fixed->base.root_param_cache = NULL;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &config_fixed->config.value, 1, MPI_DOUBLE,
-      comm), comm);
   return (struct yac_interp_method_config *)config_fixed;
 }

@@ -1305,40 +1305,6 @@ static int config_conserv_compare(
   return 0;
 }
 
-// Returns the MPI pack size for a conserv config
-static size_t config_conserv_get_pack_size(
-  struct yac_interp_method_config const *config, MPI_Comm comm) {
-  UNUSED(config);
-  int int_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
-  // order (int), enforced_conserv (int), partial_coverage (int),
-  // normalisation (int)
-  return 4 * (size_t)int_pack_size;
-}
-
-// Packs a conserv config into a buffer
-static void config_conserv_pack(
-  struct yac_interp_method_config const *config,
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(conserv)
-  yac_mpi_call(
-    MPI_Pack(
-      &config_conserv->config.order, 1, MPI_INT, buffer, buffer_size, position,
-      comm), comm);
-  yac_mpi_call(
-    MPI_Pack(
-      &config_conserv->config.enforced_conserv, 1, MPI_INT, buffer, buffer_size,
-      position, comm), comm);
-  yac_mpi_call(
-    MPI_Pack(
-      &config_conserv->config.partial_coverage, 1, MPI_INT, buffer, buffer_size,
-      position, comm), comm);
-  int normalisation = (int)config_conserv->config.normalisation;
-  yac_mpi_call(
-    MPI_Pack(
-      &normalisation, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
-}
-
 // Gets interpolation method typed_config_hcsbb_get_type
 static enum yac_interpolation_list config_conserv_get_type() {
   return YAC_CONSERVATIVE;
@@ -1428,8 +1394,6 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_co
   .delete = config_conserv_delete,
   .copy = config_conserv_copy,
   .compare = config_conserv_compare,
-  .get_pack_size = config_conserv_get_pack_size,
-  .pack = config_conserv_pack,
   .get_type = config_conserv_get_type,
   .generate = config_conserv_generate,
   .get_param = config_conserv_get_param
@@ -1446,33 +1410,5 @@ struct yac_interp_method_config *yac_interp_method_config_default_conserv_new(vo
     .partial_coverage = YAC_INTERP_CONSERV_PARTIAL_COVERAGE_DEFAULT,
     .normalisation = YAC_INTERP_CONSERV_NORMALISATION_DEFAULT,
   };
-  return (struct yac_interp_method_config *)config_conserv;
-}
-
-// Unpacks a conserv config from a buffer
-struct yac_interp_method_config *yac_interp_method_config_conserv_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct yac_interp_method_config_conserv *config_conserv =
-    xmalloc(sizeof(*config_conserv));
-  config_conserv->base.vtable = &yac_interp_method_config_vtable_conserv;
-  config_conserv->base.root_param_cache = NULL;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &config_conserv->config.order, 1, MPI_INT,
-      comm), comm);
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &config_conserv->config.enforced_conserv, 1,
-      MPI_INT, comm), comm);
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &config_conserv->config.partial_coverage, 1,
-      MPI_INT, comm), comm);
-  int normalisation;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &normalisation, 1, MPI_INT, comm), comm);
-  config_conserv->config.normalisation =
-    (enum yac_interp_method_conserv_normalisation)normalisation;
   return (struct yac_interp_method_config *)config_conserv;
 }

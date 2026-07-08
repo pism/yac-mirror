@@ -1337,26 +1337,6 @@ static int config_creep_compare(
   return 0;
 }
 
-// Returns the MPI pack size for a creep config
-static size_t config_creep_get_pack_size(
-  struct yac_interp_method_config const *config, MPI_Comm comm) {
-  UNUSED(config);
-  int int_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
-  return (size_t)int_pack_size;
-}
-
-// Packs a creep config into a buffer
-static void config_creep_pack(
-  struct yac_interp_method_config const *config,
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(creep)
-  yac_mpi_call(
-    MPI_Pack(
-      &config_creep->config.creep_distance, 1, MPI_INT, buffer, buffer_size,
-      position, comm), comm);
-}
-
 // Gets interpolation method typed_config_hcsbb_get_type
 static enum yac_interpolation_list config_creep_get_type() {
   return YAC_CREEP;
@@ -1407,8 +1387,6 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_cr
   .delete = config_creep_delete,
   .copy = config_creep_copy,
   .compare = config_creep_compare,
-  .get_pack_size = config_creep_get_pack_size,
-  .pack = config_creep_pack,
   .get_type = config_creep_get_type,
   .generate = config_creep_generate,
   .get_param = config_creep_get_param
@@ -1423,19 +1401,4 @@ struct yac_interp_method_config *yac_interp_method_config_default_creep_new(void
     .creep_distance = YAC_INTERP_CREEP_DISTANCE_DEFAULT,
   };
   return (struct yac_interp_method_config *)config_creep;
-}
-
-// Unpacks a creep config from a buffer
-struct yac_interp_method_config *yac_interp_method_config_creep_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct yac_interp_method_config_creep *creep_config =
-    xmalloc(sizeof(*creep_config));
-  creep_config->base.vtable = &yac_interp_method_config_vtable_creep;
-  creep_config->base.root_param_cache = NULL;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &creep_config->config.creep_distance, 1,
-      MPI_INT, comm), comm);
-  // set vtable pointer here if needed
-  return (struct yac_interp_method_config *)creep_config;
 }

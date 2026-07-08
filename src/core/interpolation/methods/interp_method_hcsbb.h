@@ -24,18 +24,6 @@ struct yac_interp_method_hcsbb_config {
 };
 
 /**
- * @brief Unpacks a HCSBB interpolation method configuration from a buffer.
- *
- * @param[in] buffer      Buffer containing the packed configuration data
- * @param[in] buffer_size Size of the buffer
- * @param[in,out] position Current position in the buffer (will be updated)
- * @param[in] comm        MPI communicator for parallel unpacking
- * @return Pointer to the unpacked yac_interp_method_config structure
- */
-struct yac_interp_method_config *yac_interp_method_config_hcsbb_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm);
-
-/**
  * @brief Creates an HCSBB interpolation method configuration with default
  *        parameters.
  * @return Pointer to the created yac_interp_method_config structure

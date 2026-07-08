@@ -5,7 +5,6 @@
 #ifndef INTERP_METHOD_CONFIG_INTERNAL_H
 #define INTERP_METHOD_CONFIG_INTERNAL_H
 
-#include <mpi.h>
 #include "interpolation/interp_stack_config.h"
 
 struct yac_interp_method_config;
@@ -38,27 +37,6 @@ struct yac_interp_method_config_vtable {
    * @return -1, 0, or 1 as in memcmp.
    */
   int (*compare)(void const *a, void const *b);
-
-  /**
-   * Get the size (in bytes) required to pack this config with MPI_Pack.
-   * @param config Pointer to config.
-   * @param comm MPI communicator (for MPI_Pack_size).
-   * @return Size in bytes required for packing.
-   */
-  size_t (*get_pack_size)(
-    struct yac_interp_method_config const *config, MPI_Comm comm);
-
-  /**
-   * Pack config into MPI buffer.
-   * @param config Pointer to config to pack.
-   * @param buffer Buffer to pack into.
-   * @param buffer_size Size of buffer.
-   * @param position Position in buffer (as in MPI_Pack).
-   * @param comm MPI communicator.
-   */
-  void (*pack)(
-    struct yac_interp_method_config const *config,
-    void *buffer, int buffer_size, int *position, MPI_Comm comm);
 
   /**
    * Get the type identifier for this config.

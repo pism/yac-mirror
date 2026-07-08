@@ -1054,32 +1054,6 @@ static int config_avg_compare(
   return 0;
 }
 
-// Returns the MPI pack size for an avg config
-static size_t config_avg_get_pack_size(
-  struct yac_interp_method_config const *config, MPI_Comm comm) {
-  UNUSED(config);
-  int int_pack_size;
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &int_pack_size), comm);
-  // reduction_type (int), partial_coverage (int)
-  return 2 * (size_t)int_pack_size;
-}
-
-// Packs an avg config into a buffer
-static void config_avg_pack(
-  struct yac_interp_method_config const *config,
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(avg)
-  int weight_type = (int)config_avg->config.weight_type;
-  yac_mpi_call(
-    MPI_Pack(
-      &weight_type, 1, MPI_INT, buffer, buffer_size,
-      position, comm), comm);
-  yac_mpi_call(
-    MPI_Pack(
-      &config_avg->config.partial_coverage, 1, MPI_INT, buffer,
-      buffer_size, position, comm), comm);
-}
-
 // Gets interpolation method type
 static enum yac_interpolation_list config_avg_get_type() {
   return YAC_AVERAGE;
@@ -1145,8 +1119,6 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_av
   .delete = config_avg_delete,
   .copy = config_avg_copy,
   .compare = config_avg_compare,
-  .get_pack_size = config_avg_get_pack_size,
-  .pack = config_avg_pack,
   .get_type = config_avg_get_type,
   .generate = config_avg_generate,
   .get_param = config_avg_get_param
@@ -1160,26 +1132,6 @@ struct yac_interp_method_config *yac_interp_method_config_default_avg_new(void) 
     .weight_type = YAC_INTERP_AVG_WEIGHT_TYPE_DEFAULT,
     .partial_coverage = YAC_INTERP_AVG_PARTIAL_COVERAGE_DEFAULT,
   };
-  return (struct yac_interp_method_config *)config_avg;
-}
-
-// Unpacks an avg config from a buffer
-struct yac_interp_method_config *yac_interp_method_config_avg_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct yac_interp_method_config_avg *config_avg =
-    xmalloc(sizeof(*config_avg));
-  config_avg->base.vtable = &yac_interp_method_config_vtable_avg;
-  config_avg->base.root_param_cache = NULL;
-  int weight_type;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &weight_type, 1, MPI_INT, comm), comm);
-  config_avg->config.weight_type =
-    (enum yac_interp_avg_weight_type)weight_type;
-  yac_mpi_call(
-    MPI_Unpack(
-      buffer, buffer_size, position, &config_avg->config.partial_coverage, 1,
-      MPI_INT, comm), comm);
   return (struct yac_interp_method_config *)config_avg;
 }
 

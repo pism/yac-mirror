@@ -596,27 +596,6 @@ static int config_callback_compare(
   return 0;
 }
 
-// Returns the MPI pack size for a callback config
-static size_t config_callback_get_pack_size(
-  struct yac_interp_method_config const *config, MPI_Comm comm) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(callback)
-  return yac_string_get_pack_size(
-    "yac_interp_method_config_callback_get_pack_size",
-    config_callback->config.func_compute_weights_key, comm, 1);
-}
-
-// Packs a callback config into a buffer
-static void config_callback_pack(
-  struct yac_interp_method_config const *config,
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  const struct yac_interp_method_config_callback *config_callback =
-    (const struct yac_interp_method_config_callback *)config;
-  yac_string_pack(
-    "yac_interp_method_config_callback_pack",
-    config_callback->config.func_compute_weights_key, buffer, buffer_size,
-    position, comm, 1);
-}
-
 // Gets interpolation method type
 static enum yac_interpolation_list config_callback_get_type() {
   return YAC_USER_CALLBACK;
@@ -676,8 +655,6 @@ static struct yac_interp_method_config_vtable
   .delete = config_callback_delete,
   .copy = config_callback_copy,
   .compare = config_callback_compare,
-  .get_pack_size = config_callback_get_pack_size,
-  .pack = config_callback_pack,
   .get_type = config_callback_get_type,
   .generate = config_callback_generate,
   .get_param = config_callback_get_param
@@ -693,18 +670,5 @@ struct yac_interp_method_config *yac_interp_method_config_default_callback_new(
     .func_compute_weights_key = YAC_INTERP_CALLBACK_COMPUTE_WEIGHTS_KEY_DEFAULT,
     .user_data = NULL,
   };
-  return (struct yac_interp_method_config *)config_callback;
-}
-
-// Unpacks a callback config from a buffer
-struct yac_interp_method_config *yac_interp_method_config_callback_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct yac_interp_method_config_callback *config_callback =
-    xmalloc(sizeof(*config_callback));
-  config_callback->base.vtable = &yac_interp_method_config_vtable_callback;
-  config_callback->base.root_param_cache = NULL;
-  config_callback->config.func_compute_weights_key =
-    yac_string_unpack(buffer, buffer_size, position, comm);
-  config_callback->config.user_data = NULL;
   return (struct yac_interp_method_config *)config_callback;
 }

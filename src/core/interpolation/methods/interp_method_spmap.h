@@ -318,18 +318,6 @@ struct yac_interp_spmap_config const *
 
 // YAC PUBLIC HEADER STOP
 
-/**
- * @brief Unpacks a spmap interpolation method configuration from a buffer.
- *
- * @param[in] buffer      Buffer containing the packed configuration data
- * @param[in] buffer_size Size of the buffer
- * @param[in,out] position Current position in the buffer (will be updated)
- * @param[in] comm        MPI communicator for parallel unpacking
- * @return Pointer to the unpacked yac_interp_method_config structure
- */
-struct yac_interp_method_config *yac_interp_method_config_spmap_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm);
-
 //------------------------------------------------------------------------------
 // some utility rouines for datatypes associated with spmap
 //------------------------------------------------------------------------------
@@ -356,13 +344,6 @@ void yac_interp_spmap_config_pack(
 void yac_spmap_overwrite_configs_pack(
   struct yac_spmap_overwrite_config const * const * overwrite_configs,
   void * buffer, int buffer_size, int * position, MPI_Comm comm);
-void yac_interp_spmap_config_unpack(
-  void * buffer, int buffer_size, int * position,
-  struct yac_interp_spmap_config ** spmap_config, MPI_Comm comm);
-void yac_spmap_overwrite_configs_unpack(
-  void * buffer, int buffer_size, int * position,
-  struct yac_spmap_overwrite_config *** overwrite_configs, MPI_Comm comm);
-
 /**
  * @brief Creates a source-point-mapping interpolation method configuration
  *        with default parameters.

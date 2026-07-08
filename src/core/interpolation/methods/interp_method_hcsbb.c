@@ -2309,25 +2309,6 @@ static int config_hcsbb_compare(
   return 0;
 }
 
-// Returns the MPI pack size for a hcsbb config (always zero)
-static size_t config_hcsbb_get_pack_size(
-  struct yac_interp_method_config const *config, MPI_Comm comm) {
-  UNUSED(config);
-  UNUSED(comm);
-  return 0;
-}
-
-// Packs a hcsbb config into a buffer (no-op)
-static void config_hcsbb_pack(
-  struct yac_interp_method_config const *config,
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  UNUSED(config);
-  UNUSED(buffer);
-  UNUSED(buffer_size);
-  UNUSED(position);
-  UNUSED(comm);
-}
-
 // Gets interpolation method typed_config_hcsbb_get_type
 static enum yac_interpolation_list config_hcsbb_get_type() {
   return YAC_BERNSTEIN_BEZIER;
@@ -2349,8 +2330,6 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_hc
   .delete = config_hcsbb_delete,
   .copy = config_hcsbb_copy,
   .compare = config_hcsbb_compare,
-  .get_pack_size = config_hcsbb_get_pack_size,
-  .pack = config_hcsbb_pack,
   .get_type = config_hcsbb_get_type,
   .generate = config_hcsbb_generate,
   .get_param = config_hcsbb_get_param
@@ -2362,19 +2341,5 @@ struct yac_interp_method_config *yac_interp_method_config_default_hcsbb_new(void
   config_hcsbb->base.vtable = &yac_interp_method_config_vtable_hcsbb;
   config_hcsbb->base.root_param_cache = NULL;
   config_hcsbb->config = (struct yac_interp_method_hcsbb_config){._dummy = 0};
-  return (struct yac_interp_method_config *)config_hcsbb;
-}
-
-// Unpacks a hcsbb config from a buffer (no-op)
-struct yac_interp_method_config *yac_interp_method_config_hcsbb_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  UNUSED(buffer);
-  UNUSED(buffer_size);
-  UNUSED(position);
-  UNUSED(comm);
-  struct yac_interp_method_config_hcsbb *config_hcsbb =
-    xmalloc(sizeof(*config_hcsbb));
-  config_hcsbb->base.vtable = &yac_interp_method_config_vtable_hcsbb;
-  config_hcsbb->base.root_param_cache = NULL;
   return (struct yac_interp_method_config *)config_hcsbb;
 }

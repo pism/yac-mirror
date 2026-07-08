@@ -305,35 +305,6 @@ static int config_check_compare(
   return 0;
 }
 
-// Returns the MPI pack size for a check config
-static size_t config_check_get_pack_size(
-  struct yac_interp_method_config const *config, MPI_Comm comm) {
-  DEF_INTERP_METHOD_CONFIG_TYPE(check)
-  size_t constructor_key_pack_size = yac_string_get_pack_size(
-    "yac_interp_method_config_check_get_pack_size",
-    config_check->config.constructor_key, comm, 0);
-  size_t do_search_key_pack_size = yac_string_get_pack_size(
-    "yac_interp_method_config_check_get_pack_size",
-    config_check->config.do_search_key, comm, 0);
-  return constructor_key_pack_size + do_search_key_pack_size;
-}
-
-// Packs a check config into a buffer
-static void config_check_pack(
-  struct yac_interp_method_config const *config,
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  const struct yac_interp_method_config_check *config_check =
-    (const struct yac_interp_method_config_check *)config;
-  yac_string_pack(
-    "yac_interp_method_config_check_pack",
-    config_check->config.constructor_key,
-    buffer, buffer_size, position, comm, 0);
-  yac_string_pack(
-    "yac_interp_method_config_check_pack",
-    config_check->config.do_search_key,
-    buffer, buffer_size, position, comm, 0);
-}
-
 // Gets interpolation method typed_config_hcsbb_get_type(
 static enum yac_interpolation_list config_check_get_type() {
   return YAC_CHECK;
@@ -409,8 +380,6 @@ static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_ch
   .delete = config_check_delete,
   .copy = config_check_copy,
   .compare = config_check_compare,
-  .get_pack_size = config_check_get_pack_size,
-  .pack = config_check_pack,
   .get_type = config_check_get_type,
   .generate = config_check_generate,
   .get_param = config_check_get_param
@@ -425,19 +394,5 @@ struct yac_interp_method_config *yac_interp_method_config_default_check_new(void
     xstrdup(YAC_INTERP_CHECK_CONSTRUCTOR_KEY_DEFAULT);
   config_check->config.do_search_key =
     xstrdup(YAC_INTERP_CHECK_DO_SEARCH_KEY_DEFAULT);
-  return (struct yac_interp_method_config *)config_check;
-}
-
-// Unpacks a check config from a buffer
-struct yac_interp_method_config *yac_interp_method_config_check_unpack(
-  void *buffer, int buffer_size, int *position, MPI_Comm comm) {
-  struct yac_interp_method_config_check *config_check =
-    xmalloc(sizeof(*config_check));
-  config_check->base.vtable = &yac_interp_method_config_vtable_check;
-  config_check->base.root_param_cache = NULL;
-  config_check->config.constructor_key =
-    yac_string_unpack(buffer, buffer_size, position, comm);
-  config_check->config.do_search_key =
-    yac_string_unpack(buffer, buffer_size, position, comm);
   return (struct yac_interp_method_config *)config_check;
 }
