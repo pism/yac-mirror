@@ -26,7 +26,10 @@
   not affect the Fortran or Python interfaces, which remain unchanged.
   ([merge request 595](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/595))
 - adds support for `COMPONENTS` in downstream `find_package(YAC)` CMake calls.
-  (see \ref cmake_downstream, [merge request 599](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/599))
+  (see \ref cmake_downstream,
+   [merge request 599](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/599))
+- rework of example `perf_toy`, which can be used to perform performance
+  measurements
 
 \section version_3_18_0 Version 3.18.0 (Jun 2026)
 
