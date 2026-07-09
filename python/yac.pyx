@@ -1132,10 +1132,11 @@ class YAC:
         """
         @see yac_cget_field_timestep
         """
-        return yac_cget_field_timestep_instance(self.instance_id,
-                                                comp_name.encode(),
-                                                grid_name.encode(),
-                                                field_name.encode()).decode('UTF-8')
+        cdef const char* timestep = yac_cget_field_timestep_instance(self.instance_id,
+                                                                     comp_name.encode(),
+                                                                     grid_name.encode(),
+                                                                     field_name.encode())
+        return bytes(timestep).decode('UTF-8') if timestep != NULL else None
 
     def get_field_role(self, comp_name : str, grid_name : str, field_name : str):
         """
@@ -2029,7 +2030,8 @@ class Field:
         """
         @see yac_cget_field_datetime
         """
-        return bytes.decode(yac_cget_field_datetime(self.field_id))
+        cdef const char* dt = yac_cget_field_datetime(self.field_id)
+        return bytes(dt).decode('UTF-8') if dt != NULL else None
 
     @property
     def action(self):
