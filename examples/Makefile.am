@@ -23,7 +23,7 @@ noinst_PROGRAMS += \
     toy_callback/toy_cube_callback.x \
     toy_multi/toy_multi_cube.x \
     toy_multi/toy_multi_reg2d.x
-endif
+endif HAVE_NETCDF
 endif ENABLE_UTILS
 endif ENABLE_MCI
 
@@ -33,31 +33,31 @@ noinst_PROGRAMS += \
     toy_atm_ocn/toy_reg2d_atm.x \
     toy_atm_ocn/toy_reg2d_ocn.x \
     toy_coupling/toy_coupling.x
-endif
-endif
+endif ENABLE_UTILS
+endif ENABLE_MCI
 
 if ENABLE_MCI
 if HAVE_NETCDF
 noinst_PROGRAMS += \
     toy_output/toy_output.x
-endif
+endif HAVE_NETCDF
 endif ENABLE_MCI
 
 if ENABLE_MCI
-
 noinst_PROGRAMS += \
     dynamic_config/dynamic_config.x \
     toy_dummy/dummy_atmosphere_c.x \
     toy_dummy/dummy_io_c.x \
     toy_dummy/dummy_ocean_c.x
+endif ENABLE_MCI
 
+if ENABLE_MCI
 if ENABLE_FORTRAN_BINDINGS
 noinst_PROGRAMS += \
     toy_dummy/dummy_atmosphere.x \
     toy_dummy/dummy_io.x \
     toy_dummy/dummy_ocean.x
 endif ENABLE_FORTRAN_BINDINGS
-
 endif ENABLE_MCI
 
 if ENABLE_UTILS
@@ -66,8 +66,19 @@ if ENABLE_FORTRAN_BINDINGS
 noinst_PROGRAMS += \
     access_core/access_core.x
 endif ENABLE_FORTRAN_BINDINGS
-endif
+endif HAVE_NETCDF
 endif ENABLE_UTILS
+
+if ENABLE_MCI
+if ENABLE_UTILS
+if HAVE_NETCDF
+if ENABLE_FORTRAN_BINDINGS
+noinst_PROGRAMS += \
+    toy_ml_coupling/fortran_producer.x
+endif ENABLE_FORTRAN_BINDINGS
+endif HAVE_NETCDF
+endif ENABLE_UTILS
+endif ENABLE_MCI
 
 if HAVE_NETCDF
 noinst_PROGRAMS += \
@@ -132,6 +143,29 @@ toy_dummy_dummy_io_x_SOURCES = toy_dummy/dummy_io.f90
 toy_dummy_dummy_ocean_x_LDADD = $(FCLDADD)
 toy_dummy_dummy_ocean_x_SOURCES = toy_dummy/dummy_ocean.f90
 
+if FCMODUC
+icon_grid_mod = ICON_GRID_MOD.$(FCMODEXT)
+coupler_mod = COUPLER_MOD.$(FCMODEXT)
+else
+icon_grid_mod = icon_grid_mod.$(FCMODEXT)
+coupler_mod = coupler_mod.$(FCMODEXT)
+endif
+
+$(icon_grid_mod): toy_ml_coupling/icon_grid_mod.$(OBJEXT)
+	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
+
+$(coupler_mod): toy_ml_coupling/coupler_mod.$(OBJEXT)
+	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
+
+toy_ml_coupling_fortran_producer_x_LDADD = $(FCLDADD)
+toy_ml_coupling_fortran_producer_x_SOURCES = \
+    toy_ml_coupling/icon_grid_mod.F90 \
+    toy_ml_coupling/coupler_mod.F90 \
+    toy_ml_coupling/fortran_producer.F90
+
+toy_ml_coupling/coupler_mod.$(OBJEXT): $(icon_grid_mod)
+toy_ml_coupling/fortran_producer.$(OBJEXT): $(icon_grid_mod) $(coupler_mod)
+
 toy_multi_toy_multi_cube_x_SOURCES = \
     toy_multi/toy_multi_common.c \
     toy_multi/toy_multi_common.h \
@@ -164,7 +198,7 @@ perf_toy_perf_toy_x_SOURCES = \
 toy_output_toy_output_x_SOURCES = toy_output/toy_output.c
 
 clean-local:
-	-rm -f */*.vtk
+	-rm -f */*.vtk $(icon_grid_mod) $(coupler_mod)
 
 # Compile *.F90 without CPPFLAGS, which are normally meant for the C compiler
 # and might not be compatible with the Fortran compiler:

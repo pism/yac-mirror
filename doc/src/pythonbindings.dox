@@ -203,6 +203,7 @@ The framework contains the following example components:
 - \ref plotter.py
 - \ref netcdf_writer.py
 - \ref netcdf_reader.py
+- \ref ml_predictor.py
 
 \example driver.py
 The driver to use the different component classes
@@ -221,5 +222,11 @@ grid for output can be specified. Also parallel output is possible.
 
 \example netcdf_reader.py
 This component reads data from a netcdf file and provides the data as YAC fields.
+
+\example ml_predictor.py
+This component uses a simple linear regression model to predict heat flux
+based on temperature data. It demonstrates the integration of a machine
+learning model within the YAC framework, showcasing how to couple a
+\ref fortran_producer.F90 "Fortran producer" with a Python-based ML predictor.
 
 */

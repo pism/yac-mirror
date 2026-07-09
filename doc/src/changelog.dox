@@ -27,9 +27,12 @@
   ([merge request 595](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/595))
 - adds support for `COMPONENTS` in downstream `find_package(YAC)` CMake calls.
   (see \ref cmake_downstream,
-   [merge request 599](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/599))
+  [merge request 599](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/599))
 - rework of example `perf_toy`, which can be used to perform performance
   measurements
+- adds new example `toy_ml_coupling`, which demonstrates a simple coupling between a
+  \ref fortran_producer.F90 "Fortran simulation component" and a
+  \ref ml_predictor.py "Python ML component" using YAC.
 
 \section version_3_18_0 Version 3.18.0 (Jun 2026)
 

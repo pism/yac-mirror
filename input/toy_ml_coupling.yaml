@@ -1,0 +1,78 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+# Coupling configuration for the toy_ml_coupling example.
+#
+# Two components exchange data bidirectionally:
+#   fortran_producer  -->  temperature           -->  ml_predictor
+#   ml_predictor      -->  heat_flux_prediction  -->  fortran_producer
+#
+# The first data sent by the Fortran producer is sent at the end of the first
+# timestep. Therefore, a lag of 1 is specified for the source and target fields
+# in both directions.
+
+
+# The following definitions are not interpreted by the YAC coupler, but can
+# be useful to avoid repetition and simplify the coupling configuration.
+definitions:
+  config: &config
+    coupling_period: 1
+    time_reduction: none
+    src_lag: 1
+    tgt_lag: 1
+    interpolation:
+      - conservative:
+          order: 1
+          enforced_conservation: false
+          partial_coverage: true
+          normalisation: fracarea
+      - fixed:
+          user_value: -999 # Sentinel value for missing data
+  components:
+    fortran_producer: &fortran_producer
+      component: fortran_producer
+      grid: producer_grid
+    ml_predictor: &ml_predictor
+      component: ml_predictor
+      grid: ml_grid
+
+# # If uncommented, this section will write the grids of the two components to
+# # a file (grids.nc). This can be converted to a VTK file using
+# # build_dir/tools/debug_grid2vtk.x and visualized in ParaView. Alternatively,
+# # the grids can be directly visualized with srd_dir/tools/yac_plot_grids.py.
+# debug:
+#   output_grids:
+#     - grid_name: producer_grid
+#       file_name: grids.nc
+#     - grid_name: ml_grid
+#       file_name: grids.nc
+
+# Basic simulation time configuration.
+start_date: 2000-01-01T00:00:00
+end_date:   2000-01-01T00:00:10
+timestep_unit: second
+calendar: proleptic-gregorian
+
+# Configuration of coupling between the components.
+# It is a list of all field exchanges between the components. Each entry
+# specifies:
+#   - source: the component providing the data
+#   - target: the component receiving the data
+#   - field: the name of the field being exchanged
+#   - time configuration: coupling period, time reduction, source and target lag
+#   - interpolation: the interpolation method stack to be used for the field
+#     exchange
+# (Note: all available options are documented here:
+#    https://dkrz-sw.gitlab-pages.dkrz.de/yac/dd/dfa/yaml_file.html)
+coupling:
+  # Fortran producer --> ML predictor
+  - source: *fortran_producer
+    target: *ml_predictor
+    field: temperature
+    <<: *config
+  # ML predictor --> Fortran producer
+  - source: *ml_predictor
+    target: *fortran_producer
+    field: heat_flux
+    <<: *config

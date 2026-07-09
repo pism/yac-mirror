@@ -598,6 +598,7 @@ include:
       toy_dummy/dummy.sh
       toy_dummy/dummy_c.sh
       toy_icon_runoff/toy_icon_runoff.sh
+      toy_ml_coupling/toy_ml_coupling.sh
       toy_multi/toy_multi.sh
   script:
     - |

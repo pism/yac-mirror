@@ -1069,6 +1069,7 @@ AS_VAR_IF([enable_examples], [yes],
      examples/toy_dummy/dummy.sh
      examples/toy_dummy/dummy_c.sh
      examples/toy_icon_runoff/toy_icon_runoff.sh
+     examples/toy_ml_coupling/toy_ml_coupling.sh
      examples/toy_multi/toy_multi.sh
 ], [chmod a+x "$ac_file"])])
 
