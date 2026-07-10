@@ -41,7 +41,7 @@ at finalization. The output directory is auto-generated in the current working
 directory and could look like the following:
 
 ```
-traces_20260529_143022_N128_v0.1.0/
+traces_20260529_143022_N128_v0.1.1/
 ├── atmo_r0.csv
 ├── atmo_r1.csv
 ├── ...
@@ -66,7 +66,8 @@ to CSV files, enabling post-run performance analysis and timeline visualization.
 
 \subsection tracing_events_enable Enabling Event Tracing
 
-Tracing is controlled by environment variables and must be enabled explicitly:
+Tracing is controlled by environment variables and must be enabled explicitly.
+Please note that the following optional settings should only be used with `YAC_PAK_TRACE=1`:
 
 ```sh
 # Enable coupling-level tracing (so far only detail level 1 tracing is available)
@@ -80,6 +81,7 @@ export YAC_PAK_TRACE_SETUP=1
 export YAC_PAK_TRACE_DIR=/path/to/my_trace_output    # Default: auto-generated directory
 export YAC_PAK_TRACE_CAPACITY=8192                   # Default: 4096 events per rank
 export YAC_PAK_TRACE_STRIDE=4                        # Only ranks 0, 4, 8, ... write (default: 1)
+export YAC_PAK_TRACE_CONFIG=1                        # Store coupling configuration
 ```
 
 YAC automatically initializes tracing when `YAC_PAK_TRACE=1` is set. The trace is
@@ -97,6 +99,7 @@ flushed automatically at finalization unless `YAC_PAK_TRACE_AUTOFLUSH=0` is set.
 | `YAC_PAK_TRACE_STRIDE` | Only ranks where `rank % stride == 0` write. Capped to component size. | 1 |
 | `YAC_PAK_TRACE_FLUSH_TIME` | Include flush duration in metadata (0 or 1) | 1 |
 | `YAC_PAK_TRACE_AUTOFLUSH` | Flush traces automatically at finalize (0 or 1) | 1 |
+| `YAC_PAK_TRACE_CONFIG` | Store coupling configuration in defined output directory (0 or 1) | 0 |
 
 \par Note on YAC_PAK_TRACE_DIR
 If not set, the directory name is auto-generated as
@@ -110,7 +113,7 @@ automatically). If the directory (set by the user) already exists, a numeric suf
 Each participating rank writes a CSV file:
 
 ```
-traces_20260529_143022_N128_v0.1.0/
+traces_20260529_143022_N128_v0.1.1/
 ├── atmo_r0.csv
 ├── atmo_r1.csv
 ├── ...
@@ -122,7 +125,7 @@ traces_20260529_143022_N128_v0.1.0/
 \subsubsection tracing_csv_format CSV Format (tab-delimited)
 
 ```
-# yac_pak_version=v0.1.0
+# yac_pak_version=v0.1.1
 # wtime_ref=2.345678901
 # epoch_ref=1776695412.345678901
 # flush_duration_s=0.012345
@@ -151,7 +154,7 @@ Written by rank 0 alongside the CSV files:
 
 ```json
 {
-  "yac_pak_version": "v0.1.0",
+  "yac_pak_version": "v0.1.1",
   "yac_version": "v3.15.0",
   "mpi_size": 128,
   "trace_stride": 1,

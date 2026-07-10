@@ -40,6 +40,9 @@
  *                                 component size
  *   YAC_PAK_TRACE_FLUSH_TIME=0|1 include flush_duration_s in header
  *                                 (default: 1)
+ *   YAC_PAK_TRACE_CONFIG=0|1     store coupling configuration in trace
+ *                                 directory at enddef (default: 0)
+ *                                 (only for YAC_PAK_TRACE=1)
  *
  * Output: each rank writes {dir}/{component}_r{rank}.csv
  * TODO:
@@ -54,6 +57,7 @@
 #define YAC_PAK_TRACE_DIR_ENV        "YAC_PAK_TRACE_DIR"
 #define YAC_PAK_TRACE_STRIDE_ENV     "YAC_PAK_TRACE_STRIDE"
 #define YAC_PAK_TRACE_FLUSH_TIME_ENV "YAC_PAK_TRACE_FLUSH_TIME"
+#define YAC_PAK_TRACE_CONFIG_ENV     "YAC_PAK_TRACE_CONFIG"
 
 typedef enum {
   YAC_PAK_OUTPUT_FILE_PER_RANK = 0
@@ -126,6 +130,9 @@ struct yac_pak {
 
   double trace_init_wtime;
   double trace_init_epoch;
+
+  /* --- coupling config output --- */
+  int trace_write_config_enabled;
 };
 
 /* ------------------------------------------------------------------ */
@@ -340,6 +347,8 @@ struct yac_pak * yac_pak_new(MPI_Comm comm) {
   pak->trace_init_wtime = -1.0;
   pak->trace_init_epoch = -1.0;
 
+  pak->trace_write_config_enabled     = 0;
+
   return pak;
 }
 
@@ -428,6 +437,8 @@ int yac_pak_enable_trace(struct yac_pak * pak, int capacity) {
   pak->pending_events   = NULL;
   pak->setup_trace_enabled =
     yac_getenv_bool(YAC_PAK_TRACE_SETUP_ENV, 0, pak->comm);
+  pak->trace_write_config_enabled =
+    yac_getenv_bool(YAC_PAK_TRACE_CONFIG_ENV, 0, pak->comm);
 
   {
     struct timespec ts;
@@ -445,6 +456,14 @@ int yac_pak_trace_is_enabled(struct yac_pak const * pak) {
 
 int yac_pak_setup_trace_is_enabled(struct yac_pak const * pak) {
   return pak && pak->trace_enabled && pak->setup_trace_enabled;
+}
+
+int yac_pak_is_write_config_enabled(struct yac_pak const * pak) {
+  return pak && pak->trace_enabled && pak->trace_write_config_enabled;
+}
+
+char const * yac_pak_get_output_dir(struct yac_pak const * pak) {
+  return pak ? pak->output_dir : NULL;
 }
 
 int yac_pak_trace_start_setup(struct yac_pak * pak,

@@ -27,6 +27,8 @@
  *    yac_cfinalize_instance().
  * 2. Without YAC_PAK_TRACE_SETUP: only coupling events (PUT/GET) appear.
  * 3. Test YAC_PAK_TRACE_AUTOFLUSH=0: flush suppressed by yac_cfinalize().
+ * 4. Test YAC_PAK_TRACE_CONFIG=1: coupling_config.yaml is written.
+ * 5. Test YAC_PAK_TRACE_CONFIG=0: coupling_config.yaml is not written.
  */
 
 #define YAC_RAD (0.01745329251994329576923690768489)
@@ -242,7 +244,58 @@ static void test_autoflush_off(int rank) {
   }
 
   utest_clear_trace_env();
+}
+
+/* Test 4: YAC_PAK_TRACE_CONFIG=1: coupling_config.yaml is written. */
+static void test_config_output(int rank) {
+  setenv("YAC_PAK_TRACE",       "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR",   "mci_config_traces", 1);
+  setenv("YAC_PAK_TRACE_CONFIG","1", 1);
+
+  if (yac_file_exists("mci_config_traces") && (rank == 0))
+    yac_remove_directory("mci_config_traces");
   MPI_Barrier(MPI_COMM_WORLD);
+
+  run_coupling_round(rank, 1);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    if (!yac_file_exists("mci_config_traces/coupling_config.yaml"))
+      PUT_ERR("  FAIL: coupling_config.yaml not written");
+    if (!yac_file_contains("mci_config_traces/coupling_config.yaml", "heat_flux"))
+      PUT_ERR("  FAIL: coupling_config.yaml missing field name 'heat_flux'");
+    if (!yac_file_contains("mci_config_traces/coupling_config.yaml", "atm"))
+      PUT_ERR("  FAIL: coupling_config.yaml missing component 'atm'");
+    yac_remove_directory("mci_config_traces");
+  }
+
+  utest_clear_trace_env();
+}
+
+/* Test 5: No YAC_PAK_TRACE_CONFIG: coupling_config.yaml is not written. */
+static void test_config_output_disabled(int rank) {
+  setenv("YAC_PAK_TRACE",       "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR",   "mci_noconfig_traces", 1);
+  unsetenv("YAC_PAK_TRACE_CONFIG");
+
+  if (yac_file_exists("mci_noconfig_traces") && (rank == 0))
+    yac_remove_directory("mci_noconfig_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  run_coupling_round(rank, 1);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    if (yac_file_exists("mci_noconfig_traces/coupling_config.yaml"))
+      PUT_ERR("  FAIL: coupling_config.yaml written without YAC_PAK_TRACE_CONFIG");
+    yac_remove_directory("mci_noconfig_traces");
+  }
+
+  utest_clear_trace_env();
 }
 
 int main(void) {
@@ -261,6 +314,8 @@ int main(void) {
   test_trace_content(rank);
   test_coupling_only(rank);
   test_autoflush_off(rank);
+  test_config_output(rank);
+  test_config_output_disabled(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

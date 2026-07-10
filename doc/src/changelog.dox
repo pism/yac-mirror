@@ -38,6 +38,11 @@
   including `pkg-config`.
   (see \ref building_yac_cmake, [merge request 603](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/603))
 
+\subsection yac_pak_version_0_1_1 YAC PAK Version 0.1.1 (experimental)
+
+- adds possibility to include coupling configuration in tracing information. Set with
+  `YAC_PAK_TRACE_CONFIG=1`. Will be used in `tools/yac_pak_tools.py`.
+
 \section version_3_18_0 Version 3.18.0 (Jun 2026)
 
 - fixes erroneous assertion during weight computation, which could occur in case
@@ -135,7 +140,7 @@
       \ref src.core.InterpolationStack.add_from_config \n
       \ref src.core.InterpMethodConfig
 
-\subsection yac_pak_version_0_1_0 YAC PAK Version 0.1.0 (experimental)
+\subsection yac_pak_version_0_1_0 YAC PAK Version 0.1.1 (experimental)
 
 - adds `YAC PAK` (YAC Performance Analysis Kit): a lightweight per-rank event
   tracing tool for load imbalance analysis in coupled runs

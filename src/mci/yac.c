@@ -29,6 +29,7 @@
 #include "yac_mpi.h"
 #include "yac_assert.h"
 #include "utils_common.h"
+#include "io_utils.h"
 #include "interpolation/interpolation_exchange.h"
 #include "interpolation/interp_weights.h"
 #include "interpolation/interp_stack_config.h"
@@ -722,6 +723,18 @@ void yac_cinit_comm_instance (
     yac_pak_trace_record(
       pak, "yac_init", NULL, NULL,
       YAC_PAK_EVENT_TYPE_INIT, tstart, MPI_Wtime());
+
+  if (yac_pak_is_write_config_enabled(pak)) {
+    char * config_path =
+      yac_file_path_join(
+        yac_pak_get_output_dir(pak), "coupling_config.yaml", NULL);
+    yac_cset_config_output_file_instance(
+      *yac_instance_id, config_path,
+      YAC_CONFIG_OUTPUT_FORMAT_YAML,
+      YAC_CONFIG_OUTPUT_SYNC_LOC_ENDDEF,
+      1);
+    free(config_path);
+  }
 }
 
 void yac_cinit_comm_instance_f2c (

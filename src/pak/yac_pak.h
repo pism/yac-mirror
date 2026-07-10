@@ -35,8 +35,8 @@
 /** YAC PAK version; independent of the YAC library version. */
 #define YAC_PAK_VERSION_MAJOR  0
 #define YAC_PAK_VERSION_MINOR  1
-#define YAC_PAK_VERSION_PATCH  0
-#define YAC_PAK_VERSION_STRING "0.1.0"
+#define YAC_PAK_VERSION_PATCH  1
+#define YAC_PAK_VERSION_STRING "0.1.1"
 
 /** Opaque handle for a YAC PAK instance. */
 struct yac_pak;
@@ -151,6 +151,7 @@ int yac_pak_report(struct yac_pak * pak, FILE * out);
  * - \c YAC_PAK_TRACE_STRIDE=\<n\>: Write only ranks where rank %% n == 0 (default: 1, rank 0 always writes, automatically capped to component size)
  * - \c YAC_PAK_TRACE_FLUSH_TIME=0|1: Include flush_duration_s in trace metadata (default: 1)
  * - \c YAC_PAK_TRACE_AUTOFLUSH=0|1: Automatically flush traces at finalize (default: 1)
+ * - \c YAC_PAK_TRACE_CONFIG=0|1: Store coupling configuration in trace (default: 0) (requires \c YAC_PAK_TRACE=1)
  *
  * \par Output Format
  *
@@ -335,6 +336,29 @@ int yac_pak_trace_record(struct yac_pak * pak,
                          char const * field, char const * component,
                          char const * grid, yac_pak_event_type_t type,
                          double tstart, double tend);
+
+/**
+ * \brief Checks whether coupling config output for YAC PAK is requested.
+ *
+ * Returns non-zero when \c YAC_PAK_TRACE=1 and \c YAC_PAK_TRACE_CONFIG=1
+ * are both set.
+ *
+ * \param[in] pak YAC PAK object (returns 0 if NULL)
+ * \returns Non-zero if config output is enabled, 0 otherwise
+ */
+int yac_pak_is_write_config_enabled(struct yac_pak const * pak);
+
+/**
+ * \brief Return the trace output directory path.
+ *
+ * Returns a pointer to the output directory string set up during
+ * yac_pak_enable_trace().  The pointer is valid for the lifetime of the
+ * \c yac_pak object.
+ *
+ * \param[in] pak YAC PAK object (returns NULL if NULL)
+ * \returns Output directory path, or NULL if tracing is not enabled
+ */
+char const * yac_pak_get_output_dir(struct yac_pak const * pak);
 
 /** @} */  /* end of yac_pak group */
 
