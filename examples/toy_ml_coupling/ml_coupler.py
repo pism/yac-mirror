@@ -9,10 +9,16 @@ from yac import Action, Field, Location, Reg2dGrid, TimeUnit, YAC
 
 
 class MLCoupler:
-    """Encapsulates YAC setup and exchange for the ml_predictor component."""
+    """
+    Encapsulates YAC setup and exchange for the ml_predictor component.
+    """
 
-    def __init__(self, component_name="ml_predictor"):
-        """Initialize the YAC coupler for the ml_predictor component."""
+    def __init__(self, component_name: str = "ml_predictor"):
+        """
+        Initialize the YAC coupler for the ml_predictor component.
+
+        @param[in] component_name Name of the component for registration in YAC
+        """
         self.component_name = component_name
         self.yac = YAC()
         self.comp = self.yac.def_comp(self.component_name)
@@ -21,8 +27,14 @@ class MLCoupler:
         if self.comp.comp_comm.size > 1:
             raise RuntimeError("ml_predictor must run in a single process")
 
-    def setup(self, grid_name, x_vertices, y_vertices):
-        """Define the grid and fields for the ml_predictor component."""
+    def setup(self, grid_name: str, x_vertices: np.ndarray, y_vertices: np.ndarray):
+        """
+        Define the 2D regular grid and fields for the ml_predictor component.
+
+        @param[in] grid_name Name of the grid for registration in YAC
+        @param[in] x_vertices X coordinates of the grid vertices
+        @param[in] y_vertices Y coordinates of the grid vertices
+        """
         grid = Reg2dGrid(grid_name, x_vertices, y_vertices,
                          cyclic=[False, False])
 
@@ -48,22 +60,35 @@ class MLCoupler:
         # patterns for the exchange of data between the coupled components.
         self.yac.enddef()
 
-    def has_data(self):
+    def has_data(self) -> bool:
         return self.temp_field.action != Action.OUT_OF_BOUND
 
     @property
-    def datetime(self):
-        """Return the current datetime of the next exchange
-           (temperature is used as a reference)."""
+    def datetime(self) -> str:
+        """
+        Return the current datetime of the next exchange
+           (temperature is used as a reference).
+
+        @return The current datetime of the next exchange as an ISO 8601
+                string (e.g., "2024-01-01T00:00:00Z")
+        """
         return self.temp_field.datetime
 
-    def recv_temperature(self):
-        """Receive the temperature field from the Fortran component."""
+    def recv_temperature(self) -> tuple[np.ndarray, Action]:
+        """
+        Receive the temperature field from the Fortran component.
+
+        @return A tuple containing the temperature values and additional info.
+        """
         temperature, info = self.temp_field.get()
         return temperature.ravel(), info
 
-    def send_heat_flux(self, heat_flux):
-        """Send the predicted heat flux back to the Fortran component."""
+    def send_heat_flux(self, heat_flux: np.ndarray):
+        """
+        Send the predicted heat flux back to the Fortran component.
+
+        @param[in] heat_flux The predicted heat flux values to send back.
+        """
         # Send the predicted heat flux back to the Fortran component
         self.heat_flux_field.put(heat_flux.reshape(1, -1))
 

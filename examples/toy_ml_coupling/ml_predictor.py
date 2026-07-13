@@ -33,8 +33,14 @@ class PolynomialRegressor:
     """Least-squares polynomial regression without external ML libraries."""
 
     def __init__(self, degree=2):
+        MAX_DEGREE = 10
+        assert degree <= MAX_DEGREE, (
+            f"Provided {degree=} can lead to condition problems; "
+            f"please use maximum degree {MAX_DEGREE}"
+        )
         self.degree = degree
         self.coefficients = None
+
 
     def _features(self, x):
         """Build polynomial feature matrix [1, x, x^2, ..., x^degree]."""

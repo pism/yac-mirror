@@ -2,6 +2,13 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
+!!> Coupler module for the Fortran producer component
+!!
+!! Provides a Fortran wrapper for the YAC coupler library. This simplifies the
+!! interaction with the YAC library for the Fortran producer component by
+!! abstracting away the details of the YAC API. It provides a Fortran-friendly
+!! interface specially for the Fortran producer component, which is used to
+!! couple with a Python ML predictor component in the toy_ml_coupling example.
 MODULE coupler_mod
 
   USE, INTRINSIC :: iso_c_binding, ONLY: c_double
