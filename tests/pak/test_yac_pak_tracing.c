@@ -9,6 +9,7 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <mpi.h>
+#include "io_utils.h"
 
 #include "tests.h"
 #include "yac_pak.h"
@@ -28,16 +29,6 @@
  * 6. YAC_PAK_TRACE_FLUSH_TIME=0 omits flush_duration_s from CSV header.
  * 7. Buffer growth.
  */
-
-static void remove_dir(char const *path) {
-  char cmd[512];
-  snprintf(cmd, sizeof(cmd), "rm -rf %s", path);
-  system(cmd);
-}
-
-static int file_exists(char const *path) {
-  return access(path, F_OK) == 0;
-}
 
 static int count_data_lines(char const *path) {
   FILE *f = fopen(path, "r");
@@ -82,18 +73,6 @@ static int file_has_line_prefix(char const *path, char const *prefix) {
   int found = 0;
   while (fgets(line, sizeof(line), f)) {
     if (strncmp(line, prefix, plen) == 0) { found = 1; break; }
-  }
-  fclose(f);
-  return found;
-}
-
-static int file_contains_string(char const *path, char const *needle) {
-  FILE *f = fopen(path, "r");
-  if (!f) return -1;
-  char line[1024];
-  int found = 0;
-  while (fgets(line, sizeof(line), f)) {
-    if (strstr(line, needle)) { found = 1; break; }
   }
   fclose(f);
   return found;
@@ -145,7 +124,7 @@ static void test_multirank_basic(int rank) {
     for (int r = 0; r < 4; r++) {
       char path[128];
       snprintf(path, sizeof(path), "tracing_basic_traces/tcomp_r%d.csv", r);
-      if (!file_exists(path)) { PUT_ERR("  FAIL: per-rank CSV not found"); continue; }
+      if (!yac_file_exists(path)) { PUT_ERR("  FAIL: per-rank CSV not found"); continue; }
       if (count_data_lines(path) != 2 * r + 2)
         PUT_ERR("  FAIL: wrong event count in per-rank CSV");
       if (check_csv_rank_column(path, r) != 0)
@@ -155,12 +134,12 @@ static void test_multirank_basic(int rank) {
           "tracing_basic_traces/tcomp_r0.csv", "# flush_duration_s=") != 1)
       PUT_ERR("  FAIL: flush_duration_s= header missing (default=1)");
     char const *meta = "tracing_basic_traces/trace_metadata.json";
-    if (!file_exists(meta)) {
+    if (!yac_file_exists(meta)) {
       PUT_ERR("  FAIL: trace_metadata.json not found");
     } else {
-      if (file_contains_string(meta, "\"mpi_size\": 4") != 1)
+      if (yac_file_contains(meta, "\"mpi_size\": 4") != 1)
         PUT_ERR("  FAIL: trace_metadata.json missing \"mpi_size\": 4");
-      if (file_contains_string(
+      if (yac_file_contains(
             meta,
             "\"yac_pak_version\": \"v" YAC_PAK_VERSION_STRING "\"") != 1)
         PUT_ERR("  FAIL: trace_metadata.json missing yac_pak_version");
@@ -171,7 +150,7 @@ static void test_multirank_basic(int rank) {
   unsetenv("YAC_PAK_TRACE");
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_DIR");
-  if (rank == 0) remove_dir("tracing_basic_traces");
+  if (rank == 0) yac_remove_directory("tracing_basic_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
@@ -181,7 +160,7 @@ static void test_autodir(int rank) {
     char *old;
     while ((old = find_dir_with_affixes(
               "traces_", "_N4_v" YAC_PAK_VERSION_STRING)) != NULL) {
-      remove_dir(old);
+      yac_remove_directory(old);
       free(old);
     }
   }
@@ -211,14 +190,14 @@ static void test_autodir(int rank) {
       for (int r = 0; r < 4; r++) {
         char path[512];
         snprintf(path, sizeof(path), "%s/tcomp_r%d.csv", dir, r);
-        if (!file_exists(path))
+        if (!yac_file_exists(path))
           PUT_ERR("  FAIL: per-rank CSV not found in auto-generated dir");
       }
       char meta[512];
       snprintf(meta, sizeof(meta), "%s/trace_metadata.json", dir);
-      if (!file_exists(meta))
+      if (!yac_file_exists(meta))
         PUT_ERR("  FAIL: autodir: trace_metadata.json not found");
-      remove_dir(dir);
+      yac_remove_directory(dir);
       free(dir);
     }
   }
@@ -251,12 +230,12 @@ static void test_stride(int rank) {
     char path[128];
     for (int r = 0; r < 4; r += 2) {
       snprintf(path, sizeof(path), "tracing_stride_traces/tcomp_r%d.csv", r);
-      if (!file_exists(path))
+      if (!yac_file_exists(path))
         PUT_ERR("  FAIL: stride=2: even-rank CSV missing");
     }
     for (int r = 1; r < 4; r += 2) {
       snprintf(path, sizeof(path), "tracing_stride_traces/tcomp_r%d.csv", r);
-      if (file_exists(path))
+      if (yac_file_exists(path))
         PUT_ERR("  FAIL: stride=2: odd-rank CSV exists (should not)");
     }
   }
@@ -266,7 +245,7 @@ static void test_stride(int rank) {
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_STRIDE");
   unsetenv("YAC_PAK_TRACE_DIR");
-  if (rank == 0) remove_dir("tracing_stride_traces");
+  if (rank == 0) yac_remove_directory("tracing_stride_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
@@ -289,13 +268,13 @@ static void test_stride_cap(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (rank == 0) {
-    if (!file_exists("tracing_stridecap_traces/tcomp_r0.csv"))
+    if (!yac_file_exists("tracing_stridecap_traces/tcomp_r0.csv"))
       PUT_ERR("  FAIL: stride_cap: tcomp_r0.csv missing");
     for (int r = 1; r < 4; r++) {
       char path[128];
       snprintf(path, sizeof(path),
         "tracing_stridecap_traces/tcomp_r%d.csv", r);
-      if (file_exists(path))
+      if (yac_file_exists(path))
         PUT_ERR("  FAIL: stride_cap: non-rank-0 CSV exists (should not)");
     }
   }
@@ -305,7 +284,7 @@ static void test_stride_cap(int rank) {
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_STRIDE");
   unsetenv("YAC_PAK_TRACE_DIR");
-  if (rank == 0) remove_dir("tracing_stridecap_traces");
+  if (rank == 0) yac_remove_directory("tracing_stridecap_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
@@ -348,7 +327,7 @@ static void test_setup_events(int rank) {
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_SETUP");
   unsetenv("YAC_PAK_TRACE_DIR");
-  if (rank == 0) remove_dir("tracing_setup_traces");
+  if (rank == 0) yac_remove_directory("tracing_setup_traces");
   MPI_Barrier(MPI_COMM_WORLD);
   /* 5b: YAC_PAK_TRACE_SETUP=0 */
   setenv("YAC_PAK_TRACE", "1", 1);
@@ -385,7 +364,7 @@ static void test_setup_events(int rank) {
   unsetenv("YAC_PAK_TRACE");
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_DIR");
-  if (rank == 0) remove_dir("tracing_setup_off_traces");
+  if (rank == 0) yac_remove_directory("tracing_setup_off_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
@@ -424,7 +403,7 @@ static void test_flush_time_off(int rank) {
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_FLUSH_TIME");
   unsetenv("YAC_PAK_TRACE_DIR");
-  if (rank == 0) remove_dir("tracing_flushtime_traces");
+  if (rank == 0) yac_remove_directory("tracing_flushtime_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
@@ -459,7 +438,7 @@ static void test_open_event_growth(int rank) {
   unsetenv("YAC_PAK_TRACE");
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_DIR");
-  if (rank == 0) remove_dir("tracing_opengrowth_traces");
+  if (rank == 0) yac_remove_directory("tracing_opengrowth_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
 

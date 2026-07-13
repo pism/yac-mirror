@@ -7,6 +7,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <mpi.h>
+#include "io_utils.h"
 
 #include "tests.h"
 #include "yac.h"
@@ -28,16 +29,6 @@
  */
 
 #define YAC_RAD (0.01745329251994329576923690768489)
-
-static void remove_dir(char const *path) {
-  char cmd[512];
-  snprintf(cmd, sizeof(cmd), "rm -rf %s", path);
-  system(cmd);
-}
-
-static int file_exists(char const *path) {
-  return access(path, F_OK) == 0;
-}
 
 static int csv_has_type(char const *path, char const *type) {
   FILE *f = fopen(path, "r");
@@ -65,7 +56,7 @@ static int csv_has_type(char const *path, char const *type) {
 
 static void check_types_present(char const *path,
                                 char const * const *types, int n) {
-  if (!file_exists(path)) { PUT_ERR("  FAIL: trace file not found"); return; }
+  if (!yac_file_exists(path)) { PUT_ERR("  FAIL: trace file not found"); return; }
   for (int i = 0; i < n; i++)
     if (csv_has_type(path, types[i]) != 1)
       PUT_ERR("  FAIL: expected type missing in trace file");
@@ -176,7 +167,10 @@ static void test_trace_content(int rank) {
   setenv("YAC_PAK_TRACE_SETUP", "1", 1);
   setenv("YAC_PAK_TRACE_DIR", "mci_content_traces", 1);
 
-  remove_dir("mci_content_traces");
+  if (yac_file_exists("mci_content_traces") && (rank == 0))
+    yac_remove_directory("mci_content_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
   run_coupling_round(rank, 1);
 
   MPI_Barrier(MPI_COMM_WORLD);
@@ -188,7 +182,7 @@ static void test_trace_content(int rank) {
       {"INIT", "DEF_COMP", "SYNC_DEF", "ENDDEF", "GET", "FINALIZE"};
     check_types_present("mci_content_traces/atm_r0.csv", p0_types, 6);
     check_types_present("mci_content_traces/ocn_r1.csv", p1_types, 6);
-    remove_dir("mci_content_traces");
+    yac_remove_directory("mci_content_traces");
   }
 
   unsetenv("YAC_PAK_TRACE");
@@ -204,7 +198,10 @@ static void test_coupling_only(int rank) {
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_DIR", "mci_coupling_only_traces", 1);
 
-  remove_dir("mci_coupling_only_traces");
+  if (yac_file_exists("mci_coupling_only_traces") && (rank == 0))
+    yac_remove_directory("mci_coupling_only_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
   run_coupling_round(rank, 0);
 
   MPI_Barrier(MPI_COMM_WORLD);
@@ -218,7 +215,7 @@ static void test_coupling_only(int rank) {
     check_types_absent("mci_coupling_only_traces/atm_r0.csv", setup_types, 5);
     check_types_present("mci_coupling_only_traces/ocn_r1.csv", req_ocn, 1);
     check_types_absent("mci_coupling_only_traces/ocn_r1.csv", setup_types, 5);
-    remove_dir("mci_coupling_only_traces");
+    yac_remove_directory("mci_coupling_only_traces");
   }
 
   unsetenv("YAC_PAK_TRACE");
@@ -234,17 +231,20 @@ static void test_autoflush_off(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "mci_noflush_traces", 1);
   setenv("YAC_PAK_TRACE_AUTOFLUSH", "0", 1);
 
-  remove_dir("mci_noflush_traces");
+  if (yac_file_exists("mci_noflush_traces") && (rank == 0))
+    yac_remove_directory("mci_noflush_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
   run_coupling_round(rank, 0);
 
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (rank == 0) {
-    if (file_exists("mci_noflush_traces/atm_r0.csv"))
+    if (yac_file_exists("mci_noflush_traces/atm_r0.csv"))
       PUT_ERR("  FAIL: autoflush=0: atm_r0.csv exists (should not)");
-    if (file_exists("mci_noflush_traces/ocn_r1.csv"))
+    if (yac_file_exists("mci_noflush_traces/ocn_r1.csv"))
       PUT_ERR("  FAIL: autoflush=0: ocn_r1.csv exists (should not)");
-    remove_dir("mci_noflush_traces");
+    yac_remove_directory("mci_noflush_traces");
   }
 
   unsetenv("YAC_PAK_TRACE");

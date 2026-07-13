@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <mpi.h>
+#include "io_utils.h"
 
 #include "tests.h"
 #include "yac_pak.h"
@@ -20,16 +21,6 @@
  * pre-existing trace directories, timer buffer growth and
  * multiple instance handling.
  */
-
-static void remove_dir(char const *path) {
-  char cmd[512];
-  snprintf(cmd, sizeof(cmd), "rm -rf %s", path);
-  system(cmd);
-}
-
-static int file_exists(char const *path) {
-  return access(path, F_OK) == 0;
-}
 
 static int count_data_lines(char const *path) {
   FILE *f = fopen(path, "r");
@@ -88,7 +79,7 @@ static void test_enable_tracing(void) {
   unsetenv("YAC_PAK_TRACE");
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_DIR");
-  remove_dir("test_basic_traces");
+  yac_remove_directory("test_basic_traces");
 }
 
 /* Test 3: Buffer growth */
@@ -117,7 +108,7 @@ static void test_buffer_growth(void) {
   yac_pak_flush_trace(pak);
 
   char const *expected_file = "test_growth_traces/test_comp_r0.csv";
-  if (!file_exists(expected_file)) {
+  if (!yac_file_exists(expected_file)) {
     PUT_ERR("  FAIL: Output file not created");
   } else {
     if (count_data_lines(expected_file) != num_events)
@@ -129,7 +120,7 @@ static void test_buffer_growth(void) {
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_SETUP");
   unsetenv("YAC_PAK_TRACE_DIR");
-  remove_dir("test_growth_traces");
+  yac_remove_directory("test_growth_traces");
 }
 
 /* Test 4: Edge cases */
@@ -161,7 +152,7 @@ static void test_edge_cases(void) {
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_SETUP");
   unsetenv("YAC_PAK_TRACE_DIR");
-  remove_dir("test_edge_traces_4a");
+  yac_remove_directory("test_edge_traces_4a");
 
   /* Test 4b: Capacity=0, reading from YAC_PAK_TRACE_CAPACITY */
   pak = yac_pak_new(MPI_COMM_SELF);
@@ -181,7 +172,7 @@ static void test_edge_cases(void) {
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_CAPACITY");
   unsetenv("YAC_PAK_TRACE_DIR");
-  remove_dir("test_edge_traces_4b");
+  yac_remove_directory("test_edge_traces_4b");
 
   /* Test 4c: Invalid handles */
   pak = yac_pak_new(MPI_COMM_SELF);
@@ -203,7 +194,7 @@ static void test_edge_cases(void) {
   unsetenv("YAC_PAK_TRACE");
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_DIR");
-  remove_dir("test_edge_traces_4c");
+  yac_remove_directory("test_edge_traces_4c");
 }
 
 /* Test 5: Start/stop event pairing */
@@ -250,7 +241,7 @@ static void test_start_stop_pairing(void) {
   unsetenv("YAC_PAK_TRACE");
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_DIR");
-  remove_dir("test_pairing_traces");
+  yac_remove_directory("test_pairing_traces");
 }
 
 /* Test 6: Trace with tracing disabled (no-op) */
@@ -271,7 +262,7 @@ static void test_tracing_disabled(void) {
   }
 
   yac_pak_flush_trace(pak);
-  if (file_exists("test_disabled_traces/comp_r0.csv")) {
+  if (yac_file_exists("test_disabled_traces/comp_r0.csv")) {
     PUT_ERR("  FAIL: File created when tracing disabled");
   }
 
@@ -281,8 +272,10 @@ static void test_tracing_disabled(void) {
 
 /* Test 7: Pre-existing YAC_PAK_TRACE_DIR to trigger suffix-based rename */
 static void test_existing_trace_dir(void) {
-  remove_dir("test_exist_dir");
-  remove_dir("test_exist_dir_1");
+  if (yac_file_exists("test_exist_dir"))
+    yac_remove_directory("test_exist_dir");
+  if (yac_file_exists("test_exist_dir_1"))
+    yac_remove_directory("test_exist_dir_1");
   mkdir("test_exist_dir", 0755);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF);
@@ -297,17 +290,17 @@ static void test_existing_trace_dir(void) {
   yac_pak_trace_record(pak, "f", "ec", "g", YAC_PAK_EVENT_TYPE_PUT, t, t + 0.1);
   yac_pak_flush_trace(pak);
 
-  if (!file_exists("test_exist_dir"))
+  if (!yac_file_exists("test_exist_dir"))
     PUT_ERR("  FAIL: original dir was removed");
-  if (!file_exists("test_exist_dir_1"))
+  if (!yac_file_exists("test_exist_dir_1"))
     PUT_ERR("  FAIL: suffix dir was not created");
 
   yac_pak_delete(pak);
   unsetenv("YAC_PAK_TRACE");
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_DIR");
-  remove_dir("test_exist_dir");
-  remove_dir("test_exist_dir_1");
+  yac_remove_directory("test_exist_dir");
+  yac_remove_directory("test_exist_dir_1");
 }
 
 /* Test 8: yac_pak_unknown fallback when no component is provided */
@@ -330,14 +323,14 @@ static void test_unknown_component(void) {
 
   yac_pak_flush_trace(pak);
 
-  if (!file_exists("test_unknown_comp_traces/yac_pak_unknown_r0.csv"))
+  if (!yac_file_exists("test_unknown_comp_traces/yac_pak_unknown_r0.csv"))
     PUT_ERR("  FAIL: yac_pak_unknown fallback filename not used");
 
   yac_pak_delete(pak);
   unsetenv("YAC_PAK_TRACE");
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_DIR");
-  remove_dir("test_unknown_comp_traces");
+  yac_remove_directory("test_unknown_comp_traces");
 }
 
 /* Test 9: Basic timer API + growth */
@@ -388,12 +381,12 @@ static void test_multi_instance(void) {
 
   if (count_data_lines("test_multi_A/atm_r0.csv") != 2)
     PUT_ERR("  FAIL: pak_a should have 2 events");
-  if (file_exists("test_multi_A/ocn_r0.csv"))
+  if (yac_file_exists("test_multi_A/ocn_r0.csv"))
     PUT_ERR("  FAIL: pak_a dir should not contain ocn file");
 
   if (count_data_lines("test_multi_B/ocn_r0.csv") != 1)
     PUT_ERR("  FAIL: pak_b should have 1 event");
-  if (file_exists("test_multi_B/atm_r0.csv"))
+  if (yac_file_exists("test_multi_B/atm_r0.csv"))
     PUT_ERR("  FAIL: pak_b dir should not contain atm file");
 
   yac_pak_delete(pak_a);
@@ -403,8 +396,8 @@ static void test_multi_instance(void) {
   unsetenv("YAC_PAK_TRACE_LEVEL");
   unsetenv("YAC_PAK_TRACE_SETUP");
   unsetenv("YAC_PAK_TRACE_DIR");
-  remove_dir("test_multi_A");
-  remove_dir("test_multi_B");
+  yac_remove_directory("test_multi_A");
+  yac_remove_directory("test_multi_B");
 }
 
 int main(void) {
