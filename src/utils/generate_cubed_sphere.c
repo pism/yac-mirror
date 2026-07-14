@@ -140,7 +140,7 @@ void yac_generate_cubed_sphere_grid_information(
     cube_edge_y_vertices[11 * num_edge_coords + i] =  temp_y_vertices[n * (n + 1) + (1 + i)];
     cube_edge_z_vertices[11 * num_edge_coords + i] =  temp_x_vertices[n * (n + 1) + (1 + i)];
   }
-  
+
   // Move the 12 edges to the final vertices array
   unsigned Estart = 9 - 1;
   unsigned Eend = Estart + 12 * num_edge_coords;
@@ -597,8 +597,8 @@ void yac_generate_part_cube_grid_information(
       z_cell_3d[i] += z_vertices_3d[(*cell_to_vertex)[4 * i + j]];
     }
 
-    double scale = 1.0 / sqrt(x_cell_3d[i] * x_cell_3d[i] + 
-                              y_cell_3d[i] * y_cell_3d[i] + 
+    double scale = 1.0 / sqrt(x_cell_3d[i] * x_cell_3d[i] +
+                              y_cell_3d[i] * y_cell_3d[i] +
                               z_cell_3d[i] * z_cell_3d[i]);
 
     x_cell_3d[i] *= scale;
@@ -833,29 +833,37 @@ void yac_write_cubed_sphere_grid(unsigned n, char const * filename) {
   int * int_buffer =
     xmalloc(MAX(nv, ne) * MAX(num_cells, num_vertices) * sizeof(*int_buffer));
 
-  for (unsigned i = 0; i < num_cells; ++i) int_buffer[i] = 1;
-  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_mask_id, int_buffer));
+  int * cell_mask = int_buffer;
+  for (unsigned i = 0; i < num_cells; ++i) cell_mask[i] = 1;
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_mask_id, cell_mask));
 
-  for (unsigned i = 0; i < ne * num_vertices; ++i) int_buffer[i] = 0;
+  // all valid cell ids are > 0, therefore we can use 0 to initialize the
+  // cells_of_vertex array, which indicates an empty entry.
+  int * cells_of_vertex = int_buffer;
+  memset(cells_of_vertex, 0, ne * num_vertices * sizeof(*cells_of_vertex));
   for (unsigned i = 0; i < num_cells; ++i) {
     int cell_id = (int)(i + 1);
     for (unsigned j = 0; j < nv; ++j) {
       unsigned vertex_idx = vertices_of_cell[nv * i + j];
+      // find the first empty entry in the cells_of_vertex array for this vertex
       for (unsigned k = 0; k < ne; ++k) {
-        if (int_buffer[k * num_vertices + vertex_idx] == 0) {
-          int_buffer[k * num_vertices + vertex_idx] = cell_id;
+        if (cells_of_vertex[k * num_vertices + vertex_idx] == 0) {
+          cells_of_vertex[k * num_vertices + vertex_idx] = cell_id;
           break;
         }
       }
     }
   }
-  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_v2c_id, int_buffer));
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_v2c_id, cells_of_vertex));
 
-  for (unsigned i = 0; i < num_cells; ++i)
-    for (unsigned j = 0; j < nv; ++j)
-      int_buffer[j * num_cells + i] =
+  int * cell_to_vertex = int_buffer;
+  for (unsigned i = 0; i < num_cells; ++i) {
+    for (unsigned j = 0; j < nv; ++j) {
+      cell_to_vertex[j * num_cells + i] =
         vertices_of_cell[nv * i + j] + 1;
-  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_c2v_id, int_buffer));
+    }
+  }
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_c2v_id, cell_to_vertex));
 
   free(int_buffer);
   free(vertices_of_cell);
