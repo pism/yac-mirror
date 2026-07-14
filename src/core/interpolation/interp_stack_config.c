@@ -956,17 +956,12 @@ void yac_interp_stack_config_add_hcsbb(
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
 
-static void check_string(
-  char const * string, char const * file, int line, char const * routine,
-  char const * variable) {
-
-  YAC_ASSERT_F(
-    string != NULL, "ERROR(%s:%d:%s): %s is NULL",
-    file, line, routine, variable)
-  YAC_ASSERT_F(
-    strlen(string) < YAC_MAX_FILE_NAME_LENGTH,
-    "ERROR(%s:%d:%s): %s is too long", file, line, routine, variable)
-}
+#define CHECK_STRING(STR) \
+  do { \
+    YAC_ASSERT_F(STR != NULL, "%s is NULL", #STR) \
+    YAC_ASSERT_F( \
+      strlen(STR) < YAC_MAX_FILE_NAME_LENGTH, "%s is too long", #STR) \
+  } while (0)
 
 void yac_interp_stack_config_add_user_file(
   struct yac_interp_stack_config * interp_stack_config,
@@ -974,7 +969,7 @@ void yac_interp_stack_config_add_user_file(
   enum yac_interp_file_on_missing_file on_missing_file,
   enum yac_interp_file_on_success on_success) {
 
-  check_string(filename, __FILE__, __LINE__, __func__, "filename");
+  CHECK_STRING(filename);
 
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("file");
@@ -1067,9 +1062,7 @@ void yac_interp_stack_config_add_user_callback(
   struct yac_interp_stack_config * interp_stack_config,
   char const * func_compute_weights_key) {
 
-  check_string(
-    func_compute_weights_key, __FILE__, __LINE__,
-    __func__, "func_compute_weights_key");
+  CHECK_STRING(func_compute_weights_key);
 
   struct yac_interp_method_config * method_config =
     yac_interp_method_config_default_from_name_new("user_callback");
@@ -1080,6 +1073,8 @@ void yac_interp_stack_config_add_user_callback(
 
   yac_interp_stack_config_add(interp_stack_config, method_config);
 }
+
+#undef CHECK_STRING
 
 size_t yac_interp_stack_config_get_size(
   struct yac_interp_stack_config * interp_stack) {
