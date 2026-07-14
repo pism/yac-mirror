@@ -5,19 +5,25 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 """
-ML predictor component coupled to a Fortran producer via YAC.
+ML predictor component coupled to a simulation component via YAC.
 
-This example demonstrates how an ML expert can integrate a Python-based
-model into a coupled simulation. It shows a common ML workflow:
+This Python component illustrates how an ML model can be integrated into
+a coupled simulation. From the perspective of the ML developer, the
+coupled model simply provides input data and consumes the model
+predictions, independent of how the other model components are
+implemented (e.g., as large Fortran-based Earth system models).
 
-  1. Receive input data (temperature) from a Fortran component
+This component implements the following ML workflow:
+
+  1. Receive input data (temperature) from other component
   2. Collect training samples over several timesteps
-  3. Train a simple regression model (numpy only, no external ML libraries)
+  3. Train a simple regression model (NumPy only, no external ML libraries)
   4. Apply the trained model for inference in subsequent timesteps
-  5. Send predictions (heat flux) back to the Fortran component
+  5. Send predictions (heat flux) back to the other component
 
 The model learns to approximate: H(T) = 0.5*T + 0.01*T^2
 using polynomial features and least-squares regression.
+
 """
 
 import numpy as np
@@ -81,7 +87,7 @@ logger = logging.getLogger(component_name)
 # ---------------------------------------------------------------------------
 
 # Grid definition of a regular 2D grid covering the domain the ML model is
-# trained on. It does not have to match the grid of the Fortran producer.
+# trained on. It does not have to match the grid of the simulation component.
 #
 # Dimensions: 10 vertices in x (0–45 degree E), 5 vertices in y (0–20 degree N)
 # (Note: YAC requires angles in radians, so we convert degrees to radians here.)
@@ -120,7 +126,10 @@ while coupler.has_data():
                 f"Waiting for data...")
 
     # Receive temperature from Fortran
-    temperature, info = coupler.recv_temperature()
+    result = coupler.recv_temperature()
+    if result is None:
+        continue
+    temperature = result
 
     if step <= TRAINING_STEPS:
         # --- Training phase ---

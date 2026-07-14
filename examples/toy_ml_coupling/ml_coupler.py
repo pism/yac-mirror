@@ -74,14 +74,20 @@ class MLCoupler:
         """
         return self.temp_field.datetime
 
-    def recv_temperature(self) -> tuple[np.ndarray, Action]:
+    def recv_temperature(self) -> np.ndarray | None:
         """
         Receive the temperature field from the Fortran component.
 
-        @return A tuple containing the temperature values and additional info.
+        @return A tuple containing the temperature values and the action, or
+                None if the action is Action.NONE.
         """
         temperature, info = self.temp_field.get()
-        return temperature.ravel(), info
+        assert info in (Action.COUPLING, Action.GET_FOR_RESTART, Action.NONE), (
+            f"Unexpected action: {info}"
+        )
+        if info == Action.NONE:
+            return None
+        return temperature.ravel()
 
     def send_heat_flux(self, heat_flux: np.ndarray):
         """

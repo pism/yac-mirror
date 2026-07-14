@@ -74,7 +74,7 @@ if ENABLE_UTILS
 if HAVE_NETCDF
 if ENABLE_FORTRAN_BINDINGS
 noinst_PROGRAMS += \
-    toy_ml_coupling/fortran_producer.x
+    toy_ml_coupling/simulation_component.x
 endif ENABLE_FORTRAN_BINDINGS
 endif HAVE_NETCDF
 endif ENABLE_UTILS
@@ -157,14 +157,14 @@ $(icon_grid_mod): toy_ml_coupling/icon_grid_mod.$(OBJEXT)
 $(coupler_mod): toy_ml_coupling/coupler_mod.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
-toy_ml_coupling_fortran_producer_x_LDADD = $(FCLDADD)
-toy_ml_coupling_fortran_producer_x_SOURCES = \
+toy_ml_coupling_simulation_component_x_LDADD = $(FCLDADD)
+toy_ml_coupling_simulation_component_x_SOURCES = \
     toy_ml_coupling/icon_grid_mod.F90 \
     toy_ml_coupling/coupler_mod.F90 \
-    toy_ml_coupling/fortran_producer.F90
+    toy_ml_coupling/simulation_component.F90
 
 toy_ml_coupling/coupler_mod.$(OBJEXT): $(icon_grid_mod)
-toy_ml_coupling/fortran_producer.$(OBJEXT): $(icon_grid_mod) $(coupler_mod)
+toy_ml_coupling/simulation_component.$(OBJEXT): $(icon_grid_mod) $(coupler_mod)
 
 toy_multi_toy_multi_cube_x_SOURCES = \
     toy_multi/toy_multi_common.c \

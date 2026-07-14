@@ -2,12 +2,12 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
-!!> Coupler module for the Fortran producer component
+!!> Coupler module for the simulation component
 !!
 !! Provides a Fortran wrapper for the YAC coupler library. This simplifies the
-!! interaction with the YAC library for the Fortran producer component by
+!! interaction with the YAC library for the simulation component by
 !! abstracting away the details of the YAC API. It provides a Fortran-friendly
-!! interface specially for the Fortran producer component, which is used to
+!! interface specially for the simulation component, which is used to
 !! couple with a Python ML predictor component in the toy_ml_coupling example.
 MODULE coupler_mod
 
@@ -39,9 +39,9 @@ MODULE coupler_mod
 
 CONTAINS
 
-  !> Initialise the YAC coupler for the Fortran producer component
+  !> Initialise the YAC coupler for the simulation component
   !!
-  !! This subroutine initialises the YAC coupler for the Fortran producer
+  !! This subroutine initialises the YAC coupler for the simulation
   !! component. It reads the configuration from a YAML file and sets up the
   !! component communicator.
   SUBROUTINE coupler_init(coupler, comp_name, yaml_filename)
@@ -82,7 +82,7 @@ CONTAINS
   !> Set up the YAC coupler with the grid information
   !!
   !! This subroutine sets up the YAC coupler with the grid information from
-  !! the Fortran producer component. It defines the grid, sets the global
+  !! the simulation component. It defines the grid, sets the global
   !! indices, and defines the fields for temperature and heat flux prediction.
   SUBROUTINE coupler_setup(coupler, grid)
 
@@ -115,8 +115,8 @@ CONTAINS
 
     ! Define the fields required for the coupling with the ML predictor
     ! component:
-    !   1. Temperature field (from Fortran producer to Python ML predictor)
-    !   2. Heat flux field (from Python ML predictor to Fortran producer)
+    !   1. Temperature field (from simulation component to ML predictor)
+    !   2. Heat flux field (from ML predictor to simulation component)
     CALL yac_fdef_field("temperature", coupler%comp_id, &
                         (/coupler%point_id/), 1, 1, "1", &
                         YAC_TIME_UNIT_SECOND, coupler%temp_field_id)

@@ -16,5 +16,5 @@ PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
 export PYTHONPATH
 
 @MPI_LAUNCH@ \
-  -n 4 ./fortran_producer.x -c $CONFIG_FILE -g $GRID_FILE : \
+  -n 4 ./simulation_component.x -c $CONFIG_FILE -g $GRID_FILE : \
   -n 1 @PYTHON@ '@srcdir@/ml_predictor.py'

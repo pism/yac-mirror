@@ -5,10 +5,10 @@
 # Coupling configuration for the toy_ml_coupling example.
 #
 # Two components exchange data bidirectionally:
-#   fortran_producer  -->  temperature           -->  ml_predictor
-#   ml_predictor      -->  heat_flux_prediction  -->  fortran_producer
+#   simulation_component  -->  temperature           -->  ml_predictor
+#   ml_predictor          -->  heat_flux_prediction  -->  simulation_component
 #
-# The first data sent by the Fortran producer is sent at the end of the first
+# The first data sent by the simulation component is sent at the end of the first
 # timestep. Therefore, a lag of 1 is specified for the source and target fields
 # in both directions.
 
@@ -30,9 +30,9 @@ definitions:
       - fixed:
           user_value: -999 # Sentinel value for missing data
   components:
-    fortran_producer: &fortran_producer
-      component: fortran_producer
-      grid: producer_grid
+    simulation_component: &simulation_component
+      component: simulation_component
+      grid: simulation_grid
     ml_predictor: &ml_predictor
       component: ml_predictor
       grid: ml_grid
@@ -43,7 +43,7 @@ definitions:
 # # the grids can be directly visualized with srd_dir/tools/yac_plot_grids.py.
 # debug:
 #   output_grids:
-#     - grid_name: producer_grid
+#     - grid_name: simulation_grid
 #       file_name: grids.nc
 #     - grid_name: ml_grid
 #       file_name: grids.nc
@@ -66,13 +66,13 @@ calendar: proleptic-gregorian
 # (Note: all available options are documented here:
 #    https://dkrz-sw.gitlab-pages.dkrz.de/yac/dd/dfa/yaml_file.html)
 coupling:
-  # Fortran producer --> ML predictor
-  - source: *fortran_producer
+  # Simulation component --> ML predictor
+  - source: *simulation_component
     target: *ml_predictor
     field: temperature
     <<: *config
-  # ML predictor --> Fortran producer
+  # ML predictor --> Simulation component
   - source: *ml_predictor
-    target: *fortran_producer
+    target: *simulation_component
     field: heat_flux
     <<: *config

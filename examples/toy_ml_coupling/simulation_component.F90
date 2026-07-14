@@ -2,19 +2,22 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
-!> \example fortran_producer.F90
-!! A Fortran component that generates synthetic temperature data and
+!> \example simulation_component.F90
+!! A simulation component that generates synthetic temperature data and
 !! exchanges it with a \ref ml_predictor.py "Python-based ML predictor" via YAC.
 !!
 !! This example demonstrates how to couple a classical Fortran simulation
-!! with a Python ML component. The Fortran side:
+!! with a Python ML component. The simulation side:
 !!   1. Reads an ICON grid in parallel
 !!   2. Generates a synthetic temperature field at each timestep
 !!   3. Sends the temperature to the Python ML component
 !!   4. Receives a heat flux heat_flux back from Python
 !!   5. Compares the heat_flux with a ref_heat_flux value
+!!
+!! (the whole example can be found
+!!  [here](https://gitlab.dkrz.de/dkrz-sw/yac/-/tree/master/examples/toy_ml_coupling))
 
-PROGRAM fortran_producer
+PROGRAM simulation_component
 
   USE mpi
   USE icon_grid_mod
@@ -29,8 +32,8 @@ PROGRAM fortran_producer
   INTEGER, PARAMETER :: MPI_REAL_WP = MPI_REAL8
   REAL(wp), PARAMETER :: missing_heat_flux = -999_wp
 
-  CHARACTER(LEN=*), PARAMETER :: comp_name = "fortran_producer"
-  CHARACTER(LEN=*), PARAMETER :: grid_name = "producer_grid"
+  CHARACTER(LEN=*), PARAMETER :: comp_name = "simulation_component"
+  CHARACTER(LEN=*), PARAMETER :: grid_name = "simulation_grid"
 
   INTEGER, PARAMETER :: arg_char_length = 512
   CHARACTER(LEN=arg_char_length) :: yaml_filename
@@ -40,7 +43,7 @@ PROGRAM fortran_producer
   INTEGER :: comp_comm, comp_rank
   LOGICAL :: is_root
 
-  TYPE(icon_grid_t) :: producer_grid
+  TYPE(icon_grid_t) :: simulation_grid
   TYPE(coupler_t) :: coupler
 
   REAL(wp), ALLOCATABLE :: temperature(:,:)
@@ -50,7 +53,7 @@ PROGRAM fortran_producer
   INTEGER :: num_predicted_cells
   REAL(wp) :: t_val, x_cell, y_cell
   REAL(wp) :: heat_flux_min_local, heat_flux_max_local, &
-              heat_flux_sum_diff_local, heat_flux_mean_diff_local, &
+              heat_flux_sum_diff_local, &
               heat_flux_min_global, heat_flux_max_global, &
               heat_flux_sum_diff_global, heat_flux_mean_diff_global
 
@@ -70,16 +73,16 @@ PROGRAM fortran_producer
 
   ! Read the grid information from the ICON file in parallel
   CALL read_icon_grid_parallel( &
-    producer_grid, grid_name, TRIM(grid_filename), coupler%comp_comm)
+    simulation_grid, grid_name, TRIM(grid_filename), coupler%comp_comm)
 
   ! Set up coupling configuration
-  CALL coupler_setup(coupler, producer_grid)
+  CALL coupler_setup(coupler, simulation_grid)
 
   ! ---- Time loop ---------------------------------------------------------
 
-  ALLOCATE(temperature(producer_grid%num_cells, 1))
-  ALLOCATE(heat_flux(producer_grid%num_cells, 1))
-  ALLOCATE(ref_heat_flux(producer_grid%num_cells))
+  ALLOCATE(temperature(simulation_grid%num_cells, 1))
+  ALLOCATE(heat_flux(simulation_grid%num_cells, 1))
+  ALLOCATE(ref_heat_flux(simulation_grid%num_cells))
 
   IF (is_root) THEN
     WRITE(6, '(A)') " "
@@ -99,9 +102,9 @@ PROGRAM fortran_producer
 
     ! Generate synthetic temperature field from cell-center coordinates
     ! T(x,y,t) = 15 + 6*sin(x)*cos(y) + 4*cos(2*y) + 0.5*t
-    DO i = 1, producer_grid%num_cells
-      x_cell = REAL(producer_grid%x_cells(i), wp)
-      y_cell = REAL(producer_grid%y_cells(i), wp)
+    DO i = 1, simulation_grid%num_cells
+      x_cell = REAL(simulation_grid%x_cells(i), wp)
+      y_cell = REAL(simulation_grid%y_cells(i), wp)
       t_val = 15.0_wp &
             + 6.0_wp * SIN(x_cell) * COS(y_cell) &
             + 4.0_wp * COS(2.0_wp * y_cell) &
@@ -119,7 +122,7 @@ PROGRAM fortran_producer
       ! (taking local core mask into account)
       ml_predictor_coverage = &
         (heat_flux(:, 1) /= missing_heat_flux) .AND. &
-        producer_grid%is_valid(:)
+        simulation_grid%is_valid(:)
       num_predicted_cells = COUNT(ml_predictor_coverage)
       ! Determine global number of predicted cells across all ranks
       CALL MPI_Allreduce( &
@@ -140,7 +143,7 @@ PROGRAM fortran_producer
     END IF
 
     ! Compute ref_heat_flux heat flux: H = 0.5*T + 0.01*T^2
-    DO i = 1, producer_grid%num_cells
+    DO i = 1, simulation_grid%num_cells
       t_val = temperature(i, 1)
       ref_heat_flux(i) = 0.5_wp * t_val + 0.01_wp * t_val * t_val
     END DO
@@ -185,17 +188,17 @@ PROGRAM fortran_producer
   END IF
 
   ! ---- Finalise ----------------------------------------------------------
-  CALL icon_grid_cleanup(producer_grid)
+  CALL icon_grid_cleanup(simulation_grid)
   CALL coupler_finalise(coupler)
 
 CONTAINS
 
-  !> Parse command-line arguments for the Fortran producer component
+  !> Parse command-line arguments for the simulation component
   !!
-  !! This subroutine parses the command-line arguments for the Fortran
-  !! producer component. It expects the following options:
+  !! This subroutine parses the command-line arguments for the simulation
+  !! component. It expects the following options:
   !!   -c configFilename : YAML configuration file for the coupler
-  !!   -g gridFilename   : ICON grid file for the producer component
+  !!   -g gridFilename   : ICON grid file for the simulation component
   SUBROUTINE parse_arguments(configFilename, gridFilename)
 
     CHARACTER(LEN=arg_char_length) :: configFilename
@@ -246,4 +249,4 @@ CONTAINS
 
   END SUBROUTINE parse_arguments
 
-END PROGRAM fortran_producer
+END PROGRAM simulation_component

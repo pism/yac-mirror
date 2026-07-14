@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 if(YAC_ENABLE_MCI AND YAC_ENABLE_FORTRAN)
-  add_executable(fortran_producer.x
+  add_executable(simulation_component.x
     icon_grid_mod.F90
     coupler_mod.F90
-    fortran_producer.F90)
-  target_link_libraries(fortran_producer.x yac_mci yac_utils MPI::MPI_Fortran)
+    simulation_component.F90)
+  target_link_libraries(simulation_component.x yac_mci yac_utils MPI::MPI_Fortran)
 endif()
 
 set(srcdir ${CMAKE_CURRENT_SOURCE_DIR})

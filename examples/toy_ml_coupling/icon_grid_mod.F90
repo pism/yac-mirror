@@ -2,11 +2,11 @@
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
-!!> Grid data structure and ICON reader helper for the Fortran producer component
+!!> Grid data structure and ICON reader helper for the simulation component
 !!
 !! This module defines a grid data structure and provides a helper subroutine
 !! to read the grid information from an ICON file in parallel. It is used by the
-!! Fortran producer component in the toy_ml_coupling example to read the grid
+!! simulation component in the toy_ml_coupling example to read the grid
 !! information and store it in a Fortran-friendly data structure.
 !!
 !! Actual components usually have their own grid reading and decomposition
@@ -22,7 +22,7 @@ MODULE icon_grid_mod
 
   INTEGER, PARAMETER, PUBLIC :: nbr_vertices_per_cell = 3
 
-  !> Grid data structure for the Fortran producer component
+  !> Grid data structure for the simulation component
   TYPE, PUBLIC :: icon_grid_t
     CHARACTER(LEN=:), ALLOCATABLE :: name
     INTEGER :: num_cells = 0
