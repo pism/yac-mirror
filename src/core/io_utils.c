@@ -19,7 +19,7 @@
 #define IO_MAX_NUM_RANKS_STR "YAC_IO_MAX_NUM_RANKS"
 #define IO_RANK_EXCLUDE_LIST_STR "YAC_IO_RANK_EXCLUDE_LIST"
 #define IO_MAX_NUM_RANKS_PER_NODE "YAC_IO_MAX_NUM_RANKS_PER_NODE"
-#define DEFAULT_MAX_NUM_IO_RANK_PER_NODE (1);
+#define DEFAULT_MAX_NUM_IO_RANK_PER_NODE (1)
 
 static inline int compare_int(const void * a, const void * b) {
 
@@ -142,30 +142,10 @@ static void check_io_max_num_ranks_per_node(
   yac_mpi_call(MPI_Comm_size(comm, &size), comm);
 
   int max_num_io_rank_per_node;
-
-  // environment is only checked on rank 0, results are broadcasted
-  // to other processes
-  if (rank == 0) {
-
-    // check whether the user provided a maximum number of ranks per node
-    char * max_num_io_rank_per_node_str = getenv(IO_MAX_NUM_RANKS_PER_NODE);
-    if ((max_num_io_rank_per_node_str != NULL) &&
-        (max_num_io_rank_per_node_str[0] != '\0')) {
-
-      max_num_io_rank_per_node = atoi(max_num_io_rank_per_node_str);
-      YAC_ASSERT_F(
-        (max_num_io_rank_per_node > 0) || (max_num_io_rank_per_node == -1),
-        "\"%s\" is not a valid value for the maximum number of io ranks "
-        "per node",  max_num_io_rank_per_node_str);
-    } else {
-      max_num_io_rank_per_node = DEFAULT_MAX_NUM_IO_RANK_PER_NODE;
-    }
-    yac_mpi_call(
-      MPI_Bcast(&max_num_io_rank_per_node, 1, MPI_INT, 0, comm), comm);
-  } else {
-    yac_mpi_call(
-      MPI_Bcast(&max_num_io_rank_per_node, 1, MPI_INT, 0, comm), comm);
-  }
+  // get the maximum number of io ranks per node from the environment variable
+  max_num_io_rank_per_node =
+    yac_getenv_int(
+      IO_MAX_NUM_RANKS_PER_NODE, DEFAULT_MAX_NUM_IO_RANK_PER_NODE, 1, comm);
 
   // if there is no limit on the number of io ranks per node
   if (max_num_io_rank_per_node == -1) return;
@@ -236,28 +216,7 @@ static void check_io_max_num_ranks(
   int rank;
   yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
 
-  int max_num_ranks = -1;
-
-  // environment is only checked on rank 0, results are broadcasted
-  // to other processes
-  if (rank == 0) {
-
-    // check whether the user provided a maximum number of io ranks
-    char * max_num_ranks_str = getenv(IO_MAX_NUM_RANKS_STR);
-    if ((max_num_ranks_str != NULL) && (max_num_ranks_str[0] != '\0')) {
-      max_num_ranks = atoi(max_num_ranks_str);
-      YAC_ASSERT_F(
-        (max_num_ranks > 0) || (max_num_ranks == -1),
-        "\"%s\" is not a valid value for the maximum number of io ranks",
-        max_num_ranks_str);
-    }
-
-    yac_mpi_call(
-      MPI_Bcast(&max_num_ranks, 1, MPI_INT, 0, comm), comm);
-  } else {
-    yac_mpi_call(
-      MPI_Bcast(&max_num_ranks, 1, MPI_INT, 0, comm), comm);
-  }
+  int max_num_ranks = yac_getenv_int(IO_MAX_NUM_RANKS_STR, -1, 1, comm);
 
   // if there is no limit on the number of io ranks
   if (max_num_ranks == -1) return;
