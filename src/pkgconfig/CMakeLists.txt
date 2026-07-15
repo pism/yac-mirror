@@ -133,9 +133,9 @@ else()
 endif()
 
 # LAPACK flags
-if(YAC_LAPACK_INTERFACE STREQUAL "fortran")
+if(YAC_LAPACK_INTERFACE STREQUAL "system")
   convert_libs_to_pkgconfig(YAC_LAPACK_PKGCONF_CLIBS ${LAPACK_LIBRARIES})
-elseif(YAC_LAPACK_INTERFACE STREQUAL "clapack")
+elseif(YAC_LAPACK_INTERFACE STREQUAL "bundled-clapack")
   # Our own library, always use -L
   set(YAC_LAPACK_PKGCONF_CLIBS "-L\${libdir} -lyac_clapack")
 else()
