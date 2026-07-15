@@ -798,7 +798,7 @@ static void check_core_masks(struct yac_basic_grid * grid) {
           (!core_edge_mask[j]) ||
           (core_vertex_mask[curr_vertices[0]] &&
            core_vertex_mask[curr_vertices[1]]),
-          "ERROR: inconsistent edge core mask for grid \"%s\" "
+          "inconsistent edge core mask for grid \"%s\" "
           "(edge %" YAC_INT_FMT " is valid but one of its vertices is not)",
           yac_basic_grid_get_name(grid),
           grid_data->edge_ids?grid_data->edge_ids[j]:YAC_INT_MAX);
@@ -844,7 +844,7 @@ static void check_core_masks(struct yac_basic_grid * grid) {
         for (int k = 0; k < curr_num_edges; ++k) {
           YAC_ASSERT_F(
             core_edge_mask[curr_edges[k]],
-            "ERROR: inconsistent cell core mask for grid \"%s\" "
+            "inconsistent cell core mask for grid \"%s\" "
             "(cell %" YAC_INT_FMT " is valid but edge %" YAC_INT_FMT " is not)",
             yac_basic_grid_get_name(grid),
             grid_data->cell_ids?grid_data->cell_ids[j]:YAC_INT_MAX,

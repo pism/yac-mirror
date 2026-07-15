@@ -183,7 +183,7 @@ void yac_compute_bnd_triangle(
         !LAPACKE_dgesv(
           LAPACK_COL_MAJOR, n, nrhs, &A[0][0], lda,
           &ipiv[0], a + i * 3 * num_vertices, ldx),
-        "ERROR: internal error (could not solve linear 3x3 system)")
+        "internal error (could not solve linear 3x3 system)")
     }
 
     // for each test_idx we actually check two triangles, which have a rotation
@@ -238,7 +238,7 @@ void yac_compute_bnd_triangle(
 
   YAC_ASSERT(
     min_cos_angle > -2.0,
-    "ERROR: internal error (could not fine any matching triangle)")
+    "internal error (could not fine any matching triangle)")
 
   // to get the actual triangle we have to compute the intersections of the
   // edges

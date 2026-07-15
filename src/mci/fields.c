@@ -84,7 +84,7 @@ yac_coupling_field_new(char const * field_name, char const * component_name,
 
     YAC_ASSERT(
       interp_fields != NULL,
-      "ERROR: num_interp_fields > 0 but not interpolation field provided")
+      "num_interp_fields > 0 but no interpolation field provided")
 
     cpl_field->interp_fields =
       xmalloc((size_t)num_interp_fields * sizeof(*(cpl_field->interp_fields)));

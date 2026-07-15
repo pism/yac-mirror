@@ -134,9 +134,7 @@ int yac_param_get_scalar(
 int yac_param_get_scalar_kind(
   const struct yac_param *param,
   enum yac_param_scalar_kind *scalar_kind) {
-  YAC_ASSERT(
-    scalar_kind,
-    "ERROR(yac_param_get_scalar_kind): scalar_kind is NULL");
+  YAC_ASSERT(scalar_kind, "scalar_kind is NULL");
   *scalar_kind = YAC_PARAM_SCALAR_KIND_INVALID;
   YAC_PARAM_ASSERT(
     param, "unsupported operation for empty parameter");

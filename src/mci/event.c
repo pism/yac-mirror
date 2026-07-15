@@ -102,17 +102,22 @@ void yac_event_add ( struct event * event,
   calendarType set_calender = getCalendarType ();
 
   YAC_ASSERT(
-    set_calender != CALENDAR_NOT_SET, "ERROR: Calendar is not set.")
+    set_calender != CALENDAR_NOT_SET, "Calendar is not set.")
 
   event->startdate = newDateTime(startdate);
-  YAC_ASSERT(event->startdate != NULL, "ERROR in event definition: failed to parse startdate")
+  YAC_ASSERT_F(
+    event->startdate != NULL, "Failed to parse startdate (\"%s\")",
+    startdate?startdate:"<NULL>")
 
   event->currentdate = newDateTime(startdate);
-  YAC_ASSERT(event->currentdate != NULL, "ERROR in event definition: failed to parse startdate")
+  YAC_ASSERT_F(
+    event->currentdate != NULL, "Failed to parse startdate (\"%s\")",
+    startdate?startdate:"<NULL>")
 
   event->stopdate = newDateTime(stopdate);
-  YAC_ASSERT(event->stopdate != NULL, "ERROR in event definition: failed to parse stopdate")
-
+  YAC_ASSERT_F(
+    event->stopdate != NULL, "Failed to parse stopdate (\"%s\")",
+    stopdate?stopdate:"<NULL>")
 
   // adjust current date by lag
   if (lag < 0)  {

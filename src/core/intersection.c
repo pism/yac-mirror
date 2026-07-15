@@ -832,7 +832,7 @@ int yac_intersect_vec (
      (edge_type_a == YAC_GREAT_CIRCLE_EDGE)) &&
     ((edge_type_b == YAC_LON_CIRCLE_EDGE) ||
      (edge_type_b == YAC_LAT_CIRCLE_EDGE) ||
-     (edge_type_b == YAC_GREAT_CIRCLE_EDGE)), "ERROR: unknown edge type.")
+     (edge_type_b == YAC_GREAT_CIRCLE_EDGE)), "unknown edge type.")
 
   int edge_a_is_point = points_are_identically(a, b);
   int edge_b_is_point = points_are_identically(c, d);

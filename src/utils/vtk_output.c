@@ -167,8 +167,7 @@ static void yac_vtk_write_cell_scalars(
   enum scalars_dt dt) {
 
   YAC_ASSERT(
-    vtk_file->num_cells == num_cells,
-    "ERROR: yac_vtk_write_cell_scalars number of cells does not match")
+    vtk_file->num_cells == num_cells, "number of cells does not match")
 
    int scalar_index = vtk_file->num_scalars_cell_data++;
 
@@ -206,8 +205,7 @@ static void yac_vtk_write_point_scalars(
   enum scalars_dt dt) {
 
   YAC_ASSERT(
-    vtk_file->num_points == num_points,
-    "ERROR: yac_vtk_write_point_scalars number of points does not match")
+    vtk_file->num_points == num_points, "number of points does not match")
 
    int scalar_index = vtk_file->num_scalars_point_data++;
 

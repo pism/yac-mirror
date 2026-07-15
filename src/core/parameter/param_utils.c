@@ -52,13 +52,11 @@ static char * get_scalar_string_dup_or_null(struct yac_param * param) {
     // not some other issue.
     YAC_ASSERT_F(
       strstr(yac_param_get_last_error(), "buffer") != NULL,
-      "ERROR(get_scalar_string_dup_or_null): failed to get scalar string: %s",
+      "failed to get scalar string: %s",
       yac_param_get_last_error());
 
     // Prevent unbounded growth of the buffer size.
-    YAC_ASSERT(
-      buflen < (1u << 17),
-      "ERROR(get_scalar_string_dup_or_null): buffer size exceeded limit");
+    YAC_ASSERT(buflen < (1u << 17), "buffer size exceeded limit");
 
     // Double the buffer size and try again.
     buflen *= 2;
@@ -83,14 +81,13 @@ static size_t get_scalar_record_pack_size(
   // to determine how to packing size accordingly.
   enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INVALID;
   int ierr = yac_param_get_scalar_kind(param, &scalar_kind);
-  YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to get scalar kind: %s",
-    routine, yac_param_get_last_error());
+  YAC_ASSERT_F_FUNC(
+    ierr == 0, routine, "failed to get scalar kind: %s",
+    yac_param_get_last_error());
 
   switch (scalar_kind) {
-    YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(%s): unsupported scalar kind %d", routine, (int)scalar_kind);
+    YAC_UNREACHABLE_DEFAULT_F_FUNC(
+      routine, "unsupported scalar kind %d", (int)scalar_kind);
     case (YAC_PARAM_SCALAR_KIND_INT):
       pack_size += get_mpi_pack_size(1, MPI_INT, comm);
       break;
@@ -120,10 +117,10 @@ static size_t get_struct_record_pack_size(
   // Get the number of sub-parameters in the struct.
   size_t sub_count = 0;
   int ierr = yac_param_get_sub_count(param, &sub_count);
-  YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to get sub-parameter count of parameter \"%s\": %s",
-    routine, yac_param_get_name(param), yac_param_get_last_error());
+  YAC_ASSERT_F_FUNC(
+    ierr == 0, routine,
+    "failed to get sub-parameter count of parameter \"%s\": %s",
+    yac_param_get_name(param), yac_param_get_last_error());
 
   // For each non-default sub-parameter, we need to account for its name and
   // its record size.
@@ -132,19 +129,18 @@ static size_t get_struct_record_pack_size(
     // Get the sub-parameter at index i.
     struct yac_param * sub_param = NULL;
     ierr = yac_param_get_sub_by_index(param, i, &sub_param);
-    YAC_ASSERT_F(
-      ierr == 0,
-      "ERROR(%s): failed to access sub-parameter at index %zu of parameter "
-      "\"%s\": %s",
-      routine, i, yac_param_get_name(param), yac_param_get_last_error());
+    YAC_ASSERT_F_FUNC(
+      ierr == 0, routine,
+      "failed to access sub-parameter at index %zu of parameter \"%s\": %s",
+      i, yac_param_get_name(param), yac_param_get_last_error());
 
     // Check if the sub-parameter is at its default state.
     int sub_is_default = yac_param_is_default(sub_param);
-    YAC_ASSERT_F(
-      sub_is_default >= 0,
-      "ERROR(%s): failed to query default state of sub-parameter at index %zu "
-      "of parameter \"%s\": %s",
-      routine, i, yac_param_get_name(param), yac_param_get_last_error());
+    YAC_ASSERT_F_FUNC(
+      sub_is_default >= 0, routine,
+      "failed to query default state of sub-parameter at index "
+      "%zu of parameter \"%s\": %s",
+      i, yac_param_get_name(param), yac_param_get_last_error());
 
     // If the sub-parameter is not at its default state, we need to account for
     // its name and its record size in the total pack size.
@@ -152,11 +148,10 @@ static size_t get_struct_record_pack_size(
 
       // Get the name of the sub-parameter.
       char const * sub_name = yac_param_get_name(sub_param);
-      YAC_ASSERT_F(
-        sub_name != NULL,
-        "ERROR(%s): encountered unnamed sub-parameter at index %zu of parameter "
-        "\"%s\"",
-        routine, i, yac_param_get_name(param));
+      YAC_ASSERT_F_FUNC(
+        sub_name != NULL, routine,
+        "encountered unnamed sub-parameter at index %zu of parameter \"%s\"",
+        i, yac_param_get_name(param));
 
       pack_size +=
         yac_string_get_pack_size(routine, sub_name, comm, 0) + // name
@@ -178,19 +173,18 @@ static size_t get_list_record_pack_size(
   // Get the number of sub-parameters in the list.
   size_t sub_count = 0;
   int ierr = yac_param_get_sub_count(param, &sub_count);
-  YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to get list size: %s",
-    routine, yac_param_get_last_error());
+  YAC_ASSERT_F_FUNC(
+    ierr == 0, routine, "failed to get list size: %s",
+    yac_param_get_last_error());
 
   // For each element in the list, we need to account for its type and value.
   for (size_t i = 0; i < sub_count; ++i) {
     struct yac_param * sub_param = NULL;
     ierr = yac_param_get_sub_by_index(param, i, &sub_param);
-    YAC_ASSERT_F(
-      ierr == 0,
-      "ERROR(%s): failed to access list element at index %zu: %s",
-      routine, i, yac_param_get_last_error());
+    YAC_ASSERT_F_FUNC(
+      ierr == 0, routine,
+      "failed to access list element at index %zu: %s",
+      i, yac_param_get_last_error());
     pack_size +=
       get_param_record_pack_size(sub_param, comm, routine);  // record
   }
@@ -208,10 +202,10 @@ static size_t get_param_record_pack_size(
 
   // Determine whether the parameter is at its default state.
   int is_default = yac_param_is_default(param);
-  YAC_ASSERT_F(
-    is_default >= 0,
-    "ERROR(%s): failed to query default state of parameter \"%s\": %s",
-    routine, yac_param_get_name(param), yac_param_get_last_error());
+  YAC_ASSERT_F_FUNC(
+    is_default >= 0, routine,
+    "failed to query default state of parameter \"%s\": %s",
+    yac_param_get_name(param), yac_param_get_last_error());
 
   // In case the parameter is at its default state,
   // we set its type to empty.
@@ -220,9 +214,8 @@ static size_t get_param_record_pack_size(
 
   // Determine the packing size of the parameter record based on its type.
   switch (type) {
-    YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(%s): unsupported parameter type %d",
-      routine, (int)type);
+    YAC_UNREACHABLE_DEFAULT_F_FUNC(
+      routine, "unsupported parameter type %d", (int)type);
     case (YAC_PARAM_TYPE_EMPTY):
       break;
     case (YAC_PARAM_TYPE_SCALAR):
@@ -246,7 +239,7 @@ static size_t get_param_record_pack_size(
 size_t yac_param_get_pack_size(
   struct yac_param * param, MPI_Comm comm, char const * routine) {
 
-  YAC_ASSERT_F(param != NULL, "ERROR(%s): param is NULL", routine);
+  YAC_ASSERT_FUNC(param != NULL, routine, "param is NULL");
 
   return get_param_record_pack_size(param, comm, routine);
 }
@@ -267,10 +260,9 @@ static void pack_param_record_scalar(
   // value.
   enum yac_param_scalar_kind scalar_kind = YAC_PARAM_SCALAR_KIND_INVALID;
   int ierr = yac_param_get_scalar_kind(param, &scalar_kind);
-  YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to get scalar kind: %s",
-    routine, yac_param_get_last_error());
+  YAC_ASSERT_F_FUNC(
+    ierr == 0, routine, "failed to get scalar kind: %s",
+    yac_param_get_last_error());
 
   // Pack the scalar kind as an integer to indicate the type of scalar.
   int scalar_kind_int = (int)scalar_kind;
@@ -281,17 +273,17 @@ static void pack_param_record_scalar(
 
   switch (scalar_kind) {
 
-    YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(%s): unsupported scalar kind %d of parameter \"%s\"",
-      routine, (int)scalar_kind, yac_param_get_name(param));
+    YAC_UNREACHABLE_DEFAULT_F_FUNC(
+      routine, "unsupported scalar kind %d of parameter \"%s\"",
+      (int)scalar_kind, yac_param_get_name(param));
 
     case (YAC_PARAM_SCALAR_KIND_INT): {
       int value = INT_MAX;
       int ierr = yac_param_get_scalar_int(param, &value);
-      YAC_ASSERT_F(
-        ierr == 0,
-        "ERROR(%s): failed to read scalar int value of parameter \"%s\": %s",
-        routine, yac_param_get_name(param), yac_param_get_last_error());
+      YAC_ASSERT_F_FUNC(
+        ierr == 0, routine,
+        "failed to read scalar int value of parameter \"%s\": %s",
+        yac_param_get_name(param), yac_param_get_last_error());
       yac_mpi_call(
         MPI_Pack(&value, 1, MPI_INT, buffer, buffer_size, position, comm),
         comm);
@@ -301,10 +293,10 @@ static void pack_param_record_scalar(
     case (YAC_PARAM_SCALAR_KIND_DBLE): {
       double value = NAN;
       int ierr = yac_param_get_scalar_dble(param, &value);
-      YAC_ASSERT_F(
-        ierr == 0,
-        "ERROR(%s): failed to read scalar double value of parameter \"%s\": %s",
-        routine, yac_param_get_name(param), yac_param_get_last_error());
+      YAC_ASSERT_F_FUNC(
+        ierr == 0, routine,
+        "failed to read scalar double value of parameter \"%s\": %s",
+        yac_param_get_name(param), yac_param_get_last_error());
       yac_mpi_call(
         MPI_Pack(&value, 1, MPI_DOUBLE, buffer, buffer_size, position, comm),
         comm);
@@ -331,10 +323,9 @@ static void pack_param_record_struct(
   // Get the number of sub-parameters in the struct.
   size_t sub_count = 0;
   int ierr = yac_param_get_sub_count(param, &sub_count);
-  YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to get sub-parameter count: %s",
-    routine, yac_param_get_last_error());
+  YAC_ASSERT_F_FUNC(
+    ierr == 0, routine,
+    "failed to get sub-parameter count: %s", yac_param_get_last_error());
 
   // Determine number of non-default sub-parameters to pack.
   size_t num_custom_subs = 0;
@@ -343,19 +334,17 @@ static void pack_param_record_struct(
     // Get the sub-parameter at index i.
     struct yac_param * sub_param = NULL;
     ierr = yac_param_get_sub_by_index(param, i, &sub_param);
-    YAC_ASSERT_F(
-      ierr == 0,
-      "ERROR(%s): failed to access sub-parameter at index %zu of parameter "
-      "\"%s\": %s", routine, i, yac_param_get_name(param),
-      yac_param_get_last_error());
+    YAC_ASSERT_F_FUNC(
+      ierr == 0, routine,
+      "failed to access sub-parameter at index %zu of parameter \"%s\": %s",
+      i, yac_param_get_name(param), yac_param_get_last_error());
 
     // Check if the sub-parameter is at its default state.
     int sub_is_default = yac_param_is_default(sub_param);
-    YAC_ASSERT_F(
-      sub_is_default >= 0,
-      "ERROR(%s): failed to query sub-parameter default state of parameter "
-      "\"%s\": %s",
-      routine, yac_param_get_name(param), yac_param_get_last_error());
+    YAC_ASSERT_F_FUNC(
+      sub_is_default >= 0, routine,
+      "failed to query sub-parameter default state of parameter \"%s\": %s",
+      yac_param_get_name(param), yac_param_get_last_error());
     if (!sub_is_default) ++num_custom_subs;
   }
 
@@ -370,19 +359,17 @@ static void pack_param_record_struct(
     // Get the sub-parameter at index i.
     struct yac_param * sub_param = NULL;
     ierr = yac_param_get_sub_by_index(param, i, &sub_param);
-    YAC_ASSERT_F(
-      ierr == 0,
-      "ERROR(%s): failed to access sub-parameter at index %zu of parameter "
-      "\"%s\": %s",
-      routine, i, yac_param_get_name(param), yac_param_get_last_error());
+    YAC_ASSERT_F_FUNC(
+      ierr == 0, routine,
+      "failed to access sub-parameter at index %zu of parameter \"%s\": %s",
+      i, yac_param_get_name(param), yac_param_get_last_error());
 
     // Check if the sub-parameter is at its default state.
     int sub_is_default = yac_param_is_default(sub_param);
-    YAC_ASSERT_F(
-      sub_is_default >= 0,
-      "ERROR(%s): failed to query sub-parameter default state of parameter "
-      "\"%s\": %s",
-      routine, yac_param_get_name(param), yac_param_get_last_error());
+    YAC_ASSERT_F_FUNC(
+      sub_is_default >= 0, routine,
+      "failed to query sub-parameter default state of parameter "
+      "\"%s\": %s", yac_param_get_name(param), yac_param_get_last_error());
 
     // If the sub-parameter is not at its default state,
     // pack its name and record.
@@ -390,10 +377,8 @@ static void pack_param_record_struct(
 
       // Pack the sub-parameter name into the buffer.
       char const * sub_name = yac_param_get_name(sub_param);
-      YAC_ASSERT_F(
-        sub_name != NULL,
-        "ERROR(%s): encountered unnamed sub-parameter",
-        routine);
+      YAC_ASSERT_FUNC(
+        sub_name != NULL, routine, "encountered unnamed sub-parameter");
       yac_string_pack(
         routine, sub_name, buffer, buffer_size, position, comm, 0);
 
@@ -414,10 +399,9 @@ static void pack_param_record_list(
   // Get the number of sub-parameters (elements) in the list.
   size_t sub_count = 0;
   int ierr = yac_param_get_sub_count(param, &sub_count);
-  YAC_ASSERT_F(
-    ierr == 0,
-    "ERROR(%s): failed to get list size: %s",
-    routine, yac_param_get_last_error());
+  YAC_ASSERT_F_FUNC(
+    ierr == 0, routine, "failed to get list size: %s",
+    yac_param_get_last_error());
 
   // Pack number of elements into the buffer.
   yac_mpi_call(
@@ -430,11 +414,10 @@ static void pack_param_record_list(
     // Get the sub-parameter (element) at index i.
     struct yac_param * sub_param = NULL;
     ierr = yac_param_get_sub_by_index(param, i, &sub_param);
-    YAC_ASSERT_F(
-      ierr == 0,
-      "ERROR(%s): failed to access list element at index %zu of parameter "
-      "\"%s\": %s", routine, i, yac_param_get_name(param),
-      yac_param_get_last_error());
+    YAC_ASSERT_F_FUNC(
+      ierr == 0, routine,
+      "failed to access list element at index %zu of parameter \"%s\": %s",
+      i, yac_param_get_name(param), yac_param_get_last_error());
 
     // Pack the sub-parameter record into the buffer.
     pack_param_record(sub_param, buffer, buffer_size, position, comm, routine);
@@ -450,10 +433,10 @@ static void pack_param_record(
 
   // Determine whether the parameter is at its default state.
   int is_default = yac_param_is_default(param);
-  YAC_ASSERT_F(
-    is_default >= 0,
-    "ERROR(%s): failed to query default state of parameter \"%s\": %s",
-    routine, yac_param_get_name(param), yac_param_get_last_error());
+  YAC_ASSERT_F_FUNC(
+    is_default >= 0, routine,
+    "failed to query default state of parameter \"%s\": %s",
+    yac_param_get_name(param), yac_param_get_last_error());
 
   // In case the parameter is at its default state,
   // we set its type to empty.
@@ -467,9 +450,9 @@ static void pack_param_record(
 
   // Pack the record based on its type.
   switch (type) {
-    YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(%s): unsupported parameter type %d of parameter \"%s\"",
-      routine, type_int, yac_param_get_name(param));
+    YAC_UNREACHABLE_DEFAULT_F_FUNC(
+      routine, "unsupported parameter type %d of parameter \"%s\"",
+      type_int, yac_param_get_name(param));
     case (YAC_PARAM_TYPE_EMPTY):
       break;
     case (YAC_PARAM_TYPE_SCALAR):
@@ -494,7 +477,7 @@ void yac_param_pack(
   struct yac_param * param, void * buffer, int buffer_size,
   int * position, MPI_Comm comm, char const * routine) {
 
-  YAC_ASSERT_F(param != NULL, "ERROR(%s): param is NULL", routine);
+  YAC_ASSERT_FUNC(param != NULL, routine, "param is NULL");
 
   pack_param_record(param, buffer, buffer_size, position, comm, routine);
 }
@@ -523,19 +506,19 @@ static void unpack_and_apply_param_record_scalar(
   // the packed kind.
   enum yac_param_scalar_kind actual_kind = YAC_PARAM_SCALAR_KIND_INVALID;
   int ierr = yac_param_get_scalar_kind(param, &actual_kind);
-  YAC_ASSERT_F(
-    ierr == 0, "ERROR(%s): failed to get scalar kind: %s",
-    routine, yac_param_get_last_error());
-  YAC_ASSERT_F(
-    packed_kind == actual_kind,
-    "ERROR(%s): packed scalar kind %d does not match target kind %d",
-    routine, packed_kind_int, (int)actual_kind);
+  YAC_ASSERT_F_FUNC(
+    ierr == 0, routine, "failed to get scalar kind: %s",
+    yac_param_get_last_error());
+  YAC_ASSERT_F_FUNC(
+    packed_kind == actual_kind, routine,
+    "packed scalar kind %d does not match target kind %d",
+    packed_kind_int, (int)actual_kind);
 
   // Unpack and set the scalar value based on its kind.
   switch (packed_kind) {
 
-    YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(%s): unsupported packed scalar kind %d", routine, packed_kind_int);
+    YAC_UNREACHABLE_DEFAULT_F_FUNC(
+      routine, "unsupported packed scalar kind %d", packed_kind_int);
 
     case (YAC_PARAM_SCALAR_KIND_INT): {
       int value = INT_MAX;
@@ -543,10 +526,9 @@ static void unpack_and_apply_param_record_scalar(
         MPI_Unpack(buffer, buffer_size, position,
           &value, 1, MPI_INT, comm), comm);
       ierr = yac_param_set_scalar_int(param, value);
-      YAC_ASSERT_F(
-        ierr == 0,
-        "ERROR(%s): failed to set integer scalar: %s",
-        routine, yac_param_get_last_error());
+      YAC_ASSERT_F_FUNC(
+        ierr == 0, routine, "failed to set integer scalar: %s",
+        yac_param_get_last_error());
       break;
     }
 
@@ -557,20 +539,18 @@ static void unpack_and_apply_param_record_scalar(
           buffer, buffer_size, position,
           &value, 1, MPI_DOUBLE, comm), comm);
       ierr = yac_param_set_scalar_dble(param, value);
-      YAC_ASSERT_F(
-        ierr == 0,
-        "ERROR(%s): failed to set double scalar: %s",
-        routine, yac_param_get_last_error());
+      YAC_ASSERT_F_FUNC(
+        ierr == 0, routine, "failed to set double scalar: %s",
+        yac_param_get_last_error());
       break;
     }
 
     case (YAC_PARAM_SCALAR_KIND_STR): {
       char * value = yac_string_unpack(buffer, buffer_size, position, comm);
       ierr = yac_param_set_scalar(param, value);
-      YAC_ASSERT_F(
-        ierr == 0,
-        "ERROR(%s): failed to set string scalar: %s",
-        routine, yac_param_get_last_error());
+      YAC_ASSERT_F_FUNC(
+        ierr == 0, routine, "failed to set string scalar: %s",
+        yac_param_get_last_error());
       free(value);
       break;
     }
@@ -598,19 +578,18 @@ static void unpack_and_apply_param_record_struct(
 
     // Unpack the name of the child parameter from the buffer.
     char * child_name = yac_string_unpack(buffer, buffer_size, position, comm);
-    YAC_ASSERT_F(
-      child_name != NULL,
-      "ERROR(%s): failed to unpack struct child name for parameter \"%s\"",
-      routine, yac_param_get_name(param));
+    YAC_ASSERT_F_FUNC(
+      child_name != NULL, routine,
+      "failed to unpack struct child name for parameter \"%s\"",
+      yac_param_get_name(param));
 
     // Get the sub-parameter corresponding to the unpacked child name.
     struct yac_param * sub_param = NULL;
     int ierr = yac_param_get_sub_by_name(param, child_name, &sub_param);
-    YAC_ASSERT_F(
-      ierr == 0,
-      "ERROR(%s): failed to access struct child \"%s\" for parameter \"%s\": %s",
-      routine, child_name, yac_param_get_name(param),
-      yac_param_get_last_error());
+    YAC_ASSERT_F_FUNC(
+      ierr == 0, routine,
+      "failed to access struct child \"%s\" for parameter \"%s\": %s",
+      child_name, yac_param_get_name(param), yac_param_get_last_error());
 
     // Unpack and apply the parameter record for the child parameter.
     unpack_and_apply_param_record(
@@ -637,10 +616,10 @@ static void unpack_and_apply_param_record_list(
     // Append a new entry to the list
     struct yac_param * sub_param = NULL;
     int ierr = yac_param_append(param, &sub_param);
-    YAC_ASSERT_F(
-      ierr == 0,
-      "ERROR(%s): failed to append list element for parameter \"%s\": %s",
-      routine, yac_param_get_name(param), yac_param_get_last_error());
+    YAC_ASSERT_F_FUNC(
+      ierr == 0, routine,
+      "failed to append list element for parameter \"%s\": %s",
+      yac_param_get_name(param), yac_param_get_last_error());
 
     // Unpack and apply entry
     unpack_and_apply_param_record(
@@ -671,16 +650,15 @@ static void unpack_and_apply_param_record(
   // Get the actual type of the target parameter and ensure it matches the
   // packed type.
   enum yac_param_type actual_type = yac_param_get_type(param);
-  YAC_ASSERT_F(
-    packed_type == actual_type,
-    "ERROR(%s): packed type %d does not match target type %d",
-    routine, packed_type_int, (int)actual_type);
+  YAC_ASSERT_F_FUNC(
+    packed_type == actual_type, routine,
+    "packed type %d does not match target type %d",
+    packed_type_int, (int)actual_type);
 
   switch (packed_type) {
 
-    YAC_UNREACHABLE_DEFAULT_F(
-      "ERROR(%s): unsupported packed parameter type %d",
-      routine, packed_type_int);
+    YAC_UNREACHABLE_DEFAULT_F_FUNC(
+      routine, "unsupported packed parameter type %d", packed_type_int);
 
     case (YAC_PARAM_TYPE_SCALAR): {
 
@@ -706,14 +684,10 @@ static void unpack_and_apply_param_record(
 }
 
 void yac_param_unpack(
-  struct yac_param * param,
-  void const * buffer,
-  int buffer_size,
-  int * position,
-  MPI_Comm comm,
-  char const * routine) {
+  struct yac_param * param, void const * buffer, int buffer_size,
+  int * position, MPI_Comm comm, char const * routine) {
 
-  YAC_ASSERT_F(param != NULL, "ERROR(%s): param is NULL", routine);
+  YAC_ASSERT_FUNC(param != NULL, routine, "param is NULL");
 
   unpack_and_apply_param_record(param, buffer, buffer_size, position, comm,
     routine);
