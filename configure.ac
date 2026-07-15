@@ -1156,6 +1156,7 @@ AC_CONFIG_FILES([
   tests/core/test_openmp.sh
   tests/core/test_point_selection.sh
   tests/core/test_proc_sphere_part_parallel.sh
+  tests/core/test_utils_common.sh
   tests/core/test_yac_mpi.sh
   tests/core/test_yac_xmap.sh
 ],

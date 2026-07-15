@@ -11,6 +11,7 @@
 #include <omp.h>
 #endif
 
+#include <mpi.h>
 #include <stdlib.h>
 #include "ppm/ppm_xfuncs.h"
 #include "ppm/core.h"
@@ -43,6 +44,71 @@ static inline void yac_remove_duplicates_int(int * array, size_t * n) {
 
    *n = pos + 1;
 }
+
+/**
+ * Get the value of an environment variable as a boolean.
+ * If the environment variable is not set, the provided default value will be
+ * returned.
+ * The environment variable is only queried on rank 0 of the provided
+ * communicator, and the result is broadcast to all ranks.
+ * @param[in] name          Name of the environment variable
+ * @param[in] default_value Default value to return if the environment variable
+ *                          is not set
+ *                          (has to be either `0`(false) or `1`(true))
+ * @param[in] comm          Communicator used for rank-0 evaluation and
+ *                          broadcasting
+ * @return                  default_value if the environment variable is not
+ *                          set or empty, otherwise `1`(true) or `0`(false)
+ *                          depending on the value of the environment variable.
+ * @remark Various string values are interpreted as boolean values, e.g., "1",
+ *         "true", "yes", "on" are interpreted as `1`,
+ *         while "0", "false", "no", "off" are interpreted as `0`.
+ *         The comparison is case-insensitive.
+ * @remark If the environment variable is set to a value that cannot be
+ *         interpreted as a boolean, an error will be raised.
+ */
+int yac_getenv_bool(const char * name, int default_value, MPI_Comm comm);
+
+/**
+ * Get the value of an environment variable as an integer.
+ * If the environment variable is not set, or if its value is below the
+ * provided threshold, the provided default value will be returned.
+ * The environment variable is only queried on rank 0 of the provided
+ * communicator, and the result is broadcast to all ranks.
+ * @param[in] name          Name of the environment variable
+ * @param[in] default_value Default value to return if the environment variable
+ *                          is not set or below threshold
+ * @param[in] threshold     Minimum accepted value for the environment variable
+ * @param[in] comm          Communicator used for rank-0 evaluation and
+ *                          broadcasting
+ * @return                  default_value if the environment variable is not
+ *                          set, empty or below threshold, otherwise the parsed
+ *                          integer value
+ * @remark If the environment variable is set to a value that cannot be
+ *         interpreted as an integer, an error will be raised.
+ */
+int yac_getenv_int(
+  const char * name, int default_value, int threshold, MPI_Comm comm);
+
+/**
+ * Get the value of an environment variable as a string.
+ * If the environment variable is not set or is an empty string, the provided
+ * default value will be returned.
+ * The environment variable is only queried on rank 0 of the provided
+ * communicator, and the result is broadcast to all ranks.
+ * @param[in] name          Name of the environment variable
+ * @param[in] default_value Default value to return if the environment
+ *                          variable is not set or empty (may be NULL)
+ * @param[in] comm          Communicator used for rank-0 evaluation and
+ *                          broadcasting
+ * @return                  Newly allocated string with the value of the
+ *                          environment variable, or a duplicate of
+ *                          default_value if the variable is not set or
+ *                          empty. The caller is responsible for freeing
+ *                          the returned string.
+ */
+char * yac_getenv_str(
+  const char * name, const char * default_value, MPI_Comm comm);
 
 /**
  * @defgroup yac_name_type_pair_utils Name-Type pair utilities
@@ -148,5 +214,5 @@ void yac_qsort_index(
 #define YAC_OMP_FOR
 #endif
 
-#endif // UTILS_H
+#endif // UTILS_COMMON_H
 

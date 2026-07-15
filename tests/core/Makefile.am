@@ -41,6 +41,7 @@ test_SCRIPTS_ = \
     test_fortran_api.sh \
     test_group_comm.sh \
     test_io_config.sh \
+    test_utils_common.sh \
     test_openmp.sh \
     test_point_selection.sh \
     test_proc_sphere_part_parallel.sh \
@@ -66,6 +67,7 @@ check_PROGRAMS += \
     test_collection_selection.x \
     test_group_comm.x \
     test_io_config.x \
+    test_utils_common.x \
     test_mpi_error.x \
     test_point_selection.x \
     test_proc_sphere_part_parallel.x \
@@ -99,7 +101,8 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 #   The following dependencies are generated with
 #   $(top_srcdir)/config/mpi_test_deps.sh.
 test_yac_xmap.log: test_yac_mpi.log
-test_yac_mpi.log: test_proc_sphere_part_parallel.log
+test_yac_mpi.log: test_utils_common.log
+test_utils_common.log: test_proc_sphere_part_parallel.log
 test_proc_sphere_part_parallel.log: test_point_selection.log
 test_point_selection.log: test_mpi_error.log
 test_mpi_error.log: test_io_config.log
