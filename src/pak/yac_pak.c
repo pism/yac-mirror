@@ -352,8 +352,7 @@ void yac_pak_delete(struct yac_pak * pak) {
         if (pak->pending_events[i].in_use)
           yac_pak_trace_stop(pak, (int)i);
     }
-    char const * env_autoflush = getenv("YAC_PAK_TRACE_AUTOFLUSH");
-    if (!env_autoflush || atoi(env_autoflush) != 0) {
+    if (yac_getenv_bool("YAC_PAK_TRACE_AUTOFLUSH", 1, pak->comm)) {
       if (pak->finished_count > 0)
         yac_pak_flush_trace(pak);
     }
@@ -387,13 +386,11 @@ void yac_pak_delete(struct yac_pak * pak) {
 int yac_pak_enable_trace(struct yac_pak * pak, int capacity) {
   if (!pak) return -1;
 
-  char const * env = getenv(YAC_PAK_TRACE_ENV);
-  pak->trace_enabled = (env && atoi(env) != 0) ? 1 : 0;
-  char const * envl = getenv(YAC_PAK_TRACE_LEVEL_ENV);
-  pak->trace_level = envl ? atoi(envl) : 0;
-
-  char const * env_flush = getenv(YAC_PAK_TRACE_FLUSH_TIME_ENV);
-  pak->trace_flush_time = (env_flush == NULL) ? 1 : atoi(env_flush);
+  pak->trace_enabled = yac_getenv_bool(YAC_PAK_TRACE_ENV, 0, pak->comm);
+  pak->trace_level =
+    yac_getenv_bool(YAC_PAK_TRACE_LEVEL_ENV, 0, pak->comm);
+  pak->trace_flush_time =
+    yac_getenv_bool(YAC_PAK_TRACE_FLUSH_TIME_ENV, 1, pak->comm);
 
   YAC_ASSERT_F(
     !pak->trace_enabled || (pak->trace_level > 0),
@@ -418,30 +415,19 @@ int yac_pak_enable_trace(struct yac_pak * pak, int capacity) {
 
   yac_pak_setup_trace_dir(pak);
 
-  {
-    char const * env_stride = getenv(YAC_PAK_TRACE_STRIDE_ENV);
-    int s = env_stride ? atoi(env_stride) : 1;
-    pak->trace_stride = (s > 1) ? s : 1;
-    if (pak->trace_stride > pak->size)
-      pak->trace_stride = pak->size;
-  }
-
-  if (capacity <= 0) {
-    char const * env_cap = getenv(YAC_PAK_TRACE_CAPACITY_ENV);
-    if (env_cap) capacity = atoi(env_cap);
-    if (capacity <= 0) capacity = 4096;
-  }
-  pak->finished_capacity = (size_t)capacity;
+  pak->trace_stride =
+    yac_getenv_int(YAC_PAK_TRACE_STRIDE_ENV, 1, 1, pak->comm);
+  pak->finished_capacity =
+    capacity > 0 ?
+      (size_t)capacity :
+      (size_t)yac_getenv_int(YAC_PAK_TRACE_CAPACITY_ENV, 4096, 1, pak->comm);
   pak->finished_events =
     xcalloc(pak->finished_capacity, sizeof(*pak->finished_events));
   pak->finished_count = 0;
   pak->pending_capacity = 0;
   pak->pending_events   = NULL;
-
-  char const * env_setup = getenv(YAC_PAK_TRACE_SETUP_ENV);
-  if (env_setup && atoi(env_setup) != 0) {
-    pak->setup_trace_enabled = 1;
-  }
+  pak->setup_trace_enabled =
+    yac_getenv_bool(YAC_PAK_TRACE_SETUP_ENV, 0, pak->comm);
 
   {
     struct timespec ts;

@@ -690,8 +690,7 @@ static int yac_init(MPI_Comm yac_comm) {
   /* Auto-initialise tracing if YAC_PAK_TRACE=1 */
   {
     MPI_Comm instance_comm = yac_instance_get_comm(instance);
-    char const *env_trace = getenv("YAC_PAK_TRACE");
-    if (env_trace && atoi(env_trace) != 0) {
+    if (yac_getenv_bool("YAC_PAK_TRACE", 0, instance_comm)) {
       struct yac_pak *pak = yac_pak_new(instance_comm);
       yac_pak_enable_trace(pak, 0);
       yac_instance_set_pak(instance, pak);
@@ -721,7 +720,8 @@ void yac_cinit_comm_instance (
   struct yac_pak *pak = yac_instance_get_pak(instance);
   if (yac_pak_setup_trace_is_enabled(pak))
     yac_pak_trace_record(
-      pak, "yac_init", NULL, NULL, YAC_PAK_EVENT_TYPE_INIT, tstart, MPI_Wtime());
+      pak, "yac_init", NULL, NULL,
+      YAC_PAK_EVENT_TYPE_INIT, tstart, MPI_Wtime());
 }
 
 void yac_cinit_comm_instance_f2c (
