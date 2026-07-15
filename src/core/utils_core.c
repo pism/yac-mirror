@@ -7,15 +7,9 @@
 #include <errno.h>
 #include <limits.h>
 #include <string.h>
-#include <sys/stat.h>
 
 #include "utils_core.h"
 #include "yac_mpi_internal.h"
-
-int yac_file_exists(const char * filename) {
-  struct stat buffer;
-  return !stat(filename,&buffer);
-}
 
 char const * yac_name_type_pair_get_name(
   struct yac_name_type_pair const * pairs, size_t count, int type) {

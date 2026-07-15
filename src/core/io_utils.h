@@ -13,7 +13,36 @@
 
 // YAC PUBLIC HEADER START
 
+/**
+ * @brief Check whether a file exists.
+ *
+ * @param[in] filename Path to the file
+ *            (must not be NULL or empty).
+ * @return 1 if the file exists, 0 otherwise.
+ */
 int yac_file_exists(const char * filename);
+
+/**
+ * @brief Check whether a file contains a specific string.
+ *
+ * @param[in] path   Path to the file
+ *                   (must not be NULL or empty and must exist).
+ * @param[in] needle String to search for in the file
+ *                   (must not be NULL or empty).
+ * @return `1` if the string is found in the file, `0` otherwise.
+ * @remark Aborts on any error (e.g., file not found, read error, etc.).
+ */
+int yac_file_contains(char const *path, char const *needle);
+
+/**
+ * @brief Remove a directory and its contents recursively.
+ *
+ * @param[in] path Path to the directory to be removed
+ *            (must not be NULL or empty and must exist).
+ * @remark Aborts on any error
+ *         (e.g., directory not found, permission denied, etc.).
+ */
+void yac_remove_directory(char const *path);
 
 void yac_get_io_ranks(
   MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);

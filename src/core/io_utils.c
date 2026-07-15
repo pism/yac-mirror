@@ -3,6 +3,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <string.h>
+#include <stdio.h>
+#include <dirent.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include "yac_mpi_internal.h"
 #include "io_utils.h"
 #include "math.h"
@@ -426,4 +430,102 @@ void yac_nc_inq_varid(int ncid, char const * name, int * varidp) {
     // GCOVR_EXCL_STOP
   } else YAC_HANDLE_ERROR(status);
 #endif
+}
+
+int yac_file_exists(const char * filename) {
+  struct stat buffer;
+  return !stat(filename,&buffer);
+}
+
+int yac_file_contains(char const *path, char const *needle) {
+
+  YAC_ASSERT(path != NULL, "path must not be NULL");
+  YAC_ASSERT(path[0] != '\0', "path must not be an empty string");
+
+  FILE *f = fopen(path, "r");
+
+  YAC_ASSERT_F(f, "failed to open file \"%s\" for reading", path);
+  YAC_ASSERT(needle != NULL, "needle must not be NULL");
+  YAC_ASSERT(needle[0] != '\0', "needle must not be an empty string");
+
+  char *line = NULL;
+  size_t line_cap = 0;
+  int found = 0;
+
+  while (!found && (getline(&line, &line_cap, f) != -1)) {
+    found = strstr(line, needle) != NULL;
+  }
+
+  YAC_ASSERT_F(!ferror(f), "failed to read file \"%s\"", path);
+
+  fclose(f);
+  free(line);
+
+  return found;
+}
+
+static void remove_directory_recursive(char const *path) {
+
+  YAC_ASSERT(path != NULL, "path must not be NULL");
+  YAC_ASSERT(path[0] != '\0', "path must not be an empty string");
+
+  DIR *dir = opendir(path);
+
+  YAC_ASSERT_F(dir != NULL, "failed to open directory \"%s\"", path);
+
+  struct dirent *entry;
+
+  while ((entry = readdir(dir)) != NULL) {
+
+    // skip "." and ".." entries
+    if (!strcmp(entry->d_name, ".") ||
+        !strcmp(entry->d_name, "..")) {
+      continue;
+    }
+
+    size_t const len = strlen(path) + strlen(entry->d_name) + 2;
+    char * child = xmalloc(len);
+
+    int nw = snprintf(child, len, "%s/%s", path, entry->d_name);
+
+    YAC_ASSERT_F(
+      (nw >= 0) && ((size_t)nw < len),
+      "failed to construct path for \"%s\"",
+      entry->d_name);
+
+    struct stat statbuf;
+
+    YAC_ASSERT_F(stat(child, &statbuf) == 0, "failed to stat \"%s\"", child);
+
+    // if the entry is a directory, recursively remove it,
+    // otherwise remove the file
+    if (S_ISDIR(statbuf.st_mode)) {
+
+      remove_directory_recursive(child);
+
+    } else {
+
+      int status = unlink(child);
+
+      YAC_ASSERT_F(status == 0, "failed to remove file \"%s\"", child);
+    }
+
+    free(child);
+  }
+
+  int status = closedir(dir);
+  YAC_ASSERT_F(status == 0, "failed to close directory \"%s\"", path);
+
+  status = rmdir(path);
+  YAC_ASSERT_F(status == 0, "failed to remove directory \"%s\"", path);
+}
+
+void yac_remove_directory(char const *path) {
+
+  YAC_ASSERT(path != NULL, "path must not be NULL");
+  YAC_ASSERT(path[0] != '\0', "path must not be an empty string");
+  YAC_ASSERT_F(
+    yac_file_exists(path), "directory \"%s\" does not exist", path);
+
+  remove_directory_recursive(path);
 }

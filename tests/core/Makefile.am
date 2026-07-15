@@ -19,6 +19,7 @@ test_PROGRAMS_ = \
     test_gcxlatc.x \
     test_geometry.x \
     test_interval_tree.x \
+    test_io_utils.x \
     test_lapack.x \
     test_lat_clipping.x \
     test_latcxlatc.x \

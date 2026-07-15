@@ -1153,6 +1153,7 @@ AC_CONFIG_FILES([
   tests/core/test_fortran_api.sh
   tests/core/test_group_comm.sh
   tests/core/test_io_config.sh
+  tests/core/test_io_utils.sh
   tests/core/test_mpi_error.sh
   tests/core/test_openmp.sh
   tests/core/test_point_selection.sh
