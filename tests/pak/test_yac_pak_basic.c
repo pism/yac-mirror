@@ -12,6 +12,7 @@
 
 #include "tests.h"
 #include "yac_pak.h"
+#include "test_yac_pak_common.h"
 
 /** \file test_yac_pak_basic.c
  *  \test
@@ -21,19 +22,6 @@
  * pre-existing trace directories, timer buffer growth and
  * multiple instance handling.
  */
-
-static int count_data_lines(char const *path) {
-  FILE *f = fopen(path, "r");
-  if (!f) return -1;
-  int count = 0;
-  char line[1024];
-  while (fgets(line, sizeof(line), f)) {
-    if (line[0] != '#' && line[0] != '\n' && line[0] != '\r')
-      count++;
-  }
-  fclose(f);
-  return (count > 0) ? count - 1 : 0;
-}
 
 /* Test 1: Basic new/delete cycle */
 static void test_new_delete(void) {
@@ -76,9 +64,7 @@ static void test_enable_tracing(void) {
     PUT_ERR("  FAIL: Tracing reported enabled for NULL pak");
   }
 
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   yac_remove_directory("test_basic_traces");
 }
 
@@ -111,15 +97,12 @@ static void test_buffer_growth(void) {
   if (!yac_file_exists(expected_file)) {
     PUT_ERR("  FAIL: Output file not created");
   } else {
-    if (count_data_lines(expected_file) != num_events)
+    if (utest_count_data_lines(expected_file) != num_events)
       PUT_ERR("  FAIL: wrong event count (buffer growth)");
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_SETUP");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   yac_remove_directory("test_growth_traces");
 }
 
@@ -143,15 +126,12 @@ static void test_edge_cases(void) {
   }
 
   yac_pak_flush_trace(pak);
-  int count = count_data_lines("test_edge_traces_4a/comp_r0.csv");
+  int count = utest_count_data_lines("test_edge_traces_4a/comp_r0.csv");
   if (count != 3)
     PUT_ERR("  FAIL: capacity=1 test: wrong event count");
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_SETUP");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   yac_remove_directory("test_edge_traces_4a");
 
   /* Test 4b: Capacity=0, reading from YAC_PAK_TRACE_CAPACITY */
@@ -168,10 +148,7 @@ static void test_edge_cases(void) {
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_CAPACITY");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   yac_remove_directory("test_edge_traces_4b");
 
   /* Test 4c: Invalid handles */
@@ -191,9 +168,7 @@ static void test_edge_cases(void) {
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   yac_remove_directory("test_edge_traces_4c");
 }
 
@@ -230,7 +205,7 @@ static void test_start_stop_pairing(void) {
   }
 
   yac_pak_flush_trace(pak);
-  if (count_data_lines("test_pairing_traces/comp_r0.csv") != 3)
+  if (utest_count_data_lines("test_pairing_traces/comp_r0.csv") != 3)
     PUT_ERR("  FAIL: wrong paired event count (expected 3)");
 
   if (yac_pak_trace_stop(pak, h0) == 0) {
@@ -238,9 +213,7 @@ static void test_start_stop_pairing(void) {
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   yac_remove_directory("test_pairing_traces");
 }
 
@@ -267,7 +240,7 @@ static void test_tracing_disabled(void) {
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
 }
 
 /* Test 7: Pre-existing YAC_PAK_TRACE_DIR to trigger suffix-based rename */
@@ -296,9 +269,7 @@ static void test_existing_trace_dir(void) {
     PUT_ERR("  FAIL: suffix dir was not created");
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   yac_remove_directory("test_exist_dir");
   yac_remove_directory("test_exist_dir_1");
 }
@@ -327,9 +298,7 @@ static void test_unknown_component(void) {
     PUT_ERR("  FAIL: yac_pak_unknown fallback filename not used");
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   yac_remove_directory("test_unknown_comp_traces");
 }
 
@@ -379,12 +348,12 @@ static void test_multi_instance(void) {
   yac_pak_flush_trace(pak_a);
   yac_pak_flush_trace(pak_b);
 
-  if (count_data_lines("test_multi_A/atm_r0.csv") != 2)
+  if (utest_count_data_lines("test_multi_A/atm_r0.csv") != 2)
     PUT_ERR("  FAIL: pak_a should have 2 events");
   if (yac_file_exists("test_multi_A/ocn_r0.csv"))
     PUT_ERR("  FAIL: pak_a dir should not contain ocn file");
 
-  if (count_data_lines("test_multi_B/ocn_r0.csv") != 1)
+  if (utest_count_data_lines("test_multi_B/ocn_r0.csv") != 1)
     PUT_ERR("  FAIL: pak_b should have 1 event");
   if (yac_file_exists("test_multi_B/atm_r0.csv"))
     PUT_ERR("  FAIL: pak_b dir should not contain atm file");
@@ -392,10 +361,7 @@ static void test_multi_instance(void) {
   yac_pak_delete(pak_a);
   yac_pak_delete(pak_b);
 
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_SETUP");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   yac_remove_directory("test_multi_A");
   yac_remove_directory("test_multi_B");
 }

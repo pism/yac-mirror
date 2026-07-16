@@ -33,6 +33,8 @@ check_PROGRAMS += \
 
 endif TEST_MPI
 
+noinst_HEADERS = test_yac_pak_common.h
+
 TESTS = \
     $(test_PROGRAMS_) \
     $(test_SCRIPTS_) \
@@ -77,3 +79,13 @@ test_yac_pak_mci_x_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src/mci \
     $(FYAML_CFLAGS) $(MTIME_CFLAGS)
 test_yac_pak_mci_x_LDADD = $(top_builddir)/src/mci/libyac_mci.a \
     $(FYAML_CLIBS) $(MTIME_CLIBS) $(LDADD)
+
+test_yac_pak_basic_x_SOURCES = \
+    test_yac_pak_basic.c \
+    test_yac_pak_common.c
+test_yac_pak_tracing_x_SOURCES = \
+    test_yac_pak_tracing.c \
+    test_yac_pak_common.c
+test_yac_pak_mci_x_SOURCES = \
+    test_yac_pak_mci.c \
+    test_yac_pak_common.c

@@ -13,6 +13,7 @@
 
 #include "tests.h"
 #include "yac_pak.h"
+#include "test_yac_pak_common.h"
 
 /** \file test_yac_pak_tracing.c
  *  \test
@@ -29,19 +30,6 @@
  * 6. YAC_PAK_TRACE_FLUSH_TIME=0 omits flush_duration_s from CSV header.
  * 7. Buffer growth.
  */
-
-static int count_data_lines(char const *path) {
-  FILE *f = fopen(path, "r");
-  if (!f) return -1;
-  int count = 0;
-  char line[1024];
-  while (fgets(line, sizeof(line), f)) {
-    if (line[0] != '#' && line[0] != '\n' && line[0] != '\r')
-      count++;
-  }
-  fclose(f);
-  return (count > 0) ? count - 1 : 0;
-}
 
 static int check_csv_rank_column(char const *path, int expected_rank) {
   FILE *f = fopen(path, "r");
@@ -125,7 +113,7 @@ static void test_multirank_basic(int rank) {
       char path[128];
       snprintf(path, sizeof(path), "tracing_basic_traces/tcomp_r%d.csv", r);
       if (!yac_file_exists(path)) { PUT_ERR("  FAIL: per-rank CSV not found"); continue; }
-      if (count_data_lines(path) != 2 * r + 2)
+      if (utest_count_data_lines(path) != 2 * r + 2)
         PUT_ERR("  FAIL: wrong event count in per-rank CSV");
       if (check_csv_rank_column(path, r) != 0)
         PUT_ERR("  FAIL: wrong rank value in rank column");
@@ -147,9 +135,7 @@ static void test_multirank_basic(int rank) {
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   if (rank == 0) yac_remove_directory("tracing_basic_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
@@ -203,8 +189,7 @@ static void test_autodir(int rank) {
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
+  utest_clear_trace_env();
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
@@ -241,10 +226,7 @@ static void test_stride(int rank) {
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_STRIDE");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   if (rank == 0) yac_remove_directory("tracing_stride_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
@@ -280,10 +262,7 @@ static void test_stride_cap(int rank) {
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_STRIDE");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   if (rank == 0) yac_remove_directory("tracing_stridecap_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
@@ -318,15 +297,12 @@ static void test_setup_events(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (rank == 0) {
-    if (count_data_lines("tracing_setup_traces/tcomp_r0.csv") != 3)
+    if (utest_count_data_lines("tracing_setup_traces/tcomp_r0.csv") != 3)
       PUT_ERR("  FAIL: setup_events: wrong event count (expected 3)");
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_SETUP");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   if (rank == 0) yac_remove_directory("tracing_setup_traces");
   MPI_Barrier(MPI_COMM_WORLD);
   /* 5b: YAC_PAK_TRACE_SETUP=0 */
@@ -356,14 +332,12 @@ static void test_setup_events(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (rank == 0) {
-    if (count_data_lines("tracing_setup_off_traces/tcomp_r0.csv") != 1)
+    if (utest_count_data_lines("tracing_setup_off_traces/tcomp_r0.csv") != 1)
       PUT_ERR("  FAIL: setup_off: wrong event count (expected 1 coupling event)");
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   if (rank == 0) yac_remove_directory("tracing_setup_off_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
@@ -399,10 +373,7 @@ static void test_flush_time_off(int rank) {
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_FLUSH_TIME");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   if (rank == 0) yac_remove_directory("tracing_flushtime_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
@@ -430,14 +401,12 @@ static void test_open_event_growth(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (rank == 0) {
-    if (count_data_lines("tracing_opengrowth_traces/tcomp_r0.csv") != 33)
+    if (utest_count_data_lines("tracing_opengrowth_traces/tcomp_r0.csv") != 33)
       PUT_ERR("  FAIL: open_event growth: wrong event count");
   }
 
   yac_pak_delete(pak);
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   if (rank == 0) yac_remove_directory("tracing_opengrowth_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }

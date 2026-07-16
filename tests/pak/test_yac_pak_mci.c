@@ -11,6 +11,7 @@
 
 #include "tests.h"
 #include "yac.h"
+#include "test_yac_pak_common.h"
 
 /** \file test_yac_pak_mci.c
  *  \test
@@ -185,11 +186,7 @@ static void test_trace_content(int rank) {
     yac_remove_directory("mci_content_traces");
   }
 
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_SETUP");
-  unsetenv("YAC_PAK_TRACE_DIR");
-  MPI_Barrier(MPI_COMM_WORLD);
+  utest_clear_trace_env();
 }
 
 /* Test 2: YAC_PAK_TRACE_SETUP not set, only coupling events (PUT/GET) appear. */
@@ -218,10 +215,7 @@ static void test_coupling_only(int rank) {
     yac_remove_directory("mci_coupling_only_traces");
   }
 
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_DIR");
-  MPI_Barrier(MPI_COMM_WORLD);
+  utest_clear_trace_env();
 }
 
 /* Test 3: YAC_PAK_TRACE_AUTOFLUSH=0, flush suppressed */
@@ -247,10 +241,7 @@ static void test_autoflush_off(int rank) {
     yac_remove_directory("mci_noflush_traces");
   }
 
-  unsetenv("YAC_PAK_TRACE");
-  unsetenv("YAC_PAK_TRACE_LEVEL");
-  unsetenv("YAC_PAK_TRACE_AUTOFLUSH");
-  unsetenv("YAC_PAK_TRACE_DIR");
+  utest_clear_trace_env();
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
