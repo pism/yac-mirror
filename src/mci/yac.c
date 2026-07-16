@@ -3640,8 +3640,6 @@ void yac_cput_frac_ ( int const field_id,
                       int    *info,
                       int    *ierr ) {
 
-  int h_pak_trace = trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_PUT, -1, 1);
-
   yac_ccheck_field_dimensions(field_id, collection_size, -1, NULL);
 
   /* Needed to transfer from Fortran data structure to C */
@@ -3657,7 +3655,6 @@ void yac_cput_frac_ ( int const field_id,
   free(send_field_);
   free(send_frac_mask_[0]);
   free(send_frac_mask_);
-  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -4173,6 +4170,9 @@ void yac_cput_frac ( int const field_id,
 
   if (exchange_type != SOURCE) return;
 
+  int h_pak_trace =
+    trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_PUT, -1, 1);
+
   YAC_ASSERT_F(
     (size_t)collection_size ==
     yac_get_coupling_field_collection_size(cpl_field),
@@ -4205,6 +4205,7 @@ void yac_cput_frac ( int const field_id,
        ------------------------------------------------------------------ */
     if (curr_action == OUT_OF_BOUND) {
       *info = OUT_OF_BOUND;
+      trace_coupling_stop(field_id, h_pak_trace);
       return;
     }
 
@@ -4267,6 +4268,8 @@ void yac_cput_frac ( int const field_id,
       }
     }
   }
+
+  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 void yac_cput ( int const field_id,
@@ -4275,10 +4278,8 @@ void yac_cput ( int const field_id,
                                              //           [nPointSets][Points]
                 int    *info,
                 int    *ierr ) {
-  int h_pak_trace = trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_PUT, -1, 1);
   yac_cput_frac(
     field_id, collection_size, send_field, NULL, info, ierr);
-  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 /* ---------------------------------------------------------------------- */
