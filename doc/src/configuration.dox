@@ -650,6 +650,13 @@ The CMake build system supports all features including:
 
 The CMake build system requires CMake version 3.18 or later.
 
+YAC's version has the form `MAJOR.MINOR.PATCH` (e.g. `3.18.0`). Between
+regular releases, an interim fix may add a tweak number, shown as e.g.
+`3.18.0p1` when built with Autotools or CMake, or as `3.18.0.post1` if
+installed via `pip` (following Python's versioning convention). Regular
+releases always report a plain `MAJOR.MINOR.PATCH`, no matter which build
+system or installation method you used.
+
 \subsection cmake_basic_usage Basic CMake Usage
 
 Create a build directory and configure:

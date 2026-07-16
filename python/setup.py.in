@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 import os
+import re
 import shlex
 import subprocess
 from sysconfig import get_config_vars
@@ -206,9 +207,14 @@ if build_mci:
     )
     modules.append(yac_extension)
 
+# Convert an Autotools tweak suffix (e.g. "3.18.0p1") into a PEP 440
+# post-release segment (e.g. "3.18.0.post1"); versions without a tweak
+# (e.g. "3.18.0") are left untouched.
+version = re.sub(r"p(\d+)$", r".post\1", "@VERSION@")
+
 setup(
     name="yac",
-    version="@VERSION@",
+    version=version,
     ext_modules=modules,
     packages=["yac", "yac.examples", "yac.utils"],
     package_dir={"yac": abs_top_builddir+"python/yac",

@@ -33,6 +33,10 @@
 - adds new example `toy_ml_coupling`, which demonstrates a simple coupling
   between a \ref simulation_component.F90 "Fortran simulation component" and a
   \ref ml_predictor.py "Python ML component" using YAC.
+- fixes the differences between CMake and autotools regarding the version string.
+  The reported version is now consistent between the Autotools and CMake build systems,
+  including `pkg-config`.
+  (see \ref building_yac_cmake, [merge request 603](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/603))
 
 \section version_3_18_0 Version 3.18.0 (Jun 2026)
 

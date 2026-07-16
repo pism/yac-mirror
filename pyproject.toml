@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 [build-system]
-requires = ["scikit-build-core", "cython>=3.0", "numpy"]
+requires = ["scikit-build-core>=1.0", "cython>=3.0", "numpy"]
 build-backend = "scikit_build_core.build"
 
 [project]
@@ -19,12 +19,14 @@ dependencies = [
     "numpy",
 ]
 
-[tool.scikit-build.metadata.version]
+[[tool.dynamic-metadata]]
+field = "version"
 provider = "scikit_build_core.metadata.regex"
 input = "CMakeLists.txt"
-regex = 'set_version\(YAC_VERSION (?P<major>\d+) (?P<minor>\d+) (?P<patch>\d+) \"(?P<dev>[0-9a-zA-Z]*)\"\)'
-result = "{major}.{minor}.{patch}+{dev}"
-remove = "\\+$"
+regex = 'VERSION \"(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)\.(?P<tweak>\d+)\"'
+# The YAC version is not python compatible. We there use the `.post` notation for the tweak
+result = "{major}.{minor}.{patch}.post{tweak}"
+remove = "\\.post0$"
 
 [project.optional-dependencies]
 full = ["mpi4py",

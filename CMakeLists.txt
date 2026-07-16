@@ -4,16 +4,21 @@
 
 cmake_minimum_required(VERSION 3.18)
 
-include(cmake/Scripts/Versioning.cmake)
-set_version(YAC_VERSION 3 18 0 "")
-set_version(YAC_CORE_VERSION 1 1 0 "")
-
+# Calling project sets YAC_VERSION, YAC_VERSION_MAJOR, YAC_VERSION_MINOR,
+# YAC_VERSION_PATCH, YAC_VERSION_TWEAK
 project(
   YAC
-  VERSION
-    "${YAC_VERSION_MAJOR}.${YAC_VERSION_MINOR}.${YAC_VERSION_PATCH}.${YAC_VERSION_TWEAK_NUMBER}"
+  VERSION "3.18.0.0"
   LANGUAGES C
 )
+
+set(YAC_CORE_VERSION_MAJOR 1)
+set(YAC_CORE_VERSION_MINOR 1)
+set(YAC_CORE_VERSION_PATCH 0)
+set(YAC_CORE_VERSION_TWEAK 0)
+
+# Set the version tweak suffix for the project
+include(cmake/Scripts/Versioning.cmake)
 
 include(GNUInstallDirs)
 
@@ -231,7 +236,12 @@ endif()
 if(BUILD_TESTING)
   # lots of the following stuff can be cleaned-up when we drop autotools
   find_program(SHELL sh)
-  set(PACKAGE_VERSION ${PROJECT_VERSION})
+  # PROJECT_VERSION is always the raw major.minor.patch.tweak number (e.g.
+  # "3.18.0.0"), but the library itself reports the human-readable
+  # YAC_VERSION_STRING (e.g. "3.18.0"), just like Autotools' PACKAGE_VERSION
+  # does. Use the same value here so tests/mci's version test (which compares
+  # against this substitution) matches what the compiled binary actually prints.
+  set(PACKAGE_VERSION ${YAC_VERSION_STRING})
   set(MPI_LAUNCH ${MPIEXEC_EXECUTABLE})
   set(TEST_MPI_FALSE "#")
   set(ENABLE_UTILS_FALSE "#")

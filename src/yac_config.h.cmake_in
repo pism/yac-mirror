@@ -17,10 +17,10 @@ SPDX-License-Identifier: BSD-3-Clause
 #define YAC_VERSION_PATCH ${YAC_VERSION_PATCH}
 
 /* YAC tweak version */
-#define YAC_VERSION_TWEAK "${YAC_VERSION_TWEAK}"
+#define YAC_VERSION_TWEAK "${YAC_TWEAK_SUFFIX}"
 
 /* YAC version */
-#define YAC_VERSION "${YAC_VERSION}"
+#define YAC_VERSION "${YAC_VERSION_STRING}"
 
 /* YAC core major version */
 #define YAC_CORE_VERSION_MAJOR ${YAC_CORE_VERSION_MAJOR}
@@ -32,7 +32,7 @@ SPDX-License-Identifier: BSD-3-Clause
 #define YAC_CORE_VERSION_PATCH ${YAC_CORE_VERSION_PATCH}
 
 /* YAC core tweak version */
-#define YAC_CORE_VERSION_TWEAK "${YAC_CORE_VERSION_TWEAK}"
+#define YAC_CORE_VERSION_TWEAK "${YAC_CORE_TWEAK_SUFFIX}"
 
 /* YAC core version */
 #define YAC_CORE_VERSION "${YAC_CORE_VERSION}"

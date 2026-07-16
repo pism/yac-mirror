@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 m4_define([yac_version], [3, 18, 0])
-m4_define([yac_core_version], [1, 0, 0])
+m4_define([yac_core_version], [1, 1, 0])
 
 AC_PREREQ([2.69])
 AC_INIT([yac],
