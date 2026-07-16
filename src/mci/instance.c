@@ -1450,6 +1450,8 @@ int yac_instance_get_comp_rank(
 
 struct yac_instance * yac_instance_new(MPI_Comm yac_comm) {
 
+  double tstart = MPI_Wtime();
+
   struct yac_instance * instance = xmalloc(1 * sizeof(*instance));
 
   instance->couple_config = yac_couple_config_new();
@@ -1467,6 +1469,9 @@ struct yac_instance * yac_instance_new(MPI_Comm yac_comm) {
   if (yac_getenv_bool("YAC_PAK_TRACE", 0, instance->comm)) {
     instance->pak = yac_pak_new(instance->comm);
     yac_pak_enable_trace(instance->pak, 0);
+    yac_pak_trace_record(
+      instance->pak, "yac_init", NULL, NULL,
+      YAC_PAK_EVENT_TYPE_INIT, tstart, MPI_Wtime());
   } else {
     instance->pak = NULL;
   }

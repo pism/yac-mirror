@@ -685,16 +685,11 @@ int yac_cdefault_instance_defined(void) {
 void yac_cinit_comm_instance (
   MPI_Comm comm, int * yac_instance_id) {
 
-  double tstart = MPI_Wtime();
   *yac_instance_id = yac_init(comm);
 
   struct yac_instance *instance =
     yac_unique_id_to_pointer(*yac_instance_id, "yac_instance_id");
   struct yac_pak *pak = yac_instance_get_pak(instance);
-  if (yac_pak_setup_trace_is_enabled(pak))
-    yac_pak_trace_record(
-      pak, "yac_init", NULL, NULL,
-      YAC_PAK_EVENT_TYPE_INIT, tstart, MPI_Wtime());
 
   if (yac_pak_is_write_config_enabled(pak)) {
     char * config_path =
