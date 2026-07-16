@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section develop Development
+\section version_3_19_0 Version 3.19.0 (Jul 2026)
 
 - adds support for ISO8601 strings with `+00:00` suffix.
   Treatment identical to string with `Z` suffix.

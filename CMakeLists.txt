@@ -8,7 +8,7 @@ cmake_minimum_required(VERSION 3.18)
 # YAC_VERSION_PATCH, YAC_VERSION_TWEAK
 project(
   YAC
-  VERSION "3.18.0.0"
+  VERSION "3.19.0.0"
   LANGUAGES C
 )
 
