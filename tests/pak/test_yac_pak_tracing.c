@@ -31,7 +31,7 @@
  * 7. Buffer growth.
  */
 
-static int check_csv_rank_column(char const *path, int expected_rank) {
+static int utest_check_csv_rank_column(char const *path, int expected_rank) {
   FILE *f = fopen(path, "r");
   if (!f) return -1;
   int header_seen = 0;
@@ -53,7 +53,7 @@ static int check_csv_rank_column(char const *path, int expected_rank) {
   return ok ? 0 : -1;
 }
 
-static int file_has_line_prefix(char const *path, char const *prefix) {
+static int utest_file_has_line_prefix(char const *path, char const *prefix) {
   FILE *f = fopen(path, "r");
   if (!f) return -1;
   size_t const plen = strlen(prefix);
@@ -66,7 +66,7 @@ static int file_has_line_prefix(char const *path, char const *prefix) {
   return found;
 }
 
-static char *find_dir_with_affixes(char const *prefix, char const *suffix) {
+static char *utest_find_dir_with_affixes(char const *prefix, char const *suffix) {
   DIR *d = opendir(".");
   if (!d) return NULL;
   size_t const plen = strlen(prefix);
@@ -89,7 +89,7 @@ static char *find_dir_with_affixes(char const *prefix, char const *suffix) {
 }
 
 /* Test 1: Verify per-rank CSV and trace_metadata.json */
-static void test_multirank_basic(int rank) {
+static void utest_multirank_basic(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_DIR", "tracing_basic_traces", 1);
@@ -115,10 +115,10 @@ static void test_multirank_basic(int rank) {
       if (!yac_file_exists(path)) { PUT_ERR("  FAIL: per-rank CSV not found"); continue; }
       if (utest_count_data_lines(path) != 2 * r + 2)
         PUT_ERR("  FAIL: wrong event count in per-rank CSV");
-      if (check_csv_rank_column(path, r) != 0)
+      if (utest_check_csv_rank_column(path, r) != 0)
         PUT_ERR("  FAIL: wrong rank value in rank column");
     }
-    if (file_has_line_prefix(
+    if (utest_file_has_line_prefix(
           "tracing_basic_traces/tcomp_r0.csv", "# flush_duration_s=") != 1)
       PUT_ERR("  FAIL: flush_duration_s= header missing (default=1)");
     char const *meta = "tracing_basic_traces/trace_metadata.json";
@@ -141,10 +141,10 @@ static void test_multirank_basic(int rank) {
 }
 
 /* Test 2: Auto-generated output directory name */
-static void test_autodir(int rank) {
+static void utest_autodir(int rank) {
   if (rank == 0) {
     char *old;
-    while ((old = find_dir_with_affixes(
+    while ((old = utest_find_dir_with_affixes(
               "traces_", "_N4_v" YAC_PAK_VERSION_STRING)) != NULL) {
       yac_remove_directory(old);
       free(old);
@@ -168,7 +168,7 @@ static void test_autodir(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (rank == 0) {
-    char *dir = find_dir_with_affixes(
+    char *dir = utest_find_dir_with_affixes(
       "traces_", "_N4_v" YAC_PAK_VERSION_STRING);
     if (!dir) {
       PUT_ERR("  FAIL: auto-generated trace dir not found");
@@ -194,7 +194,7 @@ static void test_autodir(int rank) {
 }
 
 /* Test 3: Stride-based selective writing, stride=2 */
-static void test_stride(int rank) {
+static void utest_stride(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_STRIDE", "2", 1);
@@ -232,7 +232,7 @@ static void test_stride(int rank) {
 }
 
 /* Test 4: Stride=100 (cap to mpi_size=4) */
-static void test_stride_cap(int rank) {
+static void utest_stride_cap(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_STRIDE", "100", 1);
@@ -268,7 +268,7 @@ static void test_stride_cap(int rank) {
 }
 
 /* Test 5: Setup-phase event tracing */
-static void test_setup_events(int rank) {
+static void utest_setup_events(int rank) {
   /* 5a: YAC_PAK_TRACE_SETUP=1 */
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
@@ -343,7 +343,7 @@ static void test_setup_events(int rank) {
 }
 
 /* Test 6: Test flush timer */
-static void test_flush_time_off(int rank) {
+static void utest_flush_time_off(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_FLUSH_TIME", "0", 1);
@@ -362,13 +362,13 @@ static void test_flush_time_off(int rank) {
 
   if (rank == 0) {
     char const *path = "tracing_flushtime_traces/tcomp_r0.csv";
-    if (file_has_line_prefix(path, "# flush_duration_s=") == 1)
+    if (utest_file_has_line_prefix(path, "# flush_duration_s=") == 1)
       PUT_ERR("  FAIL: flush_time=0 but flush_duration_s= found in header");
-    if (file_has_line_prefix(path, "# yac_pak_version=") != 1)
+    if (utest_file_has_line_prefix(path, "# yac_pak_version=") != 1)
       PUT_ERR("  FAIL: yac_pak_version= header missing");
-    if (file_has_line_prefix(path, "# wtime_ref=") != 1)
+    if (utest_file_has_line_prefix(path, "# wtime_ref=") != 1)
       PUT_ERR("  FAIL: wtime_ref= header missing");
-    if (file_has_line_prefix(path, "# epoch_ref=") != 1)
+    if (utest_file_has_line_prefix(path, "# epoch_ref=") != 1)
       PUT_ERR("  FAIL: epoch_ref= header missing");
   }
 
@@ -379,7 +379,7 @@ static void test_flush_time_off(int rank) {
 }
 
 /* Test 7: Open-event buffer growth */
-static void test_open_event_growth(int rank) {
+static void utest_open_event_growth(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_DIR", "tracing_opengrowth_traces", 1);
@@ -424,13 +424,13 @@ int main(void) {
     return EXIT_FAILURE;
   }
 
-  test_multirank_basic(rank);
-  test_autodir(rank);
-  test_stride(rank);
-  test_stride_cap(rank);
-  test_setup_events(rank);
-  test_flush_time_off(rank);
-  test_open_event_growth(rank);
+  utest_multirank_basic(rank);
+  utest_autodir(rank);
+  utest_stride(rank);
+  utest_stride_cap(rank);
+  utest_setup_events(rank);
+  utest_flush_time_off(rank);
+  utest_open_event_growth(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

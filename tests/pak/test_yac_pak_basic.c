@@ -24,7 +24,7 @@
  */
 
 /* Test 1: Basic new/delete cycle */
-static void test_new_delete(void) {
+static void utest_new_delete(void) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF);
   if (!pak) PUT_ERR("  FAIL: yac_pak_new failed");
   yac_pak_delete(pak);
@@ -37,7 +37,7 @@ static void test_new_delete(void) {
 }
 
 /* Test 2: Enable/disable tracing */
-static void test_enable_tracing(void) {
+static void utest_enable_tracing(void) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF);
 
   if (yac_pak_trace_is_enabled(pak)) {
@@ -69,7 +69,7 @@ static void test_enable_tracing(void) {
 }
 
 /* Test 3: Buffer growth */
-static void test_buffer_growth(void) {
+static void utest_buffer_growth(void) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF);
 
   setenv("YAC_PAK_TRACE", "1", 1);
@@ -107,7 +107,7 @@ static void test_buffer_growth(void) {
 }
 
 /* Test 4: Edge cases */
-static void test_edge_cases(void) {
+static void utest_edge_cases(void) {
   /* Test 4a: Capacity = 1 (minimal buffer) */
   struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF);
 
@@ -173,7 +173,7 @@ static void test_edge_cases(void) {
 }
 
 /* Test 5: Start/stop event pairing */
-static void test_start_stop_pairing(void) {
+static void utest_start_stop_pairing(void) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF);
 
   setenv("YAC_PAK_TRACE", "1", 1);
@@ -218,7 +218,7 @@ static void test_start_stop_pairing(void) {
 }
 
 /* Test 6: Trace with tracing disabled (no-op) */
-static void test_tracing_disabled(void) {
+static void utest_tracing_disabled(void) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF);
 
   setenv("YAC_PAK_TRACE_DIR", "test_disabled_traces", 1);
@@ -244,7 +244,7 @@ static void test_tracing_disabled(void) {
 }
 
 /* Test 7: Pre-existing YAC_PAK_TRACE_DIR to trigger suffix-based rename */
-static void test_existing_trace_dir(void) {
+static void utest_existing_trace_dir(void) {
   if (yac_file_exists("test_exist_dir"))
     yac_remove_directory("test_exist_dir");
   if (yac_file_exists("test_exist_dir_1"))
@@ -275,7 +275,7 @@ static void test_existing_trace_dir(void) {
 }
 
 /* Test 8: yac_pak_unknown fallback when no component is provided */
-static void test_unknown_component(void) {
+static void utest_unknown_component(void) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF);
 
   setenv("YAC_PAK_TRACE", "1", 1);
@@ -303,7 +303,7 @@ static void test_unknown_component(void) {
 }
 
 /* Test 9: Basic timer API + growth */
-static void test_timer_api(void) {
+static void utest_timer_api(void) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF);
 
   int handles[9];
@@ -327,7 +327,7 @@ static void test_timer_api(void) {
 }
 
 /* Test 10: Multiple independent YAC PAK instances */
-static void test_multi_instance(void) {
+static void utest_multi_instance(void) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_SETUP", "1", 1);
@@ -369,16 +369,16 @@ static void test_multi_instance(void) {
 int main(void) {
   MPI_Init(NULL, NULL);
 
-  test_new_delete();
-  test_enable_tracing();
-  test_buffer_growth();
-  test_edge_cases();
-  test_start_stop_pairing();
-  test_tracing_disabled();
-  test_existing_trace_dir();
-  test_unknown_component();
-  test_timer_api();
-  test_multi_instance();
+  utest_new_delete();
+  utest_enable_tracing();
+  utest_buffer_growth();
+  utest_edge_cases();
+  utest_start_stop_pairing();
+  utest_tracing_disabled();
+  utest_existing_trace_dir();
+  utest_unknown_component();
+  utest_timer_api();
+  utest_multi_instance();
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

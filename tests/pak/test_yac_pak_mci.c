@@ -33,7 +33,7 @@
 
 #define YAC_RAD (0.01745329251994329576923690768489)
 
-static int csv_has_type(char const *path, char const *type) {
+static int utest_csv_has_type(char const *path, char const *type) {
   FILE *f = fopen(path, "r");
   if (!f) return -1;
   int header_seen = 0;
@@ -57,22 +57,22 @@ static int csv_has_type(char const *path, char const *type) {
   return found;
 }
 
-static void check_types_present(char const *path,
-                                char const * const *types, int n) {
+static void utest_check_types_present(char const *path,
+                                      char const * const *types, int n) {
   if (!yac_file_exists(path)) { PUT_ERR("  FAIL: trace file not found"); return; }
   for (int i = 0; i < n; i++)
-    if (csv_has_type(path, types[i]) != 1)
+    if (utest_csv_has_type(path, types[i]) != 1)
       PUT_ERR("  FAIL: expected type missing in trace file");
 }
 
-static void check_types_absent(char const *path,
-                               char const * const *types, int n) {
+static void utest_check_types_absent(char const *path,
+                                     char const * const *types, int n) {
   for (int i = 0; i < n; i++)
-    if (csv_has_type(path, types[i]) == 1)
+    if (utest_csv_has_type(path, types[i]) == 1)
       PUT_ERR("  FAIL: unexpected type found in trace file (SETUP off)");
 }
 
-static void run_coupling_round(int rank, int use_instance_api) {
+static void utest_run_coupling_round(int rank, int use_instance_api) {
   int const is_src = (rank == 0);
   char const *comp_name = is_src ? "atm" : "ocn";
   char const *grid_name = is_src ? "atm_grid" : "ocn_grid";
@@ -164,7 +164,7 @@ static void run_coupling_round(int rank, int use_instance_api) {
 }
 
 /* Test 1: Setup and coupling events via the explicit instance API. */
-static void test_trace_content(int rank) {
+static void utest_trace_content(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_SETUP", "1", 1);
@@ -174,7 +174,7 @@ static void test_trace_content(int rank) {
     yac_remove_directory("mci_content_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 
-  run_coupling_round(rank, 1);
+  utest_run_coupling_round(rank, 1);
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -183,8 +183,8 @@ static void test_trace_content(int rank) {
       {"INIT", "DEF_COMP", "SYNC_DEF", "ENDDEF", "PUT", "FINALIZE"};
     char const * const p1_types[] =
       {"INIT", "DEF_COMP", "SYNC_DEF", "ENDDEF", "GET", "FINALIZE"};
-    check_types_present("mci_content_traces/atm_r0.csv", p0_types, 6);
-    check_types_present("mci_content_traces/ocn_r1.csv", p1_types, 6);
+    utest_check_types_present("mci_content_traces/atm_r0.csv", p0_types, 6);
+    utest_check_types_present("mci_content_traces/ocn_r1.csv", p1_types, 6);
     yac_remove_directory("mci_content_traces");
   }
 
@@ -192,7 +192,7 @@ static void test_trace_content(int rank) {
 }
 
 /* Test 2: YAC_PAK_TRACE_SETUP not set, only coupling events (PUT/GET) appear. */
-static void test_coupling_only(int rank) {
+static void utest_coupling_only(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_DIR", "mci_coupling_only_traces", 1);
@@ -201,7 +201,7 @@ static void test_coupling_only(int rank) {
     yac_remove_directory("mci_coupling_only_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 
-  run_coupling_round(rank, 0);
+  utest_run_coupling_round(rank, 0);
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -210,10 +210,10 @@ static void test_coupling_only(int rank) {
       {"INIT", "DEF_COMP", "ENDDEF", "SYNC_DEF", "FINALIZE"};
     char const * const req_atm[] = {"PUT"};
     char const * const req_ocn[] = {"GET"};
-    check_types_present("mci_coupling_only_traces/atm_r0.csv", req_atm, 1);
-    check_types_absent("mci_coupling_only_traces/atm_r0.csv", setup_types, 5);
-    check_types_present("mci_coupling_only_traces/ocn_r1.csv", req_ocn, 1);
-    check_types_absent("mci_coupling_only_traces/ocn_r1.csv", setup_types, 5);
+    utest_check_types_present("mci_coupling_only_traces/atm_r0.csv", req_atm, 1);
+    utest_check_types_absent("mci_coupling_only_traces/atm_r0.csv", setup_types, 5);
+    utest_check_types_present("mci_coupling_only_traces/ocn_r1.csv", req_ocn, 1);
+    utest_check_types_absent("mci_coupling_only_traces/ocn_r1.csv", setup_types, 5);
     yac_remove_directory("mci_coupling_only_traces");
   }
 
@@ -221,7 +221,7 @@ static void test_coupling_only(int rank) {
 }
 
 /* Test 3: YAC_PAK_TRACE_AUTOFLUSH=0, flush suppressed */
-static void test_autoflush_off(int rank) {
+static void utest_autoflush_off(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_DIR", "mci_noflush_traces", 1);
@@ -231,7 +231,7 @@ static void test_autoflush_off(int rank) {
     yac_remove_directory("mci_noflush_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 
-  run_coupling_round(rank, 0);
+  utest_run_coupling_round(rank, 0);
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -247,7 +247,7 @@ static void test_autoflush_off(int rank) {
 }
 
 /* Test 4: YAC_PAK_TRACE_CONFIG=1: coupling_config.yaml is written. */
-static void test_config_output(int rank) {
+static void utest_config_output(int rank) {
   setenv("YAC_PAK_TRACE",       "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_DIR",   "mci_config_traces", 1);
@@ -257,7 +257,7 @@ static void test_config_output(int rank) {
     yac_remove_directory("mci_config_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 
-  run_coupling_round(rank, 1);
+  utest_run_coupling_round(rank, 1);
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -275,7 +275,7 @@ static void test_config_output(int rank) {
 }
 
 /* Test 5: No YAC_PAK_TRACE_CONFIG: coupling_config.yaml is not written. */
-static void test_config_output_disabled(int rank) {
+static void utest_config_output_disabled(int rank) {
   setenv("YAC_PAK_TRACE",       "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_DIR",   "mci_noconfig_traces", 1);
@@ -285,7 +285,7 @@ static void test_config_output_disabled(int rank) {
     yac_remove_directory("mci_noconfig_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 
-  run_coupling_round(rank, 1);
+  utest_run_coupling_round(rank, 1);
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -311,11 +311,11 @@ int main(void) {
     return EXIT_FAILURE;
   }
 
-  test_trace_content(rank);
-  test_coupling_only(rank);
-  test_autoflush_off(rank);
-  test_config_output(rank);
-  test_config_output_disabled(rank);
+  utest_trace_content(rank);
+  utest_coupling_only(rank);
+  utest_autoflush_off(rank);
+  utest_config_output(rank);
+  utest_config_output_disabled(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;
