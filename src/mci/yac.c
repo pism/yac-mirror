@@ -333,8 +333,9 @@ static void yac_invalidate_unique_id(int id) {
 /* ----------- Tracing helper for coupling operations ----------- */
 /* -- YAC PAK tracing helpers, wrappers around yac_pak_trace_* -- */
 
-static int trace_coupling_start(int field_id,
-                             yac_pak_event_type_t type, int put_idx, int level) {
+static int trace_coupling_start(
+  int field_id, yac_pak_event_type_t type, int put_idx, int level) {
+
   struct coupling_field *cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
 
