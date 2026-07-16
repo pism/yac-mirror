@@ -15,11 +15,12 @@
 /** \file test_io_utils.c
  *  \test
  * Tests for file utility functions: yac_file_exists,
- * yac_file_contains and yac_remove_directory.
+ * yac_file_contains, yac_file_path_join and yac_remove_directory.
  */
 
 static void utest_yac_file_exists(char const * tmp_base_path);
 static void utest_yac_file_contains(char const * tmp_base_path);
+static void utest_yac_file_path_join(void);
 static void utest_yac_remove_directory(char const * tmp_base_path);
 
 int main(int argc, char ** argv) {
@@ -31,6 +32,7 @@ int main(int argc, char ** argv) {
 
   utest_yac_file_exists(argv[1]);
   utest_yac_file_contains(argv[1]);
+  utest_yac_file_path_join();
   utest_yac_remove_directory(argv[1]);
 
   return TEST_EXIT_CODE;
@@ -145,6 +147,58 @@ static void utest_yac_file_contains(char const * tmp_base_path) {
       PUT_ERR("yac_file_contains: expected 0 when needle is absent\n");
 
     unlink(path);
+    free(path);
+  }
+}
+
+static void utest_yac_file_path_join(void) {
+
+  { // test joining two simple path components
+    char * path = yac_file_path_join("base", "file.txt", NULL);
+
+    if (strcmp(path, "base/file.txt"))
+      PUT_ERR(
+        "yac_file_path_join: unexpected join result for base and file.txt\n");
+
+    free(path);
+  }
+
+  { // test joining a path with a leading slash and a file name
+    char * path = yac_file_path_join("/tmp", "abc", NULL);
+
+    if (strcmp(path, "/tmp/abc"))
+      PUT_ERR("yac_file_path_join: unexpected join result for /tmp and abc\n");
+
+    free(path);
+  }
+
+  { // test joining a path with a trailing slash and a file name
+    char * path = yac_file_path_join("root/", "child", NULL);
+
+    if (strcmp(path, "root//child"))
+      PUT_ERR(
+        "yac_file_path_join: unexpected join result for root/ and child\n");
+
+    free(path);
+  }
+
+  { // test joining path components with extension
+    char * path = yac_file_path_join("base", "file", ".txt");
+
+    if (strcmp(path, "base/file.txt"))
+      PUT_ERR(
+        "yac_file_path_join: unexpected join result for base, file, .txt\n");
+
+    free(path);
+  }
+
+  { // test joining path components with empty extension
+    char * path = yac_file_path_join("base", "file", "");
+
+    if (strcmp(path, "base/file"))
+      PUT_ERR(
+        "yac_file_path_join: unexpected join result for base, file, \"\"\n");
+
     free(path);
   }
 }

@@ -35,6 +35,22 @@ int yac_file_exists(const char * filename);
 int yac_file_contains(char const *path, char const *needle);
 
 /**
+ * @brief Join two path components with a '/' and optional extension.
+ *
+ * @param[in] path_prefix First path component
+ *                        (must not be NULL or empty).
+ * @param[in] path_suffix Second path component
+ *                        (must not be NULL or empty).
+ * @param[in] extension Optional extension appended to path_suffix
+ *                      (NULL or empty string means no extension).
+ * @return Newly allocated string containing
+ *         "path_prefix/path_suffix[extension]".
+ *         Caller owns the returned memory and must free it.
+ */
+char * yac_file_path_join(
+  char const *path_prefix, char const *path_suffix, char const *extension);
+
+/**
  * @brief Remove a directory and its contents recursively.
  *
  * @param[in] path Path to the directory to be removed

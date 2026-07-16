@@ -464,6 +464,32 @@ int yac_file_contains(char const *path, char const *needle) {
   return found;
 }
 
+char * yac_file_path_join(
+  char const *path_prefix, char const *path_suffix, char const *extension) {
+
+  YAC_ASSERT(path_prefix != NULL, "path_prefix must not be NULL");
+  YAC_ASSERT(path_prefix[0] != '\0', "path_prefix must not be empty");
+  YAC_ASSERT(path_suffix != NULL, "path_suffix must not be NULL");
+  YAC_ASSERT(path_suffix[0] != '\0', "path_suffix must not be empty");
+
+  extension = extension  ? extension : "";
+
+  size_t len_prefix = strlen(path_prefix);
+  size_t len_suffix = strlen(path_suffix);
+  size_t len_extension = strlen(extension);
+  size_t len = len_prefix + len_suffix + len_extension + 2;
+  char * path = xmalloc(len * sizeof(*path));
+
+  int nw = snprintf(path, len, "%s/%s%s", path_prefix, path_suffix, extension);
+
+  YAC_ASSERT_F(
+    (nw >= 0) && ((size_t)nw < len),
+    "failed to construct path from \"%s\", \"%s\", [and \"%s\"]",
+    path_prefix, path_suffix, extension);
+
+  return path;
+}
+
 static void remove_directory_recursive(char const *path) {
 
   YAC_ASSERT(path != NULL, "path must not be NULL");
