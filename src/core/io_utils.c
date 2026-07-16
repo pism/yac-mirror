@@ -509,15 +509,7 @@ static void remove_directory_recursive(char const *path) {
       continue;
     }
 
-    size_t const len = strlen(path) + strlen(entry->d_name) + 2;
-    char * child = xmalloc(len);
-
-    int nw = snprintf(child, len, "%s/%s", path, entry->d_name);
-
-    YAC_ASSERT_F(
-      (nw >= 0) && ((size_t)nw < len),
-      "failed to construct path for \"%s\"",
-      entry->d_name);
+    char * child = yac_file_path_join(path, entry->d_name, NULL);
 
     struct stat statbuf;
 

@@ -204,8 +204,7 @@ static void read_compA_grid_data(char const * gridPath,
   "mesh_compA_convex.txt";
 #endif
 
-  char * full_gridFilename = malloc(strlen(gridPath) + strlen(gridFilename) + 2);
-  sprintf(full_gridFilename, "%s/%s", gridPath, gridFilename);
+  char * full_gridFilename = yac_file_path_join(gridPath, gridFilename, NULL);
 
   char* inFormat0 = "%s %*s %*s";
   char* inFormat1 = "%*10c %lf";

@@ -193,8 +193,7 @@ static double * read_interp_field(
   char const * path, char const * ocean_grid_name,
   char const * atmo_grid_name, size_t atmo_size, double const threshold) {
 
-  char vtk_file_name[1024];
-  snprintf(vtk_file_name, 1024, "%s/%s.vtk", path, atmo_grid_name);
+  char * vtk_file_name = yac_file_path_join(path, atmo_grid_name, ".vtk");
 
   char field_name[1024];
   snprintf(field_name, 1024, "test_one_%s_CONSERV_DESTAREA", ocean_grid_name);
@@ -256,6 +255,7 @@ static double * read_interp_field(
   }
 
   fclose(vtk_file);
+  free(vtk_file_name);
 
   return frac;
 }

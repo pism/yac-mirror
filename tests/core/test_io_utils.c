@@ -41,18 +41,9 @@ int main(int argc, char ** argv) {
 static char * utest_make_tmp_path(
   char const * tmp_base_path, char const * name_prefix) {
 
-  size_t len = strlen(tmp_base_path) + strlen(name_prefix) + 8;
-  char * path = xmalloc(len);
-
-  // "XXXXXX" is used by mkstemp to create a unique temporary file name
-  int nw = snprintf(path, len, "%s/%sXXXXXX", tmp_base_path, name_prefix);
-
-  YAC_ASSERT_F(
-    (nw >= 0) && ((size_t)nw < len),
-    "snprintf failed for tmp_base_path=\"%s\", name_prefix=\"%s\"",
-    tmp_base_path, name_prefix);
-
-  return path;
+  // "XXXXXX" is a template for mkstemp/mkdtemp to create a unique
+  // temporary file/directory
+  return yac_file_path_join(tmp_base_path, name_prefix, "XXXXXX");
 }
 
 /** Creates a temporary directory and returns its path.
