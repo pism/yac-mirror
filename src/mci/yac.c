@@ -676,26 +676,23 @@ void yac_cmpi_handshake_f2c(MPI_Fint comm, int n, char const** group_names,
   free(group_comms_c);
 }
 
-static int yac_init(MPI_Comm comm) {
+static int yac_init(MPI_Comm yac_comm) {
 
   check_mpi_initialised(__func__);
-  yac_yaxt_init(comm);
-  yac_check_version(comm);
-  yac_check_yac_int(comm);
-
-  int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+  yac_yaxt_init(yac_comm);
+  yac_check_version(yac_comm);
+  yac_check_yac_int(yac_comm);
 
   yac_instance_count++;
 
-  struct yac_instance * instance = yac_instance_new(comm);
+  struct yac_instance * instance = yac_instance_new(yac_comm);
 
   /* Auto-initialise tracing if YAC_PAK_TRACE=1 */
   {
+    MPI_Comm instance_comm = yac_instance_get_comm(instance);
     char const *env_trace = getenv("YAC_PAK_TRACE");
     if (env_trace && atoi(env_trace) != 0) {
-      struct yac_pak *pak = yac_pak_new(comm);
+      struct yac_pak *pak = yac_pak_new(instance_comm);
       yac_pak_enable_trace(pak, 0);
       yac_instance_set_pak(instance, pak);
     }
