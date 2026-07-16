@@ -1474,16 +1474,13 @@ struct yac_instance * yac_instance_new(MPI_Comm yac_comm) {
 
   // in case YAC PAK requires to write the configuration to a file,
   // set up the output file for the configuration
-  if (yac_pak_is_write_config_enabled(instance->pak)) {
-    char * config_path =
-      yac_file_path_join(
-        yac_pak_get_output_dir(instance->pak), "coupling_config.yaml", NULL);
+  char const * config_path = yac_pak_get_config_output_path(instance->pak);
+  if (config_path != NULL) {
     int const include_definitions = 1;
     yac_couple_config_set_config_output_filename(
       instance->couple_config, config_path,
       YAC_TEXT_FILETYPE_YAML, YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF,
       include_definitions);
-    free(config_path);
   }
 
   return instance;

@@ -324,27 +324,17 @@ int yac_pak_trace_record(struct yac_pak * pak,
                          double tstart, double tend);
 
 /**
- * \brief Checks whether coupling config output for YAC PAK is requested.
+ * \brief Return the coupling configuration output file path if enabled.
  *
- * Returns non-zero when \c YAC_PAK_TRACE=1 and \c YAC_PAK_TRACE_CONFIG=1
- * are both set.
- *
- * \param[in] pak YAC PAK object (returns 0 if NULL)
- * \returns Non-zero if config output is enabled, 0 otherwise
- */
-int yac_pak_is_write_config_enabled(struct yac_pak const * pak);
-
-/**
- * \brief Return the trace output directory path.
- *
- * Returns a pointer to the output directory string set up during
- * yac_pak_new(). The pointer is valid for the lifetime of the
- * \c yac_pak object.
+ * Return coupling configuration file output path when \c YAC_PAK_TRACE=1 and
+ * \c YAC_PAK_TRACE_CONFIG=1 are both set. Otherwise NULL is returned.
+ * The returned string is owned by the YAC PAK object and must not be freed
+ * by the caller.
  *
  * \param[in] pak YAC PAK object (returns NULL if NULL)
- * \returns Output directory path, or NULL if tracing is not enabled
+ * \returns Path string if config output is enabled, NULL otherwise
  */
-char const * yac_pak_get_output_dir(struct yac_pak const * pak);
+char const * yac_pak_get_config_output_path(struct yac_pak const * pak);
 
 /** @} */  /* end of yac_pak group */
 

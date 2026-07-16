@@ -26,6 +26,7 @@
 #include "ensure_array_size.h"
 #include "utils_core.h"
 #include "utils_common.h"
+#include "io_utils.h"
 
 /* Environment variables:
  *   YAC_PAK_TRACE=0|1            enable tracing (default: 0)
@@ -112,6 +113,7 @@ struct yac_pak {
   /* --- tracing --- */
   yac_pak_output_mode_t output_mode;
   char * output_dir;
+  char * config_output_path;
   int trace_stride;
   int trace_flush_time;
 
@@ -130,9 +132,6 @@ struct yac_pak {
 
   double trace_init_wtime;
   double trace_init_epoch;
-
-  /* --- coupling config output --- */
-  int trace_write_config_enabled;
 };
 
 /* ------------------------------------------------------------------ */
@@ -350,8 +349,6 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   pak->trace_flush_time =
     yac_getenv_bool(YAC_PAK_TRACE_FLUSH_TIME_ENV, 1, pak->comm);
-  pak->trace_write_config_enabled =
-    yac_getenv_bool(YAC_PAK_TRACE_CONFIG_ENV, 0, pak->comm);
 
   YAC_ASSERT_F(
     pak->trace_level > 0,
@@ -369,6 +366,10 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   UNUSED(pak->output_mode);
 
   yac_pak_setup_trace_dir(pak);
+
+  pak->config_output_path =
+    yac_getenv_bool(YAC_PAK_TRACE_CONFIG_ENV, 0, pak->comm) ?
+      yac_file_path_join(pak->output_dir, "coupling_config.yaml", NULL) : NULL;
 
   pak->trace_stride =
     yac_getenv_int(YAC_PAK_TRACE_STRIDE_ENV, 1, 1, pak->comm);
@@ -423,6 +424,7 @@ void yac_pak_delete(struct yac_pak * pak) {
 
   free(pak->component_name);
   free(pak->output_dir);
+  free(pak->config_output_path);
   free(pak);
 }
 
@@ -438,12 +440,8 @@ int yac_pak_setup_trace_is_enabled(struct yac_pak const * pak) {
   return pak && pak->trace_enabled && pak->setup_trace_enabled;
 }
 
-int yac_pak_is_write_config_enabled(struct yac_pak const * pak) {
-  return pak && pak->trace_enabled && pak->trace_write_config_enabled;
-}
-
-char const * yac_pak_get_output_dir(struct yac_pak const * pak) {
-  return pak ? pak->output_dir : NULL;
+char const * yac_pak_get_config_output_path(struct yac_pak const * pak) {
+  return pak ? pak->config_output_path : NULL;
 }
 
 int yac_pak_trace_start_setup(struct yac_pak * pak,
