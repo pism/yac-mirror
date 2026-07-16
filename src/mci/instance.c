@@ -14,6 +14,7 @@
 #include <mpi.h>
 
 #include "utils_core.h"
+#include "io_utils.h"
 #include "yac.h"
 #include "instance.h"
 #include "event.h"
@@ -1476,6 +1477,20 @@ struct yac_instance * yac_instance_new(MPI_Comm yac_comm) {
     instance->pak = NULL;
   }
 
+  // in case YAC PAK requires to write the configuration to a file,
+  // set up the output file for the configuration
+  if (yac_pak_is_write_config_enabled(instance->pak)) {
+    char * config_path =
+      yac_file_path_join(
+        yac_pak_get_output_dir(instance->pak), "coupling_config.yaml", NULL);
+    int const include_definitions = 1;
+    yac_couple_config_set_config_output_filename(
+      instance->couple_config, config_path,
+      YAC_TEXT_FILETYPE_YAML, YAC_INSTANCE_CONFIG_OUTPUT_REF_ENDDEF,
+      include_definitions);
+    free(config_path);
+  }
+
   return instance;
 }
 
@@ -1517,11 +1532,6 @@ MPI_Comm yac_instance_get_comm(struct yac_instance * instance) {
   if (instance == NULL) return MPI_COMM_NULL;
 
   return instance->comm;
-}
-
-struct yac_pak * yac_instance_get_pak(struct yac_instance * instance) {
-
-  return instance ? instance->pak : NULL;
 }
 
 struct yac_couple_config * yac_instance_get_couple_config(
