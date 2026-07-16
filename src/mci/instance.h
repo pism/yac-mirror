@@ -267,12 +267,4 @@ struct coupling_field* yac_instance_get_field(struct yac_instance * instance,
  */
 struct yac_pak * yac_instance_get_pak(struct yac_instance * instance);
 
-/**
- * Sets the YAC PAK object for this instance (takes ownership)
- * @param[in] instance YAC instance
- * @param[in] pak      YAC PAK object (ownership transferred to instance)
- */
-void yac_instance_set_pak(
-  struct yac_instance * instance, struct yac_pak * pak);
-
 #endif // INSTANCE_H

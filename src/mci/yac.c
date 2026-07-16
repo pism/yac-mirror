@@ -670,16 +670,6 @@ static int yac_init(MPI_Comm yac_comm) {
 
   struct yac_instance * instance = yac_instance_new(yac_comm);
 
-  /* Auto-initialise tracing if YAC_PAK_TRACE=1 */
-  {
-    MPI_Comm instance_comm = yac_instance_get_comm(instance);
-    if (yac_getenv_bool("YAC_PAK_TRACE", 0, instance_comm)) {
-      struct yac_pak *pak = yac_pak_new(instance_comm);
-      yac_pak_enable_trace(pak, 0);
-      yac_instance_set_pak(instance, pak);
-    }
-  }
-
   return yac_pointer_to_unique_id(instance);
 }
 

@@ -1448,7 +1448,7 @@ int yac_instance_get_comp_rank(
       instance->comp_config, comp_name);
 }
 
-struct yac_instance * yac_instance_new(MPI_Comm comm) {
+struct yac_instance * yac_instance_new(MPI_Comm yac_comm) {
 
   struct yac_instance * instance = xmalloc(1 * sizeof(*instance));
 
@@ -1459,11 +1459,17 @@ struct yac_instance * yac_instance_new(MPI_Comm comm) {
   instance->cpl_fields = NULL;
   instance->num_cpl_fields = 0;
 
-  yac_mpi_call(MPI_Comm_split(comm, 0, 0, &(instance->comm)), comm);
+  yac_mpi_call(MPI_Comm_split(yac_comm, 0, 0, &(instance->comm)), yac_comm);
 
   instance->phase = INSTANCE_DEFINITION;
 
-  instance->pak = NULL;
+  // initialize the PAK (Performance Analysis Kit) if tracing is enabled
+  if (yac_getenv_bool("YAC_PAK_TRACE", 0, instance->comm)) {
+    instance->pak = yac_pak_new(instance->comm);
+    yac_pak_enable_trace(instance->pak, 0);
+  } else {
+    instance->pak = NULL;
+  }
 
   return instance;
 }
@@ -1511,14 +1517,6 @@ MPI_Comm yac_instance_get_comm(struct yac_instance * instance) {
 struct yac_pak * yac_instance_get_pak(struct yac_instance * instance) {
 
   return instance ? instance->pak : NULL;
-}
-
-void yac_instance_set_pak(
-  struct yac_instance * instance, struct yac_pak * pak) {
-
-  if (instance) {
-    instance->pak = pak;
-  }
 }
 
 struct yac_couple_config * yac_instance_get_couple_config(
