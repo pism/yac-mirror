@@ -3179,6 +3179,12 @@ static void yac_get ( int const field_id,
                       int *info,
                       int *ierr ) {
 
+  int h_pak_trace =
+    trace_coupling_start(
+      field_id,
+      is_async ? YAC_PAK_EVENT_TYPE_AGET : YAC_PAK_EVENT_TYPE_GET,
+      -1, 1);
+
   yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
 
   struct yac_interpolation * interpolation =
@@ -3190,6 +3196,8 @@ static void yac_get ( int const field_id,
     else
       yac_interpolation_execute_get(interpolation, recv_field);
   }
+
+  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 // basic internal routine for get operation with raw data exchange
@@ -3286,9 +3294,7 @@ void yac_cget_ ( int const field_id,
                  int    *info,
                  int    *ierr ) {
 
-  int h_pak_trace = trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_GET, -1, 1);
   yac_get_(field_id, collection_size, recv_field, 0, info, ierr);
-  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 void yac_cget_async_ ( int const field_id,
@@ -3297,9 +3303,7 @@ void yac_cget_async_ ( int const field_id,
                        int    *info,
                        int    *ierr ) {
 
-  int h_pak_trace = trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_AGET, -1, 1);
   yac_get_(field_id, collection_size, recv_field, 1, info, ierr);
-  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 void yac_cget ( int const field_id,
@@ -3308,9 +3312,7 @@ void yac_cget ( int const field_id,
                 int    *info,
                 int    *ierr ) {
 
-  int h_pak_trace = trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_GET, -1, 1);
   yac_get(field_id, collection_size, recv_field, 0, info, ierr);
-  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 void yac_cget_async ( int const field_id,
@@ -3319,9 +3321,7 @@ void yac_cget_async ( int const field_id,
                       int    *info,
                       int    *ierr ) {
 
-  int h_pak_trace = trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_AGET, -1, 1);
   yac_get(field_id, collection_size, recv_field, 1, info, ierr);
-  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 /* ------- user interface routines for get operation with raw exchange ----- */
