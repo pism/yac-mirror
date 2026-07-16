@@ -313,8 +313,11 @@ static void release_open_event(struct yac_pak * pak, size_t handle) {
 /* Public API                                                          */
 /* ------------------------------------------------------------------ */
 
-struct yac_pak * yac_pak_new(MPI_Comm comm) {
+struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   YAC_ASSERT(comm != MPI_COMM_NULL, "comm must not be MPI_COMM_NULL");
+
+  // return NULL if tracing is not enabled
+  if (!yac_getenv_bool(YAC_PAK_TRACE_ENV, 0, comm)) return NULL;
 
   struct yac_pak * pak = xmalloc(1 * sizeof(*pak));
 
@@ -338,16 +341,51 @@ struct yac_pak * yac_pak_new(MPI_Comm comm) {
   pak->finished_count    = 0;
   pak->finished_capacity = 0;
 
-  pak->trace_enabled = 0;
-  pak->trace_level = 0;
-  pak->setup_trace_enabled = 0;
+  pak->trace_enabled = 1;
+  pak->trace_level = yac_getenv_bool(YAC_PAK_TRACE_LEVEL_ENV, 0, pak->comm);
+  pak->setup_trace_enabled =
+    yac_getenv_bool(YAC_PAK_TRACE_SETUP_ENV, 0, pak->comm);
 
   pak->component_name = NULL;
 
-  pak->trace_init_wtime = -1.0;
-  pak->trace_init_epoch = -1.0;
+  pak->trace_flush_time =
+    yac_getenv_bool(YAC_PAK_TRACE_FLUSH_TIME_ENV, 1, pak->comm);
+  pak->trace_write_config_enabled =
+    yac_getenv_bool(YAC_PAK_TRACE_CONFIG_ENV, 0, pak->comm);
 
-  pak->trace_write_config_enabled     = 0;
+  YAC_ASSERT_F(
+    pak->trace_level > 0,
+    "If " YAC_PAK_TRACE_ENV "=1, " YAC_PAK_TRACE_LEVEL_ENV
+    " must be > 0, but %d was specified",
+    pak->trace_level);
+
+  YAC_ASSERT_F(
+    pak->trace_level == 1,
+    "tracing only supports trace level 1 at the moment, but "
+    YAC_PAK_TRACE_LEVEL_ENV "=%d was specified",
+    pak->trace_level);
+
+  pak->output_mode = YAC_PAK_OUTPUT_FILE_PER_RANK;
+  UNUSED(pak->output_mode);
+
+  yac_pak_setup_trace_dir(pak);
+
+  pak->trace_stride =
+    yac_getenv_int(YAC_PAK_TRACE_STRIDE_ENV, 1, 1, pak->comm);
+  pak->finished_capacity =
+    capacity > 0
+      ? (size_t)capacity
+      : (size_t)yac_getenv_int(
+          YAC_PAK_TRACE_CAPACITY_ENV, 4096, 1, pak->comm);
+  pak->finished_events =
+    xcalloc(pak->finished_capacity, sizeof(*pak->finished_events));
+
+  {
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    pak->trace_init_wtime = MPI_Wtime();
+    pak->trace_init_epoch = (double)ts.tv_sec + ts.tv_nsec * 1e-9;
+  }
 
   return pak;
 }
@@ -391,64 +429,6 @@ void yac_pak_delete(struct yac_pak * pak) {
 /* ------------------------------------------------------------------ */
 /* Tracing                                                             */
 /* ------------------------------------------------------------------ */
-
-int yac_pak_enable_trace(struct yac_pak * pak, int capacity) {
-  if (!pak) return -1;
-
-  pak->trace_enabled = yac_getenv_bool(YAC_PAK_TRACE_ENV, 0, pak->comm);
-  pak->trace_level =
-    yac_getenv_bool(YAC_PAK_TRACE_LEVEL_ENV, 0, pak->comm);
-  pak->trace_flush_time =
-    yac_getenv_bool(YAC_PAK_TRACE_FLUSH_TIME_ENV, 1, pak->comm);
-
-  YAC_ASSERT_F(
-    !pak->trace_enabled || (pak->trace_level > 0),
-    "If =1,  must be > 0, but =%d was specified", pak->trace_level);
-
-  YAC_ASSERT_F(
-    !pak->trace_enabled || (pak->trace_level == 1),
-    "tracing only supports trace level 1 at the moment, but =%d was specified",
-    pak->trace_level);
-
-  pak->output_mode = YAC_PAK_OUTPUT_FILE_PER_RANK;
-  UNUSED(pak->output_mode);
-
-  if (!pak->trace_enabled) {
-    pak->finished_capacity = 0;
-    pak->finished_events   = NULL;
-    pak->finished_count    = 0;
-    pak->pending_capacity  = 0;
-    pak->pending_events    = NULL;
-    return 0;
-  }
-
-  yac_pak_setup_trace_dir(pak);
-
-  pak->trace_stride =
-    yac_getenv_int(YAC_PAK_TRACE_STRIDE_ENV, 1, 1, pak->comm);
-  pak->finished_capacity =
-    capacity > 0 ?
-      (size_t)capacity :
-      (size_t)yac_getenv_int(YAC_PAK_TRACE_CAPACITY_ENV, 4096, 1, pak->comm);
-  pak->finished_events =
-    xcalloc(pak->finished_capacity, sizeof(*pak->finished_events));
-  pak->finished_count = 0;
-  pak->pending_capacity = 0;
-  pak->pending_events   = NULL;
-  pak->setup_trace_enabled =
-    yac_getenv_bool(YAC_PAK_TRACE_SETUP_ENV, 0, pak->comm);
-  pak->trace_write_config_enabled =
-    yac_getenv_bool(YAC_PAK_TRACE_CONFIG_ENV, 0, pak->comm);
-
-  {
-    struct timespec ts;
-    clock_gettime(CLOCK_REALTIME, &ts);
-    pak->trace_init_wtime = MPI_Wtime();
-    pak->trace_init_epoch = (double)ts.tv_sec + ts.tv_nsec * 1e-9;
-  }
-
-  return 0;
-}
 
 int yac_pak_trace_is_enabled(struct yac_pak const * pak) {
  return pak && pak->trace_enabled;

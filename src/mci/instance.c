@@ -1466,16 +1466,11 @@ struct yac_instance * yac_instance_new(MPI_Comm yac_comm) {
 
   instance->phase = INSTANCE_DEFINITION;
 
-  // initialize the PAK (Performance Analysis Kit) if tracing is enabled
-  if (yac_getenv_bool("YAC_PAK_TRACE", 0, instance->comm)) {
-    instance->pak = yac_pak_new(instance->comm);
-    yac_pak_enable_trace(instance->pak, 0);
-    yac_pak_trace_record(
-      instance->pak, "yac_init", NULL, NULL,
-      YAC_PAK_EVENT_TYPE_INIT, tstart, MPI_Wtime());
-  } else {
-    instance->pak = NULL;
-  }
+  // initialize the PAK (Performance Analysis Kit)
+  instance->pak = yac_pak_new(instance->comm, 0);
+  yac_pak_trace_record(
+    instance->pak, "yac_init", NULL, NULL,
+    YAC_PAK_EVENT_TYPE_INIT, tstart, MPI_Wtime());
 
   // in case YAC PAK requires to write the configuration to a file,
   // set up the output file for the configuration

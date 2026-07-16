@@ -94,8 +94,7 @@ static void utest_multirank_basic(int rank) {
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_DIR", "tracing_basic_traces", 1);
 
-  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD);
-  yac_pak_enable_trace(pak, 64);
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 64);
 
   int const n_events = 2 * rank + 2;
   for (int i = 0; i < n_events; i++) {
@@ -156,8 +155,7 @@ static void utest_autodir(int rank) {
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   unsetenv("YAC_PAK_TRACE_DIR");
 
-  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD);
-  yac_pak_enable_trace(pak, 16);
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
 
   int h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
@@ -200,8 +198,7 @@ static void utest_stride(int rank) {
   setenv("YAC_PAK_TRACE_STRIDE", "2", 1);
   setenv("YAC_PAK_TRACE_DIR", "tracing_stride_traces", 1);
 
-  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD);
-  yac_pak_enable_trace(pak, 16);
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
 
   int h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
@@ -238,8 +235,7 @@ static void utest_stride_cap(int rank) {
   setenv("YAC_PAK_TRACE_STRIDE", "100", 1);
   setenv("YAC_PAK_TRACE_DIR", "tracing_stridecap_traces", 1);
 
-  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD);
-  yac_pak_enable_trace(pak, 16);
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
 
   int h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
@@ -275,8 +271,7 @@ static void utest_setup_events(int rank) {
   setenv("YAC_PAK_TRACE_SETUP", "1", 1);
   setenv("YAC_PAK_TRACE_DIR", "tracing_setup_traces", 1);
 
-  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD);
-  yac_pak_enable_trace(pak, 64);
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 64);
 
   double const t0 = MPI_Wtime();
   double const t1 = MPI_Wtime();
@@ -310,8 +305,7 @@ static void utest_setup_events(int rank) {
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_DIR", "tracing_setup_off_traces", 1);
 
-  pak = yac_pak_new(MPI_COMM_WORLD);
-  yac_pak_enable_trace(pak, 64);
+  pak = yac_pak_new(MPI_COMM_WORLD, 64);
 
   double const t2 = MPI_Wtime();
   double const t3 = MPI_Wtime();
@@ -349,8 +343,7 @@ static void utest_flush_time_off(int rank) {
   setenv("YAC_PAK_TRACE_FLUSH_TIME", "0", 1);
   setenv("YAC_PAK_TRACE_DIR", "tracing_flushtime_traces", 1);
 
-  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD);
-  yac_pak_enable_trace(pak, 16);
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
 
   int h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
@@ -384,8 +377,7 @@ static void utest_open_event_growth(int rank) {
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_DIR", "tracing_opengrowth_traces", 1);
 
-  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD);
-  yac_pak_enable_trace(pak, 256);
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 256);
 
   int handles[33];
   for (int i = 0; i < 33; i++) {

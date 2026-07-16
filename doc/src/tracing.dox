@@ -192,9 +192,9 @@ The following functions are used internally by the MCI layer. They are only
 relevant for users who embed YAC PAK without the MCI (e.g., in custom
 tooling).
 
-- \ref yac_pak_new() - Allocate a new YAC PAK instance for a given communicator
+- \ref yac_pak_new() - Allocate and initialise a new YAC PAK instance
+  (returns \c NULL unless \c YAC_PAK_TRACE=1)
 - \ref yac_pak_delete() - Destroy YAC PAK instance (auto-flushes pending traces unless `YAC_PAK_TRACE_AUTOFLUSH=0`)
-- \ref yac_pak_enable_trace() - Enable event tracing (reads env vars)
 - \ref yac_pak_trace_is_enabled() / \ref yac_pak_setup_trace_is_enabled() - Query tracing status
 - \ref yac_pak_trace_start_ex() / \ref yac_pak_trace_start_setup() / \ref yac_pak_trace_stop() - Record traces events
 - \ref yac_pak_flush_trace() - Explicitly write buffered traces to disk

@@ -62,11 +62,14 @@ typedef enum {
  * Allocates and initialises the performance analysis infrastructure.
  *
  * \param[in] comm MPI communicator to use (must not be MPI_COMM_NULL)
- * \returns Pointer to the new object, or NULL on error
+ * \param[in] capacity Event buffer capacity (if > 0, overrides
+ *                     YAC_PAK_TRACE_CAPACITY environment variable)
+ * \returns Pointer to the new object, or NULL if tracing is disabled
  *
  * \note This is collective on the provided communicator
+ * \note Returns \c NULL unless \c YAC_PAK_TRACE=1
  */
-struct yac_pak * yac_pak_new(MPI_Comm comm);
+struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity);
 
 /**
  * \brief Destroy a YAC PAK object
@@ -166,23 +169,6 @@ int yac_pak_report(struct yac_pak * pak, FILE * out);
  * - `analyze_traces.py`: Generate statistics and summaries
  * - `plot_trace_timeline.py`: Visualize event timelines
  */
-
-/**
- * \brief Enable event tracing
- *
- * Enables tracing and allocates event buffers based on environment variables.
- * Must be called after yac_pak_new().
- *
- * \param[in] pak      YAC PAK object (no-op if NULL)
- * \param[in] capacity Event buffer capacity (if > 0, overrides
- *                     YAC_PAK_TRACE_CAPACITY environment variable)
- * \returns 0 on success, -1 on error or if pak is NULL
- *
- * \note Collective operation, sets up output directory on all ranks
- * \note Reads YAC_PAK_TRACE, YAC_PAK_TRACE_LEVEL and other environment
- *       variables
- */
-int yac_pak_enable_trace(struct yac_pak * pak, int capacity);
 
 /**
  * \brief Query tracing status
@@ -352,7 +338,7 @@ int yac_pak_is_write_config_enabled(struct yac_pak const * pak);
  * \brief Return the trace output directory path.
  *
  * Returns a pointer to the output directory string set up during
- * yac_pak_enable_trace().  The pointer is valid for the lifetime of the
+ * yac_pak_new(). The pointer is valid for the lifetime of the
  * \c yac_pak object.
  *
  * \param[in] pak YAC PAK object (returns NULL if NULL)
