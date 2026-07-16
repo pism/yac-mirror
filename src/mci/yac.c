@@ -386,25 +386,6 @@ static void trace_coupling_stop(int field_id, int h_pak_trace) {
   yac_pak_trace_stop(pak, h_pak_trace);
 }
 
-/** Start a setup-phase trace event for the given instance. */
-static int trace_setup_start(
-  int yac_instance_id, char const *caller, yac_pak_event_type_t type) {
-  struct yac_instance *instance =
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
-  struct yac_pak *pak = yac_instance_get_pak(instance);
-  return yac_pak_setup_trace_is_enabled(pak)
-    ? yac_pak_trace_start_setup(pak, caller, type) : -1;
-}
-
-/** Stop a setup-phase trace event started by trace_setup_start. */
-static void trace_setup_stop(int yac_instance_id, int h_pak_trace) {
-  if (h_pak_trace < 0) return;
-  struct yac_instance *instance =
-    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
-  struct yac_pak *pak = yac_instance_get_pak(instance);
-  yac_pak_trace_stop(pak, h_pak_trace);
-}
-
 /* ---------------------------------------------------------------------- */
 
 /**
@@ -1012,9 +993,6 @@ static void cleanup() {
 
 void yac_cfinalize_instance(int yac_instance_id) {
 
-  /* Trace will be closed automatically inside yac_ccleanup_instance */
-trace_setup_start(yac_instance_id, "yac_finalize", YAC_PAK_EVENT_TYPE_FINALIZE);
-
   yac_ccleanup_instance_(yac_instance_id);
 
   /* cleanup close MPI */
@@ -1023,10 +1001,6 @@ trace_setup_start(yac_instance_id, "yac_finalize", YAC_PAK_EVENT_TYPE_FINALIZE);
 }
 
 void yac_cfinalize () {
-
-  /* Trace will be closed automatically inside yac_ccleanup_instance */
-  if (default_instance_id_defined())
-    trace_setup_start(default_instance_id, "yac_finalize", YAC_PAK_EVENT_TYPE_FINALIZE);
 
   if (default_instance_id_defined())
     yac_ccleanup_instance_(default_instance_id);
@@ -1321,10 +1295,6 @@ void yac_cdef_comps_instance(
   // Registers all provided components as preliminary forward declarations.
   // Will cause an error if a component with the same name and instance has
   // already been defined (except for preliminary definitions).
-  char const *const label =
-    (num_comps > 0 && comp_names[0]) ? comp_names[0] : "yac_def_comp";
-  int const h_pak_trace =
-    trace_setup_start(yac_instance_id, label, YAC_PAK_EVENT_TYPE_DEF_COMP);
   for(int i = 0; i < num_comps; ++i) {
     yac_cpredef_comp_instance(yac_instance_id, comp_names[i], comp_ids + i);
   }
@@ -1350,7 +1320,6 @@ void yac_cdef_comps_instance(
   yac_instance_def_components(instance, all_comp_names, comp_counter);
 
   free(all_comp_names);
-  trace_setup_stop(yac_instance_id, h_pak_trace);
 }
 
 void yac_cdef_comps (
@@ -4920,11 +4889,8 @@ void yac_cexchange_raw ( int const send_field_id,
 /* ---------------------------------------------------------------------- */
 
 void yac_csync_def_instance ( int yac_instance_id ){
-  int const h_pak_trace =
-    trace_setup_start(yac_instance_id, "yac_sync_def", YAC_PAK_EVENT_TYPE_SYNC_DEF);
   yac_instance_sync_def(
     yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id"));
-  trace_setup_stop(yac_instance_id, h_pak_trace);
 }
 
 void yac_csync_def ( void ){
@@ -5005,11 +4971,7 @@ void yac_cenddef_instance(int yac_instance_id) {
     }
   }
 
-
-  int const h_pak_trace =
-    trace_setup_start(yac_instance_id, "yac_enddef", YAC_PAK_EVENT_TYPE_ENDDEF);
   yac_instance_setup(instance, basic_grids, num_basic_grids);
-  trace_setup_stop(yac_instance_id, h_pak_trace);
 
   free(basic_grids);
 }

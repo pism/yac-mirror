@@ -80,6 +80,16 @@ static const char * yac_instance_phase_str[] =
       yac_instance_phase_str[(ref_max_phase_)]); \
   }
 
+#define YAC_PAK_TRACE_SETUP_START(CALLER, TYPE) \
+  { \
+    int h_pak_trace = \
+      yac_pak_setup_trace_is_enabled(instance->pak) ? \
+        yac_pak_trace_start_setup(instance->pak, CALLER, TYPE) : -1;
+
+#define YAC_PAK_TRACE_SETUP_STOP() \
+    yac_pak_trace_stop(instance->pak, h_pak_trace); \
+  }
+
 struct yac_instance {
   /// Coupling configuration data of this YAC instance
   struct yac_couple_config * couple_config;
@@ -1323,10 +1333,14 @@ static void generate_interpolations(
 
 void yac_instance_sync_def(struct yac_instance * instance) {
   CHECK_PHASE(INSTANCE_DEFINITION_COMP, INSTANCE_DEFINITION_SYNC);
+  YAC_PAK_TRACE_SETUP_START("yac_sync_def", YAC_PAK_EVENT_TYPE_SYNC_DEF);
   YAC_ASSERT(instance->comp_config, "no components have been defined");
+
   yac_couple_config_sync(
     instance->couple_config, instance->comm,
     YAC_INSTANCE_CONFIG_OUTPUT_REF_SYNC);
+
+  YAC_PAK_TRACE_SETUP_STOP()
 }
 
 void yac_instance_sync_def_comps(
@@ -1353,6 +1367,8 @@ void yac_instance_sync_def_comps(
 void yac_instance_setup(
   struct yac_instance * instance, struct yac_basic_grid ** grids,
   size_t num_grids) {
+
+  YAC_PAK_TRACE_SETUP_START("yac_enddef", YAC_PAK_EVENT_TYPE_ENDDEF);
 
   // if definitions have not yet been synced
   int requires_def_sync = (instance->phase == INSTANCE_DEFINITION_COMP);
@@ -1382,6 +1398,8 @@ void yac_instance_setup(
   write_grids_to_file(instance, grids, num_grids);
 
   generate_interpolations(instance, grids, num_grids);
+
+  YAC_PAK_TRACE_SETUP_STOP()
 }
 
 char * yac_instance_setup_and_emit_config(
@@ -1460,6 +1478,12 @@ void yac_instance_dummy_new(MPI_Comm comm) {
 void yac_instance_delete(struct yac_instance * instance) {
 
   if (instance == NULL) return;
+
+  /* Trace will be closed automatically inside yac_ccleanup_instance */
+  if (yac_pak_setup_trace_is_enabled(instance->pak)) {
+    yac_pak_trace_start_setup(
+      instance->pak, "yac_finalize", YAC_PAK_EVENT_TYPE_FINALIZE);
+  }
 
   yac_pak_delete(instance->pak);
   instance->pak = NULL;
@@ -1563,6 +1587,10 @@ void yac_instance_def_components(
   char const ** comp_names, size_t num_comps) {
   CHECK_PHASE(INSTANCE_DEFINITION, INSTANCE_DEFINITION_COMP);
 
+  YAC_PAK_TRACE_SETUP_START(
+    (num_comps > 0 && comp_names[0]) ? comp_names[0] : "yac_def_comp",
+    YAC_PAK_EVENT_TYPE_DEF_COMP)
+
   YAC_ASSERT(!instance->comp_config, "components have already been defined")
 
   // add components to coupling configuration
@@ -1577,6 +1605,8 @@ void yac_instance_def_components(
   instance->comp_config =
     yac_component_config_new(
       instance->couple_config, comp_names, num_comps, instance->comm);
+
+  YAC_PAK_TRACE_SETUP_STOP()
 }
 
 int yac_instance_components_are_defined(
