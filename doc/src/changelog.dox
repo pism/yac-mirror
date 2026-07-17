@@ -7,6 +7,12 @@
 
 \tableofcontents
 
+\section develop Development
+
+- Adds CMake option `YAC_EXTERNAL_MTIME` which allows using an external mtime
+  installation instead of the bundled one.
+  ([merge request 617](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/617))
+
 \section version_3_19_0 Version 3.19.0 (Jul 2026)
 
 - adds support for ISO8601 strings with `+00:00` suffix.

@@ -78,6 +78,11 @@ set_property(
   CACHE YAC_LAPACK_INTERFACE PROPERTY STRINGS "bundled-clapack" "system"
 )
 
+set(YAC_EXTERNAL_MTIME
+    OFF
+    CACHE BOOL "calls find_package mtime instead of using internal mtime."
+)
+
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH
     ON
     CACHE BOOL "Add paths to linker search and installed rpath."
@@ -216,7 +221,12 @@ endif()
 
 if(YAC_ENABLE_MCI)
   find_package(libfyaml REQUIRED)
-  add_subdirectory(mtime)
+  if(YAC_EXTERNAL_MTIME)
+    find_package(mtime REQUIRED)
+  else()
+    add_subdirectory(mtime)
+    add_library(mtime::mtime_c ALIAS yac_mtime)
+  endif()
   set(ENABLE_MCI_FALSE "#")
 endif()
 

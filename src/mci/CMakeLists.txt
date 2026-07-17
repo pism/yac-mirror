@@ -35,7 +35,7 @@ target_include_directories(
 
 target_link_libraries(
   yac_mci
-  PRIVATE yac_core yac_pak yac_utils yac_mtime libfyaml::libfyaml
+  PRIVATE yac_core yac_pak yac_utils mtime::mtime_c libfyaml::libfyaml
   PUBLIC MPI::MPI_C m
 )
 

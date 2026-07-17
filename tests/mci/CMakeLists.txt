@@ -122,7 +122,7 @@ yac_add_test(
   LINK MPI::MPI_Fortran
   MPI_PROCS 4
 )
-yac_add_test(NAME "test_events" LINK yac_mtime)
+yac_add_test(NAME "test_events" LINK mtime::mtime_c)
 yac_add_test(
   NAME "test_init_comm_final"
   LINK MPI::MPI_Fortran
@@ -131,12 +131,12 @@ yac_add_test(
 yac_add_test(NAME "test_init_final" LINK MPI::MPI_Fortran)
 yac_add_test(
   NAME "test_instance_parallel2"
-  LINK yac_mtime
+  LINK mtime::mtime_c
   MPI_PROCS 9
 )
 yac_add_test(
   NAME "test_instance_parallel3"
-  LINK yaxt::yaxt_c yac_mtime
+  LINK yaxt::yaxt_c mtime::mtime_c
   MPI_PROCS 9
 )
 yac_add_test(
@@ -146,7 +146,7 @@ yac_add_test(
 )
 yac_add_test(
   NAME "test_instance_parallel5"
-  LINK yac_mtime
+  LINK mtime::mtime_c
   MPI_PROCS 4
 )
 yac_add_test(
@@ -187,7 +187,7 @@ endif()
 
 yac_add_test(
   NAME "test_instance_parallel1"
-  LINK yaxt::yaxt_c tests_file_common yac_mtime
+  LINK yaxt::yaxt_c tests_file_common mtime::mtime_c
   MPI_PROCS 3
 )
 

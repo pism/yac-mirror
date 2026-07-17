@@ -152,9 +152,17 @@ endif()
 
 # mtime flags (internal library) - always use -L since it's our own library
 if(YAC_ENABLE_MCI)
-  set(YAC_MTIME_PKGCONF_CLIBS "-L\${libdir} -lyac_mtime")
+  if(YAC_EXTERNAL_MTIME)
+    get_target_lib_info(
+      mtime::mtime_c YAC_MTIME_PKGCONF_CFLAGS YAC_MTIME_PKGCONF_CLIBS "mtime"
+    )
+  else()
+    set(MTIME_CLIBS "-L\${libdir} -lyac_mtime")
+    set(MTIME_CFLAGS "")
+  endif()
 else()
-  set(YAC_MTIME_PKGCONF_CLIBS "")
+  set(MTIME_CLIBS "")
+  set(MTIME_CFLAGS "")
 endif()
 
 # Additional linker flags and libraries
