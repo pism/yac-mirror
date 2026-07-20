@@ -17,6 +17,7 @@ set(yac_core_h_headers
     grids/dist_grid.h
     interpolation/interp_grid.h
     point_selection.h
+    instrument.h
     interpolation/methods/interp_method.h
     interpolation/methods/interp_method_avg.h
     interpolation/methods/interp_method_check.h
@@ -86,6 +87,7 @@ add_library(
   grids/grid_reg2d_common.h
   grids/grid_reg2d_rot.c
   grids/grid_unstruct.c
+  instrument.c
   interpolation/interp_grid.c
   interpolation/interp_stack_config.c
   interpolation/interp_weights.c

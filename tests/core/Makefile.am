@@ -18,6 +18,7 @@ test_PROGRAMS_ = \
     test_gcxgc.x \
     test_gcxlatc.x \
     test_geometry.x \
+    test_instrument.x \
     test_interval_tree.x \
     test_io_utils.x \
     test_lapack.x \

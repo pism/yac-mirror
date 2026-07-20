@@ -111,6 +111,26 @@ PROGRAM main
     END SUBROUTINE C_UNLINK
   END INTERFACE
 
+  ! counters/results filled in by the instrumentation callbacks below,
+  ! passed to yac_instrument_set_callbacks_c as user_data
+  TYPE, BIND(C) :: instr_test_ctx_t
+    INTEGER(kind=c_int) :: create_calls
+    INTEGER(kind=c_int) :: start_calls
+    INTEGER(kind=c_int) :: stop_calls
+    INTEGER(kind=c_int) :: destroy_calls
+    INTEGER(kind=c_int) :: last_start_depth
+    INTEGER(kind=c_int) :: last_stop_depth
+    INTEGER(kind=c_int) :: bad_handle_count
+  END TYPE instr_test_ctx_t
+
+  TYPE(instr_test_ctx_t), TARGET :: instr_ctx
+  ! dummy region handle: always returned by test_instrument_create_cb, so
+  ! the start/stop/destroy callbacks can verify they receive the same
+  ! handle back
+  INTEGER(kind=c_int), TARGET    :: instr_handle_dummy
+  CHARACTER(len=:), ALLOCATABLE  :: instr_name
+  INTEGER(kind=c_int)            :: instr_start_calls_global
+
   ! ===================================================================
 
   CALL start_test('fortran_api')
@@ -119,6 +139,29 @@ PROGRAM main
   CALL yac_yaxt_init_c(MPI_COMM_WORLD)
 
   CALL test(yac_mpi_is_initialised_c() /= 0_c_int)
+
+  ! --- region instrumentation: name lookup + callback registration ---
+
+  instr_name = &
+    yac_instrument_region_name_c(INT(YAC_INSTR_COMPUTE_TGT_FIELD, c_int))
+  CALL test(instr_name == "compute_tgt_field")
+
+  instr_ctx%create_calls     = 0_c_int
+  instr_ctx%start_calls      = 0_c_int
+  instr_ctx%stop_calls       = 0_c_int
+  instr_ctx%destroy_calls    = 0_c_int
+  instr_ctx%last_start_depth = -1_c_int
+  instr_ctx%last_stop_depth  = -1_c_int
+  instr_ctx%bad_handle_count = 0_c_int
+
+  ! registered before any grid/interpolation setup below, so every
+  ! subsequent interpolation execution is instrumented
+  CALL yac_instrument_set_callbacks_c( &
+    c_funloc(test_instrument_create_cb), &
+    c_funloc(test_instrument_start_cb), &
+    c_funloc(test_instrument_stop_cb), &
+    c_funloc(test_instrument_destroy_cb), &
+    c_loc(instr_ctx))
 
   ! empty grids
   basic_grid_empty = &
@@ -779,6 +822,33 @@ PROGRAM main
     CALL yac_interp_method_config_delete_c(method_config)
   END BLOCK
 
+  ! --- region instrumentation: verify the callbacks registered above
+  ! actually fired during the interpolation executions further up, and
+  ! that clearing callbacks destroys every resolved region's handle ---
+  !
+  ! Per-rank call counts depend on the domain decomposition (a rank may end
+  ! up with no local interpolation work at all), so only invariants that
+  ! must hold regardless of whether this particular rank did any work are
+  ! checked per-rank; whether instrumentation fired *somewhere* is checked
+  ! via a global reduction across all ranks.
+
+  CALL test(instr_ctx%start_calls == instr_ctx%stop_calls)
+  CALL test(instr_ctx%bad_handle_count == 0_c_int)
+  CALL test(instr_ctx%destroy_calls == 0_c_int)
+  IF (instr_ctx%start_calls > 0_c_int) &
+    CALL test(instr_ctx%last_start_depth >= 0_c_int)
+  IF (instr_ctx%stop_calls > 0_c_int) &
+    CALL test(instr_ctx%last_stop_depth >= 0_c_int)
+
+  CALL MPI_Allreduce( &
+    instr_ctx%start_calls, instr_start_calls_global, 1, MPI_INTEGER, &
+    MPI_SUM, MPI_COMM_WORLD, ierror)
+  CALL test(instr_start_calls_global > 0)
+
+  CALL yac_instrument_clear_callbacks_c()
+
+  CALL test(instr_ctx%destroy_calls == instr_ctx%create_calls)
+
   CALL yac_mpi_cleanup_c()
   CALL yac_mpi_finalize_c()
 
@@ -818,5 +888,79 @@ CONTAINS
     do_search_call_count = do_search_call_count + 1
 
   END SUBROUTINE
+
+  FUNCTION test_instrument_create_cb(id, user_data) BIND(C) RESULT(handle)
+
+    INTEGER(kind=c_int), VALUE :: id
+    TYPE(c_ptr), VALUE         :: user_data
+    TYPE(c_ptr)                :: handle
+
+    TYPE(instr_test_ctx_t), POINTER :: ctx
+
+    NOP(id)
+
+    CALL c_f_pointer(user_data, ctx)
+    ctx%create_calls = ctx%create_calls + 1
+
+    handle = c_loc(instr_handle_dummy)
+
+  END FUNCTION test_instrument_create_cb
+
+  SUBROUTINE test_instrument_start_cb( &
+    id, region_handle, depth, user_data) BIND(C)
+
+    INTEGER(kind=c_int), VALUE :: id
+    TYPE(c_ptr), VALUE         :: region_handle
+    INTEGER(kind=c_int), VALUE :: depth
+    TYPE(c_ptr), VALUE         :: user_data
+
+    TYPE(instr_test_ctx_t), POINTER :: ctx
+
+    NOP(id)
+
+    CALL c_f_pointer(user_data, ctx)
+    ctx%start_calls = ctx%start_calls + 1
+    ctx%last_start_depth = depth
+    IF (.NOT. c_associated(region_handle, c_loc(instr_handle_dummy))) &
+      ctx%bad_handle_count = ctx%bad_handle_count + 1
+
+  END SUBROUTINE test_instrument_start_cb
+
+  SUBROUTINE test_instrument_stop_cb( &
+    id, region_handle, depth, user_data) BIND(C)
+
+    INTEGER(kind=c_int), VALUE :: id
+    TYPE(c_ptr), VALUE         :: region_handle
+    INTEGER(kind=c_int), VALUE :: depth
+    TYPE(c_ptr), VALUE         :: user_data
+
+    TYPE(instr_test_ctx_t), POINTER :: ctx
+
+    NOP(id)
+
+    CALL c_f_pointer(user_data, ctx)
+    ctx%stop_calls = ctx%stop_calls + 1
+    ctx%last_stop_depth = depth
+    IF (.NOT. c_associated(region_handle, c_loc(instr_handle_dummy))) &
+      ctx%bad_handle_count = ctx%bad_handle_count + 1
+
+  END SUBROUTINE test_instrument_stop_cb
+
+  SUBROUTINE test_instrument_destroy_cb(id, region_handle, user_data) BIND(C)
+
+    INTEGER(kind=c_int), VALUE :: id
+    TYPE(c_ptr), VALUE         :: region_handle
+    TYPE(c_ptr), VALUE         :: user_data
+
+    TYPE(instr_test_ctx_t), POINTER :: ctx
+
+    NOP(id)
+
+    CALL c_f_pointer(user_data, ctx)
+    ctx%destroy_calls = ctx%destroy_calls + 1
+    IF (.NOT. c_associated(region_handle, c_loc(instr_handle_dummy))) &
+      ctx%bad_handle_count = ctx%bad_handle_count + 1
+
+  END SUBROUTINE test_instrument_destroy_cb
 
 END PROGRAM main

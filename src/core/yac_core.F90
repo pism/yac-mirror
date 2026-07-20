@@ -109,6 +109,16 @@ module yac_core
                                                    !! following interpolation methods
   end enum
 
+  !----------------------------
+  ! Instrumentation region IDs
+  ! (have to match the C enum in instrument.h)
+  !----------------------------
+
+  enum, bind(c)
+     enumerator :: YAC_INSTR_COMPUTE_TGT_FIELD        = 0
+     enumerator :: YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT = 1
+  end enum
+
   !------------------------------------
   ! Interpolation method default values
   !------------------------------------
@@ -1599,6 +1609,33 @@ module yac_core
 
   end interface
 
+  !------------------------------------
+  ! Setting of callback routines for
+  ! region instrumentation
+  !------------------------------------
+
+  interface
+
+     subroutine yac_instrument_set_callbacks_c ( &
+       create_cb, start_cb, stop_cb, destroy_cb, user_data ) &
+       bind ( c, name='yac_instrument_set_callbacks' )
+
+       use, intrinsic :: iso_c_binding, only : c_funptr, c_ptr
+
+       type(c_funptr), value :: create_cb  !< [IN] region create callback (may be c_null_funptr)
+       type(c_funptr), value :: start_cb   !< [IN] region start callback (may be c_null_funptr)
+       type(c_funptr), value :: stop_cb    !< [IN] region stop callback (may be c_null_funptr)
+       type(c_funptr), value :: destroy_cb !< [IN] region destroy callback (may be c_null_funptr)
+       type(c_ptr), value    :: user_data  !< [IN] user data passed to all callbacks
+
+     end subroutine yac_instrument_set_callbacks_c
+
+     subroutine yac_instrument_clear_callbacks_c () &
+       bind ( c, name='yac_instrument_clear_callbacks' )
+     end subroutine yac_instrument_clear_callbacks_c
+
+  end interface
+
 contains
 
   !----------------------------------
@@ -1683,5 +1720,51 @@ contains
     end do
 
   end function yac_get_core_version_c
+
+  !----------------------------------------
+  ! Instrumentation region name query
+  !----------------------------------------
+
+  function yac_instrument_region_name_c (id) result (region_name)
+
+    use, intrinsic :: iso_c_binding, only : c_int, c_ptr, c_char, &
+        c_f_pointer, c_size_t
+
+    implicit none
+
+    integer(kind=c_int), value :: id !< [IN] instrumentation region ID
+
+    interface
+      function yac_instrument_region_name_c_ (id) &
+        bind ( c, name='yac_instrument_region_name_f2c' ) &
+        result(region_name)
+        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+        integer(kind=c_int), value :: id
+        type(c_ptr) :: region_name
+      end function yac_instrument_region_name_c_
+    end interface
+
+    interface
+      function strlen_c(str_ptr) bind ( C, name = "strlen" ) result(len)
+        use, intrinsic :: iso_c_binding
+        type(c_ptr), value      :: str_ptr
+        integer(kind=c_size_t)  :: len
+      end function strlen_c
+    end interface
+
+    type(c_ptr)                    :: c_string_ptr
+    character(len=:), allocatable  :: region_name
+    character(kind=c_char), dimension(:), pointer :: chars
+    integer(kind=c_size_t)         :: i, slen
+
+    c_string_ptr = yac_instrument_region_name_c_(id)
+    slen = strlen_c(c_string_ptr)
+    call c_f_pointer(c_string_ptr, chars, [ slen ])
+    allocate(character(len=slen) :: region_name)
+    do i = 1, slen
+      region_name(i:i) = chars(i)
+    end do
+
+  end function yac_instrument_region_name_c
 
 end module yac_core

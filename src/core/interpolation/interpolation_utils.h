@@ -13,6 +13,7 @@
 #include "ppm/ppm_xfuncs.h"
 #include "interpolation/interpolation_internal.h"
 #include "interpolation/interp_grid_internal.h"
+#include "instrument_internal.h"
 
 /**
  * \file interpolation_utils.h
@@ -593,11 +594,16 @@ static inline void compute_tgt_field_stencil(
   double frac_mask_fallback_value,
   double scale_factor, double scale_summand) {
 
-  // return if there is nothing to do
-  if (tgt_count == 0) return;
+  YAC_INSTRUMENT_START(YAC_INSTR_COMPUTE_TGT_FIELD);
 
-  // Generate code for target field computation
-  COMPUTE_FIELD(COMPUTE_FIELD_STENCIL_FRAC, COMPUTE_FIELD_STENCIL_NOFRAC)
+  // return if there is work to do
+  if (tgt_count != 0) {
+
+    // Generate code for target field computation
+    COMPUTE_FIELD(COMPUTE_FIELD_STENCIL_FRAC, COMPUTE_FIELD_STENCIL_NOFRAC)
+  }
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_COMPUTE_TGT_FIELD);
 }
 
 /**
@@ -657,8 +663,12 @@ static inline void compute_tgt_field_direct(
   double frac_mask_fallback_value,
   double scale_factor, double scale_summand)  {
 
+  YAC_INSTRUMENT_START(YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT);
+
   // Generate code for target field computation
   COMPUTE_FIELD(COMPUTE_FIELD_DIRECT_FRAC, COMPUTE_FIELD_DIRECT_NOFRAC)
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT);
 }
 
 // Cleanup target field computation macros to avoid pollution of the

@@ -39,6 +39,9 @@ libyac_core_a_SOURCES = \
     field_data_set.c \
     field_data_set.h \
     geometry.h \
+    instrument.c \
+    instrument.h \
+    instrument_internal.h \
     intersection.c \
     interval_tree.c \
     interval_tree.h \
@@ -114,6 +117,7 @@ yac_core_h_headers = \
     grids/dist_grid.h \
     interpolation/interp_grid.h \
     point_selection.h \
+    instrument.h \
     interpolation/methods/interp_method.h \
     interpolation/methods/interp_method_avg.h \
     interpolation/methods/interp_method_check.h \
