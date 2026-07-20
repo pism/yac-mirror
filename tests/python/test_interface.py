@@ -111,8 +111,7 @@ points1 = grid1.def_points(
     yac.Location.CELL, [-0.5, 0.5], [-0.5, 0.5], name="points_grid1")
 assert (
     points1.points_id ==
-    yac_instance.get_points_id(grid1.grid_id, yac.Location.CELL,
-                               "points_grid1")
+    grid1.get_points_(yac.Location.CELL, "points_grid1")
 )
 assert points1.size == grid1.nbr_cells
 points1.set_mask([True] * 4)
