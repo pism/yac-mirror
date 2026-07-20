@@ -9,6 +9,19 @@
 
 \section develop Development
 
+- Reworks the Python name-based getters to return wrapper objects instead of
+  raw IDs. `yac.YAC.get_component_id`, `yac.YAC.get_grid_id`,
+  `yac.YAC.get_points_id` and `yac.YAC.get_mask_id` are replaced by:
+  - user interface:
+    - associated Python interfaces:\n
+      \ref yac.YAC.get_component (returns a \ref yac.Component) \n
+      \ref yac.YAC.get_grid (returns a \ref yac.Grid) \n
+      \ref yac.YAC.get_field (returns a \ref yac.Field) \n
+      \ref yac.Grid.get_points (returns a \ref yac.Points) \n
+      \ref yac.Grid.get_mask (returns a \ref yac.Mask)
+
+  `get_points` and `get_mask` are now methods of \ref yac.Grid and take only
+  the location and name. The C and Fortran interfaces are unchanged.
 - Adds CMake option `YAC_EXTERNAL_MTIME` which allows using an external mtime
   installation instead of the bundled one.
   ([merge request 617](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/617))
@@ -221,10 +234,11 @@
       \ref yac::yac_fget_mask_id \n
       \ref yac::yac_fget_points_id
     - associated Python interfaces: \n
-      \ref yac.YAC.get_component_id \n
-      \ref yac.YAC.get_grid_id \n
-      \ref yac.YAC.get_mask_id \n
-      \ref yac.YAC.get_points_id
+      `yac.YAC.get_component_id` \n
+      `yac.YAC.get_grid_id` \n
+      `yac.YAC.get_mask_id` \n
+      `yac.YAC.get_points_id` \n
+      (renamed/reworked into object getters, see \ref develop)
 
 \section version_3_16_0 Version 3.16.0 (May 2026)
 

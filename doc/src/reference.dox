@@ -689,7 +689,7 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac::yac_fget_comp_id "yac_fget_comp_id (*)"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac.YAC.get_component_id
+        <li> \ref yac.YAC.get_component
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -699,7 +699,7 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac::yac_fget_grid_id "yac_fget_grid_id"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac.YAC.get_grid_id
+        <li> \ref yac.YAC.get_grid
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -709,7 +709,7 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac::yac_fget_points_id "yac_fget_points_id"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac.YAC.get_points_id
+        <li> \ref yac.Grid.get_points
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -719,7 +719,7 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac::yac_fget_mask_id "yac_fget_mask_id"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
-        <li> \ref yac.YAC.get_mask_id
+        <li> \ref yac.Grid.get_mask
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
@@ -762,6 +762,7 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
       <li> \ref yac.YAC.get_field_id
+        <li> \ref yac.YAC.get_field
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">

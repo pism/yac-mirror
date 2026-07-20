@@ -748,10 +748,10 @@ and masks, the grid ID and location), they return the corresponding ID.
   \endcode
 - <b class="tab-title">Python</b>
   \code{.py}
-    comp_id   = yac.get_component_id("atm")
-    grid_id   = yac.get_grid_id("atm_grid")
-    points_id = yac.get_points_id(grid_id, Location.CELL, "cell_centers")
-    mask_id   = yac.get_mask_id (grid_id, Location.CELL, "ocean mask")
+    comp   = yac.get_component("atm")
+    grid   = yac.get_grid("atm_grid")
+    points = grid.get_points(Location.CELL, "cell_centers")
+    mask   = grid.get_mask(Location.CELL, "ocean mask")
   \endcode
 
 </div>
