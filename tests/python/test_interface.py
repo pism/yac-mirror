@@ -79,7 +79,7 @@ if rank % 2 == 0:
 else:
     comp1, comp3 = yac_instance.def_comps(["comp1", "comp3"])
 
-assert yac_instance.get_component_id("comp1") == comp1.comp_id
+assert yac_instance.get_component("comp1").comp_id == comp1.comp_id
 
 assert yac_instance.start_datetime == "2020-01-01T00:00:00.000"
 assert yac_instance.end_datetime == "2020-01-02T00:00:00.000"
@@ -97,9 +97,9 @@ assert set(yac_instance.component_names) == {"comp1", "comp2", "comp3"}
 # class Grid
 x = np.array([-1., 0., 1.])
 x.setflags(write=0)  # require a const memoryview in Reg2d
-prelim_grid1_id = yac_instance.get_grid_id("grid1")
+prelim_grid1 = yac_instance.get_grid("grid1")
 grid1 = yac.Reg2dGrid("grid1", x, x)
-assert grid1.grid_id == prelim_grid1_id
+assert grid1.grid_id == prelim_grid1.grid_id
 grid1.set_global_index(range(9), yac.Location.CORNER)
 grid1.set_global_index(np.arange(4, dtype=np.intc), yac.Location.CELL)
 print(f"{grid1.compute_grid_cell_areas()=}")
@@ -111,7 +111,7 @@ points1 = grid1.def_points(
     yac.Location.CELL, [-0.5, 0.5], [-0.5, 0.5], name="points_grid1")
 assert (
     points1.points_id ==
-    grid1.get_points_(yac.Location.CELL, "points_grid1")
+    grid1.get_points(yac.Location.CELL, "points_grid1").points_id
 )
 assert points1.size == grid1.nbr_cells
 points1.set_mask([True] * 4)
@@ -126,8 +126,7 @@ grid2 = yac.UnstructuredGrid(
     [0, 1, 2],
     use_ll_edges=False,
 )
-prelim_mask1_id = yac_instance.get_mask_id(grid2.grid_id, yac.Location.CELL,
-                                           "mask1")
+prelim_mask1_id = grid2.get_mask(yac.Location.CELL, "mask1").mask_id
 mask1 = grid2.def_mask(yac.Location.CELL, [True], name="mask1")
 assert mask1.mask_id == prelim_mask1_id
 points2 = grid2.def_points(
