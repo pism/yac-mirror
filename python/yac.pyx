@@ -1389,23 +1389,23 @@ class Grid:
         else:
             raise RuntimeError(f"Unsupported yac_int size: {yac_int_size} bytes")
 
-    def get_points(self, grid : Grid,
+    def get_points(self,
                    location : Location,
                    point_name : str) -> Points:
         """
         @see yac_cget_points_id
         """
-        return Points(yac_cget_points_id(grid.grid_id,
+        return Points(yac_cget_points_id(self.grid_id,
                                          location.value,
                                          point_name.encode()))
 
-    def get_mask(self, grid : Grid,
+    def get_mask(self,
                  location : Location,
-                 mask_name : str):
+                 mask_name : str) -> Mask:
         """
-        @see yac_cget_mask
+        @see yac_cget_mask_id
         """
-        return Mask(yac_cget_mask_id(grid.grid_id,
+        return Mask(yac_cget_mask_id(self.grid_id,
                                      location.value,
                                      mask_name.encode()))
 
