@@ -22,6 +22,7 @@
 
   `get_points` and `get_mask` are now methods of \ref yac.Grid and take only
   the location and name. The C and Fortran interfaces are unchanged.
+  ([merge request 619](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/619))
 - Adds CMake option `YAC_EXTERNAL_MTIME` which allows using an external mtime
   installation instead of the bundled one.
   ([merge request 617](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/617))
