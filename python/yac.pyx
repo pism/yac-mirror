@@ -1031,35 +1031,17 @@ class YAC:
         _logger.debug("enddef")
         yac_cenddef_instance(self.instance_id)
 
-    def get_component_id(self, comp_name : str):
+    def get_component(self, comp_name : str):
         """
         @see yac_cget_comp_id_instance
         """
-        return yac_cget_comp_id_instance(self.instance_id, comp_name.encode())
+        return Component(yac_cget_comp_id_instance(self.instance_id, comp_name.encode()))
 
-    def get_grid_id(self, grid_name : str):
+    def get_grid(self, grid_name : str):
         """
         @see yac_cget_grid_id
         """
-        return yac_cget_grid_id(grid_name.encode())
-
-    def get_points_id(self, grid_id : int, location : Location,
-                      point_name : str):
-        """
-        @see yac_cget_points_id
-        """
-        return yac_cget_points_id(grid_id,
-                                  location.value,
-                                  point_name.encode())
-
-    def get_mask_id(self, grid_id : int, location : Location,
-                    mask_name : str):
-        """
-        @see yac_cget_mask_id
-        """
-        return yac_cget_mask_id(grid_id,
-                                location.value,
-                                mask_name.encode())
+        return Grid(yac_cget_grid_id(grid_name.encode()))
 
     @property
     def component_names(self):
@@ -1127,6 +1109,15 @@ class YAC:
                                            comp_name.encode(),
                                            grid_name.encode(),
                                            field_name.encode())
+
+    def get_field(self, comp_name : str, grid_name : str, field_name : str):
+        """
+        @see yac_cget_field_id
+        """
+        return Field(yac_cget_field_id_instance (self.instance_id,
+                                                 comp_name.encode(),
+                                                 grid_name.encode(),
+                                                 field_name.encode()))
 
     def get_field_timestep(self, comp_name : str, grid_name : str, field_name : str):
         """
@@ -1397,6 +1388,26 @@ class Grid:
                                           location.value, self.grid_id)
         else:
             raise RuntimeError(f"Unsupported yac_int size: {yac_int_size} bytes")
+
+    def get_points(self, grid : Grid,
+                   location : Location,
+                   point_name : str) -> Points:
+        """
+        @see yac_cget_points_id
+        """
+        return Points(yac_cget_points_id(grid.grid_id,
+                                         location.value,
+                                         point_name.encode()))
+
+    def get_mask(self, grid : Grid,
+                 location : Location,
+                 mask_name : str):
+        """
+        @see yac_cget_mask
+        """
+        return Mask(yac_cget_mask_id(grid.grid_id,
+                                     location.value,
+                                     mask_name.encode()))
 
     @property
     def nbr_cells(self):
