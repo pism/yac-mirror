@@ -124,10 +124,6 @@ PROGRAM main
   END TYPE instr_test_ctx_t
 
   TYPE(instr_test_ctx_t), TARGET :: instr_ctx
-  ! dummy region handle: always returned by test_instrument_create_cb, so
-  ! the start/stop/destroy callbacks can verify they receive the same
-  ! handle back
-  INTEGER(kind=c_int), TARGET    :: instr_handle_dummy
   CHARACTER(len=:), ALLOCATABLE  :: instr_name
   INTEGER(kind=c_int)            :: instr_start_calls_global
 
@@ -902,7 +898,12 @@ CONTAINS
     CALL c_f_pointer(user_data, ctx)
     ctx%create_calls = ctx%create_calls + 1
 
-    handle = c_loc(instr_handle_dummy)
+    ! use user_data itself as the dummy region handle: it is a fixed,
+    ! known address, so the start/stop/destroy callbacks can verify they
+    ! receive the same handle back without host-associating a separate
+    ! variable (which would force gfortran to emit a stack trampoline
+    ! for this callback)
+    handle = user_data
 
   END FUNCTION test_instrument_create_cb
 
@@ -921,7 +922,7 @@ CONTAINS
     CALL c_f_pointer(user_data, ctx)
     ctx%start_calls = ctx%start_calls + 1
     ctx%last_start_depth = depth
-    IF (.NOT. c_associated(region_handle, c_loc(instr_handle_dummy))) &
+    IF (.NOT. c_associated(region_handle, user_data)) &
       ctx%bad_handle_count = ctx%bad_handle_count + 1
 
   END SUBROUTINE test_instrument_start_cb
@@ -941,7 +942,7 @@ CONTAINS
     CALL c_f_pointer(user_data, ctx)
     ctx%stop_calls = ctx%stop_calls + 1
     ctx%last_stop_depth = depth
-    IF (.NOT. c_associated(region_handle, c_loc(instr_handle_dummy))) &
+    IF (.NOT. c_associated(region_handle, user_data)) &
       ctx%bad_handle_count = ctx%bad_handle_count + 1
 
   END SUBROUTINE test_instrument_stop_cb
@@ -958,7 +959,7 @@ CONTAINS
 
     CALL c_f_pointer(user_data, ctx)
     ctx%destroy_calls = ctx%destroy_calls + 1
-    IF (.NOT. c_associated(region_handle, c_loc(instr_handle_dummy))) &
+    IF (.NOT. c_associated(region_handle, user_data)) &
       ctx%bad_handle_count = ctx%bad_handle_count + 1
 
   END SUBROUTINE test_instrument_destroy_cb
