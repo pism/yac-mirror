@@ -1391,7 +1391,7 @@ class Grid:
 
     def get_points(self,
                    location : Location,
-                   point_name : str) -> Points:
+                   point_name : str):
         """
         @see yac_cget_points_id
         """
@@ -1401,7 +1401,7 @@ class Grid:
 
     def get_mask(self,
                  location : Location,
-                 mask_name : str) -> Mask:
+                 mask_name : str):
         """
         @see yac_cget_mask_id
         """
