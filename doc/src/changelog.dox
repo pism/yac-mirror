@@ -13,6 +13,20 @@
   installation instead of the bundled one.
   ([merge request 617](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/617))
 
+\subsection core_version_1_2_0 Core-Version 1.2.0
+
+- Adds instrumentation interface to YAC core
+  ([merge request 620](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/620))
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_instrument_set_callbacks \n
+      \ref yac_instrument_clear_callbacks \n
+      \ref yac_instrument_region_name
+    - associated Fortran interfaces: \n
+      \ref yac_core::yac_instrument_set_callbacks_c \n
+      \ref yac_core::yac_instrument_clear_callbacks_c \n
+      \ref yac_core::yac_instrument_region_name_c
+
 \section version_3_19_0 Version 3.19.0 (Jul 2026)
 
 - adds support for ISO8601 strings with `+00:00` suffix.
