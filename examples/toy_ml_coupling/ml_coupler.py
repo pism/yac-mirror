@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 import numpy as np
-from yac import Action, Field, Location, Reg2dGrid, TimeUnit, YAC
+from yac import Action, ExchangeType, Field, Location, Reg2dGrid, TimeUnit, YAC
 
 
 class MLCoupler:
@@ -64,6 +64,18 @@ class MLCoupler:
         return self.temp_field.action != Action.OUT_OF_BOUND
 
     @property
+    def heat_flux_is_coupled(self) -> bool:
+        """
+        Whether heat_flux is actually coupled back to the simulation
+        component. A one-way (training) configuration only couples
+        temperature, in which case heat_flux's role is
+        ExchangeType.NONE instead of ExchangeType.SOURCE.
+
+        @return True if heat_flux should be sent via `send_heat_flux`
+        """
+        return self.heat_flux_field.role == ExchangeType.SOURCE
+
+    @property
     def datetime(self) -> str:
         """
         Return the current datetime of the next exchange
@@ -93,8 +105,16 @@ class MLCoupler:
         """
         Send the predicted heat flux back to the Fortran component.
 
+        Only call this if `heat_flux_is_coupled` is True; otherwise there is
+        no coupling configured for heat_flux to send data on (e.g. during a
+        one-way training run).
+
         @param[in] heat_flux The predicted heat flux values to send back.
         """
+        assert self.heat_flux_is_coupled, (
+            "heat_flux is not coupled in the current configuration; "
+            "check heat_flux_is_coupled before calling send_heat_flux"
+        )
         # Send the predicted heat flux back to the Fortran component
         self.heat_flux_field.put(heat_flux.reshape(1, -1))
 

@@ -4,15 +4,18 @@
 
 !> \example simulation_component.F90
 !! A simulation component that generates synthetic temperature data and
-!! exchanges it with a \ref ml_predictor.py "Python-based ML predictor" via YAC.
+!! exchanges it with a Python-based ML predictor via YAC
+!! (see \ref ml_train.py and \ref ml_predict.py).
 !!
 !! This example demonstrates how to couple a classical Fortran simulation
 !! with a Python ML component. The simulation side:
 !!   1. Reads an ICON grid in parallel
 !!   2. Generates a synthetic temperature field at each timestep
 !!   3. Sends the temperature to the Python ML component
-!!   4. Receives a heat flux heat_flux back from Python
-!!   5. Compares the heat_flux with a ref_heat_flux value
+!!   4. If heat_flux is coupled back (two-way coupling, see coupler_mod.F90),
+!!      receives it and compares it with a ref_heat_flux value. During a
+!!      one-way (training) run, heat_flux is not coupled and this step is
+!!      skipped.
 !!
 !! (the whole example can be found
 !!  [here](https://gitlab.dkrz.de/dkrz-sw/yac/-/tree/master/examples/toy_ml_coupling))
@@ -42,6 +45,7 @@ PROGRAM simulation_component
   INTEGER :: i, step, ierror
   INTEGER :: comp_comm, comp_rank
   LOGICAL :: is_root
+  LOGICAL :: heat_flux_received
 
   TYPE(icon_grid_t) :: simulation_grid
   TYPE(coupler_t) :: coupler
@@ -112,69 +116,81 @@ PROGRAM simulation_component
       temperature(i, 1) = t_val
     END DO
 
-    ! Exchange data with the ML predictor component via coupler
-    CALL exchange_ml_predictor(coupler, temperature, heat_flux)
+    ! Exchange data with the ML predictor component via coupler.
+    ! heat_flux is only actually received if it is coupled back (two-way
+    ! coupling); for a one-way (training) configuration, heat_flux_received
+    ! is .FALSE. and heat_flux is left unmodified (see coupler_mod.F90).
+    CALL exchange_ml_predictor( &
+      coupler, temperature, heat_flux, heat_flux_received)
 
-    ! Lazy initialization of the coverage mask for the ML predictor domain
-    ! (only done once, after the first exchange)
-    IF (.NOT. ALLOCATED(ml_predictor_coverage)) THEN
-      ! Get the coverage mask from the ML predictor
-      ! (taking local core mask into account)
-      ml_predictor_coverage = &
-        (heat_flux(:, 1) /= missing_heat_flux) .AND. &
-        simulation_grid%is_valid(:)
-      num_predicted_cells = COUNT(ml_predictor_coverage)
-      ! Determine global number of predicted cells across all ranks
-      CALL MPI_Allreduce( &
-        MPI_IN_PLACE, num_predicted_cells, 1, MPI_INTEGER, MPI_SUM, &
-        comp_comm, ierror)
-      IF (is_root) THEN
-        WRITE(6, '(A,I0,A)') &
-          " ["//TRIM(comp_name)//"]: Number of cells covered by ML predictor: ", &
-          num_predicted_cells, " (global across all ranks)"
-      END IF
-      IF (num_predicted_cells == 0) THEN
+    IF (heat_flux_received) THEN
+
+      ! Lazy initialization of the coverage mask for the ML predictor domain
+      ! (only done once, after the first exchange)
+      IF (.NOT. ALLOCATED(ml_predictor_coverage)) THEN
+        ! Get the coverage mask from the ML predictor
+        ! (taking local core mask into account)
+        ml_predictor_coverage = &
+          (heat_flux(:, 1) /= missing_heat_flux) .AND. &
+          simulation_grid%is_valid(:)
+        num_predicted_cells = COUNT(ml_predictor_coverage)
+        ! Determine global number of predicted cells across all ranks
+        CALL MPI_Allreduce( &
+          MPI_IN_PLACE, num_predicted_cells, 1, MPI_INTEGER, MPI_SUM, &
+          comp_comm, ierror)
         IF (is_root) THEN
-          WRITE(6, '(A)') &
-            " ["//TRIM(comp_name)//"]: No cells covered by ML predictor. Exiting."
+          WRITE(6, '(A,I0,A)') &
+            " ["//TRIM(comp_name)//"]: Number of cells covered by ML predictor: ", &
+            num_predicted_cells, " (global across all ranks)"
         END IF
-        EXIT
+        IF (num_predicted_cells == 0) THEN
+          IF (is_root) THEN
+            WRITE(6, '(A)') &
+              " ["//TRIM(comp_name)//"]: No cells covered by ML predictor. Exiting."
+          END IF
+          EXIT
+        END IF
       END IF
-    END IF
 
-    ! Compute ref_heat_flux heat flux: H = 0.5*T + 0.01*T^2
-    DO i = 1, simulation_grid%num_cells
-      t_val = temperature(i, 1)
-      ref_heat_flux(i) = 0.5_wp * t_val + 0.01_wp * t_val * t_val
-    END DO
+      ! Compute ref_heat_flux heat flux: H = 0.5*T + 0.01*T^2
+      DO i = 1, simulation_grid%num_cells
+        t_val = temperature(i, 1)
+        ref_heat_flux(i) = 0.5_wp * t_val + 0.01_wp * t_val * t_val
+      END DO
 
-    ! Compute min and max of the heat flux prediction for diagnostic output
-    WHERE (.NOT. ml_predictor_coverage) heat_flux(:, 1) = 999._wp
-    heat_flux_min_local = MINVAL(heat_flux(:, 1))
-    CALL MPI_Reduce( &
-      heat_flux_min_local, heat_flux_min_global, 1, MPI_REAL_WP, &
-      MPI_MIN, 0, comp_comm, ierror)
-    WHERE (.NOT. ml_predictor_coverage) heat_flux(:, 1) = -999._wp
-    heat_flux_max_local = MAXVAL(heat_flux(:, 1))
-    CALL MPI_Reduce( &
-      heat_flux_max_local, heat_flux_max_global, 1, MPI_REAL_WP, &
-      MPI_MAX, 0, comp_comm, ierror)
+      ! Compute min and max of the heat flux prediction for diagnostic output
+      WHERE (.NOT. ml_predictor_coverage) heat_flux(:, 1) = 999._wp
+      heat_flux_min_local = MINVAL(heat_flux(:, 1))
+      CALL MPI_Reduce( &
+        heat_flux_min_local, heat_flux_min_global, 1, MPI_REAL_WP, &
+        MPI_MIN, 0, comp_comm, ierror)
+      WHERE (.NOT. ml_predictor_coverage) heat_flux(:, 1) = -999._wp
+      heat_flux_max_local = MAXVAL(heat_flux(:, 1))
+      CALL MPI_Reduce( &
+        heat_flux_max_local, heat_flux_max_global, 1, MPI_REAL_WP, &
+        MPI_MAX, 0, comp_comm, ierror)
 
-    ! Compute global deviation between predicted and reference heat flux for diagnostic output
-    WHERE (.NOT. ml_predictor_coverage) heat_flux(:, 1) = ref_heat_flux(:)
-    heat_flux_sum_diff_local = SUM(ABS(heat_flux(:, 1) - ref_heat_flux(:)))
-    CALL MPI_Reduce( &
-      heat_flux_sum_diff_local, heat_flux_sum_diff_global, 1, MPI_REAL_WP, MPI_SUM, 0, &
-      comp_comm, ierror)
-    heat_flux_mean_diff_global = &
-    heat_flux_sum_diff_global / REAL(num_predicted_cells, wp)
+      ! Compute global deviation between predicted and reference heat flux for diagnostic output
+      WHERE (.NOT. ml_predictor_coverage) heat_flux(:, 1) = ref_heat_flux(:)
+      heat_flux_sum_diff_local = SUM(ABS(heat_flux(:, 1) - ref_heat_flux(:)))
+      CALL MPI_Reduce( &
+        heat_flux_sum_diff_local, heat_flux_sum_diff_global, 1, MPI_REAL_WP, MPI_SUM, 0, &
+        comp_comm, ierror)
+      heat_flux_mean_diff_global = &
+      heat_flux_sum_diff_global / REAL(num_predicted_cells, wp)
 
-    IF (is_root) THEN
-      WRITE(6, '(A,I3,A,F0.3,A,F0.3,A,F0.3,A)') &
+      IF (is_root) THEN
+        WRITE(6, '(A,I3,A,F0.3,A,F0.3,A,F0.3,A)') &
+          " ["//TRIM(comp_name)//"]: Step ", step, &
+          ": Heat flux prediction: min=", heat_flux_min_global, &
+          "  max=", heat_flux_max_global, &
+          "  mean dev=", heat_flux_mean_diff_global
+      END IF
+
+    ELSE IF (is_root) THEN
+      WRITE(6, '(A,I3,A)') &
         " ["//TRIM(comp_name)//"]: Step ", step, &
-        ": Heat flux prediction: min=", heat_flux_min_global, &
-        "  max=", heat_flux_max_global, &
-        "  mean dev=", heat_flux_mean_diff_global
+        ": heat_flux not coupled back (one-way coupling)"
     END IF
 
   END DO

@@ -30,6 +30,11 @@
   ([merge request 617](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/617))
 - Adds checking of typos in \ref yaml_file "configuration file" root keys.
   ([merge request 624](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/624))
+- reworks example `toy_ml_coupling`:
+  - ML component has been split into a training \ref ml_train.py and a
+    prediction part \ref ml_predict.py
+  - run script has been updated to run the training and prediction parts in
+    two separate coupled runs
 
 \subsection core_version_1_2_0 Core-Version 1.2.0
 
@@ -70,7 +75,7 @@
   measurements
 - adds new example `toy_ml_coupling`, which demonstrates a simple coupling
   between a \ref simulation_component.F90 "Fortran simulation component" and a
-  \ref ml_predictor.py "Python ML component" using YAC.
+  `ml_predictor.py` "Python ML component" using YAC.
 - fixes the differences between CMake and autotools regarding the version string.
   The reported version is now consistent between the Autotools and CMake build systems,
   including `pkg-config`.

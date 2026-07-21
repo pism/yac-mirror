@@ -1,0 +1,69 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+# Coupling configuration for the training/evaluation run of the
+# toy_ml_coupling example.
+#
+# Unlike input/toy_ml_coupling.yaml, only the temperature is exchanged here:
+#   simulation_component  -->  temperature  -->  ml_predictor
+#
+# This is a one-way coupling: the ML predictor never sends heat_flux back to
+# the simulation component, since during training there is no trained model
+# yet, and the simulation component only uses heat_flux for diagnostic
+# output, not for its own computation. The simulation component detects
+# this at runtime by querying the role of its heat_flux field (see
+# coupler_mod.F90) and skips receiving it accordingly.
+#
+# The first data sent by the simulation component is sent at the end of the
+# first timestep. Therefore, a lag of 1 is specified for the source and
+# target fields.
+
+
+# The following definitions are not interpreted by the YAC coupler, but can
+# be useful to avoid repetition and simplify the coupling configuration.
+definitions:
+  config: &config
+    coupling_period: 1
+    time_reduction: none
+    src_lag: 1
+    tgt_lag: 1
+    interpolation:
+      - conservative:
+          order: 1
+          enforced_conservation: false
+          partial_coverage: true
+          normalisation: fracarea
+      - fixed:
+          user_value: -999 # Sentinel value for missing data
+  components:
+    simulation_component: &simulation_component
+      component: simulation_component
+      grid: simulation_grid
+    ml_predictor: &ml_predictor
+      component: ml_predictor
+      grid: ml_grid
+
+# Basic simulation time configuration.
+start_date: 2000-01-01T00:00:00
+end_date:   2000-01-01T00:00:10
+timestep_unit: second
+calendar: proleptic-gregorian
+
+# Configuration of coupling between the components.
+# It is a list of all field exchanges between the components. Each entry
+# specifies:
+#   - source: the component providing the data
+#   - target: the component receiving the data
+#   - field: the name of the field being exchanged
+#   - time configuration: coupling period, time reduction, source and target lag
+#   - interpolation: the interpolation method stack to be used for the field
+#     exchange
+# (Note: all available options are documented here:
+#    https://dkrz-sw.gitlab-pages.dkrz.de/yac/dd/dfa/yaml_file.html)
+coupling:
+  # Simulation component --> ML predictor
+  - source: *simulation_component
+    target: *ml_predictor
+    field: temperature
+    <<: *config

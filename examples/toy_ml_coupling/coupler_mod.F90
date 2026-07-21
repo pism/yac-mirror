@@ -29,6 +29,11 @@ MODULE coupler_mod
     INTEGER :: heat_flux_field_id = -1
     INTEGER :: comp_comm = MPI_COMM_NULL
     LOGICAL :: is_root = .FALSE.
+    !> Whether heat_flux is actually coupled back from the ML predictor.
+    !! Determined from the coupling configuration (see coupler_setup):
+    !! training runs may use a one-way configuration that only couples
+    !! temperature, in which case heat_flux is never received.
+    LOGICAL :: heat_flux_coupled = .FALSE.
   END TYPE coupler_t
 
   PUBLIC :: coupler_init
@@ -126,6 +131,12 @@ CONTAINS
 
     IF (coupler%is_root) THEN
       WRITE(6, '(A)') " ["//TRIM(coupler%comp_name)//"] Coupler setup definitions complete"
+      IF (coupler%heat_flux_coupled) THEN
+        WRITE(6, '(A)') " ["//TRIM(coupler%comp_name)//"] heat_flux is coupled (two-way coupling)"
+      ELSE
+        WRITE(6, '(A)') &
+          " ["//TRIM(coupler%comp_name)//"] heat_flux is not coupled (one-way coupling)"
+      END IF
     END IF
 
     ! Finalize the YAC definitions
@@ -138,13 +149,31 @@ CONTAINS
       WRITE(6, '(A)') " ["//TRIM(coupler%comp_name)//"] Coupler setup weight computation complete"
     END IF
 
+    ! Determine whether heat_flux is actually coupled back to this
+    ! component. A one-way (training) configuration only couples
+    ! temperature, in which case the role of heat_flux is
+    ! YAC_EXCHANGE_TYPE_NONE instead of YAC_EXCHANGE_TYPE_TARGET.
+    ! (field role is updated during yac_fenddef, so it must be checked after
+    !  that call)
+    coupler%heat_flux_coupled = &
+      yac_fget_field_role(coupler%heat_flux_field_id) == YAC_EXCHANGE_TYPE_TARGET
+
   END SUBROUTINE coupler_setup
 
-  SUBROUTINE exchange_ml_predictor(coupler, temperature, heat_flux)
+  !> Exchange data with the ML predictor component.
+  !!
+  !! Always sends the temperature field. The heat flux prediction is only
+  !! received if it is actually coupled back (see coupler_setup); this is
+  !! not the case for a one-way (training) configuration, in which case
+  !! `heat_flux` is left unmodified and `heat_flux_received` is set to
+  !! .FALSE.
+  SUBROUTINE exchange_ml_predictor( &
+      coupler, temperature, heat_flux, heat_flux_received)
 
     TYPE(coupler_t), INTENT(INOUT) :: coupler
     REAL(c_double), INTENT(IN) :: temperature(:,:)
     REAL(c_double), INTENT(OUT) :: heat_flux(:,:)
+    LOGICAL, INTENT(OUT) :: heat_flux_received
 
     INTEGER :: info, ierror
 
@@ -158,6 +187,9 @@ CONTAINS
     CALL yac_fput( &
       coupler%temp_field_id, SIZE(temperature, 1), SIZE(temperature, 2), &
       temperature, info, ierror)
+
+    heat_flux_received = coupler%heat_flux_coupled
+    IF (.NOT. heat_flux_received) RETURN
 
     IF (coupler%is_root) THEN
       WRITE(6, '(A,A)') &
@@ -178,11 +210,12 @@ CONTAINS
 
     INTEGER :: action
 
-    ! Check the action for the next get operation on the heat flux
-    ! prediction field. It will be YAC_ACTION_OUT_OF_BOUND, if the internal
-    ! simulation timer of the field is beyond the end time defined in the
-    ! YAML configuration file.
-    CALL yac_fget_action(coupler%heat_flux_field_id, action)
+    ! Check the action for the next put operation on the temperature field
+    ! (rather than on heat_flux, which may not be coupled at all in a
+    ! one-way configuration). It will be YAC_ACTION_OUT_OF_BOUND, if the
+    ! internal simulation timer of the field is beyond the end time defined
+    ! in the YAML configuration file.
+    CALL yac_fget_action(coupler%temp_field_id, action)
     ml_predictor_has_data = (action /= YAC_ACTION_OUT_OF_BOUND)
 
   END FUNCTION ml_predictor_has_data

@@ -9,12 +9,33 @@
 @ENABLE_FORTRAN_BINDINGS_FALSE@exit 77
 @ENABLE_PYTHON_BINDINGS_FALSE@exit 77
 
+set -e
+
 CONFIG_FILE=@top_srcdir@/input/toy_ml_coupling.yaml
+TRAIN_CONFIG_FILE=@top_srcdir@/input/toy_ml_coupling_train.yaml
 GRID_FILE=@top_srcdir@/grids/icon_grid_R02B01.nc
+MODEL_FILE=ml_model.npz
 
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
 export PYTHONPATH
 
+# Remove any existing model file to ensure that the training run starts
+# from scratch.
+rm -f "$MODEL_FILE"
+
+# Training run: one-way coupling (only temperature is exchanged, see
+# $TRAIN_CONFIG_FILE). Trains the ML model on the leading timesteps,
+# evaluates it on the remaining, held-out timesteps, and saves it to
+# $MODEL_FILE.
+@MPI_LAUNCH@ \
+  -n 4 ./simulation_component.x -c $TRAIN_CONFIG_FILE -g $GRID_FILE : \
+  -n 1 @PYTHON@ '@srcdir@/ml_train.py' --model-path "$MODEL_FILE"
+
+# Prediction run: two-way coupling (see $CONFIG_FILE). A separate, later
+# run that loads the model trained above and uses it purely for inference.
 @MPI_LAUNCH@ \
   -n 4 ./simulation_component.x -c $CONFIG_FILE -g $GRID_FILE : \
-  -n 1 @PYTHON@ '@srcdir@/ml_predictor.py'
+  -n 1 @PYTHON@ '@srcdir@/ml_predict.py' --model-path "$MODEL_FILE"
+
+# Cleanup to avoid leaving the model file around after the test.
+rm -f "$MODEL_FILE"
