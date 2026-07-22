@@ -250,7 +250,8 @@ dnl Handle possibly long expansions of the preprocessor macro __FILE__:
   AS_VAR_IF([enable_rpaths], [yes], [ACX_SHLIB_FC_RPATH_FLAG])
   AS_VAR_IF([with_pic], [yes], [ACX_SHLIB_FC_PIC_FLAG])
   AS_VAR_IF([enable_openmp], [yes],
-    [AC_MSG_CHECKING([for Fortran compiler flag needed to link C code that dnl
+    [ACX_LANG_OPENMP_FLAG([], [:])
+     AC_MSG_CHECKING([for Fortran compiler flag needed to link C code that dnl
 uses OpenMP])
      AC_CACHE_VAL(
        [yac_cv_fc_c_openmp_flag],
@@ -276,6 +277,9 @@ void conftest_foo () {omp_get_num_threads();}]])],
       end program]])])
            yac_save_FCFLAGS=$FCFLAGS
            set dummy '' "$OPENMP_CFLAGS" "-Wl,$OPENMP_CFLAGS"; shift
+           AS_IF([test -n "$acx_cv_fc_openmp_flag" && dnl
+test "x$acx_cv_fc_openmp_flag" != xunknown],
+             [set dummy "$[]@" "$acx_cv_fc_openmp_flag"; shift])
            for yac_flag in "$[]@"; do
              FCFLAGS="$yac_save_FCFLAGS $yac_flag"
              AC_LINK_IFELSE([], [yac_cv_fc_c_openmp_flag=$yac_flag])
