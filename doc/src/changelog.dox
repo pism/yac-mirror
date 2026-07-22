@@ -235,10 +235,10 @@
       \ref yac::yac_fget_mask_id \n
       \ref yac::yac_fget_points_id
     - associated Python interfaces: \n
-      `yac.YAC.get_component_id` \n
-      `yac.YAC.get_grid_id` \n
-      `yac.YAC.get_mask_id` \n
-      `yac.YAC.get_points_id` \n
+      `yac.YAC.get_component_id` (replaced with \ref yac.YAC.get_component) \n
+      `yac.YAC.get_grid_id` (replaced with \ref yac.YAC.get_grid) \n
+      `yac.YAC.get_mask_id` (replaced with \ref yac.Grid.get_mask) \n
+      `yac.YAC.get_points_id` (replaced with yac.Grid.get_points) \n
       (renamed/reworked into object getters, see \ref develop)
 
 \section version_3_16_0 Version 3.16.0 (May 2026)
