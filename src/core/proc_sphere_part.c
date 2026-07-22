@@ -11,6 +11,7 @@
 #include "remote_point.h"
 #include "ensure_array_size.h"
 #include "yac_mpi_internal.h"
+#include "instrument_internal.h"
 #ifdef SCOREP_USER_ENABLE
 #include "scorep/SCOREP_User.h"
 #endif // SCOREP_USER_ENABLE
@@ -1073,6 +1074,8 @@ void yac_proc_sphere_part_new(
       comm_buffers, &reorder_idx, &reorder_idx_array_size,
       dist_vertex_dt, remote_point_info_dt, group_comm);
 
+    YAC_INSTRUMENT_START(YAC_INSTR_GEN_PROC_SPHERE_PART);
+
     // generate proc_sphere_part
     *proc_sphere_part =
       generate_proc_sphere_part_node_recursive(
@@ -1080,6 +1083,8 @@ void yac_proc_sphere_part_new(
         all_bucket_sizes, comm_buffers, &reorder_idx, &reorder_idx_array_size,
         &list_flag, &list_flag_array_size, dist_vertex_dt, remote_point_info_dt,
         group_comm, base_gc_norm_vector);
+
+    YAC_INSTRUMENT_STOP(YAC_INSTR_GEN_PROC_SPHERE_PART);
 
     // cleanup
     yac_group_comm_delete(group_comm);

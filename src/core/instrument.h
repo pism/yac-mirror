@@ -8,8 +8,12 @@
 // YAC PUBLIC HEADER START
 
 #define YAC_INSTRUMENT_REGION_TABLE \
-  X(COMPUTE_TGT_FIELD,        "compute_tgt_field") \
-  X(COMPUTE_TGT_FIELD_DIRECT, "compute_tgt_field_direct")
+  X(DIST_GRID_PAIR_NEW,       "distributed grid pair generation") \
+  X(DIST_GRID_PAIR_DECOMP,    "distributed grid pair decomposition") \
+  X(DIST_GRID_PAIR_REDIST,    "distributed grid pair redistribution") \
+  X(GEN_PROC_SPHERE_PART,     "process sphere part generation") \
+  X(COMPUTE_TGT_FIELD,        "target field computation (SpMV)") \
+  X(COMPUTE_TGT_FIELD_DIRECT, "target field computation (direct copy)") \
 
 typedef enum {
 #define X(id, name) YAC_INSTR_##id,

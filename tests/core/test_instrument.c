@@ -104,18 +104,29 @@ static void utest_region_name(void) {
 
   // set reference names
   char const * ref_region_names[YAC_INSTR_REGION_COUNT] = {0};
+  ref_region_names[YAC_INSTR_DIST_GRID_PAIR_NEW] =
+    "distributed grid pair generation";
+  ref_region_names[YAC_INSTR_DIST_GRID_PAIR_DECOMP] =
+    "distributed grid pair decomposition";
+  ref_region_names[YAC_INSTR_DIST_GRID_PAIR_REDIST] =
+    "distributed grid pair redistribution";
+  ref_region_names[YAC_INSTR_GEN_PROC_SPHERE_PART] =
+    "process sphere part generation";
   ref_region_names[YAC_INSTR_COMPUTE_TGT_FIELD] =
-    "compute_tgt_field";
+    "target field computation (SpMV)";
   ref_region_names[YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT] =
-    "compute_tgt_field_direct";
+    "target field computation (direct copy)";
 
   for (size_t i = 0; i < YAC_INSTR_REGION_COUNT; i++) {
     char const *name = yac_instrument_region_name((yac_instrument_region_id)i);
     if (name == NULL)
       PUT_ERR_F("yac_instrument_region_name: unexpected NULL for region %zu\n", i);
-    if (strcmp(name, ref_region_names[i]))
+    if (!ref_region_names[i] || strcmp(name, ref_region_names[i]))
       PUT_ERR_F(
-        "yac_instrument_region_name: unexpected name for region %zu\n", i);
+        "yac_instrument_region_name: "
+        "unexpected name for region %zu (%s vs %s)\n",
+        i, name?name:"(null)",
+        ref_region_names[i]?ref_region_names[i]:"(null)");
   }
 }
 

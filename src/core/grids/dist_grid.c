@@ -26,6 +26,7 @@
 #include "interpolation/interp_grid.h"
 #include "field_data_set.h"
 #include "yac_xmap.h"
+#include "instrument_internal.h"
 
 static char const yac_dist_grid_dummy_name[] = "yac_dist_grid_dummy";
 
@@ -2089,6 +2090,8 @@ struct yac_dist_grid_pair * yac_dist_grid_pair_new(
   struct yac_basic_grid * grid_a, struct yac_basic_grid * grid_b,
   MPI_Comm comm) {
 
+  YAC_INSTRUMENT_START(YAC_INSTR_DIST_GRID_PAIR_NEW);
+
   YAC_ASSERT(grid_a, "NULL is not a valid value for parameter grid_a")
   YAC_ASSERT(grid_b, "NULL is not a valid value for parameter grid_b")
 
@@ -2132,6 +2135,8 @@ struct yac_dist_grid_pair * yac_dist_grid_pair_new(
   grid_pair->grid_names[1] = xstrdup(grid_name_b);
   grid_pair->comm = comm;
 
+  YAC_INSTRUMENT_START(YAC_INSTR_DIST_GRID_PAIR_DECOMP);
+
   // generate a decomposition for the distributed grid pair
   // with the following properties:
   //   * each process covers a unique area on the sphere
@@ -2142,6 +2147,10 @@ struct yac_dist_grid_pair * yac_dist_grid_pair_new(
     generate_dist_grid_decomposition(
       grid_a, grid_b, (int**[2]){&vertex_ranks[0], &vertex_ranks[1]}, comm);
 
+  YAC_INSTRUMENT_STOP(YAC_INSTR_DIST_GRID_PAIR_DECOMP);
+
+  YAC_INSTRUMENT_START(YAC_INSTR_DIST_GRID_PAIR_REDIST);
+
   // redistribute grid_a and grid_b according to decomposition
   grid_pair->dist_grid[0] =
     generate_dist_grid(
@@ -2149,6 +2158,8 @@ struct yac_dist_grid_pair * yac_dist_grid_pair_new(
   grid_pair->dist_grid[1] =
     generate_dist_grid(
       grid_pair->proc_sphere_part, vertex_ranks[1], grid_b, comm);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_DIST_GRID_PAIR_REDIST);
 
   // if both grids were identical
   if (dummy_grid != NULL) {
@@ -2158,6 +2169,8 @@ struct yac_dist_grid_pair * yac_dist_grid_pair_new(
   // build search data structures for local cells and vertices in
   // distributed grid
   setup_search_data(grid_pair);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_DIST_GRID_PAIR_NEW);
 
   return grid_pair;
 }

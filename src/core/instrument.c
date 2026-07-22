@@ -12,11 +12,13 @@
  * for yac_location in location.c) instead of a bespoke, unbounded lookup
  * table, so looking up an out-of-range id is caught below instead of
  * reading out of bounds. */
-#define X(id, str) {.name = str, .type = (int)YAC_INSTR_##id},
 static struct yac_name_type_pair const yac_region_name_type_pair[] = {
+#define X(id, str) {.name = str, .type = (int)YAC_INSTR_##id},
   YAC_INSTRUMENT_REGION_TABLE
-};
 #undef X
+  {.name = "total number of instrumented regions",
+   .type = (int)YAC_INSTR_REGION_COUNT}
+};
 
 #define CHECK_REGION_ID(id) \
   YAC_ASSERT_F( \

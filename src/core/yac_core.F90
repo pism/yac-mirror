@@ -115,8 +115,13 @@ module yac_core
   !----------------------------
 
   enum, bind(c)
-     enumerator :: YAC_INSTR_COMPUTE_TGT_FIELD        = 0
-     enumerator :: YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT = 1
+     enumerator :: YAC_INSTR_DIST_GRID_PAIR_NEW
+     enumerator :: YAC_INSTR_DIST_GRID_PAIR_DECOMP
+     enumerator :: YAC_INSTR_DIST_GRID_PAIR_REDIST
+     enumerator :: YAC_INSTR_GEN_PROC_SPHERE_PART
+     enumerator :: YAC_INSTR_COMPUTE_TGT_FIELD
+     enumerator :: YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT
+     enumerator :: YAC_INSTR_REGION_COUNT
   end enum
 
   !------------------------------------

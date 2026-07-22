@@ -140,7 +140,7 @@ PROGRAM main
 
   instr_name = &
     yac_instrument_region_name_c(INT(YAC_INSTR_COMPUTE_TGT_FIELD, c_int))
-  CALL test(instr_name == "compute_tgt_field")
+  CALL test(instr_name == "target field computation (SpMV)")
 
   instr_ctx%create_calls     = 0_c_int
   instr_ctx%start_calls      = 0_c_int
