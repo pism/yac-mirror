@@ -86,6 +86,12 @@ static yac_region_open_frame *yac_free_frame = NULL;
 #define INSTR_HAS_OPEN() (yac_free_frame != yac_region_open)
 #define INSTR_INNERMOST_OPEN() (yac_free_frame - 1)
 
+static void yac_instrument_open_frame_reset(yac_region_open_frame *frame) {
+  frame->id   = YAC_INSTR_REGION_COUNT;
+  frame->file = NULL;
+  frame->line = -1;
+}
+
 void yac_instrument_set_callbacks(yac_instrument_create_cb create_cb,
                                   yac_instrument_start_cb start_cb,
                                   yac_instrument_stop_cb stop_cb,
@@ -116,10 +122,8 @@ void yac_instrument_set_callbacks(yac_instrument_create_cb create_cb,
   // Reset all state for the new registration.
   for (int i = 0; i < YAC_INSTR_REGION_COUNT; i++) {
     yac_region[i] =
-      (yac_region_state){ .handle = NULL, .resolved = 0, .depth = -1 };
-    yac_region_open[i] =
-      (yac_region_open_frame)
-        {.id = YAC_INSTR_REGION_COUNT, .file = NULL, .line = -1};
+      (yac_region_state){.handle = NULL, .resolved = 0, .depth = -1};
+    yac_instrument_open_frame_reset(&yac_region_open[i]);
   }
 
   YAC_ASSERT(
@@ -236,7 +240,7 @@ void yac_instrument_stop_impl(
 
   // Pop the open-region stack and reset the depth of this region ID.
   yac_region[id].depth = -1;
-  *INSTR_INNERMOST_OPEN() = (yac_region_open_frame){0};
+  yac_instrument_open_frame_reset(INSTR_INNERMOST_OPEN());
   yac_free_frame--;
 
   // Call the stop callback if it was provided.
