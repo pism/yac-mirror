@@ -359,7 +359,9 @@ respective components are being ignored.
 
 
 \remark Any unknown root key not mentioned in the list above will be ignored by
-YAC. See \ref yaml_file_simplifying_coupling_config "Simplifying Coupling Configurations with YAML"
+YAC. However, any unknown root key that is similar to a valid one is
+interpreted as a typo and will trigger a fatal error. See
+\ref yaml_file_simplifying_coupling_config "Simplifying Coupling Configurations with YAML"
 for an example of how this functionality is commonly used to simplify the
 configuration file.
 

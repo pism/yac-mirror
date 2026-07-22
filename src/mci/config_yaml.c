@@ -1583,6 +1583,71 @@ static void yaml_parse_debug(
     yaml_parse_debug_map_pair(couple_config, pair, yaml_filename);
 }
 
+// computes the Levenshtein edit distance between two strings (i.e. the
+// minimum number of single-character insertions, deletions, or
+// substitutions required to turn one string into the other)
+static size_t yaml_edit_distance(char const * a, char const * b) {
+
+  size_t len_a = strlen(a);
+  size_t len_b = strlen(b);
+
+  size_t * prev_row = xmalloc((len_b + 1) * sizeof(*prev_row));
+  size_t * curr_row = xmalloc((len_b + 1) * sizeof(*curr_row));
+
+  for (size_t j = 0; j <= len_b; ++j) prev_row[j] = j;
+
+  for (size_t i = 1; i <= len_a; ++i) {
+    curr_row[0] = i;
+    for (size_t j = 1; j <= len_b; ++j) {
+      size_t substitution_cost = prev_row[j-1] + (a[i-1] != b[j-1]);
+      size_t deletion_cost = prev_row[j] + 1;
+      size_t insertion_cost = curr_row[j-1] + 1;
+      size_t cost = MIN(substitution_cost, MIN(deletion_cost, insertion_cost));
+      curr_row[j] = cost;
+    }
+    size_t * tmp = prev_row;
+    prev_row = curr_row;
+    curr_row = tmp;
+  }
+
+  size_t distance = prev_row[len_b];
+
+  free(prev_row);
+  free(curr_row);
+
+  return distance;
+}
+
+// root keys are silently ignored by design, so that other tools sharing
+// the same YAML file can define their own additional root keys; however,
+// a root key that is a close (but not exact) match of a valid root key is
+// most likely a typo and is therefore reported as a fatal error
+static void yaml_check_base_key_typo(
+  char const * unknown_key, char const * yaml_filename) {
+
+  char const * closest_key_name = NULL;
+  size_t closest_distance = SIZE_MAX;
+
+  for (size_t i = 0; i < yaml_base_keys_size; ++i) {
+    size_t distance =
+      yaml_edit_distance(unknown_key, yaml_base_keys[i].name);
+    if (distance < closest_distance) {
+      closest_distance = distance;
+      closest_key_name = yaml_base_keys[i].name;
+    }
+  }
+
+  // tolerate a larger edit distance for longer keys, but always require an
+  // exact match for very short ones
+  size_t key_len = strlen(unknown_key);
+  size_t max_typo_distance = MIN(key_len / 4 + 1, (size_t)2);
+
+  YAML_ASSERT_F(
+    (closest_key_name == NULL) || (closest_distance > max_typo_distance),
+    "unknown root key \"%s\" (did you mean \"%s\"?) ",
+    unknown_key, closest_key_name);
+}
+
 static void yaml_parse_base_map_pair(
   struct yac_couple_config * couple_config, fy_node_pair_t base_pair,
   const char * yaml_filename, enum yac_time_unit_type * time_unit,
@@ -1639,8 +1704,14 @@ static void yaml_parse_base_map_pair(
     case (DEBUG):
       yaml_parse_debug(
         couple_config, value_node, yaml_filename);
+      break;
     default:
-      // nothing to be done
+      // Unknown root key is silently ignored by design, so that other tools
+      // sharing the same YAML file can define their own additional root keys;
+      // however, a root key that is a close (but not exact) match of a valid
+      // root key is most likely a typo and is therefore reported as a
+      // fatal error.
+      yaml_check_base_key_typo(base_key_name, yaml_filename);
       break;
   }
 }

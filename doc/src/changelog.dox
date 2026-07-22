@@ -28,6 +28,8 @@
 - Adds CMake option `YAC_EXTERNAL_MTIME` which allows using an external mtime
   installation instead of the bundled one.
   ([merge request 617](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/617))
+- Adds checking of typos in \ref yaml_file "configuration file" root keys.
+  ([merge request 624](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/624))
 
 \subsection core_version_1_2_0 Core-Version 1.2.0
 
