@@ -9,6 +9,8 @@
 
 \section develop Development
 
+- fixes issue with OpenMP Fortran linker flag detection.
+  ([merge request 623](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/623)
 - Reworks the Python name-based getters to return wrapper objects instead of
   raw IDs. `yac.YAC.get_component_id`, `yac.YAC.get_grid_id`,
   `yac.YAC.get_points_id` and `yac.YAC.get_mask_id` are replaced by:
