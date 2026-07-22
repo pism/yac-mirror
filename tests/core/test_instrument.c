@@ -19,6 +19,8 @@ static void utest_region_name(void);
 static void utest_disabled_is_noop(void);
 static void utest_single_region(void);
 static void utest_nested_regions(void);
+static void utest_deeply_nested_regions(void);
+static void utest_sibling_nested_regions(void);
 static void utest_reregister_destroys_old_handles(void);
 static void utest_start_only_no_stop_cb(void);
 
@@ -28,6 +30,8 @@ int main(void) {
   utest_disabled_is_noop();
   utest_single_region();
   utest_nested_regions();
+  utest_deeply_nested_regions();
+  utest_sibling_nested_regions();
   utest_reregister_destroys_old_handles();
   utest_start_only_no_stop_cb();
 
@@ -257,6 +261,124 @@ static void utest_nested_regions(void) {
     for (int i = 0; i < n_expected; ++i)
       if (ctx.call_order[i] != expected_order[i])
         PUT_ERR("nested regions: callbacks fired in the wrong order\n");
+  }
+
+  yac_instrument_clear_callbacks();
+}
+
+static void utest_deeply_nested_regions(void) {
+
+  instr_counters ctx = (instr_counters){0};
+
+  // ensure a clean starting state, regardless of test order
+  yac_instrument_clear_callbacks();
+  yac_instrument_set_callbacks(
+    test_create_cb, test_start_cb, test_stop_cb, test_destroy_cb, &ctx);
+
+  // test nesting of four distinct region IDs, all strictly nested inside
+  // one another (depth increases by one on every start, in the order the
+  // regions were opened)
+  yac_instrument_region_id const id[4] = {
+    YAC_INSTR_DIST_GRID_PAIR_NEW, YAC_INSTR_DIST_GRID_PAIR_DECOMP,
+    YAC_INSTR_DIST_GRID_PAIR_REDIST, YAC_INSTR_GEN_PROC_SPHERE_PART};
+
+  for (int i = 0; i < 4; ++i) YAC_INSTRUMENT_START(id[i]);
+  for (int i = 3; i >= 0; --i) YAC_INSTRUMENT_STOP(id[i]);
+
+  for (int i = 0; i < 4; ++i) {
+    if (ctx.last_start_depth[id[i]] != i)
+      PUT_ERR_F(
+        "deeply nested regions: region %d must start at depth %d\n", i, i);
+    if (ctx.last_stop_depth[id[i]] != i)
+      PUT_ERR_F(
+        "deeply nested regions: region %d must stop at depth %d\n", i, i);
+  }
+
+  // calls must happen in proper LIFO order: outermost-first on the way in,
+  // innermost-first on the way out
+  int expected_order[8];
+  for (int i = 0; i < 4; ++i) {
+    expected_order[2 * i]     = CREATE_TAG + id[i];
+    expected_order[2 * i + 1] = START_TAG  + id[i];
+  }
+  int const n_start = 8;
+  int const n_expected = n_start + 4;
+  int full_expected[12];
+  memcpy(full_expected, expected_order, sizeof(expected_order));
+  for (int i = 0; i < 4; ++i)
+    full_expected[n_start + i] = STOP_TAG + id[3 - i];
+
+  if (ctx.call_order_count != n_expected) {
+    PUT_ERR(
+      "deeply nested regions: unexpected number of callback invocations\n");
+  } else {
+    for (int i = 0; i < n_expected; ++i)
+      if (ctx.call_order[i] != full_expected[i])
+        PUT_ERR("deeply nested regions: callbacks fired in the wrong order\n");
+  }
+
+  yac_instrument_clear_callbacks();
+}
+
+static void utest_sibling_nested_regions(void) {
+
+  instr_counters ctx = (instr_counters){0};
+
+  // ensure a clean starting state, regardless of test order
+  yac_instrument_clear_callbacks();
+  yac_instrument_set_callbacks(
+    test_create_cb, test_start_cb, test_stop_cb, test_destroy_cb, &ctx);
+
+  // test that two sibling regions, both nested inside the same parent but
+  // not overlapping with each other, are each reported at the same depth,
+  // and that the parent's depth is unaffected by either child
+  YAC_INSTRUMENT_START(YAC_INSTR_COMPUTE_TGT_FIELD);          // depth 0
+
+  YAC_INSTRUMENT_START(YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT);   // depth 1
+  YAC_INSTRUMENT_STOP(YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT);
+
+  YAC_INSTRUMENT_START(YAC_INSTR_GEN_PROC_SPHERE_PART);       // depth 1 again
+  YAC_INSTRUMENT_STOP(YAC_INSTR_GEN_PROC_SPHERE_PART);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_COMPUTE_TGT_FIELD);
+
+  if (ctx.last_start_depth[YAC_INSTR_COMPUTE_TGT_FIELD] != 0 ||
+      ctx.last_stop_depth[YAC_INSTR_COMPUTE_TGT_FIELD] != 0)
+    PUT_ERR("sibling nested regions: parent must stay at depth 0\n");
+  if (ctx.last_start_depth[YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT] != 1 ||
+      ctx.last_stop_depth[YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT] != 1)
+    PUT_ERR("sibling nested regions: first sibling must run at depth 1\n");
+  if (ctx.last_start_depth[YAC_INSTR_GEN_PROC_SPHERE_PART] != 1 ||
+      ctx.last_stop_depth[YAC_INSTR_GEN_PROC_SPHERE_PART] != 1)
+    PUT_ERR("sibling nested regions: second sibling must run at depth 1\n");
+
+  // each sibling must have been started/stopped exactly once, and the
+  // parent must not have been re-created/re-started by either child
+  if (ctx.start_calls[YAC_INSTR_COMPUTE_TGT_FIELD] != 1 ||
+      ctx.stop_calls[YAC_INSTR_COMPUTE_TGT_FIELD] != 1)
+    PUT_ERR("sibling nested regions: parent must start/stop exactly once\n");
+
+  int const expected_order[] = {
+    CREATE_TAG + YAC_INSTR_COMPUTE_TGT_FIELD,
+    START_TAG  + YAC_INSTR_COMPUTE_TGT_FIELD,
+    CREATE_TAG + YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT,
+    START_TAG  + YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT,
+    STOP_TAG   + YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT,
+    CREATE_TAG + YAC_INSTR_GEN_PROC_SPHERE_PART,
+    START_TAG  + YAC_INSTR_GEN_PROC_SPHERE_PART,
+    STOP_TAG   + YAC_INSTR_GEN_PROC_SPHERE_PART,
+    STOP_TAG   + YAC_INSTR_COMPUTE_TGT_FIELD};
+  int const n_expected =
+    (int)(sizeof(expected_order) / sizeof(expected_order[0]));
+
+  if (ctx.call_order_count != n_expected) {
+    PUT_ERR(
+      "sibling nested regions: unexpected number of callback invocations\n");
+  } else {
+    for (int i = 0; i < n_expected; ++i)
+      if (ctx.call_order[i] != expected_order[i])
+        PUT_ERR(
+          "sibling nested regions: callbacks fired in the wrong order\n");
   }
 
   yac_instrument_clear_callbacks();
