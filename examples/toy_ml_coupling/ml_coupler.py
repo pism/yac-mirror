@@ -90,14 +90,13 @@ class MLCoupler:
         """
         Receive the temperature field from the Fortran component.
 
-        @return A tuple containing the temperature values and the action, or
-                None if the action is Action.NONE.
+        @return The temperature values, or None if no data was received.
         """
         temperature, info = self.temp_field.get()
         assert info in (Action.COUPLING, Action.GET_FOR_RESTART, Action.NONE), (
             f"Unexpected action: {info}"
         )
-        if info == Action.NONE:
+        if temperature is None:
             return None
         return temperature.ravel()
 

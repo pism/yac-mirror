@@ -1821,14 +1821,21 @@ class Field:
         @param[out] buf    receive buffer, if `None` a numpy array of correct size is allocated
         @param[in] asyn    if True the call returns immediately and must be completed
                            with `test` or `wait`
+
+        @returns a tuple `(data, action)`. If no data is to be received
+                (i.e. `action` is `Action.NONE` or `Action.OUT_OF_BOUND`),
+                `update` is called instead and `data` is `None`.
         """
         cdef int info
         cdef int ierror
-        buf_in = buf
+        action = self.action
+        if action in (Action.NONE, Action.OUT_OF_BOUND):
+            self.update()
+            return None, action
         if buf is None:
             buf = _np.empty((self.collection_size, self.size), dtype=_np.double)
         buf = _np.ascontiguousarray(buf.reshape(self.collection_size, self.size), dtype=_np.double)
-        if buf_in is not None and buf.base is None:
+        if buf.base is None:
             _logger.warning("get: non-contiguous buffer passed to get. Reallocated memory.")
         cdef double[:,::1] buf_view = buf
         cdef int field_id = self.field_id
@@ -1866,9 +1873,18 @@ class Field:
         @param[inout] frac_mask receive buffer for frac_mask, if `None` a numpy array of correct size is allocated
         @param[in] asyn       if True the call returns immediately and must be completed
                               with `test` or `wait`
+
+        @returns a tuple `(data, frac_mask, action)`. If no data is to be
+                received (i.e. `action` is `Action.NONE` or
+                `Action.OUT_OF_BOUND`), `update` is called instead and
+                `data` and `frac_mask` are `None`.
         """
         cdef int info
         cdef int ierror
+        action = self.action
+        if action in (Action.NONE, Action.OUT_OF_BOUND):
+            self.update()
+            return None, None, action
         buf = _np.ascontiguousarray(buf.reshape(self.collection_size, -1), dtype=_np.double)
         if buf.base is None:
             _logger.warning("get: non-contiguous buffer passed to get_raw. Reallocated memory.")
@@ -1951,12 +1967,23 @@ class Field:
     def exchange(cls, send_field, recv_field, send_buf, recv_buf=None, send_frac_mask=None):
         """
         @see yac_cexchange_frac_
+
+        @returns a tuple `(data, send_info, recv_info)`. If no data is to be
+                received on the recv side (i.e. `recv_info` is
+                `Action.NONE` or `Action.OUT_OF_BOUND`), the send side is
+                handled via `put`, `update` is called on the recv side and
+                `data` is `None`.
         """
         assert send_field.collection_size == recv_field.collection_size, "exchange can only be used with fields of the same collection_size"
         cdef int collection_size = send_field.collection_size
         cdef int send_info
         cdef int recv_info
         cdef int ierror
+        recv_action = recv_field.action
+        if recv_action in (Action.NONE, Action.OUT_OF_BOUND):
+            recv_field.update()
+            send_action = send_field.put(send_buf, send_frac_mask)
+            return None, send_action, recv_action
         cdef const double[:,:,::1] send_buf_view = _np.ascontiguousarray(send_buf.reshape(-1,collection_size,send_field.size), dtype=_np.double)
         cdef const double[:,:,::1] frac_mask_view
         if recv_buf is None:
@@ -1985,7 +2012,7 @@ class Field:
         if ierror != 0:
             raise RuntimeError("yac_cexchange_frac_ returned error number " + str(ierror))
 
-        return recv_buf, send_info, recv_info
+        return recv_buf, Action(send_info), Action(recv_info)
 
     @property
     def name(self):
@@ -2052,6 +2079,11 @@ class Field:
     def action(self):
         """
         @see yac_cget_action
+
+        Can be checked before calling `get`/`get_raw` to determine whether
+        the next call will actually receive data. If it is `Action.NONE` or
+        `Action.OUT_OF_BOUND`, `get`/`get_raw` will return `None` instead of
+        data and `update` can be called instead.
         """
         cdef int action
         yac_cget_action(self.field_id, &action)

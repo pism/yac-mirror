@@ -42,6 +42,10 @@ Copy-paste sections below if needed.
   \ref yac_interpolation_method_configs "interpolation method configuration"
   interface.
   ([merge request 649](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/649))
+- Python \ref yac.Field.get, \ref yac.Field.get and \ref yac.Field.exchange now
+  return `None` instead of an uninitialized buffer, if no data was received on
+  the receive side (i.e. \ref yac.Action.NONE or \ref yac.Action.OUT_OF_BOUND).
+  ([merge request 626](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/626))
 
 \subsection develop_core Core Version Develop
 
