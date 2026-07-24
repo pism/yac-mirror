@@ -28,12 +28,12 @@ yac_add_test(
 )
 yac_add_test(
   NAME "test_dummy_coupling3_dble"
-  LINK MPI::MPI_Fortran yaxt::yaxt_fortran
+  LINK MPI::MPI_Fortran
   MPI_PROCS 10
 )
 yac_add_test(
   NAME "test_dummy_coupling3_real"
-  LINK MPI::MPI_Fortran yaxt::yaxt_fortran
+  LINK MPI::MPI_Fortran
   MPI_PROCS 10
 )
 yac_add_test(
@@ -59,12 +59,12 @@ yac_add_test(
 )
 yac_add_test(
   NAME "test_dummy_coupling6_dble"
-  LINK MPI::MPI_Fortran yaxt::yaxt_fortran
+  LINK MPI::MPI_Fortran
   MPI_PROCS 3
 )
 yac_add_test(
   NAME "test_dummy_coupling6_real"
-  LINK MPI::MPI_Fortran yaxt::yaxt_fortran
+  LINK MPI::MPI_Fortran
   MPI_PROCS 3
 )
 yac_add_test(
@@ -74,12 +74,12 @@ yac_add_test(
 )
 yac_add_test(
   NAME "test_dummy_coupling7_dble"
-  LINK MPI::MPI_Fortran yaxt::yaxt_fortran
+  LINK MPI::MPI_Fortran
   MPI_PROCS 3
 )
 yac_add_test(
   NAME "test_dummy_coupling7_real"
-  LINK MPI::MPI_Fortran yaxt::yaxt_fortran
+  LINK MPI::MPI_Fortran
   MPI_PROCS 3
 )
 yac_add_test(NAME "test_dummy_coupling8_c" MPI_PROCS 2)
@@ -156,7 +156,7 @@ yac_add_test(
 )
 yac_add_test(
   NAME "test_mpi_handshake"
-  LINK MPI::MPI_Fortran yaxt::yaxt_fortran
+  LINK MPI::MPI_Fortran
   MPI_PROCS 6
 )
 yac_add_test(
@@ -166,7 +166,7 @@ yac_add_test(
 )
 yac_add_test(
   NAME "test_query_routines"
-  LINK MPI::MPI_Fortran yaxt::yaxt_fortran
+  LINK MPI::MPI_Fortran
   MPI_PROCS 13
 )
 yac_add_test(NAME "test_restart2" MPI_PROCS 15)

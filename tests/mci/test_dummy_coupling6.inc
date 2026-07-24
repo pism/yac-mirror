@@ -20,7 +20,7 @@
 
   USE utest
   USE yac
-  USE yaxt
+  USE yac_yaxt_test_util
   USE mpi
 
   IMPLICIT NONE
@@ -47,7 +47,7 @@
   ! ===================================================================
 
   CALL MPI_Init(ierror)
-  CALL xt_initialize(MPI_COMM_WORLD)
+  CALL test_yaxt_init(MPI_COMM_WORLD)
   CALL start_test('dummy_coupling6')
 
   CALL test(COMMAND_ARGUMENT_COUNT() == 1)
@@ -69,7 +69,7 @@
       CALL test(.FALSE.)
   END SELECT
 
-  CALL xt_finalize()
+  CALL test_yaxt_finalize()
   CALL MPI_Finalize(ierror)
 
   CALL stop_test

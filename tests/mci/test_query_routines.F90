@@ -12,7 +12,7 @@ PROGRAM test_query_routines
 
   USE utest
   USE mpi
-  use yaxt
+  use yac_yaxt_test_util
   USE yac
   IMPLICIT NONE
 
@@ -42,7 +42,7 @@ PROGRAM test_query_routines
   CALL start_test("test_query_routines")
 
   CALL MPI_Init(ierror)
-  CALL xt_initialize(MPI_COMM_WORLD)
+  CALL test_yaxt_init(MPI_COMM_WORLD)
 
   ! Test yac_fdefault_instance_defined before initialization
   CALL test(.NOT. yac_fdefault_instance_defined())
@@ -458,7 +458,7 @@ PROGRAM test_query_routines
 
   CALL yac_ffinalize(yac_id)
   CALL yac_ffinalize()
-  CALL xt_finalize()
+  CALL test_yaxt_finalize()
   CALL MPI_Finalize(ierror)
 
   CALL stop_test

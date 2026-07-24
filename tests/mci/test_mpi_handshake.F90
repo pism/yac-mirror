@@ -12,7 +12,7 @@ program test_mpi_handshake
 
   use utest
   use yac
-  use yaxt
+  use yac_yaxt_test_util
   use mpi
   implicit none
 
@@ -21,7 +21,7 @@ program test_mpi_handshake
 
   call mpi_init(ierror)
 
-  call xt_initialize(mpi_comm_world)
+  call test_yaxt_init(mpi_comm_world)
 
   call mpi_comm_rank ( mpi_comm_world, global_rank, ierror )
   call mpi_comm_size ( mpi_comm_world, global_size, ierror )
@@ -33,7 +33,7 @@ program test_mpi_handshake
 
   call test_fmpi_handshake()
 
-  call xt_finalize()
+  call test_yaxt_finalize()
 
   call mpi_finalize(ierror)
 

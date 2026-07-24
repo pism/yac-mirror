@@ -41,7 +41,7 @@
 
   USE mpi
   USE yac
-  USE yaxt
+  USE yac_yaxt_test_util
   USE utest
   USE iso_c_binding, ONLY: c_null_char
 
@@ -167,7 +167,7 @@
 
   CALL start_test('dummy_coupling3')
   CALL MPI_Init(ierror)
-  CALL xt_initialize(MPI_COMM_WORLD)
+  CALL test_yaxt_init(MPI_COMM_WORLD)
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
   CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
@@ -182,7 +182,7 @@
   IF (global_rank > 7) THEN
 
     CALL yac_finit_dummy()
-    CALL xt_finalize()
+    CALL test_yaxt_finalize()
     CALL MPI_Finalize(ierror)
     CALL stop_test
     CALL exit_tests
@@ -624,7 +624,7 @@
 
   CALL yac_ffinalize ()
 
-  CALL xt_finalize ()
+  CALL test_yaxt_finalize()
   CALL MPI_Finalize (ierror)
   CALL stop_test
   CALL exit_tests
