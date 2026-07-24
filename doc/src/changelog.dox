@@ -9,6 +9,9 @@
 
 \section develop Development
 
+- removes the dependency on the yaxt Fortran bindings; YAC now only requires
+  the yaxt C API.
+  ([merge request 627](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/627))
 - fixes issue with OpenMP Fortran linker flag detection.
   ([merge request 623](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/623)
 - Reworks the Python name-based getters to return wrapper objects instead of
