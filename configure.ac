@@ -523,37 +523,9 @@ AC_CHECK_HEADER([yaxt.h],
   [AC_MSG_FAILURE([yaxt.h not found])], [//])
 CFLAGS=$yac_save_CFLAGS
 
-AS_VAR_IF([enable_fortran_bindings], [yes],
-  [AC_LANG_PUSH([Fortran])
-   ACX_LANG_PACKAGE_INIT([YAXT], ["$FCMODINC"], [-L])
-   yac_have_yaxt_fc=no
-
-   yac_save_FCFLAGS=$FCFLAGS
-   YAXT_FCFLAGS=${YAXT_FCFLAGS-$acx_fc_YAXT_inc_search_args}
-   FCFLAGS="$YAXT_FCFLAGS $FCFLAGS"
-   ACX_FC_MODULE_CHECK([YAXT],
-     [ACX_LANG_LIB_SEARCH([YAXT_FCLIBS], [xt_initialized],
-        [ASX_PREPEND_LDFLAGS([$acx_c_YAXT_lib_search_args],
-           [-lyaxt], [-lyaxt -lyaxt_c])],
-        [YAXT_FCLIBS=$acx_cv_fc_lib_func_XT_INITIALIZED
-         yac_have_yaxt_fc=yes],
-        [AC_MSG_WARN([cannot link to yaxt Fortran library, dnl
-the respective tests will be skipped])],
-        [AC_LANG_PROGRAM([],
-dnl Note that the following test must check for a function implemented in the
-dnl Fortran library, as well as for a function implemented in the C library and
-dnl available via C bindings:
-[[      use YAXT, only : XT_INITIALIZED, XT_FINALIZE
-      implicit none
-      print *, XT_INITIALIZED()
-      call XT_FINALIZE()]])])],
-     [AC_MSG_WARN([yaxt Fortran module is not available, dnl
-the respective tests will be skipped])])
-   FCFLAGS=$yac_save_FCFLAGS
-   AC_LANG_POP([Fortran])
-   AS_VAR_IF([yac_have_yaxt_fc], [no], [YAXT_FCLIBS=;YAXT_FCFLAGS=])
-   AM_CONDITIONAL([TEST_YAXT_FC], [test x"$yac_have_yaxt_fc" = xyes])],
-  [YAXT_FCLIBS=;YAXT_FCFLAGS=;TEST_YAXT_FC_TRUE='#'])
+dnl YAC only uses the yaxt C API (the Fortran tests initialise yaxt through a
+dnl small C wrapper, see tests/common/test_yaxt.c), so the yaxt Fortran
+dnl bindings are not required.
 
 dnl Checks for MPI defects and features.
 
@@ -941,9 +913,7 @@ AS_VAR_IF([enable_rpaths], [yes],
    ACX_SHLIB_RPATH_FLAGS_CHECK([$RPATH_CFLAGS])
    AS_VAR_IF([enable_fortran_bindings], [yes],
      [link_vars="$LDFLAGS $LAPACK_CLIBS $MTIME_CLIBS $FYAML_CLIBS $NETCDF_CLIBS"
-      AS_VAR_IF([yac_have_yaxt_fc], [yes],
-        [AS_VAR_APPEND([link_vars], [" $YAXT_FCLIBS"])],
-        [AS_VAR_APPEND([link_vars], [" $YAXT_CLIBS"])])
+      AS_VAR_APPEND([link_vars], [" $YAXT_CLIBS"])
       AS_VAR_APPEND([link_vars], [" $MPI_FCLIBS $LIBS"])
       ASX_EXTRACT_ARGS([yac_L_args], [$link_vars], ['-L@<:@ @:>@*'])
       for yac_L_arg in $yac_L_args; do

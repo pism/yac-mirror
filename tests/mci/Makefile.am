@@ -149,8 +149,6 @@ endif
 
 if ENABLE_FORTRAN_BINDINGS
 
-if TEST_YAXT_FC
-
 check_PROGRAMS += \
     test_dummy_coupling6_dble.x \
     test_dummy_coupling6_real.x \
@@ -163,8 +161,6 @@ if HAVE_NETCDF
 check_PROGRAMS += \
     test_dummy_coupling3_dble.x \
     test_dummy_coupling3_real.x
-endif
-
 endif
 
 endif ENABLE_FORTRAN_BINDINGS
@@ -261,8 +257,7 @@ AM_FCFLAGS = \
     $(FCMODINC)$(top_builddir)/tests/common \
     $(FCMODINC)$(top_builddir)/src/mci \
     $(FCMODINC)$(top_builddir)/src/core \
-    $(MPI_FCFLAGS) \
-    $(YAXT_FCFLAGS)
+    $(MPI_FCFLAGS)
 
 LDADD_COMMON = \
     $(top_builddir)/tests/common/libtest.a \
@@ -275,12 +270,7 @@ LDADD_COMMON = \
     $(NETCDF_CLIBS)
 
 LDADD = $(LDADD_COMMON) $(YAXT_CLIBS) $(MPI_CLIBS) $(RPATH_CFLAGS)
-FCLDADD = $(LDADD_COMMON) $(OPENMP_FCLIBS)
-if TEST_YAXT_FC
-FCLDADD += $(YAXT_FCLIBS)
-else
-FCLDADD += $(YAXT_CLIBS)
-endif
+FCLDADD = $(LDADD_COMMON) $(OPENMP_FCLIBS) $(YAXT_CLIBS)
 FCLDADD += $(MPI_FCLIBS) $(RPATH_FCFLAGS)
 
 if ENABLE_FORTRAN_BINDINGS

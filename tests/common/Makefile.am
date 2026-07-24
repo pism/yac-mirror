@@ -7,11 +7,13 @@ libtest_a_SOURCES = \
     test_common.h \
     test_macros.inc \
     tests.c \
-    tests.h
+    tests.h \
+    yac_yaxt_test_util_c.c
 
 if ENABLE_FORTRAN_BINDINGS
 libtest_a_SOURCES += \
-    utest.F90
+    utest.F90 \
+    yac_yaxt_test_util.F90
 endif ENABLE_FORTRAN_BINDINGS
 
 if HAVE_NETCDF
@@ -30,17 +32,22 @@ AM_CFLAGS = \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)
 
-EXTRA_DIST = utest.F90 test_macros.inc
+EXTRA_DIST = utest.F90 yac_yaxt_test_util.F90 test_macros.inc
 
 if ENABLE_FORTRAN_BINDINGS
 
 if FCMODUC
 utest_mod = UTEST.$(FCMODEXT)
+yac_yaxt_test_util_mod = YAC_YAXT_TEST_UTIL.$(FCMODEXT)
 else
 utest_mod = utest.$(FCMODEXT)
+yac_yaxt_test_util_mod = yac_yaxt_test_util.$(FCMODEXT)
 endif
 
 $(utest_mod): utest.$(OBJEXT)
+	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
+
+$(yac_yaxt_test_util_mod): yac_yaxt_test_util.$(OBJEXT)
 	@if test ! -f $@; then rm -f $<; $(MAKE) $(AM_MAKEFLAGS) $<; fi
 
 mostlyclean-local:
