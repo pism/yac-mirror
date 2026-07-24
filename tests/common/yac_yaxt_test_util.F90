@@ -10,6 +10,8 @@
 !! Fortran bindings.
 module yac_yaxt_test_util
 
+  use yac_core, only : YAC_MPI_FINT_KIND
+
   implicit none
 
   private
@@ -21,9 +23,10 @@ module yac_yaxt_test_util
     ! initialise yaxt on the given (Fortran) MPI communicator
     subroutine test_yaxt_init(comm) &
       bind(c, name='yac_test_yaxt_init_f2c')
-      ! MPI_Fint corresponds to the default Fortran integer, which is the kind
-      ! of the MPI communicator handles (e.g. MPI_COMM_WORLD) passed here.
-      integer, value :: comm
+      import :: YAC_MPI_FINT_KIND
+      ! C-interoperable kind matching MPI_Fint, i.e. the kind of the MPI
+      ! communicator handles (e.g. MPI_COMM_WORLD) passed here.
+      integer(kind=YAC_MPI_FINT_KIND), value :: comm
     end subroutine test_yaxt_init
 
     ! finalise yaxt

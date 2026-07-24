@@ -32,6 +32,10 @@ AM_CFLAGS = \
     $(YAXT_CFLAGS) \
     $(NETCDF_CFLAGS)
 
+# yac_yaxt_test_util.F90 uses the yac_core module (for YAC_MPI_FINT_KIND)
+AM_FCFLAGS = \
+    $(FCMODINC)$(top_builddir)/src/core
+
 EXTRA_DIST = utest.F90 yac_yaxt_test_util.F90 test_macros.inc
 
 if ENABLE_FORTRAN_BINDINGS
