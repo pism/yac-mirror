@@ -255,7 +255,6 @@ if(BUILD_TESTING)
   set(MPI_LAUNCH ${MPIEXEC_EXECUTABLE})
   set(TEST_MPI_FALSE "#")
   set(ENABLE_UTILS_FALSE "#")
-  set(TEST_YAXT_FC_FALSE "#")
   # for compatibility of sh.in files with autotools
   set(top_srcdir ${PROJECT_SOURCE_DIR})
   set(top_builddir ${CMAKE_BINARY_DIR})

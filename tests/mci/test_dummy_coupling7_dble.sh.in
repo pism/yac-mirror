@@ -8,7 +8,6 @@ set -e
 
 @TEST_MPI_FALSE@exit 77
 @ENABLE_FORTRAN_BINDINGS_FALSE@exit 77
-@TEST_YAXT_FC_FALSE@exit 77
 
 @MPI_LAUNCH@ -n 3 ./test_dummy_coupling7_dble.x
 
