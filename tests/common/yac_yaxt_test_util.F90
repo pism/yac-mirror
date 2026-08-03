@@ -9,8 +9,6 @@
 !! Fortran bindings.
 module yac_yaxt_test_util
 
-  use yac_core, only : YAC_MPI_FINT_KIND
-
   implicit none
 
   private
