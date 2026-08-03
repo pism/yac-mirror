@@ -1,4 +1,4 @@
-// Copyright (c) 2025 The YAC Authors
+// Copyright (c) 2026 The YAC Authors
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
@@ -7,7 +7,6 @@
 #include <yaxt.h>
 
 /** \file yac_yaxt_test_util_c.c
- *  \test
  * Test-only helpers that initialise/finalise yaxt directly, bypassing YAC's
  * internal yaxt bookkeeping.
  *

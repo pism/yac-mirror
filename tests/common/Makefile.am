@@ -7,12 +7,12 @@ libtest_a_SOURCES = \
     test_common.h \
     test_macros.inc \
     tests.c \
-    tests.h \
-    yac_yaxt_test_util_c.c
+    tests.h
 
 if ENABLE_FORTRAN_BINDINGS
 libtest_a_SOURCES += \
     utest.F90 \
+    yac_yaxt_test_util_c.c \
     yac_yaxt_test_util.F90
 endif ENABLE_FORTRAN_BINDINGS
 

@@ -1,9 +1,8 @@
-! Copyright (c) 2025 The YAC Authors
+! Copyright (c) 2026 The YAC Authors
 !
 ! SPDX-License-Identifier: BSD-3-Clause
 
 !> \file yac_yaxt_test_util.F90
-!! \test
 !! Fortran interface to the test-only yaxt initialisation helpers (see
 !! yac_yaxt_test_util_c.c). Using these instead of the yaxt Fortran module keeps YAC's
 !! test suite - and therefore YAC itself - free of a dependency on the yaxt
