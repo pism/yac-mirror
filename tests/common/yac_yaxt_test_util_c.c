@@ -17,8 +17,8 @@
  * Fortran bindings.
  */
 
-void yac_test_yaxt_init_f2c(MPI_Fint comm) {
-  xt_initialize(MPI_Comm_f2c(comm));
+void yac_test_yaxt_init(void) {
+  xt_initialize(MPI_COMM_WORLD);
 }
 
 void yac_test_yaxt_finalize(void) {

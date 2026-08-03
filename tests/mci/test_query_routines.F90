@@ -42,7 +42,7 @@ PROGRAM test_query_routines
   CALL start_test("test_query_routines")
 
   CALL MPI_Init(ierror)
-  CALL test_yaxt_init(MPI_COMM_WORLD)
+  CALL test_yaxt_init()
 
   ! Test yac_fdefault_instance_defined before initialization
   CALL test(.NOT. yac_fdefault_instance_defined())

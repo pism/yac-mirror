@@ -47,7 +47,7 @@
   ! ===================================================================
 
   CALL MPI_Init(ierror)
-  CALL test_yaxt_init(MPI_COMM_WORLD)
+  CALL test_yaxt_init()
   CALL start_test('dummy_coupling6')
 
   CALL test(COMMAND_ARGUMENT_COUNT() == 1)

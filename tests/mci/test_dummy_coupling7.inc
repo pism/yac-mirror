@@ -44,7 +44,7 @@
   ! ===================================================================
 
   CALL MPI_Init(ierror)
-  CALL test_yaxt_init(MPI_COMM_WORLD)
+  CALL test_yaxt_init()
   CALL start_test('dummy_coupling6')
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, rank, ierror)

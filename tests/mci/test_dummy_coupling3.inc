@@ -167,7 +167,7 @@
 
   CALL start_test('dummy_coupling3')
   CALL MPI_Init(ierror)
-  CALL test_yaxt_init(MPI_COMM_WORLD)
+  CALL test_yaxt_init()
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
   CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
