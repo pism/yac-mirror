@@ -4012,6 +4012,35 @@ int main (void) {
       1);
   }
 
+  { // example from the ICON -> HEALPIX coupling
+    // (HEALPIX using multiple vertices per edge)
+    // an edge of one cell is on the plane of an edge of the other cell
+    utest_test_clipping(
+      // input cells
+
+      (struct yac_grid_cell[2]){
+        generate_cell_3d(
+          (yac_coordinate_pointer)
+            (double[3][3])
+              {{2.696547328754725914e-01,4.443826381960052641e-01, -8.542894099237189343e-01},
+               {2.688564204809740787e-01,4.437764761162059091e-01, -8.548559319628309394e-01},
+               {2.699802844797243861e-01,4.433103539234195534e-01, -8.547435732993490243e-01}},
+          gc_edges, 3),
+        generate_cell_3d(
+          (yac_coordinate_pointer)
+            (double[3][3])
+              {{2.697116319678348195e-01, 4.415099038379987628e-01, -8.557596861235099439e-01},
+               {2.697419421247737037e-01, 4.439739859929083821e-01, -8.544743322185424095e-01},
+               {2.697443730259111994e-01, 4.441790962908549467e-01, -8.543669607604787997e-01}},
+          gc_edges, 3)},
+
+      // reference cells
+      (struct yac_grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
+      // number of reference cells
+      1);
+  }
+
 //-----------------test yac_correct_weights------------------------------------
 
   {

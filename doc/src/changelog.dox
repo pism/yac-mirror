@@ -31,6 +31,7 @@ Copy-paste sections below if needed.
 - Fixes issue in lat clipping for degenerated source cells
 - Fixes issue in lat clipping for lon-lat cells whose lat edge collapsed at
   a pole
+- Fixes issue in clipping for certain degenerated cells.
 
 \section version_3_20_1 Version 3.20.1 (Aug 2026)
 

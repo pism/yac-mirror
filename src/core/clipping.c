@@ -646,20 +646,25 @@ static void circle_clipping(
         switch (num_circle_intersections) {
           YAC_UNREACHABLE_DEFAULT("Unexpected number of intersections");
           // special case:
+          // both circles are on the same plane
+          // (the whole cell edge is on the clipping circle; this can happen
+          //  for example if the cell edge circle is the circle of a previously
+          //  processed clipping circle, which is on the same plane as the
+          //  current one)
+          // => both cell edge vertices are on the clipping circle and there is
+          //    no intersection to be inserted
           case (-1): {
-            YAC_UNREACHABLE("Unexpected case: both circles are on the same plane");
-            /** Pseudo code if implementation needed:
-             start_is_inside = 2;
-             end_is_inside = 2;
-             num_edge_intersections = 0;
 
-             one_intersect_expected = 0;
+            start_is_inside = 2;
+            end_is_inside = 2;
+            num_edge_intersections = 0;
 
-             // if this is the first iteration
-             if (cell_edge_idx == 0) first_start_is_inside = 2;
-             break;
-             */
-            __attribute__((fallthrough));
+            one_intersect_expected = 0;
+
+            // if this is the first iteration, the start vertex of the current
+            // cell edge is the end vertex of the last one
+            if (cell_edge_idx == 0) first_start_is_inside = 2;
+            break;
           }
           // special case:
           // no intersections between the two circles
