@@ -50,6 +50,10 @@ int main (void) {
     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
   enum yac_edge_type latlon_edges[] = {
     YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE};
+  // edges of a lon-lat cell whose lat edge collapsed at a pole
+  // (the pole is the first corner)
+  enum yac_edge_type lonlat_pole_edges[] = {
+    YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE};
 
   double temp_lon[16];
 
@@ -621,6 +625,53 @@ int main (void) {
          YAC_GREAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
          YAC_LAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 5)}, 1);
 
+  // A lon-lat cell whose upper lat edge collapsed into a single point at the
+  // pole. Such a cell is stored with three corners (the pole being the first
+  // one here), but is still classified as a lon-lat cell.
+
+  // the cell is completely within the lat bound
+  utest_lat_clipping(
+    generate_cell_deg(
+       (double[]){0,0,90},
+       (double[]){90,70,70}, lonlat_pole_edges, 3),
+    (double[2]){60, 90},
+    (struct yac_grid_cell[]){
+      generate_cell_deg(
+       (double[]){0,0,90},
+       (double[]){90,70,70}, lonlat_pole_edges, 3)}, 1);
+
+  // the cell is outside of the lat bound
+  utest_lat_clipping(
+    generate_cell_deg(
+       (double[]){0,0,90},
+       (double[]){90,70,70}, lonlat_pole_edges, 3),
+    (double[2]){30, 60}, NULL, 0);
+
+  // only the lower lat bound overlaps with the cell
+  // (the pole remains part of the overlap)
+  utest_lat_clipping(
+    generate_cell_deg(
+       (double[]){0,0,90},
+       (double[]){90,70,70}, lonlat_pole_edges, 3),
+    (double[2]){75, 90},
+    (struct yac_grid_cell[]){
+      generate_cell_deg(
+       (double[]){0,0,90},
+       (double[]){90,75,75}, lonlat_pole_edges, 3)}, 1);
+
+  // both lat bounds overlap with the cell
+  // (the pole is clipped off, which turns the triangle into a lon-lat cell
+  //  with four corners)
+  utest_lat_clipping(
+    generate_cell_deg(
+       (double[]){0,0,90},
+       (double[]){90,70,70}, lonlat_pole_edges, 3),
+    (double[2]){75, 85},
+    (struct yac_grid_cell[]){
+      generate_cell_deg(
+       (double[]){0,90,90,0},
+       (double[]){75,75,85,85}, latlon_edges, 4)}, 1);
+
   // empty great circle cell
   utest_lat_clipping(
     generate_cell_deg(
@@ -735,8 +786,10 @@ static void utest_lat_clipping(struct yac_grid_cell cell,
   double rad_lat_bounds[2] =
     {deg_lat_bounds[0] * YAC_RAD, deg_lat_bounds[1] * YAC_RAD};
 
-  double mem_dummy_[128][3];
-  enum yac_edge_type edge_dummy[128];
+  // the arrays are initialised in order to get a reproducible behaviour in
+  // case the clipping accesses more corners than the cell actually has
+  double mem_dummy_[128][3] = {{0.0}};
+  enum yac_edge_type edge_dummy[128] = {YAC_GREAT_CIRCLE_EDGE};
   struct yac_grid_cell overlap_cell,
                    test_cell =
         (struct yac_grid_cell){.coordinates_xyz = mem_dummy_,

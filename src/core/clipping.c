@@ -1178,9 +1178,15 @@ void yac_cell_clipping (size_t N,
   free_point_list(&temp_list);
 }
 
+//! clips a lon-lat cell with a latitude band
+//! \remark the cell has to have exactly four corners (a lon-lat cell whose
+//!         lat edge collapsed at a pole is not supported)
 static void yac_lon_lat_cell_lat_clipping(
   struct yac_grid_cell * cell, double z_upper_bound, double z_lower_bound,
   struct yac_grid_cell * overlap_buffer) {
+
+  YAC_ASSERT(
+    cell->num_corners == 4, "invalid number of corners in lon-lat cell")
 
   double cell_upper_bound = cell->coordinates_xyz[0][2];
   double cell_lower_bound = cell->coordinates_xyz[2][2];
@@ -1372,7 +1378,11 @@ void yac_cell_lat_clipping (size_t N,
       "invalid source cell type (cell contains edges consisting "
       "of great circles and circles of latitude)\n")
 
-    if (src_cell_type == YAC_LON_LAT_CELL) {
+    // (get_cell_type also classifies a triangle whose collapsed lat edge is
+    //  at a pole as a lon-lat cell; such a cell has to be handled by the
+    //  generic clipping below, because yac_lon_lat_cell_lat_clipping
+    //  requires four corners)
+    if ((src_cell_type == YAC_LON_LAT_CELL) && (cells[n].num_corners == 4)) {
 
       yac_lon_lat_cell_lat_clipping(
         cells + n, z_bounds[upper_bound_idx], z_bounds[lower_bound_idx],

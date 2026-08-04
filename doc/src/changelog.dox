@@ -26,6 +26,12 @@ Copy-paste sections below if needed.
 - Add missing include in check_mpirun
   ([merge request 638](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/638))
 
+\subsection develop_core Core Version Develop
+
+- Fixes issue in lat clipping for degenerated source cells
+- Fixes issue in lat clipping for lon-lat cells whose lat edge collapsed at
+  a pole
+
 \section version_3_20_1 Version 3.20.1 (Aug 2026)
 
 - Add missing include in check_mpirun
