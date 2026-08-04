@@ -32,6 +32,9 @@ Copy-paste sections below if needed.
 - Fixes issue in lat clipping for lon-lat cells whose lat edge collapsed at
   a pole
 - Fixes issue in clipping for certain degenerated cells.
+- Fixes issue in clipping for degenerated cells that collapse into a single
+  point (previously the whole other cell was returned as the overlap or the
+  clipping was aborted)
 
 \section version_3_20_1 Version 3.20.1 (Aug 2026)
 

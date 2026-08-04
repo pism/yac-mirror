@@ -1119,6 +1119,17 @@ void yac_cell_clipping (size_t N,
     generate_point_list(
       &target_list, target_cell, target_ordering, circle_buffer);
 
+  // if the target cell collapsed while its point list was being generated
+  // (can happen for degenerated cells, whose edges are all removed by
+  //  \ref remove_zero_length_edges) -> there is no overlap with any source
+  // cell
+  if (nct == 0) {
+    for (size_t n = 0; n < N; n++ ) overlap_buffer[n].num_corners = 0;
+    free(circle_buffer);
+    free_point_list(&target_list);
+    return;
+  }
+
   struct point_list source_list, temp_list;
   init_point_list(&temp_list);
   init_point_list(&source_list);
@@ -1147,6 +1158,9 @@ void yac_cell_clipping (size_t N,
     size_t ncs =
       generate_point_list(
         &source_list, source_cell[n], source_ordering, src_circle_buffer);
+
+    // if the source cell collapsed while its point list was being generated
+    if (ncs == 0) continue;
 
     struct point_list * overlap;
     double fabs_tgt_coordinate_z = fabs(target_cell.coordinates_xyz[0][2]);

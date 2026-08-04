@@ -4041,6 +4041,62 @@ int main (void) {
       1);
   }
 
+  TEST_GROUP_START();
+  TEST_START("degenerated cell that collapses into a single point");
+  /* All corners of the degenerated cell are on the same circle of latitude
+     and all its edges are circles of latitude. Therefore its edges are
+     merged into a single point while its point list is being generated. The
+     cell has no area, hence there is no overlap. (The cell is not detected
+     by the check for the cell point ordering, because the norm vectors of
+     its edges are not identical.)
+
+        +-----+-----+     <-- degenerated cell
+     */
+
+  {
+    // the other cell is a lon-lat cell
+    utest_test_clipping(
+      // input cells
+
+      (struct yac_grid_cell[2]){
+        generate_cell_deg((double[]){0.0, 10.0, 10.0, 0.0},
+                          (double[]){40.0, 40.0, 50.0, 50.0},
+                          latlon_edges, 4),
+        generate_cell_deg((double[]){0.0, 30.0, 60.0},
+                          (double[]){45.0, 45.0, 45.0},
+                          (enum yac_edge_type[]){
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE}, 3)},
+      // reference cells
+      (struct yac_grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
+      // number of reference cells
+      1);
+  }
+
+  {
+    // the other cell only has great circle edges
+    // (in this case the clipping of the two cells is being switched, because
+    //  the degenerated cell is a YAC_LAT_CELL)
+    utest_test_clipping(
+      // input cells
+
+      (struct yac_grid_cell[2]){
+        generate_cell_deg((double[]){0.0, 10.0, 10.0, 0.0},
+                          (double[]){40.0, 40.0, 50.0, 50.0},
+                          gc_edges, 4),
+        generate_cell_deg((double[]){0.0, 30.0, 60.0},
+                          (double[]){45.0, 45.0, 45.0},
+                          (enum yac_edge_type[]){
+                            YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
+                            YAC_LAT_CIRCLE_EDGE}, 3)},
+      // reference cells
+      (struct yac_grid_cell[]){
+        generate_cell_deg(NULL, NULL, NULL, 0)},
+      // number of reference cells
+      1);
+  }
+
 //-----------------test yac_correct_weights------------------------------------
 
   {
