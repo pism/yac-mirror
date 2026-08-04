@@ -1731,13 +1731,31 @@ static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {
   for (size_t i = 0; i < num_edges; ++i, curr = curr->next)
     if (curr->edge_circle->type == LAT_CIRCLE) return 0;
 
-  // compute the norm vector for the first edge
+  // determine the longest edge of the polygon
+  // (the error of the norm vector computed below is inversely proportional to
+  //  the length of the edge it is computed from; using the longest edge
+  //  minimises this error and makes the result independent of the vertex the
+  //  point list happens to start with)
+  struct point_list_element * ref_edge = list->start;
+  double max_sq_edge_length = -1.0;
+  curr = list->start;
+  for (size_t i = 0; i < num_edges; ++i, curr = curr->next) {
+    double sq_edge_length =
+      sq_len_diff_vec(curr->vec_coords, curr->next->vec_coords);
+    if (sq_edge_length > max_sq_edge_length) {
+      max_sq_edge_length = sq_edge_length;
+      ref_edge = curr;
+    }
+  }
+
+  // compute the norm vector for the reference edge
   double norm_vec[3];
-  compute_norm_vector(curr->vec_coords, curr->next->vec_coords, norm_vec);
-  curr = curr->next->next;
+  compute_norm_vector(
+    ref_edge->vec_coords, ref_edge->next->vec_coords, norm_vec);
 
   // check whether at least one vertex of the polygon is on a diffent plane
-  // than the one defined by the first edge of the polygon
+  // than the one defined by the reference edge of the polygon
+  curr = ref_edge->next->next;
   for (size_t i = 0; i < num_edges - 2; ++i, curr = curr->next)
     if (fabs(dotproduct(norm_vec, curr->vec_coords)) > yac_angle_tol)
       return 0;
