@@ -1359,6 +1359,8 @@ void yac_cell_lat_clipping (size_t N,
   // for all source cells
   for (size_t n = 0; n < N; n++) {
 
+    overlap_buffer[n].num_corners = 0;
+
     if (cells[n].num_corners < 2) continue;
 
     overlap_buffer[n].num_corners = 0;

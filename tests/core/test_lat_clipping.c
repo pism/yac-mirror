@@ -25,6 +25,8 @@ static void utest_lat_clipping(struct yac_grid_cell cells,
 
 static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b);
 
+static void utest_lat_clipping_degenerate_cells(void);
+
 static double utest_get_intersection(
   enum yac_edge_type edge_type, double points[2][2], double lat) {
 
@@ -626,7 +628,59 @@ int main (void) {
        (double[]){-5,0,5}, gc_edges, 3),
     (double[2]){2.5, -2.5}, NULL, 0);
 
+  // cells with too few corners
+  utest_lat_clipping_degenerate_cells();
+
   return TEST_EXIT_CODE;
+}
+
+/**
+ * A cell with less than two corners cannot overlap with the latitude band.
+ * Hence the clipping has to generate an empty overlap cell. Since overlap
+ * buffers are supposed to be reusable, this has to work even if the buffer
+ * still contains the result of a previous clipping call.
+ */
+static void utest_lat_clipping_degenerate_cells(void) {
+
+  enum yac_edge_type latlon_edges[4] = {
+    YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE,
+    YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE};
+  double rad_lat_bounds[2] = {-10.0 * YAC_RAD, 10.0 * YAC_RAD};
+
+  struct yac_grid_cell overlap_buffer[2];
+  for (int i = 0; i < 2; ++i) yac_init_grid_cell(overlap_buffer + i);
+
+  // fill the overlap buffer with non-empty overlaps
+  struct yac_grid_cell cells[2] = {
+    generate_cell_deg(
+      (double[4]){-5,5,5,-5}, (double[4]){-5,-5,5,5}, latlon_edges, 4),
+    generate_cell_deg(
+      (double[4]){5,15,15,5}, (double[4]){-5,-5,5,5}, latlon_edges, 4)};
+  yac_cell_lat_clipping(2, cells, rad_lat_bounds, overlap_buffer);
+  for (int i = 0; i < 2; ++i) {
+    if (overlap_buffer[i].num_corners == 0)
+      PUT_ERR("ERROR: test setup failed (expected a non-empty overlap)\n");
+    yac_free_grid_cell(cells + i);
+  }
+
+  // clip degenerate cells using the same (non-empty) overlap buffer
+  double dummy_coordinates_xyz[1][3];
+  LLtoXYZ_deg(0.0, 0.0, dummy_coordinates_xyz[0]);
+  enum yac_edge_type dummy_edge_type[1] = {YAC_GREAT_CIRCLE_EDGE};
+  struct yac_grid_cell degenerate_cells[2];
+  for (int i = 0; i < 2; ++i)
+    degenerate_cells[i] =
+      (struct yac_grid_cell){.coordinates_xyz = dummy_coordinates_xyz,
+                             .edge_type       = dummy_edge_type,
+                             .num_corners     = (size_t)i,
+                             .array_size      = 1};
+  yac_cell_lat_clipping(2, degenerate_cells, rad_lat_bounds, overlap_buffer);
+  for (int i = 0; i < 2; ++i)
+    if (overlap_buffer[i].num_corners != 0)
+      PUT_ERR("ERROR: cell with too few corners does not result in an "
+              "empty overlap\n");
+
+  for (int i = 0; i < 2; ++i) yac_free_grid_cell(overlap_buffer + i);
 }
 
 static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
