@@ -126,7 +126,6 @@ void yac_compute_overlap_info (size_t N,
     target_cell.num_corners > 2, "target cell has too few corners")
 
   struct yac_grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
-  enum yac_cell_type target_cell_type;
 
   // initialise barycenter coordinates if available
   if (overlap_barycenters != NULL)
@@ -134,9 +133,7 @@ void yac_compute_overlap_info (size_t N,
       for (int j = 0; j < 3; ++j)
         overlap_barycenters[i][j] = 0.0;
 
-  // if the target is not a triangle
-  if ( target_cell.num_corners > 3 )
-    target_cell_type = get_cell_type (target_cell);
+  enum yac_cell_type target_cell_type = get_cell_type (target_cell);
 
   // special case: target is a triangle or a lon-lat cell -> no triangulation
   // of the target is required
