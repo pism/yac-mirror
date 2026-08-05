@@ -1333,6 +1333,14 @@ static void yac_lon_lat_cell_lat_clipping(
                 cell->coordinates_xyz[upper_idx[0]][1];
   }
 
+  // tmp_scale is the squared distance of the selected corners from the polar
+  // axis, which is used below to scale them to the respective lat bound. Since
+  // the corner pair that is closer to the equator is selected above, this
+  // distance can only be zero, if both lat edges of the cell are at a pole.
+  YAC_ASSERT(
+    tmp_scale > 0.0,
+    "lon-lat cell spanning from one pole to the other is not supported")
+
   // if upper bound overlaps with cell
   if ((z_upper_bound < cell_upper_bound) &&
       (z_upper_bound > cell_lower_bound)) {
