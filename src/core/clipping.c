@@ -221,15 +221,15 @@ void yac_compute_overlap_info (size_t N,
     // for all source cells
     for (size_t n = 0; n < N; n++) {
 
-      if (overlap_buffer[n].num_corners == 0) continue;
-
-      if (overlap_barycenters == NULL)
-        overlap_areas[n] +=
-          yac_grid_cell_area(overlap_buffer[n]) * edge_direction;
-      else
-        overlap_areas[n] +=
-          yac_grid_cell_area_info(
-            overlap_buffer[n], overlap_barycenters[n], edge_direction);
+      if (overlap_buffer[n].num_corners > 1) {
+        if (overlap_barycenters == NULL)
+          overlap_areas[n] +=
+            yac_grid_cell_area(overlap_buffer[n]) * edge_direction;
+        else
+          overlap_areas[n] +=
+            yac_grid_cell_area_info(
+              overlap_buffer[n], overlap_barycenters[n], edge_direction);
+      }
     }
   }
 
@@ -392,7 +392,8 @@ int yac_circle_compare(void const * a, void const * b) {
   return ret;
 }
 
-static void compute_norm_vector(double a[], double b[], double norm[]) {
+static void compute_norm_vector(
+  double const a[], double const b[], double norm[]) {
 
   crossproduct_kahan(a, b, norm);
 
@@ -489,7 +490,7 @@ static inline struct yac_circle
 }
 
 int yac_circle_point_is_inside(
-  double const point[3], struct yac_circle * circle) {
+  double const point[3], struct yac_circle const * circle) {
 
   YAC_ASSERT(
     (circle->type == GREAT_CIRCLE) ||
@@ -539,7 +540,7 @@ int yac_circle_point_is_inside(
 }
 
 int yac_circle_compare_distances(
-  double const a[3], double const b[3], struct yac_circle * circle) {
+  double const a[3], double const b[3], struct yac_circle const * circle) {
 
   YAC_ASSERT(
     (circle->type == GREAT_CIRCLE) ||
@@ -591,7 +592,7 @@ int yac_circle_compare_distances(
          (dist_a + yac_angle_tol < dist_b);
 }
 
-int yac_circle_contains_north_pole(struct yac_circle * circle) {
+int yac_circle_contains_north_pole(struct yac_circle const * circle) {
 
   YAC_ASSERT(
     (circle->type == GREAT_CIRCLE) ||
@@ -1620,7 +1621,7 @@ static size_t remove_points(struct point_list * list) {
 
   struct point_list_element * curr = list->start;
   struct point_list_element * start = list->start;
-  struct point_list_element * prev = NULL;
+  struct point_list_element * prev;
 
   if (curr == NULL) return 0;
 
@@ -1673,6 +1674,8 @@ static size_t remove_points(struct point_list * list) {
 
 //! returns number of edges/corners
 static size_t remove_zero_length_edges(struct point_list * list) {
+
+  YAC_ASSERT(list->start != NULL, "invalid point list")
 
   struct point_list_element * curr = list->start;
   struct point_list_element * start = list->start;
@@ -1766,14 +1769,6 @@ get_free_point_list_element(struct point_list * list) {
   struct point_list_element * element;
 
   if (list->free_elements == NULL) {
-
-    for (int i = 0; i < 7; ++i) {
-
-      element = (struct point_list_element *)xmalloc(1 * sizeof(*element));
-
-      element->next = list->free_elements;
-      list->free_elements = element;
-    }
 
     element = (struct point_list_element *)xmalloc(1 * sizeof(*element));
 

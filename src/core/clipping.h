@@ -174,7 +174,7 @@ int yac_circle_compare(void const * a, void const * b);
  * @param[in] circle YAC circle
  * @return 1 if the circle contains the north pole, 0 otherwise
  */
-int yac_circle_contains_north_pole(struct yac_circle * circle);
+int yac_circle_contains_north_pole(struct yac_circle const * circle);
 
 /**
  * Determines whether a given point is on the "inside"-side of a plane
@@ -187,7 +187,7 @@ int yac_circle_contains_north_pole(struct yac_circle * circle);
  *           2 if the point is on the plane
  */
 int yac_circle_point_is_inside(
-  double const point[3], struct yac_circle * circle);
+  double const point[3], struct yac_circle const * circle);
 
 /** Compares the distances of two points to a given YAC circle
  *
@@ -199,6 +199,6 @@ int yac_circle_point_is_inside(
  *           1 if point b is closer to the circle than point a
  */
 int yac_circle_compare_distances(
-  double const a[3], double const b[3], struct yac_circle * circle);
+  double const a[3], double const b[3], struct yac_circle const * circle);
 
 #endif // CLIPPING_H
