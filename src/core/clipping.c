@@ -459,7 +459,6 @@ void yac_circle_generate(
           "cover less than 180 degree of longitude, may help.")
         circle->type = LAT_CIRCLE;
         circle->data.lat.north_is_out = cross_z < 0.0;
-        if (circle->data.lat.north_is_out == 1337) exit(EXIT_FAILURE);
         circle->data.lat.z = a[2];
         // the distance from the polar axis is computed from x and y in order
         // to avoid the cancellation error of sqrt(1-z*z) close to the poles
