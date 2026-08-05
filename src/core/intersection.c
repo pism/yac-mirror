@@ -289,51 +289,86 @@ static int pxp(
   }
 }
 
+//! encodes the types of two circles into a single value, which can be used
+//! as a case label
+//! \remark this assumes that all circle types fit into 3 bits
+#define CIRCLE_COMB(type_a, type_b) ((type_a) + ((type_b) << 3))
+
 int yac_circle_intersect(
   struct yac_circle a, struct yac_circle b, double p[3], double q[3]) {
 
-  YAC_ASSERT(
-    ((a.type == GREAT_CIRCLE) ||
-     (a.type == LON_CIRCLE) ||
-     (a.type == LAT_CIRCLE) ||
-     (a.type == POINT)) &&
-    ((b.type == LON_CIRCLE) ||
-     (b.type == GREAT_CIRCLE) ||
-     (b.type == LAT_CIRCLE) ||
-     (b.type == POINT)), "unknown circle type.")
+  int ret = -1;
 
-  if (((a.type == GREAT_CIRCLE) && (b.type == GREAT_CIRCLE)) ||
-      ((a.type == GREAT_CIRCLE) && (b.type == LON_CIRCLE)) ||
-      ((a.type == LON_CIRCLE) && (b.type == GREAT_CIRCLE))) {
-    return gcxgc(a.data.gc.norm_vector, b.data.gc.norm_vector, p, q);
-  } else if (((a.type == GREAT_CIRCLE) && (b.type == LAT_CIRCLE))) {
-    return gcxlatc(a.data.gc.norm_vector, b.data.lat.z, p, q);
-  } else if (((a.type == LAT_CIRCLE) && (b.type == GREAT_CIRCLE))) {
-    return gcxlatc(b.data.gc.norm_vector, a.data.lat.z, p, q);
-  } else if ((a.type == LON_CIRCLE) && (b.type == LON_CIRCLE)) {
-    return loncxlonc(a.data.lon.norm_vector, b.data.lon.norm_vector, p, q);
-  } else if ((a.type == LON_CIRCLE) && (b.type == LAT_CIRCLE)) {
-    return loncxlatc(a.data.lon.norm_vector, b.data.lat.z, p, q);
-  } else if ((a.type == LAT_CIRCLE) && (b.type == LON_CIRCLE)) {
-    return loncxlatc(b.data.lon.norm_vector, a.data.lat.z, p, q);
-  } else if ((a.type == LAT_CIRCLE) && (b.type == LAT_CIRCLE)) {
-    return latcxlatc(a.data.lat.z, a.data.lat.r, b.data.lat.z, b.data.lat.r);
-  } else if ((a.type == POINT) && (b.type == GREAT_CIRCLE)) {
-    return pxgc(a.data.p.vec, b.data.gc.norm_vector, p, q);
-  } else if ((a.type == POINT) && (b.type == LON_CIRCLE)) {
-    return pxgc(a.data.p.vec, b.data.gc.norm_vector, p, q);
-  } else if ((a.type == POINT) && (b.type == LAT_CIRCLE)) {
-    return pxlatc(a.data.p.vec, b.data.lat.z, p, q);
-  } else if ((a.type == POINT) && (b.type == POINT)) {
-    return pxp(a.data.p.vec, b.data.p.vec, p, q);
-  } else if ((a.type == GREAT_CIRCLE) && (b.type == POINT)) {
-    return pxgc(b.data.p.vec, a.data.gc.norm_vector, p, q);
-  } else if ((a.type == LON_CIRCLE) && (b.type == POINT)) {
-    return pxgc(b.data.p.vec, a.data.gc.norm_vector, p, q);
-  } else /*if ((a.type == LAT_CIRCLE) && (b.type == POINT))*/ {
-    return pxlatc(b.data.p.vec, a.data.lat.z, p, q);
+  switch (CIRCLE_COMB(a.type, b.type)) {
+    YAC_UNREACHABLE_DEFAULT("unsupported combination of circle types");
+
+    // two circles that are both defined by a norm vector
+    // (circles of longitude are great circles)
+    case (CIRCLE_COMB(GREAT_CIRCLE, GREAT_CIRCLE)):
+      ret = gcxgc(a.data.gc.norm_vector, b.data.gc.norm_vector, p, q);
+      break;
+    case (CIRCLE_COMB(GREAT_CIRCLE, LON_CIRCLE)):
+      ret = gcxgc(a.data.gc.norm_vector, b.data.lon.norm_vector, p, q);
+      break;
+    case (CIRCLE_COMB(LON_CIRCLE, GREAT_CIRCLE)):
+      ret = gcxgc(a.data.lon.norm_vector, b.data.gc.norm_vector, p, q);
+      break;
+    case (CIRCLE_COMB(LON_CIRCLE, LON_CIRCLE)):
+      ret = loncxlonc(a.data.lon.norm_vector, b.data.lon.norm_vector, p, q);
+      break;
+
+    // a great circle and a circle of latitude
+    case (CIRCLE_COMB(GREAT_CIRCLE, LAT_CIRCLE)):
+      ret = gcxlatc(a.data.gc.norm_vector, b.data.lat.z, p, q);
+      break;
+    case (CIRCLE_COMB(LAT_CIRCLE, GREAT_CIRCLE)):
+      ret = gcxlatc(b.data.gc.norm_vector, a.data.lat.z, p, q);
+      break;
+
+    // a circle of longitude and a circle of latitude
+    case (CIRCLE_COMB(LON_CIRCLE, LAT_CIRCLE)):
+      ret = loncxlatc(a.data.lon.norm_vector, b.data.lat.z, p, q);
+      break;
+    case (CIRCLE_COMB(LAT_CIRCLE, LON_CIRCLE)):
+      ret = loncxlatc(b.data.lon.norm_vector, a.data.lat.z, p, q);
+      break;
+
+    // two circles of latitude
+    case (CIRCLE_COMB(LAT_CIRCLE, LAT_CIRCLE)):
+      ret =
+        latcxlatc(a.data.lat.z, a.data.lat.r, b.data.lat.z, b.data.lat.r);
+      break;
+
+    // a point and a circle
+    case (CIRCLE_COMB(POINT, GREAT_CIRCLE)):
+      ret = pxgc(a.data.p.vec, b.data.gc.norm_vector, p, q);
+      break;
+    case (CIRCLE_COMB(GREAT_CIRCLE, POINT)):
+      ret = pxgc(b.data.p.vec, a.data.gc.norm_vector, p, q);
+      break;
+    case (CIRCLE_COMB(POINT, LON_CIRCLE)):
+      ret = pxgc(a.data.p.vec, b.data.lon.norm_vector, p, q);
+      break;
+    case (CIRCLE_COMB(LON_CIRCLE, POINT)):
+      ret = pxgc(b.data.p.vec, a.data.lon.norm_vector, p, q);
+      break;
+    case (CIRCLE_COMB(POINT, LAT_CIRCLE)):
+      ret = pxlatc(a.data.p.vec, b.data.lat.z, p, q);
+      break;
+    case (CIRCLE_COMB(LAT_CIRCLE, POINT)):
+      ret = pxlatc(b.data.p.vec, a.data.lat.z, p, q);
+      break;
+
+    // two points
+    case (CIRCLE_COMB(POINT, POINT)):
+      ret = pxp(a.data.p.vec, b.data.p.vec, p, q);
+      break;
   }
+
+  return ret;
 }
+
+#undef CIRCLE_COMB
 
 /**
  * determines whether vector p is between vectors a and b
