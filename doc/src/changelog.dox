@@ -41,6 +41,9 @@ Copy-paste sections below if needed.
 - Adds check for edges on a circle of latitude whose vertices are 180 degree
   of longitude apart (the direction of such an edge is ambiguous, which
   previously resulted in an arbitrary inside direction of its circle)
+- Fixes intersection computation for two circles of latitude (this case was
+  not handled at all, which for certain combinations of latitudes resulted in
+  an invalid intersection point)
 
 \section version_3_20_1 Version 3.20.1 (Aug 2026)
 

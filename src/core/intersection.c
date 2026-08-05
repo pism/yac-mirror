@@ -215,6 +215,32 @@ static int loncxlonc(
   return 2;
 }
 
+//! computes the intersection between two circles of latitude
+//! (they are either identical or they do not intersect at all; in both cases
+//!  there are no individual intersection points, hence no p and q)
+//! \param[in] z_a z coordinate of the first circle of latitude
+//! \param[in] r_a distance of the first circle from the polar axis
+//! \param[in] z_b z coordinate of the second circle of latitude
+//! \param[in] r_b distance of the second circle from the polar axis
+//! \return -1 if both circles are identical, 0 otherwise
+static int latcxlatc(
+  double const z_a, double const r_a, double const z_b, double const r_b) {
+
+  // angle between the two circles of latitude
+  struct sin_cos_angle diff_lat =
+    sub_angles_no_check(
+      sin_cos_angle_new(z_a, r_a), sin_cos_angle_new(z_b, r_b));
+
+  // if both circles are on the same plane
+  // (the cosine is checked as well, because the sine alone cannot distinguish
+  //  between an angle of 0 and one of PI, which would require the two circles
+  //  to be at opposite poles)
+  if ((fabs(diff_lat.sin) < yac_angle_tol) && (diff_lat.cos > 0.0)) return -1;
+
+  // two circles of latitude on different planes are parallel to each other
+  return 0;
+}
+
 static int pxgc(
   double const vec[3], double const norm_vector[3], double p[3], double q[3]) {
 
@@ -290,6 +316,8 @@ int yac_circle_intersect(
     return loncxlatc(a.data.lon.norm_vector, b.data.lat.z, p, q);
   } else if ((a.type == LAT_CIRCLE) && (b.type == LON_CIRCLE)) {
     return loncxlatc(b.data.lon.norm_vector, a.data.lat.z, p, q);
+  } else if ((a.type == LAT_CIRCLE) && (b.type == LAT_CIRCLE)) {
+    return latcxlatc(a.data.lat.z, a.data.lat.r, b.data.lat.z, b.data.lat.r);
   } else if ((a.type == POINT) && (b.type == GREAT_CIRCLE)) {
     return pxgc(a.data.p.vec, b.data.gc.norm_vector, p, q);
   } else if ((a.type == POINT) && (b.type == LON_CIRCLE)) {
