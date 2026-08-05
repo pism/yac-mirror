@@ -4169,6 +4169,34 @@ int main (void) {
     utest_check_weight_correction(weights, num_weights, ref_weights);
   }
 
+  // weights that add up to (nearly) zero cannot be scaled to a sum of 1.0
+  // and have to be left unchanged
+  // (utest_check_weight_correction cannot be used for these cases, because it
+  //  checks that the corrected weights add up to 1.0)
+  {
+    enum {num_weights = 4};
+    double weights[num_weights] = {1.0, -2.0, 3.0, -2.0};
+    double ref_weights[num_weights] = {1.0, -2.0, 3.0, -2.0};
+    yac_correct_weights(num_weights, weights);
+    for (size_t i = 0; i < num_weights; ++i)
+      if (weights[i] != ref_weights[i]) PUT_ERR("wrong weight");
+  }
+
+  {
+    enum {num_weights = 3};
+    double weights[num_weights] = {0.0, 0.0, 0.0};
+    double ref_weights[num_weights] = {0.0, 0.0, 0.0};
+    yac_correct_weights(num_weights, weights);
+    for (size_t i = 0; i < num_weights; ++i)
+      if (weights[i] != ref_weights[i]) PUT_ERR("wrong weight");
+  }
+
+  { // no weights at all
+    double weights[1] = {1.0};
+    yac_correct_weights(0, weights);
+    if (weights[0] != 1.0) PUT_ERR("wrong weight");
+  }
+
 //-----------------test yac_point_on_edge------------------------------------
 
   {

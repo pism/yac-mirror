@@ -140,6 +140,9 @@ void yac_compute_overlap_buf_free();
   * @param[in]  N                 number of source cells
   * @param[out] weight            list of N partial weights
   *
+  * \remark if the weights add up to (nearly) zero, they cannot be scaled to a
+  *         sum of 1.0 and are left unchanged
+  *
  **/
 void yac_correct_weights (size_t N, double * weight);
 

@@ -1523,13 +1523,17 @@ void yac_correct_weights ( size_t nSourceCells, double * weight ) {
   // number of iterations to get better accuracy of the weights
   enum {maxIter = 10};
 
-  for ( size_t iter = 1; iter < maxIter; iter++ ) {
+  for ( size_t iter = 0; iter < maxIter; iter++ ) {
 
     double weight_sum = 0.0;
 
     for ( size_t n = 0; n < nSourceCells; n++ ) weight_sum += weight[n];
 
     if ( fabs(1.0 - weight_sum) < tol ) break;
+
+    // if the weights add up to (nearly) zero, they cannot be scaled to a sum
+    // of 1.0 (this also covers the case of there being no weights at all)
+    if ( fabs(weight_sum) < tol ) break;
 
     double scale = 1.0 / weight_sum;
 
