@@ -227,7 +227,44 @@ int main (void) {
       .point = {.lon = 15.0, .lat = 75.0},
       .edge_type = YAC_LAT_CIRCLE_EDGE,
       .edge_ordering = 1,
-      .is_inside = 2}};
+      .is_inside = 2},
+     // a circle of latitude very close to a pole and a point on that pole;
+     // the two are 1.0e-6rad apart, which is far outside of the tolerance,
+     // even though their z coordinates only differ by about 5.0e-13
+     {.a = {.lon = 75.0, .lat = 90.0 - 1.0e-6 / YAC_RAD},
+      .b = {.lon = 80.0, .lat = 90.0 - 1.0e-6 / YAC_RAD},
+      .point = {.lon = 15.0, .lat = 90.0},
+      .edge_type = YAC_LAT_CIRCLE_EDGE,
+      .edge_ordering = 1,
+      .is_inside = 1},
+     {.a = {.lon = 75.0, .lat = 90.0 - 1.0e-6 / YAC_RAD},
+      .b = {.lon = 80.0, .lat = 90.0 - 1.0e-6 / YAC_RAD},
+      .point = {.lon = 15.0, .lat = 90.0},
+      .edge_type = YAC_LAT_CIRCLE_EDGE,
+      .edge_ordering = -1,
+      .is_inside = 0},
+     // the same circle of latitude, but with a point on it
+     {.a = {.lon = 75.0, .lat = 90.0 - 1.0e-6 / YAC_RAD},
+      .b = {.lon = 80.0, .lat = 90.0 - 1.0e-6 / YAC_RAD},
+      .point = {.lon = 15.0, .lat = 90.0 - 1.0e-6 / YAC_RAD},
+      .edge_type = YAC_LAT_CIRCLE_EDGE,
+      .edge_ordering = 1,
+      .is_inside = 2},
+     // a point that is within the tolerance of a circle of latitude
+     {.a = {.lon = 75.0, .lat = 75.0},
+      .b = {.lon = 80.0, .lat = 75.0},
+      .point = {.lon = 15.0, .lat = 75.0 + 1.0e-13 / YAC_RAD},
+      .edge_type = YAC_LAT_CIRCLE_EDGE,
+      .edge_ordering = 1,
+      .is_inside = 2},
+     // a circle of latitude close to the south pole and a point on the north
+     // pole (the angle between them is close to PI)
+     {.a = {.lon = 75.0, .lat = -90.0 + 1.0e-6 / YAC_RAD},
+      .b = {.lon = 80.0, .lat = -90.0 + 1.0e-6 / YAC_RAD},
+      .point = {.lon = 15.0, .lat = 90.0},
+      .edge_type = YAC_LAT_CIRCLE_EDGE,
+      .edge_ordering = 1,
+      .is_inside = 1}};
     enum {NUM_TESTS = sizeof(test_data) / sizeof(test_data[0])};
 
     for (size_t i = 0; i < NUM_TESTS; ++i) {
@@ -241,9 +278,13 @@ int main (void) {
       yac_circle_generate(
         a, b, test_data[i].edge_type, test_data[i].edge_ordering,
         &test_circle);
-      if (yac_circle_point_is_inside(point, &test_circle) !=
-          test_data[i].is_inside)
+      int is_inside = yac_circle_point_is_inside(point, &test_circle);
+      if (is_inside != test_data[i].is_inside) {
+        fprintf(
+          stderr, "test_data index %zu: is_inside %d (expected %d)\n",
+          i, is_inside, test_data[i].is_inside);
         PUT_ERR("error in yac_circle_point_is_inside");
+      }
     }
   }
 

@@ -448,18 +448,32 @@ void yac_circle_generate(
         circle->data.lat.north_is_out = (a[0] * b[1] - a[1] * b[0]) < 0.0;
         if (circle->data.lat.north_is_out == 1337) exit(EXIT_FAILURE);
         circle->data.lat.z = a[2];
+        // the distance from the polar axis is computed from x and y in order
+        // to avoid the cancellation error of sqrt(1-z*z) close to the poles
+        // (a is only approximately a unit vector, hence the result can
+        //  slightly exceed 1.0)
+        circle->data.lat.r =
+          clamp_abs_one(sqrt(a[0] * a[0] + a[1] * a[1]));
         break;
     }
   }
 }
 
+/**
+ * generates a circle of latitude
+ * \param[in] z            z coordinate of the circle of latitude
+ * \param[in] r            distance of the circle of latitude from the polar
+ *                         axis (has to be consistent with z)
+ * \param[in] north_is_out if true, the north pole is outside of the circle
+ */
 static inline struct yac_circle
-  generate_lat_circle(double z, int north_is_out) {
+  generate_lat_circle(double z, double r, int north_is_out) {
 
   struct yac_circle circle = {
     .type = LAT_CIRCLE,
     .data.lat.north_is_out = north_is_out,
-    .data.lat.z = z
+    .data.lat.z = z,
+    .data.lat.r = r
   };
   return circle;
 }
@@ -492,9 +506,22 @@ int yac_circle_point_is_inside(
       else return 2;
     }
     case (LAT_CIRCLE): {
-      double diff_z = circle->data.lat.z - point[2];
-      if (fabs(diff_z) < yac_angle_tol * 1e-3) return 2;
-      else return (diff_z < 0.0) ^ circle->data.lat.north_is_out;
+      // (the cosine of the point is computed from x and y in order to avoid
+      //  the cancellation error of 1-z*z close to the poles)
+      struct sin_cos_angle lat_point =
+        sin_cos_angle_new(
+          point[2], sqrt(point[0] * point[0] + point[1] * point[1]));
+      struct sin_cos_angle lat_circle =
+        sin_cos_angle_new(circle->data.lat.z, circle->data.lat.r);
+      struct sin_cos_angle diff_lat =
+        sub_angles_no_check(lat_point, lat_circle);
+      // the cosine is checked as well, because the sine alone cannot
+      // distinguish between an angle of 0 and one of PI (which would require
+      // the point and the circle to be at opposite poles)
+      if ((fabs(diff_lat.sin) < yac_angle_tol * 1e-3) &&
+          (diff_lat.cos > 0.0)) return 2;
+      else return (point[2] > circle->data.lat.z) ^
+                  circle->data.lat.north_is_out;
     }
     // case (POINT):
       // return points_are_identically(point, circle->data.p.vec)?2:0;
@@ -1349,6 +1376,10 @@ void yac_cell_lat_clipping (size_t N,
                             struct yac_grid_cell * overlap_buffer) {
 
   double z_bounds[2] = {sin(lat_bounds[0]), sin(lat_bounds[1])};
+  // distance of the lat bounds from the polar axis (computed from the
+  // latitudes in order to avoid the cancellation error of sqrt(1-z*z) close
+  // to the poles)
+  double r_bounds[2] = {fabs(cos(lat_bounds[0])), fabs(cos(lat_bounds[1]))};
   int upper_bound_idx = lat_bounds[0] < lat_bounds[1];
   int lower_bound_idx = upper_bound_idx ^ 1;
   int is_pole[2] = {fabs(fabs(lat_bounds[0]) - M_PI_2) < yac_angle_tol,
@@ -1376,10 +1407,12 @@ void yac_cell_lat_clipping (size_t N,
   size_t num_lat_circles = 0;
   if (!lower_is_south_pole)
     lat_circle_buffer[num_lat_circles++] =
-      generate_lat_circle(z_bounds[lower_bound_idx], 0);
+      generate_lat_circle(
+        z_bounds[lower_bound_idx], r_bounds[lower_bound_idx], 0);
   if (!upper_is_north_pole)
     lat_circle_buffer[num_lat_circles++] =
-      generate_lat_circle(z_bounds[upper_bound_idx], 1);
+      generate_lat_circle(
+        z_bounds[upper_bound_idx], r_bounds[upper_bound_idx], 1);
 
   size_t max_num_cell_corners = 0;
   for (size_t n = 0; n < N; ++n)

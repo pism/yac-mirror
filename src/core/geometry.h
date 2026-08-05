@@ -74,7 +74,12 @@ struct yac_circle {
     } gc, lon;
     struct {
       int north_is_out;
+      //! z-coordinate of the latitude circle (sin(latitude))
       double z;
+      //! distance of the circle from the polar axis (sqrt(1-z*z))\n
+      //! it is stored explicitly, because computing it from z suffers from
+      //! a cancellation error close to the poles
+      double r;
     } lat;
     struct {
       double vec[3];
