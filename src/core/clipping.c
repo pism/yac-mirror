@@ -392,18 +392,15 @@ int yac_circle_compare(void const * a, void const * b) {
   return ret;
 }
 
+static void compute_norm_vector(double a[], double b[], double norm[]) {
 
-static void compute_norm_vector_kahan(
-  double const a[3], double const b[3], double norm_vector[3]) {
+  crossproduct_kahan(a, b, norm);
 
-  crossproduct_kahan(a, b, norm_vector);
+  YAC_ASSERT(
+    (fabs(norm[0]) >= tol) || (fabs(norm[1]) >= tol) || (fabs(norm[2]) >= tol),
+    "ERROR: a and b are identical -> no norm vector")
 
-  double scale = 1.0 / sqrt(norm_vector[0] * norm_vector[0] +
-                            norm_vector[1] * norm_vector[1] +
-                            norm_vector[2] * norm_vector[2]);
-  norm_vector[0] *= scale;
-  norm_vector[1] *= scale;
-  norm_vector[2] *= scale;
+  normalise_vector(norm);
 }
 
 void yac_circle_generate(
@@ -434,11 +431,11 @@ void yac_circle_generate(
       default:
       case(YAC_GREAT_CIRCLE_EDGE):
         circle->type = GREAT_CIRCLE;
-        compute_norm_vector_kahan(a, b, circle->data.gc.norm_vector);
+        compute_norm_vector(a, b, circle->data.gc.norm_vector);
         break;
       case(YAC_LON_CIRCLE_EDGE):
         circle->type = LON_CIRCLE;
-        compute_norm_vector_kahan(a, b, circle->data.lon.norm_vector);
+        compute_norm_vector(a, b, circle->data.lon.norm_vector);
         break;
       case(YAC_LAT_CIRCLE_EDGE): {
         // The direction of the edge determines which side of the circle is
@@ -1783,17 +1780,6 @@ static void free_point_list(struct point_list * list) {
 
   list->start = NULL;
   list->free_elements = NULL;
-}
-
-static void compute_norm_vector(double a[], double b[], double norm[]) {
-
-  crossproduct_kahan(a, b, norm);
-
-  YAC_ASSERT(
-    (fabs(norm[0]) >= tol) || (fabs(norm[1]) >= tol) || (fabs(norm[2]) >= tol),
-    "ERROR: a and b are identical -> no norm vector")
-
-  normalise_vector(norm);
 }
 
 static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {
