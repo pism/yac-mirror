@@ -443,9 +443,25 @@ void yac_circle_generate(
         circle->type = LON_CIRCLE;
         compute_norm_vector_kahan(a, b, circle->data.lon.norm_vector);
         break;
-      case(YAC_LAT_CIRCLE_EDGE):
+      case(YAC_LAT_CIRCLE_EDGE): {
+        // The direction of the edge determines which side of the circle is
+        // the inside one. It is derived from the sign of the z component of
+        // the cross product of the two edge vertices, which is only valid if
+        // the edge covers less than 180 degree of longitude. An edge covering
+        // more than that cannot be detected here, because it has the same
+        // vertices as its complement, which covers less than 180 degree.
+        // For an edge covering (nearly) exactly 180 degree both directions
+        // are equally valid, which makes the result arbitrary.
+        double cross_z = a[0] * b[1] - a[1] * b[0];
+        double dot = a[0] * b[0] + a[1] * b[1];
+        YAC_ASSERT(
+          (dot > 0.0) || (fabs(cross_z) > yac_angle_tol * fabs(dot)),
+          "the two vertices of an edge on a circle of latitude are (nearly) "
+          "180 degree of longitude apart, which makes the direction of the "
+          "edge ambiguous. Splitting the cell into multiple cells, which each "
+          "cover less than 180 degree of longitude, may help.")
         circle->type = LAT_CIRCLE;
-        circle->data.lat.north_is_out = (a[0] * b[1] - a[1] * b[0]) < 0.0;
+        circle->data.lat.north_is_out = cross_z < 0.0;
         if (circle->data.lat.north_is_out == 1337) exit(EXIT_FAILURE);
         circle->data.lat.z = a[2];
         // the distance from the polar axis is computed from x and y in order
@@ -455,6 +471,7 @@ void yac_circle_generate(
         circle->data.lat.r =
           clamp_abs_one(sqrt(a[0] * a[0] + a[1] * a[1]));
         break;
+      }
     }
   }
 }

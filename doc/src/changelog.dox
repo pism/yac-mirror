@@ -38,6 +38,9 @@ Copy-paste sections below if needed.
 - Fixes tolerance of the inside-test for circles of latitude (close to the
   poles points were considered as being on such a circle, even though their
   distance to it was far bigger than the tolerance)
+- Adds check for edges on a circle of latitude whose vertices are 180 degree
+  of longitude apart (the direction of such an edge is ambiguous, which
+  previously resulted in an arbitrary inside direction of its circle)
 
 \section version_3_20_1 Version 3.20.1 (Aug 2026)
 
