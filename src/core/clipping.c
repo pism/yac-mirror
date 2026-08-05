@@ -1686,13 +1686,42 @@ static size_t remove_zero_length_edges(struct point_list * list) {
         curr->to_be_removed = 1;
 
       // check whether we can merge two lat circle edges
+      // (both edges are on the same circle of latitude, because they share a
+      //  vertex and all vertices of such an edge have the same z coordinate)
       } else if (curr->edge_circle->type == LAT_CIRCLE &&
                  curr->next->edge_circle->type == LAT_CIRCLE) {
-        double temp_a = atan2(curr->vec_coords[1], curr->vec_coords[0]);
-        double temp_b = atan2(curr->next->next->vec_coords[1],
-                              curr->next->next->vec_coords[0]);
-        if (fabs(get_angle(temp_a, temp_b)) < M_PI_2)
+
+        double const * vec_a = curr->vec_coords;
+        double const * vec_b = curr->next->vec_coords;
+        double const * vec_c = curr->next->next->vec_coords;
+
+        // cosine of the longitude covered by each of the two edges and of the
+        // longitude covered by both of them together
+        // (all three vertices have the same distance from the polar axis,
+        //  hence all three values are scaled by the same positive factor,
+        //  which affects none of the checks below)
+        double cos_ab = vec_a[0] * vec_b[0] + vec_a[1] * vec_b[1];
+        double cos_bc = vec_b[0] * vec_c[0] + vec_b[1] * vec_c[1];
+        double cos_ac = vec_a[0] * vec_c[0] + vec_a[1] * vec_c[1];
+
+        // The two edges are merged, if each of them and both of them together
+        // cover less than 90 degree of longitude. Checking the individual
+        // edges as well is required, because the cosine of the longitude
+        // covered by both edges together is also positive, if the two edges
+        // go almost all the way around the globe. In addition this ensures
+        // that the merged edge does not cover 180 degree or more of
+        // longitude, for which the direction of an edge would be ambiguous.
+        if ((cos_ab > 0.0) && (cos_bc > 0.0) && (cos_ac > 0.0)) {
+
+          // If the two edges point into opposite directions, the merged edge
+          // points into the direction of the longer one, which hence also
+          // determines the inside direction of its circle. (Both edges cover
+          // less than 90 degree of longitude here, where a bigger longitude
+          // range means a smaller cosine.)
+          if (cos_bc < cos_ab) curr->edge_circle = curr->next->edge_circle;
+
           curr->next->to_be_removed = 1;
+        }
       }
     }
 

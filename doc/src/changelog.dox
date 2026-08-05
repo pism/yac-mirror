@@ -44,6 +44,9 @@ Copy-paste sections below if needed.
 - Fixes intersection computation for two circles of latitude (this case was
   not handled at all, which for certain combinations of latitudes resulted in
   an invalid intersection point)
+- Fixes merging of two edges on the same circle of latitude (cells whose
+  boundary consists of such edges and which cover a pole were reduced to a
+  degenerated cell, which was subsequently dropped)
 
 \section version_3_20_1 Version 3.20.1 (Aug 2026)
 

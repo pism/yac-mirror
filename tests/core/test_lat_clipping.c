@@ -54,6 +54,9 @@ int main (void) {
   // (the pole is the first corner)
   enum yac_edge_type lonlat_pole_edges[] = {
     YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE};
+  // edges of a cell whose boundary is completely on a circle of latitude
+  enum yac_edge_type lat3_edges[] = {
+    YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE};
 
   double temp_lon[16];
 
@@ -671,6 +674,21 @@ int main (void) {
       generate_cell_deg(
        (double[]){0,90,90,0},
        (double[]){75,75,85,85}, latlon_edges, 4)}, 1);
+
+  // A cell covering the pole, whose boundary consists of three edges on the
+  // same circle of latitude (covering 170, 170, and 20 degree of longitude).
+  // For two consecutive of these edges the longitude difference between their
+  // first and their last vertex is only 20 degree, even though the two edges
+  // together cover 340 degree.
+  utest_lat_clipping(
+    generate_cell_deg(
+       (double[]){0,170,340},
+       (double[]){45,45,45}, lat3_edges, 3),
+    (double[2]){0, 90},
+    (struct yac_grid_cell[]){
+      generate_cell_deg(
+       (double[]){0,170,340},
+       (double[]){45,45,45}, lat3_edges, 3)}, 1);
 
   // empty great circle cell
   utest_lat_clipping(
