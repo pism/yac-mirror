@@ -30,6 +30,7 @@
     - Only required if you want to build the documentation via `doxygen doc/Doxyfile`
   - Graphviz
     - Only required if you want to build the documentation
+  - CMake (alternative buildsystem, see \subpage cmake)
 
 \section getting_yac Getting YAC
 
@@ -637,8 +638,12 @@ orte_create_session_dirs=1
 ```
 rmaps_default_mapping_policy = :oversubscribe
 ```
+*/
 
-\section building_yac_cmake CMake
+/**
+ * \page cmake CMake
+
+\tableofcontents
 
 YAC includes experimental CMake support as an alternative to the Autotools build system.
 The CMake build system supports all features including:
@@ -657,7 +662,7 @@ installed via `pip` (following Python's versioning convention). Regular
 releases always report a plain `MAJOR.MINOR.PATCH`, no matter which build
 system or installation method you used.
 
-\subsection cmake_basic_usage Basic CMake Usage
+\section cmake_basic_usage Basic CMake Usage
 
 Create a build directory and configure:
 
@@ -686,7 +691,7 @@ Install:
 cmake --install .
 \endcode
 
-\subsection cmake_options CMake Configuration Options
+\section cmake_options CMake Configuration Options
 
 The most important configure options are:
 
@@ -700,7 +705,7 @@ The most important configure options are:
 
 For a full list of options run `cmake -LH` or use `ccmake`.
 
-\subsection cmake_find_dependencies Specifying Dependency Locations
+\section cmake_find_dependencies Specifying Dependency Locations
 
 If dependencies are not in standard locations, you can specify their paths via
 
@@ -713,7 +718,7 @@ cmake -Dyaxt_ROOT=<yaxt_inst_dir> \
 
 or by defining the respective environment variables before executing `cmake ..`.
 
-\subsection cmake_downstream Using YAC in Downstream CMake Projects
+\section cmake_downstream Using YAC in Downstream CMake Projects
 
 YAC provides a CMake configuration file that can be used with `find_package`:
 

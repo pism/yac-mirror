@@ -74,7 +74,7 @@
 - fixes the differences between CMake and autotools regarding the version string.
   The reported version is now consistent between the Autotools and CMake build systems,
   including `pkg-config`.
-  (see \ref building_yac_cmake, [merge request 603](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/603))
+  (see \ref cmake, [merge request 603](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/603))
 
 \subsection yac_pak_version_0_1_1 YAC PAK Version 0.1.1 (experimental)
 
