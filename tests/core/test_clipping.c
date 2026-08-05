@@ -4097,6 +4097,55 @@ int main (void) {
       1);
   }
 
+  { // the last edge of the cell is on the plane of a clipping circle, while
+    // the first vertex of the cell is slightly outside of it
+    //
+    // The two cell vertices close to the equator are lat_offset off of it,
+    // which has to be within the following bounds:
+    // - the edge between these two vertices has to be on the plane of the
+    //   equator; the vertices are 10 degree away from the longitude at which
+    //   their edge crosses the equator, hence the angle between the two planes
+    //   is lat_offset / sin(10 degree), which has to be below yac_angle_tol
+    //   => factor < sin(10 degree) ~ 1.7e-1
+    // - the vertices themselves must not be considered as being on the
+    //   equator (see \ref yac_circle_point_is_inside)
+    //   => factor > 1.0e-3 (in practice the case is only triggered for
+    //      factors above ~1.0e-2)
+    // Several factors are tested, because the range in which this case is
+    // actually triggered depends on rounding and may therefore differ between
+    // compilers and optimisation settings. All of them are well below the
+    // upper bound, because exceeding it changes the expected result (the
+    // vertex is then clipped, which adds a corner to the overlap), while
+    // staying below the lower bound only means that this particular case is
+    // not triggered.
+    double lat_offset_factor[] = {1.0e-2, 2.0e-2, 4.0e-2, 8.0e-2};
+    enum {
+      lat_offset_factor_count =
+        sizeof(lat_offset_factor) / sizeof(lat_offset_factor[0])};
+
+    for (size_t i = 0; i < lat_offset_factor_count; ++i) {
+
+      double lat_offset = lat_offset_factor[i] * yac_angle_tol / YAC_RAD;
+
+      utest_test_clipping(
+        // input cells
+
+        (struct yac_grid_cell[2]){
+          generate_cell_deg((double[]){10.0, 0.0, -10.0},
+                            (double[]){-lat_offset, 2.0, lat_offset},
+                            gc_edges, 3),
+          generate_cell_deg((double[]){-20.0, 20.0, 20.0, -20.0},
+                            (double[]){0.0, 0.0, 4.0, 4.0}, gc_edges, 4)},
+
+        // reference cells
+        (struct yac_grid_cell[]){
+          generate_cell_deg((double[]){10.0, 0.0, -10.0},
+                            (double[]){0.0, 2.0, 0.0}, gc_edges, 3)},
+        // number of reference cells
+        1);
+    }
+  }
+
 //-----------------test yac_correct_weights------------------------------------
 
   {

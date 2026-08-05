@@ -852,6 +852,16 @@ static void circle_clipping(
       // is finished
       cell_edge_start->to_be_removed = start_is_inside == 0;
 
+      // The end vertex of the last cell edge is the start vertex of the first
+      // one. Its removal flag was already set in the first iteration, based on
+      // the relation to the clipping circle determined at that time. If the
+      // vertex has been reclassified as being on the clipping circle since
+      // then (which can happen for the last cell edge, if no expected
+      // intersection was found or if the cell edge is on the plane of the
+      // clipping circle), this flag is outdated and has to be reset.
+      if ((cell_edge_idx == num_cell_edges - 1) && (end_is_inside == 2))
+        cell_edge_end->to_be_removed = 0;
+
       // the easiest case is that we expected one intersection and got one
       if (one_intersect_expected) {
 
