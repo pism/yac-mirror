@@ -27,6 +27,10 @@ struct yac_circle;
   *
   * \remark source cells can be either convex or concave
   * \remark target cell has to be convex
+  * \remark two adjacent edges of a cell that are on the same circle of
+  *         latitude have to point into the same direction (a cell whose
+  *         boundary goes back and forth along a circle of latitude is not
+  *         supported)
   * \remark cells in overlap_buffer can be concave (even if source cell was convex)
   * \remark overlap_buffer must contain valid grid_cells (have to be initialised
   *         using \ref yac_init_grid_cell; initialisation have to be done only once,
@@ -50,6 +54,10 @@ void yac_cell_clipping (size_t N,
   * @param[in] overlap_buffer buffer for the overlaps between the cells and
   *                           latitude band
   *
+  * \remark two adjacent edges of a cell that are on the same circle of
+  *         latitude have to point into the same direction (a cell whose
+  *         boundary goes back and forth along a circle of latitude is not
+  *         supported)
   * \remark cells in overlap_buffer can be concave
   * \remark overlap_buffer must contain valid grid_cells (have to be initialised
   *         using \ref yac_init_grid_cell; initialisation have to be done only once,
