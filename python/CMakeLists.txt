@@ -40,8 +40,8 @@ set(CORE_PYX_C ${CMAKE_CURRENT_BINARY_DIR}/core.c)
 add_custom_command(
   OUTPUT ${CORE_PYX_C}
   COMMAND
-    ${Python3_EXECUTABLE} -m cython -3 --output-file ${CORE_PYX_C}
-    ${CORE_PYX_SOURCE}
+    ${Python3_EXECUTABLE} -m cython -3 --cleanup 3 --module-name yac.core
+    --output-file ${CORE_PYX_C} ${CORE_PYX_SOURCE}
   DEPENDS ${CORE_PYX_SOURCE}
   COMMENT "Cythonizing core.pyx to core.c"
 )
@@ -75,8 +75,8 @@ if(YAC_ENABLE_MCI)
   add_custom_command(
     OUTPUT ${YAC_PYX_C}
     COMMAND
-      ${Python3_EXECUTABLE} -m cython -3 --module-name _yac --output-file
-      ${YAC_PYX_C} ${YAC_PYX_SOURCE}
+      ${Python3_EXECUTABLE} -m cython -3 --cleanup 3 --module-name yac._yac
+      --output-file ${YAC_PYX_C} ${YAC_PYX_SOURCE}
     DEPENDS ${YAC_PYX_SOURCE}
     COMMENT "Cythonizing yac.pyx to _yac.c"
   )
@@ -149,61 +149,46 @@ foreach(utils_file ${UTILS_FILES})
 endforeach()
 
 if(DEFINED SKBUILD)
-  # When built via pip/scikit-build-core
+  # When built via pip/scikit-build-core, the package is installed into the
+  # wheel:
   set(PYTHON_INSTALL_DIR yac)
-else()
-  # If a venv is found by find_package(Python3) this points in the venv
-  set(PYTHON_INSTALL_DIR ${Python3_SITEARCH}/yac)
-endif()
 
-# Calculate RPATH for finding YAC libraries From:
-# lib/python3.X/site-packages/yac/*.so To:   lib/ (or lib64) Path:
-# $ORIGIN/../../<libdir>
-if(NOT DEFINED SKBUILD)
-  set(YAC_PYTHON_RPATH "$ORIGIN/../../..")
-endif()
-
-# Set INSTALL_RPATH for yac_python_core
-if(NOT DEFINED SKBUILD)
-  set_target_properties(
-    yac_python_core PROPERTIES INSTALL_RPATH "${YAC_PYTHON_RPATH}"
-  )
-else()
   set_target_properties(
     yac_python_core PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE
   )
-endif()
+  install(TARGETS yac_python_core LIBRARY DESTINATION ${PYTHON_INSTALL_DIR})
 
-# Set INSTALL_RPATH for yac_python_mci if enabled
-if(YAC_ENABLE_MCI)
-  if(NOT DEFINED SKBUILD)
-    set_target_properties(
-      yac_python_mci PROPERTIES INSTALL_RPATH "${YAC_PYTHON_RPATH}"
-    )
-  else()
+  if(YAC_ENABLE_MCI)
     set_target_properties(
       yac_python_mci PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE
     )
+    install(TARGETS yac_python_mci LIBRARY DESTINATION ${PYTHON_INSTALL_DIR})
   endif()
+
+  install(
+    DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/yac/
+    DESTINATION ${PYTHON_INSTALL_DIR}
+    FILES_MATCHING
+    PATTERN "*.py"
+  )
+else()
+  # Otherwise, the Python bindings are not installed by 'make install'. The
+  # build directory contains the complete package together with a generated
+  # setup.py, which the users can employ to install the bindings into a Python
+  # environment of their choice (e.g. 'python -m pip install <builddir>').
+  configure_file(setup.py.cmake_in ${CMAKE_CURRENT_BINARY_DIR}/setup.py @ONLY)
+
+  # The modules are installed by copying them out of the build tree, therefore,
+  # they must not rely on $ORIGIN-relative runtime paths. In addition to the
+  # (absolute) build tree paths, we make them search the installed YAC
+  # libraries, so that the copies keep working when the build tree is gone:
+  set(python_modules yac_python_core)
+  if(YAC_ENABLE_MCI)
+    list(APPEND python_modules yac_python_mci)
+  endif()
+  set_target_properties(
+    ${python_modules}
+    PROPERTIES BUILD_RPATH_USE_ORIGIN FALSE
+               BUILD_RPATH "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}"
+  )
 endif()
-
-install(TARGETS yac_python_core LIBRARY DESTINATION ${PYTHON_INSTALL_DIR})
-
-if(YAC_ENABLE_MCI)
-  install(TARGETS yac_python_mci LIBRARY DESTINATION ${PYTHON_INSTALL_DIR})
-endif()
-
-install(
-  DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/yac/
-  DESTINATION ${PYTHON_INSTALL_DIR}
-  FILES_MATCHING
-  PATTERN "*.py"
-)
-
-install(
-  DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/
-  DESTINATION ${PYTHON_INSTALL_DIR}
-  FILES_MATCHING
-  PATTERN "*.py"
-  PATTERN "__init__.py" EXCLUDE
-)

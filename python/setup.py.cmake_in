@@ -1,0 +1,58 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+# This script is generated in the build directory of the CMake build system,
+# which has already assembled the complete Python package: the extension modules
+# are linked into '<builddir>/yac' and the pure Python sources are copied next to
+# them. The CMake build system does not install the bindings itself, and this
+# script does not build anything: it only copies the prebuilt package into a
+# Python environment of the user's choice:
+#
+#     python -m pip install <builddir>
+#
+# where '<builddir>' is the directory this script is generated in.
+
+import glob
+import os
+import re
+
+from setuptools import setup
+from setuptools.dist import Distribution
+
+package_dir = os.path.join(r"@CMAKE_CURRENT_BINARY_DIR@", "yac")
+
+ext_suffix = r"@PYTHON_EXT_SUFFIX@"
+
+if not glob.glob(os.path.join(package_dir, "*" + ext_suffix)):
+    raise Exception(
+        "No prebuilt Python extension module found in '{0}'. Please build YAC "
+        "before installing the Python bindings.".format(package_dir)
+    )
+
+
+class BinaryDistribution(Distribution):
+    # The package ships prebuilt extension modules, which makes it specific to
+    # the platform and to the Python interpreter. Since we do not declare any
+    # Extension (nothing is compiled here), setuptools would consider the
+    # package "pure" and, therefore, we have to state that explicitly:
+    def has_ext_modules(self):
+        return True
+
+
+# Convert the version tweak suffix (e.g. "3.18.0p1") into a PEP 440 post-release
+# segment (e.g. "3.18.0.post1"); versions without a tweak (e.g. "3.18.0") are
+# left untouched.
+version = re.sub(r"p(\d+)$", r".post\1", "@YAC_VERSION_STRING@")
+
+setup(
+    name="yac",
+    version=version,
+    packages=["yac", "yac.examples", "yac.utils"],
+    package_dir={"yac": package_dir},
+    package_data={"yac": ["*" + ext_suffix]},
+    distclass=BinaryDistribution,
+    zip_safe=False,
+    install_requires=["numpy"],
+    extras_require={"full": ["mpi4py"]},
+)

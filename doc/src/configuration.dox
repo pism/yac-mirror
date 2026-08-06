@@ -691,6 +691,15 @@ Install:
 cmake --install .
 \endcode
 
+\note
+`cmake --install` installs the YAC libraries, headers and tools, but __not__
+the Python bindings. If they were enabled with `-DYAC_ENABLE_PYTHON=ON`, they
+are assembled in the `python` subdirectory of the build directory and can be
+installed into a Python environment of your choice with
+`pip install <yac_build_dir>/python`. See \ref python_traditional
+for details. If you only need the Python bindings, consider installing YAC
+with `pip` directly, see \ref python_install.
+
 \section cmake_options CMake Configuration Options
 
 The most important configure options are:

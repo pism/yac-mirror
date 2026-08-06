@@ -17,6 +17,13 @@ Copy-paste sections below if needed.
 \subsection develop_pak PAK Version Develop
 -->
 
+\section develop Development
+
+- Updated the CMake build system to generate a `setup.py` in the
+  build directory for flexible Python binding installation
+  (including editable mode) and corrected Cython module naming.
+  ([merge request 632](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/632))
+
 \section version_3_20_0 Version 3.20.0 (Aug 2026)
 
 - removes the dependency on the yaxt Fortran bindings; YAC now only requires

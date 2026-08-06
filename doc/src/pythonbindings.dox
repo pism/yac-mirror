@@ -33,37 +33,124 @@ Python bindings of `mtime`
 ([https://gitlab.dkrz.de/icon-libraries/libmtime](https://gitlab.dkrz.de/icon-libraries/libmtime)). All
 packages (except `mtime`) can be installed using `pip`.
 
+\section python_install Installation
+
+There are two ways to get the Python bindings:
+
+- \ref python_install_pip "install them with `pip`" from the YAC sources
+  (recommended for users),
+- \ref python_traditional "build them as part of a regular YAC build" with
+  Autotools or CMake.
+
+\subsection python_install_pip Installation with pip
+
 To install the Python bindings, use `pip install` with the path to the YAC
 source directory or the YAC GitLab repository (git@gitlab.dkrz.de:YAC/YAC-dev.git).
 The following example shows how to set up a virtual
 environment and install YAC:
 
-\code{.sh}
+```sh
 # setup venv
-python3 -m venv <path_to_your_venv>  # user-defined path where the venv will be created
+python -m venv <path_to_your_venv>  # user-defined path where the venv will be created
 source <path_to_your_venv>/bin/activate
 
 # clone and install yac with all optional dependencies
 git clone git@gitlab.dkrz.de:YAC/YAC-dev.git
-pip install ./YAC-dev
-\endcode
+pip install ./YAC-dev[full]
+```
 
-Or
+Or, without cloning the repository first:
 
-\code{.sh}
-pip install git+https://gitlab.dkrz.de/YAC/YAC-dev.git
-\endcode
+```sh
+pip install "yac[full] @ git+https://gitlab.dkrz.de/YAC/YAC-dev.git"
+```
+
+The `[full]` extra pulls in the recommended optional Python packages listed
+above. Drop it (i.e. `pip install ./YAC-dev`) if you only need the hard
+dependencies.
 
 By default, `pip install` will automatically detect available MPI compilers and
 build YAC with Python bindings. To customize the build configuration, set CMake
 options via the `CMAKE_ARGS` environment variable:
 
-\code{.sh}
+```sh
 export CMAKE_ARGS="-DCMAKE_C_COMPILER=mpicc -DCMAKE_Fortran_COMPILER=mpif90 -DYAXT_ROOT=<yaxt_inst_dir>"
 pip install ./YAC-dev
-\endcode
+```
 
-For finding yaxt users can also set the environment variable `yaxt_ROOT`. The automatic installation of depedencies (inparticular yaxt) is currently in progress.
+For finding yaxt users can also set the environment variable `yaxt_ROOT`. The
+automatic installation of dependencies (in particular yaxt) is currently in
+progress.
+
+\subsection python_traditional Installation from a YAC build directory
+
+The Python bindings can also be built as part of a regular YAC build, i.e.
+alongside the C and Fortran libraries. With the autotools based build system,
+users can pass `--enable-python-bindings` together with `--prefix` to the
+`configure` to control where YAC and its Python module are installed:
+
+```sh
+./configure --enable-python-bindings --prefix=<install_dir>
+make
+make install
+```
+
+After installation the `yac` Python module will be placed under
+`<install_dir>/lib/pythonX.Y/site-packages/`.
+
+With CMake (`-DYAC_ENABLE_PYTHON=ON`), the bindings are built but __not
+installed__ by `cmake --install`, which only installs the YAC libraries.
+Instead, the complete package is assembled in the `python` subdirectory of the
+build directory together with a generated `setup.py`, which the users can employ
+to install the bindings into whichever Python environment they prefer:
+
+```sh
+python -m pip install <yac_build_dir>/python
+```
+
+Note that this only copies the prebuilt package, i.e. nothing is compiled or
+linked during the installation. Consequently, YAC must be built before this
+command is run.
+
+\warning
+This applies to the CMake build system only. The Autotools build system
+generates a different `setup.py` in its build directory, which builds the
+extension modules and is meant to be run by `make install` (it fails when
+called directly because it expects the linker flags in the environment). With
+Autotools, install the bindings with `make install`, as described above.
+
+\note
+The generated `setup.py` also supports an editable installation, which is
+convenient when developing YAC itself:
+```sh
+python -m pip install --editable <yac_build_dir>/python
+```
+The `yac` package then resolves to the build directory instead of being copied
+into `site-packages`, i.e. the bindings do not have to be reinstalled after
+every rebuild. Since nothing is rebuilt on `import yac`, YAC itself still has to
+be rebuilt manually (`cmake --build`), and files that are newly added to the
+package are only picked up after re-running the `pip install --editable`
+command.
+
+Alternatively, with either build system, one can use the build directory
+directly by setting the `PYTHONPATH` environment variable:
+
+```sh
+export PYTHONPATH="<yac_build_dir>/python:$PYTHONPATH"
+```
+
+Note that `PYTHONPATH` must point to the `python` subdirectory of the *build*
+directory (which contains the assembled `yac` package), not to the `python`
+subdirectory of the source directory. See also
+\ref known_issues_running_yac_broken_python_install.
+
+\note
+If YAC is built with CMake and shared libraries (i.e. the default
+`-DBUILD_SHARED_LIBS=ON`), the extension modules link against `libyac_*.so`.
+Those libraries must remain findable at run time, either in the build directory
+or in the installation prefix that CMake was configured with.
+
+\section python_design Design of the bindings
 
 The bindings are designed to build a thin layer between Python and
 YAC. I.e. methods are directly forwarded to the corresponding YAC
@@ -88,7 +175,7 @@ timesteps need to be handled.  The following example shows how to use
 the coroutines assuming a source field `field_source` and
 target field `field_target` are defined.
 
-\code{.py}
+```py
 import asyncio
 
 async def recv_loop(field):
@@ -117,7 +204,7 @@ async def main():
 
 # entry point
 asyncio.run(main())
-\endcode
+```
 
 Note that the code does not need to know anything about the
 timestepping. Both fields are processed independently from each
@@ -136,12 +223,12 @@ names).
 
 To enable debug messages, use the following code:
 
-\code{.py}
+```py
 import logging
 
 logging.basicConfig(level=logging.WARNING, format=f'%(name)s rank={rank} - %(levelname)s - %(message)s')
 logging.getLogger("yac").setLevel(logging.DEBUG)
-\endcode
+```
 
 This will print warnings from all packages and all logging messages from the `yac` module.
 
@@ -163,7 +250,7 @@ The `--no-binary` flag instructs pip to build the package from source.
 
 See also the [mpi4py documentation](https://mpi4py.readthedocs.io/en/stable/install.html).
 
-\subsection Using OpenMPI 5 with yac
+\subsection mpi4py_openmpi5 Using OpenMPI 5 with yac
 
 OpenMPI version 5 requires that `libmpi.so` be loaded with the `RTLD_GLOBAL`
 flag when loaded dynamically using `dlopen` (as is the case when using
@@ -176,23 +263,8 @@ situation.
 
 See also [OpenMPI documentation](https://docs.open-mpi.org/en/v5.0.x/tuning-apps/dynamic-loading.html).
 
-\section python_traditional Alternative Installation (--enable-python-bindings)
-
-With the old autotools based buildsystem users can pass
-`--enable-python-bindings` together with `--prefix` to the `configure` to control where
-YAC and its Python module are installed:
-
-\code{.sh}
-./configure --enable-python-bindings --prefix=<install_dir>
-make
-make install
-\endcode
-
-After installation the `yac` Python module will be placed under
-`<install_dir>/lib/pythonX.Y/site-packages/`.
-Alternatively, one can use the build directory directly by setting the `PYTHONPATH` environment variable.
-
 \section python_examples Python Examples
+
 In the examples directory a framework of classes can be found that
 act as model component. To start a configuration with different
 components the \ref driver.py can be used. It allows sequential
