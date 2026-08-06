@@ -237,7 +237,7 @@ if(YAC_ENABLE_TOOLS)
 endif()
 
 if(YAC_ENABLE_PYTHON)
-  find_package(Python3 REQUIRED COMPONENTS Interpreter Development NumPy)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter Development.Module NumPy)
   add_subdirectory(python)
   set(ENABLE_PYTHON_BINDINGS_FALSE "#")
   set(PYTHON ${Python3_EXECUTABLE})

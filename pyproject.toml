@@ -18,6 +18,7 @@ authors = [
 dependencies = [
     "numpy",
 ]
+readme = { file = "README", content-type = "text/plain" }
 
 [[tool.dynamic-metadata]]
 field = "version"
@@ -41,8 +42,6 @@ cmake.build-type = "Release"
 cmake.source-dir = "."
 wheel.packages = ["yac"]
 build-dir = "build/{wheel_tag}"
-sdist.include = ["python/src/**/*.py", "python/*.pyx", "src/**/*.h", "src/**/*.c"]
-sdist.exclude = [".git*"]
 
 [tool.scikit-build.cmake.define]
 YAC_ENABLE_PYTHON = "ON"
@@ -51,6 +50,7 @@ YAC_ENABLE_FORTRAN = "OFF"
 YAC_ENABLE_TOOLS = {env="YAC_ENABLE_MCI", default="ON"}
 YAC_ENABLE_EXAMPLES = "OFF"
 YAC_ENABLE_MPI_CHECKS = {env="YAC_ENABLE_MPI_CHECKS", default="ON"}
+YAC_LAPACK_INTERFACE = {env="YAC_LAPACK_INTERFACE", default="bundled-clapack"}
 BUILD_TESTING = "OFF"
 BUILD_SHARED_LIBS = "OFF"
 

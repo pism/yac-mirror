@@ -760,3 +760,52 @@ deploy_html:
     - echo "${CI_PAGES_URL}"
   tags:
     - alpine
+
+pypi:
+  stage: deploy
+  image: quay.io/pypa/manylinux_2_28_x86_64:latest
+  dependencies: []
+  tags:
+    - docker-any-image, dkrz
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^release-\d+\.\d+\.\d+$/       # Run this job when a tag is created
+  variables:
+    OMPI_ALLOW_RUN_AS_ROOT: 1
+    OMPI_ALLOW_RUN_AS_ROOT_CONFIRM: 1
+    PYPI_API_TOKEN: none
+    CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
+    FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
+    TWINE_USERNAME: __token__
+    TWINE_PASSWORD: $PYPI_YAC_API_TOKEN
+  script:
+    - cd /
+    - dnf install -y openmpi openmpi-devel netcdf netcdf-devel
+    - export PATH=/usr/lib64/openmpi/bin:$PATH
+    - export LD_LIBRARY_PATH=/usr/lib64/openmpi/lib:$LD_LIBRARY_PATH
+    - git clone -b release-0.11.5.1 https://gitlab.dkrz.de/dkrz-sw/yaxt.git
+    - cd yaxt
+    - ./configure > ${CI_PROJECT_DIR}/yaxt_configure.log
+    - make -j > ${CI_PROJECT_DIR}/yaxt_build.log
+    - make install > ${CI_PROJECT_DIR}/yaxt_install.log
+    - git clone -b v0.9 --recursive https://github.com/pantoniou/libfyaml.git
+    - cd libfyaml
+    - autoreconf -fvi > ${CI_PROJECT_DIR}/libfyaml_autoconf.log
+    - ./configure > ${CI_PROJECT_DIR}/libfyaml_configure.log
+    - make -j9 > ${CI_PROJECT_DIR}/libfyaml_build.log
+    - make install > ${CI_PROJECT_DIR}/libfyaml_install.log
+    - cd $CI_PROJECT_DIR
+    - python3.14 -m build --sdist  -o wheelhouse/ # build source distribution package
+    - |
+      for PYTHON in /opt/python/*/bin/python; do
+        version=`$PYTHON --version`
+        echo "Building for $version"
+        ${PYTHON} -m build --wheel > build_${version##* }.log
+      done
+    - auditwheel repair --exclude="libmpi.so*" dist/*.whl
+    - uvx twine upload wheelhouse/* --verbose
+  artifacts:
+    when: always
+    paths:
+      - "*.log"
+      - "wheelhouse/*"
+    expire_in: 3600min
