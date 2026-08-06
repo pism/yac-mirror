@@ -7,7 +7,7 @@
 
 \tableofcontents
 
-\section develop Development
+\section version_3_20_0 Version 3.20.0 (Aug 2026)
 
 - removes the dependency on the yaxt Fortran bindings; YAC now only requires
   the yaxt C API.
@@ -251,7 +251,7 @@
       `yac.YAC.get_grid_id` (replaced with \ref yac.YAC.get_grid) \n
       `yac.YAC.get_mask_id` (replaced with \ref yac.Grid.get_mask) \n
       `yac.YAC.get_points_id` (replaced with yac.Grid.get_points) \n
-      (renamed/reworked into object getters, see \ref develop)
+      (renamed/reworked into object getters, see \ref version_3_20_0)
 
 \section version_3_16_0 Version 3.16.0 (May 2026)
 
