@@ -768,7 +768,7 @@ pypi:
   tags:
     - docker-any-image, dkrz
   rules:
-    - if: $CI_COMMIT_BRANCH =~ /^release-\d+\.\d+\.\d+$/       # Run this job when a tag is created
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "master"
   variables:
     OMPI_ALLOW_RUN_AS_ROOT: 1
     OMPI_ALLOW_RUN_AS_ROOT_CONFIRM: 1
@@ -802,6 +802,12 @@ pypi:
         ${PYTHON} -m build --wheel > build_${version##* }.log
       done
     - auditwheel repair --exclude="libmpi.so*" dist/*.whl
+    # TODO: publish on test.pypi.org on the YAC-dev repo
+    - |
+      if [ "${CI_PROJECT_ID}" = "413" ]; then
+        export TWINE_REPOSITORY_URL="https://test.pypi.org/legacy/"
+        export TWINE_PASSWORD="${TEST_PYPI_YAC_API_TOKEN}"
+      fi
     - uvx twine upload wheelhouse/* --verbose
   artifacts:
     when: always
