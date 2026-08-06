@@ -808,7 +808,7 @@ pypi:
         export TWINE_REPOSITORY_URL="https://test.pypi.org/legacy/"
         export TWINE_PASSWORD="${TEST_PYPI_YAC_API_TOKEN}"
       fi
-    - uvx twine upload wheelhouse/* --verbose
+    - uvx twine upload --skip-existing wheelhouse/* --verbose
   artifacts:
     when: always
     paths:
