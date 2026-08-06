@@ -7,6 +7,16 @@
 
 \tableofcontents
 
+<!--
+Copy-paste sections below if needed.
+
+\section develop Development
+
+\subsection develop_core Core Version Develop
+
+\subsection develop_pak PAK Version Develop
+-->
+
 \section version_3_20_0 Version 3.20.0 (Aug 2026)
 
 - removes the dependency on the yaxt Fortran bindings; YAC now only requires
