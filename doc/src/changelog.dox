@@ -28,25 +28,27 @@ Copy-paste sections below if needed.
 
 \subsection develop_core Core Version Develop
 
-- Fixes issue in lat clipping for degenerated source cells
-- Fixes issue in lat clipping for lon-lat cells whose lat edge collapsed at
-  a pole
-- Fixes issue in clipping for certain degenerated cells.
-- Fixes issue in clipping for degenerated cells that collapse into a single
-  point (previously the whole other cell was returned as the overlap or the
-  clipping was aborted)
-- Fixes tolerance of the inside-test for circles of latitude (close to the
-  poles points were considered as being on such a circle, even though their
-  distance to it was far bigger than the tolerance)
-- Adds check for edges on a circle of latitude whose vertices are 180 degree
-  of longitude apart (the direction of such an edge is ambiguous, which
-  previously resulted in an arbitrary inside direction of its circle)
-- Fixes intersection computation for two circles of latitude (this case was
-  not handled at all, which for certain combinations of latitudes resulted in
-  an invalid intersection point)
-- Fixes merging of two edges on the same circle of latitude (cells whose
-  boundary consists of such edges and which cover a pole were reduced to a
-  degenerated cell, which was subsequently dropped)
+- Fixes various issues in clippling
+  ([merge request 636](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/636))
+  - Fixes issue in lat clipping for degenerated source cells
+  - Fixes issue in lat clipping for lon-lat cells whose lat edge collapsed at
+    a pole
+  - Fixes issue in clipping for certain degenerated cells.
+  - Fixes issue in clipping for degenerated cells that collapse into a single
+    point (previously the whole other cell was returned as the overlap or the
+    clipping was aborted)
+  - Fixes tolerance of the inside-test for circles of latitude (close to the
+    poles points were considered as being on such a circle, even though their
+    distance to it was far bigger than the tolerance)
+  - Adds check for edges on a circle of latitude whose vertices are 180 degree
+    of longitude apart (the direction of such an edge is ambiguous, which
+    previously resulted in an arbitrary inside direction of its circle)
+  - Fixes intersection computation for two circles of latitude (this case was
+    not handled at all, which for certain combinations of latitudes resulted in
+    an invalid intersection point)
+  - Fixes merging of two edges on the same circle of latitude (cells whose
+    boundary consists of such edges and which cover a pole were reduced to a
+    degenerated cell, which was subsequently dropped)
 
 \section version_3_20_1 Version 3.20.1 (Aug 2026)
 
