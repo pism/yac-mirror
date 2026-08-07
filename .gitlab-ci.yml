@@ -209,8 +209,8 @@ test_levante_gcc:
   variables:
     # Catch all possible compiler warnings:
     CFLAGS: -O2 -g -Wall -fsignaling-nans -Wextra -Wpedantic
-    # -Wextra -Wpedantic trigger warnings when compiling the generated src/core_pyx.c and yac_pyx.c:
-    AWK_WARN_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
+    # -Wextra -Wpedantic trigger warnings when compiling the generated src/core_py.c and yac_py.c:
+    AWK_WARN_SCRIPT: '!/_py\.c/ && (/warning/ || /WARNING/ || /Warning/)'
   script:
     # Print Cython version used by this test
     - ${PYTHON} -c "import cython; print('Cython version:', cython.__version__)"
@@ -241,10 +241,10 @@ test_levante_nvhpc:
     - setup_python_levante
   variables:
     YAC_WITH_EXTERNAL_LAPACK: fortran
-    # Suppress warning when compiling the generated src/core_pyx.c and yac_pyx.c
+    # Suppress warning when compiling the generated src/core_py.c and yac_py.c
     # (together with remarks that the warnings can be suppressed with
     # the --diag_suppress compiler flag):
-    AWK_WARN_SCRIPT: '!/_pyx/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
+    AWK_WARN_SCRIPT: '!/_py\.c/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
 
 # A job to test YAC with NAG.
 #

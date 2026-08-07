@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 /**
- * \page pythonbindings The Python bindings (yac)
+ * \page pythonbindings The Python bindings (_yac.py)
    \tableofcontents
 
 For a module reference see @ref yac.
@@ -21,7 +21,7 @@ environment for the YAC test suite and is not a prerequisite for building or
 using the bindings.
 
 The following packages are required to __build__ the bindings:
-- [`cython`](https://cython.org/) (version 3.0 or newer) to translate the `.pyx`
+- [`cython`](https://cython.org/) (version 3.1 or newer) to translate the `.py`
   sources into C; not needed at run time,
 - [`numpy`](https://numpy.org/) for all array arguments; the only package that is
   also required at __run time__,

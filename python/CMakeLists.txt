@@ -33,22 +33,28 @@ set(PYTHON_VERSION_MAJOR_MINOR
 )
 
 # Build the Cython source files
-set(CORE_PYX_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/yac/core.pyx)
-set(CORE_PYX_C ${CMAKE_CURRENT_BINARY_DIR}/core.c)
+#
+# core.py is a Cython "pure Python mode" module; its C declarations live in the
+# adjacent core.pxd. Cython looks that file up by the full module name passed to
+# --module-name (yac.core), which is why it sits in src/yac/ and why src/ has to
+# be on the Cython include path.
+set(CORE_PY_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/yac/core.py)
+set(CORE_PXD_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/yac/core.pxd)
+set(CORE_PY_C ${CMAKE_CURRENT_BINARY_DIR}/core.c)
 
-# Custom commands to generate C files from .pyx files
+# Custom commands to generate C files from the Cython sources
 add_custom_command(
-  OUTPUT ${CORE_PYX_C}
+  OUTPUT ${CORE_PY_C}
   COMMAND
-    ${Python3_EXECUTABLE} -m cython -3 --cleanup 3 --module-name yac.core
-    -I ${CMAKE_CURRENT_SOURCE_DIR}/src
-    --output-file ${CORE_PYX_C} ${CORE_PYX_SOURCE}
-  DEPENDS ${CORE_PYX_SOURCE}
-  COMMENT "Cythonizing core.pyx to core.c"
+    ${Python3_EXECUTABLE} -m cython -3 --cleanup 3 --module-name yac.core -I
+    ${CMAKE_CURRENT_SOURCE_DIR}/src -X embedsignature=True --output-file
+    ${CORE_PY_C} ${CORE_PY_SOURCE}
+  DEPENDS ${CORE_PY_SOURCE} ${CORE_PXD_SOURCE}
+  COMMENT "Cythonizing core.py to core.c"
 )
 
 # Build core extension module
-python3_add_library(yac_python_core MODULE ${CORE_PYX_C})
+python3_add_library(yac_python_core MODULE ${CORE_PY_C})
 set_target_properties(
   yac_python_core
   PROPERTIES OUTPUT_NAME "core"
@@ -70,20 +76,23 @@ target_compile_options(
 
 # Build MCI extension if enabled
 if(YAC_ENABLE_MCI)
-  set(YAC_PYX_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/yac/_yac.pyx)
-  set(YAC_PYX_C ${CMAKE_CURRENT_BINARY_DIR}/_yac.c)
+  # _yac.py is a Cython "pure Python mode" module; see the note on core.py
+  # above.
+  set(YAC_PY_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/yac/_yac.py)
+  set(YAC_PXD_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/yac/_yac.pxd)
+  set(YAC_PY_C ${CMAKE_CURRENT_BINARY_DIR}/_yac.c)
 
   add_custom_command(
-    OUTPUT ${YAC_PYX_C}
+    OUTPUT ${YAC_PY_C}
     COMMAND
-      ${Python3_EXECUTABLE} -m cython -3 --cleanup 3 --module-name yac._yac
-      -I ${CMAKE_CURRENT_SOURCE_DIR}/src
-      --output-file ${YAC_PYX_C} ${YAC_PYX_SOURCE}
-    DEPENDS ${YAC_PYX_SOURCE}
-    COMMENT "Cythonizing _yac.pyx to _yac.c"
+      ${Python3_EXECUTABLE} -m cython -3 --cleanup 3 --module-name yac._yac -I
+      ${CMAKE_CURRENT_SOURCE_DIR}/src -X embedsignature=True --output-file
+      ${YAC_PY_C} ${YAC_PY_SOURCE}
+    DEPENDS ${YAC_PY_SOURCE} ${YAC_PXD_SOURCE}
+    COMMENT "Cythonizing _yac.py to _yac.c"
   )
 
-  python3_add_library(yac_python_mci MODULE ${YAC_PYX_C})
+  python3_add_library(yac_python_mci MODULE ${YAC_PY_C})
   set_target_properties(
     yac_python_mci
     PROPERTIES OUTPUT_NAME "_yac"

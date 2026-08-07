@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 [build-system]
-requires = ["scikit-build-core>=1.0", "cython>=3.0", "numpy"]
+requires = ["scikit-build-core>=1.0", "cython>=3.1", "numpy"]
 build-backend = "scikit_build_core.build"
 
 [project]
@@ -63,3 +63,9 @@ BUILD_SHARED_LIBS = "OFF"
 [tool.scikit-build.editable]
 verbose = false
 rebuild = true
+
+[tool.ruff.lint.per-file-ignores]
+# Cython "pure Python mode" sources. Every C function, type and constant they
+# reference is declared in the neighbouring .pxd, which ruff cannot see, so
+# undefined-name is pure noise here. Everything else is checked normally.
+"python/src/yac/*.py" = ["F821"]

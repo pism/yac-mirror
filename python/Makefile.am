@@ -39,7 +39,7 @@ LDADD += \
 
 # A dummy library just to trigger Automake to inject all required rules:
 EXTRA_LIBRARIES = libdummypyyac.a
-nodist_libdummypyyac_a_SOURCES = yac_pyx.c src/core_pyx.c
+nodist_libdummypyyac_a_SOURCES = yac_py.c src/core_py.c
 
 all-local: python-bindings
 
@@ -50,10 +50,10 @@ setup_env = \
   LIBS='$(LIBS)' \
   YAC_OVERRIDE_PY_BUILD=$${YAC_OVERRIDE_PY_BUILD-yes}
 
-python_sources = src/core_pyx.$(OBJEXT)
+python_sources = src/core_py.$(OBJEXT)
 
 if ENABLE_MCI
-python_sources += yac_pyx.$(OBJEXT)
+python_sources += yac_py.$(OBJEXT)
 endif
 
 .PHONY: python-bindings
@@ -66,7 +66,9 @@ python-bindings: setup.py ${python_sources}
 	fi; \
 	eval "$$cmd"
 
-yac_pyx.c: src/yac/_yac.pyx
+# src/yac/_yac.py is a Cython "pure Python mode" module; see the note on
+# src/core_py.c below.
+yac_py.c: src/yac/_yac.py src/yac/_yac.pxd
 	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac._yac' -I '$(srcdir)/src' $<"; \
 	if test -n '$(AM_V_GEN)'; then \
 	  echo "  GEN     " $@; \
@@ -75,7 +77,10 @@ yac_pyx.c: src/yac/_yac.pyx
 	fi; \
 	eval "$$cmd"
 
-src/core_pyx.c: src/yac/core.pyx
+# src/yac/core.py is a Cython "pure Python mode" module; its C declarations live
+# in src/yac/core.pxd, which Cython looks up by the full module name (yac.core).
+# Hence the `yac/` directory and the -I on src/.
+src/core_py.c: src/yac/core.py src/yac/core.pxd
 	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac.core' -I '$(srcdir)/src' $<"; \
 	if test -n '$(AM_V_GEN)'; then \
 	  echo "  GEN     " $@; \
@@ -100,7 +105,7 @@ install-exec-local:
 	$(setup_env) $(PYTHON) -m pip $(pip_install_args) . --prefix='$(DESTDIR)$(exec_prefix)'
 
 mostlyclean-local:
-	-rm -f yac_pyx.c src/core_pyx.c
+	-rm -f yac_py.c src/core_py.c
 
 clean-local:
 	-rm -rf build yac.egg-info yac
@@ -115,5 +120,7 @@ EXTRA_DIST = \
     src/yac/examples/statistics.py \
     src/yac/utils/__init__.py \
     src/yac/utils/grid_utils.py \
-    src/yac/_yac.pyx \
-    src/yac/core.pyx
+    src/yac/_yac.py \
+    src/yac/_yac.pxd \
+    src/yac/core.py \
+    src/yac/core.pxd
