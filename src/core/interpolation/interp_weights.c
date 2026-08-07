@@ -6212,6 +6212,10 @@ void yac_interp_weights_write_to_file(
     return;
   }
 
+  // The following code is explicitly covered by a test, but not during
+  // a coverage test run. Therefore, we exlude in order to avoid false
+  // positives.
+  // GCOVR_EXCL_START
   if ((on_existing == YAC_WEIGHT_FILE_ERROR) && weight_file_exists) {
     if (io_root == comm_rank) {
       char const msg_fmt[] =
@@ -6224,6 +6228,7 @@ void yac_interp_weights_write_to_file(
     free(io_ranks);
     return;
   }
+  // GCOVR_EXCL_STOP
 
   // determine range of global ids
   yac_int min_tgt_global_id, max_tgt_global_id;
