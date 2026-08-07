@@ -7,6 +7,7 @@
  * Program to check if mpirun works
  */
 
+#include <stddef.h>
 #include <mpi.h>
 
 int main (void) {

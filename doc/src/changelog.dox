@@ -7,6 +7,11 @@
 
 \tableofcontents
 
+\section version_3_20_1 Version 3.20.1 (Aug 2026)
+
+- Add missing include in check_mpirun
+  ([merge request 638](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/638))
+
 \section version_3_20_0 Version 3.20.0 (Aug 2026)
 
 - removes the dependency on the yaxt Fortran bindings; YAC now only requires
