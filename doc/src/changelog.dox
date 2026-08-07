@@ -23,6 +23,13 @@ Copy-paste sections below if needed.
   build directory for flexible Python binding installation
   (including editable mode) and corrected Cython module naming.
   ([merge request 632](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/632))
+- Add missing include in check_mpirun
+  ([merge request 638](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/638))
+
+\section version_3_20_1 Version 3.20.1 (Aug 2026)
+
+- Add missing include in check_mpirun
+  ([merge request 638](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/638))
 
 \section version_3_20_0 Version 3.20.0 (Aug 2026)
 
