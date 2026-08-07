@@ -362,6 +362,8 @@ int main(int argc, char** argv) {
       interp_stack_config, 0, 0, NULL,
       YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
       NULL, NULL, NULL, collection_selection, 0);
+
+    yac_interp_stack_config_delete(interp_stack_config);
     yac_couple_config_delete(couple_config);
   }
 
@@ -409,6 +411,8 @@ int main(int argc, char** argv) {
       interp_stack_config, 0, 0, NULL,
       YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
       NULL, NULL, NULL, collection_selection, 0);
+
+    yac_interp_stack_config_delete(interp_stack_config);
     yac_couple_config_delete(couple_config);
   }
 
