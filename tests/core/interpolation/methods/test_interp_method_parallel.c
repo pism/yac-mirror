@@ -25,6 +25,7 @@
 #include "interpolation/methods/interp_method_nnn.h"
 #include "interpolation/methods/interp_method_spmap.h"
 #include "weight_file_common.h"
+#include "instrument.h"
 #include "yac_mpi.h"
 
 /** \file test_interp_method_parallel.c
@@ -36,6 +37,25 @@ static void utest_compute_weights_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
+
+/** records how often each instrumented region was entered/exited */
+typedef struct {
+  int start_calls[YAC_INSTR_REGION_COUNT];
+  int stop_calls[YAC_INSTR_REGION_COUNT];
+  int last_start_depth[YAC_INSTR_REGION_COUNT];
+  int bad_handle_calls;
+} utest_instr_counters;
+
+/** resets the counters and registers them as instrumentation callbacks */
+static void utest_instrumentation_enable(utest_instr_counters * instr_ctx);
+/** unregisters the callbacks and compares the counters against the reference
+ *  numbers of region entries (an entry of -1 is not checked) */
+static void utest_instrumentation_disable_and_check(
+  utest_instr_counters * instr_ctx, int const * ref_start_calls);
+/** initialises all entries of ref_start_calls with the provided default and
+ *  the entry for the search over the whole method stack with 1 */
+static void utest_init_ref_start_calls(
+  int * ref_start_calls, int default_start_calls);
 
 int main(int argc, char** argv) {
 
@@ -92,8 +112,23 @@ int main(int argc, char** argv) {
   struct interp_method * method_stack[] =
     {yac_interp_method_fixed_new(-1.0), NULL};
 
+  // the search over the whole method stack and the do_search routine of each
+  // individual method are instrumented; the callbacks are registered only
+  // around the search itself, so no unrelated region can contribute to the
+  // counts checked afterwards
+  utest_instr_counters instr_ctx;
+  utest_instrumentation_enable(&instr_ctx);
+
   struct yac_interp_weights * weights =
     yac_interp_method_do_search(method_stack, interp_grid);
+
+  { // only the fixed value method is in the stack
+    int ref_start_calls[YAC_INSTR_REGION_COUNT];
+    utest_init_ref_start_calls(ref_start_calls, 0);
+    ref_start_calls[YAC_INSTR_INTERP_SEARCH_FIXED] = 1;
+
+    utest_instrumentation_disable_and_check(&instr_ctx, ref_start_calls);
+  }
 
   struct yac_interpolation * interpolation_src =
     yac_interp_weights_get_interpolation(
@@ -257,12 +292,27 @@ int main(int argc, char** argv) {
     // generate weights
     //-----------------
 
+    utest_instr_counters instr_ctx;
+    utest_instrumentation_enable(&instr_ctx);
+
     struct yac_interp_weights * weights =
       yac_interp_method_do_search(method_stack, interp_grid);
 
     if (yac_interp_weights_get_interp_count(weights) != 0)
       PUT_ERR(
         "error in handling of interpolation_complete argument by do_search");
+
+    { // the first method in the stack stops the remaining stack, hence all
+      // following methods return immediately without entering their region;
+      // the check method is the only exception, because it ignores
+      // interpolation_complete
+      int ref_start_calls[YAC_INSTR_REGION_COUNT];
+      utest_init_ref_start_calls(ref_start_calls, 0);
+      ref_start_calls[YAC_INSTR_INTERP_SEARCH_FILE]  = 1;
+      ref_start_calls[YAC_INSTR_INTERP_SEARCH_CHECK] = 1;
+
+      utest_instrumentation_disable_and_check(&instr_ctx, ref_start_calls);
+    }
 
     //---------------
     // cleanup
@@ -302,4 +352,101 @@ static void utest_compute_weights_callback(
   UNUSED(user_data);
 
   PUT_ERR("ERROR: in handling interpolation_complete in do_search_callback");
+}
+
+/** dummy per-region handles, so the test can check that the handle created
+ *  for a region ID is the one that is handed back for that ID */
+static int utest_instr_handles[YAC_INSTR_REGION_COUNT];
+
+static void * utest_instrument_create_cb(int id, void * user_data) {
+
+  UNUSED(user_data);
+
+  return (void *)&utest_instr_handles[id];
+}
+
+static void utest_instrument_start_cb(
+  int id, void * handle, int depth, void * user_data) {
+
+  utest_instr_counters * instr_ctx = (utest_instr_counters *)user_data;
+
+  if (handle != (void *)&utest_instr_handles[id])
+    instr_ctx->bad_handle_calls++;
+  instr_ctx->start_calls[id]++;
+  instr_ctx->last_start_depth[id] = depth;
+}
+
+static void utest_instrument_stop_cb(
+  int id, void * handle, int depth, void * user_data) {
+
+  UNUSED(depth);
+
+  utest_instr_counters * instr_ctx = (utest_instr_counters *)user_data;
+
+  if (handle != (void *)&utest_instr_handles[id])
+    instr_ctx->bad_handle_calls++;
+  instr_ctx->stop_calls[id]++;
+}
+
+static void utest_instrumentation_enable(utest_instr_counters * instr_ctx) {
+
+  memset(instr_ctx, 0, sizeof(*instr_ctx));
+  for (size_t i = 0; i < YAC_INSTR_REGION_COUNT; ++i)
+    instr_ctx->last_start_depth[i] = -1;
+
+  yac_instrument_set_callbacks(
+    utest_instrument_create_cb, utest_instrument_start_cb,
+    utest_instrument_stop_cb, NULL, instr_ctx);
+}
+
+static void utest_init_ref_start_calls(
+  int * ref_start_calls, int default_start_calls) {
+
+  for (size_t i = 0; i < YAC_INSTR_REGION_COUNT; ++i)
+    ref_start_calls[i] = default_start_calls;
+
+  // the search over the method stack is entered exactly once per search
+  ref_start_calls[YAC_INSTR_INTERP_SEARCH] = 1;
+}
+
+static void utest_instrumentation_disable_and_check(
+  utest_instr_counters * instr_ctx, int const * ref_start_calls) {
+
+  yac_instrument_clear_callbacks();
+
+  if (instr_ctx->bad_handle_calls != 0)
+    PUT_ERR(
+      "error in instrumentation of do_search "
+      "(handle does not match the one created for the region)");
+
+  for (size_t i = 0; i < YAC_INSTR_REGION_COUNT; ++i) {
+
+    char const * region_name =
+      yac_instrument_region_name((yac_instrument_region_id)i);
+
+    if (instr_ctx->start_calls[i] != instr_ctx->stop_calls[i])
+      PUT_ERR_F(
+        "error in instrumentation of do_search: region \"%s\" was started "
+        "%d times, but stopped %d times\n",
+        region_name, instr_ctx->start_calls[i], instr_ctx->stop_calls[i]);
+
+    if (ref_start_calls[i] == -1) continue;
+
+    if (instr_ctx->start_calls[i] != ref_start_calls[i])
+      PUT_ERR_F(
+        "error in instrumentation of do_search: region \"%s\" was started "
+        "%d times (expected %d)\n",
+        region_name, instr_ctx->start_calls[i], ref_start_calls[i]);
+
+    // the search over the method stack is the outermost region; the regions
+    // of the individual methods are nested directly inside of it
+    if (instr_ctx->start_calls[i] > 0) {
+      int ref_depth = (i == (size_t)YAC_INSTR_INTERP_SEARCH)?0:1;
+      if (instr_ctx->last_start_depth[i] != ref_depth)
+        PUT_ERR_F(
+          "error in instrumentation of do_search: region \"%s\" was started "
+          "at depth %d (expected %d)\n",
+          region_name, instr_ctx->last_start_depth[i], ref_depth);
+    }
+  }
 }

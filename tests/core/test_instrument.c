@@ -120,6 +120,38 @@ static void utest_region_name(void) {
     "target field computation (SpMV)";
   ref_region_names[YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT] =
     "target field computation (direct copy)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH] =
+    "interpolation search (method stack)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_AVG] =
+    "interpolation search (average)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_NCC] =
+    "interpolation search (nearest corner cells)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_NNN] =
+    "interpolation search (n-nearest-neighbour)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_1NN] =
+    "interpolation search (nearest-neighbour)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_ZERO] =
+    "interpolation search (zero)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_DNN] =
+    "interpolation search (distance-nearest-neighbour)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_CONSERV_1ST] =
+    "interpolation search (1st order conservative)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_CONSERV_2ND] =
+    "interpolation search (2nd order conservative)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_FIXED] =
+    "interpolation search (fixed value)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_FILE] =
+    "interpolation search (user file)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_CHECK] =
+    "interpolation search (check)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_HCSBB] =
+    "interpolation search (Bernstein Bezier)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_CREEP] =
+    "interpolation search (creep)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_CALLBACK] =
+    "interpolation search (user callback)";
+  ref_region_names[YAC_INSTR_INTERP_SEARCH_SPMAP] =
+    "interpolation search (source to target map)";
 
   for (size_t i = 0; i < YAC_INSTR_REGION_COUNT; i++) {
     char const *name = yac_instrument_region_name((yac_instrument_region_id)i);

@@ -17,6 +17,7 @@
 #include "utils_core.h"
 #include "ensure_array_size.h"
 #include "interpolation/methods/interp_method_callback.h"
+#include "instrument_internal.h"
 #include "yac_mpi_common.h"
 #include "yac_mpi_internal.h"
 
@@ -151,6 +152,8 @@ static size_t do_search_callback (struct interp_method * method,
                                   int * interpolation_complete) {
 
   if (*interpolation_complete) return 0;
+
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_CALLBACK);
 
   char const * routine = "do_search_callback";
 
@@ -458,6 +461,8 @@ static size_t do_search_callback (struct interp_method * method,
   for (size_t i = 0; i < num_src_fields; ++i) free(srcs_per_field[i]);
   free(num_results_per_src_field_per_tgt);
   free(w);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_CALLBACK);
 
   return result_count;
 }

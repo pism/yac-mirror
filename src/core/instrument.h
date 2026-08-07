@@ -14,6 +14,25 @@
   X(GEN_PROC_SPHERE_PART,     "process sphere part generation") \
   X(COMPUTE_TGT_FIELD,        "target field computation (SpMV)") \
   X(COMPUTE_TGT_FIELD_DIRECT, "target field computation (direct copy)") \
+  X(INTERP_SEARCH,            "interpolation search (method stack)") \
+  X(INTERP_SEARCH_AVG,        "interpolation search (average)") \
+  X(INTERP_SEARCH_NCC,        "interpolation search (nearest corner cells)") \
+  X(INTERP_SEARCH_NNN,        "interpolation search (n-nearest-neighbour)") \
+  X(INTERP_SEARCH_1NN,        "interpolation search (nearest-neighbour)") \
+  X(INTERP_SEARCH_ZERO,       "interpolation search (zero)") \
+  X(INTERP_SEARCH_DNN,        "interpolation search " \
+                              "(distance-nearest-neighbour)") \
+  X(INTERP_SEARCH_CONSERV_1ST,"interpolation search " \
+                              "(1st order conservative)") \
+  X(INTERP_SEARCH_CONSERV_2ND,"interpolation search " \
+                              "(2nd order conservative)") \
+  X(INTERP_SEARCH_FIXED,      "interpolation search (fixed value)") \
+  X(INTERP_SEARCH_FILE,       "interpolation search (user file)") \
+  X(INTERP_SEARCH_CHECK,      "interpolation search (check)") \
+  X(INTERP_SEARCH_HCSBB,      "interpolation search (Bernstein Bezier)") \
+  X(INTERP_SEARCH_CREEP,      "interpolation search (creep)") \
+  X(INTERP_SEARCH_CALLBACK,   "interpolation search (user callback)") \
+  X(INTERP_SEARCH_SPMAP,      "interpolation search (source to target map)") \
 
 typedef enum {
 #define X(id, name) YAC_INSTR_##id,

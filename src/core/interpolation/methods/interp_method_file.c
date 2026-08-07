@@ -12,6 +12,7 @@
 #include "parameter/param_enum.h"
 #include "parameter/param_struct.h"
 #include "../../grids/dist_grid.h"
+#include "instrument_internal.h"
 #include "yac_mpi_internal.h"
 #include "io_utils.h"
 #include "yac_mpi_common.h"
@@ -1266,6 +1267,8 @@ static size_t do_search_file(struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_FILE);
+
   struct interp_method_file * method_file =
     (struct interp_method_file*)(method);
 
@@ -1311,7 +1314,10 @@ static size_t do_search_file(struct interp_method * method,
 
   // if there is no weight file continue normally
   // (in case of error, another process will have called abort)
-  if (!file_exists) return 0;
+  if (!file_exists) {
+    YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_FILE);
+    return 0;
+  }
 
   size_t num_src_fields = yac_interp_grid_get_num_src_fields(interp_grid);
   enum yac_location * src_locations =
@@ -1580,6 +1586,8 @@ static size_t do_search_file(struct interp_method * method,
 
   *interpolation_complete =
     method_file->on_success == YAC_INTERP_FILE_SUCCESS_STOP;
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_FILE);
 
   return num_fixed_tgt + num_link_tgt;
 }

@@ -16,6 +16,7 @@
 #include "utils_core.h"
 #include "ensure_array_size.h"
 #include "interpolation/methods/interp_method_check.h"
+#include "instrument_internal.h"
 #include "yac_mpi_common.h"
 #include "yac_mpi_internal.h"
 
@@ -47,6 +48,8 @@ static size_t do_search_check (struct interp_method * method,
   UNUSED(weights);
   UNUSED(interpolation_complete);
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_CHECK);
+
   struct interp_method_check * method_check =
     (struct interp_method_check *)method;
 
@@ -66,6 +69,8 @@ static size_t do_search_check (struct interp_method * method,
 
   free(tgt_coordinates);
   free(tgt_global_ids);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_CHECK);
 
   return 0;
 }

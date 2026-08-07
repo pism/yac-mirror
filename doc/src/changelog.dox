@@ -80,6 +80,12 @@ Copy-paste sections below if needed.
   return `None` instead of an uninitialized buffer, if no data was received on
   the receive side (i.e. \ref yac.Action.NONE or \ref yac.Action.OUT_OF_BOUND).
   ([merge request 626](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/626))
+- Adds instrumentation regions for the interpolation weight generation. The
+  whole execution of the interpolation method stack is covered by
+  `YAC_INSTR_INTERP_SEARCH`. In addition, the `do_search` routine of every
+  individual interpolation method has its own region
+  (`YAC_INSTR_INTERP_SEARCH_AVG`, `YAC_INSTR_INTERP_SEARCH_CONSERV_1ST`,
+  ...).
 - Adds support for writing all grids to a single file. In the
   \ref yaml_file_desc_output_grids "configuration file" the key `output_grids`
   now also accepts a mapping, whose only supported key is `file_name`, and

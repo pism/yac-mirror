@@ -18,6 +18,7 @@
 #include "grids/grid_cell.h"
 #include "interpolation/methods/interp_method_avg.h"
 #include "yac_lapack_interface.h"
+#include "instrument_internal.h"
 #include "yac_mpi_common.h"
 
 static size_t do_search_avg(struct interp_method * method,
@@ -128,6 +129,8 @@ static size_t do_search_avg (struct interp_method * method,
                              int * interpolation_complete) {
 
   if (*interpolation_complete) return 0;
+
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_AVG);
 
   struct interp_method_avg * method_avg = (struct interp_method_avg *)method;
   func_compute_weights compute_weights = method_avg->compute_weights;
@@ -370,6 +373,8 @@ static size_t do_search_avg (struct interp_method * method,
   free(w);
   free(num_weights_per_tgt);
   free(src_points);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_AVG);
 
   return result_count;
 }

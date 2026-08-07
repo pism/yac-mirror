@@ -17,6 +17,7 @@
 #include "parameter/param_bool.h"
 #include "parameter/param_enum.h"
 #include "parameter/param_struct.h"
+#include "instrument_internal.h"
 #include "yac_mpi_common.h"
 
 static size_t do_search_ncc(struct interp_method * method,
@@ -82,6 +83,8 @@ static size_t do_search_ncc (struct interp_method * method,
                              int * interpolation_complete) {
 
   if (*interpolation_complete) return 0;
+
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_NCC);
 
   struct interp_method_ncc * method_ncc = (struct interp_method_ncc *)method;
 
@@ -262,6 +265,8 @@ static size_t do_search_ncc (struct interp_method * method,
   free(w);
   free(num_weights_per_tgt);
   free(src_points);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_NCC);
 
   return result_count;
 }

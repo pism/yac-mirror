@@ -19,6 +19,7 @@
 #include "parameter/param_dble.h"
 #include "parameter/param_distance.h"
 #include "parameter/param_struct.h"
+#include "instrument_internal.h"
 #include "yac_mpi_internal.h"
 #include "yac_mpi_common.h"
 
@@ -81,6 +82,8 @@ static size_t do_search_nnn (struct interp_method * method,
                              int * interpolation_complete) {
 
   if (*interpolation_complete) return 0;
+
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_NNN);
 
   struct interp_method_nnn * method_nnn = (struct interp_method_nnn *)method;
 
@@ -192,6 +195,8 @@ static size_t do_search_nnn (struct interp_method * method,
   free(w);
   free(num_weights_per_tgt);
 
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_NNN);
+
   return result_count;
 }
 
@@ -202,6 +207,8 @@ static size_t do_search_1nn(struct interp_method * method,
                             int * interpolation_complete) {
 
   if (*interpolation_complete) return 0;
+
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_1NN);
 
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
@@ -245,6 +252,8 @@ static size_t do_search_1nn(struct interp_method * method,
   free(tgts.data);
   free(srcs);
 
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_1NN);
+
   return result_count;
 }
 
@@ -276,6 +285,8 @@ static size_t do_search_zero(struct interp_method * method,
                              int * interpolation_complete) {
 
   if (*interpolation_complete) return 0;
+
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_ZERO);
 
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
@@ -328,6 +339,8 @@ static size_t do_search_zero(struct interp_method * method,
 
   free(tgts.data);
   free(src);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_ZERO);
 
   return count;
 }

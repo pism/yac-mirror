@@ -121,6 +121,22 @@ module yac_core
      enumerator :: YAC_INSTR_GEN_PROC_SPHERE_PART
      enumerator :: YAC_INSTR_COMPUTE_TGT_FIELD
      enumerator :: YAC_INSTR_COMPUTE_TGT_FIELD_DIRECT
+     enumerator :: YAC_INSTR_INTERP_SEARCH
+     enumerator :: YAC_INSTR_INTERP_SEARCH_AVG
+     enumerator :: YAC_INSTR_INTERP_SEARCH_NCC
+     enumerator :: YAC_INSTR_INTERP_SEARCH_NNN
+     enumerator :: YAC_INSTR_INTERP_SEARCH_1NN
+     enumerator :: YAC_INSTR_INTERP_SEARCH_ZERO
+     enumerator :: YAC_INSTR_INTERP_SEARCH_DNN
+     enumerator :: YAC_INSTR_INTERP_SEARCH_CONSERV_1ST
+     enumerator :: YAC_INSTR_INTERP_SEARCH_CONSERV_2ND
+     enumerator :: YAC_INSTR_INTERP_SEARCH_FIXED
+     enumerator :: YAC_INSTR_INTERP_SEARCH_FILE
+     enumerator :: YAC_INSTR_INTERP_SEARCH_CHECK
+     enumerator :: YAC_INSTR_INTERP_SEARCH_HCSBB
+     enumerator :: YAC_INSTR_INTERP_SEARCH_CREEP
+     enumerator :: YAC_INSTR_INTERP_SEARCH_CALLBACK
+     enumerator :: YAC_INSTR_INTERP_SEARCH_SPMAP
      enumerator :: YAC_INSTR_REGION_COUNT
   end enum
 

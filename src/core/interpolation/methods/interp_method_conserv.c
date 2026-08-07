@@ -20,6 +20,7 @@
 #include "clipping.h"
 #include "area.h"
 #include "float.h"
+#include "instrument_internal.h"
 #include "yac_mpi_common.h"
 
 #define AREA_TOL_FACTOR (1e-6)
@@ -240,6 +241,8 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_CONSERV_1ST);
+
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;
 
@@ -370,6 +373,8 @@ static size_t do_search_conserv_1st_order (struct interp_method * method,
   free(src_cells);
   free(num_src_per_tgt);
   free(w);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_CONSERV_1ST);
 
   return result_count;
 }
@@ -1093,6 +1098,8 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_CONSERV_2ND);
+
   struct interp_method_conserv * method_conserv =
     (struct interp_method_conserv *)method;
 
@@ -1221,6 +1228,8 @@ static size_t do_search_conserv_2nd_order (struct interp_method * method,
   free(w);
   free(num_src_per_tgt);
   free(src_per_tgt);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_CONSERV_2ND);
 
   return num_interpolated_tgt;
 }

@@ -27,6 +27,7 @@
 #include "area.h"
 #include "io_utils.h"
 #include "point_selection.h"
+#include "instrument_internal.h"
 #include "yac_mpi_internal.h"
 #include "yac_mpi_common.h"
 
@@ -1038,6 +1039,8 @@ static size_t do_search_spmap (struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_SPMAP);
+
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
   CHECK_SRC_FIELD_LOCATION_CELL(interp_grid)
@@ -1175,6 +1178,8 @@ static size_t do_search_spmap (struct interp_method * method,
   free(tgts.data);
   free(srcs);
   free(num_src_per_tgt);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_SPMAP);
 
   return num_unique_result_tgt_points;
 }

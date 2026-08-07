@@ -17,6 +17,7 @@
 #include "yac_lapack_interface.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
+#include "instrument_internal.h"
 #include "yac_mpi_common.h"
 
 // the default values for HCSBB_GAUSS_NNN, HCSBB_D_NNN, and HCSBB_GAUSS_ORDER
@@ -2100,6 +2101,8 @@ static size_t do_search_hcsbb (struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_HCSBB);
+
   UNUSED(method);
 
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
@@ -2252,6 +2255,8 @@ static size_t do_search_hcsbb (struct interp_method * method,
   free(weight_data);
   free(src_points);
   free(num_weights_per_tgt);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_HCSBB);
 
   return result_count;
 }

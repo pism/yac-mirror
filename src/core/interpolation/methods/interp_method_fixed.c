@@ -14,6 +14,7 @@
 #include "interpolation/methods/interp_method_fixed.h"
 #include "parameter/param_dble.h"
 #include "parameter/param_struct.h"
+#include "instrument_internal.h"
 #include "yac_mpi_common.h"
 
 static size_t do_search_fixed(struct interp_method * method,
@@ -42,6 +43,8 @@ static size_t do_search_fixed (struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_FIXED);
+
   struct remote_points tgts = {
     .data =
       yac_interp_grid_get_tgt_remote_points(interp_grid, tgt_points, count),
@@ -51,6 +54,8 @@ static size_t do_search_fixed (struct interp_method * method,
     weights, &tgts, ((struct interp_method_fixed *)method)->value);
 
   free(tgts.data);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_FIXED);
 
   return count;
 }

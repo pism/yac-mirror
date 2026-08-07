@@ -15,6 +15,7 @@
 #include "parameter/param_int.h"
 #include "parameter/param_struct.h"
 #include "interpolation/methods/interp_method_creep.h"
+#include "instrument_internal.h"
 #include "yac_mpi_internal.h"
 #include "ensure_array_size.h"
 #include "yac_mpi_common.h"
@@ -1175,6 +1176,8 @@ static size_t do_search_creep (struct interp_method * method,
 
   if (max_creep_distance == 0) return 0;
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_CREEP);
+
   YAC_ASSERT(
     (yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CELL) ||
     (yac_interp_grid_get_tgt_field_location(interp_grid) == YAC_LOC_CORNER),
@@ -1228,6 +1231,8 @@ static size_t do_search_creep (struct interp_method * method,
   }
   yac_quicksort_index_int_size_t(interp_flag, count, tgt_points);
   free(interp_flag);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_SEARCH_CREEP);
 
   return num_interpolated_tgt;
 }
