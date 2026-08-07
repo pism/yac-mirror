@@ -179,16 +179,12 @@ else()
   configure_file(setup.py.cmake_in ${CMAKE_CURRENT_BINARY_DIR}/setup.py @ONLY)
 
   # The modules are installed by copying them out of the build tree, therefore,
-  # they must not rely on $ORIGIN-relative runtime paths. In addition to the
-  # (absolute) build tree paths, we make them search the installed YAC
-  # libraries, so that the copies keep working when the build tree is gone:
+  # they must not rely on $ORIGIN-relative runtime paths.
   set(python_modules yac_python_core)
   if(YAC_ENABLE_MCI)
     list(APPEND python_modules yac_python_mci)
   endif()
   set_target_properties(
-    ${python_modules}
-    PROPERTIES BUILD_RPATH_USE_ORIGIN FALSE
-               BUILD_RPATH "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}"
+    ${python_modules} PROPERTIES BUILD_RPATH_USE_ORIGIN FALSE
   )
 endif()

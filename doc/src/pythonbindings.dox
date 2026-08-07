@@ -113,6 +113,21 @@ linked during the installation. Consequently, YAC must be built before this
 command is run.
 
 \warning
+The installed extension modules are not self-contained: when YAC is built with
+shared libraries (the default), they keep loading `libyac_*` from the build
+directory, which is baked into their runtime path. The build directory must,
+therefore, remain in place and must not be moved or deleted, or importing `yac`
+fails. Moreover, the installed package silently picks up whatever state the
+build directory is in, i.e. rebuilding YAC changes the behaviour of the
+installed bindings without reinstalling them, and the two can get out of sync
+(e.g. when the Python sources or the extension modules change but the package
+is not reinstalled). To avoid this, either build YAC with static libraries
+(`-DBUILD_SHARED_LIBS=OFF`), which links the YAC code into the extension
+modules and makes the installed package independent of the build directory, or
+use an editable installation (see below), which keeps the whole package in the
+build directory and thus consistent with the YAC libraries by construction.
+
+\warning
 This applies to the CMake build system only. The Autotools build system
 generates a different `setup.py` in its build directory, which builds the
 extension modules and is meant to be run by `make install` (it fails when

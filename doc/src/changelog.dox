@@ -27,6 +27,10 @@ Copy-paste sections below if needed.
   ([merge request 638](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/638))
 - introduces a policy on \ref ai_assistance "AI-assisted contributions"
   ([merge request 642](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/642))
+- Drops the install prefix from the runtime path of the Python modules built by
+  CMake and documents that Python bindings installed from a build directory keep
+  using the YAC libraries in that build directory.
+  ([merge request 640](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/640))
 
 \subsection develop_core Core Version Develop
 
