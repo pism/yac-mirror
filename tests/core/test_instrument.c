@@ -114,6 +114,24 @@ static void utest_region_name(void) {
     "distributed grid pair decomposition";
   ref_region_names[YAC_INSTR_DIST_GRID_PAIR_REDIST] =
     "distributed grid pair redistribution";
+  ref_region_names[YAC_INSTR_DIST_GRID_PAIR_POINT_SEARCH] =
+    "distributed grid pair point search";
+  ref_region_names[YAC_INSTR_DIST_GRID_PAIR_POINT_SEARCH_GC] =
+    "distributed grid pair point search (great circle edges)";
+  ref_region_names[YAC_INSTR_DIST_GRID_PAIR_NNN_SEARCH] =
+    "distributed grid pair n-nearest-neighbour search";
+  ref_region_names[YAC_INSTR_DIST_GRID_PAIR_BND_CIRCLE_SEARCH] =
+    "distributed grid pair bounding circle search";
+  ref_region_names[YAC_INSTR_DIST_GRID_PAIR_DNN_SEARCH] =
+    "distributed grid pair distance-nearest-neighbour search";
+  ref_region_names[YAC_INSTR_DIST_GRID_PAIR_CELL_SEARCH] =
+    "distributed grid pair cell search";
+  ref_region_names[YAC_INSTR_DIST_GRID_PAIR_AUX_GRID] =
+    "distributed grid pair auxiliary grid generation";
+  ref_region_names[YAC_INSTR_DIST_GRID_PAIR_RELOCATE_POINTS] =
+    "distributed grid pair point pair relocation";
+  ref_region_names[YAC_INSTR_DIST_GRID_GLOBAL_TO_LOCAL] =
+    "distributed grid global to local id conversion";
   ref_region_names[YAC_INSTR_GEN_PROC_SPHERE_PART] =
     "process sphere part generation";
   ref_region_names[YAC_INSTR_COMPUTE_TGT_FIELD] =

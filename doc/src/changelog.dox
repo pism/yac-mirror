@@ -128,6 +128,17 @@ Copy-paste sections below if needed.
   search distance of `0.0`). Only the process reading the coupling
   configuration used the selected alternative; all others fell back to the
   default one.
+- Adds instrumentation regions for the searches on the distributed grid
+  pair (`YAC_INSTR_DIST_GRID_PAIR_POINT_SEARCH`,
+  `YAC_INSTR_DIST_GRID_PAIR_POINT_SEARCH_GC`,
+  `YAC_INSTR_DIST_GRID_PAIR_NNN_SEARCH`,
+  `YAC_INSTR_DIST_GRID_PAIR_BND_CIRCLE_SEARCH`,
+  `YAC_INSTR_DIST_GRID_PAIR_DNN_SEARCH` and
+  `YAC_INSTR_DIST_GRID_PAIR_CELL_SEARCH`), as well as for the generation of
+  the auxiliary grid (`YAC_INSTR_DIST_GRID_PAIR_AUX_GRID`), the relocation
+  of point pairs (`YAC_INSTR_DIST_GRID_PAIR_RELOCATE_POINTS`) and the
+  conversion of global to local ids
+  (`YAC_INSTR_DIST_GRID_GLOBAL_TO_LOCAL`).
 
 \subsection develop_pak PAK Version Develop
 

@@ -314,6 +314,52 @@ int main(int argc, char** argv) {
       utest_instrumentation_disable_and_check(&instr_ctx, ref_start_calls);
     }
 
+    //-----------------------------------------------------------------
+    // check the instrumentation for a method that actually searches
+    //-----------------------------------------------------------------
+
+    { // the distributed grid searches used by a method are instrumented as
+      // well and have to be nested inside the region of that method
+      struct interp_method * nnn_method_stack[] = {
+        yac_interp_method_nnn_new(
+          (struct yac_interp_method_nnn_config) {
+            .type = (enum yac_interp_nnn_weight_type)YAC_INTERP_NNN_AVG,
+            .n = 2,
+            .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
+            .data.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT}),
+        NULL};
+
+      utest_instr_counters nnn_instr_ctx;
+      utest_instrumentation_enable(&nnn_instr_ctx);
+
+      struct yac_interp_weights * nnn_weights =
+        yac_interp_method_do_search(nnn_method_stack, interp_grid);
+
+      int ref_start_calls[YAC_INSTR_REGION_COUNT];
+      utest_init_ref_start_calls(ref_start_calls, 0);
+      ref_start_calls[YAC_INSTR_INTERP_SEARCH_NNN] = 1;
+
+      utest_instrumentation_disable_and_check(&nnn_instr_ctx, ref_start_calls);
+
+      int nnn_search_calls =
+        nnn_instr_ctx.start_calls[YAC_INSTR_DIST_GRID_PAIR_NNN_SEARCH];
+      int nnn_search_depth =
+        nnn_instr_ctx.last_start_depth[YAC_INSTR_DIST_GRID_PAIR_NNN_SEARCH];
+
+      if (nnn_search_calls != 1) {
+        PUT_ERR_F(
+          "error in instrumentation of yac_dist_grid_pair_do_nnn_search: "
+          "region was entered %d times (expected 1)\n", nnn_search_calls);
+      } else if (nnn_search_depth != 2) {
+        PUT_ERR_F(
+          "error in instrumentation of yac_dist_grid_pair_do_nnn_search: "
+          "region was entered at depth %d (expected 2)\n", nnn_search_depth);
+      }
+
+      yac_interp_weights_delete(nnn_weights);
+      yac_interp_method_delete(nnn_method_stack);
+    }
+
     //---------------
     // cleanup
     //---------------
@@ -402,7 +448,14 @@ static void utest_instrumentation_enable(utest_instr_counters * instr_ctx) {
 static void utest_init_ref_start_calls(
   int * ref_start_calls, int default_start_calls) {
 
+  // only the interpolation search regions (a contiguous block in
+  // YAC_INSTRUMENT_REGION_TABLE) are checked; the regions entered by the
+  // methods themselves (e.g. the distributed grid searches) are not, because
+  // how often they are entered depends on the domain decomposition
   for (size_t i = 0; i < YAC_INSTR_REGION_COUNT; ++i)
+    ref_start_calls[i] = -1;
+  for (int i = YAC_INSTR_INTERP_SEARCH;
+       i <= YAC_INSTR_INTERP_SEARCH_SPMAP; ++i)
     ref_start_calls[i] = default_start_calls;
 
   // the search over the method stack is entered exactly once per search

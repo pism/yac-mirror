@@ -11,6 +11,22 @@
   X(DIST_GRID_PAIR_NEW,       "distributed grid pair generation") \
   X(DIST_GRID_PAIR_DECOMP,    "distributed grid pair decomposition") \
   X(DIST_GRID_PAIR_REDIST,    "distributed grid pair redistribution") \
+  X(DIST_GRID_PAIR_POINT_SEARCH,      "distributed grid pair point search") \
+  X(DIST_GRID_PAIR_POINT_SEARCH_GC,   "distributed grid pair point search " \
+                                      "(great circle edges)") \
+  X(DIST_GRID_PAIR_NNN_SEARCH,        "distributed grid pair " \
+                                      "n-nearest-neighbour search") \
+  X(DIST_GRID_PAIR_BND_CIRCLE_SEARCH, "distributed grid pair " \
+                                      "bounding circle search") \
+  X(DIST_GRID_PAIR_DNN_SEARCH,        "distributed grid pair " \
+                                      "distance-nearest-neighbour search") \
+  X(DIST_GRID_PAIR_CELL_SEARCH,       "distributed grid pair cell search") \
+  X(DIST_GRID_PAIR_AUX_GRID,          "distributed grid pair " \
+                                      "auxiliary grid generation") \
+  X(DIST_GRID_PAIR_RELOCATE_POINTS,   "distributed grid pair " \
+                                      "point pair relocation") \
+  X(DIST_GRID_GLOBAL_TO_LOCAL,        "distributed grid " \
+                                      "global to local id conversion") \
   X(GEN_PROC_SPHERE_PART,     "process sphere part generation") \
   X(COMPUTE_TGT_FIELD,        "target field computation (SpMV)") \
   X(COMPUTE_TGT_FIELD_DIRECT, "target field computation (direct copy)") \
