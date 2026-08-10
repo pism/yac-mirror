@@ -1129,10 +1129,12 @@ void yac_cell_clipping (size_t N,
                         struct yac_grid_cell target_cell,
                         struct yac_grid_cell * overlap_buffer) {
 
-  if (target_cell.num_corners < 2) {
-    for (size_t n = 0; n < N; n++ ) overlap_buffer[n].num_corners = 0;
-    return;
-  }
+  // there is no overlap until proven otherwise
+  // (has to be done for all cells here, because the overlap buffer may still
+  //  contain the results of a previous call)
+  for (size_t n = 0; n < N; n++ ) overlap_buffer[n].num_corners = 0;
+
+  if (target_cell.num_corners < 2) return;
 
   enum yac_cell_type tgt_cell_type = get_cell_type(target_cell);
 
@@ -1144,10 +1146,7 @@ void yac_cell_clipping (size_t N,
   // determine ordering of target cell corners
   int target_ordering = get_cell_points_ordering(target_cell);
   // if all corners of the target cell are on the same great circle
-  if (!target_ordering) {
-    for (size_t n = 0; n < N; n++ ) overlap_buffer[n].num_corners = 0;
-    return;
-  }
+  if (!target_ordering) return;
 
   size_t max_num_src_cell_corners = 0;
   for (size_t n = 0; n < N; ++n)
@@ -1172,7 +1171,6 @@ void yac_cell_clipping (size_t N,
   //  \ref remove_zero_length_edges) -> there is no overlap with any source
   // cell
   if (nct == 0) {
-    for (size_t n = 0; n < N; n++ ) overlap_buffer[n].num_corners = 0;
     free(circle_buffer);
     free_point_list(&target_list);
     return;
@@ -1184,8 +1182,6 @@ void yac_cell_clipping (size_t N,
 
   // for all source cells
   for (size_t n = 0; n < N; n++ ) {
-
-    overlap_buffer[n].num_corners = 0;
 
     enum yac_cell_type src_cell_type = get_cell_type(source_cell[n]);
 
@@ -1394,6 +1390,11 @@ void yac_cell_lat_clipping (size_t N,
                             double lat_bounds[2], // lat in rad
                             struct yac_grid_cell * overlap_buffer) {
 
+  // there is no overlap until proven otherwise
+  // (has to be done for all cells here, because the overlap buffer may still
+  //  contain the results of a previous call)
+  for (size_t n = 0; n < N; ++n) overlap_buffer[n].num_corners = 0;
+
   double z_bounds[2] = {sin(lat_bounds[0]), sin(lat_bounds[1])};
   // distance of the lat bounds from the polar axis (computed from the
   // latitudes in order to avoid the cancellation error of sqrt(1-z*z) close
@@ -1413,12 +1414,7 @@ void yac_cell_lat_clipping (size_t N,
   // or if the lower bound is the north pole
   if ((fabs(lat_bounds[0] - lat_bounds[1]) < yac_angle_tol) ||
       (is_pole[upper_bound_idx] ^ upper_is_north_pole) ||
-      (is_pole[lower_bound_idx] ^ lower_is_south_pole)) {
-
-    for (size_t n = 0; n < N; ++n)
-      overlap_buffer[n].num_corners = 0;
-    return;
-  }
+      (is_pole[lower_bound_idx] ^ lower_is_south_pole)) return;
 
   struct yac_circle lat_circle_buffer[2];
   struct yac_circle * lat_circles[2] =
@@ -1446,11 +1442,7 @@ void yac_cell_lat_clipping (size_t N,
   // for all source cells
   for (size_t n = 0; n < N; n++) {
 
-    overlap_buffer[n].num_corners = 0;
-
     if (cells[n].num_corners < 2) continue;
-
-    overlap_buffer[n].num_corners = 0;
 
     enum yac_cell_type src_cell_type = get_cell_type(cells[n]);
 
