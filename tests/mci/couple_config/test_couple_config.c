@@ -315,33 +315,45 @@ int main(int argc, char** argv) {
     yac_couple_config_delete(couple_config);
   }
 
-  // { // tests where "srctgt_field" triggers error as it is defined both as
-  //   // is defined both as src and tgt leads to failure.
+  { // tests where "srctgt_field" triggers error as it is defined both as
+    // src and tgt.
 
-  //   struct yac_couple_config * couple_config = yac_couple_config_new();
-  //   struct yac_interp_stack_config * interp_stack_config =
-  //     yac_interp_stack_config_new();
-  //   yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
-  //   struct yac_collection_selection * collection_selection = NULL;
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+    struct yac_interp_stack_config * interp_stack_config =
+      yac_interp_stack_config_new();
+    yac_interp_stack_config_add_fixed(interp_stack_config, -1.0);
+    struct yac_collection_selection * collection_selection = NULL;
 
-  //   // srctgt_field defined as src
-  //   PUT_ERR("yac_couple_config_def_couple(..., 'srctgt_field', ..., 'tgt_field', ...)")
-  //   yac_couple_config_def_couple(
-  //     couple_config, "comp", "grid", "srctgt_field",
-  //     "comp", "grid", "tgt_field", "1", YAC_REDUCTION_TIME_NONE,
-  //     interp_stack_config, 0, 0, NULL,
-  //     YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
-  //     NULL, NULL, NULL, collection_selection, 0);
-  //   // srctgt_field gets a second role as tgt (which is forbidden)
-  //   PUT_ERR("yac_couple_config_def_couple(..., 'src_field', ..., 'srctgt_field', ...)")
-  //   yac_couple_config_def_couple(
-  //     couple_config, "comp", "grid", "src_field",
-  //     "comp", "grid", "srctgt_field", "1", YAC_REDUCTION_TIME_NONE,
-  //     interp_stack_config, 0, 0, NULL,
-  //     YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
-  //     NULL, NULL, NULL, collection_selection, 0);
-  //   yac_couple_config_delete(couple_config);
-  // }
+    // srctgt_field defined as src
+    yac_couple_config_def_couple(
+      couple_config, "comp", "grid", "srctgt_field",
+      "comp", "grid", "tgt_field", "1", YAC_REDUCTION_TIME_NONE,
+      interp_stack_config, 0, 0, NULL,
+      YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+      NULL, NULL, NULL, collection_selection, 0);
+    // srctgt_field gets a second role as tgt (which is forbidden)
+    int test_failed;
+    YAC_TEST_EXPECT_ABORT_PAR_ALL(
+      test_failed, YAC_TEST_ABORT_EXPECTED,
+      "Trying to define field as target which has already been defined as "
+      "source in another couple previously. This is not allowed since fields "
+      "must be either source or target. (component_name: \"comp\" grid_name: "
+      "\"grid\" field_name: \"srctgt_field\")",
+      MPI_COMM_WORLD,
+      yac_couple_config_def_couple(
+        couple_config, "comp", "grid", "src_field",
+        "comp", "grid", "srctgt_field", "1", YAC_REDUCTION_TIME_NONE,
+        interp_stack_config, 0, 0, NULL,
+        YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
+        NULL, NULL, NULL, collection_selection, 0));
+    if (test_failed) {
+      PUT_ERR("ERROR: expected abort for field that is source and target at "
+        "the same time");
+    }
+
+    yac_interp_stack_config_delete(interp_stack_config);
+    yac_couple_config_delete(couple_config);
+  }
 
   { // test duplicated couple definition
     struct yac_couple_config * couple_config = yac_couple_config_new();
@@ -403,8 +415,9 @@ int main(int argc, char** argv) {
         interp_stack_config, 0, 0, NULL,
         YAC_WEIGHT_FILE_ON_EXISTING_DEFAULT_VALUE, 0, 1.0, 0.0, 0,
         NULL, NULL, NULL, collection_selection, 0));
-    if (test_failed)
+    if (test_failed) {
       PUT_ERR("ERROR: expected abort for duplicate target field");
+    }
 
     yac_interp_stack_config_delete(interp_stack_config);
     yac_couple_config_delete(couple_config);
