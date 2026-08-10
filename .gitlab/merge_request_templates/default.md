@@ -15,6 +15,8 @@
 - [ ] Code follows
       [Style Guide](https://yac.gitlab-pages.dkrz.de/YAC-dev/d0/dc3/style_guide.html)
 - [ ] Documentation updated, if necessary
+- [ ] AI assistance disclosed via `Assisted-by:` commit trailer, if applicable
+      ([AI-Assisted Contributions](https://yac.gitlab-pages.dkrz.de/YAC-dev/d7/d3a/ai_assistance.html))
 - [ ] WIP: Manual running of configure/build jobs was successful
 - [ ] Update changelog, if changes are worth mentioning
       (`Develop` section in `doc/src/changelog.dox`, add section if not yet

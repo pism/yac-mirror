@@ -25,6 +25,8 @@ Copy-paste sections below if needed.
   ([merge request 632](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/632))
 - Add missing include in check_mpirun
   ([merge request 638](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/638))
+- introduces a policy on \ref ai_assistance "AI-assisted contributions"
+  ([merge request 642](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/642))
 
 \subsection develop_core Core Version Develop
 
