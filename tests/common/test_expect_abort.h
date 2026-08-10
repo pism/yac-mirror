@@ -177,19 +177,45 @@ static inline enum yac_test_abort_result yac_test_abort_reduce_(
   int mask = (int)result;
   MPI_Allreduce(MPI_IN_PLACE, &mask, 1, MPI_INT, MPI_BOR, comm);
 
-  if (require_all)
+  enum yac_test_abort_result reduced;
+  if (require_all) {
     // anything but a unanimous outcome is a failure
-    return
-      (mask == YAC_TEST_ABORT_NO_CALL)?YAC_TEST_ABORT_NO_CALL:
-      ((mask == YAC_TEST_ABORT_EXPECTED)?YAC_TEST_ABORT_EXPECTED:
-                                         YAC_TEST_ABORT_UNEXPECTED);
-  else
+    switch (mask) {
+      case YAC_TEST_ABORT_NO_CALL:
+        reduced = YAC_TEST_ABORT_NO_CALL;
+        break;
+      case YAC_TEST_ABORT_EXPECTED:
+        reduced = YAC_TEST_ABORT_EXPECTED;
+        break;
+      default:
+        reduced = YAC_TEST_ABORT_UNEXPECTED;
+        break;
+    }
+
+  } else {
     // an unexpected message dominates, an expected abort wins over
     // processes that did not abort at all
-    return
-      (mask & YAC_TEST_ABORT_UNEXPECTED)?YAC_TEST_ABORT_UNEXPECTED:
-      ((mask & YAC_TEST_ABORT_EXPECTED)?YAC_TEST_ABORT_EXPECTED:
-                                        YAC_TEST_ABORT_NO_CALL);
+    switch (mask) {
+      YAC_UNREACHABLE_DEFAULT(
+        "unexpected mask value in yac_test_abort_reduce_");
+      case YAC_TEST_ABORT_NO_CALL:
+        reduced = YAC_TEST_ABORT_NO_CALL;
+        break;
+      case YAC_TEST_ABORT_EXPECTED:
+      case YAC_TEST_ABORT_EXPECTED | YAC_TEST_ABORT_NO_CALL:
+        reduced = YAC_TEST_ABORT_EXPECTED;
+        break;
+      case YAC_TEST_ABORT_UNEXPECTED:
+      case YAC_TEST_ABORT_UNEXPECTED | YAC_TEST_ABORT_NO_CALL:
+      case YAC_TEST_ABORT_UNEXPECTED | YAC_TEST_ABORT_EXPECTED:
+      case YAC_TEST_ABORT_UNEXPECTED | YAC_TEST_ABORT_EXPECTED |
+           YAC_TEST_ABORT_NO_CALL:
+        reduced = YAC_TEST_ABORT_UNEXPECTED;
+        break;
+    }
+  }
+
+  return reduced;
 }
 
 /** Internal execution of the statement under the test abort handler. */
