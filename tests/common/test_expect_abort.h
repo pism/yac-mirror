@@ -62,15 +62,15 @@
 
 /**
  * Possible outcomes of a statement executed under the test abort handler.
- * The parallel macros use these values as bit positions in order to combine
- * the per-process outcomes, hence they have to be small and non-negative.
- * YAC_TEST_ABORT_NO_CALL has to be 0 because it is also the value returned by
- * the direct invocation of setjmp.
+ * The parallel macros OR these values together to combine the per-process
+ * outcomes, hence each has to be a distinct single bit. The nonzero values
+ * are also passed to longjmp; YAC_TEST_ABORT_NO_CALL is never used with
+ * longjmp (it corresponds to the direct return from setjmp).
  */
 enum yac_test_abort_result {
-  YAC_TEST_ABORT_NO_CALL    = 0, ///< abort handler was never invoked
-  YAC_TEST_ABORT_EXPECTED   = 1, ///< abort was called with expected message
-  YAC_TEST_ABORT_UNEXPECTED = 2, ///< abort was called with unexpected message
+  YAC_TEST_ABORT_NO_CALL    = 1 << 0, ///< abort handler was never invoked
+  YAC_TEST_ABORT_EXPECTED   = 1 << 1, ///< abort was called with expected message
+  YAC_TEST_ABORT_UNEXPECTED = 1 << 2, ///< abort was called with unexpected message
 };
 
 /**
@@ -174,22 +174,22 @@ static inline int yac_test_abort_failed_(
 static inline enum yac_test_abort_result yac_test_abort_reduce_(
   enum yac_test_abort_result result, MPI_Comm comm, int require_all) {
 
-  int mask = 1 << (int)result;
+  int mask = (int)result;
   MPI_Allreduce(MPI_IN_PLACE, &mask, 1, MPI_INT, MPI_BOR, comm);
 
   if (require_all)
     // anything but a unanimous outcome is a failure
     return
-      (mask == (1 << YAC_TEST_ABORT_NO_CALL))?YAC_TEST_ABORT_NO_CALL:
-      ((mask == (1 << YAC_TEST_ABORT_EXPECTED))?YAC_TEST_ABORT_EXPECTED:
-                                                YAC_TEST_ABORT_UNEXPECTED);
+      (mask == YAC_TEST_ABORT_NO_CALL)?YAC_TEST_ABORT_NO_CALL:
+      ((mask == YAC_TEST_ABORT_EXPECTED)?YAC_TEST_ABORT_EXPECTED:
+                                         YAC_TEST_ABORT_UNEXPECTED);
   else
     // an unexpected message dominates, an expected abort wins over
     // processes that did not abort at all
     return
-      (mask & (1 << YAC_TEST_ABORT_UNEXPECTED))?YAC_TEST_ABORT_UNEXPECTED:
-      ((mask & (1 << YAC_TEST_ABORT_EXPECTED))?YAC_TEST_ABORT_EXPECTED:
-                                               YAC_TEST_ABORT_NO_CALL);
+      (mask & YAC_TEST_ABORT_UNEXPECTED)?YAC_TEST_ABORT_UNEXPECTED:
+      ((mask & YAC_TEST_ABORT_EXPECTED)?YAC_TEST_ABORT_EXPECTED:
+                                        YAC_TEST_ABORT_NO_CALL);
 }
 
 /** Internal execution of the statement under the test abort handler. */
@@ -213,7 +213,7 @@ static inline enum yac_test_abort_result yac_test_abort_reduce_(
     yac_set_abort_handler((yac_abort_func)yac_test_abort_handler_); \
     (result_var) = YAC_TEST_ABORT_NO_CALL;                          \
     switch (setjmp(yac_test_abort_state_.jmp)) {                    \
-      case YAC_TEST_ABORT_NO_CALL:                                  \
+      case 0: /* direct return from setjmp                        */\
         __VA_ARGS__;                                                \
         break;                                                      \
       case YAC_TEST_ABORT_EXPECTED:                                 \
