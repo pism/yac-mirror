@@ -53,7 +53,8 @@ unsigned yac_get_coupling_field_collection_size(
  * gets the timestep or bundles for a field.
  *
  * @param[in] field
- * @return timestep of the given field in ISO8601 format; NULL if not defined.
+ * @retval timestep of the given field in ISO8601 format
+ * @retval NULL if not defined.
  */
 const char* yac_get_coupling_field_timestep(
   struct coupling_field * field);
@@ -449,7 +450,8 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field);
 /**
  * Returns the borrowed YAC PAK object stored in this field (may be NULL)
  * @param[in] cpl_field coupling field
- * @return YAC PAK object pointer, or NULL if tracing is disabled
+ * @retval YAC PAK object pointer
+ * @retval NULL if tracing is disabled
  */
 struct yac_pak * yac_coupling_field_get_pak(
   struct coupling_field * cpl_field);

@@ -155,8 +155,9 @@ void yac_string_pack(
  * @param[in]  buffer_size  Size of @p buffer in bytes.
  * @param[in,out] position  Pointer to current unpack position; updated on return.
  * @param[in]  comm         MPI communicator used for unpacking.
- * @return Pointer to freshly allocated NUL-terminated string, or NULL if a
- *         NULL sentinel was unpacked. Caller must free the returned pointer.
+ * @retval Pointer to freshly allocated NUL-terminated string (caller must
+ *         free the returned pointer)
+ * @retval NULL if a NULL sentinel was unpacked.
  */
 char * yac_string_unpack(
   void const * buffer, int buffer_size, int * position, MPI_Comm comm);

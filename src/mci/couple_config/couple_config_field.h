@@ -49,7 +49,8 @@ void yac_couple_config_fields_merge(
  * @param[in] fields     Array of fields to search in.
  * @param[in] field      Field to search for.
  *
- * @return Pointer to matching field, or NULL if not found.
+ * @retval Pointer to matching field
+ * @retval NULL if not found.
  */
 struct yac_couple_config_field * yac_couple_config_field_find(
   size_t num_fields,
@@ -82,7 +83,8 @@ void yac_couple_config_field_set_timestep(
  * Return the timestep of a field.
  *
  * @param[in] field Field.
- * @return Timestep string, or NULL if timestep is not set.
+ * @retval Timestep string
+ * @retval NULL if timestep is not set.
  */
 char const * yac_couple_config_field_get_timestep(
   struct yac_couple_config_field const * field);
@@ -120,7 +122,8 @@ void yac_couple_config_set_field_metadata_value(
  *
  * @param[in] field Field.
  *
- * @return Metadata string, or NULL if metadata is not set.
+ * @retval Metadata string
+ * @retval NULL if metadata is not set.
  */
 char const * yac_couple_config_field_get_metadata(
   struct yac_couple_config_field const * field);

@@ -34,7 +34,8 @@ enum {
  * @param[in]  norm_vector_b norm vector of circle b
  * @param[out] p             first intersection point
  * @param[out] q             second intersection point
- * @return -1 if the two circles are identical; 2 otherwise
+ * @retval -1 if the two circles are identical
+ * @retval  2 otherwise
  */
 static int gcxgc(
   double const norm_vector_a[3], double const norm_vector_b[3],

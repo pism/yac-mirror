@@ -3314,28 +3314,32 @@ typedef YAC_INT yac_int;
 
 /** Get metadata for a component
      @param[in] comp_name
-     @return metadata (NULL if no metadata is defined)
+     @retval metadata
+     @retval NULL if no metadata is defined
 */
      const char* yac_cget_component_metadata(const char* comp_name);
 
 /** Get metadata for a component
      @param[in] yac_instance_id
      @param[in] comp_name
-     @return metadata (NULL if no metadata is defined)
+     @retval metadata
+     @retval NULL if no metadata is defined
 */
      const char* yac_cget_component_metadata_instance( int yac_instance_id,
                                                        const char* comp_name);
 
 /** Get metadata for a grid
      @param[in] grid_name
-     @return metadata (NULL if no metadata is defined)
+     @retval metadata
+     @retval NULL if no metadata is defined
 */
      const char* yac_cget_grid_metadata(const char* grid_name);
 
 /** Get metadata for a grid
      @param[in] yac_instance_id
      @param[in] grid_name
-     @return metadata (NULL if no metadata is defined)
+     @retval metadata
+     @retval NULL if no metadata is defined
 */
      const char* yac_cget_grid_metadata_instance( int yac_instance_id,
                                                   const char* grid_name);
@@ -3344,7 +3348,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return metadata (NULL if no metadata is defined)
+     @retval metadata
+     @retval NULL if no metadata is defined
 */
      const char* yac_cget_field_metadata( const char* comp_name,
                                           const char* grid_name,
@@ -3355,7 +3360,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return metadata (NULL if no metadata is defined)
+     @retval metadata
+     @retval NULL if no metadata is defined
 */
      const char* yac_cget_field_metadata_instance( int yac_instance_id,
                                                    const char* comp_name,
@@ -3369,8 +3375,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return if timestep is defined for this field, then the timestep is
-             returned (as iso8601 string), otherwise NULL is returned
+     @retval timestep as iso8601 string, if defined for this field
+     @retval NULL otherwise
 
 */
 
@@ -3384,8 +3390,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return if timestep is defined for this field, then the timestep is
-             returned (as iso8601 string), otherwise NULL is returned
+     @retval timestep as iso8601 string, if defined for this field
+     @retval NULL otherwise
 
 */
 
@@ -3414,8 +3420,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return if collection size is defined for this field, then the
-             collection size, otherwise -1
+     @retval collection size, if defined for this field
+     @retval -1 otherwise
 
 */
 
@@ -3447,8 +3453,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return if collection size is defined for this field, then the
-             collection size, otherwise -1
+     @retval collection size, if defined for this field
+     @retval -1 otherwise
 
 */
 

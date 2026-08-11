@@ -276,7 +276,8 @@ static int yac_pointer_to_unique_id(void * pointer) {
  * gives the pointer that is associated to the given id
  * @param[in] id      unique index previously returned by pointer_to_unique_id
  * @param[in] id_name name of the id
- * @return pointer that is associated to the given id, NULL if the id is invalid
+ * @retval pointer that is associated to the given id
+ * @retval NULL if the id is invalid
  */
 static void * yac_unique_id_to_pointer(int id, char const * id_name) {
 
@@ -291,10 +292,9 @@ static void * yac_unique_id_to_pointer(int id, char const * id_name) {
 /**
  * gives the unique index associated with pointer
  * @param[in] pointer
- * @return unique value associated to pointer
- * @remark the pointer has to have been registers using
- *         \ref yac_pointer_to_unique_id, otherwise this routine returns
- *         INT_MAX
+ * @retval unique value associated to pointer, if it has been registered
+ *         using \ref yac_pointer_to_unique_id
+ * @retval INT_MAX otherwise
  */
 static int yac_lookup_pointer(void const * pointer) {
 

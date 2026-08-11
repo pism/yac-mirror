@@ -35,7 +35,8 @@ static size_t get_mpi_pack_size(
  * it if necessary. The caller is responsible for freeing the returned string.
  *
  * @param param The parameter from which to retrieve the string value.
- * @return A dynamically allocated copy of the string value, or NULL on error.
+ * @retval A dynamically allocated copy of the string value
+ * @retval NULL on error.
  */
 static char * get_scalar_string_dup_or_null(struct yac_param * param) {
 

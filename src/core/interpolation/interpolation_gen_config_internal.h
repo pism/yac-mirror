@@ -60,8 +60,8 @@ double yac_interpolation_gen_config_get_scaling_summand(
  * @brief Get the configured Yaxt exchanger name.
  *
  * @param[in] config Pointer to a valid configuration structure.
- * @return Pointer to the configured exchanger name string,
- *         or NULL if the default exchanger is used.
+ * @retval Pointer to the configured exchanger name string
+ * @retval NULL if the default exchanger is used.
  */
 const char * yac_interpolation_gen_config_get_yaxt_exchanger_name(
   struct yac_interpolation_gen_config const * config);

@@ -47,7 +47,8 @@ extern double const YAC_FRAC_MASK_UNDEF; //!< Value indicating that fractional
  * must not free it. If `interp` is NULL the function returns NULL.
  *
  * @param[in] interp Pointer to interpolation object (may be NULL).
- * @return Pointer to the collection selection (const), or NULL.
+ * @retval Pointer to the collection selection (const)
+ * @retval NULL if `interp` is NULL
  */
 struct yac_collection_selection const *
 yac_interpolation_get_collection_selection(

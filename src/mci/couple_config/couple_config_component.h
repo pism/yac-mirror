@@ -84,7 +84,8 @@ char const * yac_couple_config_component_get_name(
  * @param[in] grid_idx   Grid index.
  * @param[in] field_name Field name.
  *
- * @return Field metadata string, or NULL if metadata is not set.
+ * @retval Field metadata string
+ * @retval NULL if metadata is not set.
  */
 char const * yac_couple_config_component_get_field_metadata(
   struct yac_couple_config_component const * component,
@@ -135,7 +136,8 @@ size_t yac_couple_config_component_get_field_collection_size(
  * @param[in] grid_idx   Grid index of the field.
  * @param[in] field_name Name of the field.
  *
- * @return Pointer to the matching field, or NULL if not found.
+ * @retval Pointer to the matching field
+ * @retval NULL if not found.
  */
 struct yac_couple_config_field * yac_couple_config_component_find_field(
   struct yac_couple_config_component const * component,
@@ -211,7 +213,8 @@ void yac_couple_config_component_update_all_grid_idx(
  * @param[in] grid_idx   Grid index.
  * @param[in] field_name Field name.
  *
- * @return Timestep string, or NULL if not yet set.
+ * @retval Timestep string
+ * @retval NULL if not yet set.
  */
 char const * yac_couple_config_component_get_field_timestep(
   struct yac_couple_config_component const * component,
@@ -223,7 +226,8 @@ char const * yac_couple_config_component_get_field_timestep(
  * @param[in] component Component.
  * @param[in] field_idx Field index.
  *
- * @return Timestep string, or NULL if not yet set.
+ * @retval Timestep string
+ * @retval NULL if not yet set.
  */
 char const * yac_couple_config_component_get_field_timestep_by_idx(
   struct yac_couple_config_component const * component,
