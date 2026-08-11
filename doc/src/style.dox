@@ -42,6 +42,13 @@ for this project to ensure consistency, readability, and maintainability.
 - Use the prefix `yac_` for exported symbols (`yac_c` for C, `yac_f` for
   Fortran).  
   _Example:_ `yac_cinit()`
+- YAC generally follows a fail-fast approach. Warnings that can lead to silent
+  errors should be avoided.
+- If a function can behave in an exceptional way without producing a fatal error
+  it should return a sentinel value. The sentinel value should be chosen
+  according to the programming language in use. We generally, do not raise
+  exceptions. This sentinel value and the condition should be documented.
+  _Example_: \ref yac_cget_field_timestep can return `NULL`
 
 \subsection style_C_coding_conventions C
 - Use `snake_case` per default (for naming variables, functions...).

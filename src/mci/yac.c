@@ -1043,12 +1043,14 @@ char * yac_cget_end_datetime ( void ) {
  */
 
 char * yac_cget_version ( void ) {
+  YAC_ASSERT(yac_version, "yac_version undefined")
   return yac_version;
 }
 
 /* ---------------------------------------------------------------------- */
 
 const char * yac_cget_mpi_handshake_group_name( void ) {
+  YAC_ASSERT(mpi_handshake_group_name, "mpi_handshake_group_name undefined")
   return mpi_handshake_group_name;
 }
 

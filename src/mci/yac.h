@@ -2886,6 +2886,8 @@ typedef YAC_INT yac_int;
    -------------------------------------------------------------------------------- */
 
 /** query routine for the start datetime of the job of the default YAC instance
+
+    @return start datetime in ISO8601 format.
 */
 
      char * yac_cget_start_datetime ( void );
@@ -2893,11 +2895,15 @@ typedef YAC_INT yac_int;
 /** query routine for the start datetime of the job
 
      @param[in] yac_instance_id id of the YAC instance
+
+     @return start datetime of given instance in ISO8601 format.
 */
 
      char * yac_cget_start_datetime_instance ( int yac_instance_id );
 
 /** query routine for the end datetime of the job of the default YAC instance
+
+    @return end datetime in ISO8601 format.
 */
 
      char * yac_cget_end_datetime ( void );
@@ -2905,11 +2911,15 @@ typedef YAC_INT yac_int;
 /** query routine for the end datetime of the job
 
      @param[in] yac_instance_id id of the YAC instance
+
+     @return end datetime of given instance in ISO8601 format.
 */
 
      char * yac_cget_end_datetime_instance ( int yac_instance_id );
 
 /** query routine for the YAC version
+
+     @return semantic version of YAC in the format `v<MAJOR>.<MINOR>.<PATCH>`
 */
 
      char * yac_cget_version ( void );
@@ -3140,10 +3150,9 @@ typedef YAC_INT yac_int;
 /** query routine to get the timestep of a field for a given ID
 
      @param[in] field_id   ID as provided by yac_cdef_field
-     @return timestep  timestep that has been given to yac_cdef_field
-                           iso8601 string.
-                           (array of length YAC_MAX_CHARLEN)
-
+     @return               timestep that has been given to yac_cdef_field
+                           iso8601 string (array of length YAC_MAX_CHARLEN).
+                           Returns NULL if no timestep has been defined yet.
 */
 
      const char* yac_cget_timestep_from_field_id ( int field_id );

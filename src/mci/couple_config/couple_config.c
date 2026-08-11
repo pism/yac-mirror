@@ -560,6 +560,9 @@ char const * yac_couple_config_get_component_name(
 
   CHECK_COMPONENT_IDX();
 
+  YAC_ASSERT_F(couple_config->components[component_idx].name,
+    "Component name undefined for component_idx %zu", component_idx)
+
   return couple_config->components[component_idx].name;
 }
 
@@ -1150,8 +1153,7 @@ void yac_couple_config_set_datetime(
 char * yac_couple_config_get_start_datetime(
   struct yac_couple_config const * couple_config) {
 
-  YAC_ASSERT(
-    couple_config->start_datetime,  "start_datetime not yet defined");
+  YAC_ASSERT(couple_config->start_datetime, "start_datetime not yet defined");
 
   char datetime_buffer[MAX_DATETIME_STR_LEN];
 
@@ -1175,6 +1177,10 @@ char const * yac_couple_config_get_grid_name(
 
   YAC_ASSERT_F(
     grid_idx < couple_config->num_grids, "Invalid grid idx %zu", grid_idx);
+
+  YAC_ASSERT_F(
+    couple_config->grids[grid_idx].name, "Grid name undefined for grid idx %zu",
+    grid_idx);
 
   return couple_config->grids[grid_idx].name;
 }

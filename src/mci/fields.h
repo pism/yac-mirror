@@ -53,7 +53,7 @@ unsigned yac_get_coupling_field_collection_size(
  * gets the timestep or bundles for a field.
  *
  * @param[in] field
- * @return timestep
+ * @return timestep of the given field in ISO8601 format; NULL if not defined.
  */
 const char* yac_get_coupling_field_timestep(
   struct coupling_field * field);

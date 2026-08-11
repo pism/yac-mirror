@@ -355,6 +355,10 @@ char const * yac_couple_config_component_get_field_name(
 
   CHECK_FIELD_IDX();
 
+  YAC_ASSERT_F(
+    component->fields[field_idx].name, "Field name undefined for field idx %zu",
+    field_idx);
+
   return component->fields[field_idx].name;
 }
 

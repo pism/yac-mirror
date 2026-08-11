@@ -131,6 +131,8 @@ struct yac_basic_grid * yac_coupling_field_get_basic_grid(
 
 char const * yac_get_coupling_field_comp_name(struct coupling_field * field) {
 
+  YAC_ASSERT(field->component_name, "component name undefined")
+
   return field->component_name;
 }
 

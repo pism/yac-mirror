@@ -922,16 +922,16 @@ class YAC:
         """
         @see yac_cget_start_datetime_instance (`datetime.datetime`, read-only).
         """
-        start = yac_cget_start_datetime_instance(self.instance_id)
-        return bytes.decode(start)
+        cdef const char * start = yac_cget_start_datetime_instance(self.instance_id)
+        return bytes(start).decode('UTF-8')
 
     @property
     def end_datetime(self):
         """
         @see yac_cget_end_datetime_instance (`datetime.datetime`, read-only).
         """
-        end = yac_cget_end_datetime_instance(self.instance_id)
-        return bytes.decode(end)
+        cdef const char * end = yac_cget_end_datetime_instance(self.instance_id)
+        return bytes(end).decode('UTF-8')
 
     def sync_def(self):
         """
@@ -1051,7 +1051,7 @@ class YAC:
         cdef int nbr_components = yac_cget_nbr_comps_instance(self.instance_id)
         cdef const char **ret = <const char **>malloc(nbr_components * sizeof(const char *))
         yac_cget_comp_names_instance(self.instance_id, nbr_components, ret)
-        comp_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_components) ]
+        comp_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_components)]
         free(ret)
         return comp_list
 
@@ -1063,7 +1063,7 @@ class YAC:
         cdef int nbr_grids = yac_cget_nbr_grids_instance(self.instance_id)
         cdef const char **ret = <const char **>malloc(nbr_grids * sizeof(const char *))
         yac_cget_grid_names_instance(self.instance_id, nbr_grids, ret)
-        grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids) ]
+        grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids)]
         free(ret)
         return grid_list
 
@@ -1074,7 +1074,7 @@ class YAC:
         cdef int nbr_grids = yac_cget_comp_nbr_grids_instance(self.instance_id, comp_name.encode())
         cdef const char **ret = <const char **>malloc(nbr_grids * sizeof(const char *))
         yac_cget_comp_grid_names_instance(self.instance_id, comp_name.encode(), nbr_grids, ret)
-        grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids) ]
+        grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids)]
         free(ret)
         return grid_list
 
@@ -1088,7 +1088,7 @@ class YAC:
         cdef const char **ret = <const char **>malloc(nbr_fields * sizeof(const char *))
         yac_cget_field_names_instance(self.instance_id, comp_name.encode(),
                                             grid_name.encode(), nbr_fields, ret)
-        field_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_fields) ]
+        field_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_fields)]
         free(ret)
         return field_list
 
@@ -1150,9 +1150,9 @@ class YAC:
                                        &src_comp,
                                        &src_grid,
                                        &src_field)
-        return (src_comp.decode("UTF-8"),
-                src_grid.decode("UTF-8"),
-                src_field.decode("UTF-8"))
+        return (bytes(src_comp).decode("UTF-8"),
+                bytes(src_grid).decode("UTF-8"),
+                bytes(src_field).decode("UTF-8"))
 
     def get_field_collection_size(self, comp_name : str, grid_name : str, field_name : str):
         """
@@ -1992,21 +1992,24 @@ class Field:
         """
         @see yac_cget_field_name_from_field_id
         """
-        return bytes.decode(yac_cget_field_name_from_field_id ( self.field_id ))
+        cdef const char* field_name = yac_cget_field_name_from_field_id ( self.field_id )
+        return bytes(field_name).decode('UTF-8')
 
     @property
     def grid_name(self):
         """
         @see yac_cget_grid_name_from_field_id
         """
-        return bytes.decode(yac_cget_grid_name_from_field_id ( self.field_id ))
+        cdef const char* grid_name = yac_cget_grid_name_from_field_id ( self.field_id )
+        return bytes(grid_name).decode('UTF-8')
 
     @property
     def component_name(self):
         """
         @see yac_cget_component_name_from_field_id
         """
-        return bytes.decode(yac_cget_component_name_from_field_id ( self.field_id ))
+        cdef const char* component_name = yac_cget_component_name_from_field_id ( self.field_id )
+        return bytes(component_name).decode('UTF-8')
 
     @property
     def role(self):
@@ -2020,7 +2023,8 @@ class Field:
         """
         @see yac_cget_timestep_from_field_id
         """
-        return bytes.decode(yac_cget_timestep_from_field_id ( self.field_id ))
+        cdef const char* timestep = yac_cget_timestep_from_field_id ( self.field_id )
+        return bytes(timestep).decode('UTF-8') if timestep != NULL else None
 
     @property
     def collection_size(self):
@@ -2432,14 +2436,16 @@ def version():
     """
     @see yac_cget_version
     """
-    return bytes.decode(yac_cget_version())
+    cdef const char* version_str = yac_cget_version()
+    return bytes(version_str).decode('UTF-8')
 
 
 def mpi_handshake_group_name():
     """
     @see yac_cget_mpi_handshake_group_name
     """
-    return bytes.decode(yac_cget_mpi_handshake_group_name())
+    cdef const char* group_name = yac_cget_mpi_handshake_group_name()
+    return bytes(group_name).decode('UTF-8')
 
 
 if Py_AtExit(yac_cfinalize) < 0:
