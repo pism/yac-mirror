@@ -38,7 +38,7 @@ module mo_yac_iso_c_helpers
 
   !> Convertes a C-pointer to a C-string to a Fortran string
   !! @param[in] cptr C-cointer to C-string
-  !! @returns Fortran string
+  !! @return Fortran string
   function yac_internal_cptr2char( cptr ) result (string)
 
     USE, intrinsic :: iso_c_binding, only: c_ptr, c_char, &

@@ -35,8 +35,8 @@
 /** YAC PAK version; independent of the YAC library version. */
 #define YAC_PAK_VERSION_MAJOR  0
 #define YAC_PAK_VERSION_MINOR  1
-#define YAC_PAK_VERSION_PATCH  2
-#define YAC_PAK_VERSION_STRING "0.1.2"
+#define YAC_PAK_VERSION_PATCH  1
+#define YAC_PAK_VERSION_STRING "0.1.1"
 
 /** Opaque handle for a YAC PAK instance. */
 struct yac_pak;
@@ -81,7 +81,7 @@ typedef enum {
  * \param[in] comm MPI communicator to use (must not be MPI_COMM_NULL)
  * \param[in] capacity Event buffer capacity (if > 0, overrides
  *                     YAC_PAK_TRACE_CAPACITY environment variable)
- * \returns Pointer to the new object, or NULL if tracing is disabled
+ * \return Pointer to the new object, or NULL if tracing is disabled
  *
  * \note This is collective on the provided communicator
  * \note Returns \c NULL unless \c YAC_PAK_TRACE=1
@@ -108,7 +108,7 @@ void yac_pak_delete(struct yac_pak * pak);
  *
  * \param[in] pak  YAC PAK object (no-op if NULL)
  * \param[in] name Name of the timer (will be duplicated internally)
- * \returns Timer index (>= 0) on success, -1 on error or if pak is NULL
+ * \return Timer index (>= 0) on success, -1 on error or if pak is NULL
  *
  * \note Collective operation, all ranks must call with the same name
  *       in the same order
@@ -123,7 +123,7 @@ int yac_pak_register(struct yac_pak * pak, char const * name);
  *
  * \param[in] pak YAC PAK object (no-op if NULL)
  * \param[in] idx Timer index returned by yac_pak_register()
- * \returns 0 on success, -1 on error or if pak is NULL
+ * \return 0 on success, -1 on error or if pak is NULL
  */
 int yac_pak_start(struct yac_pak * pak, int idx);
 
@@ -135,7 +135,7 @@ int yac_pak_start(struct yac_pak * pak, int idx);
  *
  * \param[in] pak YAC PAK object (no-op if NULL)
  * \param[in] idx Timer index returned by yac_pak_register()
- * \returns 0 on success, -1 if timer was not running or index is invalid
+ * \return 0 on success, -1 if timer was not running or index is invalid
  */
 int yac_pak_stop(struct yac_pak * pak, int idx);
 
@@ -148,7 +148,7 @@ int yac_pak_stop(struct yac_pak * pak, int idx);
  *
  * \param[in] pak YAC PAK object (no-op if NULL)
  * \param[in] out Output stream (uses stdout if NULL)
- * \returns 0 on success, -1 on error or if pak is NULL
+ * \return 0 on success, -1 on error or if pak is NULL
  *
  * \note Collective operation on the communicator used at construction
  */
@@ -193,7 +193,7 @@ int yac_pak_report(struct yac_pak * pak, FILE * out);
  * Checks whether event tracing is currently enabled.
  *
  * \param[in] pak YAC PAK object (returns 0 if NULL)
- * \returns Non-zero if tracing is enabled, 0 otherwise
+ * \return Non-zero if tracing is enabled, 0 otherwise
  */
 int yac_pak_trace_is_enabled(struct yac_pak const * pak);
 
@@ -208,7 +208,7 @@ int yac_pak_trace_is_enabled(struct yac_pak const * pak);
  * \c yac_cenddef, and \c yac_cfinalize.
  *
  * \param[in] pak YAC PAK object (returns 0 if NULL)
- * \returns Non-zero if setup-phase tracing is enabled, 0 otherwise
+ * \return Non-zero if setup-phase tracing is enabled, 0 otherwise
  */
 int yac_pak_setup_trace_is_enabled(struct yac_pak const * pak);
 
@@ -221,7 +221,7 @@ int yac_pak_setup_trace_is_enabled(struct yac_pak const * pak);
  *
  * \param[in] pak    YAC PAK object (no-op if NULL)
  * \param[in] handle Event handle returned by yac_pak_trace_start_ex()
- * \returns 0 on success, -1 if handle is invalid or tracing is disabled
+ * \return 0 on success, -1 if handle is invalid or tracing is disabled
  */
 int yac_pak_trace_stop(struct yac_pak * pak, int handle);
 
@@ -236,7 +236,7 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle);
  * After flushing, the local event buffer is cleared and can be reused.
  *
  * \param[in] pak YAC PAK object (no-op if NULL)
- * \returns 0 on success, -1 if tracing was never initialized
+ * \return 0 on success, -1 if tracing was never initialized
  *
  * \note Independent operation, each rank writes its own file
  * \note Rank 0 writes additional metadata file
@@ -324,7 +324,7 @@ int yac_pak_region_trace_is_enabled(
  * \param[in] pak   YAC PAK object (returns -1 if NULL)
  * \param[in] name  Operation name (e.g. \c "yac_enddef")
  * \param[in] type  Event type (e.g. \c YAC_PAK_EVENT_TYPE_ENDDEF)
- * \returns Event handle (>=0) on success, -1 if disabled or on error
+ * \return Event handle (>=0) on success, -1 if disabled or on error
  *
  * \note No-op unless both \c YAC_PAK_TRACE=1 and
  *       \c YAC_PAK_TRACE_SETUP=1 are set.
@@ -346,7 +346,7 @@ int yac_pak_trace_start_setup(struct yac_pak * pak,
  * \param[in] type      Event type (e.g. \c YAC_PAK_EVENT_TYPE_INIT)
  * \param[in] tstart    Start timestamp (MPI_Wtime())
  * \param[in] tend      End timestamp (MPI_Wtime())
- * \returns 0 on success, -1 if tracing is not enabled or on error
+ * \return 0 on success, -1 if tracing is not enabled or on error
  *
  * \note No-op if tracing (setup or coupling) is not enabled
  */
@@ -364,7 +364,7 @@ int yac_pak_trace_record(struct yac_pak * pak,
  * by the caller.
  *
  * \param[in] pak YAC PAK object (returns NULL if NULL)
- * \returns Path string if config output is enabled, NULL otherwise
+ * \return Path string if config output is enabled, NULL otherwise
  */
 char const * yac_pak_get_config_output_path(struct yac_pak const * pak);
 

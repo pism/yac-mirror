@@ -20,8 +20,8 @@ void yac_component_config_delete(struct yac_component_config * comp_config);
  * Checks whether a component is locally available
  * @param[in] comp_config component configuration
  * @param[in] comp_name   component name
- * @return "1" if comp_name was provided to \ref yac_component_config_new \n
- *         "0" otherwise
+ * @return Nonzero if comp_name was provided to \ref yac_component_config_new;
+ *         zero otherwise
  */
 int yac_component_config_contains_component(
   struct yac_component_config * comp_config, char const * comp_name);

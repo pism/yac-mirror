@@ -14,7 +14,7 @@
  * @param[in] valid_mask_value value that marks cells as valid
  * @param[in]  use_ll_edges    if possible represent all edges using
  *                             lon/lat circles
- * @returns yac_basic_grid_data structure that contains the grid
+ * @return yac_basic_grid_data structure that contains the grid
  */
 struct yac_basic_grid_data yac_read_scrip_basic_grid_data(
   char const * grid_filename, char const * mask_filename,
@@ -115,7 +115,7 @@ void yac_read_scrip_grid_information(
  * @param[in] mask_filename    name of the SCRIP mask netcdf file
  * @param[in] grid_name        name of the grid in the file
  * @param[in] valid_mask_value value that marks cells as valid
- * @returns yac_basic_grid_data that contains the grid
+ * @return yac_basic_grid_data that contains the grid
  */
 struct yac_basic_grid_data yac_read_scrip_cloud_basic_grid_data(
   char const * grid_filename, char const * mask_filename,

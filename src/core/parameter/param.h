@@ -213,11 +213,13 @@ yac_param_get_type(
 /**
  * @brief Check whether a parameter is at its default value.
  *
- * Returns 1 if the parameter is currently set to its default value, 0 if not.
- * On error (e.g., invalid handle), returns -1 and sets an error message.
+ * A NULL handle is treated as always being at its default value.
  *
  * @param param Parameter handle
- * @return 1 if at default, 0 if not, -1 on error
+ * @return Nonzero if param is NULL, or if the parameter is at its default
+ *         value; zero otherwise
+ * @remark Aborts if param is not NULL but its vtable does not provide an
+ *         is_default implementation
  */
 int yac_param_is_default(
   const struct yac_param *param);

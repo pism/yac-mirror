@@ -76,7 +76,9 @@ struct yac_interp_method_config const * yac_interp_stack_config_get(
  * @brief Compare two interpolation stack configurations.
  * @param[in] a Pointer to the first object.
  * @param[in] b Pointer to the second object.
- * @return 0 if equal, -1 if a < b, 1 if a > b.
+ * @retval <0 if a orders before b
+ * @retval  0 if a and b are considered equal
+ * @retval >0 if a orders after b
  */
 int yac_interp_stack_config_compare(void const * a, void const * b);
 

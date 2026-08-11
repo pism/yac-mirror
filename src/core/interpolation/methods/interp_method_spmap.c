@@ -298,7 +298,7 @@ static size_t check_tgt_result_points(
  * @param[in] total_num_tgt     total size of tgt_result_points or
  *                              SUM(num_tgt_per_src(:))
  * @param[in] tgt_result_points local indices of all targets
- * @returns weights associated with each entry in tgt_result_points
+ * @return weights associated with each entry in tgt_result_points
  */
 static double * compute_weights(
   struct yac_interp_grid * interp_grid,

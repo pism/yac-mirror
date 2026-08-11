@@ -790,7 +790,7 @@ class YAC:
     @_classproperty
     def default_instance_id_defined(cls):
         """
-        @returns True if default_instance_id is defined
+        @return True if default_instance_id is defined
         """
         return yac_cdefault_instance_defined() != 0
 
@@ -799,7 +799,7 @@ class YAC:
         """
         @see yac_cget_default_instance_id
 
-        @returns Default instance if exists, None if no default instance exists
+        @return Default instance if exists, None if no default instance exists
         """
         if cls.default_instance_id_defined:
             return cls.from_id(yac_cget_default_instance_id())

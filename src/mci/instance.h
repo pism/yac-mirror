@@ -43,7 +43,7 @@ void yac_instance_delete(struct yac_instance * instance);
 /**
  * Query routine for the MPI communicator associated with the instance.
  * @param[in] instance YAC instance
- * @returns MPI communicator of the YAC instance
+ * @return MPI communicator of the YAC instance
  */
 MPI_Comm yac_instance_get_comm(struct yac_instance * instance);
 

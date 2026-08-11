@@ -272,7 +272,7 @@ yac_set_coupling_field_put_op_time_accumulation_count(struct coupling_field * fi
  * returns whether a source field is configured for raw exchange
  * @param[in] field
  * @param[in] put_idx index of the put operation
- * @return true if source field is configured for raw exchange
+ * @return Nonzero if source field is configured for raw exchange, zero otherwise
  */
 int
 yac_get_coupling_field_put_op_use_raw_exchange(struct coupling_field * field,
@@ -281,7 +281,7 @@ yac_get_coupling_field_put_op_use_raw_exchange(struct coupling_field * field,
 /**
  * returns whether a target field is configured for raw exchange
  * @param[in] field
- * @return true if target field is configured for raw exchange
+ * @return Nonzero if target field is configured for raw exchange, zero otherwise
  */
 int yac_get_coupling_field_get_op_use_raw_exchange(
   struct coupling_field * field);
@@ -325,7 +325,7 @@ yac_get_coupling_field_get_op_interpolation(struct coupling_field * field);
 /**
  * returns whether a target field is configured for raw exchange
  * @param[in] field
- * @return true if target field is configured for raw exchange
+ * @return Nonzero if target field is configured for raw exchange, zero otherwise
  */
 int yac_get_coupling_field_get_op_use_raw_exchange(
   struct coupling_field * field);
@@ -333,7 +333,8 @@ int yac_get_coupling_field_get_op_use_raw_exchange(
 /**
  * returns whether a target field is configured for fractional masking
  * @param[in] cpl_field
- * @return true if target field is configured for fractional masking
+ * @return Nonzero if target field is configured for fractional masking;
+ *         zero otherwise
  *
  */
 int yac_get_coupling_field_get_op_with_frac_mask(

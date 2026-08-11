@@ -120,7 +120,7 @@ struct yac_couple_config_couple * yac_couple_config_couple_find(
  * @param[in] couple        Couple.
  * @param[in] component_idx Component index.
  *
- * @return Non-zero if the component is part of the couple.
+ * @return Nonzero if the component is part of the couple, zero otherwise.
  */
 int yac_couple_config_couple_has_component(
   struct yac_couple_config_couple const * couple,
@@ -289,7 +289,7 @@ enum yac_reduction_type yac_couple_config_couple_get_coupling_period_operation(
  * @param[in] couple           Couple.
  * @param[in] field_couple_idx Field couple index.
  *
- * @return Non-zero if weight file writing is enforced.
+ * @return Nonzero if weight file writing is enforced, zero otherwise.
  */
 int yac_couple_config_couple_get_enforce_write_weight_file(
   struct yac_couple_config_couple const * couple,

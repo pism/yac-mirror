@@ -28,7 +28,7 @@ struct yac_couple_config_couple;
  * @param[in,out] components     Component array pointer.
  * @param[in,out] num_components Array length.
  * @param[in]     name           Component name.
- * @returns Index of the (new or existing) component.
+ * @return Index of the (new or existing) component.
  */
 size_t yac_couple_config_component_append(
   struct yac_couple_config_component ** components, size_t * num_components,

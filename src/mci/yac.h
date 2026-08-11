@@ -151,15 +151,14 @@ typedef YAC_INT yac_int;
 
     @remark The default instance needs to be initialised before calling
             this function.
-    @returns The instance id of the default instance
+    @return The instance id of the default instance
 
  */
      int yac_cget_default_instance_id();
 
 /** Check if the default instance is defined
 
-    @returns 1 if the default instance is defined,\n
-             0 otherwise
+    @return Nonzero if the default instance is defined, zero otherwise
 
  */
      int yac_cdefault_instance_defined(void);
@@ -1420,7 +1419,7 @@ typedef YAC_INT yac_int;
 /** Returns the current datetime of the field
 
      @param[in] field_id
-     @returns current datetime of the field
+     @return current datetime of the field
 */
      const char * yac_cget_field_datetime(int field_id);
 
@@ -3120,7 +3119,7 @@ typedef YAC_INT yac_int;
 /** query routine to get the component name for a given ID
 
      @param[in] field_id       ID as provided by yac_cdef_field
-     @return comp_name     component name of the fields component.
+     @return component name of the fields component.
                                (array of length YAC_MAX_CHARLEN)
 
 */
@@ -3130,7 +3129,7 @@ typedef YAC_INT yac_int;
 /** query routine to get the grid name for a given ID
 
      @param[in] field_id       ID as provided by yac_cdef_field
-     @return grid_name     grid name of the fields grid.
+     @return grid name of the fields grid.
                                (array of length YAC_MAX_CHARLEN)
 
 */
@@ -3140,7 +3139,7 @@ typedef YAC_INT yac_int;
 /** query routine to get the field name for a given ID
 
      @param[in] field_id       ID as provided by yac_cdef_field
-     @return field_name    field name that has been given to yac_cdef_field.
+     @return field name that has been given to yac_cdef_field.
                                (array of length YAC_MAX_CHARLEN)
 
 */
@@ -3150,9 +3149,10 @@ typedef YAC_INT yac_int;
 /** query routine to get the timestep of a field for a given ID
 
      @param[in] field_id   ID as provided by yac_cdef_field
-     @return               timestep that has been given to yac_cdef_field
-                           iso8601 string (array of length YAC_MAX_CHARLEN).
-                           Returns NULL if no timestep has been defined yet.
+     @return timestep that has been given to yac_cdef_field
+                           iso8601 string.
+                           (array of length YAC_MAX_CHARLEN)
+
 */
 
      const char* yac_cget_timestep_from_field_id ( int field_id );
@@ -3169,7 +3169,7 @@ typedef YAC_INT yac_int;
 /** query routine to get the role of a field for a given ID
 
      @param[in] field_id   ID as provided by yac_cdef_field
-     @return role          exchange type of the field\n
+     @return exchange type of the field\n
                            (\ref YAC_EXCHANGE_TYPE_NONE,
                             \ref YAC_EXCHANGE_TYPE_SOURCE, or
                             \ref YAC_EXCHANGE_TYPE_TARGET)
@@ -3259,9 +3259,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name   component name
      @param[in] grid_name   grid name
      @param[in] field_name  field name
-     @return != 0, if the local process has defined a field with the provided
-             component, grid, and field name
-     @return 0, otherwise
+     @return Nonzero if the local process has defined a field with the
+             provided component, grid, and field name; zero otherwise
 */
      int yac_cget_field_is_defined( const char* comp_name,
                                     const char* grid_name,
@@ -3274,9 +3273,8 @@ typedef YAC_INT yac_int;
      @param[in] comp_name   component name
      @param[in] grid_name   grid name
      @param[in] field_name  field name
-     @return != 0, if the local process has defined a field with the provided
-             component, grid, and field name
-     @return 0, otherwise
+     @return Nonzero if the local process has defined a field with the
+             provided component, grid, and field name; zero otherwise
 */
      int yac_cget_field_is_defined_instance( int yac_instance_id,
                                               const char* comp_name,
@@ -3462,7 +3460,7 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return role          exchange type of the field\n
+     @return exchange type of the field\n
                            (\ref YAC_EXCHANGE_TYPE_NONE,
                            \ref YAC_EXCHANGE_TYPE_SOURCE,
                            \ref YAC_EXCHANGE_TYPE_TARGET, or
@@ -3482,7 +3480,7 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @return role          exchange type of the field\n
+     @return exchange type of the field\n
                            (\ref YAC_EXCHANGE_TYPE_NONE,
                            \ref YAC_EXCHANGE_TYPE_SOURCE,
                            \ref YAC_EXCHANGE_TYPE_TARGET, or

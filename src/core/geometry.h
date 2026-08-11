@@ -604,7 +604,7 @@ static inline struct sin_cos_angle sum_angles_no_check(
 
 //! computes (a+b), if (a+b) >= 2*PI, the result is (a+b-2*PI)
 //! a and be have to be in the range [0;2*PI[
-//! \returns 1 if (a+b) is >= 2*PI
+//! \return 1 if (a+b) is >= 2*PI
 static inline int sum_angles(
   struct sin_cos_angle a, struct sin_cos_angle b,
   struct sin_cos_angle * restrict sum) {
@@ -628,7 +628,7 @@ static inline struct sin_cos_angle sub_angles_no_check(
 
 //! computes (a-b), if (a-b) <= 0, the result is (a-b+2*PI)
 //! a and be have to be in the range [0;2*PI[
-//! \returns 1 if (a-b) < 0
+//! \return 1 if (a-b) < 0
 static inline int sub_angles(
   struct sin_cos_angle a, struct sin_cos_angle b,
   struct sin_cos_angle * restrict sub) {
@@ -717,7 +717,7 @@ static inline struct sin_cos_angle quarter_angle(struct sin_cos_angle angle) {
  * determines whether two given points are (nearly) identically
  * @param[in] a point coordinates of point a
  * @param[in] b point coordinates of point b
- * @return true if both points are (nearly) identically
+ * @return Nonzero if both points are (nearly) identical, zero otherwise
  */
 static inline int points_are_identically(double const * a, double const * b) {
 

@@ -32,7 +32,7 @@ struct yac_point_selection;
  *                       bounding circle (in radians)
  * @param[in] inc_angle  the angle between center vector and a vector pointing
  *                       to any point on the bounding circle (in radians)
- * @returns point selection
+ * @return point selection
  *
  * @remark use yac_point_selection_delete to delete yac_point_selection
  */
@@ -49,7 +49,7 @@ void yac_point_selection_delete(struct yac_point_selection * point_select);
 /**
  * Copies a given point selection
  * @param[in] point_select point selection to be copied
- * @returns copy of the provided point selection
+ * @return copy of the provided point selection
  * @remark use yac_point_selection_delete to delete yac_point_selection
  */
 struct yac_point_selection * yac_point_selection_copy(
@@ -60,7 +60,7 @@ struct yac_point_selection * yac_point_selection_copy(
  * using `MPI_Pack`
  * @param[in] point_select point selection
  * @param[in] comm         MPI communicator going to be used for the packing
- * @returns minimum packing size
+ * @return minimum packing size
  */
 size_t yac_point_selection_get_pack_size(
   struct yac_point_selection const * point_select, MPI_Comm comm);
@@ -83,7 +83,7 @@ void yac_point_selection_pack(
  * @param[in]     buffer_size buffer size
  * @param[in,out] position    current unpacking position
  * @param[in]     comm        MPI communicator used to receive the buffer
- * @returns unpacked point selection
+ * @return unpacked point selection
  */
 struct yac_point_selection * yac_point_selection_unpack(
   void const * buffer, int buffer_size, int * position, MPI_Comm comm);
@@ -92,7 +92,9 @@ struct yac_point_selection * yac_point_selection_unpack(
  * Compares two point selections
  * @param[in] a point selection a
  * @param[in] b point selection b
- * @returns -1, 0, or 1 depending on a and b
+ * @retval <0 if a orders before b
+ * @retval  0 if a and b are considered equal
+ * @retval >0 if a orders after b
  */
 int yac_point_selection_compare(
   struct yac_point_selection const * a, struct yac_point_selection const * b);
@@ -151,7 +153,7 @@ void yac_point_selection_bnd_circle_get_config(
  * @param[in] param_name       name of the returned oneof parameter
  * @param[in,out] point_selection pointer to point-selection handle that is
  *                                managed by the parameter
- * @returns oneof configuration parameter for point selection
+ * @return oneof configuration parameter for point selection
  */
 struct yac_param * yac_point_selection_get_param(
   char const * param_name, struct yac_point_selection ** point_selection);

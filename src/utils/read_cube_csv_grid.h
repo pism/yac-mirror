@@ -9,7 +9,7 @@
 /**
  * reads in an cube sphere grid csv file and generates a struct %grid from it
  * @param[in] filename name of the cube sphere grid csv file
- * @returns %grid structure that contains the cube sphere grid
+ * @return %grid structure that contains the cube sphere grid
  */
 struct yac_basic_grid_data yac_read_cube_csv_grid(char * filename);
 

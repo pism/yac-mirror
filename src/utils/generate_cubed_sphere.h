@@ -62,7 +62,7 @@ void yac_generate_part_cube_grid_information(
 /**
  * Creates a cubed sphere grid with n subdivisions
  * @param[in] n number of subdivisions of the cubed sphere grid
- * @returns yac_basic_grid_data containing data for a cubed sphere grid
+ * @return yac_basic_grid_data containing data for a cubed sphere grid
  *
  * @see \ref yac_generate_cubed_sphere_grid_information for details
  */
@@ -72,7 +72,7 @@ struct yac_basic_grid_data yac_generate_cubed_sphere_grid(unsigned n);
  * Creates a cubed sphere grid with n subdivisions and given name
  * @param[in] name name of the grid
  * @param[in] n number of subdivisions of the cubed sphere grid
- * @returns yac_basic_grid holding a cubed sphere grid
+ * @return yac_basic_grid holding a cubed sphere grid
  *
  * @see \ref yac_generate_cubed_sphere_grid_information for details
  */

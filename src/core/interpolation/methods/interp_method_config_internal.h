@@ -34,7 +34,9 @@ struct yac_interp_method_config_vtable {
    * Compare two config instances.
    * @param a First config.
    * @param b Second config.
-   * @return -1, 0, or 1 as in memcmp.
+   * @retval <0 if a orders before b
+   * @retval  0 if a and b are considered equal
+   * @retval >0 if a orders after b
    */
   int (*compare)(void const *a, void const *b);
 

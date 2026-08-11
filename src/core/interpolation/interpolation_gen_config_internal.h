@@ -82,7 +82,9 @@ const char * yac_interpolation_gen_config_get_yaxt_exchanger_name(
  *
  * @param[in] a  First configuration selection (may be NULL)
  * @param[in] b  Second configuration selection (may be NULL)
- * @return 0 if equal, negative if a<b, positive if a>b
+ * @retval <0 if a orders before b
+ * @retval  0 if a and b are considered equal
+ * @retval >0 if a orders after b
  */
 int yac_interpolation_gen_config_compare(
     struct yac_interpolation_gen_config const * a,

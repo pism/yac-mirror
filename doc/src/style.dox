@@ -86,6 +86,29 @@ for this project to ensure consistency, readability, and maintainability.
 - Use allocatable arrays instead of automatic arrays were feasible in order to
   avoid issues with limited stack memory
 
+\section style_doxygen Doxygen Documentation Conventions
+- Use `\return`/`@return` instead of `\returns`/`@returns`. Both are equivalent
+  in Doxygen, but `\return` is preferred for consistency.
+- For comparator functions (e.g. used for sorting, or as `qsort`/`bsearch`
+  callbacks), document the return value as the three-way contract `<0`, `0`,
+  `>0`, even if the current implementation happens to only return `-1`, `0`,
+  or `1`. The contract with the caller is the sign of the result; a narrower
+  range is an implementation detail that must not be relied upon.
+- Follow the same convention for functions that return a boolean flag. Document
+  Zero/Non-Zero; even if a function returns 0/1.
+- When a function can return more than one distinct, meaningful value,
+  consider using `\retval <value> { description }`.  
+  _Example:_ comparison functions like `yac_circle_compare_distances`
+  ```c
+  @retval <0 if point a is closer to the circle than point b
+  @retval  0 if point a and b have the same distance to the circle
+  @retval >0 if point b is closer to the circle than point a
+  ```
+  _Exception:_ use `@return` for functions boolean semantics
+  ```c
+  @return Nonzero if ...; zero otherwise.
+  ```
+
 \section style_spelling Spelling Convention
 - The name of the software *YAC* is always written in
   [all caps](https://en.wikipedia.org/wiki/All_caps). Depending on the context,

@@ -140,7 +140,9 @@ struct yac_interp_method_config *yac_interp_method_config_copy(
  * Compare two yac_interp_method_config instances.
  * @param a First config.
  * @param b Second config.
- * @return -1, 0, or 1 as in memcmp.
+ * @retval <0 if a orders before b
+ * @retval  0 if a and b are considered equal
+ * @retval >0 if a orders after b
  */
 int yac_interp_method_config_compare(
 	struct yac_interp_method_config const *a,

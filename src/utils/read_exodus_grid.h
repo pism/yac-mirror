@@ -49,7 +49,7 @@ void yac_read_exodus_grid_information_parallel(
  *                         it is assumed that all edges follow great circles.
  * @param[in] comm         MPI communicator containing all proceses
  *                         that will get a part of the grid
- * @returns yac_basic_grid_data structure containing part of the grid.
+ * @return yac_basic_grid_data structure containing part of the grid.
  * @see \ref io_config_detail
  */
 struct yac_basic_grid_data yac_read_exodus_basic_grid_data_parallel(
@@ -67,7 +67,7 @@ struct yac_basic_grid_data yac_read_exodus_basic_grid_data_parallel(
  *                         it is assumed that all edges follow great circles.
  * @param[in] comm         MPI communicator containing all proceses
  *                         that will get a part of the grid
- * @returns yac_basic_grid structure containing part of the grid.
+ * @return yac_basic_grid structure containing part of the grid.
  * @remark The data of each process contains no halo cells.
  * @see \ref io_config_detail
  */

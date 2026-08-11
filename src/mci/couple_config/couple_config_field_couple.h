@@ -95,9 +95,9 @@ void yac_couple_config_field_couple_merge(
  * @param[in] a First field couple.
  * @param[in] b Second field couple.
  *
- * @return `< 0` if `a < b`,\n
- *         `0` if `a == b`,\n
- *         `> 0` if `a > b`.
+ * @retval `< 0` if `a < b`
+ * @retval `0` if `a == b`
+ * @retval `> 0` if `a > b`
  */
 int yac_couple_config_field_couple_compare(
   struct yac_couple_config_field_couple const * a,

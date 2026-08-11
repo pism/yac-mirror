@@ -173,7 +173,11 @@ void yac_circle_generate(
  *
  * @param[in] a YAC circle a
  * @param[in] b YAC circle b
- * @returns -1, 0, or 1 depending on the circles (lat circles always come last)
+ * @retval <0 if circle a orders before circle b
+ * @retval  0 if circle a and circle b are considered equal
+ * @retval >0 if circle a orders after circle b
+ * @remark lat circles always order after non-lat circles, regardless of
+ *         their other parameters
  */
 int yac_circle_compare(void const * a, void const * b);
 
@@ -190,9 +194,9 @@ int yac_circle_contains_north_pole(struct yac_circle const * circle);
  *
  * @param[in] point  point to be checked
  * @param[in] circle YAC circle
- * @returns  0 if the point is not inside\n
- *           1 if the point is inside\n
- *           2 if the point is on the plane
+ * @retval 0 if the point is not inside
+ * @retval 1 if the point is inside
+ * @retval 2 if the point is on the plane
  */
 int yac_circle_point_is_inside(
   double const point[3], struct yac_circle const * circle);
@@ -202,9 +206,9 @@ int yac_circle_point_is_inside(
  * @param[in] a      point a
  * @param[in] b      point b
  * @param[in] circle YAC circle
- * @returns -1 if point a is closer to the circle than point b\n
- *           0 if point a and b have the same distance to the circle\n
- *           1 if point b is closer to the circle than point a
+ * @retval <0 if point a is closer to the circle than point b
+ * @retval  0 if point a and b have the same distance to the circle
+ * @retval >0 if point b is closer to the circle than point a
  */
 int yac_circle_compare_distances(
   double const a[3], double const b[3], struct yac_circle const * circle);
