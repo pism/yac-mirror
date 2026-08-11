@@ -18,6 +18,7 @@
 #include "event.h"
 #include "yac.h"
 #include "yac_pak.h"
+#include "yac_pak_instrument.h"
 #include "mpi_handshake.h"
 #include "utils_mci.h"
 #include "version.h"
@@ -333,7 +334,8 @@ static void yac_invalidate_unique_id(int id) {
 /* -- YAC PAK tracing helpers, wrappers around yac_pak_trace_* -- */
 
 static int trace_coupling_start(
-  int field_id, yac_pak_event_type_t type, int put_idx, int level) {
+  int field_id, yac_pak_event_type_t type, int put_idx,
+  yac_pak_trace_level_t level) {
 
   struct coupling_field *cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
@@ -372,12 +374,21 @@ static int trace_coupling_start(
     action = (int)yac_event_check(event);
   }
 
-  return yac_pak_trace_start_ex(pak, name, comp, grid, type, put_idx,
-                                datetime_str, action, level);
+  int const h_pak_trace =
+    yac_pak_trace_start_ex(pak, name, comp, grid, type, put_idx,
+                           datetime_str, action, level);
+
+  // Also open a nested-region tracing window for this operation.
+  //   No-op unless YAC_PAK_TRACE_LEVEL is high enough.
+  yac_pak_instrument_begin(pak, YAC_PAK_TRACE_LEVEL_REGIONS, comp, grid);
+
+  return h_pak_trace;
 }
 
-/** Stop a trace event started by trace_coupling_start. */
+/** Stop a trace event (and the region window) started by
+ *  trace_coupling_start. */
 static void trace_coupling_stop(int field_id, int h_pak_trace) {
+  yac_pak_instrument_end();
   if (h_pak_trace < 0) return;
   struct coupling_field *cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
@@ -3122,7 +3133,7 @@ static void yac_get ( int const field_id,
     trace_coupling_start(
       field_id,
       is_async ? YAC_PAK_EVENT_TYPE_AGET : YAC_PAK_EVENT_TYPE_GET,
-      -1, 1);
+      -1, YAC_PAK_TRACE_LEVEL_COUPLING);
 
   yac_ccheck_field_dimensions(field_id, collection_size, 1, NULL);
 
@@ -4110,7 +4121,8 @@ void yac_cput_frac ( int const field_id,
   if (exchange_type != SOURCE) return;
 
   int h_pak_trace =
-    trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_PUT, -1, 1);
+    trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_PUT, -1,
+                         YAC_PAK_TRACE_LEVEL_COUPLING);
 
   YAC_ASSERT_F(
     (size_t)collection_size ==

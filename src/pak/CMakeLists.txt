@@ -4,7 +4,7 @@
 #
 # Content partially generated with the assistance of AI tools.
 
-add_library(yac_pak yac_pak.c)
+add_library(yac_pak yac_pak.c yac_pak_instrument.c)
 
 target_compile_features(yac_pak PRIVATE c_std_99 c_restrict c_variadic_macros)
 
@@ -22,4 +22,4 @@ target_link_libraries(
   PUBLIC yac_core
 )
 
-install(FILES yac_pak.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES yac_pak.h yac_pak_instrument.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})

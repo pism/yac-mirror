@@ -30,8 +30,12 @@
 
 /* Environment variables:
  *   YAC_PAK_TRACE=0|1            enable tracing (default: 0)
- *   YAC_PAK_TRACE_LEVEL=0|1      coupling trace level (default: 0; so far
- *                                 only 1 available)
+ *   YAC_PAK_TRACE_LEVEL=0|1|2    coupling trace level (default: 1);
+ *                                 level 0: no coupling events (setup events
+ *                                          still recorded if TRACE_SETUP=1)
+ *                                 level 1: PUT/GET/AGET exchange events
+ *                                 level 2: additionally the nested
+ *                                          interpolation/compute regions
  *   YAC_PAK_TRACE_SETUP=0|1      also record setup-phase events (default: 0)
  *   YAC_PAK_TRACE_CAPACITY=<n>   event buffer size per rank (default: 4096)
  *                                 buffer grows automatically; aborts on OOM
@@ -85,7 +89,7 @@ typedef struct {
 /* In-progress (pending) event slot */
 typedef struct {
   yac_pak_event_info_t info;
-  int level;
+  yac_pak_trace_level_t level;
   double tstart;
   int in_use;
 } yac_pak_open_event_t;
@@ -147,7 +151,8 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(FINALIZE, YAC_PAK_EVENT_TYPE_FINALIZE),
   DEF_NAME_TYPE_PAIR(GET,      YAC_PAK_EVENT_TYPE_GET),
   DEF_NAME_TYPE_PAIR(AGET,     YAC_PAK_EVENT_TYPE_AGET),
-  DEF_NAME_TYPE_PAIR(PUT,      YAC_PAK_EVENT_TYPE_PUT))
+  DEF_NAME_TYPE_PAIR(PUT,      YAC_PAK_EVENT_TYPE_PUT),
+  DEF_NAME_TYPE_PAIR(REGION,   YAC_PAK_EVENT_TYPE_REGION))
 
 static char const * yac_pak_event_type_to_str(yac_pak_event_type_t type) {
   char const * name =
@@ -156,6 +161,16 @@ static char const * yac_pak_event_type_to_str(yac_pak_event_type_t type) {
       (size_t)yac_pak_event_type_pairs_size,
       (int)type);
   return name ? name : "UNKNOWN";
+}
+
+/* Setup-phase lifecycle events (gated by YAC_PAK_TRACE_SETUP, independently
+ * of the coupling trace level). */
+static int yac_pak_event_type_is_setup(yac_pak_event_type_t type) {
+  return (type == YAC_PAK_EVENT_TYPE_INIT) ||
+         (type == YAC_PAK_EVENT_TYPE_DEF_COMP) ||
+         (type == YAC_PAK_EVENT_TYPE_SYNC_DEF) ||
+         (type == YAC_PAK_EVENT_TYPE_ENDDEF) ||
+         (type == YAC_PAK_EVENT_TYPE_FINALIZE);
 }
 
 static int directory_exists(char const * path) {
@@ -294,7 +309,7 @@ static size_t get_open_event_idx(struct yac_pak * pak) {
       pak->pending_events[i].info.datetime  = NULL;
       pak->pending_events[i].info.put_idx   = -1;
       pak->pending_events[i].info.action    = -1;
-      pak->pending_events[i].level          = 0;
+      pak->pending_events[i].level          = YAC_PAK_TRACE_LEVEL_OFF;
       pak->pending_events[i].tstart         = 0.0;
       pak->pending_events[i].in_use         = 0;
     }
@@ -341,7 +356,8 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   pak->finished_capacity = 0;
 
   pak->trace_enabled = 1;
-  pak->trace_level = yac_getenv_bool(YAC_PAK_TRACE_LEVEL_ENV, 0, pak->comm);
+  // default 1: YAC_PAK_TRACE=1 records the PUT/GET/AGET events
+  pak->trace_level = yac_getenv_int(YAC_PAK_TRACE_LEVEL_ENV, 1, 0, pak->comm);
   pak->setup_trace_enabled =
     yac_getenv_bool(YAC_PAK_TRACE_SETUP_ENV, 0, pak->comm);
 
@@ -350,17 +366,13 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   pak->trace_flush_time =
     yac_getenv_bool(YAC_PAK_TRACE_FLUSH_TIME_ENV, 1, pak->comm);
 
+  // 0 means "no coupling events" (setup-phase events are still
+  // recorded if YAC_PAK_TRACE_SETUP=1); 1 = PUT/GET/AGET, 2 = + nested regions.
   YAC_ASSERT_F(
-    pak->trace_level > 0,
-    "If " YAC_PAK_TRACE_ENV "=1, " YAC_PAK_TRACE_LEVEL_ENV
-    " must be > 0, but %d was specified",
-    pak->trace_level);
-
-  YAC_ASSERT_F(
-    pak->trace_level == 1,
-    "tracing only supports trace level 1 at the moment, but "
+    (pak->trace_level >= 0) && (pak->trace_level <= YAC_PAK_TRACE_LEVEL_MAX),
+    YAC_PAK_TRACE_LEVEL_ENV " must be between 0 and %d, but "
     YAC_PAK_TRACE_LEVEL_ENV "=%d was specified",
-    pak->trace_level);
+    YAC_PAK_TRACE_LEVEL_MAX, pak->trace_level);
 
   pak->output_mode = YAC_PAK_OUTPUT_FILE_PER_RANK;
   UNUSED(pak->output_mode);
@@ -440,14 +452,23 @@ int yac_pak_setup_trace_is_enabled(struct yac_pak const * pak) {
   return pak && pak->trace_enabled && pak->setup_trace_enabled;
 }
 
+int yac_pak_region_trace_is_enabled(
+  struct yac_pak const * pak, yac_pak_trace_level_t level) {
+  // region events are coupling events: gated by the coupling-level
+  // threshold (`level` is the event category, not the nesting depth).
+  if (!pak || !pak->trace_enabled) return 0;
+  return (int)level <= pak->trace_level;
+}
+
 char const * yac_pak_get_config_output_path(struct yac_pak const * pak) {
   return pak ? pak->config_output_path : NULL;
 }
 
 int yac_pak_trace_start_setup(struct yac_pak * pak,
                               char const * name, yac_pak_event_type_t type) {
+  // level is ignored for setup-type events (gated by YAC_PAK_TRACE_SETUP)
   return yac_pak_trace_start_ex(
-    pak, name, NULL, NULL, type, -1, NULL, -1, 0);
+    pak, name, NULL, NULL, type, -1, NULL, -1, YAC_PAK_TRACE_LEVEL_OFF);
 }
 
 int yac_pak_trace_record(struct yac_pak * pak,
@@ -479,13 +500,12 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
                            int put_idx,
                            char const * datetime,
                            int action,
-                           int level) {
+                           yac_pak_trace_level_t level) {
   if (!pak) return -1;
-  if (level == 0) {
+  if (yac_pak_event_type_is_setup(type)) {
     if (!pak->trace_enabled || !pak->setup_trace_enabled) return -1;
-  } else {
-    if (!pak->trace_enabled) return -1;
-    if (level != pak->trace_level) return -1;
+  } else if (!yac_pak_region_trace_is_enabled(pak, level)) {
+    return -1;
   }
   if (!pak->component_name && component && component[0] != '\0')
     pak->component_name = yac_string_dup(component);
@@ -596,9 +616,8 @@ int yac_pak_flush_trace(struct yac_pak * pak) {
         char const * comp = get_component_name_from_traces(pak);
         fprintf(stderr,
           "[%s] YAC PAK: Writing per-rank traces"
-          " to %s/*.csv (stride=%d)\n",
-          comp, pak->output_dir ? pak->output_dir : ".",
-          pak->trace_stride);
+          " to %s/*.csv\n",
+          comp, pak->output_dir ? pak->output_dir : ".");
       }
       fprintf(file_out,
         "# yac_pak_version=v" YAC_PAK_VERSION_STRING "\n");

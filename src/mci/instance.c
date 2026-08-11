@@ -23,6 +23,7 @@
 #include "component.h"
 #include "config_yaml.h"
 #include "yac_pak.h"
+#include "yac_pak_instrument.h"
 #include "interpolation/interpolation_exchange.h"
 #include "interpolation/interpolation_internal.h"
 #include "interpolation/interpolation_gen_config_internal.h"
@@ -1371,6 +1372,15 @@ void yac_instance_setup(
 
   YAC_PAK_TRACE_SETUP_START("yac_enddef", YAC_PAK_EVENT_TYPE_ENDDEF);
 
+  // Record the setup-phase core regions below as nested REGION events.
+  // begin(level=2) no-ops unless YAC_PAK_TRACE_LEVEL=2; the SETUP guard
+  // adds the requirement that the setup phase is traced.
+  int const trace_setup_regions =
+    yac_pak_setup_trace_is_enabled(instance->pak);
+  if (trace_setup_regions)
+    yac_pak_instrument_begin(
+      instance->pak, YAC_PAK_TRACE_LEVEL_REGIONS, NULL, NULL);
+
   // if definitions have not yet been synced
   int requires_def_sync = (instance->phase == INSTANCE_DEFINITION_COMP);
   if (requires_def_sync)
@@ -1399,6 +1409,9 @@ void yac_instance_setup(
   write_grids_to_file(instance, grids, num_grids);
 
   generate_interpolations(instance, grids, num_grids);
+
+  if (trace_setup_regions)
+    yac_pak_instrument_end();
 
   YAC_PAK_TRACE_SETUP_STOP()
 }

@@ -2,10 +2,13 @@ lib_LIBRARIES = libyac_pak.a
 
 libyac_pak_a_SOURCES = \
     yac_pak.c \
-    yac_pak.h
+    yac_pak.h \
+    yac_pak_instrument.c \
+    yac_pak_instrument.h
 
 include_HEADERS = \
-    yac_pak.h
+    yac_pak.h \
+    yac_pak_instrument.h
 
 AM_CPPFLAGS = \
     -I$(top_srcdir)/src/core \

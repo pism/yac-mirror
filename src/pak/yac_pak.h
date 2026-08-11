@@ -35,8 +35,8 @@
 /** YAC PAK version; independent of the YAC library version. */
 #define YAC_PAK_VERSION_MAJOR  0
 #define YAC_PAK_VERSION_MINOR  1
-#define YAC_PAK_VERSION_PATCH  1
-#define YAC_PAK_VERSION_STRING "0.1.1"
+#define YAC_PAK_VERSION_PATCH  2
+#define YAC_PAK_VERSION_STRING "0.1.2"
 
 /** Opaque handle for a YAC PAK instance. */
 struct yac_pak;
@@ -54,7 +54,24 @@ typedef enum {
   YAC_PAK_EVENT_TYPE_GET,
   YAC_PAK_EVENT_TYPE_AGET,
   YAC_PAK_EVENT_TYPE_PUT,
+  YAC_PAK_EVENT_TYPE_REGION,
 } yac_pak_event_type_t;
+
+/**
+ * \brief YAC PAK coupling trace level.
+ *
+ * The value of \c YAC_PAK_TRACE_LEVEL and equivalently the category of a
+ * coupling event, are gated together (event level <= setting). It is a coarse
+ * level, not a nesting depth (nesting depth is separate and unbounded).
+ * Setup-phase events are gated separately by \c YAC_PAK_TRACE_SETUP,
+ * independent of this level (see \ref yac_pak_trace_start_ex).
+ */
+typedef enum {
+  YAC_PAK_TRACE_LEVEL_OFF      = 0, //!< no coupling events
+  YAC_PAK_TRACE_LEVEL_COUPLING = 1, //!< PUT/GET/AGET exchange events
+  YAC_PAK_TRACE_LEVEL_REGIONS  = 2, //!< + nested instrumented-region events
+  YAC_PAK_TRACE_LEVEL_MAX      = YAC_PAK_TRACE_LEVEL_REGIONS, //!< highest level
+} yac_pak_trace_level_t;
 
 /**
  * \brief Construct a new YAC PAK object
@@ -147,8 +164,8 @@ int yac_pak_report(struct yac_pak * pak, FILE * out);
  * \par Environment Variables (all optional)
  *
  * - \c YAC_PAK_TRACE=0|1: Enable tracing (default: 0)
- * - \c YAC_PAK_TRACE_LEVEL=0|1: Record coupling events at this level (default: 0, must be 1 when enabled)
- * - \c YAC_PAK_TRACE_SETUP=0|1: Additionally record lifecycle events (INIT, DEF_COMP, SYNC_DEF, ENDDEF, FINALIZE) (default: 0)
+ * - \c YAC_PAK_TRACE_LEVEL=0|1|2: Coupling trace level (default: 1). Level 0 records no coupling events (setup-phase events are still recorded if \c YAC_PAK_TRACE_SETUP=1); level 1 records PUT/GET/AGET exchange events; level 2 additionally records nested interpolation/compute regions (and any deeper nesting).
+ * - \c YAC_PAK_TRACE_SETUP=0|1: Additionally record lifecycle events (INIT, DEF_COMP, SYNC_DEF, ENDDEF, FINALIZE) together with the setup-phase regions (distributed grid pair generation, process sphere part generation) (default: 0)
  * - \c YAC_PAK_TRACE_CAPACITY=\<n\>: In-memory event buffer size per rank (default: 4096). Buffer grows automatically; aborts on OOM.
  * - \c YAC_PAK_TRACE_DIR=\<path\>: Output directory (default: auto-generated as traces_YYYYMMDD_HHMMSS_N\<number_of_processes\>_v\<YAC_PAK_VERSION\>/)
  * - \c YAC_PAK_TRACE_STRIDE=\<n\>: Write only ranks where rank %% n == 0 (default: 1, rank 0 always writes, automatically capped to component size)
@@ -238,25 +255,25 @@ int yac_pak_flush_trace(struct yac_pak * pak);
  * \param[in] field     Name of the field being communicated (may be NULL)
  * \param[in] component Component name (may be NULL)
  * \param[in] grid      Grid name (may be NULL)
- * \param[in] type      Event type ("PUT", "GET", "INIT", "DEF_COMP",
- *                      "SYNC_DEF", "ENDDEF", "FINALIZE")
+ * \param[in] type      Event type ("PUT", "GET", "AGET", "REGION", "INIT",
+ *                      "DEF_COMP", "SYNC_DEF", "ENDDEF", "FINALIZE")
  * \param[in] put_idx   Per-put index for source operations (-1 for GET or
  *                      aggregated PUT; TODO: implement when needed)
  * \param[in] datetime  ISO 8601 datetime string of the coupling step
  *                      (may be NULL)
  * \param[in] action    Coupling action as integer (0=NONE, 1=REDUCTION,
  *                      2=COUPLING, 3=RESTART, -1=unknown)
- * \param[in] level     Trace level:
- *                      - 0 for setup events (INIT, DEF_COMP, etc.),
- *                        gated by YAC_PAK_TRACE_SETUP
- *                      - >0 for coupling events - must match
- *                        YAC_PAK_TRACE_LEVEL (so far only level=1)
+ * \param[in] level     Coupling level of the event (see \ref
+ *                      yac_pak_trace_level_t), recorded when
+ *                      \p level <= YAC_PAK_TRACE_LEVEL. Ignored for
+ *                      setup-phase event types (INIT, DEF_COMP, SYNC_DEF,
+ *                      ENDDEF, FINALIZE; gated by YAC_PAK_TRACE_SETUP).
  * \returns Event handle (>= 0) on success, -1 if disabled or on error
  *
- * \note Setup traces (level=0) require YAC_PAK_TRACE=1 and
- *       YAC_PAK_TRACE_SETUP=1
- * \note Coupling traces (level>0) require YAC_PAK_TRACE=1 and matching
- *       YAC_PAK_TRACE_LEVEL (so far only level=1 is supported)
+ * \note Setup traces require YAC_PAK_TRACE=1 and YAC_PAK_TRACE_SETUP=1
+ * \note Coupling traces require YAC_PAK_TRACE=1 and
+ *       \p level <= YAC_PAK_TRACE_LEVEL; setting YAC_PAK_TRACE_LEVEL=2
+ *       records level-2 (nested) events in addition to level-1 events.
  */
 int yac_pak_trace_start_ex(struct yac_pak * pak,
                            char const * field,
@@ -266,7 +283,22 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
                            int put_idx,
                            char const * datetime,
                            int action,
-                           int level);
+                           yac_pak_trace_level_t level);
+
+/**
+ * \brief Check whether region events at a given trace level will be recorded.
+ *
+ * Lets callers skip setting up region instrumentation when the resulting
+ * events would be discarded anyway.
+ *
+ * \param[in] pak   YAC PAK object (returns 0 if NULL)
+ * \param[in] level Event category (see \ref yac_pak_trace_level_t), e.g.
+ *                  \ref YAC_PAK_TRACE_LEVEL_REGIONS
+ * \returns Non-zero if a \ref yac_pak_trace_start_ex call with the same
+ *          \p level would be recorded, 0 otherwise
+ */
+int yac_pak_region_trace_is_enabled(
+  struct yac_pak const * pak, yac_pak_trace_level_t level);
 
 /**
  * \brief Setup-phase event tracing

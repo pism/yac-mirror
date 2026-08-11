@@ -29,6 +29,9 @@
  * 5. Setup-phase event tracing (YAC_PAK_TRACE_SETUP=0|1).
  * 6. YAC_PAK_TRACE_FLUSH_TIME=0 omits flush_duration_s from CSV header.
  * 7. Buffer growth.
+ * 8. Level-2 tracing: a REGION event nested inside a level-1 PUT event.
+ * 9. Level gating (level 1 and level 2 events)
+ * 10. Level 0 (coupling off): setup events still recorded, coupling discarded.
  */
 
 static int utest_check_csv_rank_column(char const *path, int expected_rank) {
@@ -61,6 +64,30 @@ static int utest_file_has_line_prefix(char const *path, char const *prefix) {
   int found = 0;
   while (fgets(line, sizeof(line), f)) {
     if (strncmp(line, prefix, plen) == 0) { found = 1; break; }
+  }
+  fclose(f);
+  return found;
+}
+
+static int utest_csv_has_type(char const *path, char const *type) {
+  FILE *f = fopen(path, "r");
+  if (!f) return -1;
+  int header_seen = 0;
+  char line[2048];
+  int found = 0;
+  size_t const rlen = strlen(type);
+  while (!found && fgets(line, sizeof(line), f)) {
+    if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') continue;
+    if (!header_seen) { header_seen = 1; continue; }
+    char const *p = line;
+    int tabs = 0;
+    while (*p && tabs < 4) {
+      if (*p == '\t') tabs++;
+      p++;
+    }
+    if (tabs < 4) continue;
+    if (strncmp(p, type, rlen) == 0 && p[rlen] == '\t')
+      found = 1;
   }
   fclose(f);
   return found;
@@ -99,7 +126,7 @@ static void utest_multirank_basic(int rank) {
   int const n_events = 2 * rank + 2;
   for (int i = 0; i < n_events; i++) {
     int h = yac_pak_trace_start_ex(pak,
-      "field_a", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
+      "field_a", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
     if (h < 0) { INC_ERR; continue; }
     if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
   }
@@ -158,7 +185,7 @@ static void utest_autodir(int rank) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
 
   int h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
@@ -201,7 +228,7 @@ static void utest_stride(int rank) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
 
   int h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
@@ -238,7 +265,7 @@ static void utest_stride_cap(int rank) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
 
   int h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
@@ -279,12 +306,12 @@ static void utest_setup_events(int rank) {
     INC_ERR;
 
   int h = yac_pak_trace_start_ex(pak,
-    "def_comp", "tcomp", NULL, YAC_PAK_EVENT_TYPE_DEF_COMP, -1, NULL, 0, 0);
+    "def_comp", "tcomp", NULL, YAC_PAK_EVENT_TYPE_DEF_COMP, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_OFF);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
   h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
@@ -313,12 +340,12 @@ static void utest_setup_events(int rank) {
     PUT_ERR("  FAIL: trace_record should return -1 without YAC_PAK_TRACE_SETUP");
 
   int h2 = yac_pak_trace_start_ex(pak,
-    "def_comp", "tcomp", NULL, YAC_PAK_EVENT_TYPE_DEF_COMP, -1, NULL, 0, 0);
+    "def_comp", "tcomp", NULL, YAC_PAK_EVENT_TYPE_DEF_COMP, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_OFF);
   if (h2 >= 0)
     PUT_ERR("  FAIL: level=0 start_ex should return -1 without YAC_PAK_TRACE_SETUP");
 
   h2 = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h2 < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h2) != 0) { INC_ERR; }
 
@@ -346,7 +373,7 @@ static void utest_flush_time_off(int rank) {
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
 
   int h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
@@ -382,7 +409,7 @@ static void utest_open_event_growth(int rank) {
   int handles[33];
   for (int i = 0; i < 33; i++) {
     handles[i] = yac_pak_trace_start_ex(pak,
-      "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, 1);
+      "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
     if (handles[i] < 0) { INC_ERR; }
   }
   for (int i = 0; i < 33; i++) {
@@ -400,6 +427,151 @@ static void utest_open_event_growth(int rank) {
   yac_pak_delete(pak);
   utest_clear_trace_env();
   if (rank == 0) yac_remove_directory("tracing_opengrowth_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+}
+
+/* Test 8: level=2 REGION event nested inside a level=1 PUT event. */
+static void utest_level2_nested(int rank) {
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "2", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_level2_traces", 1);
+
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 32);
+
+  int h_put = yac_pak_trace_start_ex(pak,
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+  if (h_put < 0) { INC_ERR; }
+
+  /* nested region event (region name goes in the field column) */
+  int h_region = yac_pak_trace_start_ex(pak,
+    "target field computation (SpMV)", "tcomp", "tgrid",
+    YAC_PAK_EVENT_TYPE_REGION, -1, NULL, -1, YAC_PAK_TRACE_LEVEL_REGIONS);
+  if (h_region < 0) { INC_ERR; }
+
+  if (h_region >= 0 && yac_pak_trace_stop(pak, h_region) != 0) { INC_ERR; }
+  if (h_put >= 0 && yac_pak_trace_stop(pak, h_put) != 0) { INC_ERR; }
+
+  yac_pak_flush_trace(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const *path = "tracing_level2_traces/tcomp_r0.csv";
+    if (!yac_file_exists(path))
+      PUT_ERR("  FAIL: level2_nested: CSV not found");
+    if (utest_count_data_lines(path) != 2)
+      PUT_ERR("  FAIL: level2_nested: expected 2 events (PUT + REGION)");
+    if (utest_csv_has_type(path, "PUT") != 1)
+      PUT_ERR("  FAIL: level2_nested: PUT event missing");
+    if (utest_csv_has_type(path, "REGION") != 1)
+      PUT_ERR("  FAIL: level2_nested: REGION event missing");
+  }
+
+  yac_pak_delete(pak);
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory("tracing_level2_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+}
+
+/* Test 9: level gating. YAC_PAK_TRACE_LEVEL=1 discards level-2 REGION events.
+ * YAC_PAK_TRACE_LEVEL=2 accepts both level-1 and level-2 events. */
+static void utest_level_filtering(int rank) {
+  /* Case A: YAC_PAK_TRACE_LEVEL=1 rejects a level-2 event */
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_filter_a_traces", 1);
+
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+
+  int h1 = yac_pak_trace_start_ex(pak,
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+  if (h1 < 0) { INC_ERR; }
+  else if (yac_pak_trace_stop(pak, h1) != 0) { INC_ERR; }
+
+  int h2 = yac_pak_trace_start_ex(pak,
+    "region", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_REGION, -1, NULL, -1, YAC_PAK_TRACE_LEVEL_REGIONS);
+  if (h2 != -1)
+    PUT_ERR("  FAIL: filter_a: level=2 should return -1 with "
+            "YAC_PAK_TRACE_LEVEL=1");
+
+  yac_pak_flush_trace(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    if (utest_count_data_lines("tracing_filter_a_traces/tcomp_r0.csv") != 1)
+      PUT_ERR("  FAIL: filter_a: expected exactly 1 event (level=1 PUT only)");
+  }
+
+  yac_pak_delete(pak);
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory("tracing_filter_a_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  /* Case B: YAC_PAK_TRACE_LEVEL=2 accepts both level-1 and level-2 events */
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "2", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_filter_b_traces", 1);
+
+  pak = yac_pak_new(MPI_COMM_WORLD, 16);
+
+  int ha = yac_pak_trace_start_ex(pak,
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+  if (ha < 0) { INC_ERR; }
+
+  int hb = yac_pak_trace_start_ex(pak,
+    "region", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_REGION, -1, NULL, -1, YAC_PAK_TRACE_LEVEL_REGIONS);
+  if (hb < 0)
+    PUT_ERR("  FAIL: filter_b: level=2 should succeed with "
+            "YAC_PAK_TRACE_LEVEL=2");
+
+  if (hb >= 0 && yac_pak_trace_stop(pak, hb) != 0) { INC_ERR; }
+  if (ha >= 0 && yac_pak_trace_stop(pak, ha) != 0) { INC_ERR; }
+
+  yac_pak_flush_trace(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    if (utest_count_data_lines("tracing_filter_b_traces/tcomp_r0.csv") != 2)
+      PUT_ERR("  FAIL: filter_b: expected 2 events (PUT + REGION) with "
+              "YAC_PAK_TRACE_LEVEL=2");
+  }
+
+  yac_pak_delete(pak);
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory("tracing_filter_b_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+}
+
+/* Test 10: YAC_PAK_TRACE_LEVEL=0 ("coupling off"): yac_pak_new does
+ * not abort, level-1 coupling events are discarded, but level-0 setup events
+ * are still recorded when YAC_PAK_TRACE_SETUP=1 (setup-only tracing). */
+static void utest_level0_coupling_off(int rank) {
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "0", 1);
+  setenv("YAC_PAK_TRACE_SETUP", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_level0_traces", 1);
+
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  if (!pak) { INC_ERR; }
+
+  /* a level-1 coupling event must be discarded at LEVEL=0 */
+  int h_put = yac_pak_trace_start_ex(pak,
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+  if (h_put != -1)
+    PUT_ERR("  FAIL: level0: level-1 PUT should not be recorded at LEVEL=0");
+
+  /* a level-0 setup event is still recorded (YAC_PAK_TRACE_SETUP=1) */
+  int h_setup =
+    yac_pak_trace_start_setup(pak, "yac_enddef", YAC_PAK_EVENT_TYPE_ENDDEF);
+  if (h_setup < 0) {
+    PUT_ERR("  FAIL: level0: setup event should be recorded with SETUP=1");
+  } else if (yac_pak_trace_stop(pak, h_setup) != 0) { INC_ERR; }
+
+  yac_pak_flush_trace(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  yac_pak_delete(pak);
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory("tracing_level0_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
@@ -423,6 +595,9 @@ int main(void) {
   utest_setup_events(rank);
   utest_flush_time_off(rank);
   utest_open_event_growth(rank);
+  utest_level2_nested(rank);
+  utest_level_filtering(rank);
+  utest_level0_coupling_off(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

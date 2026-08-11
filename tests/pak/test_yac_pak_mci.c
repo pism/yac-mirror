@@ -26,12 +26,15 @@
  *    yac_cenddef_instance(), yac_cput()/yac_cget(),
  *    yac_cfinalize_instance().
  * 2. Without YAC_PAK_TRACE_SETUP: only coupling events (PUT/GET) appear.
- * 3. Test YAC_PAK_TRACE_AUTOFLUSH=0: flush suppressed by yac_cfinalize().
- * 4. Test YAC_PAK_TRACE_CONFIG=1: coupling_config.yaml is written.
- * 5. Test YAC_PAK_TRACE_CONFIG=0: coupling_config.yaml is not written.
+ * 3. Level-2 tracing: record a nested REGION event inside the coupling.
+ * 4. Test setup-phase region gating.
+ * 5. Test YAC_PAK_TRACE_AUTOFLUSH=0: flush suppressed by yac_cfinalize().
+ * 6. Test YAC_PAK_TRACE_CONFIG=1: coupling_config.yaml is written.
+ * 7. Test YAC_PAK_TRACE_CONFIG=0: coupling_config.yaml is not written.
  */
 
 #define YAC_RAD (0.01745329251994329576923690768489)
+#define SETUP_REGION_NAME "distributed grid pair generation"
 
 static int utest_csv_has_type(char const *path, char const *type) {
   FILE *f = fopen(path, "r");
@@ -51,6 +54,28 @@ static int utest_csv_has_type(char const *path, char const *type) {
     }
     if (tabs < 4) continue;
     if (strncmp(p, type, rlen) == 0 && p[rlen] == '\t')
+      found = 1;
+  }
+  fclose(f);
+  return found;
+}
+
+static int utest_csv_has_field(char const *path, char const *field) {
+  FILE *f = fopen(path, "r");
+  if (!f) return -1;
+  int header_seen = 0;
+  char line[2048];
+  int found = 0;
+  size_t const flen = strlen(field);
+  while (!found && fgets(line, sizeof(line), f)) {
+    if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') continue;
+    if (!header_seen) { header_seen = 1; continue; }
+    /* advance past the 1st column (rank) to the start of the field column */
+    char const *p = line;
+    while (*p && *p != '\t') p++;
+    if (*p != '\t') continue;
+    p++;
+    if (strncmp(p, field, flen) == 0 && p[flen] == '\t')
       found = 1;
   }
   fclose(f);
@@ -220,7 +245,98 @@ static void utest_coupling_only(int rank) {
   utest_clear_trace_env();
 }
 
-/* Test 3: YAC_PAK_TRACE_AUTOFLUSH=0, flush suppressed */
+/* Test 3: YAC_PAK_TRACE_LEVEL=2, tests a nested REGION inside the
+ * coupling. */
+static void utest_interp_trace_level2(int rank) {
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "2", 1);
+  setenv("YAC_PAK_TRACE_DIR", "mci_interp_trace_traces", 1);
+
+  if (yac_file_exists("mci_interp_trace_traces") && (rank == 0))
+    yac_remove_directory("mci_interp_trace_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  utest_run_coupling_round(rank, 1);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const *atm_path = "mci_interp_trace_traces/atm_r0.csv";
+    char const *ocn_path = "mci_interp_trace_traces/ocn_r1.csv";
+
+    char const * const atm_types[] = {"PUT"};
+    char const * const ocn_types[] = {"GET"};
+    utest_check_types_present(atm_path, atm_types, 1);
+    utest_check_types_present(ocn_path, ocn_types, 1);
+
+    if (utest_csv_has_type(atm_path, "REGION") != 1 &&
+        utest_csv_has_type(ocn_path, "REGION") != 1)
+      PUT_ERR("  FAIL: level-2: no REGION event recorded on either side");
+
+    if (utest_csv_has_field(atm_path, SETUP_REGION_NAME) == 1 ||
+        utest_csv_has_field(ocn_path, SETUP_REGION_NAME) == 1)
+      PUT_ERR("  FAIL: level-2: setup region recorded without YAC_PAK_TRACE_SETUP");
+
+    yac_remove_directory("mci_interp_trace_traces");
+  }
+
+  utest_clear_trace_env();
+}
+
+/* Test 4: Test setup-phase region gating. */
+static void utest_setup_regions_gating(int rank) {
+  /* Case A: SETUP=1, LEVEL=1 -> lifecycle events only, no REGION events */
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_SETUP", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR", "mci_setup_lvl1_traces", 1);
+
+  if (yac_file_exists("mci_setup_lvl1_traces") && (rank == 0))
+    yac_remove_directory("mci_setup_lvl1_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  utest_run_coupling_round(rank, 1);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const *path = "mci_setup_lvl1_traces/atm_r0.csv";
+    char const * const lifecycle[] = {"ENDDEF"};
+    utest_check_types_present(path, lifecycle, 1);
+    if (utest_csv_has_type(path, "REGION") == 1)
+      PUT_ERR("  FAIL: setup regions recorded with LEVEL=1 (should need LEVEL=2)");
+    yac_remove_directory("mci_setup_lvl1_traces");
+  }
+
+  utest_clear_trace_env();
+
+  /* Case B: SETUP=1, LEVEL=2 -> setup-phase REGION events additionally recorded */
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "2", 1);
+  setenv("YAC_PAK_TRACE_SETUP", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR", "mci_setup_lvl2_traces", 1);
+
+  if (yac_file_exists("mci_setup_lvl2_traces") && (rank == 0))
+    yac_remove_directory("mci_setup_lvl2_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  utest_run_coupling_round(rank, 1);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const *path = "mci_setup_lvl2_traces/atm_r0.csv";
+    char const * const types[] = {"ENDDEF", "REGION"};
+    utest_check_types_present(path, types, 2);
+    if (utest_csv_has_field(path, SETUP_REGION_NAME) != 1)
+      PUT_ERR("  FAIL: setup_lvl2: setup region '" SETUP_REGION_NAME "' missing");
+    yac_remove_directory("mci_setup_lvl2_traces");
+  }
+
+  utest_clear_trace_env();
+}
+
+/* Test 5: YAC_PAK_TRACE_AUTOFLUSH=0, flush suppressed */
 static void utest_autoflush_off(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
@@ -246,7 +362,7 @@ static void utest_autoflush_off(int rank) {
   utest_clear_trace_env();
 }
 
-/* Test 4: YAC_PAK_TRACE_CONFIG=1: coupling_config.yaml is written. */
+/* Test 6: YAC_PAK_TRACE_CONFIG=1: coupling_config.yaml is written. */
 static void utest_config_output(int rank) {
   setenv("YAC_PAK_TRACE",       "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
@@ -274,7 +390,7 @@ static void utest_config_output(int rank) {
   utest_clear_trace_env();
 }
 
-/* Test 5: No YAC_PAK_TRACE_CONFIG: coupling_config.yaml is not written. */
+/* Test 7: No YAC_PAK_TRACE_CONFIG: coupling_config.yaml is not written. */
 static void utest_config_output_disabled(int rank) {
   setenv("YAC_PAK_TRACE",       "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
@@ -313,6 +429,8 @@ int main(void) {
 
   utest_trace_content(rank);
   utest_coupling_only(rank);
+  utest_interp_trace_level2(rank);
+  utest_setup_regions_gating(rank);
   utest_autoflush_off(rank);
   utest_config_output(rank);
   utest_config_output_disabled(rank);
