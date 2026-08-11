@@ -664,6 +664,175 @@ int main(int argc, char** argv) {
     yac_couple_config_delete(couple_config);
   }
 
+  if (rank == 0) { // tests parsing and emitting of the output grid entries
+
+    char const * temp_filename = "temp_output_grids_test.yaml";
+
+    struct {
+      char const * yaml;
+      char const * ref_all_grids_filename;
+      char const * ref_grid_name;
+      char const * ref_grid_filename;
+    } configs[] =
+    // a mapping applies to all grids
+    {{.yaml = "debug:\n"
+              "  output_grids:\n"
+              "    file_name: all_grids.nc\n",
+      .ref_all_grids_filename = "all_grids.nc",
+      .ref_grid_name = NULL},
+     // a sequence entry applies to a single grid
+     {.yaml = "debug:\n"
+              "  output_grids:\n"
+              "    - grid_name: grid_a\n"
+              "      file_name: a.nc\n",
+      .ref_all_grids_filename = NULL,
+      .ref_grid_name = "grid_a",
+      .ref_grid_filename = "a.nc"}};
+    enum {NUM_CONFIGS = sizeof(configs) / sizeof(configs[0])};
+
+    for (int i = 0; i < NUM_CONFIGS; ++i) {
+
+      FILE * file = fopen(temp_filename, "w");
+      if (file == NULL) {
+        PUT_ERR("ERROR could not open temporary configuration file");
+        break;
+      }
+      fputs(configs[i].yaml, file);
+      fclose(file);
+
+      struct yac_couple_config * couple_config = yac_couple_config_new();
+      yac_yaml_read_coupling(
+        couple_config, temp_filename, YAC_YAML_PARSER_DEFAULT);
+      unlink(temp_filename);
+
+      if (utest_compare_string(
+            yac_couple_config_get_all_grids_output_filename(couple_config),
+            configs[i].ref_all_grids_filename))
+        PUT_ERR("ERROR in parsing of output grids "
+                "(all grids output file name)");
+
+      if (configs[i].ref_grid_name != NULL) {
+        if (utest_compare_string(
+              yac_couple_config_get_grid_output_filename(
+                couple_config, configs[i].ref_grid_name),
+              configs[i].ref_grid_filename))
+          PUT_ERR("ERROR in parsing of output grids "
+                  "(grid specific output file name takes precedence)");
+      }
+
+      yac_couple_config_delete(couple_config);
+    }
+
+    { // the emitted configuration lists the output grids individually, hence
+      // a file name that applies to all grids is expanded into one entry per
+      // grid
+      struct yac_couple_config * couple_config = yac_couple_config_new();
+
+      yac_couple_config_set_datetime(
+        couple_config, "2008-03-09T16:05:07", "2008-03-10T16:05:07");
+      yac_couple_config_add_grid(couple_config, "grid_a");
+      yac_couple_config_add_grid(couple_config, "grid_b");
+      yac_couple_config_set_all_grids_output_filename(couple_config, "all.nc");
+
+      char * emitted_yaml =
+        yac_yaml_emit_coupling(couple_config, YAC_YAML_EMITTER_DEFAULT, 0);
+
+      yac_couple_config_delete(couple_config);
+
+      char const * ref_entries[] =
+        {"grid_name: grid_a", "grid_name: grid_b", "file_name: all.nc"};
+      enum {NUM_REF_ENTRIES = sizeof(ref_entries) / sizeof(ref_entries[0])};
+
+      for (int i = 0; i < NUM_REF_ENTRIES; ++i) {
+        if (strstr(emitted_yaml, ref_entries[i]) == NULL)
+          PUT_ERR("ERROR in emitting of output grids "
+                  "(missing entry for a grid covered by the all grids "
+                  "output file name)");
+      }
+
+      free(emitted_yaml);
+    }
+
+    { // tests invalid "output_grids" entries in the configuration file
+      struct {
+        char const * yaml;
+        char const * ref_error;
+      } invalid_configs[] =
+      // a mapping only supports a single "file_name" entry
+      {{.yaml = "debug:\n"
+                "  output_grids:\n"
+                "    grid_name: grid_a\n"
+                "    file_name: a.nc\n",
+        .ref_error = "debug output grids mapping is only allowed to have one "
+                    "pair "},
+      {.yaml = "debug:\n"
+                "  output_grids:\n"
+                "    grid_name: grid_a\n",
+        .ref_error = "unsupported output grid parameter name \"grid_name\" "
+                    "(only \"file_name\" is supported if debug output grids "
+                    "is defined as a mapping, because it applies to all "
+                    "grids) "},
+      {.yaml = "debug:\n"
+                "  output_grids: {}\n",
+        .ref_error = "debug output grids mapping is only allowed to have one "
+                    "pair "},
+      // a sequence entry requires both "grid_name" and "file_name"
+      {.yaml = "debug:\n"
+                "  output_grids:\n"
+                "    - {}\n",
+        .ref_error = "output grid mapping has to contain both "
+                     "\"grid_name\" and \"file_name\" parameters "
+                     "(grid name: \"<missing>\", file name: \"<missing>\")"},
+      {.yaml = "debug:\n"
+                "  output_grids:\n"
+                "    - file_name: all_grids.nc\n",
+        .ref_error = "output grid mapping has to contain both "
+                     "\"grid_name\" and \"file_name\" parameters "
+                     "(grid name: \"<missing>\", file name: \"all_grids.nc\")"},
+      {.yaml = "debug:\n"
+                "  output_grids:\n"
+                "    - grid_name: grid_a\n",
+        .ref_error = "output grid mapping has to contain both "
+                     "\"grid_name\" and \"file_name\" parameters "
+                     "(grid name: \"grid_a\", file name: \"<missing>\")"},
+      {.yaml = "debug:\n"
+                "  output_grids: all_grids.nc\n",
+        .ref_error = "unsupported debug output grids node type "
+                    "(debug output grids is expected to be defined as a "
+                    "mapping or as a sequence of mappings)"}};
+      enum {
+        NUM_INVALID_CONFIGS =
+          sizeof(invalid_configs) / sizeof(invalid_configs[0])};
+
+      // volatile because the value is modified between setjmp and longjmp
+      for (int volatile i = 0; i < NUM_INVALID_CONFIGS; ++i) {
+
+        FILE * file = fopen(temp_filename, "w");
+        if (file == NULL) {
+          PUT_ERR("ERROR could not open temporary configuration file");
+          break;
+        }
+        fputs(invalid_configs[i].yaml, file);
+        fclose(file);
+
+        struct yac_couple_config * couple_config = yac_couple_config_new();
+
+        int test_failed;
+        YAC_TEST_EXPECT_ABORT_SERIAL(
+          test_failed, YAC_TEST_ABORT_EXPECTED, invalid_configs[i].ref_error,
+          yac_yaml_read_coupling(
+            couple_config, temp_filename, YAC_YAML_PARSER_DEFAULT));
+        if (test_failed)
+          PUT_ERR("ERROR: expected abort for invalid output grids entry");
+
+        yac_couple_config_delete(couple_config);
+        unlink(temp_filename);
+      }
+    }
+  } // end of rank == 0 block
+  MPI_Barrier(MPI_COMM_WORLD);
+
+
   { // tests missing_definition_is_fatal flag defaults and FALSE-branch
     struct yac_couple_config * couple_config = yac_couple_config_new();
 

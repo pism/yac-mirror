@@ -181,6 +181,8 @@ enum yaml_debug_output_grid_key_types{
   OUTPUT_GRID_FILE_NAME
 };
 
+#define OUTPUT_GRIDS_FILE_NAME_STR "file_name"
+
 DEF_NAME_TYPE_PAIRS(
   yaml_base_keys,
   DEF_NAME_TYPE_PAIR(start_date,     START_DATE),
@@ -1490,12 +1492,51 @@ static void yaml_parse_output_grid(
   while ((pair = fy_node_mapping_iterate(output_grid_node, &iter)))
     yaml_parse_output_grid_pair(&grid_name, &file_name, pair, yaml_filename);
 
-  YAML_ASSERT(grid_name, "missing grid name");
-  YAML_ASSERT_F(file_name, "missing file name for grid \"%s\"", grid_name);
+  YAML_ASSERT_F(
+    grid_name && file_name,
+    "output grid mapping has to contain both \"grid_name\" and \"file_name\" "
+    "parameters (grid name: \"%s\", file name: \"%s\")",
+    (grid_name)?grid_name:"<missing>", (file_name)?file_name:"<missing>");
 
   yac_couple_config_add_grid(couple_config, grid_name);
   yac_couple_config_set_grid_output_filename(
     couple_config, grid_name, file_name);
+}
+
+/**
+ * Parses an output grids mapping, which applies to all grids and therefore
+ * only supports the key "file_name".
+ */
+static void yaml_parse_all_output_grids(
+  struct yac_couple_config * couple_config, fy_node_t output_grids_node,
+  char const * yaml_filename) {
+
+  YAML_ASSERT(
+    fy_node_mapping_item_count(output_grids_node) == 1,
+    "debug output grids mapping is only allowed to have one pair ");
+
+  fy_node_pair_t output_grids_pair =
+    fy_node_mapping_get_by_index(output_grids_node, 0);
+
+  YAML_ASSERT_F(
+    !strcmp(
+      OUTPUT_GRIDS_FILE_NAME_STR,
+      yaml_parse_string_value(
+        fy_node_pair_key(output_grids_pair),
+        "output grid parameter name", yaml_filename)),
+    "unsupported output grid parameter name \"%s\" "
+    "(only \"%s\" is supported if debug output grids is defined as a "
+    "mapping, because it applies to all grids) ",
+    yaml_parse_string_value(
+      fy_node_pair_key(output_grids_pair),
+      "output grid parameter name", yaml_filename),
+    OUTPUT_GRIDS_FILE_NAME_STR);
+
+  yac_couple_config_set_all_grids_output_filename(
+    couple_config,
+    yaml_parse_string_value(
+      fy_node_pair_value(output_grids_pair),
+      OUTPUT_GRIDS_FILE_NAME_STR, yaml_filename));
 }
 
 static void yaml_parse_debug_output_grids(
@@ -1503,9 +1544,18 @@ static void yaml_parse_debug_output_grids(
   char const * yaml_filename) {
 
   YAML_ASSERT(
-    fy_node_is_sequence(output_grids_node),
+    fy_node_is_sequence(output_grids_node) ||
+    fy_node_is_mapping(output_grids_node),
     "unsupported debug output grids node type "
-    "(debug output grids is expected to be defined as a sequence)");
+    "(debug output grids is expected to be defined as a mapping or as a "
+    "sequence of mappings)");
+
+  // a mapping applies to all grids
+  if (fy_node_is_mapping(output_grids_node)) {
+    yaml_parse_all_output_grids(
+      couple_config, output_grids_node, yaml_filename);
+    return;
+  }
 
   // parse output grids
   void * iter = NULL;
@@ -2496,6 +2546,8 @@ static fy_node_t yac_yaml_create_output_grids_node(
   fy_document_t document, struct yac_couple_config * couple_config) {
 
   // count the number of output grids
+  // (the effective file names are used here, hence an output file name that
+  //  applies to all grids is emitted as one entry per grid)
   size_t num_output_grids = 0;
   size_t num_grids =
     yac_couple_config_get_num_grids(couple_config);
