@@ -36,6 +36,7 @@ yac_def_instance.set_config_output_file("foo.yaml",
                                         yac.ConfigOutputFormat.YAML,
                                         yac.ConfigOutputSyncLoc.ENDDEF)
 yac_def_instance.set_grid_output_file("foo_grid", "foo_grid.nc")
+yac_def_instance.set_grids_output_file("foo_grid.nc")
 yac_def_instance.set_coordinates_check(True)
 yac_def_instance.set_coordinates_mismatch_is_fatal(True)
 

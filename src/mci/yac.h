@@ -335,6 +335,32 @@ typedef YAC_INT yac_int;
      void yac_cset_grid_output_file( const char * gridname,
                                      const char * filename);
 
+/** Activates writing out of the grid data of all grids
+
+     @param[in] yac_instance_id YAC instance_id
+     @param[in] filename        name of the file to be written
+     @remark all grids of the coupling configuration are written to the
+             provided file, including grids that are defined after this call
+     @remark it is an error to set a grid specific file name that differs
+             from the provided one (see \ref yac_cset_grid_output_file)
+     @remark this has to be called before \ref yac_cenddef
+     @remark the writing is done in parallel (see \ref io_config_detail)
+*/
+     void yac_cset_grids_output_file_instance( int yac_instance_id,
+                                               const char * filename);
+
+/** Activates writing out of the grid data of all grids
+
+     @param[in] filename        name of the file to be written
+     @remark all grids of the coupling configuration are written to the
+             provided file, including grids that are defined after this call
+     @remark it is an error to set a grid specific file name that differs
+             from the provided one (see \ref yac_cset_grid_output_file)
+     @remark this has to be called before \ref yac_cenddef
+     @remark the writing is done in parallel (see \ref io_config_detail)
+*/
+     void yac_cset_grids_output_file( const char * filename);
+
 /** Enables or disables the coordinate consistency check at enddef
 
      @param[in] yac_instance_id YAC instance_id

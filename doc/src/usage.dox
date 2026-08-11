@@ -1729,6 +1729,32 @@ YAC will write out the grid data of the specified grid
 
 </div>
 
+In configurations that contain a lot of grids, it can be cumbersome to
+list all of them individually. Therefore it is possible to write all grids
+of the coupling configuration to a single file. This also covers grids that
+are defined after this call. It is an error if a grid has a grid specific
+file name that differs from the one that applies to all grids.
+
+<div class="tabbed">
+
+- <b class="tab-title">C</b>
+  \code{.c}
+    yac_cset_grids_output_file("all_grids.nc");
+    yac_cenddef();
+  \endcode
+- <b class="tab-title">Fortran</b>
+  \code{.f90}
+    CALL yac_fset_grids_output_file("all_grids.nc")
+    CALL yac_fenddef( )
+  \endcode
+- <b class="tab-title">Python</b>
+  \code{.py}
+    yac.set_grids_output_file("all_grids.nc")
+    yac.enddef()
+  \endcode
+
+</div>
+
 \section phase_exchange Data Exchange
 
 For sending of data YAC provides a `put` operation. If

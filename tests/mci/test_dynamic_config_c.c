@@ -147,6 +147,9 @@ static void utest_comp1_main(void) {
 
   yac_cset_grid_output_file("grid1", grid_output_filename);
 
+  // setting the same file name for all grids is valid
+  yac_cset_grids_output_file(grid_output_filename);
+
   int const apply_check = 0;
   yac_cset_coordinates_check(apply_check);
 
@@ -231,6 +234,9 @@ static void utest_comp2_main(void) {
     grid_id, n_cells, YAC_LOCATION_CELL, cell_lon, cell_lat, &point_id);
 
   yac_cset_grid_output_file_instance(yac_id, "grid2", grid_output_filename);
+
+  // setting the same file name for all grids is valid
+  yac_cset_grids_output_file_instance(yac_id, grid_output_filename);
 
   int const apply_check = 0;
   yac_cset_coordinates_check_instance(yac_id, apply_check);

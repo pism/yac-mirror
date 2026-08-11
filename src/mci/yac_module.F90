@@ -394,6 +394,25 @@ module yac
 
   !----------------------------------------------------------------------
   !>
+  !!   Fortran interface for the writing of grid files for all grids
+  !!
+  !----------------------------------------------------------------------
+
+  interface yac_fset_grids_output_file
+     subroutine yac_fset_grids_output_file ( &
+       filename)
+       character(len=*), intent(in) :: filename !< [IN] file name
+     end subroutine yac_fset_grids_output_file
+
+     subroutine yac_fset_grids_output_file_instance ( &
+       yac_instance_id, filename)
+       integer, intent(in) :: yac_instance_id   !< [IN] YAC instance id
+       character(len=*), intent(in) :: filename !< [IN] file name
+     end subroutine yac_fset_grids_output_file_instance
+  end interface yac_fset_grids_output_file
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran interface for enabling/disabling of coordinate checks
   !!
   !----------------------------------------------------------------------

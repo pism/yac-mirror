@@ -888,6 +888,26 @@ void yac_cset_grid_output_file(const char * gridname, const char * filename) {
   yac_cset_grid_output_file_instance(default_instance_id, gridname, filename);
 }
 
+/* ---------------------------------------------------------------------- */
+
+void yac_cset_grids_output_file_instance(
+  int yac_instance_id, const char * filename) {
+
+  struct yac_instance * instance =
+    yac_unique_id_to_pointer(yac_instance_id, "yac_instance_id");
+
+  YAC_ASSERT(filename != NULL, "filename is NULL")
+
+  yac_couple_config_set_all_grids_output_filename(
+    yac_instance_get_couple_config(instance), filename);
+}
+
+void yac_cset_grids_output_file(const char * filename) {
+
+  check_default_instance_id(__func__);
+  yac_cset_grids_output_file_instance(default_instance_id, filename);
+}
+
 void yac_cset_coordinates_check_instance(
   int yac_instance_id, int apply_check) {
 

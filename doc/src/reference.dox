@@ -1034,6 +1034,17 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
+        <li> \ref yac_cset_grids_output_file
+        <li> \ref yac_cset_grids_output_file_instance
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fset_grids_output_file "yac_fset_grids_output_file (*)"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.YAC.set_grids_output_file
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac_cset_coordinates_check
         <li> \ref yac_cset_coordinates_check_instance
     <td style="vertical-align:top;width:33%">

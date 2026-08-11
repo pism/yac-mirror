@@ -169,6 +169,9 @@ CONTAINS
 
     CALL yac_fset_grid_output_file("grid1", grid_output_filename)
 
+    ! setting the same file name for all grids is valid
+    CALL yac_fset_grids_output_file(grid_output_filename)
+
     CALL yac_fset_coordinates_check(.FALSE.)
     CALL yac_fset_coordinates_mismatch_is_fatal(.FALSE.)
 
@@ -258,6 +261,9 @@ CONTAINS
          & cell_lon, cell_lat, points_id)
 
     CALL yac_fset_grid_output_file(yac_id, "grid2", grid_output_filename)
+
+    ! setting the same file name for all grids is valid
+    CALL yac_fset_grids_output_file(yac_id, grid_output_filename)
 
     CALL yac_fset_coordinates_check(yac_id, .FALSE.)
     CALL yac_fset_coordinates_mismatch_is_fatal(yac_id, .FALSE.)

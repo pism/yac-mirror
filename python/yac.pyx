@@ -505,6 +505,8 @@ cdef extern from "yac.h":
   void yac_cset_grid_output_file_instance( int yac_instance_id,
                                            const char * gridname,
                                            const char * filename);
+  void yac_cset_grids_output_file_instance( int yac_instance_id,
+                                            const char * filename);
   void yac_cset_coordinates_check_instance( int yac_instance_id,
                                             int apply_check);
   void yac_cset_coordinates_mismatch_is_fatal_instance(int yac_instance_id,
@@ -1279,6 +1281,13 @@ class YAC:
         yac_cset_grid_output_file_instance(self.instance_id,
                                            gridname.encode(),
                                            filename.encode())
+
+    def set_grids_output_file(self, filename : str):
+        """
+        @see yac_cset_grids_output_file_instance
+        """
+        yac_cset_grids_output_file_instance(self.instance_id,
+                                            filename.encode())
 
     def set_coordinates_check(self, check_coordinates : bool):
         """

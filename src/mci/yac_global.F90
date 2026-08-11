@@ -1177,6 +1177,55 @@ subroutine yac_fset_grid_output_file_instance ( &
 
 end subroutine yac_fset_grid_output_file_instance
 
+subroutine yac_fset_grids_output_file ( &
+  filename)
+  use yac, dummy => yac_fset_grids_output_file
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_cset_grids_output_file_c(&
+          filename) &
+          bind ( c, name='yac_cset_grids_output_file' )
+       use, intrinsic :: iso_c_binding, only : c_char
+       character (kind=c_char), dimension(*) :: filename
+     end subroutine yac_cset_grids_output_file_c
+  end interface
+
+  character(len=*), intent(in) :: filename
+
+  call yac_cset_grids_output_file_c(TRIM(filename) // c_null_char)
+
+end subroutine yac_fset_grids_output_file
+
+subroutine yac_fset_grids_output_file_instance ( &
+  yac_instance_id, filename)
+  use yac, dummy => yac_fset_grids_output_file_instance
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_iso_c_helpers
+
+  implicit none
+
+  interface
+     subroutine yac_cset_grids_output_file_instance_c(&
+          yac_instance_id, filename) &
+          bind ( c, name='yac_cset_grids_output_file_instance' )
+       use, intrinsic :: iso_c_binding, only : c_char, c_int
+       integer (kind=c_int), value           :: yac_instance_id
+       character (kind=c_char), dimension(*) :: filename
+     end subroutine yac_cset_grids_output_file_instance_c
+  end interface
+
+  integer, intent(in) :: yac_instance_id
+  character(len=*), intent(in) :: filename
+
+  call yac_cset_grids_output_file_instance_c( &
+    yac_instance_id, TRIM(filename) // c_null_char)
+
+end subroutine yac_fset_grids_output_file_instance
+
 ! -------------------------- set coordinate checks ---------------------------
 
 subroutine yac_fset_coordinates_check ( apply_check )
