@@ -110,6 +110,11 @@ for this project to ensure consistency, readability, and maintainability.
   @retval  0 if point a and b have the same distance to the circle
   @retval >0 if point b is closer to the circle than point a
   ```
+  _Example:_ sentinel value in `yac_cget_field_timestep`
+  ```c
+  @retval timestep as iso8601 string, if defined for this field
+  @retval NULL otherwise
+  ```
 
 \section style_spelling Spelling Convention
 - The name of the software *YAC* is always written in
