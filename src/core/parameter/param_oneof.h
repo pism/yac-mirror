@@ -55,7 +55,7 @@ typedef int (*yac_param_oneof_factory_ptr)(
  *                        the default choice of the oneof. Only evaluated when
  *                        *obj is non-NULL (i.e. a predefined subparam is
  *                        provided); ignored otherwise.
- * @retval Pointer to new one-of struct parameter object
+ * @retval "one-of parameter" newly created object
  * @retval NULL on error
  */
 struct yac_param * yac_param_oneof_new(

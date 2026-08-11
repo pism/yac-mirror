@@ -3420,7 +3420,7 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @retval collection size, if defined for this field
+     @retval "collection size" if defined for this field
      @retval -1 otherwise
 
 */
@@ -3453,7 +3453,7 @@ typedef YAC_INT yac_int;
      @param[in] comp_name
      @param[in] grid_name
      @param[in] field_name
-     @retval collection size, if defined for this field
+     @retval "collection size" if defined for this field
      @retval -1 otherwise
 
 */

@@ -33,7 +33,7 @@
  *
  * @param[in] collection_selection The selection to copy (must not be NULL).
  *
- * @retval Newly allocated copy
+ * @retval "deep copy" of the given selection, newly allocated
  * @retval NULL if `collection_selection` is NULL or memory allocation fails
  */
 struct yac_collection_selection * yac_collection_selection_copy(
@@ -69,7 +69,7 @@ size_t yac_collection_selection_get_collection_size(
  *
  * @param collection_selection The selection to query.
  *
- * @retval Pointer to stored indices if non-contiguous
+ * @retval "selection indices" if the selection is non-contiguous
  * @retval NULL if contiguous or if `collection_selection` is NULL
  */
 size_t const * yac_collection_selection_get_indices(
@@ -191,7 +191,7 @@ void yac_collection_selection_pack(
  *                         unpacking.
  * @param[in] comm         MPI communicator for the unpacking operation.
  *
- * @retval Newly allocated collection selection object
+ * @retval "collection selection" newly allocated from the packed data
  * @retval NULL if unpacked selection is empty
  */
 struct yac_collection_selection * yac_collection_selection_unpack(

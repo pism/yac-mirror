@@ -110,10 +110,22 @@ for this project to ensure consistency, readability, and maintainability.
   @retval  0 if point a and b have the same distance to the circle
   @retval >0 if point b is closer to the circle than point a
   ```
-  _Example:_ sentinel value in `yac_cget_field_timestep`
+  _Example:_ sentinel value in `yac_cget_field_collection_size`
   ```c
-  @retval timestep as iso8601 string, if defined for this field
-  @retval NULL otherwise
+  @retval "collection size" if defined for this field
+  @retval -1 otherwise
+  ```
+- Doxygen highlights only the value of a `\retval` and treats the remainder of
+  the line as its description. For a sentinel this value is a literal
+  (`NULL`, `-1`, ...), but for the regular case there is no literal to name.
+  Use a short, descriptive term for it and leave any elaboration to the
+  description. Wrap the term in double quotes if it consists of more than one
+  word, so that all of it is highlighted.
+  _Example:_ `yac_string_unpack`
+  ```c
+  @retval string freshly allocated and NUL-terminated; caller must free
+          the returned pointer
+  @retval NULL if a NULL sentinel was unpacked
   ```
 
 \section style_spelling Spelling Convention

@@ -231,7 +231,7 @@ int yac_param_is_default(
  * next API call in the same thread.
  *
  * @param param Parameter handle
- * @retval Name of the parameter
+ * @retval name of the parameter
  * @retval NULL if unnamed/root
  */
 const char *yac_param_get_name(

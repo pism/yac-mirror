@@ -100,7 +100,7 @@ char * yac_get_event_model_timestep (
  * Get the current datetime for an event
  * @param[in] event         event
  * @param[in] datetime_str string memory
- * @retval pointer to datetime_str on success
+ * @retval datetime_str on success
  * @retval NULL otherwise
  * @remark the buffer associated to datetime_str has to have at least a
  *         size of MAX_DATETIME_STR_LEN

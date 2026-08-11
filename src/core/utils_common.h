@@ -161,7 +161,7 @@ struct yac_name_type_pair {
  * @param[in] pairs  Array of name/type pairs
  * @param[in] count  Number of elements in pairs
  * @param[in] type   Type to look up
- * @retval           Name string if found
+ * @retval           name if found
  * @retval           NULL otherwise
  */
 char const * yac_name_type_pair_get_name(
@@ -172,7 +172,7 @@ char const * yac_name_type_pair_get_name(
  * @param[in] pairs  Array of name/type pairs
  * @param[in] count  Number of elements in pairs
  * @param[in] name   Name string to look up
- * @retval           Type value if found
+ * @retval           type if found
  * @retval           INT_MAX otherwise
  */
 int yac_name_type_pair_get_type(

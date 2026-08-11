@@ -302,7 +302,7 @@ void yac_dist_grid_pair_relocate_point_pairs(
  * returns a pointer to a field mask
  * @param[in] dist_grid distributed grid
  * @param[in] field     field for which the mask is to be returned
- * @retval field mask
+ * @retval "field mask"
  * @retval NULL if no mask is available/defined
  */
 int const * yac_dist_grid_get_field_mask(
@@ -312,7 +312,7 @@ int const * yac_dist_grid_get_field_mask(
  * returns a pointer to a field coordinates
  * @param[in] dist_grid distributed grid
  * @param[in] field     field for which the coordinates are to be returned
- * @retval field coordinates
+ * @retval "field coordinates"
  * @retval NULL if no coordinates are available/defined
  * @remark if the field location is YAC_LOC_CORNER and no field coordinates are
  *         available/defined, this routine will return a pointer to the

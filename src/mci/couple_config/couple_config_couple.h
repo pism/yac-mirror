@@ -107,7 +107,7 @@ size_t yac_couple_config_couples_append(
  * @param[in] couples     Array of couples to search.
  * @param[in] pattern     Couple with the component indices to match.
  *
- * @retval Pointer to the matching couple
+ * @retval couple if a match is found
  * @retval NULL if none found.
  */
 struct yac_couple_config_couple * yac_couple_config_couple_find(
@@ -469,7 +469,7 @@ size_t yac_couple_config_couple_get_target_field_idx(
  * @param[in] tgt_grid_name  Target grid name.
  * @param[in] tgt_comp_name  Target component name.
  *
- * @retval Field couple index
+ * @retval "field couple index" if a match is found
  * @retval SIZE_MAX if not found.
  */
 size_t yac_couple_config_couple_find_field_couple_with_target(

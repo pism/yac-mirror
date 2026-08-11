@@ -69,7 +69,7 @@ void yac_couple_config_field_couples_merge(
  * @param[in] field_couples     Array of field couples to search in.
  * @param[in] field_couple      Field couple to search for.
  *
- * @retval Pointer to matching field couple
+ * @retval "field couple" if a match is found
  * @retval NULL if not found.
  */
 struct yac_couple_config_field_couple * yac_couple_config_field_couple_find(
