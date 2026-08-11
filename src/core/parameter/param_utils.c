@@ -37,7 +37,7 @@ static size_t get_mpi_pack_size(
  * @param param The parameter from which to retrieve the string value.
  * @return Dynamically allocated copy of the scalar string value
  */
-static char * get_scalar_string_dup_or_null(struct yac_param * param) {
+static char * get_scalar_string_dup(struct yac_param * param) {
 
   size_t buflen = 32;
   char * value = xmalloc(buflen);
@@ -95,7 +95,7 @@ static size_t get_scalar_record_pack_size(
       pack_size += get_mpi_pack_size(1, MPI_DOUBLE, comm);
       break;
     case (YAC_PARAM_SCALAR_KIND_STR): {
-      char * value = get_scalar_string_dup_or_null(param);
+      char * value = get_scalar_string_dup(param);
       pack_size += yac_string_get_pack_size(routine, value, comm, 1);
       free(value);
       break;
@@ -304,7 +304,7 @@ static void pack_param_record_scalar(
     }
 
     case (YAC_PARAM_SCALAR_KIND_STR): {
-      char * value = get_scalar_string_dup_or_null(param);
+      char * value = get_scalar_string_dup(param);
       yac_string_pack(
         routine, value, buffer, buffer_size, position, comm, 1);
       free(value);
