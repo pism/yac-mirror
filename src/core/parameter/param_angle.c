@@ -11,6 +11,7 @@
 #include "param_angle.h"
 #include "param_dble.h"
 #include "param_internal.h"
+#include "utils_common.h"
 #include "ppm/core.h"
 #include "yac_assert.h"
 
@@ -174,7 +175,7 @@ struct yac_param *yac_param_angle_new(
 
   if (is_defined) *value_ptr = yac_wrap_rad(*value_ptr, name);
 
-  struct yac_param_angle *self = malloc(sizeof(*self));
+  struct yac_param_angle *self = xmalloc(sizeof(*self));
   self->vtable = &yac_param_angle_vtable;
   self->dble_param =
     yac_param_dble_new(

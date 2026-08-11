@@ -5,6 +5,7 @@
 #include "param_distance.h"
 #include "param_dble.h"
 #include "param_internal.h"
+#include "utils_common.h"
 #include "geometry.h"
 #include "yac_assert.h"
 #include <stdlib.h>
@@ -168,7 +169,7 @@ yac_param_distance_new(
     "value_min (%g) is greater than value_max (%g) for parameter '%s'",
     value_min, value_max, name);
   struct yac_param_distance *self =
-    malloc(sizeof(*self));
+    xmalloc(sizeof(*self));
   self->vtable = &yac_param_distance_vtable;
   self->dble_param = yac_param_dble_new(
     name, value_ptr, default_value, value_min, value_max, 0, 0, has_default,
