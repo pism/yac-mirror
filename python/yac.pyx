@@ -1159,11 +1159,16 @@ class YAC:
     def get_field_collection_size(self, comp_name : str, grid_name : str, field_name : str):
         """
         @see yac_cget_field_collection_size
+
+        @retval int  the collection size, if defined for this field
+        @retval None if no collection size is defined for this field
         """
-        return yac_cget_field_collection_size_instance(self.instance_id,
+        cdef int collection_size = yac_cget_field_collection_size_instance(
+                                                       self.instance_id,
                                                        comp_name.encode(),
                                                        grid_name.encode(),
                                                        field_name.encode())
+        return None if collection_size == -1 else collection_size
 
     def get_field_frac_mask_fallback_value(self, comp_name : str, grid_name : str, field_name : str):
         """

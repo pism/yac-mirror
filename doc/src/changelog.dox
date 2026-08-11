@@ -19,6 +19,12 @@ Copy-paste sections below if needed.
 
 \section develop Development
 
+- `YAC.get_field_collection_size` in the Python bindings now returns
+  `None` instead of `-1` if no collection size is defined for the field,
+  mirroring the existing `None` sentinel behavior of
+  `YAC.get_field_timestep`. This is an intentional divergence from the
+  C/Fortran API, which keeps returning `-1`/`NULL`; see the docstring's
+  `@retval` entries.
 - Updated the CMake build system to generate a `setup.py` in the
   build directory for flexible Python binding installation
   (including editable mode) and corrected Cython module naming.

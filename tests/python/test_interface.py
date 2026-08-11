@@ -181,10 +181,6 @@ yac_instance.def_field_metadata(
     "comp1", "grid1", "field1", "FIELD_METADATA".encode()
 )
 yac_instance.enable_field_frac_mask("comp1", "grid1", "field1", 42.0)
-
-field2 = yac.Field.create(
-    "field2", comp1, points2, 2, "1", yac.TimeUnit.HOUR, mask1
-)
 field3 = yac.Field.create(
     "field3", comp1, points1, 1, "1", yac.TimeUnit.HOUR
 )
@@ -223,6 +219,23 @@ yac_instance.def_couple(
     yaxt_exchanger_name="irecv_send",
     collection_selection=[2, 0],
 )
+
+# field1 has been created/defined, collection size and timestep present
+assert yac_instance.get_field_collection_size("comp1", "grid1", "field1") == 3
+assert yac_instance.get_field_timestep("comp1", "grid1", "field1") == "PT01M"
+# field2 has only been declared in def_couple, not defined, collection size and
+# timestep missing
+assert yac_instance.get_field_collection_size("comp1", "grid2", "field2") is None
+assert yac_instance.get_field_timestep("comp1", "grid2", "field2") is None
+
+field2 = yac.Field.create(
+    "field2", comp1, points2, 2, "1", yac.TimeUnit.HOUR, mask1
+)
+
+# field2 has been created/defined, collection size and timestep present
+assert yac_instance.get_field_collection_size("comp1", "grid2", "field2") == 2
+assert yac_instance.get_field_timestep("comp1", "grid2", "field2") == "PT01H"
+
 del interp
 
 interp_yaml = yac.InterpolationStack.from_string_yaml(
