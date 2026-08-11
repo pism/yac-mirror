@@ -56,6 +56,20 @@ Copy-paste sections below if needed.
     boundary consists of such edges and which cover a pole were reduced to a
     degenerated cell, which was subsequently dropped)
 
+\subsection develop_pak PAK Version Develop
+
+- Adds nested region tracing to YAC PAK. YAC core instrumentation regions
+  (see \ref yac_instrument_set_callbacks) are turned into nested `REGION`
+  trace events through `yac_pak_instrument.h`. `YAC_PAK_TRACE_LEVEL=2`
+  records compute-phase regions (e.g. the interpolation) nested inside
+  `PUT`/`GET`. Combined with `YAC_PAK_TRACE_SETUP=1` it additionally records
+  setup-phase regions (grid distribution, process sphere partitioning)
+  nested inside `ENDDEF`. See \ref tracing_events_nested_regions.
+- `YAC_PAK_TRACE_LEVEL` default now 1, so `YAC_PAK_TRACE=1` on its own
+  records the PUT/GET/AGET events. `YAC_PAK_TRACE_LEVEL=0` is a valid value
+  meaning "no coupling events"; combined with `YAC_PAK_TRACE_SETUP=1` it
+  yields setup-only traces.
+
 \section version_3_20_1 Version 3.20.1 (Aug 2026)
 
 - Add missing include in check_mpirun
@@ -106,20 +120,6 @@ Copy-paste sections below if needed.
       \ref yac_core::yac_instrument_set_callbacks_c \n
       \ref yac_core::yac_instrument_clear_callbacks_c \n
       \ref yac_core::yac_instrument_region_name_c
-
-\subsection yac_pak_version_0_1_2 YAC PAK Version 0.1.2 (experimental)
-
-- Adds nested region tracing to YAC PAK. YAC core instrumentation regions
-  (see \ref yac_instrument_set_callbacks) are turned into nested `REGION`
-  trace events through `yac_pak_instrument.h`. `YAC_PAK_TRACE_LEVEL=2`
-  records compute-phase regions (e.g. the interpolation) nested inside
-  `PUT`/`GET`. Combined with `YAC_PAK_TRACE_SETUP=1` it additionally records
-  setup-phase regions (grid distribution, process sphere partitioning)
-  nested inside `ENDDEF`. See \ref tracing_events_nested_regions.
-- `YAC_PAK_TRACE_LEVEL` default now 1, so `YAC_PAK_TRACE=1` on its own
-  records the PUT/GET/AGET events. `YAC_PAK_TRACE_LEVEL=0` is a valid value
-  meaning "no coupling events"; combined with `YAC_PAK_TRACE_SETUP=1` it
-  yields setup-only traces.
 
 \section version_3_19_0 Version 3.19.0 (Jul 2026)
 
