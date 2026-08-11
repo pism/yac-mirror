@@ -151,7 +151,8 @@ double yac_couple_config_field_get_frac_mask_fallback_value(
  * timestep and collection size.
  *
  * @param[in] field Field.
- * @return Non-zero if the field has a valid definition.
+ * @retval Nonzero if the field has a valid definition
+ * @retval Zero otherwise
  */
 int yac_couple_config_field_has_valid_definition(
   struct yac_couple_config_field const * field);

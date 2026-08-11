@@ -120,7 +120,8 @@ struct yac_couple_config_couple * yac_couple_config_couple_find(
  * @param[in] couple        Couple.
  * @param[in] component_idx Component index.
  *
- * @return Nonzero if the component is part of the couple, zero otherwise.
+ * @retval Nonzero if the component is part of the couple
+ * @retval Zero otherwise.
  */
 int yac_couple_config_couple_has_component(
   struct yac_couple_config_couple const * couple,
@@ -155,7 +156,8 @@ int yac_couple_config_couple_get_field_role_from_field_idx(
  * @param[in] tgt_component_idx   Target component index.
  * @param[in] tgt_field_idx       Target field index.
  *
- * @return Nonzero if a matching field couple is found, zero otherwise.
+ * @retval Nonzero if a matching field couple is found
+ * @retval Zero otherwise.
  */
 int yac_couple_config_couple_has_field_couple(
   struct yac_couple_config_couple const * couple,
@@ -289,7 +291,8 @@ enum yac_reduction_type yac_couple_config_couple_get_coupling_period_operation(
  * @param[in] couple           Couple.
  * @param[in] field_couple_idx Field couple index.
  *
- * @return Nonzero if weight file writing is enforced, zero otherwise.
+ * @retval Nonzero if weight file writing is enforced
+ * @retval Zero otherwise.
  */
 int yac_couple_config_couple_get_enforce_write_weight_file(
   struct yac_couple_config_couple const * couple,

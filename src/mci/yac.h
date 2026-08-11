@@ -158,7 +158,8 @@ typedef YAC_INT yac_int;
 
 /** Check if the default instance is defined
 
-    @return Nonzero if the default instance is defined, zero otherwise
+    @retval Nonzero if the default instance is defined
+    @retval Zero otherwise
 
  */
      int yac_cdefault_instance_defined(void);
@@ -3259,8 +3260,9 @@ typedef YAC_INT yac_int;
      @param[in] comp_name   component name
      @param[in] grid_name   grid name
      @param[in] field_name  field name
-     @return Nonzero if the local process has defined a field with the
-             provided component, grid, and field name; zero otherwise
+     @retval Nonzero if the local process has defined a field with the
+             provided component, grid, and field name
+     @retval Zero otherwise
 */
      int yac_cget_field_is_defined( const char* comp_name,
                                     const char* grid_name,
@@ -3273,8 +3275,9 @@ typedef YAC_INT yac_int;
      @param[in] comp_name   component name
      @param[in] grid_name   grid name
      @param[in] field_name  field name
-     @return Nonzero if the local process has defined a field with the
-             provided component, grid, and field name; zero otherwise
+     @retval Nonzero if the local process has defined a field with the
+             provided component, grid, and field name
+     @retval Zero otherwise
 */
      int yac_cget_field_is_defined_instance( int yac_instance_id,
                                               const char* comp_name,

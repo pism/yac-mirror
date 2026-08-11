@@ -75,7 +75,8 @@ void yac_interpolation_exchange_inc_ref_count(
  * @brief Query whether the current process participates as source.
  *
  * @param[in] exchange Exchange object.
- * @return Nonzero if the process holds source data, zero otherwise.
+ * @retval Nonzero if the process holds source data
+ * @retval Zero otherwise.
  */
 int yac_interpolation_exchange_is_source(
   struct yac_interpolation_exchange * exchange);
@@ -84,7 +85,8 @@ int yac_interpolation_exchange_is_source(
  * @brief Query whether the current process participates as target.
  *
  * @param[in] exchange Exchange object.
- * @return Nonzero if the process holds target data, zero otherwise.
+ * @retval Nonzero if the process holds target data
+ * @retval Zero otherwise.
  */
 int yac_interpolation_exchange_is_target(
   struct yac_interpolation_exchange * exchange);
@@ -180,7 +182,8 @@ void yac_interpolation_exchange_execute_get_async(
  * @brief Query whether the exchange has fractional mask support.
  *
  * @param[in] exchange Exchange object.
- * @return Nonzero if fractional mask support is enabled, zero otherwise.
+ * @retval Nonzero if fractional mask support is enabled
+ * @retval Zero otherwise.
  */
 int yac_interpolation_exchange_with_frac_mask(
   struct yac_interpolation_exchange * exchange);

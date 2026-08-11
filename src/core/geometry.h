@@ -91,7 +91,8 @@ struct yac_circle {
  * checks whether a given point is within a given cell \n
  * @param[in] point_coords
  * @param[in] cell
- * @return Nonzero if the point is in the cell, zero otherwise
+ * @retval Nonzero if the point is in the cell
+ * @retval Zero otherwise
  */
 int yac_point_in_cell (double point_coords[3], struct yac_grid_cell cell);
 
@@ -100,7 +101,8 @@ int yac_point_in_cell (double point_coords[3], struct yac_grid_cell cell);
  * @param[in] point_coords
  * @param[in] cell
  * @param[in] bnd_circle
- * @return Nonzero if the point is in the cell, zero otherwise
+ * @retval Nonzero if the point is in the cell
+ * @retval Zero otherwise
  */
 int yac_point_in_cell2 (double point_coords[3], struct yac_grid_cell cell,
                         struct bounding_circle bnd_circle);
@@ -176,7 +178,8 @@ void yac_get_cell_bounding_circle(struct yac_grid_cell cell,
  * checks whether two extents overlap
  * @param[in] extent_a bounding circle
  * @param[in] extent_b bounding circle
- * @return Nonzero if the bounding circles overlap, zero otherwise
+ * @retval Nonzero if the bounding circles overlap
+ * @retval Zero otherwise
  */
 int yac_extents_overlap(struct bounding_circle * extent_a,
                         struct bounding_circle * extent_b);
@@ -197,7 +200,8 @@ static inline double compute_sq_crd(struct sin_cos_angle angle) {
  * checks whether a point is within a bounding circle
  * @param[in] point_vector point to be checked
  * @param[in] bnd_circle bounding circle
- * @return Nonzero if point is within the bounding circle, zero otherwise
+ * @retval Nonzero if point is within the bounding circle
+ * @retval Zero otherwise
  */
 static inline int yac_point_in_bounding_circle_vec(
   double point_vector[3], struct bounding_circle * bnd_circle) {
@@ -717,7 +721,8 @@ static inline struct sin_cos_angle quarter_angle(struct sin_cos_angle angle) {
  * determines whether two given points are (nearly) identically
  * @param[in] a point coordinates of point a
  * @param[in] b point coordinates of point b
- * @return Nonzero if both points are (nearly) identical, zero otherwise
+ * @retval Nonzero if both points are (nearly) identical
+ * @retval Zero otherwise
  */
 static inline int points_are_identically(double const * a, double const * b) {
 

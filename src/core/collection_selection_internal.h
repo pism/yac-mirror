@@ -44,8 +44,9 @@ struct yac_collection_selection * yac_collection_selection_copy(
  *
  * @param collection_selection The selection to query.
  *
- * @return Nonzero if contiguous (indices 0..collection_size−1) or if
- *         `collection_selection` is NULL, zero otherwise.
+ * @retval Nonzero if contiguous (indices 0..collection_size−1) or if
+ *         `collection_selection` is NULL
+ * @retval Zero otherwise
  */
 int yac_collection_selection_is_contiguous(
   struct yac_collection_selection const * collection_selection);

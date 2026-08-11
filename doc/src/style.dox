@@ -97,16 +97,18 @@ for this project to ensure consistency, readability, and maintainability.
 - Follow the same convention for functions that return a boolean flag. Document
   Zero/Non-Zero; even if a function returns 0/1.
 - When a function can return more than one distinct, meaningful value,
-  consider using `\retval <value> { description }`.  
+  use `\retval <value> { description }`, one per value, instead of listing
+  them inside a single `\return`.
+  _Example:_ boolean flags  
+  ```c
+  @retval Nonzero if ...
+  @retval Zero otherwise
+  ```
   _Example:_ comparison functions like `yac_circle_compare_distances`
   ```c
   @retval <0 if point a is closer to the circle than point b
   @retval  0 if point a and b have the same distance to the circle
   @retval >0 if point b is closer to the circle than point a
-  ```
-  _Exception:_ use `@return` for functions boolean semantics
-  ```c
-  @return Nonzero if ...; zero otherwise.
   ```
 
 \section style_spelling Spelling Convention

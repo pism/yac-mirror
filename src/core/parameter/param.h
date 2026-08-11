@@ -216,8 +216,9 @@ yac_param_get_type(
  * A NULL handle is treated as always being at its default value.
  *
  * @param param Parameter handle
- * @return Nonzero if param is NULL, or if the parameter is at its default
- *         value; zero otherwise
+ * @retval Nonzero if param is NULL, or if the parameter is at its default
+ *         value
+ * @retval Zero otherwise
  */
 int yac_param_is_default(
   const struct yac_param *param);

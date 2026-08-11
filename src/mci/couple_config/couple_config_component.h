@@ -236,7 +236,8 @@ char const * yac_couple_config_component_get_field_timestep_by_idx(
  * @param[in] component Component.
  * @param[in] field_idx Field index.
  *
- * @return Non-zero if the field is valid.
+ * @retval Nonzero if the field is valid
+ * @retval Zero otherwise
  */
 int yac_couple_config_component_field_is_valid(
   struct yac_couple_config_component const * component,

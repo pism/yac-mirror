@@ -18,7 +18,8 @@
  *
  * @param[in] filename Path to the file
  *            (must not be NULL or empty).
- * @return Nonzero if the file exists, zero otherwise.
+ * @retval Nonzero if the file exists
+ * @retval Zero otherwise.
  */
 int yac_file_exists(const char * filename);
 
@@ -29,7 +30,8 @@ int yac_file_exists(const char * filename);
  *                   (must not be NULL or empty and must exist).
  * @param[in] needle String to search for in the file
  *                   (must not be NULL or empty).
- * @return Nonzero if the string is found in the file, zero otherwise.
+ * @retval Nonzero if the string is found in the file
+ * @retval Zero otherwise.
  * @remark Aborts on any error (e.g., file not found, read error, etc.).
  */
 int yac_file_contains(char const *path, char const *needle);

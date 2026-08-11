@@ -782,7 +782,8 @@ static int compute_weights_bary_check_weights(
  *                              the source mask is not supported. All other
  *                              values enable it.
  *
- * @return Nonzero on success, zero otherwise
+ * @retval Nonzero on success
+ * @retval Zero otherwise
  */
 static int compute_weights_bary(
   double tgt_coords[3], size_t num_vertices,
@@ -927,7 +928,8 @@ static int compute_weights_bary(
  * @param[in]  cell_type     Type of the cell (supported: YAC_LON_LAT_CELL,
  *                                                        YAC_GREAT_CIRCLE_CELL)
  *
- * @return Nonzero on success, zero otherwise
+ * @retval Nonzero on success
+ * @retval Zero otherwise
  */
 static int compute_weights_bary_yes(
   double tgt_coords[3], size_t num_vertices,
@@ -957,7 +959,8 @@ static int compute_weights_bary_yes(
  * @param[in]  cell_type     Type of the cell (supported: YAC_LON_LAT_CELL,
  *                                                        YAC_GREAT_CIRCLE_CELL)
  *
- * @return Nonzero on success, zero otherwise
+ * @retval Nonzero on success
+ * @retval Zero otherwise
  */
 static int compute_weights_bary_no(
   double tgt_coords[3], size_t num_vertices,

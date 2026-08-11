@@ -37,7 +37,8 @@ static enum yac_param_type
  * - If both are non-NULL, compares the strings with strcmp.
  *
  * @param param Parameter handle (must be a string parameter)
- * @return Nonzero if at default, zero otherwise
+ * @retval Nonzero if at default
+ * @retval Zero otherwise
  */
 static int yac_param_str_is_default(
   const struct yac_param *param) {

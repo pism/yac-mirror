@@ -184,7 +184,8 @@ int yac_circle_compare(void const * a, void const * b);
 /**
  * Determines whether the provided YAC circle contains the north pole
  * @param[in] circle YAC circle
- * @return Nonzero if the circle contains the north pole, zero otherwise
+ * @retval Nonzero if the circle contains the north pole
+ * @retval Zero otherwise
  */
 int yac_circle_contains_north_pole(struct yac_circle const * circle);
 

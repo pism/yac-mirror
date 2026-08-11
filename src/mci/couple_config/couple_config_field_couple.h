@@ -112,7 +112,8 @@ int yac_couple_config_field_couple_compare(
  * @param[in] grid_name      Grid name.
  * @param[in] component_name Component name.
  *
- * @return Non-zero if the target matches.
+ * @retval Nonzero if the target matches
+ * @retval Zero otherwise
  */
 int yac_couple_config_field_couple_has_target(
   struct yac_couple_config const * couple_config,

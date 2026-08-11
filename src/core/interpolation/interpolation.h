@@ -82,7 +82,8 @@ void yac_interpolation_inc_ref_count(struct yac_interpolation * interpolation);
  * @brief Query whether interpolation uses fractional masks.
  *
  * @param[in] interpolation Interpolation object.
- * @return Nonzero if fractional masking is enabled, zero otherwise.
+ * @retval Nonzero if fractional masking is enabled
+ * @retval Zero otherwise.
  */
 int yac_interpolation_with_frac_mask(
   struct yac_interpolation * interpolation);
@@ -290,7 +291,8 @@ void yac_interpolation_execute_get_async(
  * @brief Test whether the asynchronous put phase has completed.
  *
  * @param[in] interp Interpolation object.
- * @return Nonzero if the put phase has completed, zero otherwise.
+ * @retval Nonzero if the put phase has completed
+ * @retval Zero otherwise.
  */
 int yac_interpolation_execute_put_test(struct yac_interpolation * interp);
 
@@ -298,7 +300,8 @@ int yac_interpolation_execute_put_test(struct yac_interpolation * interp);
  * @brief Test whether the asynchronous get phase has completed.
  *
  * @param[in] interp Interpolation object.
- * @return Nonzero if the get phase has completed, zero otherwise.
+ * @retval Nonzero if the get phase has completed
+ * @retval Zero otherwise.
  */
 int yac_interpolation_execute_get_test(struct yac_interpolation * interp);
 

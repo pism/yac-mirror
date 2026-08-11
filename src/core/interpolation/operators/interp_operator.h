@@ -63,7 +63,8 @@ struct yac_interp_operator;
  * providing source data in the context of the given interpolation operator.
  *
  * @param interp Pointer to the interpolation operator structure.
- * @return Nonzero if the current process holds source data, zero otherwise.
+ * @retval Nonzero if the current process holds source data
+ * @retval Zero otherwise.
  */
 int yac_interp_operator_is_source(struct yac_interp_operator *interp);
 
@@ -76,7 +77,8 @@ int yac_interp_operator_is_source(struct yac_interp_operator *interp);
  * operator.
  *
  * @param interp Pointer to the interpolation operator structure.
- * @return Nonzero if the current process holds target data, zero otherwise.
+ * @retval Nonzero if the current process holds target data
+ * @retval Zero otherwise.
  */
 int yac_interp_operator_is_target(struct yac_interp_operator *interp);
 
