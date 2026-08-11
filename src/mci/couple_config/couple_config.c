@@ -62,6 +62,8 @@ struct yac_couple_config * yac_couple_config_new() {
   couple_config->couples = NULL;
   couple_config->num_couples = 0;
 
+  couple_config->all_grids_output_filename = NULL;
+
   couple_config->missing_definition_is_fatal = YAC_COUPLE_CONFIG_FLAG_UNSET;
   couple_config->apply_coordinate_check = YAC_COUPLE_CONFIG_FLAG_UNSET;
   couple_config->coordinates_mismatch_is_fatal = YAC_COUPLE_CONFIG_FLAG_UNSET;
@@ -119,6 +121,7 @@ void yac_couple_config_delete(struct yac_couple_config * couple_config) {
     &couple_config->components, &couple_config->num_components);
   yac_couple_config_couples_free(
     &couple_config->couples, &couple_config->num_couples);
+  free(couple_config->all_grids_output_filename);
   free(couple_config);
 }
 
@@ -158,6 +161,49 @@ void yac_couple_config_set_component_metadata(
   yac_couple_config_set_component_metadata_value(component, metadata);
 }
 
+/**
+ * Checks that a grid specific output file name does not conflict with the
+ * output file name that applies to all grids.
+ *
+ * This complements the checks of
+ * \ref yac_couple_config_set_grid_output_filename_value, which only sees a
+ * single grid and can therefore only detect a conflict between the previous
+ * and the new output file name of that grid.
+ *
+ * A NULL value for either file name means that it has not been set, which
+ * cannot conflict.
+ */
+static void couple_config_check_grid_output_filename(
+  char const * grid_name, char const * grid_output_filename,
+  char const * all_grids_output_filename) {
+
+  YAC_ASSERT_F(
+    (grid_output_filename == NULL) || (all_grids_output_filename == NULL) ||
+    !strcmp(grid_output_filename, all_grids_output_filename),
+    "conflicting output file names for grid \"%s\" "
+    "(\"%s\" != \"%s\", which was set for all grids)",
+    grid_name, grid_output_filename, all_grids_output_filename);
+}
+
+/**
+ * Checks that no grid has a grid specific output file name that conflicts
+ * with the provided output file name for all grids.
+ *
+ * The provided file name is passed explicitly, because
+ * \ref yac_couple_config_set_all_grids_output_filename has to check a
+ * candidate file name before storing it.
+ */
+static void couple_config_check_grid_output_filenames(
+  struct yac_couple_config * couple_config,
+  char const * all_grids_output_filename) {
+
+  for (size_t grid_idx = 0; grid_idx < couple_config->num_grids; ++grid_idx)
+    couple_config_check_grid_output_filename(
+      couple_config->grids[grid_idx].name,
+      couple_config->grids[grid_idx].output_filename,
+      all_grids_output_filename);
+}
+
 void yac_couple_config_set_grid_output_filename(
   struct yac_couple_config * couple_config,
     char const * grid_name, const char* output_filename) {
@@ -168,8 +214,36 @@ void yac_couple_config_set_grid_output_filename(
     yac_couple_config_add_grid(couple_config, grid_name);
   }
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
+
+  // this has to be done first, because it rejects invalid file names, which
+  // would otherwise be reported as a conflict
   yac_couple_config_set_grid_output_filename_value(
     couple_config->grids + grid_idx, output_filename);
+
+  // ensure consistency with the output file name that applies to all grids
+  couple_config_check_grid_output_filename(
+    grid_name, output_filename, couple_config->all_grids_output_filename);
+}
+
+void yac_couple_config_set_all_grids_output_filename(
+  struct yac_couple_config * couple_config, char const * output_filename) {
+
+  YAC_ASSERT(
+    (output_filename != NULL) && (output_filename[0] != '\0'),
+    "invalid output filename for all grids "
+    "(NULL or empty string is not allowed)");
+  YAC_ASSERT_F(
+    (couple_config->all_grids_output_filename == NULL) ||
+    !strcmp(couple_config->all_grids_output_filename, output_filename),
+    "output file name for all grids has already been set (\"%s\" != \"%s\")",
+    couple_config->all_grids_output_filename, output_filename);
+
+  // grids that already have a grid specific output file name must not
+  // conflict with the provided one
+  couple_config_check_grid_output_filenames(couple_config, output_filename);
+
+  if (couple_config->all_grids_output_filename == NULL)
+    couple_config->all_grids_output_filename = xstrdup(output_filename);
 }
 
 void yac_couple_config_set_grid_metadata(
@@ -208,7 +282,15 @@ const char* yac_couple_config_get_grid_output_filename(
   struct yac_couple_config const * couple_config,
     const char * grid_name) {
   size_t grid_idx = yac_couple_config_get_grid_idx(couple_config, grid_name);
-  return couple_config->grids[grid_idx].output_filename;
+  char const * output_filename = couple_config->grids[grid_idx].output_filename;
+  return
+    (output_filename != NULL)?
+      output_filename:couple_config->all_grids_output_filename;
+}
+
+const char* yac_couple_config_get_all_grids_output_filename(
+  struct yac_couple_config const * couple_config) {
+  return couple_config->all_grids_output_filename;
 }
 
 const char* yac_couple_config_get_grid_metadata(
@@ -1456,6 +1538,17 @@ void yac_couple_config_sync(
   yac_couple_config_sync_flag_value(
     "coordinates_mismatch_is_fatal",
     &(couple_config->coordinates_mismatch_is_fatal), comm);
+
+  yac_couple_config_sync_string(
+    "output_grids file_name",
+    &(couple_config->all_grids_output_filename), comm);
+
+  // the setters already reject any conflict that is locally visible; this
+  // catches conflicts that only emerge once the data of all processes has
+  // been combined (e.g. one process sets the output file name for all
+  // grids, while another one sets a different grid specific one)
+  couple_config_check_grid_output_filenames(
+    couple_config, couple_config->all_grids_output_filename);
 
   struct yac_couple_config_config_output * config_output = NULL;
   if (output_ref != NULL)

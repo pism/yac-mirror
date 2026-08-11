@@ -91,8 +91,34 @@ char const * yac_couple_config_get_grid_name(
 void yac_couple_config_set_grid_output_filename(
   struct yac_couple_config * couple_config, const char * grid_name,
   char const * output_filename);
+/**
+ * Sets an output file name that applies to all grids of the coupling
+ * configuration.
+ *
+ * This also covers grids that are added after this call. It is a fatal
+ * error if a grid has a grid specific output file name that differs from
+ * the provided one.
+ * Unlike \ref yac_couple_config_set_grid_output_filename this does not
+ * implicitly add a grid.
+ *
+ * @param[in,out] couple_config   Coupling configuration.
+ * @param[in]     output_filename Output file name
+ *                (must not be NULL or an empty string).
+ */
+void yac_couple_config_set_all_grids_output_filename(
+  struct yac_couple_config * couple_config, char const * output_filename);
+/**
+ * Returns the effective output file name of a grid, which is the grid
+ * specific one, if available, and the one that applies to all grids
+ * otherwise (NULL if neither was set).
+ */
 const char* yac_couple_config_get_grid_output_filename(
   struct yac_couple_config const * couple_config, const char * grid_name);
+/**
+ * Returns the output file name that applies to all grids (NULL if unset).
+ */
+const char* yac_couple_config_get_all_grids_output_filename(
+  struct yac_couple_config const * couple_config);
 
 // fields
 void yac_couple_config_add_component_field(

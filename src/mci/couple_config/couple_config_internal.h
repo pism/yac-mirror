@@ -38,6 +38,9 @@ struct yac_couple_config {
   struct yac_couple_config_couple * couples;
   size_t num_couples;
 
+  /** output file name that applies to all grids (NULL if unset) */
+  char * all_grids_output_filename;
+
   enum yac_couple_config_flag_value missing_definition_is_fatal;
   enum yac_couple_config_flag_value apply_coordinate_check;
   enum yac_couple_config_flag_value coordinates_mismatch_is_fatal;

@@ -496,6 +496,174 @@ int main(int argc, char** argv) {
     yac_couple_config_delete(couple_config);
   }
 
+  { // tests the output file name that applies to all grids
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+
+    yac_couple_config_add_grid(couple_config, "grid_a");
+    yac_couple_config_add_grid(couple_config, "grid_b");
+
+    if (yac_couple_config_get_all_grids_output_filename(couple_config) != NULL)
+      PUT_ERR("ERROR in yac_couple_config_get_all_grids_output_filename");
+    if (yac_couple_config_get_grid_output_filename(
+          couple_config, "grid_a") != NULL)
+      PUT_ERR("ERROR in yac_couple_config_get_grid_output_filename");
+
+    yac_couple_config_set_all_grids_output_filename(couple_config, "all.nc");
+
+    // the setter must not implicitly add a grid
+    if (yac_couple_config_get_num_grids(couple_config) != 2)
+      PUT_ERR("ERROR in yac_couple_config_set_all_grids_output_filename");
+
+    // applies to all grids
+    if (utest_compare_string(
+          yac_couple_config_get_all_grids_output_filename(couple_config),
+          "all.nc"))
+      PUT_ERR("ERROR in yac_couple_config_get_all_grids_output_filename");
+    if (utest_compare_string(
+          yac_couple_config_get_grid_output_filename(couple_config, "grid_a"),
+          "all.nc"))
+      PUT_ERR("ERROR in yac_couple_config_get_grid_output_filename");
+    if (utest_compare_string(
+          yac_couple_config_get_grid_output_filename(couple_config, "grid_b"),
+          "all.nc"))
+      PUT_ERR("ERROR in yac_couple_config_get_grid_output_filename");
+
+    // also applies to grids that are added afterwards
+    yac_couple_config_add_grid(couple_config, "grid_c");
+    if (utest_compare_string(
+          yac_couple_config_get_grid_output_filename(couple_config, "grid_c"),
+          "all.nc"))
+      PUT_ERR("ERROR in yac_couple_config_get_grid_output_filename");
+
+    // setting a matching grid specific output file name is valid
+    yac_couple_config_set_grid_output_filename(
+      couple_config, "grid_b", "all.nc");
+    if (utest_compare_string(
+          yac_couple_config_get_grid_output_filename(couple_config, "grid_b"),
+          "all.nc"))
+      PUT_ERR("ERROR in yac_couple_config_get_grid_output_filename");
+
+    // setting the same value again is valid
+    yac_couple_config_set_all_grids_output_filename(couple_config, "all.nc");
+
+    int test_failed;
+
+    // setting a different value is not
+    YAC_TEST_EXPECT_ABORT_PAR_ALL(
+      test_failed, YAC_TEST_ABORT_EXPECTED,
+      "output file name for all grids has already been set "
+      "(\"all.nc\" != \"other.nc\")",
+      MPI_COMM_WORLD,
+      yac_couple_config_set_all_grids_output_filename(
+        couple_config, "other.nc"));
+    if (test_failed)
+      PUT_ERR("ERROR: expected abort for conflicting all grids output file");
+
+    // a grid specific output file name that differs from the one that
+    // applies to all grids is rejected right away
+    YAC_TEST_EXPECT_ABORT_PAR_ALL(
+      test_failed, YAC_TEST_ABORT_EXPECTED,
+      "conflicting output file names for grid \"grid_a\" "
+      "(\"other.nc\" != \"all.nc\", which was set for all grids)",
+      MPI_COMM_WORLD,
+      yac_couple_config_set_grid_output_filename(
+        couple_config, "grid_a", "other.nc"));
+    if (test_failed)
+      PUT_ERR("ERROR: expected abort for conflicting grid output file name");
+
+    // neither NULL nor an empty string is a valid file name
+    char const * invalid_filenames[] = {NULL, ""};
+    enum {NUM_INVALID_FILENAMES =
+            sizeof(invalid_filenames) / sizeof(invalid_filenames[0])};
+
+    // volatile because the value is modified between setjmp and longjmp
+    for (int volatile i = 0; i < NUM_INVALID_FILENAMES; ++i) {
+
+      YAC_TEST_EXPECT_ABORT_PAR_ALL(
+        test_failed, YAC_TEST_ABORT_EXPECTED,
+        "invalid output filename for all grids "
+        "(NULL or empty string is not allowed)",
+        MPI_COMM_WORLD,
+        yac_couple_config_set_all_grids_output_filename(
+          couple_config, invalid_filenames[i]));
+      if (test_failed)
+        PUT_ERR("ERROR: expected abort for invalid all grids output file");
+
+      YAC_TEST_EXPECT_ABORT_PAR_ALL(
+        test_failed, YAC_TEST_ABORT_EXPECTED,
+        "invalid output filename for grid \"grid_a\" "
+        "(NULL or empty string is not allowed)",
+        MPI_COMM_WORLD,
+        yac_couple_config_set_grid_output_filename(
+          couple_config, "grid_a", invalid_filenames[i]));
+      if (test_failed)
+        PUT_ERR("ERROR: expected abort for invalid grid output file");
+    }
+
+    yac_couple_config_delete(couple_config);
+  }
+
+  { // tests detection of a conflict in case the grid specific output file
+    // name was set first
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+
+    yac_couple_config_set_grid_output_filename(
+      couple_config, "grid_a", "other.nc");
+
+    int test_failed;
+    YAC_TEST_EXPECT_ABORT_PAR_ALL(
+      test_failed, YAC_TEST_ABORT_EXPECTED,
+      "conflicting output file names for grid \"grid_a\" "
+      "(\"other.nc\" != \"all.nc\", which was set for all grids)",
+      MPI_COMM_WORLD,
+      yac_couple_config_set_all_grids_output_filename(couple_config, "all.nc"));
+    if (test_failed)
+      PUT_ERR("ERROR: expected abort for conflicting grid output file name");
+
+    yac_couple_config_delete(couple_config);
+  }
+
+  { // tests detection of a conflict that only emerges once the data of all
+    // processes has been combined
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+
+    if (rank == 0)
+      yac_couple_config_set_all_grids_output_filename(couple_config, "all.nc");
+    else
+      yac_couple_config_set_grid_output_filename(
+        couple_config, "grid_a", "other.nc");
+
+    int test_failed;
+    YAC_TEST_EXPECT_ABORT_PAR_ANY(
+      test_failed, YAC_TEST_ABORT_EXPECTED,
+      "conflicting output file names for grid \"grid_a\" "
+      "(\"other.nc\" != \"all.nc\", which was set for all grids)",
+      MPI_COMM_WORLD,
+      yac_couple_config_sync(couple_config, MPI_COMM_WORLD, NULL));
+    if (test_failed)
+      PUT_ERR("ERROR: expected abort for conflicting grid output file name "
+              "across processes");
+
+    yac_couple_config_delete(couple_config);
+  }
+
+  { // tests that a matching grid specific output file name is accepted
+    struct yac_couple_config * couple_config = yac_couple_config_new();
+
+    yac_couple_config_set_all_grids_output_filename(couple_config, "all.nc");
+    yac_couple_config_set_grid_output_filename(
+      couple_config, "grid_a", "all.nc");
+
+    yac_couple_config_sync(couple_config, MPI_COMM_WORLD, NULL);
+
+    if (utest_compare_string(
+          yac_couple_config_get_grid_output_filename(couple_config, "grid_a"),
+          "all.nc"))
+      PUT_ERR("ERROR in yac_couple_config_get_grid_output_filename");
+
+    yac_couple_config_delete(couple_config);
+  }
+
   { // tests missing_definition_is_fatal flag defaults and FALSE-branch
     struct yac_couple_config * couple_config = yac_couple_config_new();
 

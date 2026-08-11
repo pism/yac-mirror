@@ -53,8 +53,9 @@ void yac_couple_config_set_grid_output_filename_value(
   char const * output_filename) {
 
   YAC_ASSERT_F(
-    output_filename != NULL,
-    "invalid output filename for grid \"%s\" (NULL is not allowed)",
+    (output_filename != NULL) && (output_filename[0] != '\0'),
+    "invalid output filename for grid \"%s\" "
+    "(NULL or empty string is not allowed)",
     grid->name);
   YAC_ASSERT_F(
     (grid->output_filename == NULL) ||
