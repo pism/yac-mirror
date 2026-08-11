@@ -113,8 +113,10 @@ static void yac_couple_config_unpack_grid(
   struct yac_couple_config_grid * grid =
     (struct yac_couple_config_grid *)grid_;
 
-  yac_couple_config_grid_init(
-    grid, yac_string_unpack(buffer, buffer_size, position, comm));
+  char * name = yac_string_unpack(buffer, buffer_size, position, comm);
+  // yac_couple_config_grid_init duplicates the name
+  yac_couple_config_grid_init(grid, name);
+  free(name);
 }
 
 static int yac_couple_config_grid_compare(void const * a, void const * b) {
