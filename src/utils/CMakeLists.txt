@@ -37,6 +37,10 @@ target_link_libraries(
   PUBLIC yac_core
 )
 
+if(YAC_ENABLE_NETCDF)
+  target_link_libraries(yac_utils PRIVATE NetCDF::NetCDF_C)
+endif()
+
 # ----------------------------------------------------------------------
 # Public header aggregation (yac_utils.h)
 # ----------------------------------------------------------------------
