@@ -32,12 +32,12 @@ static enum yac_param_type
  *
  * This function compares the current value (*value_ptr) to the default_value.
  * - If allow_NULL is true, both *value_ptr and default_value may be NULL.
- *   - If both are NULL, returns 1 (at default).
- *   - If only one is NULL, returns 0 (not at default).
+ *   - If both are NULL, returns nonzero (at default).
+ *   - If only one is NULL, returns zero (not at default).
  * - If both are non-NULL, compares the strings with strcmp.
  *
  * @param param Parameter handle (must be a string parameter)
- * @return 1 if at default, 0 if not
+ * @return Nonzero if at default, zero otherwise
  */
 static int yac_param_str_is_default(
   const struct yac_param *param) {

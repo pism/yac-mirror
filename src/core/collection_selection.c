@@ -14,8 +14,8 @@
 
 struct yac_collection_selection {
   size_t collection_size;     //< Number of elements selected
-  int is_contiguous;          //< 1 if indices are exactly 0..collection_size−1,
-                              //< 0 otherwise
+  int is_contiguous;          //< Nonzero if indices are exactly
+                              //< 0..collection_size−1, zero otherwise
   size_t selection_indices[]; //< Explicit indices if non-contiguous
 };
 

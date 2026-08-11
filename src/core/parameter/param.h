@@ -218,8 +218,6 @@ yac_param_get_type(
  * @param param Parameter handle
  * @return Nonzero if param is NULL, or if the parameter is at its default
  *         value; zero otherwise
- * @remark Aborts if param is not NULL but its vtable does not provide an
- *         is_default implementation
  */
 int yac_param_is_default(
   const struct yac_param *param);

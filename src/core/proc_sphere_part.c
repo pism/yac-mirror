@@ -56,7 +56,7 @@ struct proc_sphere_part_node_data {
     //! (only valid if this is a leaf node)
     int rank;
   } data;
-  int is_leaf; //!< 1 if this node is a leaf, 0 for inner nodes
+  int is_leaf; //!< Nonzero if this node is a leaf, zero for inner nodes
 };
 
 /**

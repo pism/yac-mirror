@@ -116,9 +116,9 @@ struct yac_interp_operator_sum_mvp_at_src {
   size_t num_src_fields;
   double ** src_fields_buffer;
 
-  int is_source; //!< 1 if source data from local process is
+  int is_source; //!< Nonzero if source data from local process is
                  //!< used in the interpolation
-  int is_target; //!< 1 if target data on the local process is
+  int is_target; //!< Nonzero if target data on the local process is
                  //!< being interpolated
 
   int * ref_count;

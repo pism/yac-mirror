@@ -91,7 +91,7 @@ struct yac_circle {
  * checks whether a given point is within a given cell \n
  * @param[in] point_coords
  * @param[in] cell
- * @return 0 if the point is not in the cell
+ * @return Nonzero if the point is in the cell, zero otherwise
  */
 int yac_point_in_cell (double point_coords[3], struct yac_grid_cell cell);
 
@@ -100,7 +100,7 @@ int yac_point_in_cell (double point_coords[3], struct yac_grid_cell cell);
  * @param[in] point_coords
  * @param[in] cell
  * @param[in] bnd_circle
- * @return 0 if the point is not in the cell
+ * @return Nonzero if the point is in the cell, zero otherwise
  */
 int yac_point_in_cell2 (double point_coords[3], struct yac_grid_cell cell,
                         struct bounding_circle bnd_circle);
@@ -176,7 +176,7 @@ void yac_get_cell_bounding_circle(struct yac_grid_cell cell,
  * checks whether two extents overlap
  * @param[in] extent_a bounding circle
  * @param[in] extent_b bounding circle
- * @return 0 if the bounding circles do not overlap
+ * @return Nonzero if the bounding circles overlap, zero otherwise
  */
 int yac_extents_overlap(struct bounding_circle * extent_a,
                         struct bounding_circle * extent_b);
@@ -197,7 +197,7 @@ static inline double compute_sq_crd(struct sin_cos_angle angle) {
  * checks whether a point is within a bounding circle
  * @param[in] point_vector point to be checked
  * @param[in] bnd_circle bounding circle
- * @return 0 if point is not within the bounding circle
+ * @return Nonzero if point is within the bounding circle, zero otherwise
  */
 static inline int yac_point_in_bounding_circle_vec(
   double point_vector[3], struct bounding_circle * bnd_circle) {
@@ -730,8 +730,9 @@ static inline int points_are_identically(double const * a, double const * b) {
  * compares two 3d coordinates (vectors need to have a length of 1.0)
  * @param[in] a coordinates of point a
  * @param[in] b coordinates of point b
- * @return 0 if points are identical, otherwise -1 or 1 depending on their
- *           relation
+ * @retval <0 if a orders before b
+ * @retval  0 if a and b are (nearly) identical
+ * @retval >0 if a orders after b
  */
 static inline int compare_coords(double const * a, double const * b) {
 

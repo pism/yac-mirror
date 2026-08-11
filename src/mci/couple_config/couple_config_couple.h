@@ -155,7 +155,7 @@ int yac_couple_config_couple_get_field_role_from_field_idx(
  * @param[in] tgt_component_idx   Target component index.
  * @param[in] tgt_field_idx       Target field index.
  *
- * @return 1 if a matching field couple is found.
+ * @return Nonzero if a matching field couple is found, zero otherwise.
  */
 int yac_couple_config_couple_has_field_couple(
   struct yac_couple_config_couple const * couple,
