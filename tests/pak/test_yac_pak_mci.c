@@ -31,6 +31,7 @@
  * 5. Test YAC_PAK_TRACE_AUTOFLUSH=0: flush suppressed by yac_cfinalize().
  * 6. Test YAC_PAK_TRACE_CONFIG=1: coupling_config.yaml is written.
  * 7. Test YAC_PAK_TRACE_CONFIG=0: coupling_config.yaml is not written.
+ * 8. Test YAC_PAK_TRACE_STRIDE=2: both components write their first rank.
  */
 
 #define YAC_RAD (0.01745329251994329576923690768489)
@@ -414,6 +415,33 @@ static void utest_config_output_disabled(int rank) {
   utest_clear_trace_env();
 }
 
+/* Test 8: YAC_PAK_TRACE_STRIDE counts within the component, so every
+ * component writes its own first rank.  */
+static void utest_stride_per_component(int rank) {
+  setenv("YAC_PAK_TRACE",        "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL",  "1", 1);
+  setenv("YAC_PAK_TRACE_STRIDE", "2", 1);
+  setenv("YAC_PAK_TRACE_DIR",    "mci_stride_traces", 1);
+
+  if (yac_file_exists("mci_stride_traces") && (rank == 0))
+    yac_remove_directory("mci_stride_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  utest_run_coupling_round(rank, 1);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    if (!yac_file_exists("mci_stride_traces/atm_r0.csv"))
+      PUT_ERR("  FAIL: stride: atm_r0.csv missing");
+    if (!yac_file_exists("mci_stride_traces/ocn_r1.csv"))
+      PUT_ERR("  FAIL: stride: ocn_r1.csv missing (component dropped)");
+    yac_remove_directory("mci_stride_traces");
+  }
+
+  utest_clear_trace_env();
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -434,6 +462,7 @@ int main(void) {
   utest_autoflush_off(rank);
   utest_config_output(rank);
   utest_config_output_disabled(rank);
+  utest_stride_per_component(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

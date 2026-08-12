@@ -168,7 +168,7 @@ int yac_pak_report(struct yac_pak * pak, FILE * out);
  * - \c YAC_PAK_TRACE_SETUP=0|1: Additionally record lifecycle events (INIT, DEF_COMP, SYNC_DEF, ENDDEF, FINALIZE) together with the setup-phase regions (distributed grid pair generation, process sphere part generation) (default: 0)
  * - \c YAC_PAK_TRACE_CAPACITY=\<n\>: In-memory event buffer size per rank (default: 4096). Buffer grows automatically; aborts on OOM.
  * - \c YAC_PAK_TRACE_DIR=\<path\>: Output directory (default: auto-generated as traces_YYYYMMDD_HHMMSS_N\<number_of_processes\>_v\<YAC_PAK_VERSION\>/)
- * - \c YAC_PAK_TRACE_STRIDE=\<n\>: Write only ranks where rank %% n == 0 (default: 1, rank 0 always writes, automatically capped to component size)
+ * - \c YAC_PAK_TRACE_STRIDE=\<n\>: Write only every n-th rank of each component, counted within the component (default: 1, the first rank of every component always writes, n automatically capped to the component size)
  * - \c YAC_PAK_TRACE_FLUSH_TIME=0|1: Include flush_duration_s in trace metadata (default: 1)
  * - \c YAC_PAK_TRACE_AUTOFLUSH=0|1: Automatically flush traces at finalize (default: 1)
  * - \c YAC_PAK_TRACE_CONFIG=0|1: Store coupling configuration in trace (default: 0) (requires \c YAC_PAK_TRACE=1)
@@ -369,6 +369,23 @@ int yac_pak_trace_record(struct yac_pak * pak,
  * \return Path string if config output is enabled, NULL otherwise
  */
 char const * yac_pak_get_config_output_path(struct yac_pak const * pak);
+
+/**
+ * \brief Set the rank of this process within its component
+ *
+ * Called once the components are known, so that \c YAC_PAK_TRACE_STRIDE can
+ * select ranks within the component rather than within the whole
+ * communicator. Until then, and for a YAC PAK object used without components,
+ * the rank in the communicator is used instead.
+ *
+ * \param[in] pak       YAC PAK object (no-op if NULL)
+ * \param[in] comp_rank Rank within the component (no-op if negative)
+ * \param[in] comp_size Number of ranks of the component (no-op if <= 0)
+ *
+ * \note Local operation
+ */
+void yac_pak_set_component_rank(
+  struct yac_pak * pak, int comp_rank, int comp_size);
 
 /** @} */  /* end of yac_pak group */
 

@@ -43,9 +43,9 @@
  *   YAC_PAK_TRACE_CAPACITY=<n>   event buffer size per rank (default: 4096)
  *                                 buffer grows automatically; aborts on OOM
  *   YAC_PAK_TRACE_DIR=<path>     output directory (default: auto-generated)
- *   YAC_PAK_TRACE_STRIDE=<n>     only ranks where rank%%n==0 write
- *                                 (default: 1) automatically capped to
- *                                 component size
+ *   YAC_PAK_TRACE_STRIDE=<n>     Write only every n-th rank of each component,
+ *                                 counted within the component(default: 1)
+ *                                 n is capped to the component size
  *   YAC_PAK_TRACE_FLUSH_TIME=0|1 include flush_duration_s in header
  *                                 (default: 1)
  *   YAC_PAK_TRACE_CONFIG=0|1     store coupling configuration in trace
@@ -176,6 +176,10 @@ struct yac_pak {
   int setup_trace_enabled;
 
   char * component_name;
+  /* rank/size within the local component, -1 until they are known
+     (see yac_pak_set_component_rank) */
+  int comp_rank;
+  int comp_size;
 
   double trace_init_wtime;
   double trace_init_epoch;
@@ -254,6 +258,22 @@ static char const * get_component_name_from_traces(
     : "yac_pak_unknown";
 }
 
+/* Stride actually applied by this rank: requested stride is capped so
+   that a component smaller than the stride keeps at least first rank. */
+static int get_effective_stride(struct yac_pak const * pak) {
+  int const size = (pak->comp_size > 0) ? pak->comp_size : pak->size;
+  int const stride = (pak->trace_stride > size) ? size : pak->trace_stride;
+  return (stride > 1) ? stride : 1;
+}
+
+/* Selects within the component once it is known, in the communicator
+   before that (see yac_pak_set_component_rank). */
+static int compute_is_writer(struct yac_pak const * pak) {
+  int const stride = get_effective_stride(pak);
+  int const rank = (pak->comp_size > 0) ? pak->comp_rank : pak->rank;
+  return (rank == 0) || (stride <= 1) || (rank % stride == 0);
+}
+
 static void pak_make_trace_dir(char const * path, int verbose) {
   YAC_ASSERT_F(
     !mkdir(path, 0755), "could not create trace directory '%s': %s",
@@ -327,13 +347,14 @@ static void append_trace_header(
     pak->trace_init_wtime, pak->trace_init_epoch);
   if (pak->trace_flush_time && (flush_dur >= 0.0))
     str_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
+  str_appendf(str, "# trace_stride=%d\n", get_effective_stride(pak));
+  if (pak->comp_size > 0)
+    str_appendf(str, "# component_size=%d\n", pak->comp_size);
   str_appendf(
     str,
-    "# trace_stride=%d\n"
     "rank\tfield\tcomponent\tgrid\ttype"
     "\tput_idx\tdatetime\taction"
-    "\ttstart\ttend\tduration\n",
-    pak->trace_stride);
+    "\ttstart\ttend\tduration\n");
 }
 
 /**
@@ -642,6 +663,40 @@ static void set_component_name(
   rename_open_file(pak, &pak->open_file_path, ".open");
 }
 
+/** Open the ".csv"/".open" pair of write mode "instant". */
+static void open_instant_files(struct yac_pak * pak) {
+
+  pak->trace_file_path = build_output_path_per_rank(pak, ".csv", pak->rank);
+  pak->trace_file = fopen(pak->trace_file_path, "w");
+  YAC_ASSERT_F(
+    pak->trace_file, "could not open '%s': %s",
+    pak->trace_file_path, strerror(errno));
+  yac_pak_str_t header = {0};
+  append_trace_header(&header, pak, -1.0);
+  fwrite(header.buf, 1, header.len, pak->trace_file);
+  free(header.buf);
+  fflush(pak->trace_file);
+
+  pak->open_file_path = build_output_path_per_rank(pak, ".open", pak->rank);
+  pak->open_file = fopen(pak->open_file_path, "w");
+  YAC_ASSERT_F(
+    pak->open_file, "could not open '%s': %s",
+    pak->open_file_path, strerror(errno));
+  rewrite_open_file(pak);
+}
+
+/** Discard the files of write mode "instant" opened by a rank that turned
+ *  out not to be a writer of its component. */
+static void discard_instant_files(struct yac_pak * pak) {
+
+  if (pak->trace_file) { fclose(pak->trace_file); pak->trace_file = NULL; }
+  if (pak->open_file) { fclose(pak->open_file); pak->open_file = NULL; }
+  if (pak->trace_file_path) remove(pak->trace_file_path);
+  if (pak->open_file_path) remove(pak->open_file_path);
+  free(pak->trace_file_path); pak->trace_file_path = NULL;
+  free(pak->open_file_path); pak->open_file_path = NULL;
+}
+
 static void release_open_event(struct yac_pak * pak, size_t handle) {
   pak->pending_events[handle].in_use = 0;
 }
@@ -693,6 +748,8 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
     yac_getenv_bool(YAC_PAK_TRACE_SETUP_ENV, 0, pak->comm);
 
   pak->component_name = NULL;
+  pak->comp_rank = -1;
+  pak->comp_size = -1;
 
   pak->trace_flush_time =
     yac_getenv_bool(YAC_PAK_TRACE_FLUSH_TIME_ENV, 1, pak->comm);
@@ -718,9 +775,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   pak->trace_stride =
     yac_getenv_int(YAC_PAK_TRACE_STRIDE_ENV, 1, 1, pak->comm);
-  pak->trace_is_writer =
-    (pak->rank == 0) || (pak->trace_stride <= 1) ||
-    (pak->rank % pak->trace_stride == 0);
+  pak->trace_is_writer = compute_is_writer(pak);
 
   pak->trace_write_mode = get_trace_write_mode(pak->comm);
 
@@ -750,26 +805,8 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
    * event carries one, so they start out under the placeholder name and are
    * renamed later (see set_component_name). */
   if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
-      pak->trace_is_writer) {
-
-    pak->trace_file_path = build_output_path_per_rank(pak, ".csv", pak->rank);
-    pak->trace_file = fopen(pak->trace_file_path, "w");
-    YAC_ASSERT_F(
-      pak->trace_file, "could not open '%s': %s",
-      pak->trace_file_path, strerror(errno));
-    yac_pak_str_t header = {0};
-    append_trace_header(&header, pak, -1.0);
-    fwrite(header.buf, 1, header.len, pak->trace_file);
-    free(header.buf);
-    fflush(pak->trace_file);
-
-    pak->open_file_path = build_output_path_per_rank(pak, ".open", pak->rank);
-    pak->open_file = fopen(pak->open_file_path, "w");
-    YAC_ASSERT_F(
-      pak->open_file, "could not open '%s': %s",
-      pak->open_file_path, strerror(errno));
-    rewrite_open_file(pak);
-  }
+      pak->trace_is_writer)
+    open_instant_files(pak);
 
   if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
       (pak->rank == 0))
@@ -858,6 +895,22 @@ int yac_pak_region_trace_is_enabled(
 
 char const * yac_pak_get_config_output_path(struct yac_pak const * pak) {
   return pak ? pak->config_output_path : NULL;
+}
+
+void yac_pak_set_component_rank(
+  struct yac_pak * pak, int comp_rank, int comp_size) {
+
+  if (!pak || (comp_size <= 0) || (comp_rank < 0)) return;
+  pak->comp_rank = comp_rank;
+  pak->comp_size = comp_size;
+
+  /* until here the stride was applied in the communicator, so the set of
+     writing ranks changes here */
+  int const was_writer = pak->trace_is_writer;
+  pak->trace_is_writer = compute_is_writer(pak);
+  if (pak->trace_write_mode != YAC_PAK_TRACE_WRITE_INSTANT) return;
+  if (was_writer && !pak->trace_is_writer) discard_instant_files(pak);
+  else if (!was_writer && pak->trace_is_writer) open_instant_files(pak);
 }
 
 int yac_pak_trace_start_setup(struct yac_pak * pak,

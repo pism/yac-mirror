@@ -1624,6 +1624,14 @@ void yac_instance_def_components(
     yac_component_config_new(
       instance->couple_config, comp_names, num_comps, instance->comm);
 
+  // apply YAC_PAK_TRACE_STRIDE within the component instead of within the
+  // whole instance (processes defining multiple components use the first one)
+  if (instance->pak && (num_comps > 0))
+    yac_pak_set_component_rank(
+      instance->pak,
+      yac_component_config_comp_rank(instance->comp_config, comp_names[0]),
+      yac_component_config_comp_size(instance->comp_config, comp_names[0]));
+
   YAC_PAK_TRACE_SETUP_STOP()
 }
 
