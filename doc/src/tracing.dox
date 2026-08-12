@@ -192,7 +192,9 @@ Written by rank 0 alongside the CSV files:
   "trace_stride": 1,
   "init_epoch_sec": 1776695412.345678901,
   "wtime_ref_rank0": 2.345678901,
-  "flush_duration_s_rank0": 0.012345
+  "flush_duration_s_rank0": 0.012345,
+  "event_types": {"0": "INIT", "1": "DEF_COMP", "...": "...", "8": "REGION"},
+  "action_types": {"0": "NONE", "1": "REDUCTION", "...": "...", "3": "OUT_OF_BOUND"}
 }
 ```
 
@@ -205,6 +207,7 @@ Written by rank 0 alongside the CSV files:
 - `write_mode`: Value of `YAC_PAK_TRACE_WRITE_MODE` this trace was written with
 - `flush_duration_s_rank0`: Time in seconds rank 0 spent formatting its rows (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
 - `flush_write_s_rank0`: Time in seconds rank 0 spent writing its CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
+- `event_types`, `action_types`: The `type` and `action` values as value/name pairs.
 
 \subsection tracing_events_update_wait UPDATE and WAIT Events
 

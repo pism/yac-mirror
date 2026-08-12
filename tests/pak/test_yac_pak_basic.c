@@ -92,7 +92,8 @@ static void utest_buffer_growth(void) {
     setenv("YAC_PAK_TRACE_DIR", "test_growth_traces", 1);
 
     int initial_capacity = 4;
-    struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF, initial_capacity);
+    struct yac_pak *pak =
+      yac_pak_new(MPI_COMM_SELF, initial_capacity);
     yac_pak_set_component(pak, "test_comp", 0, 1);
 
     int num_events = 10;
@@ -202,11 +203,14 @@ static void utest_start_stop_pairing(void) {
     yac_pak_set_component(pak, "comp", 0, 1);
 
     int h0 = yac_pak_trace_start_ex(
-      pak, "field_a", "comp", "grid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+      pak, "field_a", "comp", "grid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+      YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
     int h1 = yac_pak_trace_start_ex(
-        pak, "field_b", "comp", "grid", YAC_PAK_EVENT_TYPE_GET, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+        pak, "field_b", "comp", "grid", YAC_PAK_EVENT_TYPE_GET, -1, NULL,
+        YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
     int h2 = yac_pak_trace_start_ex(
-      pak, "field_c", "comp", "grid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+      pak, "field_c", "comp", "grid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+      YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
 
     if (h0 < 0 || h1 < 0 || h2 < 0)
       PUT_ERR("Could not start concurrent events");
@@ -246,7 +250,8 @@ static void utest_tracing_disabled(void) {
       PUT_ERR("Tracing enabled when YAC_PAK_TRACE not set");
 
     int h = yac_pak_trace_start_ex(
-      pak, "field", "comp", "grid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+      pak, "field", "comp", "grid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+      YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
     if (h != -1)
       PUT_ERR("trace_start_ex should return -1 when disabled");
 
@@ -311,8 +316,9 @@ static void utest_unknown_component(void) {
 
     struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF, 8);
 
-    int h = yac_pak_trace_start_ex(pak, "field", NULL, "grid",
-                                    YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+    int h = yac_pak_trace_start_ex(
+      pak, "field", NULL, "grid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+      YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
     if (h < 0) {
       PUT_ERR("trace_start_ex failed");
     } else if (yac_pak_trace_stop(pak, h) != 0) {

@@ -350,7 +350,7 @@ static int trace_coupling_start(
     yac_coupling_field_get_basic_grid(cpl_field));
 
   char const *datetime_str = NULL;
-  int action = -1;
+  yac_pak_action_t pak_action = YAC_PAK_ACTION_UNKNOWN;
 
   enum yac_field_exchange_type exchange_type =
     yac_get_coupling_field_exchange_type(cpl_field);
@@ -372,13 +372,31 @@ static int trace_coupling_start(
 
     datetime_str = get_datetime(cpl_field);
 
-    if (type != YAC_PAK_EVENT_TYPE_WAIT)
-      action = yac_coupling_field_get_action(cpl_field);
+    if (type != YAC_PAK_EVENT_TYPE_WAIT) {
+
+      int action = yac_coupling_field_get_action(cpl_field);
+      switch (action) {
+        YAC_UNREACHABLE_DEFAULT_F("%d is not a supported action type", action);
+        case NONE:
+          pak_action = YAC_PAK_ACTION_NONE;
+          break;
+        case REDUCTION:
+          pak_action = YAC_PAK_ACTION_REDUCTION;
+          break;
+        case COUPLING: {__attribute__((fallthrough));}
+        case RESTART:
+          pak_action = YAC_PAK_ACTION_COUPLING;
+          break;
+        case OUT_OF_BOUND:
+          pak_action = YAC_PAK_ACTION_OUT_OF_BOUND;
+          break;
+      }
+    }
   }
 
   int const h_pak_trace =
     yac_pak_trace_start_ex(pak, name, comp, grid, type, put_idx,
-                           datetime_str, action, level);
+                           datetime_str, pak_action, level);
 
   /* Open a nested-region tracing window for this operation.
    * No-op unless YAC_PAK_TRACE_LEVEL is high enough. An UPDATE only advances

@@ -77,6 +77,10 @@ Copy-paste sections below if needed.
   - `buffered_per_io_rank` (new)\n
     Buffered events are redistributed to a subset of all process and written
     by them (see \ref io_config_detail)
+- `trace_metadata.json` now carries an `event_types` and an `action_types`
+  table that map numeric `type`/`action` values to their names, so that
+  post-processing does not have to keep a separate copy of the enumerations.
+  ([merge request 695](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/695))
 
 \section version_3_21_0 Version 3.21.0 (Aug 2026)
 

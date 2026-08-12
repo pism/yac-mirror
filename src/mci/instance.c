@@ -1480,7 +1480,10 @@ struct yac_instance * yac_instance_new(MPI_Comm yac_comm) {
   instance->phase = INSTANCE_DEFINITION;
 
   // initialize the PAK (Performance Analysis Kit)
-  instance->pak = yac_pak_new(instance->comm, 0);
+  {
+    enum {CAPACITY = 0};
+    instance->pak = yac_pak_new(instance->comm, CAPACITY);
+  }
   yac_pak_trace_record(
     instance->pak, "yac_init", NULL, NULL,
     YAC_PAK_EVENT_TYPE_INIT, tstart, MPI_Wtime());

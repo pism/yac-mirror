@@ -42,7 +42,7 @@ typedef struct {
   /** yac_pak_event_type_t, as int for a stable MPI datatype */
   int type;
   int put_idx;
-  int action;
+  int action; //!< yac_pak_action_t, as int for a stable MPI datatype
 } yac_pak_event_info_t;
 
 /* Slot of an event that has started but not yet ended */
@@ -59,7 +59,7 @@ typedef struct {
   ((yac_pak_pending_event_t) \
     { .info  = { .type    = (int)YAC_PAK_EVENT_TYPE_INIT, \
                 .put_idx = -1, \
-                .action  = -1 }, \
+                .action  = (int)YAC_PAK_ACTION_UNKNOWN }, \
       .level = YAC_PAK_TRACE_LEVEL_OFF, \
       .tstart = DBL_MAX, \
       .in_use = 0 })

@@ -87,7 +87,8 @@ static void set_event_string(
 static void set_event_info(
   yac_pak_event_info_t * info, int rank,
   char const * field, char const * component, char const * grid,
-  yac_pak_event_type_t type, int put_idx, char const * datetime, int action) {
+  yac_pak_event_type_t type, int put_idx, char const * datetime,
+  yac_pak_action_t action) {
 
   set_event_string(info->field, sizeof(info->field), field, "field name");
   set_event_string(
@@ -98,7 +99,7 @@ static void set_event_info(
   info->rank    = rank;
   info->type    = (int)type;
   info->put_idx = put_idx;
-  info->action  = action;
+  info->action  = (int)action;
 }
 
 /* Whether the stride selects this rank: within the component once it is
@@ -188,6 +189,7 @@ static void release_open_event(struct yac_pak * pak, size_t handle) {
 
 
 struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
+
   YAC_ASSERT(comm != MPI_COMM_NULL, "comm must not be MPI_COMM_NULL");
 
   // return NULL if tracing is not enabled
@@ -344,7 +346,8 @@ int yac_pak_trace_start_setup(struct yac_pak * pak,
                               char const * name, yac_pak_event_type_t type) {
   // level is ignored for setup-type events (gated by YAC_PAK_TRACE_SETUP)
   return yac_pak_trace_start_ex(
-    pak, name, NULL, NULL, type, -1, NULL, -1, YAC_PAK_TRACE_LEVEL_OFF);
+    pak, name, NULL, NULL, type, -1, NULL,
+    YAC_PAK_ACTION_UNKNOWN, YAC_PAK_TRACE_LEVEL_OFF);
 }
 
 int yac_pak_trace_record(struct yac_pak * pak,
@@ -357,7 +360,8 @@ int yac_pak_trace_record(struct yac_pak * pak,
 
   yac_pak_trace_entry_t entry = {.tstart = tstart, .tend = tend};
   set_event_info(
-    &entry.info, pak->rank, field, component, grid, type, -1, NULL, -1);
+    &entry.info, pak->rank, field, component, grid, type, -1, NULL,
+    YAC_PAK_ACTION_UNKNOWN);
   yac_pak_writer_record(pak->writer, &entry);
 
   return 0;
@@ -370,7 +374,7 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
                            yac_pak_event_type_t type,
                            int put_idx,
                            char const * datetime,
-                           int action,
+                           yac_pak_action_t action,
                            yac_pak_trace_level_t level) {
   if (!pak) return -1;
   if (event_type_is_setup(type)) {
@@ -385,7 +389,8 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   size_t const event_idx = get_open_event_idx(pak);
   set_event_info(
     &pak->pending_events[event_idx].info, pak->rank,
-    field, component, grid, type, put_idx, datetime, action);
+    field, component, grid, type, put_idx, datetime,
+    action);
   pak->pending_events[event_idx].level  = level;
   pak->pending_events[event_idx].tstart = MPI_Wtime();
   pak->pending_events[event_idx].in_use = 1;

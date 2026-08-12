@@ -42,7 +42,7 @@ static void pak_instrument_start_cb(
       window_pak,
       yac_instrument_region_name((yac_instrument_region_id)id),
       window_component, window_grid, YAC_PAK_EVENT_TYPE_REGION,
-      -1, NULL, -1, window_level);
+      -1, NULL, YAC_PAK_ACTION_UNKNOWN, window_level);
 }
 
 static void pak_instrument_stop_cb(

@@ -146,7 +146,8 @@ static void utest_multirank_basic(int rank) {
   int const n_events = 2 * rank + 2;
   for (int i = 0; i < n_events; i++) {
     int h = yac_pak_trace_start_ex(pak,
-      "field_a", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+      "field_a", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+      YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
     if (h < 0) { INC_ERR; continue; }
     if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
   }
@@ -206,7 +207,8 @@ static void utest_autodir(int rank) {
   yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
@@ -253,7 +255,8 @@ static void utest_stride(int rank) {
      no event, which is what the stride is for */
   int const selected = ((rank % 2) == 0);
   int h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if ((h >= 0) != selected)
     PUT_ERR_F("  FAIL: stride=2: rank %d took an event=%d, expected %d",
               rank, (h >= 0), selected);
@@ -296,7 +299,8 @@ static void utest_stride_cap(int rank) {
      only that one takes an event */
   int const selected = (rank == 0);
   int h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if ((h >= 0) != selected)
     PUT_ERR_F("  FAIL: stride=100: rank %d took an event=%d, expected %d",
               rank, (h >= 0), selected);
@@ -340,12 +344,14 @@ static void utest_setup_events(int rank) {
     INC_ERR;
 
   int h = yac_pak_trace_start_ex(pak,
-    "def_comp", "tcomp", NULL, YAC_PAK_EVENT_TYPE_DEF_COMP, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_OFF);
+    "def_comp", "tcomp", NULL, YAC_PAK_EVENT_TYPE_DEF_COMP, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_OFF);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
   h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
@@ -375,12 +381,14 @@ static void utest_setup_events(int rank) {
     PUT_ERR("  FAIL: trace_record should return -1 without YAC_PAK_TRACE_SETUP");
 
   int h2 = yac_pak_trace_start_ex(pak,
-    "def_comp", "tcomp", NULL, YAC_PAK_EVENT_TYPE_DEF_COMP, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_OFF);
+    "def_comp", "tcomp", NULL, YAC_PAK_EVENT_TYPE_DEF_COMP, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_OFF);
   if (h2 >= 0)
     PUT_ERR("  FAIL: level=0 start_ex should return -1 without YAC_PAK_TRACE_SETUP");
 
   h2 = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h2 < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h2) != 0) { INC_ERR; }
 
@@ -409,7 +417,8 @@ static void utest_flush_time_off(int rank) {
   yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
@@ -450,7 +459,8 @@ static void utest_open_event_growth(int rank) {
   int handles[33];
   for (int i = 0; i < 33; i++) {
     handles[i] = yac_pak_trace_start_ex(pak,
-      "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+      "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+      YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
     if (handles[i] < 0) { INC_ERR; }
   }
   for (int i = 0; i < 33; i++) {
@@ -481,13 +491,15 @@ static void utest_level2_nested(int rank) {
   yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h_put = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h_put < 0) { INC_ERR; }
 
   /* nested region event (region name goes in the field column) */
   int h_region = yac_pak_trace_start_ex(pak,
     "target field computation (SpMV)", "tcomp", "tgrid",
-    YAC_PAK_EVENT_TYPE_REGION, -1, NULL, -1, YAC_PAK_TRACE_LEVEL_REGIONS);
+    YAC_PAK_EVENT_TYPE_REGION, -1, NULL,
+    YAC_PAK_ACTION_UNKNOWN, YAC_PAK_TRACE_LEVEL_REGIONS);
   if (h_region < 0) { INC_ERR; }
 
   if (h_region >= 0 && yac_pak_trace_stop(pak, h_region) != 0) { INC_ERR; }
@@ -526,12 +538,14 @@ static void utest_level_filtering(int rank) {
   yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h1 = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h1 < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h1) != 0) { INC_ERR; }
 
   int h2 = yac_pak_trace_start_ex(pak,
-    "region", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_REGION, -1, NULL, -1, YAC_PAK_TRACE_LEVEL_REGIONS);
+    "region", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_REGION, -1, NULL,
+    YAC_PAK_ACTION_UNKNOWN, YAC_PAK_TRACE_LEVEL_REGIONS);
   if (h2 != -1)
     PUT_ERR("  FAIL: filter_a: level=2 should return -1 with "
             "YAC_PAK_TRACE_LEVEL=1");
@@ -558,11 +572,13 @@ static void utest_level_filtering(int rank) {
   yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int ha = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (ha < 0) { INC_ERR; }
 
   int hb = yac_pak_trace_start_ex(pak,
-    "region", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_REGION, -1, NULL, -1, YAC_PAK_TRACE_LEVEL_REGIONS);
+    "region", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_REGION, -1, NULL,
+    YAC_PAK_ACTION_UNKNOWN, YAC_PAK_TRACE_LEVEL_REGIONS);
   if (hb < 0)
     PUT_ERR("  FAIL: filter_b: level=2 should succeed with "
             "YAC_PAK_TRACE_LEVEL=2");
@@ -600,7 +616,8 @@ static void utest_level0_coupling_off(int rank) {
 
   /* a level-1 coupling event must be discarded at LEVEL=0 */
   int h_put = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h_put != -1)
     PUT_ERR("  FAIL: level0: level-1 PUT should not be recorded at LEVEL=0");
 
@@ -651,8 +668,8 @@ static void utest_write_mode_unbuffered(int rank) {
   yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_GET, -1, NULL, 0,
-    YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_GET, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) { INC_ERR; }
 
   /* while the event runs it is listed in .open, absent from the CSV */
@@ -774,8 +791,8 @@ static void utest_verbose(int rank) {
   yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
-    YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
@@ -834,8 +851,8 @@ static void utest_verbose(int rank) {
   pak = yac_pak_new(MPI_COMM_WORLD, 16);
   yac_pak_set_component(pak, "tcomp", rank, 4);
   h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
-    YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) { INC_ERR; }
   else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
   yac_pak_delete(pak);
@@ -886,8 +903,8 @@ static void utest_write_mode_unbuffered_stride(int rank) {
     PUT_ERR("  FAIL: unbuffered+stride: wrong region tracing state for rank");
 
   int h = yac_pak_trace_start_ex(pak,
-    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
-    YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (is_writer) {
     if (h < 0) {
       PUT_ERR("  FAIL: unbuffered+stride: writer refused an event");
@@ -960,8 +977,8 @@ static void utest_write_mode_aliases(int rank) {
     yac_pak_set_component(pak, "tcomp", rank, 4);
 
     int h = yac_pak_trace_start_ex(pak,
-      "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
-      YAC_PAK_TRACE_LEVEL_COUPLING);
+      "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+      YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
     if (h < 0) { INC_ERR; }
     else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
@@ -1028,7 +1045,7 @@ static void utest_stride_gating_mode(
   /* no component name on this one, so that yac_pak_set_component below is
      still the first to name one */
   int h = yac_pak_trace_start_ex(pak,
-    "pre", NULL, NULL, YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
+    "pre", NULL, NULL, YAC_PAK_EVENT_TYPE_PUT, -1, NULL, YAC_PAK_ACTION_NONE,
     YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h < 0) {
     PUT_ERR_F("  FAIL: %s: pre-component event refused", write_mode);
@@ -1049,8 +1066,8 @@ static void utest_stride_gating_mode(
       " expected %d", write_mode, rank, enabled, selected);
 
   int h2 = yac_pak_trace_start_ex(pak,
-    "post", "cstride", NULL, YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
-    YAC_PAK_TRACE_LEVEL_COUPLING);
+    "post", "cstride", NULL, YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if ((h2 >= 0) != selected)
     PUT_ERR_F(
       "  FAIL: %s: rank %d took a post-component event=%d, expected %d",
@@ -1126,8 +1143,8 @@ static void utest_metadata_independence(int rank) {
   yac_pak_set_component(pak, "cmeta", (rank + 1) % 4, 4);
 
   int h = yac_pak_trace_start_ex(pak,
-    "field", "cmeta", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
-    YAC_PAK_TRACE_LEVEL_COUPLING);
+    "field", "cmeta", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL,
+    YAC_PAK_ACTION_NONE, YAC_PAK_TRACE_LEVEL_COUPLING);
   if (h >= 0 && yac_pak_trace_stop(pak, h) != 0) INC_ERR;
 
   yac_pak_flush_trace(pak);

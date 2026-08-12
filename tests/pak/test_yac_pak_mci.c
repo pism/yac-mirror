@@ -12,6 +12,7 @@
 #include "tests.h"
 #include "yac_pak_file.h"
 #include "yac.h"
+#include "yac_pak.h"
 #include "test_yac_pak_common.h"
 
 /** \file test_yac_pak_mci.c
@@ -35,6 +36,8 @@
  * 8. UPDATE/AGET/WAIT appear at level 1. WAIT carries the datetime
  *    of the exchange it completes.
  * 9. Test with mapping on target, a level-2 REGION is nested in the WAIT.
+ * 10. Test that trace_metadata.json describes the event and action values.
+ * 11. Test that the MCI translates its action values to PAK's vocabulary.
  */
 
 #define YAC_RAD (0.01745329251994329576923690768489)
@@ -43,6 +46,7 @@
 #define UTEST_COL_FIELD    1
 #define UTEST_COL_TYPE     4
 #define UTEST_COL_DATETIME 6
+#define UTEST_COL_ACTION   7
 #define UTEST_COL_TSTART   8
 #define UTEST_COL_TEND     9
 
@@ -613,6 +617,283 @@ static void utest_wait_region(int rank) {
   utest_clear_trace_env();
 }
 
+typedef struct {
+  char const * type;
+  int action;
+} utest_type_action_t;
+
+/** Check that the rows of \p path whose type matches any entry in
+ *  \p expected carry exactly the expected (type, action) pairs in order.
+ *  Rows whose type does not appear in \p expected are skipped.
+ *  Returns 1 on exact match, 0 on mismatch. */
+static int utest_csv_check_type_actions(
+  char const *path,
+  utest_type_action_t const *expected, int n) {
+
+  FILE *f = fopen(path, "r");
+  if (!f) return 0;
+
+  int header_seen = 0;
+  int idx = 0;
+  int ok = 1;
+  char line[2048];
+
+  while (fgets(line, sizeof(line), f)) {
+    if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') continue;
+    if (!header_seen) { header_seen = 1; continue; }
+
+    char const *t = utest_csv_column(line, UTEST_COL_TYPE);
+    if (!t) continue;
+
+    int is_relevant = 0;
+    for (int i = 0; i < n; ++i) {
+      size_t const len = strlen(expected[i].type);
+      if (!strncmp(t, expected[i].type, len) && (t[len] == '\t')) {
+        is_relevant = 1;
+        break;
+      }
+    }
+    if (!is_relevant) continue;
+
+    if (idx >= n) { ok = 0; break; }
+
+    size_t const elen = strlen(expected[idx].type);
+    if (strncmp(t, expected[idx].type, elen) || (t[elen] != '\t'))
+      { ok = 0; break; }
+
+    char const *a = utest_csv_column(line, UTEST_COL_ACTION);
+    if (!a || atoi(a) != expected[idx].action)
+      { ok = 0; break; }
+
+    ++idx;
+  }
+  yac_pak_file_close(f, path);
+  return ok && (idx == n);
+}
+
+/* Test 10: trace_metadata.json describes YAC PAK's own event types and
+ * action vocabulary. */
+static void utest_metadata_legend(int rank) {
+  setenv("YAC_PAK_TRACE",       "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR",   "mci_legend_traces", 1);
+
+  if (yac_file_exists("mci_legend_traces") && (rank == 0))
+    yac_remove_directory("mci_legend_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  utest_run_coupling_round(rank, 1);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const * const expected[] = {
+      "\"event_types\"", "\"8\": \"REGION\"",
+      "\"action_types\"", "\"2\": \"COUPLING\"",
+      "\"3\": \"OUT_OF_BOUND\""};
+    FILE * f = fopen("mci_legend_traces/trace_metadata.json", "r");
+    if (!f) {
+      PUT_ERR("  FAIL: legend: trace_metadata.json missing");
+    } else {
+      char json[4096];
+      size_t const len = fread(json, 1, sizeof(json) - 1, f);
+      json[len] = '\0';
+      fclose(f);
+      for (size_t i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i)
+        if (!strstr(json, expected[i]))
+          PUT_ERR("  FAIL: legend: entry missing from trace_metadata.json");
+    }
+    yac_remove_directory("mci_legend_traces");
+  }
+
+  utest_clear_trace_env();
+}
+
+/* Coupling round that produces all four PAK action values on the source:
+ *
+ * - Source timestep 1s, target timestep 2s, coupling period 2s,
+ *   reduction = ACCUMULATE.
+ * - Start 00:00:00, stop 00:00:04.
+ *
+ * Source puts (6 calls):
+ *   t=0 COUPLING, t=1 REDUCTION, t=2 COUPLING,
+ *   t=3 REDUCTION, t=4 RESTART, t=5 OUT_OF_BOUND
+ *
+ * Target gets (4 calls):
+ *   t=0 COUPLING, t=2 COUPLING, t=4 RESTART, t=6 OUT_OF_BOUND
+ */
+static void utest_run_action_round(int rank) {
+  int const is_src = (rank == 0);
+  char const *comp_name = is_src ? "atm" : "ocn";
+  char const *grid_name = is_src ? "atm_grid" : "ocn_grid";
+
+  yac_cinit();
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:04");
+
+  int comp_id;
+  yac_cdef_comp(comp_name, &comp_id);
+
+  int grid_id;
+  yac_cdef_grid_reg2d(
+    grid_name, (int[2]){3, 3}, (int[2]){0, 0},
+    (double[]){0 * YAC_RAD, 1 * YAC_RAD, 2 * YAC_RAD},
+    (double[]){0 * YAC_RAD, 1 * YAC_RAD, 2 * YAC_RAD},
+    &grid_id);
+
+  int point_id;
+  yac_cdef_points_reg2d(
+    grid_id, (int[2]){3, 3}, YAC_LOCATION_CORNER,
+    (double[]){0 * YAC_RAD, 1 * YAC_RAD, 2 * YAC_RAD},
+    (double[]){0 * YAC_RAD, 1 * YAC_RAD, 2 * YAC_RAD},
+    &point_id);
+
+  int field_id;
+  yac_cdef_field(
+    "heat_flux", comp_id, &point_id, 1, 1,
+    is_src ? "1" : "2", YAC_TIME_UNIT_SECOND, &field_id);
+
+  int interp;
+  yac_cget_interp_stack_config(&interp);
+  yac_cadd_interp_stack_config_nnn(interp, YAC_NNN_AVG, 1, 0.0, 0.0);
+
+  yac_cdef_couple(
+    "atm", "atm_grid", "heat_flux",
+    "ocn", "ocn_grid", "heat_flux",
+    "2", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_ACCUMULATE,
+    interp, 0, 0);
+  yac_cfree_interp_stack_config(interp);
+
+  yac_csync_def();
+  yac_cenddef();
+
+  double pts[9] = {0};
+  int info, ierr;
+  if (is_src) {
+    double *ps[1] = {pts};
+    double **pss[1] = {ps};
+    int const expected[] = {
+      YAC_ACTION_COUPLING,       // t=0
+      YAC_ACTION_REDUCTION,      // t=1
+      YAC_ACTION_COUPLING,       // t=2
+      YAC_ACTION_REDUCTION,      // t=3
+      YAC_ACTION_PUT_FOR_RESTART,// t=4
+      YAC_ACTION_OUT_OF_BOUND,   // t=5
+    };
+    for (int t = 0; t < 6; ++t) {
+      yac_cput(field_id, 1, pss, &info, &ierr);
+      if (info != expected[t])
+        PUT_ERR("  FAIL: action_round: unexpected source action");
+    }
+  } else {
+    double *prr[1] = {pts};
+    int const expected[] = {
+      YAC_ACTION_COUPLING,          // t=0
+      YAC_ACTION_COUPLING,          // t=2
+      YAC_ACTION_GET_FOR_RESTART,   // t=4
+      YAC_ACTION_OUT_OF_BOUND,      // t=6
+    };
+    for (int t = 0; t < 4; ++t) {
+      yac_cget(field_id, 1, prr, &info, &ierr);
+      if (info != expected[t])
+        PUT_ERR("  FAIL: action_round: unexpected target action");
+    }
+  }
+
+  yac_cfinalize();
+}
+
+/* Test 11: the MCI translates its action values to PAK's vocabulary.
+ * Exercises every case of the translation switch:
+ *   NONE -> YAC_PAK_ACTION_NONE  (via UPDATE in the async round)
+ *   REDUCTION -> YAC_PAK_ACTION_REDUCTION
+ *   COUPLING -> YAC_PAK_ACTION_COUPLING
+ *   RESTART -> YAC_PAK_ACTION_COUPLING
+ *   OUT_OF_BOUND -> YAC_PAK_ACTION_OUT_OF_BOUND
+ */
+static void utest_action_values(int rank) {
+
+  /* Part A: the action round produces REDUCTION, COUPLING, RESTART, and
+   * OUT_OF_BOUND on the source; COUPLING, RESTART, and OUT_OF_BOUND on
+   * the target. */
+  setenv("YAC_PAK_TRACE",       "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR",   "mci_action_traces", 1);
+
+  if (yac_file_exists("mci_action_traces") && (rank == 0))
+    yac_remove_directory("mci_action_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  utest_run_action_round(rank);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const *atm = "mci_action_traces/atm_r0.csv";
+    char const *ocn = "mci_action_traces/ocn_r1.csv";
+
+    utest_type_action_t const src_expected[] = {
+      {"PUT", YAC_PAK_ACTION_COUPLING},      // t=0
+      {"PUT", YAC_PAK_ACTION_REDUCTION},      // t=1
+      {"PUT", YAC_PAK_ACTION_COUPLING},       // t=2
+      {"PUT", YAC_PAK_ACTION_REDUCTION},      // t=3
+      {"PUT", YAC_PAK_ACTION_COUPLING},       // t=4 (RESTART -> COUPLING)
+      {"PUT", YAC_PAK_ACTION_OUT_OF_BOUND},   // t=5
+    };
+    if (!utest_csv_check_type_actions(
+          atm, src_expected,
+          (int)(sizeof(src_expected) / sizeof(src_expected[0]))))
+      PUT_ERR("  FAIL: action: source PUT sequence mismatch");
+
+    utest_type_action_t const tgt_expected[] = {
+      {"GET", YAC_PAK_ACTION_COUPLING},       // t=0
+      {"GET", YAC_PAK_ACTION_COUPLING},       // t=2
+      {"GET", YAC_PAK_ACTION_COUPLING},       // t=4 (RESTART -> COUPLING)
+      {"GET", YAC_PAK_ACTION_OUT_OF_BOUND},   // t=6
+    };
+    if (!utest_csv_check_type_actions(
+          ocn, tgt_expected,
+          (int)(sizeof(tgt_expected) / sizeof(tgt_expected[0]))))
+      PUT_ERR("  FAIL: action: target GET sequence mismatch");
+
+    yac_remove_directory("mci_action_traces");
+  }
+
+  utest_clear_trace_env();
+
+  /* Part B: the async round produces UPDATE with action NONE (the MCI
+   * action is NONE because the target's second timestep has nothing to
+   * exchange). */
+  setenv("YAC_PAK_TRACE",       "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR",   "mci_action_async_traces", 1);
+
+  if (yac_file_exists("mci_action_async_traces") && (rank == 0))
+    yac_remove_directory("mci_action_async_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  utest_run_async_round(rank, 0);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const *ocn = "mci_action_async_traces/ocn_r1.csv";
+
+    utest_type_action_t const async_expected[] = {
+      {"AGET",   YAC_PAK_ACTION_COUPLING},
+      {"UPDATE", YAC_PAK_ACTION_NONE},
+    };
+    if (!utest_csv_check_type_actions(
+          ocn, async_expected,
+          (int)(sizeof(async_expected) / sizeof(async_expected[0]))))
+      PUT_ERR("  FAIL: action: async target sequence mismatch");
+
+    yac_remove_directory("mci_action_async_traces");
+  }
+
+  utest_clear_trace_env();
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -635,6 +916,8 @@ int main(void) {
   utest_config_output_disabled(rank);
   utest_update_wait(rank);
   utest_wait_region(rank);
+  utest_metadata_legend(rank);
+  utest_action_values(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

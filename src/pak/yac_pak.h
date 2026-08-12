@@ -11,6 +11,7 @@
 #define YAC_PAK_H
 
 #include <mpi.h>
+#include <stddef.h>
 #include <stdio.h>
 
 /**
@@ -76,6 +77,22 @@ typedef enum {
   YAC_PAK_EVENT_TYPE_UPDATE,
   YAC_PAK_EVENT_TYPE_WAIT,
 } yac_pak_event_type_t;
+
+/**
+ * \brief Action type for a coupling event.
+ *
+ * YAC PAK's own vocabulary of coupling actions. Each action value that
+ * the layer above provides (e.g. YAC-MCI's `enum yac_action_type`) is
+ * translated to one of these before it is stored in the trace.
+ */
+typedef enum {
+  YAC_PAK_ACTION_UNKNOWN      = -1, //!< unknown action
+  YAC_PAK_ACTION_NONE         = 0,  //!< no coupling involved
+  YAC_PAK_ACTION_REDUCTION    = 1,  //!< reduction, no communication
+  YAC_PAK_ACTION_COUPLING     = 2,  //!< inter-component data exchange
+  YAC_PAK_ACTION_OUT_OF_BOUND = 3,  //!< outside the valid time window
+  YAC_PAK_ACTION_COUNT        = 4,  //!< number of action types (not valid)
+} yac_pak_action_t;
 
 /**
  * \brief YAC PAK coupling trace level.
@@ -261,8 +278,8 @@ int yac_pak_flush_trace(struct yac_pak * pak);
  *                      \ref YAC_PAK_MAX_DATETIME_LEN characters). For WAIT
  *                      this is the step of the exchange being completed,
  *                      not the current one.
- * \param[in] action    Coupling action as integer (0=NONE, 1=REDUCTION,
- *                      2=COUPLING, 3=RESTART, -1=unknown)
+ * \param[in] action    Coupling action (\ref yac_pak_action_t value,
+ *                      or -1 for "unknown")
  * \param[in] level     Coupling level of the event (see \ref
  *                      yac_pak_trace_level_t), recorded when
  *                      \p level <= YAC_PAK_TRACE_LEVEL. Ignored for
@@ -285,7 +302,7 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
                            yac_pak_event_type_t type,
                            int put_idx,
                            char const * datetime,
-                           int action,
+                           yac_pak_action_t action,
                            yac_pak_trace_level_t level);
 
 /**

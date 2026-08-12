@@ -108,7 +108,8 @@ static void utest_record_events(struct yac_pak * pak, int n, int selected) {
     int const h =
       yac_pak_trace_start_ex(
         pak, "field_a", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1,
-        "2026-04-20T14:30:22", 2, YAC_PAK_TRACE_LEVEL_COUPLING);
+        "2026-04-20T14:30:22", YAC_PAK_ACTION_COUPLING,
+        YAC_PAK_TRACE_LEVEL_COUPLING);
     if ((h >= 0) != selected) { INC_ERR; continue; }
     if ((h >= 0) && (yac_pak_trace_stop(pak, h) != 0)) INC_ERR;
   }

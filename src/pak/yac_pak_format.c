@@ -33,6 +33,13 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(UPDATE,   YAC_PAK_EVENT_TYPE_UPDATE),
   DEF_NAME_TYPE_PAIR(WAIT,     YAC_PAK_EVENT_TYPE_WAIT))
 
+DEF_NAME_TYPE_PAIRS(
+  yac_pak_action_pairs,
+  DEF_NAME_TYPE_PAIR(NONE,         YAC_PAK_ACTION_NONE),
+  DEF_NAME_TYPE_PAIR(REDUCTION,    YAC_PAK_ACTION_REDUCTION),
+  DEF_NAME_TYPE_PAIR(COUPLING,     YAC_PAK_ACTION_COUPLING),
+  DEF_NAME_TYPE_PAIR(OUT_OF_BOUND, YAC_PAK_ACTION_OUT_OF_BOUND))
+
 static char const * event_type_to_str(yac_pak_event_type_t type) {
   char const * name =
     yac_name_type_pair_get_name(
@@ -133,6 +140,25 @@ void yac_pak_format_metadata_write(
     "  \"wtime_ref_rank0\": %.9f",
     pak->size, yac_pak_trace_write_mode_name(mode),
     pak->trace_stride, pak->trace_init_epoch, pak->trace_init_wtime);
+
+  yac_pak_strbuf_appendf(&meta, ",\n  \"event_types\": {");
+  for (int i = 0; i < yac_pak_event_type_pairs_size; ++i)
+    yac_pak_strbuf_appendf(
+      &meta, "%s\n    \"%d\": \"%s\"",
+      i ? "," : "",
+      yac_pak_event_type_pairs[i].type,
+      yac_pak_event_type_pairs[i].name);
+  yac_pak_strbuf_appendf(&meta, "\n  }");
+
+  yac_pak_strbuf_appendf(&meta, ",\n  \"action_types\": {");
+  for (int i = 0; i < yac_pak_action_pairs_size; ++i)
+    yac_pak_strbuf_appendf(
+      &meta, "%s\n    \"%d\": \"%s\"",
+      i ? "," : "",
+      yac_pak_action_pairs[i].type,
+      yac_pak_action_pairs[i].name);
+  yac_pak_strbuf_appendf(&meta, "\n  }");
+
   /* a strbuf is null-terminated at its length, so "%s" takes the members
      as they are; passing them as the format would read a value as one */
   if (extra && (extra->len > 0))
