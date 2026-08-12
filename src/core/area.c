@@ -48,6 +48,13 @@ static inline double scalar_product(double a[], double b[]);
 static double tri_area(double const * restrict a,
                        double const * restrict b,
                        double const * restrict c) {
+// NOTE: need to turn off -O2 optimization for this function, otherwise
+// accu_product_eft calls are re-ordered and some are duplicated due to compiler
+// bug s.t. returned result is too large
+#if defined __NVCOMPILER && __NVCOMPILER_MAJOR__ == 26 && __NVCOMPILER_MINOR__ \
+  <= 5
+#pragma opt 1
+#endif
 
   /* --------------------------------------------------
     * Compensated cross product b x c

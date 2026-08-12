@@ -7,6 +7,11 @@
 
 \tableofcontents
 
+\section version_3_20_2 Version 3.20.2 (Aug 2026)
+
+- Adds workaround for NVHPC Compiler (`26.0.0 - 26.5.0`)
+  ([merge request 650](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/650))
+
 \section version_3_20_1 Version 3.20.1 (Aug 2026)
 
 - Add missing include in check_mpirun
@@ -61,7 +66,7 @@
 \section version_3_19_0 Version 3.19.0 (Jul 2026)
 
 - adds support for ISO8601 strings with `+00:00` suffix.
-  Treatment identical to string with `Z` suffix.
+Treatment identical to string with `Z` suffix.
   ([merge request 591](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/591))
   - user interface:
     - associated C interfaces:\n
