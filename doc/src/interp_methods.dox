@@ -560,6 +560,18 @@ interpolation:
       max_search_distance: 5.0
 ```
 
+Example that interpolates a target point as soon as at least two of the four
+nearest source points are within the maximum search distance:
+
+```yaml
+interpolation:
+  - nnn:
+      n: 4
+      n_min: 2
+      weighted: arithmetic_average
+      max_search_distance: 5.0
+```
+
  */
 
 /**
@@ -706,6 +718,18 @@ interpolation:
         cell_area: 2.0
 ```
 
+Example that only interpolates target points for which at least three source
+points were found within the search distance:
+
+```yaml
+interpolation:
+  - dnn:
+      weighted: arithmetic_average
+      n_min: 3
+      search_distance:
+        cell_area: 2.0
+```
+
  */
 
 /**
@@ -787,6 +811,7 @@ the selected radial basis functions.
 interpolation:
   - rbf
       n: 4
+      n_min: 2
       rbf_kernel: gauss_kernel
       max_search_distance: 5.0
 ```

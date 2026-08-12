@@ -19,6 +19,7 @@
 #include "geometry.h"
 #include "io_utils.h"
 #include "interpolation/interpolation_gen_config_internal.h"
+#include "interpolation/methods/interp_method_config.h"
 #include "interpolation/interpolation_internal.h"
 #include "collection_selection_internal.h"
 
@@ -56,6 +57,22 @@ static int utest_compare_string(char const * a, char const * b);
     interp_stack, __VA_ARGS__);
 #define ADD_INTERP_NO_PARAM(NAME) \
   yac_interp_stack_config_add_ ## NAME(interp_stack);
+// adds an interpolation method through the generic interface
+// (required for parameters that are not available through the
+//  method-specific interfaces, such as "n_min")
+#define ADD_INTERP_GENERIC(NAME, ...) \
+  do { \
+    struct yac_interp_method_config * method_config = \
+      yac_interp_method_config_default_from_name_new(NAME); \
+    __VA_ARGS__ \
+    yac_interp_stack_config_add(interp_stack, method_config); \
+  } while (0);
+#define SET_PARAM_INT(PATH, VALUE) \
+  yac_interp_method_config_set_param_int(method_config, PATH, VALUE);
+#define SET_PARAM_DBLE(PATH, VALUE) \
+  yac_interp_method_config_set_param_dble(method_config, PATH, VALUE);
+#define SET_PARAM_STR(PATH, VALUE) \
+  yac_interp_method_config_set_param_str(method_config, PATH, VALUE);
 
 int main(int argc, char** argv) {
 
@@ -1123,7 +1140,12 @@ static void utest_check_couple_config_no_delete(
       YAC_INTERP_RBF_SCALE_DEFAULT));
 
   DEF_INTERP_STACK(
-    ADD_INTERP(nnn, YAC_INTERP_NNN_GAUSS, 8, 90.0 * YAC_RAD, 0.2)
+    ADD_INTERP_GENERIC("nnn",
+      SET_PARAM_STR("weighted", "gauss_weighted")
+      SET_PARAM_INT("n", 8)
+      SET_PARAM_INT("n_min", 4)
+      SET_PARAM_DBLE("max_search_distance", 90.0 * YAC_RAD)
+      SET_PARAM_DBLE("gauss_scale", 0.2))
     ADD_INTERP(spmap,
       5.0 * YAC_RAD, YAC_INTERP_SPMAP_MAX_SEARCH_DISTANCE_DEFAULT,
       YAC_INTERP_SPMAP_DIST, YAC_INTERP_SPMAP_NONE,
@@ -1131,14 +1153,19 @@ static void utest_check_couple_config_no_delete(
       2.0, YAC_INTERP_SPMAP_FILENAME_DEFAULT,
       YAC_INTERP_SPMAP_VARNAME_DEFAULT, YAC_INTERP_SPMAP_MIN_GLOBAL_ID_DEFAULT)
     ADD_INTERP(ncc, YAC_INTERP_NCC_DIST, 1)
-    ADD_INTERP(nnn,
-      YAC_INTERP_NNN_RBF, 4, 90.0 * YAC_RAD, YAC_INTERP_RBF_SCALE_DEFAULT)
+    ADD_INTERP_GENERIC("rbf",
+      SET_PARAM_INT("n", 4)
+      SET_PARAM_INT("n_min", 2)
+      SET_PARAM_DBLE("max_search_distance", 90.0 * YAC_RAD)
+      SET_PARAM_DBLE("rbf_scale", YAC_INTERP_RBF_SCALE_DEFAULT)
+      SET_PARAM_STR("rbf_kernel", "gauss_kernel"))
     ADD_INTERP(dnn,
       YAC_INTERP_DNN_WEIGHT_DEFAULT, YAC_INTERP_DNN_SEARCH_DISTANCE_TYPE_DEFAULT,
       YAC_INTERP_DNN_SEARCH_DISTANCE_DEFAULT, YAC_INTERP_DNN_SCALE_DEFAULT)
-    ADD_INTERP(dnn,
-      YAC_INTERP_DNN_WEIGHT_AVG, YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
-      1.0 * YAC_RAD, YAC_INTERP_DNN_SCALE_DEFAULT)
+    ADD_INTERP_GENERIC("dnn",
+      SET_PARAM_STR("weighted", "arithmetic_average")
+      SET_PARAM_INT("n_min", 3)
+      SET_PARAM_DBLE("search_distance.fixed", 1.0 * YAC_RAD))
     ADD_INTERP(dnn,
       YAC_INTERP_DNN_WEIGHT_DIST, YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
       1.0 * YAC_RAD, YAC_INTERP_DNN_SCALE_DEFAULT)
