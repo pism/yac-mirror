@@ -36,7 +36,7 @@ mpirun -n 128 ./your_application
 ```
 
 YAC PAK simply hooks into the normal YAC coupling cycle and writes one CSV file per rank
-at finalization. The output directory is auto-generated in the current working
+at finalisation. The output directory is auto-generated in the current working
 directory and could look like the following:
 
 ```
@@ -89,7 +89,7 @@ export YAC_PAK_TRACE_CONFIG=1                        # Store coupling configurat
 ```
 
 YAC automatically initializes tracing when `YAC_PAK_TRACE=1` is set. The trace is
-flushed automatically at finalization unless `YAC_PAK_TRACE_AUTOFLUSH=0` is set.
+flushed automatically at finalisation unless `YAC_PAK_TRACE_AUTOFLUSH=0` is set.
 
 \subsection tracing_events_envvars Environment Variables
 
@@ -104,6 +104,8 @@ flushed automatically at finalization unless `YAC_PAK_TRACE_AUTOFLUSH=0` is set.
 | `YAC_PAK_TRACE_FLUSH_TIME` | Include flush duration in metadata (0 or 1) | 1 |
 | `YAC_PAK_TRACE_AUTOFLUSH` | Flush traces automatically at finalize (0 or 1) | 1 |
 | `YAC_PAK_TRACE_CONFIG` | Store coupling configuration in defined output directory (0 or 1) | 0 |
+| `YAC_PAK_TRACE_WRITE_MODE` | `at_finalize` or `instant` (see \ref tracing_write_mode) | `at_finalize` |
+| `YAC_PAK_TRACE_VERBOSE` | Print progress messages to stderr (0 or 1) | 0 |
 
 \par Note on YAC_PAK_TRACE_DIR
 If not set, the directory name is auto-generated as
@@ -212,6 +214,34 @@ The stride is automatically capped to the component size, so small components
 with fewer ranks than the stride value will not lose data. Rank 0 always writes
 to ensure critical metadata is captured.
 
+
+\subsection tracing_write_mode Finding a Hanging PUT or GET
+
+By default (`at_finalize`) events are buffered and written at finalisation, so
+a run with a deadlock writes nothing. `instant` writes every event as it
+ends and keeps a `<component>_r<rank>.open` file listing the events currently
+in progress:
+
+```sh
+export YAC_PAK_TRACE=1
+export YAC_PAK_TRACE_LEVEL=1
+export YAC_PAK_TRACE_WRITE_MODE=instant
+```
+
+While the run hangs, the `.open` files name the operation each rank is stuck
+in. A clean shutdown removes them, so any remaining `.open` file marks a rank
+that did not finish, for example:
+
+```
+$ cat traces_*/ocn_r0.open
+rank field component grid type put_idx datetime            action tstart
+0    taux ocn       ogrid GET  -1      2026-04-20T14:30:52 2      133.245678901
+```
+
+\warning `instant` is for locating a deadlock, not for measuring performance:
+the write and flush per event distort the durations it records. Use `at_finalize`
+for performance analysis and consider `YAC_PAK_TRACE_STRIDE` to limit the
+number of writing ranks.
 
 \subsection key_functions Key Functions (Low-Level API)
 

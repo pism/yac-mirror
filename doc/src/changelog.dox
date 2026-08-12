@@ -69,6 +69,14 @@ Copy-paste sections below if needed.
   records the PUT/GET/AGET events. `YAC_PAK_TRACE_LEVEL=0` is a valid value
   meaning "no coupling events"; combined with `YAC_PAK_TRACE_SETUP=1` it
   yields setup-only traces.
+- Adds `YAC_PAK_TRACE_WRITE_MODE=instant` to \ref yac_pak, which writes each
+  event as it ends instead of at finalisation and lists the events currently
+  in progress in `<component>_r<rank>.open`. This makes it possible to see
+  which `PUT`/`GET` a deadlocked rank is stuck in. The default `at_finalize`
+  is unchanged. Not meant for production runs.
+  ([merge request 634](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/634))
+- Adds `YAC_PAK_TRACE_VERBOSE` (default off), which gates the progress
+  messages YAC PAK writes to stderr (trace directory, files written).
 
 \section version_3_20_1 Version 3.20.1 (Aug 2026)
 

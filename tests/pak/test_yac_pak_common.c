@@ -18,6 +18,7 @@ void utest_clear_trace_env(void) {
   unsetenv("YAC_PAK_TRACE_AUTOFLUSH");
   unsetenv("YAC_PAK_TRACE_FLUSH_TIME");
   unsetenv("YAC_PAK_TRACE_CONFIG");
+  unsetenv("YAC_PAK_TRACE_WRITE_MODE");
 
   MPI_Barrier(MPI_COMM_WORLD);
 }

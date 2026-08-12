@@ -11,8 +11,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdarg.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #include <errno.h>
+#include <limits.h>
 #include <time.h>
 
 #ifdef HAVE_CONFIG_H
@@ -48,11 +51,15 @@
  *   YAC_PAK_TRACE_CONFIG=0|1     store coupling configuration in trace
  *                                 directory at enddef (default: 0)
  *                                 (only for YAC_PAK_TRACE=1)
+ *   YAC_PAK_TRACE_WRITE_MODE=at_finalize|instant
+ *                                when event rows are written (default:
+ *                                 at_finalize). "instant" writes each row as
+ *                                 it occurs and keeps a {..}.open file with
+ *                                 the events currently in progress.
  *
  * Output: each rank writes {dir}/{component}_r{rank}.csv
  * TODO:
- * For trace analysis, use the Python tools in tools/tracing/ :
- *   merge_per_rank_traces.py, analyze_traces.py, plot_trace_timeline.py
+ * For trace analysis, use the Python tool in tools/tracing/yac_pak_tools.py
  */
 
 #define YAC_PAK_TRACE_ENV            "YAC_PAK_TRACE"
@@ -63,10 +70,23 @@
 #define YAC_PAK_TRACE_STRIDE_ENV     "YAC_PAK_TRACE_STRIDE"
 #define YAC_PAK_TRACE_FLUSH_TIME_ENV "YAC_PAK_TRACE_FLUSH_TIME"
 #define YAC_PAK_TRACE_CONFIG_ENV     "YAC_PAK_TRACE_CONFIG"
+#define YAC_PAK_TRACE_WRITE_MODE_ENV "YAC_PAK_TRACE_WRITE_MODE"
+#define YAC_PAK_TRACE_VERBOSE_ENV    "YAC_PAK_TRACE_VERBOSE"
+
+enum {
+  YAC_PAK_TRACE_CAPACITY_DEFAULT = 4096,
+  YAC_PAK_TRACE_CAPACITY_MIN     = 1,
+};
 
 typedef enum {
-  YAC_PAK_OUTPUT_FILE_PER_RANK = 0
+  YAC_PAK_OUTPUT_FILE_PER_RANK
 } yac_pak_output_mode_t;
+
+/** When event rows are written to the per-rank trace file. */
+typedef enum {
+  YAC_PAK_TRACE_WRITE_AT_FINALIZE,
+  YAC_PAK_TRACE_WRITE_INSTANT,
+} yac_pak_trace_write_mode_t;
 
 typedef struct {
   char * name;
@@ -94,6 +114,16 @@ typedef struct {
   int in_use;
 } yac_pak_open_event_t;
 
+/**
+ * Growing heap string, so that no caller has to create a buffer up front.
+ * Zero-initialise it, release it with free(buf).
+ */
+typedef struct {
+  char * buf;      //!< NULL until the first append
+  size_t len;      //!< length excluding the terminating null byte
+  size_t capacity;
+} yac_pak_str_t;
+
 /* Completed (finished) event record */
 typedef struct {
   yac_pak_event_info_t info;
@@ -120,6 +150,19 @@ struct yac_pak {
   char * config_output_path;
   int trace_stride;
   int trace_flush_time;
+  int trace_is_writer;
+  /** Print progress messages to stderr (YAC_PAK_TRACE_VERBOSE) */
+  int trace_verbose;
+
+  yac_pak_trace_write_mode_t trace_write_mode;
+
+  /* Only used by write mode "instant": the trace file, kept open for the
+   * whole run, and a companion file holding the events currently in
+   * progress. Both are NULL in write mode "at_finalize". */
+  FILE * trace_file;
+  FILE * open_file;
+  char * trace_file_path;
+  char * open_file_path;
 
   yac_pak_open_event_t * pending_events;
   size_t pending_capacity;
@@ -173,6 +216,32 @@ static int yac_pak_event_type_is_setup(yac_pak_event_type_t type) {
          (type == YAC_PAK_EVENT_TYPE_FINALIZE);
 }
 
+DEF_NAME_TYPE_PAIRS(
+  yac_pak_trace_write_mode_pairs,
+  DEF_NAME_TYPE_PAIR(at_finalize, YAC_PAK_TRACE_WRITE_AT_FINALIZE),
+  DEF_NAME_TYPE_PAIR(instant,     YAC_PAK_TRACE_WRITE_INSTANT))
+
+static yac_pak_trace_write_mode_t get_trace_write_mode(MPI_Comm comm) {
+
+  char * str_value =
+    yac_getenv_str(YAC_PAK_TRACE_WRITE_MODE_ENV, "at_finalize", comm);
+
+  int const mode =
+    yac_name_type_pair_get_type(
+      yac_pak_trace_write_mode_pairs,
+      (size_t)yac_pak_trace_write_mode_pairs_size, str_value);
+
+  YAC_ASSERT_F(
+    mode != INT_MAX,
+    "\"%s\" is not a valid value for environment variable %s "
+    "(expected \"at_finalize\" or \"instant\")",
+    str_value, YAC_PAK_TRACE_WRITE_MODE_ENV);
+
+  free(str_value);
+
+  return (yac_pak_trace_write_mode_t)mode;
+}
+
 static int directory_exists(char const * path) {
   struct stat st;
   return (stat(path, &st) == 0 && S_ISDIR(st.st_mode));
@@ -185,11 +254,11 @@ static char const * get_component_name_from_traces(
     : "yac_pak_unknown";
 }
 
-static void pak_make_trace_dir(char const * path) {
+static void pak_make_trace_dir(char const * path, int verbose) {
   YAC_ASSERT_F(
     !mkdir(path, 0755), "could not create trace directory '%s': %s",
     path,  strerror(errno));
-  fprintf(stderr, "YAC PAK trace: writing to %s/\n", path);
+  if (verbose) fprintf(stderr, "YAC PAK trace: writing to %s/\n", path);
 }
 
 static char * build_output_path_per_rank(
@@ -206,8 +275,160 @@ static char * build_output_path_per_rank(
   return path;
 }
 
+/* ------------------------------------------------------------------ */
+/* Trace file format                                                  */
+/* Single definition of the header and of a row.                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Append printf-style output to a growing heap string.
+ *
+ * The string starts out empty (zero) and grows as needed, so no caller
+ * has to think about buffer sizes. Release it with free(str->buf).
+ *
+ * \param[in,out] str Growing string
+ * \param[in]     fmt printf-style format string
+ */
+static void str_appendf(yac_pak_str_t * str, char const * fmt, ...)
+  __attribute__((format(printf, 2, 3)));
+
+static void str_appendf(yac_pak_str_t * str, char const * fmt, ...) {
+
+  va_list args, args_size;
+  va_start(args, fmt);
+  va_copy(args_size, args);
+
+  int const n = vsnprintf(NULL, 0, fmt, args_size);
+  va_end(args_size);
+  YAC_ASSERT(n >= 0, "vsnprintf failed while building a trace string");
+
+  ENSURE_ARRAY_SIZE(str->buf, str->capacity, str->len + (size_t)n + 1);
+  vsnprintf(str->buf + str->len, (size_t)n + 1, fmt, args);
+  str->len += (size_t)n;
+
+  va_end(args);
+}
+
+/**
+ * Append the comment header and the column names of a trace file.
+ *
+ * \param[in,out] str       Growing string
+ * \param[in]     pak       YAC PAK object
+ * \param[in]     flush_dur Flush duration to report, negative to omit it
+ */
+static void append_trace_header(
+  yac_pak_str_t * str, struct yac_pak const * pak, double flush_dur) {
+
+  str_appendf(
+    str,
+    "# yac_pak_version=v" YAC_PAK_VERSION_STRING "\n"
+    "# wtime_ref=%.9f\n"
+    "# epoch_ref=%.9f\n",
+    pak->trace_init_wtime, pak->trace_init_epoch);
+  if (pak->trace_flush_time && (flush_dur >= 0.0))
+    str_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
+  str_appendf(
+    str,
+    "# trace_stride=%d\n"
+    "rank\tfield\tcomponent\tgrid\ttype"
+    "\tput_idx\tdatetime\taction"
+    "\ttstart\ttend\tduration\n",
+    pak->trace_stride);
+}
+
+/**
+ * Append one event row.
+ *
+ * Single definition of the row format, so that the buffered and the instant
+ * write path cannot drift apart.
+ *
+ * \param[in,out] str         Growing string
+ * \param[in]     pak         YAC PAK object
+ * \param[in]     entry       Event to render
+ * \param[in]     in_progress Event has started but not ended: the tend and
+ *                            duration columns are left empty
+ */
+static void append_trace_row(
+  yac_pak_str_t * str, struct yac_pak const * pak,
+  yac_pak_trace_entry_t const * entry, int in_progress) {
+
+  char const * f  = entry->info.field     ? entry->info.field     : "";
+  char const * c  = entry->info.component ? entry->info.component : "";
+  char const * g  = entry->info.grid      ? entry->info.grid      : "";
+  char const * t  = yac_pak_event_type_to_str(entry->info.type);
+  char const * dt = entry->info.datetime  ? entry->info.datetime  : "";
+
+  str_appendf(
+    str,
+    in_progress?
+      "%d\t%s\t%s\t%s\t%s\t%d\t%s\t%d\t%.9f\t\t\n":
+      "%d\t%s\t%s\t%s\t%s\t%d\t%s\t%d\t%.9f\t%.9f\t%.9f\n",
+    pak->rank, f, c, g, t, entry->info.put_idx, dt, entry->info.action,
+    entry->tstart, entry->tend, entry->tend - entry->tstart);
+}
+
+/**
+ * Write one event row to a stream.
+ *
+ * \param[in] out         Output stream
+ * \param[in] pak         YAC PAK object
+ * \param[in] entry       Event to write
+ * \param[in] in_progress Event has started but not ended
+ */
+static void write_trace_row(
+  FILE * out, struct yac_pak const * pak,
+  yac_pak_trace_entry_t const * entry, int in_progress) {
+
+  yac_pak_str_t row = {0};
+  append_trace_row(&row, pak, entry, in_progress);
+  fwrite(row.buf, 1, row.len, out);
+  free(row.buf);
+}
+
+/**
+ * Write trace_metadata.json (rank 0 only).
+ *
+ * \param[in] pak              YAC PAK object
+ * \param[in] flush_dur_rank0  Flush duration to report, negative to omit it
+ */
+static void write_metadata_json_file(
+  struct yac_pak const * pak, double flush_dur_rank0) {
+
+  char * trace_metadata_path =
+    yac_file_path_join(pak->output_dir, "trace_metadata.json", NULL);
+  FILE * trace_metadata_file = fopen(trace_metadata_path, "w");
+  YAC_ASSERT_F(
+    trace_metadata_file, "could not open '%s': %s",
+    trace_metadata_path, strerror(errno));
+
+  yac_pak_str_t meta = {0};
+  str_appendf(
+    &meta,
+    "{\n"
+    "  \"yac_pak_version\": \"v" YAC_PAK_VERSION_STRING "\",\n"
+    "  \"yac_version\": \"v" YAC_VERSION "\",\n"
+    "  \"mpi_size\": %d,\n"
+    "  \"trace_stride\": %d,\n"
+    "  \"init_epoch_sec\": %.9f,\n"
+    "  \"wtime_ref_rank0\": %.9f",
+    pak->size, pak->trace_stride,
+    pak->trace_init_epoch, pak->trace_init_wtime);
+  if (pak->trace_flush_time && (flush_dur_rank0 >= 0.0))
+    str_appendf(
+      &meta, ",\n  \"flush_duration_s_rank0\": %.6f", flush_dur_rank0);
+  str_appendf(&meta, "\n}\n");
+
+  fwrite(meta.buf, 1, meta.len, trace_metadata_file);
+  fclose(trace_metadata_file);
+  free(meta.buf);
+  free(trace_metadata_path);
+}
+
 static void yac_pak_setup_trace_dir(struct yac_pak * pak) {
-  char path[512];
+  /* one size for the directory path and for any candidate derived from it,
+   * so that the truncation checks below guard the copy back */
+  enum {TRACE_DIR_BUF_SIZE = 512};
+  char path[TRACE_DIR_BUF_SIZE];
   path[0] = '\0';
 
   if (pak->rank == 0) {
@@ -227,7 +448,7 @@ static void yac_pak_setup_trace_dir(struct yac_pak * pak) {
           path);
         int found = 0;
         for (int s = 1; s <= 99; ++s) {
-          char candidate[516];
+          char candidate[TRACE_DIR_BUF_SIZE];
           int const n =
             snprintf(candidate, sizeof(candidate), "%s_%d", path, s);
           YAC_ASSERT_F(
@@ -243,9 +464,9 @@ static void yac_pak_setup_trace_dir(struct yac_pak * pak) {
         YAC_ASSERT_F(
           found, "could not find a unique trace directory (base: '%s')",
           dir_env);
-        pak_make_trace_dir(path);
+        pak_make_trace_dir(path, pak->trace_verbose);
       } else {
-        pak_make_trace_dir(path);
+        pak_make_trace_dir(path, pak->trace_verbose);
       }
     } else {
       /* Auto-generate: traces_YYYYMMDD_HHMMSS_N{size}_v{YAC PAK VER} */
@@ -262,7 +483,7 @@ static void yac_pak_setup_trace_dir(struct yac_pak * pak) {
         npath >= 0 && (size_t)npath < sizeof(path),
         "auto-generated path exceeds maximum length of %zu",
         sizeof(path) - 1);
-      pak_make_trace_dir(path);
+      pak_make_trace_dir(path, pak->trace_verbose);
     }
   }
 
@@ -319,6 +540,108 @@ static size_t get_open_event_idx(struct yac_pak * pak) {
   return open_event_idx;
 }
 
+/* ------------------------------------------------------------------ */
+/* Write mode "instant"                                               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Rewrite the companion/debug file listing the events in progress.
+ *
+ * The file is rewritten from scratch on every event start and end, so it
+ * always shows what this rank is doing right now. If the run hangs, its
+ * contents are the operations it is stuck in, a clean shutdown removes it.
+ */
+static void rewrite_open_file(struct yac_pak * pak) {
+
+  YAC_ASSERT(
+    pak->open_file, "no .open file (only write mode \"instant\" has one)");
+
+  yac_pak_str_t content = {0};
+  append_trace_header(&content, pak, -1.0);
+  for (size_t i = 0; i < pak->pending_capacity; ++i) {
+    if (!pak->pending_events[i].in_use) continue;
+    yac_pak_trace_entry_t const entry =
+      {.info   = pak->pending_events[i].info,
+       .tstart = pak->pending_events[i].tstart,
+       .tend   = 0.0};
+    append_trace_row(&content, pak, &entry, 1);
+  }
+
+  rewind(pak->open_file);
+  fwrite(content.buf, 1, content.len, pak->open_file);
+  free(content.buf);
+  fflush(pak->open_file);
+
+  /* Stale rows here would look like a rank being stuck in an event */
+  long const len = ftell(pak->open_file);
+  YAC_ASSERT_F(
+    len >= 0, "could not determine the size of '%s': %s",
+    pak->open_file_path, strerror(errno));
+  int const rc = ftruncate(fileno(pak->open_file), (off_t)len);
+  YAC_ASSERT_F(
+    rc == 0, "could not truncate '%s': %s",
+    pak->open_file_path, strerror(errno));
+}
+
+/** Append a finished event and make it visible. */
+static void write_trace_row_instant(
+  struct yac_pak * pak, yac_pak_trace_entry_t const * entry) {
+
+  YAC_ASSERT(
+    pak->trace_file,
+    "no open trace file (only write mode \"instant\" has one)");
+  write_trace_row(pak->trace_file, pak, entry, 0);
+  fflush(pak->trace_file);
+}
+
+/**
+ * Rename an open file to the current component name. The descriptor keeps
+ * pointing at the same file.
+ *
+ * \param[in]     pak    YAC PAK object
+ * \param[in,out] path   Path of the file, updated to the new name
+ * \param[in]     suffix File name suffix, e.g. ".csv"
+ */
+static void rename_open_file(
+  struct yac_pak const * pak, char ** path, char const * suffix) {
+
+  char * new_path = build_output_path_per_rank(pak, suffix, pak->rank);
+
+  YAC_ASSERT_F(
+    rename(*path, new_path) == 0, "could not rename '%s' to '%s': %s",
+    *path, new_path, strerror(errno));
+  free(*path);
+  *path = new_path;
+}
+
+/**
+ * Take the component name from the first event that carries one.
+ *
+ * Later events may name a different component (a rank can serve several);
+ * only the first one names the files. The component of an individual event
+ * is always in its own "component" column.
+ *
+ * In write mode "instant" the files were created before any component was
+ * defined, they still carry the placeholder name and are renamed here.
+ */
+static void set_component_name(
+  struct yac_pak * pak, char const * component) {
+
+  if (pak->component_name) return;
+  /* setup events (yac_init, yac_enddef, ...) carry no component name */
+  if (!component) return;
+  YAC_ASSERT(component[0] != '\0', "empty component name is not supported");
+
+  pak->component_name = xstrdup(component);
+
+  /* only write mode "instant" has files open here and only those still
+   * carry the placeholder name */
+  if (!pak->trace_file) return;
+
+  rename_open_file(pak, &pak->trace_file_path, ".csv");
+  rename_open_file(pak, &pak->open_file_path, ".open");
+}
+
 static void release_open_event(struct yac_pak * pak, size_t handle) {
   pak->pending_events[handle].in_use = 0;
 }
@@ -347,6 +670,14 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   pak->output_dir = NULL;
   pak->trace_stride = 1;
   pak->trace_flush_time = 1;
+  pak->trace_is_writer = 0;
+  pak->trace_verbose = 0;
+
+  pak->trace_write_mode = YAC_PAK_TRACE_WRITE_AT_FINALIZE;
+  pak->trace_file       = NULL;
+  pak->open_file        = NULL;
+  pak->trace_file_path  = NULL;
+  pak->open_file_path   = NULL;
 
   pak->pending_events   = NULL;
   pak->pending_capacity = 0;
@@ -365,6 +696,8 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   pak->trace_flush_time =
     yac_getenv_bool(YAC_PAK_TRACE_FLUSH_TIME_ENV, 1, pak->comm);
+  pak->trace_verbose =
+    yac_getenv_bool(YAC_PAK_TRACE_VERBOSE_ENV, 0, pak->comm);
 
   // 0 means "no coupling events" (setup-phase events are still
   // recorded if YAC_PAK_TRACE_SETUP=1); 1 = PUT/GET/AGET, 2 = + nested regions.
@@ -385,13 +718,25 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   pak->trace_stride =
     yac_getenv_int(YAC_PAK_TRACE_STRIDE_ENV, 1, 1, pak->comm);
+  pak->trace_is_writer =
+    (pak->rank == 0) || (pak->trace_stride <= 1) ||
+    (pak->rank % pak->trace_stride == 0);
+
+  pak->trace_write_mode = get_trace_write_mode(pak->comm);
+
+  /* write mode "instant" does not need an event buffer */
   pak->finished_capacity =
-    capacity > 0
-      ? (size_t)capacity
-      : (size_t)yac_getenv_int(
-          YAC_PAK_TRACE_CAPACITY_ENV, 4096, 1, pak->comm);
+    (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT)
+      ? 0
+      : (capacity > 0
+           ? (size_t)capacity
+           : (size_t)yac_getenv_int(
+               YAC_PAK_TRACE_CAPACITY_ENV, YAC_PAK_TRACE_CAPACITY_DEFAULT,
+               YAC_PAK_TRACE_CAPACITY_MIN, pak->comm));
   pak->finished_events =
-    xcalloc(pak->finished_capacity, sizeof(*pak->finished_events));
+    (pak->finished_capacity > 0)
+      ? xcalloc(pak->finished_capacity, sizeof(*pak->finished_events))
+      : NULL;
 
   {
     struct timespec ts;
@@ -399,6 +744,36 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
     pak->trace_init_wtime = MPI_Wtime();
     pak->trace_init_epoch = (double)ts.tv_sec + ts.tv_nsec * 1e-9;
   }
+
+  /* Write mode "instant" writes while the run is going, so its files have to
+   * exist from the start. The component name is only known once the first
+   * event carries one, so they start out under the placeholder name and are
+   * renamed later (see set_component_name). */
+  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
+      pak->trace_is_writer) {
+
+    pak->trace_file_path = build_output_path_per_rank(pak, ".csv", pak->rank);
+    pak->trace_file = fopen(pak->trace_file_path, "w");
+    YAC_ASSERT_F(
+      pak->trace_file, "could not open '%s': %s",
+      pak->trace_file_path, strerror(errno));
+    yac_pak_str_t header = {0};
+    append_trace_header(&header, pak, -1.0);
+    fwrite(header.buf, 1, header.len, pak->trace_file);
+    free(header.buf);
+    fflush(pak->trace_file);
+
+    pak->open_file_path = build_output_path_per_rank(pak, ".open", pak->rank);
+    pak->open_file = fopen(pak->open_file_path, "w");
+    YAC_ASSERT_F(
+      pak->open_file, "could not open '%s': %s",
+      pak->open_file_path, strerror(errno));
+    rewrite_open_file(pak);
+  }
+
+  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
+      (pak->rank == 0))
+    write_metadata_json_file(pak, -1.0);
 
   return pak;
 }
@@ -415,6 +790,21 @@ void yac_pak_delete(struct yac_pak * pak) {
     if (yac_getenv_bool("YAC_PAK_TRACE_AUTOFLUSH", 1, pak->comm)) {
       if (pak->finished_count > 0)
         yac_pak_flush_trace(pak);
+    }
+
+    if (pak->trace_file) {
+      fclose(pak->trace_file);
+      pak->trace_file = NULL;
+      if (pak->trace_verbose && (pak->rank == 0))
+        fprintf(stderr,
+          "[%s] YAC PAK: per-rank traces written to %s/*.csv\n",
+          get_component_name_from_traces(pak),
+          pak->output_dir ? pak->output_dir : ".");
+    }
+    if (pak->open_file) {
+      fclose(pak->open_file);
+      pak->open_file = NULL;
+      remove(pak->open_file_path);
     }
   }
 
@@ -437,6 +827,8 @@ void yac_pak_delete(struct yac_pak * pak) {
   free(pak->component_name);
   free(pak->output_dir);
   free(pak->config_output_path);
+  free(pak->trace_file_path);
+  free(pak->open_file_path);
   free(pak);
 }
 
@@ -457,6 +849,10 @@ int yac_pak_region_trace_is_enabled(
   // region events are coupling events: gated by the coupling-level
   // threshold (`level` is the event category, not the nesting depth).
   if (!pak || !pak->trace_enabled) return 0;
+  // in write mode "instant" a rank that does not write records nothing, so
+  // instrumenting it would be pointless (matches yac_pak_trace_start_ex)
+  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
+      !pak->trace_is_writer) return 0;
   return (int)level <= pak->trace_level;
 }
 
@@ -477,18 +873,35 @@ int yac_pak_trace_record(struct yac_pak * pak,
                          double tstart, double tend) {
   if (!pak) return -1;
   if (!pak->trace_enabled || !pak->setup_trace_enabled) return -1;
-  if (!pak->component_name && component && component[0] != '\0')
-    pak->component_name = yac_string_dup(component);
-  size_t const idx = get_finished_event_idx(pak);
-  pak->finished_events[idx].info.field     = yac_string_dup(field);
-  pak->finished_events[idx].info.component = yac_string_dup(component);
-  pak->finished_events[idx].info.type      = type;
-  pak->finished_events[idx].info.grid      = yac_string_dup(grid);
-  pak->finished_events[idx].info.put_idx   = -1;
-  pak->finished_events[idx].info.datetime  = NULL;
-  pak->finished_events[idx].info.action    = -1;
-  pak->finished_events[idx].tstart         = tstart;
-  pak->finished_events[idx].tend           = tend;
+  set_component_name(pak, component);
+
+  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) {
+    if (pak->trace_is_writer) {
+      yac_pak_trace_entry_t const entry =
+        {.info = {.field     = (char *)field,
+                  .component = (char *)component,
+                  .type      = type,
+                  .grid      = (char *)grid,
+                  .put_idx   = -1,
+                  .datetime  = NULL,
+                  .action    = -1},
+         .tstart = tstart,
+         .tend   = tend};
+      write_trace_row_instant(pak, &entry);
+    }
+  } else {
+    size_t const idx = get_finished_event_idx(pak);
+    pak->finished_events[idx].info.field     = yac_string_dup(field);
+    pak->finished_events[idx].info.component = yac_string_dup(component);
+    pak->finished_events[idx].info.type      = type;
+    pak->finished_events[idx].info.grid      = yac_string_dup(grid);
+    pak->finished_events[idx].info.put_idx   = -1;
+    pak->finished_events[idx].info.datetime  = NULL;
+    pak->finished_events[idx].info.action    = -1;
+    pak->finished_events[idx].tstart         = tstart;
+    pak->finished_events[idx].tend           = tend;
+  }
+
   return 0;
 }
 
@@ -507,8 +920,11 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   } else if (!yac_pak_region_trace_is_enabled(pak, level)) {
     return -1;
   }
-  if (!pak->component_name && component && component[0] != '\0')
-    pak->component_name = yac_string_dup(component);
+  set_component_name(pak, component);
+
+  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
+      !pak->trace_is_writer) return -1;
+
   size_t const event_idx = get_open_event_idx(pak);
   pak->pending_events[event_idx].info.field     = yac_string_dup(field);
   pak->pending_events[event_idx].info.component = yac_string_dup(component);
@@ -520,21 +936,43 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   pak->pending_events[event_idx].level          = level;
   pak->pending_events[event_idx].tstart         = MPI_Wtime();
   pak->pending_events[event_idx].in_use         = 1;
+
+  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT)
+    rewrite_open_file(pak);
+
   return (int)event_idx;
 }
 
 int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
   if (!pak) return -1;
+  if (handle < 0) return -1;
   if ((size_t)handle >= pak->pending_capacity) return -1;
   if (!pak->pending_events[handle].in_use) return -1;
   double const tend = MPI_Wtime();
-  size_t const idx = get_finished_event_idx(pak);
-  pak->finished_events[idx].info   = pak->pending_events[handle].info;
-  pak->finished_events[idx].tstart = pak->pending_events[handle].tstart;
-  pak->finished_events[idx].tend   = tend;
+
+  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) {
+    yac_pak_trace_entry_t const entry =
+      {.info   = pak->pending_events[handle].info,
+       .tstart = pak->pending_events[handle].tstart,
+       .tend   = tend};
+    write_trace_row_instant(pak, &entry);
+    free(pak->pending_events[handle].info.field);
+    free(pak->pending_events[handle].info.component);
+    free(pak->pending_events[handle].info.grid);
+    free(pak->pending_events[handle].info.datetime);
+  } else {
+    size_t const idx = get_finished_event_idx(pak);
+    pak->finished_events[idx].info   = pak->pending_events[handle].info;
+    pak->finished_events[idx].tstart = pak->pending_events[handle].tstart;
+    pak->finished_events[idx].tend   = tend;
+  }
 
   pak->pending_events[handle].info = (yac_pak_event_info_t){0};
   release_open_event(pak, (size_t)handle);
+
+  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT)
+    rewrite_open_file(pak);
+
   return 0;
 }
 
@@ -544,130 +982,41 @@ int yac_pak_flush_trace(struct yac_pak * pak) {
   if (pak->finished_count == 0) return 0;
 
   {
-    int const should_write =
-      (pak->rank == 0) || (pak->trace_stride <= 1) ||
-      (pak->rank % pak->trace_stride == 0);
+    int const should_write = pak->trace_is_writer;
     double rank0_flush_dur = -1.0;
 
     if (should_write) {
       double const t_flush_start = MPI_Wtime();
-      size_t buf_cap = 0;
-      for (size_t i = 0; i < pak->finished_count; ++i) {
-        char const * f  = pak->finished_events[i].info.field
-                            ? pak->finished_events[i].info.field  : "";
-        char const * c  = pak->finished_events[i].info.component
-                            ? pak->finished_events[i].info.component : "";
-        char const * r  =
-          yac_pak_event_type_to_str(
-            pak->finished_events[i].info.type);
-        char const * g  = pak->finished_events[i].info.grid
-                            ? pak->finished_events[i].info.grid   : "";
-        char const * dt = pak->finished_events[i].info.datetime
-                            ? pak->finished_events[i].info.datetime : "";
-        double const dur =
-          pak->finished_events[i].tend - pak->finished_events[i].tstart;
-        buf_cap += (size_t)snprintf(NULL, 0,
-          "%d\t%s\t%s\t%s\t%s\t%d\t%s\t%d\t%.9f\t%.9f\t%.9f\n",
-          pak->rank, f, c, g, r,
-          pak->finished_events[i].info.put_idx,
-          dt, pak->finished_events[i].info.action,
-          pak->finished_events[i].tstart, pak->finished_events[i].tend,
-          dur) + 1;
-      }
-      char * row_buf = (buf_cap > 0) ? xmalloc(buf_cap) : NULL;
-      size_t row_buf_len = 0;
-      char * p = row_buf;
-      for (size_t i = 0; i < pak->finished_count; ++i) {
-        char const * f  = pak->finished_events[i].info.field
-                            ? pak->finished_events[i].info.field  : "";
-        char const * c  = pak->finished_events[i].info.component
-                            ? pak->finished_events[i].info.component : "";
-        char const * r  =
-          yac_pak_event_type_to_str(
-            pak->finished_events[i].info.type);
-        char const * g  = pak->finished_events[i].info.grid
-                            ? pak->finished_events[i].info.grid   : "";
-        char const * dt = pak->finished_events[i].info.datetime
-                            ? pak->finished_events[i].info.datetime : "";
-        double const dur =
-          pak->finished_events[i].tend - pak->finished_events[i].tstart;
-        int const n = snprintf(p, buf_cap - row_buf_len,
-          "%d\t%s\t%s\t%s\t%s\t%d\t%s\t%d\t%.9f\t%.9f\t%.9f\n",
-          pak->rank, f, c, g, r,
-          pak->finished_events[i].info.put_idx,
-          dt, pak->finished_events[i].info.action,
-          pak->finished_events[i].tstart, pak->finished_events[i].tend,
-          dur);
-        YAC_ASSERT_F(n >= 0, "snprintf failed (n=%d)", n);
-        p += n;
-        row_buf_len += (size_t)n;
-      }
+      yac_pak_str_t rows = {0};
+      for (size_t i = 0; i < pak->finished_count; ++i)
+        append_trace_row(&rows, pak, &pak->finished_events[i], 0);
       double const flush_dur = MPI_Wtime() - t_flush_start;
       if (pak->rank == 0) rank0_flush_dur = flush_dur;
 
       char * filepath =
         build_output_path_per_rank(pak, ".csv", pak->rank);
-      YAC_ASSERT_F(
-        filepath, "failed to build output path for rank %d", pak->rank);
       FILE * file_out = fopen(filepath, "w");
       YAC_ASSERT_F(
         file_out, "could not open '%s': %s", filepath,  strerror(errno));
-      if (pak->rank == 0) {
-        char const * comp = get_component_name_from_traces(pak);
+      if (pak->trace_verbose && (pak->rank == 0))
         fprintf(stderr,
-          "[%s] YAC PAK: Writing per-rank traces"
-          " to %s/*.csv\n",
-          comp, pak->output_dir ? pak->output_dir : ".");
-      }
-      fprintf(file_out,
-        "# yac_pak_version=v" YAC_PAK_VERSION_STRING "\n");
-      fprintf(file_out, "# wtime_ref=%.9f\n", pak->trace_init_wtime);
-      fprintf(file_out, "# epoch_ref=%.9f\n", pak->trace_init_epoch);
-      if (pak->trace_flush_time)
-        fprintf(file_out, "# flush_duration_s=%.6f\n", flush_dur);
-      fprintf(file_out, "# trace_stride=%d\n", pak->trace_stride);
-      fprintf(file_out,
-        "rank\tfield\tcomponent\tgrid\ttype"
-        "\tput_idx\tdatetime\taction"
-        "\ttstart\ttend\tduration\n");
-      if (row_buf && row_buf_len > 0)
-        fwrite(row_buf, 1, row_buf_len, file_out);
+          "[%s] YAC PAK: Writing per-rank traces to %s/*.csv\n",
+          get_component_name_from_traces(pak),
+          pak->output_dir ? pak->output_dir : ".");
+
+      yac_pak_str_t header = {0};
+      append_trace_header(&header, pak, flush_dur);
+      fwrite(header.buf, 1, header.len, file_out);
+      if (rows.len > 0) fwrite(rows.buf, 1, rows.len, file_out);
       fclose(file_out);
+      free(header.buf);
+      free(rows.buf);
       free(filepath);
-      free(row_buf);
     }
 
     /* metadata JSON by rank 0 */
-    if (pak->rank == 0 && pak->output_dir) {
-      char meta_path[532];
-      int const n = snprintf(meta_path, sizeof(meta_path),
-        "%s/trace_metadata.json", pak->output_dir);
-      YAC_ASSERT_F(
-        n >= 0 && (size_t)n < sizeof(meta_path),
-        "metadata path truncated (n=%d)", n);
-      FILE * mf = fopen(meta_path, "w");
-      YAC_ASSERT_F(
-        mf, "could not open '%s': %s", meta_path,  strerror(errno));
-      char const * yac_ver = "v" YAC_VERSION;
-      char const * yac_pak_ver = "v" YAC_PAK_VERSION_STRING;
-      fprintf(mf,
-        "{\n"
-        "  \"yac_pak_version\": \"%s\",\n"
-        "  \"yac_version\": \"%s\",\n"
-        "  \"mpi_size\": %d,\n"
-        "  \"trace_stride\": %d,\n"
-        "  \"init_epoch_sec\": %.9f,\n"
-        "  \"wtime_ref_rank0\": %.9f",
-        yac_pak_ver, yac_ver,
-        pak->size, pak->trace_stride,
-        pak->trace_init_epoch, pak->trace_init_wtime);
-      if (pak->trace_flush_time && rank0_flush_dur >= 0.0)
-        fprintf(mf,
-          ",\n  \"flush_duration_s_rank0\": %.6f",
-          rank0_flush_dur);
-      fprintf(mf, "\n}\n");
-      fclose(mf);
-    }
+    if (pak->rank == 0 && pak->output_dir)
+      write_metadata_json_file(pak, rank0_flush_dur);
   }
 
   for (size_t i = 0; i < pak->finished_count; ++i) {

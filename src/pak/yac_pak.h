@@ -35,8 +35,8 @@
 /** YAC PAK version; independent of the YAC library version. */
 #define YAC_PAK_VERSION_MAJOR  0
 #define YAC_PAK_VERSION_MINOR  1
-#define YAC_PAK_VERSION_PATCH  1
-#define YAC_PAK_VERSION_STRING "0.1.1"
+#define YAC_PAK_VERSION_PATCH  2
+#define YAC_PAK_VERSION_STRING "0.1.2"
 
 /** Opaque handle for a YAC PAK instance. */
 struct yac_pak;
@@ -172,6 +172,8 @@ int yac_pak_report(struct yac_pak * pak, FILE * out);
  * - \c YAC_PAK_TRACE_FLUSH_TIME=0|1: Include flush_duration_s in trace metadata (default: 1)
  * - \c YAC_PAK_TRACE_AUTOFLUSH=0|1: Automatically flush traces at finalize (default: 1)
  * - \c YAC_PAK_TRACE_CONFIG=0|1: Store coupling configuration in trace (default: 0) (requires \c YAC_PAK_TRACE=1)
+ * - \c YAC_PAK_TRACE_WRITE_MODE=at_finalize|instant: When event rows are written (default: at_finalize). \c instant writes each event as it ends and lists the events in progress in `<component>_r<rank>.open`.
+ * - \c YAC_PAK_TRACE_VERBOSE=0|1: Print progress messages (trace directory, files written) to stderr (default: 0)
  *
  * \par Output Format
  *
@@ -268,7 +270,7 @@ int yac_pak_flush_trace(struct yac_pak * pak);
  *                      \p level <= YAC_PAK_TRACE_LEVEL. Ignored for
  *                      setup-phase event types (INIT, DEF_COMP, SYNC_DEF,
  *                      ENDDEF, FINALIZE; gated by YAC_PAK_TRACE_SETUP).
- * \returns Event handle (>= 0) on success, -1 if disabled or on error
+ * \return Event handle (>= 0) on success, -1 if disabled or on error
  *
  * \note Setup traces require YAC_PAK_TRACE=1 and YAC_PAK_TRACE_SETUP=1
  * \note Coupling traces require YAC_PAK_TRACE=1 and
@@ -294,8 +296,8 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
  * \param[in] pak   YAC PAK object (returns 0 if NULL)
  * \param[in] level Event category (see \ref yac_pak_trace_level_t), e.g.
  *                  \ref YAC_PAK_TRACE_LEVEL_REGIONS
- * \returns Non-zero if a \ref yac_pak_trace_start_ex call with the same
- *          \p level would be recorded, 0 otherwise
+ * \return Non-zero if a \ref yac_pak_trace_start_ex call with the same
+ *         \p level would be recorded, 0 otherwise
  */
 int yac_pak_region_trace_is_enabled(
   struct yac_pak const * pak, yac_pak_trace_level_t level);

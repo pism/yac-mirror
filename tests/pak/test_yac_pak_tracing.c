@@ -32,6 +32,10 @@
  * 8. Level-2 tracing: a REGION event nested inside a level-1 PUT event.
  * 9. Level gating (level 1 and level 2 events)
  * 10. Level 0 (coupling off): setup events still recorded, coupling discarded.
+ * 11. YAC_PAK_TRACE_WRITE_MODE=instant
+ * 12. Write mode instant via yac_pak_trace_record.
+ * 13. YAC_PAK_TRACE_VERBOSE=1 prints progress messages to stderr.
+ * 14. YAC_PAK_TRACE_WRITE_MODE=instant with YAC_PAK_TRACE_STRIDE.
  */
 
 static int utest_check_csv_rank_column(char const *path, int expected_rank) {
@@ -575,6 +579,283 @@ static void utest_level0_coupling_off(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
+/* Test 11: YAC_PAK_TRACE_WRITE_MODE=instant, keep a
+ *          .open file with the events in progress */
+static void utest_write_mode_instant(int rank) {
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "instant", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_instant_traces", 1);
+
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+  if (rank == 0) {
+    for (int r = 0; r < 4; r++) {
+      char path[128];
+      snprintf(path, sizeof(path),
+        "tracing_instant_traces/yac_pak_unknown_r%d.csv", r);
+      if (!yac_file_exists(path))
+        PUT_ERR("  FAIL: instant: trace file not created by yac_pak_new");
+      snprintf(path, sizeof(path),
+        "tracing_instant_traces/yac_pak_unknown_r%d.open", r);
+      if (!yac_file_exists(path))
+        PUT_ERR("  FAIL: instant: .open file not created by yac_pak_new");
+    }
+  }
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  int h = yac_pak_trace_start_ex(pak,
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_GET, -1, NULL, 0,
+    YAC_PAK_TRACE_LEVEL_COUPLING);
+  if (h < 0) { INC_ERR; }
+
+  /* while the event runs it is listed in .open, absent from the CSV */
+  MPI_Barrier(MPI_COMM_WORLD);
+  if (rank == 0) {
+    for (int r = 0; r < 4; r++) {
+      char csv[128], open[128];
+      snprintf(csv, sizeof(csv), "tracing_instant_traces/tcomp_r%d.csv", r);
+      snprintf(open, sizeof(open), "tracing_instant_traces/tcomp_r%d.open", r);
+      if (!yac_file_exists(csv) || !yac_file_exists(open)) {
+        PUT_ERR("  FAIL: instant: files not renamed to the component name");
+        continue;
+      }
+      if (utest_count_data_lines(csv) != 0)
+        PUT_ERR("  FAIL: instant: unfinished event already in the CSV");
+      if (utest_count_data_lines(open) != 1)
+        PUT_ERR("  FAIL: instant: event in progress not listed in .open");
+      if (utest_csv_has_type(open, "GET") != 1)
+        PUT_ERR("  FAIL: instant: .open does not name the stuck operation");
+    }
+  }
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
+
+  /* once it ends it is in the CSV, without any flush and gone from .open */
+  MPI_Barrier(MPI_COMM_WORLD);
+  if (rank == 0) {
+    if (utest_count_data_lines("tracing_instant_traces/tcomp_r0.csv") != 1)
+      PUT_ERR("  FAIL: instant: finished event not written immediately");
+    if (utest_count_data_lines("tracing_instant_traces/tcomp_r0.open") != 0)
+      PUT_ERR("  FAIL: instant: finished event still listed in .open");
+  }
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (yac_pak_flush_trace(pak) != 0)
+    PUT_ERR("  FAIL: instant: flush_trace reported an error");
+
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const *csv = "tracing_instant_traces/tcomp_r0.csv";
+    if (utest_count_data_lines(csv) != 1)
+      PUT_ERR("  FAIL: instant: event rows changed by flush/delete");
+    if (yac_file_exists("tracing_instant_traces/tcomp_r0.open"))
+      PUT_ERR("  FAIL: instant: .open file not removed on clean shutdown");
+    if (!yac_file_exists("tracing_instant_traces/trace_metadata.json"))
+      PUT_ERR("  FAIL: instant: trace_metadata.json missing");
+  }
+
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory("tracing_instant_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+}
+
+/* Test 12: write mode "instant" also covers yac_pak_trace_record, which
+ *          records an already-finished event (used for yac_init) */
+static void utest_write_mode_instant_record(int rank) {
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_SETUP", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "instant", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_instant_record_traces", 1);
+
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+
+  if (yac_pak_trace_record(
+        pak, "yac_init", "tcomp", NULL,
+        YAC_PAK_EVENT_TYPE_INIT, 1.0, 2.0) != 0)
+    PUT_ERR("  FAIL: instant record: trace_record reported an error");
+
+  /* the row is on disk without any flush and the files carry the
+   * component name that trace_record supplied */
+  MPI_Barrier(MPI_COMM_WORLD);
+  if (rank == 0) {
+    char const *csv = "tracing_instant_record_traces/tcomp_r0.csv";
+    if (!yac_file_exists(csv)) {
+      PUT_ERR("  FAIL: instant record: files not renamed by trace_record");
+    } else {
+      if (utest_count_data_lines(csv) != 1)
+        PUT_ERR("  FAIL: instant record: event not written immediately");
+      if (utest_csv_has_type(csv, "INIT") != 1)
+        PUT_ERR("  FAIL: instant record: INIT event missing");
+    }
+  }
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  yac_pak_delete(pak);
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory("tracing_instant_record_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+}
+
+/* Test 13: YAC_PAK_TRACE_VERBOSE=1 prints the progress messages to stderr
+ *          and leaves the trace itself unchanged */
+static void utest_verbose(int rank) {
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_VERBOSE", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_verbose_traces", 1);
+
+  /* capture stderr on rank 0 (only rank that reports it) */
+  int saved_stderr = -1;
+  if (rank == 0) {
+    fflush(stderr);
+    saved_stderr = dup(fileno(stderr));
+    if (!freopen("tracing_verbose_stderr.txt", "w", stderr))
+      PUT_ERR("  FAIL: verbose: could not redirect stderr");
+  }
+
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+
+  int h = yac_pak_trace_start_ex(pak,
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
+    YAC_PAK_TRACE_LEVEL_COUPLING);
+  if (h < 0) { INC_ERR; }
+  else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
+
+  yac_pak_flush_trace(pak);
+  yac_pak_delete(pak);
+
+  if (rank == 0) {
+    fflush(stderr);
+    dup2(saved_stderr, fileno(stderr));
+    close(saved_stderr);
+  }
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    if (yac_file_contains(
+          "tracing_verbose_stderr.txt", "YAC PAK trace: writing to") != 1)
+      PUT_ERR("  FAIL: verbose: trace directory message missing");
+    if (yac_file_contains(
+          "tracing_verbose_stderr.txt", "Writing per-rank traces") != 1)
+      PUT_ERR("  FAIL: verbose: flush message missing");
+    /* the trace itself is unaffected by the flag */
+    if (utest_count_data_lines("tracing_verbose_traces/tcomp_r0.csv") != 1)
+      PUT_ERR("  FAIL: verbose: event row missing");
+    remove("tracing_verbose_stderr.txt");
+  }
+
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory("tracing_verbose_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  /* The closing message only exists in write mode "instant", where the
+   * trace file is closed at the end instead of being written at flush */
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_VERBOSE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "instant", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_verbose_instant_traces", 1);
+
+  if (rank == 0) {
+    fflush(stderr);
+    saved_stderr = dup(fileno(stderr));
+    if (!freopen("tracing_verbose_instant_stderr.txt", "w", stderr))
+      PUT_ERR("  FAIL: verbose: could not redirect stderr");
+  }
+
+  pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  h = yac_pak_trace_start_ex(pak,
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
+    YAC_PAK_TRACE_LEVEL_COUPLING);
+  if (h < 0) { INC_ERR; }
+  else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
+  yac_pak_delete(pak);
+
+  if (rank == 0) {
+    fflush(stderr);
+    dup2(saved_stderr, fileno(stderr));
+    close(saved_stderr);
+  }
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    if (yac_file_contains(
+          "tracing_verbose_instant_stderr.txt",
+          "per-rank traces written") != 1)
+      PUT_ERR("  FAIL: verbose: closing message missing in instant mode");
+    remove("tracing_verbose_instant_stderr.txt");
+  }
+
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory("tracing_verbose_instant_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+}
+
+/* Test 14: YAC_PAK_TRACE_WRITE_MODE=instant with YAC_PAK_TRACE_STRIDE,
+            a rank that does not write records nothing at all */
+static void utest_write_mode_instant_stride(int rank) {
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "2", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "instant", 1);
+  setenv("YAC_PAK_TRACE_STRIDE", "2", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_instant_stride_traces", 1);
+
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+
+  int const is_writer = (rank % 2 == 0);
+
+  if ((yac_pak_region_trace_is_enabled(
+         pak, YAC_PAK_TRACE_LEVEL_REGIONS) != 0) != is_writer)
+    PUT_ERR("  FAIL: instant+stride: wrong region tracing state for rank");
+
+  int h = yac_pak_trace_start_ex(pak,
+    "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
+    YAC_PAK_TRACE_LEVEL_COUPLING);
+  if (is_writer) {
+    if (h < 0) { PUT_ERR("  FAIL: instant+stride: writer refused an event"); }
+    else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
+  } else {
+    if (h >= 0)
+      PUT_ERR("  FAIL: instant+stride: non-writer accepted an event");
+    /* stopping a refused event must stay harmless */
+    if (yac_pak_trace_stop(pak, h) != -1)
+      PUT_ERR("  FAIL: instant+stride: trace_stop of a refused event");
+  }
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    for (int r = 0; r < 4; r++) {
+      char csv[128], open[128];
+      snprintf(csv, sizeof(csv),
+        "tracing_instant_stride_traces/tcomp_r%d.csv", r);
+      snprintf(open, sizeof(open),
+        "tracing_instant_stride_traces/tcomp_r%d.open", r);
+      if (r % 2 == 0) {
+        if (!yac_file_exists(csv)) {
+          PUT_ERR("  FAIL: instant+stride: writer has no trace file");
+        } else if (utest_count_data_lines(csv) != 1) {
+          PUT_ERR("  FAIL: instant+stride: writer row missing");
+        }
+      } else {
+        if (yac_file_exists(csv) || yac_file_exists(open))
+          PUT_ERR("  FAIL: instant+stride: non-writer wrote a file");
+      }
+    }
+  }
+
+  yac_pak_delete(pak);
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory("tracing_instant_stride_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -598,6 +879,10 @@ int main(void) {
   utest_level2_nested(rank);
   utest_level_filtering(rank);
   utest_level0_coupling_off(rank);
+  utest_write_mode_instant(rank);
+  utest_write_mode_instant_record(rank);
+  utest_verbose(rank);
+  utest_write_mode_instant_stride(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;
