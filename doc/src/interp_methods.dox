@@ -654,12 +654,18 @@ interpreted as degrees by default. An explicit unit suffix (`deg`, `d`,
   </li>
   </ul>
 </li>
+<li>Minimum number of source points per target point (default: `n_min: 1`)
+
+  Valid range: 1 <= n_min
+
+  A target point is only interpolated if at least `n_min` source points were
+  found within its search distance. This can be used to avoid stencils that
+  are based on very few source points in regions with a low source point
+  density.
+</li>
 </ul>
 
 \section dnn_remarks Remarks
-
-Target points for which no source points are found within the search
-distance will not be interpolated by this method.
 
 This method is particularly useful when:
 - The number of source points within a region varies significantly

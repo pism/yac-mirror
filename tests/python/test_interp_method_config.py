@@ -41,6 +41,14 @@ cfg_n_min.set_param_int("n_min", 4)
 n_min = cfg_n_min.get_param_int("n_min")
 assert n_min == 4, f"set/get int: expected n_min==4, got {n_min}"
 
+# Test set/get int (dnn.n_min)
+cfg_dnn_n_min = InterpMethodConfig("dnn")
+n_min = cfg_dnn_n_min.get_param_int("n_min")
+assert n_min == 1, f"default dnn n_min: expected 1, got {n_min}"
+cfg_dnn_n_min.set_param_int("n_min", 3)
+n_min = cfg_dnn_n_min.get_param_int("n_min")
+assert n_min == 3, f"set/get int: expected n_min==3, got {n_min}"
+
 # Test set/get string (nnn.weighted)
 cfg3 = InterpMethodConfig("nnn")
 cfg3.set_param_str("weighted", "gauss_weighted")

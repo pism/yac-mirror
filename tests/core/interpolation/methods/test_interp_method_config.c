@@ -548,12 +548,27 @@ yac_interp_method_delete(stack);
     if (strcmp(yac_param_get_name(root), "dnn") != 0)
       PUT_ERR("dnn root param name should be 'dnn'");
 
-    // must have 4 subparams: weighted, gauss_scale, rbf_scale, search_distance
+    // must have 5 subparams: weighted, n_min, gauss_scale, rbf_scale,
+    // search_distance
+    enum {REF_NUM_SUBPARAMS = 5};
     size_t count = 0;
     if (yac_param_get_sub_count(root, &count) != 0)
       PUT_ERR("dnn get_sub_count failed");
-    if (count != 4)
-      PUT_ERR("dnn root should have 4 subparams");
+    if (count != REF_NUM_SUBPARAMS)
+      PUT_ERR("dnn root should have 5 subparams");
+
+    // n_min defaults to YAC_INTERP_DNN_N_MIN_DEFAULT
+    struct yac_param *n_min_param = NULL;
+    if (yac_param_get_sub_by_name(root, "n_min", &n_min_param) != 0
+        || !n_min_param)
+      PUT_ERR("dnn missing 'n_min' subparam");
+    int n_min_val = -1;
+    if (yac_param_get_scalar_int(n_min_param, &n_min_val) != 0)
+      PUT_ERR("dnn failed to read 'n_min' value");
+    if (n_min_val != YAC_INTERP_DNN_N_MIN_DEFAULT)
+      PUT_ERR("dnn default 'n_min' value is wrong");
+    if (yac_param_is_default(n_min_param) != 1)
+      PUT_ERR("dnn 'n_min' should be at default");
 
     // weighted defaults to YAC_INTERP_DNN_WEIGHT_DEFAULT (DIST)
     struct yac_param *weighted_param = NULL;

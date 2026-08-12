@@ -43,6 +43,10 @@ enum yac_interp_dnn_search_distance_type {
 #define YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED_DEFAULT (0.0)
 #define YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA_DEFAULT (1.0)
 
+// by default a single source point within the search distance is sufficient
+// to interpolate a target point
+#define YAC_INTERP_DNN_N_MIN_DEFAULT (1)
+
 // Cell area is the default search distance type, because there is no fixed
 // search distance that works well for all cases. The cell area-based search distance adapts to
 // the local grid resolution.
@@ -71,6 +75,11 @@ struct yac_interp_method_dnn_config {
   //! weighting type
   enum yac_interp_dnn_weight_type type;
   struct yac_interp_method_dnn_config_search_distance * search_distance;
+  //! minimum number of source points that have to be found within the
+  //! search distance in order to interpolate a target point
+  //! (valid range: [1;INT_MAX]; optional, has to be initialised with
+  //!  YAC_INTERP_DNN_N_MIN_DEFAULT if the default is to be used)
+  int n_min;
   //! scale factor for Gauss weighting
   double gauss_scale;
   //! scale factor for RBF weighting
@@ -92,8 +101,9 @@ struct yac_interp_method_dnn_config {
  * @param[in] config configuration for the interpolation method
  * @return interpolation method
  *
- * @remarks Target points for which no source points are found within
- *          the search distance will not be interpolated by this method.
+ * @remarks Target points for which less than `n_min` (default: 1) source
+ *          points are found within the search distance will not be interpolated
+ *          by this method.
  * @remarks When using YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA, the target field
  *          location must be YAC_LOC_CELL.
  */

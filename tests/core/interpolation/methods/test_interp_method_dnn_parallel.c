@@ -206,6 +206,7 @@ int main (void) {
          &(struct yac_interp_method_dnn_config_search_distance){
            .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
            .search_distance = {.fixed = 1.3 * YAC_RAD}},
+       .n_min = YAC_INTERP_DNN_N_MIN_DEFAULT,
        .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
        .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT},
       // Fixed search distance, DIST weighting
@@ -214,6 +215,7 @@ int main (void) {
          &(struct yac_interp_method_dnn_config_search_distance){
            .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
            .search_distance = {.fixed = 1.3 * YAC_RAD}},
+       .n_min = YAC_INTERP_DNN_N_MIN_DEFAULT,
        .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
        .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT},
       // Fixed search distance, GAUSS weighting
@@ -222,6 +224,7 @@ int main (void) {
          &(struct yac_interp_method_dnn_config_search_distance){
            .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
            .search_distance = {.fixed = 1.3 * YAC_RAD}},
+       .n_min = YAC_INTERP_DNN_N_MIN_DEFAULT,
        .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
        .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT},
       // Smaller fixed search distance (0.4 degrees in radians)
@@ -230,6 +233,7 @@ int main (void) {
          &(struct yac_interp_method_dnn_config_search_distance){
            .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
            .search_distance = {.fixed = 0.4 * YAC_RAD}},
+       .n_min = YAC_INTERP_DNN_N_MIN_DEFAULT,
        .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
        .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT},
       // Very smaller fixed search distance (0.1 degrees in radians)
@@ -238,6 +242,7 @@ int main (void) {
          &(struct yac_interp_method_dnn_config_search_distance){
            .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
            .search_distance = {.fixed = 0.4 * YAC_RAD}},
+       .n_min = YAC_INTERP_DNN_N_MIN_DEFAULT,
        .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
        .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT},
       // Cell area search distance with scale 1.0
@@ -246,6 +251,7 @@ int main (void) {
          &(struct yac_interp_method_dnn_config_search_distance){
            .type = YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA,
            .search_distance = {.scale = 1.0}},
+       .n_min = YAC_INTERP_DNN_N_MIN_DEFAULT,
        .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
        .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT},
       // Cell area search distance with larger scale
@@ -254,6 +260,7 @@ int main (void) {
          &(struct yac_interp_method_dnn_config_search_distance){
            .type = YAC_INTERP_DNN_SEARCH_DISTANCE_CELL_AREA,
            .search_distance = {.scale = 2.0}},
+       .n_min = YAC_INTERP_DNN_N_MIN_DEFAULT,
        .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
        .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT},
       // RBF weighting with fixed search distance
@@ -262,6 +269,25 @@ int main (void) {
          &(struct yac_interp_method_dnn_config_search_distance){
            .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
            .search_distance = {.fixed = 1.3 * YAC_RAD}},
+       .n_min = YAC_INTERP_DNN_N_MIN_DEFAULT,
+       .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
+       .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT},
+      // Fixed search distance with a minimum number of 3 source points
+      {.type = YAC_INTERP_DNN_WEIGHT_AVG,
+       .search_distance =
+         &(struct yac_interp_method_dnn_config_search_distance){
+           .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+           .search_distance = {.fixed = 1.3 * YAC_RAD}},
+       .n_min = 3,
+       .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
+       .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT},
+      // Fixed search distance with a minimum number of 5 source points
+      {.type = YAC_INTERP_DNN_WEIGHT_DIST,
+       .search_distance =
+         &(struct yac_interp_method_dnn_config_search_distance){
+           .type = YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
+           .search_distance = {.fixed = 1.3 * YAC_RAD}},
+       .n_min = 5,
        .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
        .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT}
     };
@@ -732,11 +758,15 @@ static void utest_compute_reference_result(
       break;
   }
 
+  // determine the minimum number of source points that have to be found
+  // within the search distance in order to interpolate a target point
+  size_t n_min = (size_t)dnn_config.n_min;
+
   // compute reference tgt results
   size_t src_offset = 0;
   for (size_t k = 0; k < tgt_size_x * tgt_size_y; ++k) {
 
-    if (num_src_per_tgt[k] > 0) {
+    if (num_src_per_tgt[k] >= n_min) {
       size_t * curr_src_points = &src_points[src_offset];
       ref_tgt_results[k] =
         compute_result(

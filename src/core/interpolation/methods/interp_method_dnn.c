@@ -7,6 +7,7 @@
 #include "config.h"
 #endif
 
+#include <limits.h>
 #include <string.h>
 #include <float.h>
 
@@ -17,6 +18,7 @@
 #include "parameter/param_distance.h"
 #include "parameter/param_enum.h"
 #include "parameter/param_dble.h"
+#include "parameter/param_int.h"
 #include "parameter/param_internal.h"
 #include "parameter/param_oneof.h"
 #include "parameter/param_struct.h"
@@ -44,6 +46,7 @@ struct interp_method_dnn {
     double fixed;
     double scale;
   } search_distance;
+  size_t n_min;
   double scale;
 };
 
@@ -187,7 +190,7 @@ static size_t do_search_dnn(struct interp_method * method,
   free(bnd_circles);
 
   // process results of yac_interp_grid_do_dnn_search_src
-  // * determine which target points have source points
+  // * determine which target points have enough (>= n_min) source points
   // * compute maximum number of source points per target
   // * compute prefix sums for src_points offsets
   // * compute total number of weights needed
@@ -196,11 +199,14 @@ static size_t do_search_dnn(struct interp_method * method,
   int * fail_flag = xmalloc(count * sizeof(*fail_flag));
   size_t max_src_per_tgt = 0;
   size_t * src_offsets = xmalloc(count * sizeof(*src_offsets));
+  size_t src_offset = 0;
   size_t total_weights = 0;
+  size_t n_min = method_dnn->n_min;
   for (size_t i = 0; i < count; ++i) {
-    src_offsets[i] = total_weights;
+    src_offsets[i] = src_offset;
     size_t curr_num_src_per_tgt = num_src_per_tgt[i];
-    if (curr_num_src_per_tgt == 0) {
+    src_offset += curr_num_src_per_tgt;
+    if (curr_num_src_per_tgt < n_min) {
       fail_flag[i] = 1;
     } else {
       fail_flag[i] = 0;
@@ -303,8 +309,13 @@ struct interp_method * yac_interp_method_dnn_new(
   YAC_ASSERT(
     config.search_distance != NULL, "search_distance config is NULL")
 
+  YAC_ASSERT_F(
+    config.n_min >= 1,
+    "unsupported value for n_min (%d), has to be >= 1", config.n_min)
+
   method->vtable = &interp_method_dnn_vtable;
   method->search_distance_type = config.search_distance->type;
+  method->n_min = (size_t)config.n_min;
 
   switch (config.search_distance->type) {
     YAC_UNREACHABLE_DEFAULT("unsupported search distance type");
@@ -427,7 +438,9 @@ static int config_dnn_compare(
   CHECK_ENUM(config.type);
   // 2. Search distance type (fixed or cell-area scaled)
   CHECK_ENUM(config.search_distance->type);
-  // 3. Compare search distance value (fixed or scale, with tolerance)
+  // 3. Minimum number of source points required per target point
+  CHECK_INT(config.n_min);
+  // 4. Compare search distance value (fixed or scale, with tolerance)
   switch (a->config.search_distance->type) {
     YAC_UNREACHABLE_DEFAULT(
       "invalid distance-nearest-neighbour search distance type");
@@ -438,7 +451,7 @@ static int config_dnn_compare(
       CHECK_ANGLE(config.search_distance->search_distance.scale);
       break;
   }
-  // 4. Compare scale parameter for GAUSS/RBF types
+  // 5. Compare scale parameter for GAUSS/RBF types
   switch (a->config.type) {
     YAC_UNREACHABLE_DEFAULT(
       "invalid distance-nearest-neighbour search distance type");
@@ -599,6 +612,8 @@ static struct yac_param *config_dnn_get_param(
   enum {
     WEIGHTED_HAS_DEFAULT = 1,
     WEIGHTED_IS_DEFINED = 1,
+    N_MIN_HAS_DEFAULT = 1,
+    N_MIN_IS_DEFINED = 1,
     GAUSS_SCALE_HAS_DEFAULT = 1,
     GAUSS_SCALE_IS_DEFINED = 1,
     RBF_SCALE_HAS_DEFAULT = 1,
@@ -621,6 +636,17 @@ static struct yac_param *config_dnn_get_param(
       YAC_INTERP_DNN_WEIGHT_DEFAULT,
       dnn_weighted_enum_table, dnn_weighted_enum_table_size,
       WEIGHTED_HAS_DEFAULT, WEIGHTED_IS_DEFINED);
+
+  int const n_min_min = 1;
+  int const n_min_max = INT_MAX;
+
+  struct yac_param *n_min_param =
+    yac_param_int_new(
+      "n_min",
+      &config_dnn->config.n_min,
+      YAC_INTERP_DNN_N_MIN_DEFAULT,
+      n_min_min, n_min_max,
+      N_MIN_HAS_DEFAULT, N_MIN_IS_DEFINED);
 
   double const gauss_scale_min = -DBL_MAX;
   double const gauss_scale_max = DBL_MAX;
@@ -662,6 +688,7 @@ static struct yac_param *config_dnn_get_param(
 
   struct yac_param *root_param_array[] = {
     weighted_param,
+    n_min_param,
     gauss_scale_param,
     rbf_scale_param,
     search_distance_param,
@@ -687,6 +714,7 @@ struct yac_interp_method_config *yac_interp_method_config_default_dnn_new(void) 
   config_dnn->config = (struct yac_interp_method_dnn_config){
     .type = YAC_INTERP_DNN_WEIGHT_DEFAULT,
     .search_distance = NULL,
+    .n_min = YAC_INTERP_DNN_N_MIN_DEFAULT,
     .gauss_scale = YAC_INTERP_DNN_GAUSS_SCALE_DEFAULT,
     .rbf_scale = YAC_INTERP_DNN_RBF_SCALE_DEFAULT,
   };
