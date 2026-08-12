@@ -55,6 +55,7 @@ struct interp_method_nnn {
   struct interp_method_vtable * vtable;
   yac_interp_compute_weights_func compute_weights;
   size_t n;
+  size_t n_min;
   double max_search_distance;
   double scale;
 };
@@ -91,12 +92,14 @@ static size_t do_search_nnn (struct interp_method * method,
     interp_grid, tgt_points, count, tgt_coords);
 
   size_t n = method_nnn->n;
+  size_t n_min = method_nnn->n_min;
 
   size_t * size_t_buffer = xmalloc((2 * n + 1) * count * sizeof(*size_t_buffer));
   size_t * src_points = size_t_buffer;
   size_t * src_points_reorder = size_t_buffer + n * count;
   size_t * reorder_idx = size_t_buffer + 2 * n * count;
   int * fail_flag = xmalloc(count * sizeof(*fail_flag));
+  size_t * num_src_per_tgt = xmalloc(count * sizeof(*num_src_per_tgt));
 
   // search for the n nearest source points
   yac_interp_grid_do_nnn_search_src(
@@ -104,25 +107,37 @@ static size_t do_search_nnn (struct interp_method * method,
     method_nnn->max_search_distance);
 
   size_t result_count = 0;
+  size_t total_num_weights = 0;
 
-  // check for which cells the search was successful
+  // count the number of source points found for each target point
+  // (the search returns the found source points at the beginning of the
+  //  result buffer of each target point and fills up the remaining entries
+  //  with SIZE_MAX)
+  // the search is considered to be successful, if at least n_min source
+  // points were found
   for (size_t i = 0, k = 0; i < count; ++i) {
-    int flag = 0;
-    for (size_t j = 0; j < n; ++j, ++k) flag |= src_points[k] == SIZE_MAX;
-    result_count += !(size_t)(fail_flag[i] = flag);
+    size_t curr_num_src = 0;
+    for (size_t j = 0; j < n; ++j, ++k)
+      if (src_points[k] != SIZE_MAX) ++curr_num_src;
+    num_src_per_tgt[i] = curr_num_src;
+    int flag = curr_num_src < n_min;
+    fail_flag[i] = flag;
+    if (!flag) {
+      ++result_count;
+      total_num_weights += curr_num_src;
+    }
     reorder_idx[i] = i;
   }
 
   // sort target points, for which the search was successful to the beginning of
   // the array
-  for (size_t i = 0; i < count; ++i) reorder_idx[i] = i;
   yac_quicksort_index_int_size_t(fail_flag, count, reorder_idx);
   free(fail_flag);
 
   yac_interp_compute_weights_func compute_weights =
     method_nnn->compute_weights;
   double scale = method_nnn->scale;
-  double * w = xmalloc(n * result_count * sizeof(*w));
+  double * w = xmalloc(total_num_weights * sizeof(*w));
   size_t * num_weights_per_tgt =
     xmalloc(result_count * sizeof(*num_weights_per_tgt));
   yac_coordinate_pointer src_coord_buffer = xmalloc(n * sizeof(*src_coord_buffer));
@@ -130,20 +145,25 @@ static size_t do_search_nnn (struct interp_method * method,
     yac_interp_grid_get_src_field_coords(interp_grid, 0);
 
   // compute the weights
-  for (size_t i = 0; i < result_count; ++i) {
+  for (size_t i = 0, weight_offset = 0; i < result_count; ++i) {
     size_t curr_reorder_idx = reorder_idx[i];
-    for (size_t j = 0; j < n; ++j) {
+    size_t curr_num_src = num_src_per_tgt[curr_reorder_idx];
+    for (size_t j = 0; j < curr_num_src; ++j) {
       size_t curr_src_point = src_points[curr_reorder_idx * n + j];
       memcpy(src_coord_buffer[j], src_field_coordinates[curr_src_point],
              3 * sizeof(double));
-      src_points_reorder[i * n + j] = curr_src_point;
+      src_points_reorder[weight_offset + j] = curr_src_point;
     }
 
     compute_weights(
       tgt_coords[curr_reorder_idx],
-      (yac_const_coordinate_pointer)src_coord_buffer, n, w + i * n, scale);
-    num_weights_per_tgt[i] = n;
+      (yac_const_coordinate_pointer)src_coord_buffer, curr_num_src,
+      w + weight_offset, scale);
+    num_weights_per_tgt[i] = curr_num_src;
+    weight_offset += curr_num_src;
   }
+
+  free(num_src_per_tgt);
 
   // move the non-interpolated target points to the end
   for (size_t i = 0; i < count; ++i) src_points[reorder_idx[i]] = i;
@@ -154,7 +174,7 @@ static size_t do_search_nnn (struct interp_method * method,
 
   struct remote_point * srcs =
     yac_interp_grid_get_src_remote_points(
-      interp_grid, 0, src_points_reorder, result_count * n);
+      interp_grid, 0, src_points_reorder, total_num_weights);
 
   struct remote_points tgts = {
     .data =
@@ -312,6 +332,14 @@ static size_t do_search_zero(struct interp_method * method,
   return count;
 }
 
+// resolves the configured minimum number of source points
+// (a value of 0 is interpreted as "use n")
+// (the validity of n_min is checked in yac_interp_method_nnn_new)
+static inline size_t get_nnn_n_min(struct yac_interp_method_nnn_config config) {
+
+  return (config.n_min <= 0)?config.n:(size_t)config.n_min;
+}
+
 struct interp_method * yac_interp_method_nnn_new(
   struct yac_interp_method_nnn_config config) {
 
@@ -320,6 +348,11 @@ struct interp_method * yac_interp_method_nnn_new(
     (config.max_search_distance <= M_PI),
     "unsupported value for max_search_distance (%lf), has to be in [0.0,PI]",
     config.max_search_distance)
+
+  YAC_ASSERT_F(
+    (config.n_min >= 0) && ((size_t)config.n_min <= config.n),
+    "unsupported value for n_min (%d), has to be in [0,n] (n: %zu)",
+    config.n_min, config.n)
 
   if (config.type == YAC_INTERP_NNN_ZERO) {
 
@@ -352,6 +385,7 @@ struct interp_method * yac_interp_method_nnn_new(
 
   method->max_search_distance = max_search_distance;
   method->n = config.n;
+  method->n_min = get_nnn_n_min(config);
 
   switch (config.type) {
     YAC_UNREACHABLE_DEFAULT("invalid n-nearest-neighbour weight type")
@@ -430,6 +464,12 @@ static int config_nnn_compare(
   DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(nnn)
   // Compare number of neighbors
   CHECK_INT(config.n);
+  // Compare minimum number of neighbors (n_min == 0 is equivalent to n_min == n)
+  {
+    size_t a_n_min = get_nnn_n_min(a->config);
+    size_t b_n_min = get_nnn_n_min(b->config);
+    if (a_n_min != b_n_min) return (a_n_min > b_n_min) - (a_n_min < b_n_min);
+  }
   // Compare max_search_distance with tolerance
   CHECK_ANGLE(config.max_search_distance);
   // Compare weighting type
@@ -484,6 +524,24 @@ static struct yac_param *config_nnn_get_n_param(
     "n",
     (int *)&config_nnn->config.n, n_default,
     n_min, n_max, N_HAS_DEFAULT, N_IS_DEFINED);
+}
+
+static struct yac_param *config_nnn_get_n_min_param(
+  struct yac_interp_method_config_nnn *config_nnn, int n_min_default) {
+
+  enum {
+    N_MIN_HAS_DEFAULT = 1,
+    N_MIN_IS_DEFINED = 1,
+  };
+
+  // a value of 0 is interpreted as "use the value of n"
+  int const n_min_min = 0;
+  int const n_min_max = INT_MAX;
+
+  return yac_param_int_new(
+    "n_min",
+    &config_nnn->config.n_min, n_min_default,
+    n_min_min, n_min_max, N_MIN_HAS_DEFAULT, N_MIN_IS_DEFINED);
 }
 
 static struct yac_param *config_nnn_get_max_search_distance_param(
@@ -554,6 +612,9 @@ static struct yac_param *config_nnn_get_param(
   struct yac_param *n_param =
     config_nnn_get_n_param(config_nnn, YAC_INTERP_NNN_N_DEFAULT);
 
+  struct yac_param *n_min_param =
+    config_nnn_get_n_min_param(config_nnn, YAC_INTERP_NNN_N_MIN_DEFAULT);
+
   struct yac_param *max_search_distance_param =
     config_nnn_get_max_search_distance_param(
       config_nnn, YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT);
@@ -566,6 +627,7 @@ static struct yac_param *config_nnn_get_param(
   struct yac_param *root_param_array[] = {
     weighted_param,
     n_param,
+    n_min_param,
     max_search_distance_param,
     gauss_scale_param
   };
@@ -605,6 +667,9 @@ static struct yac_param *config_rbf_get_param(
   struct yac_param *n_param =
     config_nnn_get_n_param(config_nnn, YAC_INTERP_RBF_N_DEFAULT);
 
+  struct yac_param *n_min_param =
+    config_nnn_get_n_min_param(config_nnn, YAC_INTERP_RBF_N_MIN_DEFAULT);
+
   struct yac_param *max_search_distance_param =
     config_nnn_get_max_search_distance_param(
       config_nnn, YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT);
@@ -624,6 +689,7 @@ static struct yac_param *config_rbf_get_param(
 
   struct yac_param *root_param_array[] = {
     n_param,
+    n_min_param,
     max_search_distance_param,
     rbf_scale_param,
     rbf_kernel_param,
@@ -654,6 +720,7 @@ struct yac_interp_method_config *yac_interp_method_config_default_nnn_new(void) 
   config_nnn->config = (struct yac_interp_method_nnn_config){
     .type = YAC_INTERP_NNN_WEIGHTED_DEFAULT,
     .n = YAC_INTERP_NNN_N_DEFAULT,
+    .n_min = YAC_INTERP_NNN_N_MIN_DEFAULT,
     .max_search_distance = YAC_INTERP_NNN_MAX_SEARCH_DISTANCE_DEFAULT,
     .data = {.gauss_scale = YAC_INTERP_NNN_GAUSS_SCALE_DEFAULT},
   };
@@ -668,6 +735,7 @@ struct yac_interp_method_config *yac_interp_method_config_default_rbf_new(void) 
   config_nnn->config = (struct yac_interp_method_nnn_config){
     .type = YAC_INTERP_NNN_RBF,
     .n = YAC_INTERP_RBF_N_DEFAULT,
+    .n_min = YAC_INTERP_RBF_N_MIN_DEFAULT,
     .max_search_distance = YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT,
     .data = {.rbf_scale = YAC_INTERP_RBF_SCALE_DEFAULT},
   };

@@ -530,9 +530,23 @@ interpreted as degrees by default. An explicit unit suffix (`deg`, `d`,
 
   A distance of 0.0 results in an unlimited search distance.
 
-  If there are less than the specified number of source points within the
-  maximum search distance, then the respective target point will not be
-  interpolated by this method.
+  If there are less than `n_min` source points within the maximum search
+  distance, then the respective target point will not be interpolated by
+  this method.
+</li>
+<li>Minimum number of source points per target point
+  (default: `n_min: 0`)
+
+  Valid range: 0 <= n_min <= n
+
+  A value of 0 is interpreted as `n_min: n`.
+
+  This option is only relevant in combination with a limited
+  `max_search_distance`. It allows the interpolation of target points for
+  which less than `n` source points were found within the maximum search
+  distance. As long as at least `n_min` source points were found, the target
+  point is interpolated using all source points that were found (the size of
+  the resulting stencil may therefore differ between target points).
 </li>
 </ul>
 
@@ -741,9 +755,23 @@ the selected radial basis functions.
 
   A distance of 0.0 results in an unlimited search distance.
 
-  If there are less than the specified number of source points within the
-  maximum search distance, then the respective target point will not be
-  interpolated by this method.
+  If there are less than `n_min` source points within the maximum search
+  distance, then the respective target point will not be interpolated by
+  this method.
+</li>
+<li>Minimum number of source points per target point
+  (default: `n_min: 0`)
+
+  Valid range: 0 <= n_min <= n
+
+  A value of 0 is interpreted as `n_min: n`.
+
+  This option is only relevant in combination with a limited
+  `max_search_distance`. It allows the interpolation of target points for
+  which less than `n` source points were found within the maximum search
+  distance. As long as at least `n_min` source points were found, the target
+  point is interpolated using all source points that were found (the size of
+  the resulting stencil may therefore differ between target points).
 </li>
 </ul>
 

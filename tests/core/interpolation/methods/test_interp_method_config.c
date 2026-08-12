@@ -6,7 +6,9 @@
 
 #include "interpolation/methods/interp_method_config.h"
 #include "interpolation/methods/interp_method_dnn.h"
+#include "interpolation/methods/interp_method_nnn.h"
 #include "tests.h"
+#include "test_expect_abort.h"
 #include "parameter/param.h"
 #include "geometry.h"
 
@@ -357,17 +359,22 @@ int main(void) {
     if (!name || strcmp(name, "rbf") != 0)
       PUT_ERR("rbf get_param root name should be 'rbf'");
 
-    // should have 4 subparams: n, max_search_distance, rbf_scale, rbf_kernel
+    // should have 5 subparams: n, n_min, max_search_distance, rbf_scale,
+    // rbf_kernel
+    enum {REF_NUM_SUBPARAMS = 5};
     size_t count = 0;
     if (yac_param_get_sub_count(param, &count) != 0)
       PUT_ERR("rbf get_param get_sub_count failed");
-    if (count != 4)
-      PUT_ERR("rbf get_param should have 4 subparams");
+    if (count != REF_NUM_SUBPARAMS)
+      PUT_ERR("rbf get_param should have 5 subparams");
 
     struct yac_param *sub = NULL;
     if (yac_param_get_sub_by_name(param, "n", &sub) != 0
         || !sub)
       PUT_ERR("rbf get_param missing 'n' subparam");
+    if (yac_param_get_sub_by_name(param, "n_min", &sub) != 0
+        || !sub)
+      PUT_ERR("rbf get_param missing 'n_min' subparam");
     if (yac_param_get_sub_by_name(
             param, "max_search_distance", &sub) != 0 || !sub)
       PUT_ERR("rbf get_param missing 'max_search_distance' subparam");
@@ -381,6 +388,48 @@ int main(void) {
     // all at defaults → is_default should be true
     if (yac_param_is_default(param) != 1)
       PUT_ERR("rbf get_param should report all-default");
+    yac_interp_method_config_delete(config);
+  }
+
+  { // NNN n_min handling
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("nnn");
+    if (!config) PUT_ERR("nnn_create failed");
+
+    // n_min defaults to 0, which is interpreted as "use n"
+    if (yac_interp_method_config_get_param_int(config, "n_min") !=
+        YAC_INTERP_NNN_N_MIN_DEFAULT)
+      PUT_ERR("nnn default 'n_min' value is wrong");
+
+    yac_interp_method_config_set_param_int(config, "n", 4);
+    yac_interp_method_config_set_param_int(config, "n_min", 2);
+    if (yac_interp_method_config_get_param_int(config, "n_min") != 2)
+      PUT_ERR("failed to set nnn 'n_min' parameter");
+
+    // n_min == 0 and n_min == n are equivalent
+    struct yac_interp_method_config *config_default_n_min =
+      yac_interp_method_config_default_from_name_new("nnn");
+    struct yac_interp_method_config *config_explicit_n_min =
+      yac_interp_method_config_default_from_name_new("nnn");
+    yac_interp_method_config_set_param_int(config_default_n_min, "n", 4);
+    yac_interp_method_config_set_param_int(config_explicit_n_min, "n", 4);
+    yac_interp_method_config_set_param_int(config_explicit_n_min, "n_min", 4);
+    if (yac_interp_method_config_compare(
+          config_default_n_min, config_explicit_n_min) != 0)
+      PUT_ERR("n_min == 0 and n_min == n should compare as equal");
+    if (yac_interp_method_config_compare(config, config_explicit_n_min) == 0)
+      PUT_ERR("compare should detect different n_min");
+    yac_interp_method_config_delete(config_explicit_n_min);
+    yac_interp_method_config_delete(config_default_n_min);
+
+    // n_min > n is invalid
+    yac_interp_method_config_set_param_int(config, "n_min", 5);
+    int test_failed;
+    YAC_TEST_EXPECT_ABORT_SERIAL(
+      test_failed, YAC_TEST_ABORT_EXPECTED, "unsupported value for n_min",
+      yac_interp_method_config_generate(config));
+    if (test_failed) PUT_ERR("n_min > n should abort");
+
     yac_interp_method_config_delete(config);
   }
 

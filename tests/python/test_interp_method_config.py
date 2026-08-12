@@ -32,6 +32,15 @@ cfg2.set_param_dble("max_search_distance", 0.5)
 d = cfg2.get_param_dble("max_search_distance")
 assert d == 0.5, f"set/get dble: expected 0.5, got {d}"
 
+# Test set/get int (nnn.n_min; defaults to 0, which is interpreted as n)
+cfg_n_min = InterpMethodConfig("nnn")
+n_min = cfg_n_min.get_param_int("n_min")
+assert n_min == 0, f"default n_min: expected 0, got {n_min}"
+cfg_n_min.set_param_int("n", 8)
+cfg_n_min.set_param_int("n_min", 4)
+n_min = cfg_n_min.get_param_int("n_min")
+assert n_min == 4, f"set/get int: expected n_min==4, got {n_min}"
+
 # Test set/get string (nnn.weighted)
 cfg3 = InterpMethodConfig("nnn")
 cfg3.set_param_str("weighted", "gauss_weighted")
