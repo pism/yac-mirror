@@ -335,9 +335,9 @@ static size_t do_search_zero(struct interp_method * method,
 // resolves the configured minimum number of source points
 // (a value of 0 is interpreted as "use n")
 // (the validity of n_min is checked in yac_interp_method_nnn_new)
-static inline size_t get_nnn_n_min(struct yac_interp_method_nnn_config config) {
+static inline int get_nnn_n_min(struct yac_interp_method_nnn_config config) {
 
-  return (config.n_min <= 0)?config.n:(size_t)config.n_min;
+  return (config.n_min <= 0)?config.n:config.n_min;
 }
 
 struct interp_method * yac_interp_method_nnn_new(
@@ -350,8 +350,11 @@ struct interp_method * yac_interp_method_nnn_new(
     config.max_search_distance)
 
   YAC_ASSERT_F(
-    (config.n_min >= 0) && ((size_t)config.n_min <= config.n),
-    "unsupported value for n_min (%d), has to be in [0,n] (n: %zu)",
+    config.n >= 1, "unsupported value for n (%d), has to be >= 1", config.n)
+
+  YAC_ASSERT_F(
+    (config.n_min >= 0) && (config.n_min <= config.n),
+    "unsupported value for n_min (%d), has to be in [0,n] (n: %d)",
     config.n_min, config.n)
 
   if (config.type == YAC_INTERP_NNN_ZERO) {
@@ -384,8 +387,8 @@ struct interp_method * yac_interp_method_nnn_new(
   method->vtable = &interp_method_nnn_vtable;
 
   method->max_search_distance = max_search_distance;
-  method->n = config.n;
-  method->n_min = get_nnn_n_min(config);
+  method->n = (size_t)config.n;
+  method->n_min = (size_t)get_nnn_n_min(config);
 
   switch (config.type) {
     YAC_UNREACHABLE_DEFAULT("invalid n-nearest-neighbour weight type")
@@ -466,8 +469,8 @@ static int config_nnn_compare(
   CHECK_INT(config.n);
   // Compare minimum number of neighbors (n_min == 0 is equivalent to n_min == n)
   {
-    size_t a_n_min = get_nnn_n_min(a->config);
-    size_t b_n_min = get_nnn_n_min(b->config);
+    int a_n_min = get_nnn_n_min(a->config);
+    int b_n_min = get_nnn_n_min(b->config);
     if (a_n_min != b_n_min) return (a_n_min > b_n_min) - (a_n_min < b_n_min);
   }
   // Compare max_search_distance with tolerance
@@ -522,7 +525,7 @@ static struct yac_param *config_nnn_get_n_param(
 
   return yac_param_int_new(
     "n",
-    (int *)&config_nnn->config.n, n_default,
+    &config_nnn->config.n, n_default,
     n_min, n_max, N_HAS_DEFAULT, N_IS_DEFINED);
 }
 

@@ -34,7 +34,8 @@ enum yac_interp_nnn_weight_type {
 struct yac_interp_method_nnn_config {
   enum yac_interp_nnn_weight_type type;
   //! number of source points searched for each target point
-  size_t n;
+  //! (valid range: [1;INT_MAX])
+  int n;
   //! minimum number of source points that have to be found within
   //! max_search_distance in order to interpolate a target point
   //! (valid range: [0;n], where a value of 0 selects n; optional, has to be
