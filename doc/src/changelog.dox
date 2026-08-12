@@ -55,6 +55,8 @@ Copy-paste sections below if needed.
   - Fixes merging of two edges on the same circle of latitude (cells whose
     boundary consists of such edges and which cover a pole were reduced to a
     degenerated cell, which was subsequently dropped)
+- Adds workaround for NVHPC Compiler (`26.0.0 - 26.5.0`)
+  ([merge request 650](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/650))
 
 \subsection develop_pak PAK Version Develop
 
