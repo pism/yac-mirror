@@ -31,6 +31,17 @@ Copy-paste sections below if needed.
   CMake and documents that Python bindings installed from a build directory keep
   using the YAC libraries in that build directory.
   ([merge request 640](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/640))
+- Adds the new optional `n_min` option to \ref interp_method_nnn,
+  \ref interp_method_rbf, and \ref interp_method_dnn. It defines the minimum
+  number of source points that have to be found for a target point in order
+  for it to be interpolated. If fewer than `n` (NNN/RBF) respectively all
+  (DNN) source points are found, but at least `n_min`, the target point is
+  now interpolated using the source points that were found instead of being
+  passed on to the next interpolation method in the stack. The option is
+  available through the coupling configuration file and the generic
+  \ref yac_interpolation_method_configs "interpolation method configuration"
+  interface.
+  ([merge request 649](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/649))
 
 \subsection develop_core Core Version Develop
 
