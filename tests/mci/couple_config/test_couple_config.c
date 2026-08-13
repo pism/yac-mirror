@@ -1526,8 +1526,9 @@ static void utest_check_couple_config_no_delete(
     ADD_INTERP(creep, -1)
     ADD_INTERP(user_callback, "compute_weights")
     ADD_INTERP(
-      user_file, "weights.nc", YAC_INTERP_FILE_MISSING_CONT,
-      YAC_INTERP_FILE_SUCCESS_STOP)
+      // a file name that does not fit into the initial scalar buffer
+      user_file, "weights_for_grid_northward_wind.nc",
+      YAC_INTERP_FILE_MISSING_CONT, YAC_INTERP_FILE_SUCCESS_STOP)
     ADD_INTERP(fixed, -1.0));
 
   DEF_INTERP_STACK(
