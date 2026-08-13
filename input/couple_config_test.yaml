@@ -192,6 +192,10 @@ coupling:
             cell_area # "cell_area" should be a map,
                       # by using it as a scalar,
                       # its default configuration (1.0) is used
+      - dnn:
+          # non-default search distance type, but with its default value
+          search_distance:
+            fixed: 0.0
       - fixed:
          user_value: -1.0
     field: grid_eastward_wind

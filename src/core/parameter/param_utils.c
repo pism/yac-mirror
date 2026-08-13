@@ -106,6 +106,24 @@ static size_t get_scalar_record_pack_size(
 }
 
 /**
+ * @brief Check whether a sub-parameter of a struct parameter has to be packed.
+ *
+ * Non-default sub-parameters always have to be packed. In addition, the single
+ * sub-parameter of a one-of parameter has to be packed even if it is at its
+ * default state: a one-of parameter is non-default as soon as an alternative
+ * other than the default one is selected, and packing the name of the selected
+ * alternative (with an empty record) is what allows the receiving side to
+ * select it as well.
+ *
+ * @retval 0 the sub-parameter does not have to be packed
+ * @retval 1 the sub-parameter has to be packed
+ */
+static int sub_requires_packing(int sub_is_default, size_t sub_count) {
+
+  return !sub_is_default || (sub_count == 1);
+}
+
+/**
  * @brief Get the size in bytes required to pack a struct parameter record.
  */
 static size_t get_struct_record_pack_size(
@@ -122,8 +140,8 @@ static size_t get_struct_record_pack_size(
     "failed to get sub-parameter count of parameter \"%s\": %s",
     yac_param_get_name(param), yac_param_get_last_error());
 
-  // For each non-default sub-parameter, we need to account for its name and
-  // its record size.
+  // For each packed sub-parameter, we need to account for its name and its
+  // record size.
   for (size_t i = 0; i < sub_count; ++i) {
 
     // Get the sub-parameter at index i.
@@ -142,9 +160,9 @@ static size_t get_struct_record_pack_size(
       "%zu of parameter \"%s\": %s",
       i, yac_param_get_name(param), yac_param_get_last_error());
 
-    // If the sub-parameter is not at its default state, we need to account for
-    // its name and its record size in the total pack size.
-    if (!sub_is_default) {
+    // If the sub-parameter has to be packed, we need to account for its name
+    // and its record size in the total pack size.
+    if (sub_requires_packing(sub_is_default, sub_count)) {
 
       // Get the name of the sub-parameter.
       char const * sub_name = yac_param_get_name(sub_param);
@@ -327,8 +345,8 @@ static void pack_param_record_struct(
     ierr == 0, routine,
     "failed to get sub-parameter count: %s", yac_param_get_last_error());
 
-  // Determine number of non-default sub-parameters to pack.
-  size_t num_custom_subs = 0;
+  // Determine number of sub-parameters to pack.
+  size_t num_packed_subs = 0;
   for (size_t i = 0; i < sub_count; ++i) {
 
     // Get the sub-parameter at index i.
@@ -345,15 +363,15 @@ static void pack_param_record_struct(
       sub_is_default >= 0, routine,
       "failed to query sub-parameter default state of parameter \"%s\": %s",
       yac_param_get_name(param), yac_param_get_last_error());
-    if (!sub_is_default) ++num_custom_subs;
+    if (sub_requires_packing(sub_is_default, sub_count)) ++num_packed_subs;
   }
 
   yac_mpi_call(
     MPI_Pack(
-      &num_custom_subs, 1, YAC_MPI_SIZE_T,
+      &num_packed_subs, 1, YAC_MPI_SIZE_T,
       buffer, buffer_size, position, comm), comm);
 
-  // Pack each non-default sub-parameter into the buffer.
+  // Pack each sub-parameter that has to be packed into the buffer.
   for (size_t i = 0; i < sub_count; ++i) {
 
     // Get the sub-parameter at index i.
@@ -371,9 +389,8 @@ static void pack_param_record_struct(
       "failed to query sub-parameter default state of parameter "
       "\"%s\": %s", yac_param_get_name(param), yac_param_get_last_error());
 
-    // If the sub-parameter is not at its default state,
-    // pack its name and record.
-    if (!sub_is_default) {
+    // If the sub-parameter has to be packed, pack its name and record.
+    if (sub_requires_packing(sub_is_default, sub_count)) {
 
       // Pack the sub-parameter name into the buffer.
       char const * sub_name = yac_param_get_name(sub_param);

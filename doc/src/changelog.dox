@@ -94,6 +94,12 @@ Copy-paste sections below if needed.
     degenerated cell, which was subsequently dropped)
 - Adds workaround for NVHPC Compiler (`26.0.0 - 26.5.0`)
   ([merge request 650](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/650))
+- Fixes the MPI serialisation of interpolation method parameters, which lost
+  the selected alternative of a one-of parameter if that alternative was at
+  its default configuration (for example a `dnn` interpolation with a `fixed`
+  search distance of `0.0`). Only the process reading the coupling
+  configuration used the selected alternative; all others fell back to the
+  default one.
 
 \subsection develop_pak PAK Version Develop
 
