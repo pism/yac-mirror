@@ -234,6 +234,91 @@ int main(void) {
     }
   }
 
+  { // read grids containing masked cells
+
+    enum {NUM_LON = 36, NUM_LAT = 18, INVALID_CELL_STRIDE = 3};
+
+    char * masked_grid_filename = "test_read_scrip_masked_parallel_c_grids.nc";
+    char * masked_mask_filename = "test_read_scrip_masked_parallel_c_masks.nc";
+    char * masked_cloud_grid_filename =
+      "test_read_scrip_masked_cloud_parallel_c_grids.nc";
+    char * masked_cloud_mask_filename =
+      "test_read_scrip_masked_cloud_parallel_c_masks.nc";
+
+    if (comm_rank == 0) {
+      write_dummy_scrip_grid_file_ext(
+        DUMMY_GRID_NAME, masked_grid_filename, masked_mask_filename, 4,
+        NUM_LON, NUM_LAT, (double[]){0.0, 360.0}, (double[]){-90.0, 90.0},
+        INVALID_CELL_STRIDE);
+      write_dummy_scrip_grid_file_ext(
+        DUMMY_GRID_NAME, masked_cloud_grid_filename,
+        masked_cloud_mask_filename, 0,
+        NUM_LON, NUM_LAT, (double[]){0.0, 360.0}, (double[]){-90.0, 90.0},
+        INVALID_CELL_STRIDE);
+    }
+    MPI_Barrier(MPI_COMM_WORLD);
+
+    int ref_num_valid = 0;
+    for (int i = 0; i < NUM_LON * NUM_LAT; ++i)
+      if (i % INVALID_CELL_STRIDE) ++ref_num_valid;
+
+    set_even_io_rank_list(MPI_COMM_WORLD);
+
+    { // grid with corners
+      struct yac_basic_grid * scrip_grid =
+        yac_read_scrip_basic_grid_parallel(
+          masked_grid_filename, masked_mask_filename, MPI_COMM_WORLD,
+          DUMMY_GRID_NAME, valid_mask_value, DUMMY_GRID_NAME,
+          0, NULL, NULL, NULL, NULL);
+
+      struct yac_basic_grid_data * grid_data =
+        yac_basic_grid_get_data(scrip_grid);
+      int local_num_valid_cells = 0;
+      for (size_t i = 0; i < grid_data->num_cells; ++i)
+        if (grid_data->core_cell_mask[i]) ++local_num_valid_cells;
+      int global_num_valid_cells;
+      MPI_Allreduce(
+        &local_num_valid_cells, &global_num_valid_cells, 1,
+        MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+      if (global_num_valid_cells != ref_num_valid)
+        PUT_ERR("wrong global number of unmasked cells");
+
+      yac_basic_grid_delete(scrip_grid);
+    }
+
+    { // grid without corners
+      struct yac_basic_grid * scrip_cloud_grid =
+        yac_read_scrip_cloud_basic_grid_parallel(
+          masked_cloud_grid_filename, masked_cloud_mask_filename,
+          MPI_COMM_WORLD, DUMMY_GRID_NAME, valid_mask_value,
+          DUMMY_GRID_NAME, NULL, NULL, NULL, NULL);
+
+      struct yac_basic_grid_data * grid_data =
+        yac_basic_grid_get_data(scrip_cloud_grid);
+      int local_num_valid_vertices = 0;
+      for (size_t i = 0; i < grid_data->num_vertices; ++i)
+        if (grid_data->core_vertex_mask[i]) ++local_num_valid_vertices;
+      int global_num_valid_vertices;
+      MPI_Allreduce(
+        &local_num_valid_vertices, &global_num_valid_vertices, 1,
+        MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+      if (global_num_valid_vertices != ref_num_valid)
+        PUT_ERR("wrong global number of unmasked vertices");
+
+      yac_basic_grid_delete(scrip_cloud_grid);
+    }
+
+    clear_yac_io_env();
+
+    MPI_Barrier(MPI_COMM_WORLD);
+    if (comm_rank == 0) {
+      unlink(masked_grid_filename);
+      unlink(masked_mask_filename);
+      unlink(masked_cloud_grid_filename);
+      unlink(masked_cloud_mask_filename);
+    }
+  }
+
 #ifndef HAVE_OASIS_FILES
   MPI_Barrier(MPI_COMM_WORLD);
   if (comm_rank == 0) {

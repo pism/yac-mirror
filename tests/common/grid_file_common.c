@@ -448,6 +448,18 @@ void write_dummy_scrip_grid_file(
   int with_corners, size_t num_lon, size_t num_lat,
   double lon_range[2], double lat_range[2]) {
 
+  write_dummy_scrip_grid_file_ext(
+    grid_name, grid_filename, mask_filename, with_corners?4:0,
+    num_lon, num_lat, lon_range, lat_range, 0);
+}
+
+void write_dummy_scrip_grid_file_ext(
+  char * grid_name, char * grid_filename, char * mask_filename,
+  size_t num_corners, size_t num_lon, size_t num_lat,
+  double lon_range[2], double lat_range[2], size_t invalid_cell_stride) {
+
+  int with_corners = num_corners > 0;
+
   { // grid file
     int ncid;
 
@@ -468,7 +480,7 @@ void write_dummy_scrip_grid_file(
 
     // define dimensions
     if (with_corners)
-      YAC_HANDLE_ERROR(nc_def_dim(ncid, crn_dim_name, 4, &dim_crn_id));
+      YAC_HANDLE_ERROR(nc_def_dim(ncid, crn_dim_name, num_corners, &dim_crn_id));
     YAC_HANDLE_ERROR(nc_def_dim(ncid, x_dim_name, num_lon, &dim_x_id));
     YAC_HANDLE_ERROR(nc_def_dim(ncid, y_dim_name, num_lat, &dim_y_id));
 
@@ -534,8 +546,8 @@ void write_dummy_scrip_grid_file(
 
     // write grid data
 
-    double cla[4][num_lat][num_lon];
-    double clo[4][num_lat][num_lon];
+    double cla[num_corners?num_corners:1][num_lat][num_lon];
+    double clo[num_corners?num_corners:1][num_lat][num_lon];
     double lat[num_lat][num_lon];
     double lon[num_lat][num_lon];
 
@@ -547,14 +559,25 @@ void write_dummy_scrip_grid_file(
         double vertex_lat[2] =
             {((lat_range[1] - lat_range[0]) * (double)j)/(double)num_lat,
             ((lat_range[1] - lat_range[0]) * (double)(j+1))/(double)num_lat};
-        cla[0][j][i] = lat_range[0] + vertex_lat[0];
-        cla[1][j][i] = lat_range[0] + vertex_lat[0];
-        cla[2][j][i] = lat_range[0] + vertex_lat[1];
-        cla[3][j][i] = lat_range[0] + vertex_lat[1];
-        clo[0][j][i] = lon_range[0] + vertex_lon[0];
-        clo[1][j][i] = lon_range[0] + vertex_lon[1];
-        clo[2][j][i] = lon_range[0] + vertex_lon[1];
-        clo[3][j][i] = lon_range[0] + vertex_lon[0];
+        if (with_corners) {
+          cla[0][j][i] = lat_range[0] + vertex_lat[0];
+          cla[1][j][i] = lat_range[0] + vertex_lat[0];
+          cla[2][j][i] = lat_range[0] + vertex_lat[1];
+          cla[3][j][i] = lat_range[0] + vertex_lat[1];
+          clo[0][j][i] = lon_range[0] + vertex_lon[0];
+          clo[1][j][i] = lon_range[0] + vertex_lon[1];
+          clo[2][j][i] = lon_range[0] + vertex_lon[1];
+          clo[3][j][i] = lon_range[0] + vertex_lon[0];
+          // split the remaining corners evenly along the edge that closes
+          // the cell (from corner 3 back to corner 0)
+          for (size_t n = 4; n < num_corners; ++n) {
+            cla[n][j][i] =
+              lat_range[0] + vertex_lat[1] +
+              ((vertex_lat[0] - vertex_lat[1]) * (double)(n - 3)) /
+              (double)(num_corners - 3);
+            clo[n][j][i] = lon_range[0] + vertex_lon[0];
+          }
+        }
         lat[j][i] = lat_range[0] + (vertex_lat[0] + vertex_lat[1]) * 0.5;
         lon[j][i] = lon_range[0] + (vertex_lon[0] + vertex_lon[1]) * 0.5;
       }
@@ -628,7 +651,10 @@ void write_dummy_scrip_grid_file(
     for (size_t i = 0; i < num_lon; ++i) {
       for (size_t j = 0; j < num_lat; ++j) {
         frc[j][i] = 1;
-        msk[j][i] = 0;
+        // mask out every invalid_cell_stride-th cell
+        msk[j][i] =
+          (invalid_cell_stride > 0) &&
+          (((i + j * num_lon) % invalid_cell_stride) == 0);
       }
     }
 

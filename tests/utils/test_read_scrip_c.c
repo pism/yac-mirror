@@ -202,6 +202,79 @@ int main(void) {
     unlink(mask_filename);
   }
 
+  { // read cloud grid containing masked cells
+
+    char * grid_filename = "test_read_scrip_masked_cloud_c_grids.nc";
+    char * mask_filename = "test_read_scrip_masked_cloud_c_masks.nc";
+    enum {NUM_LON = 36, NUM_LAT = 18, INVALID_CELL_STRIDE = 3};
+    write_dummy_scrip_grid_file_ext(
+      DUMMY_GRID_NAME, grid_filename, mask_filename, 0,
+      NUM_LON, NUM_LAT, (double[]){0.0,360.0}, (double[]){-90.0, 90.0}, 3);
+
+    size_t ref_num_valid_vertices = 0;
+    for (size_t i = 0; i < NUM_LON * NUM_LAT; ++i)
+      if (i % INVALID_CELL_STRIDE) ++ref_num_valid_vertices;
+
+    struct yac_basic_grid_data grid_data =
+      yac_read_scrip_cloud_basic_grid_data(
+        grid_filename, mask_filename, DUMMY_GRID_NAME, 0);
+
+    if (grid_data.num_vertices != NUM_LON * NUM_LAT)
+      PUT_ERR("wrong number of vertices");
+    if (grid_data.num_cells != 0)
+      PUT_ERR("wrong number of cells");
+
+    size_t num_valid_vertices = 0;
+    for (size_t i = 0; i < grid_data.num_vertices; ++i)
+      if (grid_data.core_vertex_mask[i]) ++num_valid_vertices;
+    if (num_valid_vertices != ref_num_valid_vertices)
+      PUT_ERR("wrong number of unmasked vertices");
+
+    yac_basic_grid_data_free(grid_data);
+
+    unlink(grid_filename);
+    unlink(mask_filename);
+  }
+
+  { // read grid containing masked cells and cells with more than four
+    // vertices (which cannot be represented by logically rectangular edges)
+
+    char * grid_filename = "test_read_scrip_penta_c_grids.nc";
+    char * mask_filename = "test_read_scrip_penta_c_masks.nc";
+    enum {NUM_LON = 36, NUM_LAT = 18, INVALID_CELL_STRIDE = 5};
+    write_dummy_scrip_grid_file_ext(
+      DUMMY_GRID_NAME, grid_filename, mask_filename, 5,
+      NUM_LON, NUM_LAT, (double[]){0.0,360.0}, (double[]){-90.0, 90.0},
+      INVALID_CELL_STRIDE);
+
+    size_t ref_num_valid_cells = 0;
+    for (size_t i = 0; i < NUM_LON * NUM_LAT; ++i)
+      if (i % INVALID_CELL_STRIDE) ++ref_num_valid_cells;
+
+    // use_ll is requested, but the grid has cells with more than four
+    // vertices, hence the reader has to fall back to great circle edges
+    struct yac_basic_grid * scrip_grid =
+      yac_read_scrip_basic_grid(
+        grid_filename, mask_filename, DUMMY_GRID_NAME, 0, DUMMY_GRID_NAME,
+        1, NULL, NULL, NULL, NULL);
+
+    struct yac_basic_grid_data * penta_grid_data =
+      yac_basic_grid_get_data(scrip_grid);
+    if (penta_grid_data->num_cells != NUM_LON * NUM_LAT)
+      PUT_ERR("wrong number of cells");
+
+    size_t num_valid_cells = 0;
+    for (size_t i = 0; i < penta_grid_data->num_cells; ++i)
+      if (penta_grid_data->core_cell_mask[i]) ++num_valid_cells;
+    if (num_valid_cells != ref_num_valid_cells)
+      PUT_ERR("wrong number of unmasked cells");
+
+    yac_basic_grid_delete(scrip_grid);
+
+    unlink(grid_filename);
+    unlink(mask_filename);
+  }
+
   unlink(grid_filename);
   unlink(mask_filename);
 

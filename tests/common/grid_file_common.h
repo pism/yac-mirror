@@ -41,4 +41,26 @@ void write_dummy_scrip_grid_file(
   int with_corners, size_t num_lon, size_t num_lat,
   double lon_range[2], double lat_range[2]);
 
+/**
+ * Writes a dummy SCRIP grid file and an associated mask file.
+ *
+ * @param[in] grid_name            name of the grid
+ * @param[in] grid_filename        name of the grid file to be written
+ * @param[in] mask_filename        name of the mask file to be written
+ * @param[in] num_corners          number of corners per cell (0 writes a
+ *                                 grid without corners); corners beyond the
+ *                                 four lon-lat corners are placed on the
+ *                                 edge that closes the cell
+ * @param[in] num_lon              number of longitude points
+ * @param[in] num_lat              number of latitude points
+ * @param[in] lon_range            longitude range (min, max) in degree
+ * @param[in] lat_range            latitude range (min, max) in degree
+ * @param[in] invalid_cell_stride  every invalid_cell_stride-th cell is
+ *                                 masked out (0 masks out no cell)
+ */
+void write_dummy_scrip_grid_file_ext(
+  char * grid_name, char * grid_filename, char * mask_filename,
+  size_t num_corners, size_t num_lon, size_t num_lat,
+  double lon_range[2], double lat_range[2], size_t invalid_cell_stride);
+
 #endif // GRID_FILE_COMMON_H
