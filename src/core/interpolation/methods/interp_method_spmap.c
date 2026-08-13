@@ -1922,34 +1922,6 @@ static int spmap_cell_area_config_factory(
   return 0;
 }
 
-/* Populate the SPMAP config from an external yac_interp_spmap_config.
- * Used by the three constructors. */
-static void yac_interp_method_config_spmap_init_from(
-  struct interp_method_spmap_config *config_spmap,
-  struct yac_interp_spmap_config const *ext) {
-
-  if (ext == NULL) ext = &spmap_config_default;
-
-  struct yac_spmap_scale_config const *ext_scale_config =
-    &ext->scale_config;
-
-  if (ext_scale_config->src != NULL) {
-    config_spmap->default_config.scale_config.src =
-      yac_spmap_cell_area_config_copy(ext_scale_config->src, "source");
-  }
-  if (ext_scale_config->tgt != NULL) {
-    config_spmap->default_config.scale_config.tgt =
-      yac_spmap_cell_area_config_copy(ext_scale_config->tgt, "target");
-  }
-
-  config_spmap->default_config.scale_config.type = ext_scale_config->type;
-  config_spmap->default_config.basic.spread_distance =
-    ext->basic.spread_distance;
-  config_spmap->default_config.basic.max_search_distance =
-    ext->basic.max_search_distance;
-  config_spmap->default_config.basic.weight_type = ext->basic.weight_type;
-}
-
 static void config_spmap_delete(struct yac_interp_method_config *config) {
   struct yac_interp_method_config_spmap *config_spmap =
     (struct yac_interp_method_config_spmap *)config;
@@ -2337,8 +2309,6 @@ static struct yac_interp_method_config_spmap *
 
 struct yac_interp_method_config *
   yac_interp_method_config_default_spmap_new(void) {
-  struct yac_interp_method_config_spmap *config_spmap =
-    yac_interp_method_config_spmap_new_();
-  yac_interp_method_config_spmap_init_from(&config_spmap->config_spmap, NULL);
-  return (struct yac_interp_method_config *)config_spmap;
+  return
+    (struct yac_interp_method_config *)yac_interp_method_config_spmap_new_();
 }
