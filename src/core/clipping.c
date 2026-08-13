@@ -770,12 +770,12 @@ static void circle_clipping(
               // clipping edge
               if (end_is_inside == start_is_inside) {
 
-                // if the two intersection points are basically the same point
-                if (points_are_identically(intersection[0], intersection[1])) {
+                // if the two intersection points are basically the same point,
+                // they count as a single one
+                num_edge_intersections = 1;
 
-                  num_edge_intersections = 1;
-
-                } else {
+                if (!points_are_identically(
+                       intersection[0], intersection[1])) {
 
                   // if the first intersection point is further away from the
                   // cell start edge vertex than the second one ->
@@ -809,13 +809,11 @@ static void circle_clipping(
                   sq_len_diff_vec(cell_edge_coord, intersection[1])};
 
                 // if both intersection points are nearly identical to the cell
-                // edge vertex
-                if ((distances[0] < yac_sq_angle_tol) &&
-                    (distances[1] < yac_sq_angle_tol)) {
+                // edge vertex, they are covered by that vertex
+                num_edge_intersections = 0;
 
-                  num_edge_intersections = 0;
-
-                } else {
+                if ((distances[0] >= yac_sq_angle_tol) ||
+                    (distances[1] >= yac_sq_angle_tol)) {
 
                   num_edge_intersections = 1;
 
