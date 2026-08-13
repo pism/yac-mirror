@@ -1000,11 +1000,21 @@ static int compare_interp_link_tgt_point(void const * a_, void const * b_) {
   InterpLink const * a = (InterpLink const *)a_;
   InterpLink const * b = (InterpLink const *)b_;
 
-  CHECK_SIZE_T(tgt_point);
-  CHECK_BASIC(src_point.global);
-  CHECK_DOUBLE(weight);
+  // Every source point is passed to the source-to-target mapping exactly once
+  // (each overwrite configuration removes the source points it selected from
+  // the remaining ones) and distinct source cells have distinct global ids.
+  // Hence no two links can agree on both target point and source point.
+  YAC_ASSERT_F(
+    (a->tgt_point != b->tgt_point) ||
+    (a->src_point.global != b->src_point.global),
+    "invalid interpolation link: two links agree on both target point and "
+    "source point (target point %zu, source point %"YAC_INT_FMT")",
+    a->tgt_point, a->src_point.global);
 
-  return 0;
+  CHECK_SIZE_T(tgt_point);
+
+  return (a->src_point.global < b->src_point.global) -
+         (a->src_point.global > b->src_point.global);
 }
 
 /// @brief basic routine for the computation of the interpolation weights
