@@ -28,12 +28,18 @@ coupling:
     tgt_component: comp_2
     tgt_grid: grid2
     field: field_2
-    weight_file_name: "test_instance_parallel1_weight_file_1.nc"
+    weight_file:
+      name: "test_instance_parallel1_weight_file_1.nc"
+      on_existing: keep
     <<: *time_config
+  # writes to the same weight file as field_2, but with a different
+  # on-existing behaviour
   - src_component: comp_1
     src_grid: grid1
     tgt_component: comp_2
     tgt_grid: grid2
     field: field_3
-    weight_file_name: "test_instance_parallel1_weight_file_2.nc"
+    weight_file:
+      name: "test_instance_parallel1_weight_file_1.nc"
+      on_existing: overwrite
     <<: *time_config

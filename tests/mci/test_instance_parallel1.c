@@ -515,9 +515,11 @@ int main(int argc, char** argv) {
 
       char * field_name[3] = {"field_1", "field_2", "field_3"};
 
+      // field_2 and field_3 share a weight file, but differ in their
+      // on-existing behaviour
       char * weight_file_name[3] =
         {NULL, "test_instance_parallel1_weight_file_1.nc",
-         "test_instance_parallel1_weight_file_2.nc"};
+         "test_instance_parallel1_weight_file_1.nc"};
 
       char * yaml_filename =
         strcat(
@@ -550,9 +552,11 @@ int main(int argc, char** argv) {
           if (weight_file_name[i] == NULL) continue;
           if (access(weight_file_name[i], F_OK ) == -1)
             PUT_ERR("weight file is missing\n");
-          // delete weight file if it extists
-          unlink(weight_file_name[i]);
         }
+        // delete weight files if they exist
+        // (some fields may share a weight file)
+        for (unsigned i = 0; i < 3; ++i)
+          if (weight_file_name[i] != NULL) unlink(weight_file_name[i]);
       }
 
       yac_instance_delete(instance);
