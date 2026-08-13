@@ -174,12 +174,12 @@ static void check_io_max_num_ranks_per_node(
   yac_mpi_call(MPI_Comm_free(&node_comm), comm);
 
   // remove MPI_UNDEFINED entries
+  // (io ranks on other nodes; on a single node run there are none)
   size_t num_node_io_ranks = 0;
   for (size_t i = 0; i < *num_io_ranks_; ++i) {
     if (node_ranks[i] != MPI_UNDEFINED) {
-      if (i != num_node_io_ranks)
-        node_ranks[num_node_io_ranks] = node_ranks[i];
-      ++num_node_io_ranks;
+      node_ranks[num_node_io_ranks] = node_ranks[i];
+      num_node_io_ranks++;
     }
   }
 
