@@ -244,7 +244,7 @@ CONTAINS
 
   SUBROUTINE comp2_main()
     IMPLICIT NONE
-    INTEGER :: yac_id, avg_interp, i, field_in(15)
+    INTEGER :: yac_id, avg_interp, i, field_in(16)
     CHARACTER (LEN=:), ALLOCATABLE :: config
 
     CALL yac_finit(yac_id)
@@ -310,11 +310,12 @@ CONTAINS
     field_in(8) = gen_field_spmap_yac(yac_id)
     field_in(9) = gen_field_spmap_file(yac_id)
     field_in(10) = gen_field_spmap_ext(yac_id)
-    field_in(11) = gen_field_hcsbb(yac_id)
-    field_in(12) = gen_field_user_file(yac_id)
-    field_in(13) = gen_field_user_file_opts(yac_id)
-    field_in(14) = gen_field_fixed(yac_id)
-    field_in(15) = gen_field_creep(yac_id)
+    field_in(11) = gen_field_spmap_ext_file(yac_id)
+    field_in(12) = gen_field_hcsbb(yac_id)
+    field_in(13) = gen_field_user_file(yac_id)
+    field_in(14) = gen_field_user_file_opts(yac_id)
+    field_in(15) = gen_field_fixed(yac_id)
+    field_in(16) = gen_field_creep(yac_id)
 
     CALL yac_fenddef( &
       yac_id, YAC_YAML_EMITTER_DEFAULT_F, config)
@@ -482,6 +483,27 @@ CONTAINS
     CALL yac_ffree_spmap_overwrite_config( &
       spmap_overwrite_config_ids(1))
   END FUNCTION gen_field_spmap_ext
+
+  ! overwrite configurations combined with cell areas read from file
+  FUNCTION gen_field_spmap_ext_file(yac_id)
+    INTEGER, INTENT(IN) :: yac_id
+    INTEGER :: gen_field_spmap_ext_file
+    INTEGER :: interp_stack
+    INTEGER :: spmap_overwrite_config_ids(1)
+    CALL yac_fget_spmap_overwrite_config_bnd_circle ( &
+      0.0d0, 0.0d0, 1.0d0, spmap_overwrite_config_ids(1), &
+      spread_distance = 0.5d0)
+    CALL yac_fget_interp_stack_config(interp_stack)
+    CALL yac_fadd_interp_stack_config_spmap( &
+      interp_stack, 0.0d0, 0.0d0, YAC_SPMAP_AVG, YAC_SPMAP_NONE, &
+      1.0d0, "area.nc" // c_null_char, "src_cell_area" // c_null_char, 0, &
+      1.0d0, "area.nc" // c_null_char, "tgt_cell_area" // c_null_char, 0, &
+      spmap_overwrite_config_ids = spmap_overwrite_config_ids)
+    gen_field_spmap_ext_file = &
+      gen_field(yac_id, "spmap_ext_file", interp_stack)
+    CALL yac_ffree_spmap_overwrite_config( &
+      spmap_overwrite_config_ids(1))
+  END FUNCTION gen_field_spmap_ext_file
 
   FUNCTION gen_field_hcsbb(yac_id)
     INTEGER, INTENT(IN) :: yac_id
