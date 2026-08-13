@@ -21,7 +21,7 @@ yac_add_test(NAME "test_grid2vtk" LINK yaxt::yaxt_c)
 yac_add_test(NAME "test_read_cube_csv")
 yac_add_test(NAME "test_read_icon_c")
 yac_add_test(NAME "test_read_icon")
-yac_add_test(NAME "test_read_mpiom")
+yac_add_test(NAME "test_read_mpiom" LINK tests_file_common)
 yac_add_test(
   NAME "test_read_icon_parallel"
   LINK MPI::MPI_Fortran tests_file_common test_read_icon_common

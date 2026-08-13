@@ -63,4 +63,18 @@ void write_dummy_scrip_grid_file_ext(
   size_t num_corners, size_t num_lon, size_t num_lat,
   double lon_range[2], double lat_range[2], size_t invalid_cell_stride);
 
+/**
+ * Writes a dummy MPIOM grid file.
+ *
+ * @param[in] grid_filename name of the grid file to be written
+ * @param[in] num_x         number of grid points in x-direction
+ * @param[in] num_y         number of grid points in y-direction
+ * @param[in] lon_range     longitude range (min, max) in degree
+ * @param[in] lat_range     latitude range (min, max) in degree
+ * @param[in] mask_ndims    number of dimensions of the mask variable (3 or 4)
+ */
+void write_dummy_mpiom_grid_file(
+  char * grid_filename, size_t num_x, size_t num_y,
+  double lon_range[2], double lat_range[2], int mask_ndims);
+
 #endif // GRID_FILE_COMMON_H

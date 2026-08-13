@@ -664,3 +664,90 @@ void write_dummy_scrip_grid_file_ext(
     YAC_HANDLE_ERROR(nc_close(ncid));
   }
 }
+
+void write_dummy_mpiom_grid_file(
+  char * grid_filename, size_t num_x, size_t num_y,
+  double lon_range[2], double lat_range[2], int mask_ndims) {
+
+  int ncid;
+
+  yac_nc_create(grid_filename, NC_CLOBBER, &ncid);
+
+  // define dimensions
+  int dim_x_id, dim_y_id, dim_nv_id, dim_time_id, dim_depth_id;
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "x", num_x, &dim_x_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "y", num_y, &dim_y_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "nv", 4, &dim_nv_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "time", 1, &dim_time_id));
+  YAC_HANDLE_ERROR(nc_def_dim(ncid, "depth", 1, &dim_depth_id));
+
+  int cell_dim_ids[2] = {dim_y_id, dim_x_id};
+  int bounds_dim_ids[3] = {dim_y_id, dim_x_id, dim_nv_id};
+  int mask_dim_ids[4] =
+    {dim_time_id,
+     (mask_ndims == 4)?dim_depth_id:dim_y_id,
+     (mask_ndims == 4)?dim_y_id:dim_x_id,
+     dim_x_id};
+
+  // define variables
+  int var_lon_id, var_lat_id, var_lon_bounds_id, var_lat_bounds_id, var_msk_id;
+  YAC_HANDLE_ERROR(
+    nc_def_var(ncid, "lon", NC_DOUBLE, 2, cell_dim_ids, &var_lon_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(ncid, "lat", NC_DOUBLE, 2, cell_dim_ids, &var_lat_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(
+      ncid, "lon_bounds", NC_DOUBLE, 3, bounds_dim_ids, &var_lon_bounds_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(
+      ncid, "lat_bounds", NC_DOUBLE, 3, bounds_dim_ids, &var_lat_bounds_id));
+  YAC_HANDLE_ERROR(
+    nc_def_var(ncid, "var1", NC_INT, mask_ndims, mask_dim_ids, &var_msk_id));
+
+  YAC_HANDLE_ERROR(nc_enddef(ncid));
+
+  // write grid data
+  double lon[num_y][num_x];
+  double lat[num_y][num_x];
+  double lon_bounds[num_y][num_x][4];
+  double lat_bounds[num_y][num_x][4];
+  int msk[num_y][num_x];
+
+  for (size_t j = 0; j < num_y; ++j) {
+    double vertex_lat[2] =
+      {lat_range[0] +
+         ((lat_range[1] - lat_range[0]) * (double)j) / (double)num_y,
+       lat_range[0] +
+         ((lat_range[1] - lat_range[0]) * (double)(j+1)) / (double)num_y};
+    for (size_t i = 0; i < num_x; ++i) {
+      double vertex_lon[2] =
+        {lon_range[0] +
+           ((lon_range[1] - lon_range[0]) * (double)i) / (double)num_x,
+         lon_range[0] +
+           ((lon_range[1] - lon_range[0]) * (double)(i+1)) / (double)num_x};
+      lon_bounds[j][i][0] = vertex_lon[0];
+      lon_bounds[j][i][1] = vertex_lon[1];
+      lon_bounds[j][i][2] = vertex_lon[1];
+      lon_bounds[j][i][3] = vertex_lon[0];
+      lat_bounds[j][i][0] = vertex_lat[0];
+      lat_bounds[j][i][1] = vertex_lat[0];
+      lat_bounds[j][i][2] = vertex_lat[1];
+      lat_bounds[j][i][3] = vertex_lat[1];
+      lon[j][i] = (vertex_lon[0] + vertex_lon[1]) * 0.5;
+      lat[j][i] = (vertex_lat[0] + vertex_lat[1]) * 0.5;
+      // a three dimensional mask is used directly, while a four dimensional
+      // one marks valid cells with the value one
+      msk[j][i] = (int)((i + j) & 1);
+    }
+  }
+
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_lon_id, &lon[0][0]));
+  YAC_HANDLE_ERROR(nc_put_var_double(ncid, var_lat_id, &lat[0][0]));
+  YAC_HANDLE_ERROR(
+    nc_put_var_double(ncid, var_lon_bounds_id, &lon_bounds[0][0][0]));
+  YAC_HANDLE_ERROR(
+    nc_put_var_double(ncid, var_lat_bounds_id, &lat_bounds[0][0][0]));
+  YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_msk_id, &msk[0][0]));
+
+  YAC_HANDLE_ERROR(nc_close(ncid));
+}
