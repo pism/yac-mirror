@@ -1363,7 +1363,21 @@ static int utest_check_interpolation_execute(
     yac_interpolation_execute_put(interp, src_data);
   // this should return at some point
   yac_interpolation_execute_wait(interp);
-  check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+  diff_count +=
+    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+
+  // two asynchronous exchanges without waiting in between; the second one
+  // has to wait for the exchange of the first one to be completed
+  for (int i = 0; i < 2; ++i) {
+    if (tgt_data != NULL)
+      yac_interpolation_execute_get_async(interp, tgt_data);
+    if (src_data != NULL)
+      yac_interpolation_execute_put(interp, src_data);
+  }
+  // this should return at some point
+  yac_interpolation_execute_wait(interp);
+  diff_count +=
+    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
 
   return diff_count;
 }
