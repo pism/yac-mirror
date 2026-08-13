@@ -1168,8 +1168,6 @@ static size_t do_search_creep (struct interp_method * method,
 
   if (*interpolation_complete) return 0;
 
-  char const * routine = "do_search_creep";
-
   struct interp_method_creep * creep_method =
     (struct interp_method_creep *)method;
 
@@ -1183,81 +1181,39 @@ static size_t do_search_creep (struct interp_method * method,
     "unsupported target field location "
     "(has to be YAC_LOC_CELL or YAC_LOC_CORNER)")
 
-  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
-  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
-  yac_get_comm_buffers(
-    1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
-  int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-
-  // get the distributed owners for all tgts
-  int * tgt_points_dist_owner =
-    xmalloc(count * sizeof(*tgt_points_dist_owner));
-  yac_interp_grid_determine_dist_tgt_owners(
-    interp_grid, tgt_points, count, tgt_points_dist_owner);
   yac_int * tgt_points_global_ids =
     xmalloc(count * sizeof(*tgt_points_global_ids));
   yac_interp_grid_get_tgt_global_ids(
     interp_grid, tgt_points, count, tgt_points_global_ids);
 
-  // determine which of these points are local
-  size_t local_count = 0;
-  for (size_t i = 0; i < count; ++i) {
-    if (tgt_points_dist_owner[i] == comm_rank) {
-      local_count++;
-      tgt_points_dist_owner[i] = INT_MAX;
+  // all target points handed to do_search are owned by the local process in
+  // the distributed decomposition (yac_interp_grid_get_tgt_points only
+  // returns points whose owner mask is set), hence they do not have to be
+  // relocated to their distributed owners
+  {
+    MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
+    int comm_rank;
+    yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+    int * tgt_points_dist_owner =
+      xmalloc(count * sizeof(*tgt_points_dist_owner));
+    yac_interp_grid_determine_dist_tgt_owners(
+      interp_grid, tgt_points, count, tgt_points_dist_owner);
+    for (size_t i = 0; i < count; ++i) {
+      YAC_ASSERT_F(
+        tgt_points_dist_owner[i] == comm_rank,
+        "target point %zu is owned by process %d instead of %zu",
+        tgt_points[i], tgt_points_dist_owner[i], (size_t)comm_rank);
     }
+    free(tgt_points_dist_owner);
   }
-  size_t send_count = count - local_count;
 
-  // sort target points (remote points to the start of the array)
-  yac_quicksort_index_int_size_t_yac_int(
-    tgt_points_dist_owner, count, tgt_points, tgt_points_global_ids);
-
-  // relocate tgt_points to distributed owners
-  for (size_t i = 0; i < send_count; ++i)
-    sendcounts[tgt_points_dist_owner[i]]++;
-  yac_generate_alltoallv_args(
-    1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  size_t recv_count = recvcounts[comm_size-1] + rdispls[comm_size-1];
-  yac_int * global_ids_buffer =
-    xrealloc(
-      tgt_points_global_ids,
-      (send_count + local_count + recv_count) * sizeof(*global_ids_buffer));
-  yac_int * send_global_ids = global_ids_buffer;
-  yac_int * recv_global_ids = global_ids_buffer + send_count;
-  yac_alltoallv_yac_int_p2p(
-    send_global_ids, sendcounts, sdispls+1,
-    recv_global_ids + local_count, recvcounts, rdispls, comm,
-    routine, __LINE__);
-
-  // get local ids for received global ids
-  size_t * temp_tgt_points =
-    xmalloc((local_count + recv_count) * sizeof(*temp_tgt_points));
-  memcpy(temp_tgt_points, tgt_points + send_count,
-         local_count * sizeof(*tgt_points));
-  yac_interp_grid_tgt_global_to_local(
-    interp_grid, recv_global_ids + local_count, recv_count,
-    temp_tgt_points + local_count);
-
-  // do the interpolation for the redistributed target points
-  int * interp_flag_buffer =
-    xmalloc((send_count + local_count + recv_count) *
-            sizeof(*interp_flag_buffer));
-  int * temp_interp_flag = interp_flag_buffer + send_count;
-  int * interp_flag = interp_flag_buffer;
-  memset(temp_interp_flag, 0, (local_count + recv_count) * sizeof(*temp_interp_flag));
+  // do the interpolation for all target points
+  int * interp_flag = xmalloc(count * sizeof(*interp_flag));
+  memset(interp_flag, 0, count * sizeof(*interp_flag));
   do_search_creep_2(
-    interp_grid, max_creep_distance, temp_tgt_points, global_ids_buffer + send_count,
-    local_count + recv_count, temp_interp_flag, weights);
-  free(global_ids_buffer);
-  free(temp_tgt_points);
-
-  // relocate interp_flag
-  yac_alltoallv_int_p2p(
-    temp_interp_flag + local_count, recvcounts, rdispls,
-    interp_flag, sendcounts, sdispls+1, comm, routine, __LINE__);
+    interp_grid, max_creep_distance, tgt_points, tgt_points_global_ids,
+    count, interp_flag, weights);
+  free(tgt_points_global_ids);
 
   // count number of points that can be interpolated and reorder
   // tgt_points accordingly (interpolated first)
@@ -1271,10 +1227,7 @@ static size_t do_search_creep (struct interp_method * method,
     }
   }
   yac_quicksort_index_int_size_t(interp_flag, count, tgt_points);
-  free(interp_flag_buffer);
-  free(tgt_points_dist_owner);
-
-  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+  free(interp_flag);
 
   return num_interpolated_tgt;
 }
