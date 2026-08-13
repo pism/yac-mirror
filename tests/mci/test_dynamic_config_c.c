@@ -213,6 +213,12 @@ static void utest_comp1_main(void) {
     yac_cput_(field_out, 1, data, &info, &ierror);
   }
 
+  // deliberately leave an interpolation stack configuration unfreed;
+  // yac_cfinalize has to release the remaining one on its own
+  int dangling_interp;
+  yac_cget_interp_stack_config(&dangling_interp);
+  yac_cadd_interp_stack_config_fixed(dangling_interp, -1.0);
+
   yac_cfinalize();
 }
 
