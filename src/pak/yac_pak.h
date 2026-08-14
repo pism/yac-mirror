@@ -180,13 +180,6 @@ int yac_pak_report(struct yac_pak * pak, FILE * out);
  * Each rank writes a CSV file: `<dir>/<component>_r<rank>.csv`
  *
  * Rank 0 additionally writes `trace_metadata.json` with run-level information.
- *
- * \par Post-Processing (TODO)
- *
- * Use Python tools in `tools/tracing/` for analysis (TODO: expand and test):
- * - `merge_per_rank_traces.py`: Merge per-rank CSV files
- * - `analyze_traces.py`: Generate statistics and summaries
- * - `plot_trace_timeline.py`: Visualize event timelines
  */
 
 /**
@@ -242,8 +235,6 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle);
  *
  * \note Independent operation, each rank writes its own file
  * \note Rank 0 writes additional metadata file
- * \note For post-processing, use Python tools in tools/tracing/
- *       (TODO: expand and test)
  */
 int yac_pak_flush_trace(struct yac_pak * pak);
 
@@ -371,21 +362,26 @@ int yac_pak_trace_record(struct yac_pak * pak,
 char const * yac_pak_get_config_output_path(struct yac_pak const * pak);
 
 /**
- * \brief Set the rank of this process within its component
+ * \brief Set the component this process belongs to
  *
- * Called once the components are known, so that \c YAC_PAK_TRACE_STRIDE can
- * select ranks within the component rather than within the whole
- * communicator. Until then, and for a YAC PAK object used without components,
- * the rank in the communicator is used instead.
+ * Called once the components are known. Name, rank and size are set together,
+ * so that the trace file name and \c YAC_PAK_TRACE_STRIDE always refer to the
+ * same component. Without this call the component name is taken from the first
+ * traced event that carries one (\c yac_pak_unknown if there is none) and the
+ * stride is applied within the communicator.
+ *
+ * May be called once; a later call replaces the previous component.
  *
  * \param[in] pak       YAC PAK object (no-op if NULL)
- * \param[in] comp_rank Rank within the component (no-op if negative)
- * \param[in] comp_size Number of ranks of the component (no-op if <= 0)
+ * \param[in] comp_name Name of the component
+ * \param[in] comp_rank Rank within the component
+ * \param[in] comp_size Number of ranks of the component
  *
  * \note Local operation
  */
-void yac_pak_set_component_rank(
-  struct yac_pak * pak, int comp_rank, int comp_size);
+void yac_pak_set_component(
+  struct yac_pak * pak, char const * comp_name,
+  int comp_rank, int comp_size);
 
 /** @} */  /* end of yac_pak group */
 

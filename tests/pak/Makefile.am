@@ -15,7 +15,8 @@ check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 test_SCRIPTS_ = \
     test_yac_pak_basic.sh \
     test_yac_pak_tracing.sh \
-    test_yac_pak_mci.sh
+    test_yac_pak_mci.sh \
+    test_yac_pak_mci_component.sh
 
 xfail_test_SCRIPTS_ =
 
@@ -24,7 +25,8 @@ if TEST_MPI
 
 if ENABLE_MCI
 check_PROGRAMS += \
-    test_yac_pak_mci.x
+    test_yac_pak_mci.x \
+    test_yac_pak_mci_component.x
 endif ENABLE_MCI
 
 check_PROGRAMS += \
@@ -48,7 +50,8 @@ XFAIL_TESTS = \
 if TEST_MPI
 if !ENABLE_CONCURRENT_MPI_TESTS
 # Run MPI tests one by one:
-test_yac_pak_tracing.log: test_yac_pak_mci.log
+test_yac_pak_tracing.log: test_yac_pak_mci_component.log
+test_yac_pak_mci_component.log: test_yac_pak_mci.log
 test_yac_pak_mci.log: test_yac_pak_basic.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
@@ -80,6 +83,9 @@ test_yac_pak_mci_x_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/src/mci \
 test_yac_pak_mci_x_LDADD = $(top_builddir)/src/mci/libyac_mci.a \
     $(FYAML_CLIBS) $(MTIME_CLIBS) $(LDADD)
 
+test_yac_pak_mci_component_x_CPPFLAGS = $(test_yac_pak_mci_x_CPPFLAGS)
+test_yac_pak_mci_component_x_LDADD = $(test_yac_pak_mci_x_LDADD)
+
 test_yac_pak_basic_x_SOURCES = \
     test_yac_pak_basic.c \
     test_yac_pak_common.c
@@ -88,4 +94,7 @@ test_yac_pak_tracing_x_SOURCES = \
     test_yac_pak_common.c
 test_yac_pak_mci_x_SOURCES = \
     test_yac_pak_mci.c \
+    test_yac_pak_common.c
+test_yac_pak_mci_component_x_SOURCES = \
+    test_yac_pak_mci_component.c \
     test_yac_pak_common.c

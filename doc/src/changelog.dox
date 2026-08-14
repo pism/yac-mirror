@@ -122,7 +122,10 @@ Copy-paste sections below if needed.
   ([merge request 634](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/634))
 - Adds `YAC_PAK_TRACE_VERBOSE` (default off), which gates the progress
   messages YAC PAK writes to stderr (trace directory, files written).
-- Fixed `YAC_PAK_TRACE_STRIDE` (capping was not implemented correctly)
+- Fixes `YAC_PAK_TRACE_STRIDE`. Now applied within each component and
+  capped to component size. Component name, rank and size are set together
+  at `yac_cdef_comp`. CSV files now report applied stride as `# trace_stride`,
+  `# component_rank` and `# component_size`.
 
 \section version_3_20_2 Version 3.20.2 (Aug 2026)
 

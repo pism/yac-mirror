@@ -24,3 +24,11 @@ yac_add_test(
 if(TARGET "test_yac_pak_mci.x")
   target_sources("test_yac_pak_mci.x" PRIVATE test_yac_pak_common.c)
 endif()
+yac_add_test(
+  NAME "test_yac_pak_mci_component"
+  LINK tests_common yac_pak yac_mci
+  MPI_PROCS 4
+)
+if(TARGET "test_yac_pak_mci_component.x")
+  target_sources("test_yac_pak_mci_component.x" PRIVATE test_yac_pak_common.c)
+endif()

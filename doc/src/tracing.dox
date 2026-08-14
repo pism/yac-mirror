@@ -133,16 +133,25 @@ traces_20260529_143022_N128_v0.1.1/
 \subsubsection tracing_csv_format CSV Format (tab-delimited)
 
 ```
-# yac_pak_version=v0.1.1
+# yac_pak_version=v0.1.2
 # wtime_ref=2.345678901
 # epoch_ref=1776695412.345678901
 # flush_duration_s=0.012345
 # trace_stride=1
+# component_rank=0
 # component_size=64
 rank  field  component  grid  type  put_idx        datetime     action     tstart      tend    duration
 0     temp   atmo      icogrid PUT   -1     2026-04-20T14:30:22   2     10.123456789  10.153456789  0.030000000
 0     temp   atmo      icogrid GET   -1     2026-04-20T14:30:52   2     10.521234567  11.521246912  1.000012345
 ```
+
+The `#` header lines describe the writing rank:
+
+- `wtime_ref`: `MPI_Wtime()` on this rank at trace initialization. `tstart`/`tend` are relative to this clock
+- `epoch_ref`: Unix epoch time (seconds) at the same instant, to place the timestamps on a wall clock
+- `flush_duration_s`: Time in seconds this rank spent writing the CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
+- `trace_stride`: Stride actually applied to this component, i.e. after capping (see \ref tracing_events_stride)
+- `component_rank`, `component_size`: Rank of this process within its component and the size of that component
 
 \subsubsection tracing_csv_columns Column Descriptions
 
@@ -168,7 +177,7 @@ Written by rank 0 alongside the CSV files:
   "mpi_size": 128,
   "trace_stride": 1,
   "init_epoch_sec": 1776695412.345678901,
-  "wtime_ref": 2.345678901,
+  "wtime_ref_rank0": 2.345678901,
   "flush_duration_s_rank0": 0.012345
 }
 ```
@@ -176,14 +185,10 @@ Written by rank 0 alongside the CSV files:
 - `yac_pak_version`: YAC PAK version that wrote the files
 - `yac_version`: YAC version used
 - `mpi_size`: Total number of MPI processes in the communicator
-- `trace_stride`: Stride that was applied to this component (see \ref tracing_events_stride). `1` means every rank of the component wrote a file.
-- `component_size`: Number of ranks of the component this file belongs to. Together with `trace_stride` it states how many ranks the file stands for.
+- `trace_stride`: Stride requested via `YAC_PAK_TRACE_STRIDE`. Stride actually applied is in the `# trace_stride` header of each CSV file (see \ref tracing_events_stride)
 - `init_epoch_sec`: Unix epoch timestamp (seconds since 1970-01-01) at trace initialization
-- `wtime_ref_rank0`/`wtime_ref`: `MPI_Wtime()` on that rank/on rank 0 at trace initialization. All `tstart`/`tend` values in the CSV are relative to the same `MPI_Wtime()` clock.
-- `flush_duration_s`/`flush_duration_s_rank0`: Time in seconds this rank/rank 0 spent writing the CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
-- `epoch_ref`: Unix epoch time (seconds) at the same instant, which allows the raw timestamps to be placed on a wall-clock
-
-
+- `wtime_ref_rank0`: `MPI_Wtime()` on rank 0 at trace initialization
+- `flush_duration_s_rank0`: Time in seconds rank 0 spent writing the CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
 
 \subsection tracing_events_nested_regions Nested Region Tracing (Level 2 and Setup)
 
@@ -210,25 +215,32 @@ export YAC_PAK_TRACE_SETUP=1   # + nested setup regions inside ENDDEF
 
 \subsection tracing_events_stride Reducing Output Volume
 
-For large runs, use `YAC_PAK_TRACE_STRIDE` to reduce the number of
-files and the total size of a trace. This matters for long runs and high
-rank counts. Skipped ranks are simply not recorded. It is therefore best
-used once the behaviour of the run is roughly known, or to get a first
-overview of a long run before deciding what to look at in detail.
+For large runs, use `YAC_PAK_TRACE_STRIDE` to reduce the number of files and
+the total size of a trace. Skipped ranks are not recorded, so this is best
+used to get a first overview of a long run before deciding what to look
+at in detail.
 
 ```sh
 # Write only every 8th rank of each component
 export YAC_PAK_TRACE_STRIDE=8
 ```
 
-The stride is applied within each component: a rank writes when its rank
-in the component is a multiple of the stride. The first rank of every
-component therefore always writes and the stride is capped to the component
-size, so a component with fewer ranks than the stride still writes one file.
+The stride is applied within each component: a rank writes when its rank in
+the component is a multiple of the stride. The first rank of every component
+therefore always writes and the stride is capped to the component size, so a
+component with fewer ranks than the stride still writes one file.
 
-The stride that was actually applied is recorded in each CSV file as
-`# trace_stride`, together with `# component_size`. `trace_metadata.json`
-reports the requested value.
+The stride actually applied is recorded in each CSV file as `# trace_stride`,
+together with `# component_rank` and `# component_size`.
+
+\note A process that defines several components is attributed to the first
+one, for both the file name and the stride. The `component` column still
+identifies the component of each event.
+
+\note The writing ranks are only known at \ref yac_cdef_comp, so in write mode
+`instant` a rank that the stride selects only there starts its file at that
+point and has no rows from the preceding `INIT`. Use the default stride if the
+setup phase itself is under investigation.
 
 \subsection tracing_write_mode Finding a Hanging PUT or GET
 
@@ -269,6 +281,7 @@ tooling).
 - \ref yac_pak_delete() - Destroy YAC PAK instance (auto-flushes pending traces unless `YAC_PAK_TRACE_AUTOFLUSH=0`)
 - \ref yac_pak_trace_is_enabled() / \ref yac_pak_setup_trace_is_enabled() - Query tracing status
 - \ref yac_pak_trace_start_ex() / \ref yac_pak_trace_start_setup() / \ref yac_pak_trace_stop() - Record traces events
+- \ref yac_pak_set_component() - Set the component of this process (determines the trace file name and the stride)
 - \ref yac_pak_flush_trace() - Explicitly write buffered traces to disk
 
 All functions accept `NULL` safely (no-op), so call sites do not need to

@@ -1,0 +1,12 @@
+#!@SHELL@
+
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
+
+set -e
+
+@TEST_MPI_FALSE@exit 77
+@ENABLE_MCI_FALSE@exit 77
+
+@MPI_LAUNCH@ -n 4 ./test_yac_pak_mci_component.x

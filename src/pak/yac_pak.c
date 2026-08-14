@@ -43,9 +43,9 @@
  *   YAC_PAK_TRACE_CAPACITY=<n>   event buffer size per rank (default: 4096)
  *                                 buffer grows automatically; aborts on OOM
  *   YAC_PAK_TRACE_DIR=<path>     output directory (default: auto-generated)
- *   YAC_PAK_TRACE_STRIDE=<n>     Write only every n-th rank of each component,
- *                                 counted within the component(default: 1)
- *                                 n is capped to the component size
+ *   YAC_PAK_TRACE_STRIDE=<n>     write only every n-th rank of each component
+ *                                 (default: 1) n is capped to the component
+ *                                 size
  *   YAC_PAK_TRACE_FLUSH_TIME=0|1 include flush_duration_s in header
  *                                 (default: 1)
  *   YAC_PAK_TRACE_CONFIG=0|1     store coupling configuration in trace
@@ -58,8 +58,6 @@
  *                                 the events currently in progress.
  *
  * Output: each rank writes {dir}/{component}_r{rank}.csv
- * TODO:
- * For trace analysis, use the Python tool in tools/tracing/yac_pak_tools.py
  */
 
 #define YAC_PAK_TRACE_ENV            "YAC_PAK_TRACE"
@@ -163,6 +161,8 @@ struct yac_pak {
   FILE * open_file;
   char * trace_file_path;
   char * open_file_path;
+  /** so that rewrite_instant_header can find the rows behind it */
+  size_t trace_file_header_len;
 
   yac_pak_open_event_t * pending_events;
   size_t pending_capacity;
@@ -176,8 +176,7 @@ struct yac_pak {
   int setup_trace_enabled;
 
   char * component_name;
-  /* rank/size within the local component, -1 until they are known
-     (see yac_pak_set_component_rank) */
+  /* -1 until yac_pak_set_component */
   int comp_rank;
   int comp_size;
 
@@ -251,23 +250,20 @@ static int directory_exists(char const * path) {
   return (stat(path, &st) == 0 && S_ISDIR(st.st_mode));
 }
 
-static char const * get_component_name_from_traces(
-    struct yac_pak const * pak) {
+static char const * get_component_name(struct yac_pak const * pak) {
   return (pak->component_name && pak->component_name[0] != '\0')
     ? pak->component_name
     : "yac_pak_unknown";
 }
 
-/* Stride actually applied by this rank: requested stride is capped so
-   that a component smaller than the stride keeps at least first rank. */
+/* capped, so a component smaller than the stride still writes one file */
 static int get_effective_stride(struct yac_pak const * pak) {
   int const size = (pak->comp_size > 0) ? pak->comp_size : pak->size;
   int const stride = (pak->trace_stride > size) ? size : pak->trace_stride;
   return (stride > 1) ? stride : 1;
 }
 
-/* Selects within the component once it is known, in the communicator
-   before that (see yac_pak_set_component_rank). */
+/* within the component once it is known, in the communicator before that */
 static int compute_is_writer(struct yac_pak const * pak) {
   int const stride = get_effective_stride(pak);
   int const rank = (pak->comp_size > 0) ? pak->comp_rank : pak->rank;
@@ -283,7 +279,7 @@ static void pak_make_trace_dir(char const * path, int verbose) {
 
 static char * build_output_path_per_rank(
     struct yac_pak const * pak, char const * suffix, int rank) {
-  char const * comp = get_component_name_from_traces(pak);
+  char const * comp = get_component_name(pak);
   char const * dir = pak->output_dir ? pak->output_dir : ".";
   size_t const len =
     strlen(dir) + 1 + strlen(comp) + 16 + strlen(suffix) + 1;
@@ -349,7 +345,9 @@ static void append_trace_header(
     str_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
   str_appendf(str, "# trace_stride=%d\n", get_effective_stride(pak));
   if (pak->comp_size > 0)
-    str_appendf(str, "# component_size=%d\n", pak->comp_size);
+    str_appendf(
+      str, "# component_rank=%d\n# component_size=%d\n",
+      pak->comp_rank, pak->comp_size);
   str_appendf(
     str,
     "rank\tfield\tcomponent\tgrid\ttype"
@@ -663,17 +661,18 @@ static void set_component_name(
   rename_open_file(pak, &pak->open_file_path, ".open");
 }
 
-/** Open the ".csv"/".open" pair of write mode "instant". */
 static void open_instant_files(struct yac_pak * pak) {
 
   pak->trace_file_path = build_output_path_per_rank(pak, ".csv", pak->rank);
-  pak->trace_file = fopen(pak->trace_file_path, "w");
+  /* "w+": rewrite_instant_header reads the rows back */
+  pak->trace_file = fopen(pak->trace_file_path, "w+");
   YAC_ASSERT_F(
     pak->trace_file, "could not open '%s': %s",
     pak->trace_file_path, strerror(errno));
   yac_pak_str_t header = {0};
   append_trace_header(&header, pak, -1.0);
   fwrite(header.buf, 1, header.len, pak->trace_file);
+  pak->trace_file_header_len = header.len;
   free(header.buf);
   fflush(pak->trace_file);
 
@@ -685,8 +684,46 @@ static void open_instant_files(struct yac_pak * pak) {
   rewrite_open_file(pak);
 }
 
-/** Discard the files of write mode "instant" opened by a rank that turned
- *  out not to be a writer of its component. */
+/* The header was written before the component was known, so it reports the
+   communicator stride and no component. The rows written since are kept. */
+static void rewrite_instant_header(struct yac_pak * pak) {
+
+  YAC_ASSERT(pak->trace_file, "no open trace file");
+
+  long const end = (fflush(pak->trace_file), ftell(pak->trace_file));
+  YAC_ASSERT_F(
+    end >= 0, "could not determine the size of '%s': %s",
+    pak->trace_file_path, strerror(errno));
+
+  size_t const rows_len = (size_t)end - pak->trace_file_header_len;
+  char * rows = NULL;
+  if (rows_len > 0) {
+    rows = xmalloc(rows_len);
+    YAC_ASSERT_F(
+      fseek(pak->trace_file, (long)pak->trace_file_header_len, SEEK_SET) == 0,
+      "could not seek in '%s': %s", pak->trace_file_path, strerror(errno));
+    YAC_ASSERT_F(
+      fread(rows, 1, rows_len, pak->trace_file) == rows_len,
+      "could not read back '%s': %s", pak->trace_file_path, strerror(errno));
+  }
+
+  yac_pak_str_t header = {0};
+  append_trace_header(&header, pak, -1.0);
+  rewind(pak->trace_file);
+  fwrite(header.buf, 1, header.len, pak->trace_file);
+  if (rows_len > 0) fwrite(rows, 1, rows_len, pak->trace_file);
+  pak->trace_file_header_len = header.len;
+  free(header.buf);
+  free(rows);
+  fflush(pak->trace_file);
+
+  YAC_ASSERT_F(
+    ftruncate(
+      fileno(pak->trace_file), (off_t)(pak->trace_file_header_len + rows_len))
+      == 0,
+    "could not truncate '%s': %s", pak->trace_file_path, strerror(errno));
+}
+
 static void discard_instant_files(struct yac_pak * pak) {
 
   if (pak->trace_file) { fclose(pak->trace_file); pak->trace_file = NULL; }
@@ -835,7 +872,7 @@ void yac_pak_delete(struct yac_pak * pak) {
       if (pak->trace_verbose && (pak->rank == 0))
         fprintf(stderr,
           "[%s] YAC PAK: per-rank traces written to %s/*.csv\n",
-          get_component_name_from_traces(pak),
+          get_component_name(pak),
           pak->output_dir ? pak->output_dir : ".");
     }
     if (pak->open_file) {
@@ -897,20 +934,35 @@ char const * yac_pak_get_config_output_path(struct yac_pak const * pak) {
   return pak ? pak->config_output_path : NULL;
 }
 
-void yac_pak_set_component_rank(
-  struct yac_pak * pak, int comp_rank, int comp_size) {
+void yac_pak_set_component(
+  struct yac_pak * pak, char const * comp_name,
+  int comp_rank, int comp_size) {
 
-  if (!pak || (comp_size <= 0) || (comp_rank < 0)) return;
+  if (!pak) return;
+  YAC_ASSERT_F(
+    (comp_size > 0) && (comp_rank >= 0) && (comp_rank < comp_size),
+    "invalid component rank %d for component size %d", comp_rank, comp_size);
+  free(pak->component_name);
+  pak->component_name = yac_string_dup(comp_name);
   pak->comp_rank = comp_rank;
   pak->comp_size = comp_size;
 
-  /* until here the stride was applied in the communicator, so the set of
-     writing ranks changes here */
+  /* the stride basis changes here, so the writing ranks can change */
   int const was_writer = pak->trace_is_writer;
   pak->trace_is_writer = compute_is_writer(pak);
+
+  /* only "instant" already has files, under the placeholder name */
   if (pak->trace_write_mode != YAC_PAK_TRACE_WRITE_INSTANT) return;
-  if (was_writer && !pak->trace_is_writer) discard_instant_files(pak);
-  else if (!was_writer && pak->trace_is_writer) open_instant_files(pak);
+  if (!was_writer) {
+    if (pak->trace_is_writer) open_instant_files(pak);
+  } else if (!pak->trace_is_writer) {
+    discard_instant_files(pak);
+  } else {
+    rename_open_file(pak, &pak->trace_file_path, ".csv");
+    rename_open_file(pak, &pak->open_file_path, ".open");
+    rewrite_instant_header(pak);
+    rewrite_open_file(pak);
+  }
 }
 
 int yac_pak_trace_start_setup(struct yac_pak * pak,
@@ -1004,11 +1056,14 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
   double const tend = MPI_Wtime();
 
   if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) {
-    yac_pak_trace_entry_t const entry =
-      {.info   = pak->pending_events[handle].info,
-       .tstart = pak->pending_events[handle].tstart,
-       .tend   = tend};
-    write_trace_row_instant(pak, &entry);
+    /* DEF_COMP is open across yac_pak_set_component, which may close it */
+    if (pak->trace_file) {
+      yac_pak_trace_entry_t const entry =
+        {.info   = pak->pending_events[handle].info,
+         .tstart = pak->pending_events[handle].tstart,
+         .tend   = tend};
+      write_trace_row_instant(pak, &entry);
+    }
     free(pak->pending_events[handle].info.field);
     free(pak->pending_events[handle].info.component);
     free(pak->pending_events[handle].info.grid);
@@ -1023,7 +1078,8 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
   pak->pending_events[handle].info = (yac_pak_event_info_t){0};
   release_open_event(pak, (size_t)handle);
 
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT)
+  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
+      pak->open_file)
     rewrite_open_file(pak);
 
   return 0;
@@ -1054,7 +1110,7 @@ int yac_pak_flush_trace(struct yac_pak * pak) {
       if (pak->trace_verbose && (pak->rank == 0))
         fprintf(stderr,
           "[%s] YAC PAK: Writing per-rank traces to %s/*.csv\n",
-          get_component_name_from_traces(pak),
+          get_component_name(pak),
           pak->output_dir ? pak->output_dir : ".");
 
       yac_pak_str_t header = {0};
