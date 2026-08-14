@@ -768,7 +768,11 @@ pypi:
   tags:
     - docker-any-image, dkrz
   rules:
+    # Always build wheels on master
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "master"
+    # Allow building wheels for testing purposes manually
+    - when: manual
+      allow_failure: true
   variables:
     OMPI_ALLOW_RUN_AS_ROOT: 1
     OMPI_ALLOW_RUN_AS_ROOT_CONFIRM: 1
@@ -802,13 +806,18 @@ pypi:
         ${PYTHON} -m build --wheel > build_${version##* }.log
       done
     - auditwheel repair --exclude="libmpi.so*" dist/*.whl
-    # TODO: publish on test.pypi.org on the YAC-dev repo
+    # TODO: publish on test.pypi.org on the YAC-dev repo (currently fails; needs fix)
     - |
       if [ "${CI_PROJECT_ID}" = "413" ]; then
         export TWINE_REPOSITORY_URL="https://test.pypi.org/legacy/"
         export TWINE_PASSWORD="${TEST_PYPI_YAC_API_TOKEN}"
       fi
-    - uvx twine upload --skip-existing wheelhouse/* --verbose
+    - |
+      if [ "${CI_PIPELINE_SOURCE}" = "push" ] && [ "${CI_COMMIT_BRANCH}" = "master" ]; then
+        uvx twine upload --skip-existing wheelhouse/* --verbose
+      else
+        echo "Not a push to master: skipping upload; wheels are in the job artifacts."
+      fi
   artifacts:
     when: always
     paths:
