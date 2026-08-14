@@ -19,6 +19,12 @@ Copy-paste sections below if needed.
 
 \section develop Development
 
+- Excludes the C development install (headers, static archives, CMake package
+  config and pkg-config files) from the Python wheel. It was placed at the top
+  level of `site-packages` and could not be used, because the generated config
+  files name the build machine's paths and the dependencies vendored under
+  mangled names. Use a source install to consume YAC's C interface.
+  ([merge request 653](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/653))
 - `YAC.get_field_collection_size` in the Python bindings now returns
   `None` instead of `-1` if no collection size is defined for the field,
   mirroring the existing `None` sentinel behavior of

@@ -42,6 +42,12 @@ cmake.build-type = "Release"
 cmake.source-dir = "."
 wheel.packages = ["yac"]
 build-dir = "build/{wheel_tag}"
+# The wheel ships the Python bindings only; C/Fortran needs build from source.
+wheel.exclude = [
+    "include/**",
+    "lib/**",     # most systems
+    "lib64/**",   # RHEL-based systems
+    ]
 
 [tool.scikit-build.cmake.define]
 YAC_ENABLE_PYTHON = "ON"
