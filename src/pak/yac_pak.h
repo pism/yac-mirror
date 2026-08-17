@@ -168,7 +168,7 @@ int yac_pak_report(struct yac_pak * pak, FILE * out);
  * - \c YAC_PAK_TRACE_SETUP=0|1: Additionally record lifecycle events (INIT, DEF_COMP, SYNC_DEF, ENDDEF, FINALIZE) together with the setup-phase regions (distributed grid pair generation, process sphere part generation) (default: 0)
  * - \c YAC_PAK_TRACE_CAPACITY=\<n\>: In-memory event buffer size per rank (default: 4096). Buffer grows automatically; aborts on OOM.
  * - \c YAC_PAK_TRACE_DIR=\<path\>: Output directory (default: auto-generated as traces_YYYYMMDD_HHMMSS_N\<number_of_processes\>_v\<YAC_PAK_VERSION\>/)
- * - \c YAC_PAK_TRACE_STRIDE=\<n\>: Write only every n-th rank of each component, counted within the component (default: 1, the first rank of every component always writes, n automatically capped to the component size)
+ * - \c YAC_PAK_TRACE_STRIDE=\<n\>: Write only every n-th rank of each component, counted within the component (default: 1, the first rank of every component always writes)
  * - \c YAC_PAK_TRACE_FLUSH_TIME=0|1: Include flush_duration_s in trace metadata (default: 1)
  * - \c YAC_PAK_TRACE_AUTOFLUSH=0|1: Automatically flush traces at finalize (default: 1)
  * - \c YAC_PAK_TRACE_CONFIG=0|1: Store coupling configuration in trace (default: 0) (requires \c YAC_PAK_TRACE=1)
@@ -366,14 +366,15 @@ char const * yac_pak_get_config_output_path(struct yac_pak const * pak);
  *
  * Called once the components are known. Name, rank and size are set together,
  * so that the trace file name and \c YAC_PAK_TRACE_STRIDE always refer to the
- * same component. Without this call the component name is taken from the first
- * traced event that carries one (\c yac_pak_unknown if there is none) and the
- * stride is applied within the communicator.
+ * same component. May be called only once and has to be called before any
+ * traced event that carries a component name.
  *
- * May be called once; a later call replaces the previous component.
+ * Without this call the component name is taken from the first traced event
+ * that carries one (\c yac_pak_unknown if there is none) and the stride is
+ * applied within the communicator.
  *
  * \param[in] pak       YAC PAK object (no-op if NULL)
- * \param[in] comp_name Name of the component
+ * \param[in] comp_name Name of the component (non-empty)
  * \param[in] comp_rank Rank within the component
  * \param[in] comp_size Number of ranks of the component
  *

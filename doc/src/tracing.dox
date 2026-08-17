@@ -150,7 +150,7 @@ The `#` header lines describe the writing rank:
 - `wtime_ref`: `MPI_Wtime()` on this rank at trace initialization. `tstart`/`tend` are relative to this clock
 - `epoch_ref`: Unix epoch time (seconds) at the same instant, to place the timestamps on a wall clock
 - `flush_duration_s`: Time in seconds this rank spent writing the CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
-- `trace_stride`: Stride actually applied to this component, i.e. after capping (see \ref tracing_events_stride)
+- `trace_stride`: Stride requested via `YAC_PAK_TRACE_STRIDE`. Together with `component_size` it gives the number of ranks this file stands for (see \ref tracing_events_stride)
 - `component_rank`, `component_size`: Rank of this process within its component and the size of that component
 
 \subsubsection tracing_csv_columns Column Descriptions
@@ -185,7 +185,7 @@ Written by rank 0 alongside the CSV files:
 - `yac_pak_version`: YAC PAK version that wrote the files
 - `yac_version`: YAC version used
 - `mpi_size`: Total number of MPI processes in the communicator
-- `trace_stride`: Stride requested via `YAC_PAK_TRACE_STRIDE`. Stride actually applied is in the `# trace_stride` header of each CSV file (see \ref tracing_events_stride)
+- `trace_stride`: Stride requested via `YAC_PAK_TRACE_STRIDE` (see \ref tracing_events_stride)
 - `init_epoch_sec`: Unix epoch timestamp (seconds since 1970-01-01) at trace initialization
 - `wtime_ref_rank0`: `MPI_Wtime()` on rank 0 at trace initialization
 - `flush_duration_s_rank0`: Time in seconds rank 0 spent writing the CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
@@ -227,13 +227,13 @@ export YAC_PAK_TRACE_STRIDE=8
 
 The stride is applied within each component: a rank writes when its rank in
 the component is a multiple of the stride. The first rank of every component
-therefore always writes and the stride is capped to the component size, so a
-component with fewer ranks than the stride still writes one file.
+therefore always writes, so a component with fewer ranks than the stride
+still writes one file.
 
-The stride actually applied is recorded in each CSV file as `# trace_stride`,
-together with `# component_rank` and `# component_size`.
+Each CSV file records the requested `# trace_stride` together with
+`# component_rank` and `# component_size`.
 
-\note A process that defines several components is attributed to the first
+\note A process that defines several components is attributed to the largest
 one, for both the file name and the stride. The `component` column still
 identifies the component of each event.
 

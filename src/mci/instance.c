@@ -1624,13 +1624,28 @@ void yac_instance_def_components(
     yac_component_config_new(
       instance->couple_config, comp_names, num_comps, instance->comm);
 
-  // first point where the component of this process is known
-  // (processes defining multiple components use the first one)
-  if (num_comps > 0)
-    yac_pak_set_component(
-      instance->pak, comp_names[0],
-      yac_component_config_comp_rank(instance->comp_config, comp_names[0]),
-      yac_component_config_comp_size(instance->comp_config, comp_names[0]));
+  // first point where the component of this process is known. A process
+  // defining several is attributed to the largest one (by name if equal),
+  // which does not depend on the order of the definition calls
+  if (num_comps > 0) {
+    char const * comp_name = "";
+    int comp_rank = -1, comp_size = -1;
+    for (size_t i = 0; i < num_comps; ++i) {
+      char const * curr_comp_name = comp_names[i];
+      int const curr_comp_rank =
+        yac_component_config_comp_rank(instance->comp_config, curr_comp_name);
+      int const curr_comp_size =
+        yac_component_config_comp_size(instance->comp_config, curr_comp_name);
+      if ((curr_comp_size > comp_size) ||
+          ((curr_comp_size == comp_size) &&
+           (strcmp(comp_name, curr_comp_name) < 0))) {
+        comp_name = curr_comp_name;
+        comp_rank = curr_comp_rank;
+        comp_size = curr_comp_size;
+      }
+    }
+    yac_pak_set_component(instance->pak, comp_name, comp_rank, comp_size);
+  }
 
   YAC_PAK_TRACE_SETUP_STOP()
 }

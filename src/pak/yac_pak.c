@@ -44,8 +44,8 @@
  *                                 buffer grows automatically; aborts on OOM
  *   YAC_PAK_TRACE_DIR=<path>     output directory (default: auto-generated)
  *   YAC_PAK_TRACE_STRIDE=<n>     write only every n-th rank of each component
- *                                 (default: 1) n is capped to the component
- *                                 size
+ *                                 (default: 1) the first rank of a component
+ *                                 always writes
  *   YAC_PAK_TRACE_FLUSH_TIME=0|1 include flush_duration_s in header
  *                                 (default: 1)
  *   YAC_PAK_TRACE_CONFIG=0|1     store coupling configuration in trace
@@ -251,23 +251,13 @@ static int directory_exists(char const * path) {
 }
 
 static char const * get_component_name(struct yac_pak const * pak) {
-  return (pak->component_name && pak->component_name[0] != '\0')
-    ? pak->component_name
-    : "yac_pak_unknown";
-}
-
-/* capped, so a component smaller than the stride still writes one file */
-static int get_effective_stride(struct yac_pak const * pak) {
-  int const size = (pak->comp_size > 0) ? pak->comp_size : pak->size;
-  int const stride = (pak->trace_stride > size) ? size : pak->trace_stride;
-  return (stride > 1) ? stride : 1;
+  return pak->component_name ? pak->component_name : "yac_pak_unknown";
 }
 
 /* within the component once it is known, in the communicator before that */
 static int compute_is_writer(struct yac_pak const * pak) {
-  int const stride = get_effective_stride(pak);
-  int const rank = (pak->comp_size > 0) ? pak->comp_rank : pak->rank;
-  return (rank == 0) || (stride <= 1) || (rank % stride == 0);
+  int const rank = (pak->comp_rank >= 0) ? pak->comp_rank : pak->rank;
+  return (rank % pak->trace_stride) == 0;
 }
 
 static void pak_make_trace_dir(char const * path, int verbose) {
@@ -343,7 +333,7 @@ static void append_trace_header(
     pak->trace_init_wtime, pak->trace_init_epoch);
   if (pak->trace_flush_time && (flush_dur >= 0.0))
     str_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
-  str_appendf(str, "# trace_stride=%d\n", get_effective_stride(pak));
+  str_appendf(str, "# trace_stride=%d\n", pak->trace_stride);
   if (pak->comp_size > 0)
     str_appendf(
       str, "# component_rank=%d\n# component_size=%d\n",
@@ -940,28 +930,40 @@ void yac_pak_set_component(
 
   if (!pak) return;
   YAC_ASSERT_F(
+    !pak->component_name,
+    "component name was already set to '%s'", pak->component_name);
+  YAC_ASSERT(
+    comp_name && (comp_name[0] != '\0'),
+    "invalid component name (has to be a non-empty string)");
+  YAC_ASSERT_F(
     (comp_size > 0) && (comp_rank >= 0) && (comp_rank < comp_size),
     "invalid component rank %d for component size %d", comp_rank, comp_size);
-  free(pak->component_name);
   pak->component_name = yac_string_dup(comp_name);
   pak->comp_rank = comp_rank;
   pak->comp_size = comp_size;
 
   /* the stride basis changes here, so the writing ranks can change */
   int const was_writer = pak->trace_is_writer;
-  pak->trace_is_writer = compute_is_writer(pak);
+  int const is_writer = compute_is_writer(pak);
+  pak->trace_is_writer = is_writer;
 
   /* only "instant" already has files, under the placeholder name */
-  if (pak->trace_write_mode != YAC_PAK_TRACE_WRITE_INSTANT) return;
-  if (!was_writer) {
-    if (pak->trace_is_writer) open_instant_files(pak);
-  } else if (!pak->trace_is_writer) {
-    discard_instant_files(pak);
-  } else {
-    rename_open_file(pak, &pak->trace_file_path, ".csv");
-    rename_open_file(pak, &pak->open_file_path, ".open");
-    rewrite_instant_header(pak);
-    rewrite_open_file(pak);
+  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) {
+    if (was_writer) {
+      if (is_writer) {
+        // still a writer: rename the files and correct their header
+        rename_open_file(pak, &pak->trace_file_path, ".csv");
+        rename_open_file(pak, &pak->open_file_path, ".open");
+        rewrite_instant_header(pak);
+        rewrite_open_file(pak);
+      } else {
+        // no longer a writer: discard what was written so far
+        discard_instant_files(pak);
+      }
+    } else if (is_writer) {
+      // newly a writer: start its files here
+      open_instant_files(pak);
+    }
   }
 }
 
