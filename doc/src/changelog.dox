@@ -105,6 +105,11 @@ Copy-paste sections below if needed.
 - Adds `YAC_PAK_TRACE_VERBOSE` (default off), which gates the progress
   messages YAC PAK writes to stderr (trace directory, files written).
 
+\section version_3_20_2 Version 3.20.2 (Aug 2026)
+
+- Adds workaround for NVHPC Compiler (`26.0.0 - 26.5.0`)
+  ([merge request 650](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/650))
+
 \section version_3_20_1 Version 3.20.1 (Aug 2026)
 
 - Add missing include in check_mpirun
