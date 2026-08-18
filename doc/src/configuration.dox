@@ -214,11 +214,18 @@ apt install build-essential git libtool openmpi-bin libopenmpi-dev \
             libnetcdf-dev libfyaml-dev
 \endcode
 
-If you want to `--enable-python-bindings` (and test them) you also need:
+If you want to `--enable-python-bindings` you also need:
 
 \code
-apt install libpython3-dev python3-setuptools python3-numpy python3-mpi4py \
-            python3-netcdf4 python3-matplotlib python3-isodate cython3
+apt install libpython3-dev python3-setuptools python3-numpy cython3
+\endcode
+
+The following packages are optional. They enable additional features at run time
+and are used by the Python tests and examples, which are skipped if their
+dependencies are missing (see \ref python_dependencies):
+
+\code
+apt install python3-mpi4py python3-netcdf4 python3-matplotlib python3-isodate
 \endcode
 
 \warning
@@ -251,6 +258,16 @@ pip install --upgrade pip                     # --only-deps requires pip >= 26.2
 pip install --only-deps <yac_repo_dir>[full]  # dependencies of yac, incl. numpy
 pip install cython setuptools                 # build tools, not runtime dependencies
 
+# fallback if pip --version is still < 26.2:
+# pip install cython numpy setuptools
+```
+
+If you also want to run the Python tests, install `python/requirements.txt`
+instead of the last command above. It adds all optional dependencies:
+
+```sh
+pip install --only-deps <yac_repo_dir>[full]  # [full] dependencies of yac, incl. testing
+pip install cython setuptools                 # build tools, not runtime dependencies
 # fallback if pip --version is still < 26.2:
 # pip install cython numpy setuptools
 # pip install mpi4py netCDF4 scipy matplotlib isodate uxarray  # optional

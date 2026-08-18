@@ -12,23 +12,54 @@ This package provides Python bindings for the YAC coupler. They are
 generated using [cython](https://cython.org/) and are automatically built when
 installing YAC via pip. The Python extension module (.so file) and tests are
 compiled during the installation process.
-Hard dependencies for the Python bindings are the packages
-- [`cython`](https://cython.org/)
-- [`numpy`](https://numpy.org/)
 
-For full functionality and the test suite, we recommend using
-- [`mpi4py`](https://mpi4py.readthedocs.io/en/stable/)
-- [`matplotlib`](https://matplotlib.org/)
-- [`netCDF4`](https://unidata.github.io/netcdf4-python/)
-- [`scipy`](https://scipy.org/)
-- [`isodate`](https://github.com/gweis/isodate/)
-- [`uxarray`](https://uxarray.readthedocs.io/en/latest/)
+\section python_dependencies Dependencies
 
-The function `Component.comp_comm` and `get_comps_comm` require the `mpi4py`
-module, which must be compiled with the same MPI version as YAC for proper
-functionality. To convert ISO8601 date/time strings returned by YAC functions,
-such as `YAC.start_datetime`, we recommend the `isodate` library
-([https://github.com/gweis/isodate/](https://github.com/gweis/isodate/)).
+The bindings need only a handful of Python packages. `python/requirements.txt`
+lists more: it describes the complete environment for the YAC test suite and is
+not a prerequisite for building or using the bindings.
+
+The following packages are required to __build__ the bindings:
+- [`cython`](https://cython.org/) (version 3.0 or newer) to translate the `.pyx`
+  sources into C; not needed at run time,
+- [`numpy`](https://numpy.org/) for all array arguments; the only package that is
+  also required at __run time__,
+- [`setuptools`](https://setuptools.pypa.io/) to run the generated `setup.py`;
+  not needed at run time.
+
+`cython` and `setuptools` can, therefore, be omitted from environments that only
+run YAC, such as a container image or a deployment `venv`.
+
+`setuptools` only matters for \ref python_traditional "a regular YAC build":
+Autotools runs the generated `setup.py` in the current environment and
+`configure` fails without it, while CMake does not use `setuptools` itself and
+only needs it when installing from the build directory, where `pip` normally
+provides it.
+
+When \ref python_install_pip "installing with pip", none of them have to be
+present beforehand: `pip` resolves the build requirements declared in
+`pyproject.toml` in an isolated environment.
+
+The following packages are __optional__. They are needed neither to build nor to
+import `yac`, but enable additional features and are used by the Python tests,
+examples and \ref yac_tools "tools" (tests are skipped if their dependencies are
+missing):
+- [`mpi4py`](https://mpi4py.readthedocs.io/en/stable/) to convert MPI
+  communicators, e.g. in `Component.comp_comm` and `get_comps_comm`; it has to be
+  built against the same MPI as YAC (see \ref mpi4py),
+- [`matplotlib`](https://matplotlib.org/) for the plotting example component and
+  the plotting tools,
+- [`netCDF4`](https://unidata.github.io/netcdf4-python/) for the NetCDF example
+  components and `yac.utils.read_grid`,
+- [`scipy`](https://scipy.org/) to process \ref page_raw_exchange "raw exchange"
+  data in the CSR sparse matrix format,
+- [`isodate`](https://github.com/gweis/isodate/) or
+  [`mtime`](https://gitlab.dkrz.de/icon-libraries/libmtime) to parse the ISO8601
+  date/time strings returned by YAC (e.g. `YAC.start_datetime`); `mtime` is the
+  only package listed here that `pip` cannot install,
+- [`uxarray`](https://uxarray.readthedocs.io/en/latest/) for
+  `yac.core.BasicGrid.from_uxgrid` and the grid handling of several
+  \ref yac_tools "tools".
 
 \section python_install Installation
 
@@ -106,10 +137,7 @@ python -m pip install <yac_build_dir>/python
 
 Note that this only copies the prebuilt package, i.e. nothing is compiled or
 linked during the installation. Consequently, YAC must be built before this
-command is run. The generated `setup.py` provides the same `[full]` extra as the
-\ref python_install_pip "installation with pip", i.e.
-`python -m pip install <yac_build_dir>/python[full]` additionally installs the
-optional packages.
+command is run.
 
 \warning
 The installed extension modules are not self-contained: when YAC is built with

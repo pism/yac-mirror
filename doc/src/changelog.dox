@@ -19,6 +19,13 @@ Copy-paste sections below if needed.
 
 \section develop Development
 
+- Clarifies the documentation of the Python dependencies. The
+  \ref python_dependencies "dependencies of the Python bindings" are now split
+  into build-time, run-time and optional packages, the Ubuntu instructions
+  install the optional ones in a separate step, and `python/requirements.txt` is
+  grouped along the same lines and documented as the complete environment for the
+  test suite rather than a prerequisite for building the bindings.
+  ([merge request 657](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/657))
 - Fixes the `full` extra of the `setup.py` that is generated in a YAC build
   directory. It declared `mpi4py` only, so that
   `pip install <yac_build_dir>/python[full]` silently installed one of the six
