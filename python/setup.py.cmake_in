@@ -45,6 +45,11 @@ class BinaryDistribution(Distribution):
 # left untouched.
 version = re.sub(r"p(\d+)$", r".post\1", "@YAC_VERSION_STRING@")
 
+# The optional packages of the 'full' extra. Keep in sync with the
+# 'project.optional-dependencies' table of 'pyproject.toml', so that the extra
+# means the same thing here and for 'pip install <yac_source_dir>[full]'.
+full_extra = ["mpi4py", "netcdf4", "uxarray", "scipy", "matplotlib", "isodate"]
+
 setup(
     name="yac",
     version=version,
@@ -54,5 +59,5 @@ setup(
     distclass=BinaryDistribution,
     zip_safe=False,
     install_requires=["numpy"],
-    extras_require={"full": ["mpi4py"]},
+    extras_require={"full": full_extra},
 )

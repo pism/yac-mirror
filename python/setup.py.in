@@ -212,6 +212,13 @@ if build_mci:
 # (e.g. "3.18.0") are left untouched.
 version = re.sub(r"p(\d+)$", r".post\1", "@VERSION@")
 
+# The optional packages of the 'full' extra. Keep in sync with the
+# 'project.optional-dependencies' table of 'pyproject.toml', so that the extra
+# means the same thing here and for 'pip install <yac_source_dir>[full]'. Note
+# that 'make install' passes '--no-deps' to pip, i.e. this only ends up in the
+# metadata of the installed package and does not install anything.
+full_extra = ["mpi4py", "netcdf4", "uxarray", "scipy", "matplotlib", "isodate"]
+
 setup(
     name="yac",
     version=version,
@@ -222,5 +229,5 @@ setup(
                  "yac.utils": srcdir+"/src/utils"},
     zip_safe=False,
     install_requires=["numpy"],
-    extras_require={"full": ["mpi4py"]},
+    extras_require={"full": full_extra},
 )

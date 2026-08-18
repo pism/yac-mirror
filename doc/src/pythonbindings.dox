@@ -21,18 +21,14 @@ For full functionality and the test suite, we recommend using
 - [`matplotlib`](https://matplotlib.org/)
 - [`netCDF4`](https://unidata.github.io/netcdf4-python/)
 - [`scipy`](https://scipy.org/)
-- [`isodate`](https://github.com/gweis/isodate/) or [`mtime`](https://gitlab.dkrz.de/icon-libraries/libmtime)
+- [`isodate`](https://github.com/gweis/isodate/)
 - [`uxarray`](https://uxarray.readthedocs.io/en/latest/)
 
 The function `Component.comp_comm` and `get_comps_comm` require the `mpi4py`
 module, which must be compiled with the same MPI version as YAC for proper
 functionality. To convert ISO8601 date/time strings returned by YAC functions,
 such as `YAC.start_datetime`, we recommend the `isodate` library
-([https://github.com/gweis/isodate/](https://github.com/gweis/isodate/)) or the
-Python bindings of `mtime`
-([https://gitlab.dkrz.de/icon-libraries/libmtime](https://gitlab.dkrz.de/icon-libraries/libmtime)). All
-packages (except `mtime`) can be installed using `pip`. They are declared in
-the `pyproject.toml` at the root of the YAC repository.
+([https://github.com/gweis/isodate/](https://github.com/gweis/isodate/)).
 
 \section python_install Installation
 
@@ -66,9 +62,8 @@ Or, without cloning the repository first:
 pip install "yac[full] @ git+https://gitlab.dkrz.de/YAC/YAC-dev.git"
 ```
 
-The `[full]` extra pulls in the recommended optional Python packages listed
-above. Drop it (i.e. `pip install ./YAC-dev`) if you only need the hard
-dependencies.
+The `[full]` extra pulls in the optional packages. Drop it (i.e., only run
+`pip install ./YAC-dev`) if you only need the required ones.
 
 By default, `pip install` will automatically detect available MPI compilers and
 build YAC with Python bindings. To customize the build configuration, set CMake
@@ -111,7 +106,10 @@ python -m pip install <yac_build_dir>/python
 
 Note that this only copies the prebuilt package, i.e. nothing is compiled or
 linked during the installation. Consequently, YAC must be built before this
-command is run.
+command is run. The generated `setup.py` provides the same `[full]` extra as the
+\ref python_install_pip "installation with pip", i.e.
+`python -m pip install <yac_build_dir>/python[full]` additionally installs the
+optional packages.
 
 \warning
 The installed extension modules are not self-contained: when YAC is built with
