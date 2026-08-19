@@ -31,7 +31,8 @@ such as `YAC.start_datetime`, we recommend the `isodate` library
 ([https://github.com/gweis/isodate/](https://github.com/gweis/isodate/)) or the
 Python bindings of `mtime`
 ([https://gitlab.dkrz.de/icon-libraries/libmtime](https://gitlab.dkrz.de/icon-libraries/libmtime)). All
-packages (except `mtime`) can be installed using `pip`.
+packages (except `mtime`) can be installed using `pip`. They are declared in
+the `pyproject.toml` at the root of the YAC repository.
 
 \section python_install Installation
 

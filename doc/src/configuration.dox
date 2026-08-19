@@ -247,7 +247,13 @@ please enter the following:
 cd <yac_build_dir>
 python3 -m venv <venv_path>
 source <venv_path>/bin/activate
-pip install -r <yac_repo_dir>/python/requirements.txt
+pip install --upgrade pip                     # --only-deps requires pip >= 26.2
+pip install --only-deps <yac_repo_dir>[full]  # dependencies of yac, incl. numpy
+pip install cython setuptools                 # build tools, not runtime dependencies
+
+# fallback if pip --version is still < 26.2:
+# pip install cython numpy setuptools
+# pip install mpi4py netCDF4 scipy matplotlib isodate uxarray  # optional
 ```
 
 

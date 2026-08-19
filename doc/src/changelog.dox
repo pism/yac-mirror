@@ -19,6 +19,10 @@ Copy-paste sections below if needed.
 
 \section develop Development
 
+- Documents `pip install --only-deps` (requires pip 26.2) for setting up a
+  Python environment for a regular YAC build, deriving the dependencies from
+  the `pyproject.toml` instead of `python/requirements.txt`.
+  ([merge request 659](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/659))
 - Excludes the C development install (headers, static archives, CMake package
   config and pkg-config files) from the Python wheel. It was placed at the top
   level of `site-packages` and could not be used, because the generated config
