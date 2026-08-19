@@ -6,6 +6,10 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # YAC
 
+[![pipeline status](https://gitlab.dkrz.de/dkrz-sw/yac/badges/master/pipeline.svg)](https://gitlab.dkrz.de/dkrz-sw/yac/-/commits/master)
+[![PyPI](https://img.shields.io/pypi/v/yac.svg)](https://pypi.org/project/yac/)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](https://gitlab.dkrz.de/dkrz-sw/yac/-/blob/master/LICENSES/BSD-3-Clause.txt)
+
 YAC is a coupling library for Earth system models.
 
 ## Documentation
@@ -21,6 +25,35 @@ An extensive documentation with:
 can be found here:
 
 https://dkrz-sw.gitlab-pages.dkrz.de/yac/
+
+## Requirements
+
+- MPI
+- LAPACK (a bundled, limited CLAPACK fallback is used if no external
+  implementation is found)
+- [libfyaml](https://github.com/pantoniou/libfyaml) (only required for the MCI
+  library)
+- [yaxt](https://gitlab.dkrz.de/dkrz-sw/yaxt)
+- [NetCDF](https://www.unidata.ucar.edu/software/netcdf/) (optional; without
+  it, features like reading/writing weight files are disabled)
+- [libmtime](https://gitlab.dkrz.de/icon-libraries/libmtime) (bundled version
+  included; only required for the MCI library)
+
+See the [documentation](https://dkrz-sw.gitlab-pages.dkrz.de/yac/installing_yac.html)
+for the full list of requirements, including those only needed for building
+from a non-release checkout or building the documentation itself.
+
+## Getting YAC
+
+```sh
+git clone https://gitlab.dkrz.de/dkrz-sw/yac.git
+```
+
+To get only the code for a specific release:
+
+```sh
+git clone --depth 1 --branch <release_tag> https://gitlab.dkrz.de/dkrz-sw/yac.git
+```
 
 ## Installing the Python bindings from PyPI
 
