@@ -2,6 +2,11 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+# Dependency list consumed by the CI only: `.setup_python` and the macOS image
+# builds in `ci/`. It is not the user-facing list of Python dependencies, which
+# is declared in the `pyproject.toml` at the root of the repository and is what
+# the documentation refers to. Keep both in sync when changing dependencies.
+
 pip>=21.3
 setuptools>=60.0
 cython>=3.0.0
