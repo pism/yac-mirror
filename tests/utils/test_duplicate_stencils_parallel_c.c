@@ -132,6 +132,6 @@ static struct yac_basic_grid_data
   for (size_t i = 0; i <= global_num_cells; ++i) coordinates_x[i] = (double)i;
 
   return
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells, local_start, local_count, 0);
 }

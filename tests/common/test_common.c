@@ -17,7 +17,7 @@
  * A test for test-internal functions - not relevant for the external user.
  */
 
-static struct yac_grid_cell generate_cell_func(
+static struct yac_grid_cell utest_generate_cell_func(
   double * lon, double * lat, enum yac_edge_type * edge_type,
   size_t num_corners, void (*fun_LLtoXYZ)(double,double,double[])) {
 
@@ -34,19 +34,19 @@ static struct yac_grid_cell generate_cell_func(
   return cell;
 }
 
-struct yac_grid_cell generate_cell_deg(
+struct yac_grid_cell utest_generate_cell_deg(
   double * lon, double * lat, enum yac_edge_type * edge_type,
   size_t num_corners) {
-  return generate_cell_func(lon, lat, edge_type, num_corners, LLtoXYZ_deg);
+  return utest_generate_cell_func(lon, lat, edge_type, num_corners, LLtoXYZ_deg);
 }
 
-struct yac_grid_cell generate_cell_rad(
+struct yac_grid_cell utest_generate_cell_rad(
   double * lon, double * lat, enum yac_edge_type * edge_type,
   size_t num_corners) {
-  return generate_cell_func(lon, lat, edge_type, num_corners, LLtoXYZ);
+  return utest_generate_cell_func(lon, lat, edge_type, num_corners, LLtoXYZ);
 }
 
-struct yac_grid_cell generate_cell_3d(
+struct yac_grid_cell utest_generate_cell_3d(
   yac_coordinate_pointer coords, enum yac_edge_type * edge_type,
   size_t num_corners) {
 
@@ -62,7 +62,7 @@ struct yac_grid_cell generate_cell_3d(
   return cell;
 }
 
-int intersect(enum yac_edge_type edge_type_a,
+int utest_intersect(enum yac_edge_type edge_type_a,
               double lon_a, double lat_a, double lon_b, double lat_b,
               enum yac_edge_type edge_type_b,
               double lon_c, double lat_c, double lon_d, double lat_d,
@@ -107,24 +107,24 @@ int intersect(enum yac_edge_type edge_type_a,
   }
 }
 
-void * to_pointer(void * data, size_t size_data) {
+void * utest_to_pointer(void * data, size_t size_data) {
 
   void * ret_value = xmalloc(size_data);
   memcpy(ret_value, data, size_data);
   return ret_value;
 }
 
-int double_are_equal(double a, double b) {
+int utest_double_are_equal(double a, double b) {
 
   return (a > b) == (a < b);
 }
 
-int double_are_unequal(double a, double b) {
+int utest_double_are_unequal(double a, double b) {
 
   return (a > b) != (a < b);
 }
 
-void set_even_io_rank_list(MPI_Comm comm) {
+void utest_set_even_io_rank_list(MPI_Comm comm) {
 
   int comm_size;
   MPI_Comm_size(comm, &comm_size);
@@ -143,14 +143,14 @@ void set_even_io_rank_list(MPI_Comm comm) {
   free(io_rank_list);
 }
 
-void clear_yac_io_env() {
+void utest_clear_yac_io_env() {
   unsetenv("YAC_IO_RANK_LIST");
   unsetenv("YAC_IO_MAX_NUM_RANKS");
   unsetenv("YAC_IO_RANK_EXCLUDE_LIST");
   unsetenv("YAC_IO_MAX_NUM_RANKS_PER_NODE");
 }
 
-static int check_indices(
+static int utest_check_indices(
   size_t const * indices_a, size_t const * indices_b, size_t count) {
 
   if (count == 0) return 1;
@@ -178,7 +178,7 @@ static int check_indices(
   return 1;
 }
 
-void check_basic_grid_data(
+void utest_check_basic_grid_data(
   struct yac_basic_grid_data grid_a, struct yac_basic_grid_data grid_b,
   char const * grid_name) {
 
@@ -217,7 +217,7 @@ void check_basic_grid_data(
         (grid_a.cell_to_vertex_offsets[i] != offset))
       PUT_ERR("error in grid.cell_to_vertex_offsets\n")
 
-    if (!check_indices(grid_a.cell_to_vertex + offset,
+    if (!utest_check_indices(grid_a.cell_to_vertex + offset,
                        grid_b.cell_to_vertex + offset, num_vertices))
       PUT_ERR("error in grid.cell_to_vertex\n")
 
@@ -226,7 +226,7 @@ void check_basic_grid_data(
         (grid_a.cell_to_edge_offsets[i] != offset))
       PUT_ERR("error in grid.cell_to_edge_offsets\n")
 
-    if (!check_indices(grid_a.cell_to_edge + offset,
+    if (!utest_check_indices(grid_a.cell_to_edge + offset,
                        grid_b.cell_to_edge + offset, num_vertices))
       PUT_ERR("error in grid.cell_to_edge\n")
 
@@ -242,7 +242,7 @@ void check_basic_grid_data(
         (grid_a.vertex_to_cell_offsets[i] != offset))
       PUT_ERR("error in grid.vertex_to_cell_offsets\n")
 
-    if (!check_indices(grid_a.vertex_to_cell + offset,
+    if (!utest_check_indices(grid_a.vertex_to_cell + offset,
                        grid_b.vertex_to_cell + offset, num_cells))
       PUT_ERR("error in grid.vertex_to_cell\n")
 
@@ -250,7 +250,7 @@ void check_basic_grid_data(
   }
 
   for (size_t i = 0; i < grid_a.num_edges; ++i) {
-    if (!check_indices(grid_a.edge_to_vertex[i], grid_b.edge_to_vertex[i], 2))
+    if (!utest_check_indices(grid_a.edge_to_vertex[i], grid_b.edge_to_vertex[i], 2))
       PUT_ERR("error in grid.vertex_to_cell\n")
     if (grid_a.edge_type[i] != grid_b.edge_type[i])
       PUT_ERR("error in grid.edge_type");

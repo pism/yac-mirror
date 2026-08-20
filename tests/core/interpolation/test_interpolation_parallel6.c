@@ -1286,7 +1286,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static void init_tgt_data(
+static void utest_init_tgt_data(
   double ** tgt_data, size_t tgt_field_size, size_t collection_size) {
 
   if (tgt_data == NULL) return;
@@ -1296,7 +1296,7 @@ static void init_tgt_data(
       tgt_data[i][j] = UNSET;
 }
 
-static int check_tgt_data(
+static int utest_check_tgt_data(
   double ** tgt_data, double * ref_tgt_data_raw,
   size_t tgt_field_size, size_t collection_size) {
 
@@ -1322,10 +1322,10 @@ static int utest_check_interpolation_execute(
     PUT_ERR("ERROR in yac_interpolation_execute_put/get_test");
 
   // synchronous exchange
-  init_tgt_data(tgt_data, tgt_field_size, collection_size);
+  utest_init_tgt_data(tgt_data, tgt_field_size, collection_size);
   yac_interpolation_execute(interp, src_data, tgt_data);
   diff_count +=
-    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+    utest_check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -1344,7 +1344,7 @@ static int utest_check_interpolation_execute(
   }
   if (tgt_data != NULL) yac_interpolation_execute_get(interp, tgt_data);
   diff_count +=
-    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+    utest_check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
 
   // first async get then put
   if (tgt_data != NULL)
@@ -1354,7 +1354,7 @@ static int utest_check_interpolation_execute(
   // this should return at some point
   while (!yac_interpolation_execute_put_test(interp));
   diff_count +=
-    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+    utest_check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
 
   // first async get then put
   if (tgt_data != NULL)
@@ -1364,7 +1364,8 @@ static int utest_check_interpolation_execute(
   // this should return at some point
   yac_interpolation_execute_wait(interp);
   diff_count +=
-    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+    utest_check_tgt_data(
+      tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
 
   // two asynchronous exchanges without waiting in between; the second one
   // has to wait for the exchange of the first one to be completed
@@ -1377,7 +1378,8 @@ static int utest_check_interpolation_execute(
   // this should return at some point
   yac_interpolation_execute_wait(interp);
   diff_count +=
-    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+    utest_check_tgt_data(
+      tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
 
   return diff_count;
 }
@@ -1395,10 +1397,10 @@ static int utest_check_interpolation_execute_frac(
     PUT_ERR("ERROR in yac_interpolation_execute_put/get_test");
 
   // synchronous exchange
-  init_tgt_data(tgt_data, tgt_field_size, collection_size);
+  utest_init_tgt_data(tgt_data, tgt_field_size, collection_size);
   yac_interpolation_execute_frac(interp, src_data, src_frac_mask, tgt_data);
   diff_count +=
-    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+    utest_check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -1416,7 +1418,7 @@ static int utest_check_interpolation_execute_frac(
   }
   if (tgt_data != NULL) yac_interpolation_execute_get(interp, tgt_data);
   diff_count +=
-    check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
+    utest_check_tgt_data(tgt_data, ref_tgt_data_raw, tgt_field_size, collection_size);
 
   return diff_count;
 }

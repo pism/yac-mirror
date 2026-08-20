@@ -49,7 +49,7 @@ enum {
   ON_MISSING_FILE_COUNT =
     sizeof(on_missing_file_types) / sizeof(on_missing_file_types[0])};
 
-static void on_missing_abort_handler(
+static void utest_on_missing_abort_handler(
   MPI_Comm comm, char const * msg, char const * source, int line);
 
 static MPI_Comm split_comm;
@@ -78,7 +78,7 @@ int main (void) {
   char const * io_ranks[3] = {"0", "1,2", "0,1,2"};
 
   for (int i = 0; i < 3; ++i) {
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
     setenv("YAC_IO_RANK_LIST", io_ranks[i], 1);
     setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "3", 1);
     if (tgt_flag) utest_target_main(split_comm);
@@ -138,7 +138,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       int * num_tgt_per_fixed_value = NULL;
       size_t num_fixed_values = 0;
 
-      write_weight_file(
+      utest_write_weight_file(
         file_name, src_indices, tgt_indices, weights, num_links,
         src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
         num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -159,7 +159,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
@@ -320,7 +320,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       int * num_tgt_per_fixed_value = NULL;
       size_t num_fixed_values = 0;
 
-      write_weight_file(
+      utest_write_weight_file(
         file_name, src_indices, tgt_indices, weights, num_links,
         src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
         num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -339,7 +339,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
@@ -493,7 +493,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       int * num_tgt_per_fixed_value = NULL;
       size_t num_fixed_values = 0;
 
-      write_weight_file(
+      utest_write_weight_file(
         file_name, src_indices, tgt_indices, weights, num_links,
         src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
         num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -517,7 +517,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
@@ -656,7 +656,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       int * num_tgt_per_fixed_value = NULL;
       size_t num_fixed_values = 0;
 
-      write_weight_file(
+      utest_write_weight_file(
         file_name, src_indices, tgt_indices, weights, num_links,
         src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
         num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -675,7 +675,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
@@ -801,7 +801,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       int num_tgt_per_fixed_value[] = {1, 3};
       size_t num_fixed_values = 2;
 
-      write_weight_file(
+      utest_write_weight_file(
         file_name, src_indices, tgt_indices, weights, num_links,
         src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
         num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -820,7 +820,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
@@ -946,7 +946,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       int num_tgt_per_fixed_value[] = {6, 6};
       size_t num_fixed_values = 2;
 
-      write_weight_file(
+      utest_write_weight_file(
         file_name, src_indices, tgt_indices, weights, num_links,
         src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
         num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -965,7 +965,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
@@ -1089,7 +1089,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       int num_tgt_per_fixed_value[] = {6, 6};
       size_t num_fixed_values = 2;
 
-      write_weight_file(
+      utest_write_weight_file(
         file_name, src_indices, tgt_indices, weights, num_links,
         src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
         num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -1108,7 +1108,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
@@ -1291,7 +1291,7 @@ static void utest_source_main(MPI_Comm source_comm) {
         int * num_tgt_per_fixed_value = NULL;
         size_t num_fixed_values = 0;
 
-        write_weight_file(
+        utest_write_weight_file(
           file_name, src_indices[weight_type], tgt_indices[weight_type],
           weights[weight_type], num_links[weight_type], src_locations,
           num_src_fields, num_links_per_field[weight_type], tgt_id_fixed,
@@ -1311,7 +1311,7 @@ static void utest_source_main(MPI_Comm source_comm) {
         coordinates_y[i] *= YAC_RAD;
 
       struct yac_basic_grid_data grid_data =
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_global_cells,
           local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
@@ -1509,7 +1509,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       int * num_tgt_per_fixed_value = NULL;
       size_t num_fixed_values = 0;
 
-      write_weight_file(
+      utest_write_weight_file(
         file_name, src_indices, tgt_indices, weights, num_links,
         src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
         num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -1528,7 +1528,7 @@ static void utest_source_main(MPI_Comm source_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
@@ -1699,7 +1699,7 @@ static void utest_source_main(MPI_Comm source_comm) {
         int * num_tgt_per_fixed_value = NULL;
         size_t num_fixed_values = 0;
 
-        write_weight_file(
+        utest_write_weight_file(
           file_name, src_indices, tgt_indices, weights, num_links,
           src_locations, NUM_SRC_FIELDS, num_links_per_field, tgt_id_fixed,
           num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -1722,7 +1722,7 @@ static void utest_source_main(MPI_Comm source_comm) {
         int num_tgt_per_fixed_value[] = {4};
         size_t num_fixed_values = 1;
 
-        write_weight_file(
+        utest_write_weight_file(
           file_name_2, src_indices, tgt_indices, weights, num_links,
           src_locations, NUM_SRC_FIELDS, num_links_per_field, tgt_id_fixed,
           num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -1857,7 +1857,7 @@ static void utest_source_main_abort(MPI_Comm source_comm) {
                           NUM_SRC_FIELDS, src_fields, tgt_field);
 
     yac_set_default_comm(yac_interp_grid_get_MPI_Comm(interp_grid));
-    yac_set_abort_handler((yac_abort_func)on_missing_abort_handler);
+    yac_set_abort_handler((yac_abort_func)utest_on_missing_abort_handler);
 
     for (int on_missing_file_idx = 0;
          on_missing_file_idx < ON_MISSING_FILE_COUNT; ++on_missing_file_idx) {
@@ -1973,7 +1973,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
 
@@ -2108,7 +2108,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
 
@@ -2241,7 +2241,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
 
@@ -2373,7 +2373,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
 
@@ -2492,7 +2492,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
 
@@ -2613,7 +2613,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
 
@@ -2730,7 +2730,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
 
@@ -2870,7 +2870,7 @@ static void utest_target_main(MPI_Comm target_comm) {
         coordinates_y[i] *= YAC_RAD;
 
       struct yac_basic_grid_data grid_data =
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_global_cells,
           local_start, local_count, with_halo);
 
@@ -3048,7 +3048,7 @@ static void utest_target_main(MPI_Comm target_comm) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_global_cells,
         local_start, local_count, with_halo);
 
@@ -3302,7 +3302,7 @@ static void utest_target_main_abort(MPI_Comm target_comm) {
                           num_src_fields, src_fields, tgt_field);
 
     yac_set_default_comm(yac_interp_grid_get_MPI_Comm(interp_grid));
-    yac_set_abort_handler((yac_abort_func)on_missing_abort_handler);
+    yac_set_abort_handler((yac_abort_func)utest_on_missing_abort_handler);
 
     for (int on_missing_file_idx = 0;
          on_missing_file_idx < ON_MISSING_FILE_COUNT; ++on_missing_file_idx) {
@@ -3377,7 +3377,7 @@ static void utest_target_main_abort(MPI_Comm target_comm) {
 
 }
 
-static void on_missing_abort_handler(
+static void utest_on_missing_abort_handler(
   MPI_Comm comm, char const * msg, char const * source, int line) {
 
   UNUSED(comm);

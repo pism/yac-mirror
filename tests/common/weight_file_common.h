@@ -35,19 +35,19 @@
  * @remark the links have to be ordered by the source field index (ascending
  *         order)
  */
-void write_weight_file(char const * file_name, int const * src_id,
-                       int const * tgt_id, double const * weights,
-                       unsigned num_links,
-                       enum yac_location const * src_locations,
-                       unsigned num_src_fields,
-                       int const * num_links_per_src_field,
-                       int * tgt_id_fixed, unsigned num_fixed_tgt,
-                       double * fixed_values,
-                       int * num_tgt_per_fixed_value,
-                       unsigned num_fixed_values,
-                       enum yac_location tgt_location,
-                       char const * src_grid_name,
-                       char const * tgt_grid_name);
+void utest_write_weight_file(char const * file_name, int const * src_id,
+                             int const * tgt_id, double const * weights,
+                             unsigned num_links,
+                             enum yac_location const * src_locations,
+                             unsigned num_src_fields,
+                             int const * num_links_per_src_field,
+                             int * tgt_id_fixed, unsigned num_fixed_tgt,
+                             double * fixed_values,
+                             int * num_tgt_per_fixed_value,
+                             unsigned num_fixed_values,
+                             enum yac_location tgt_location,
+                             char const * src_grid_name,
+                             char const * tgt_grid_name);
 
 /**
  * creates a CDO-like weight file
@@ -61,11 +61,11 @@ void write_weight_file(char const * file_name, int const * src_id,
  * @remark the links have to be ordered by the source field index (ascending
  *         order)
  */
-void write_cdo_weight_file(char const * file_name, int const * src_id,
-                           int const * tgt_id, double const * weights,
-                           unsigned num_links,
-                           char const * src_grid_name,
-                           char const * tgt_grid_name);
+void utest_write_cdo_weight_file(char const * file_name, int const * src_id,
+                                 int const * tgt_id, double const * weights,
+                                 unsigned num_links,
+                                 char const * src_grid_name,
+                                 char const * tgt_grid_name);
 
 /**
  * checks whether data in a weight file is identical to the reference data
@@ -91,19 +91,20 @@ void write_cdo_weight_file(char const * file_name, int const * src_id,
  * @remark routine adds the number of differences found to the global variable
  *         \ref err_count__ (see \ref tests.h)
  */
-void check_weight_file(char const * file_name, int const * ref_src_address,
-                       int const * ref_tgt_address, double const * ref_weights,
-                       unsigned ref_num_links,
-                       enum yac_location const * ref_src_locations,
-                       unsigned ref_num_src_fields,
-                       int const * ref_num_links_per_src_field,
-                       int const * ref_tgt_id_fixed,
-                       double const * ref_fixed_values,
-                       int const * ref_num_tgt_per_fixed_value,
-                       unsigned ref_num_fixed_values,
-                       enum yac_location ref_tgt_location,
-                       char const * ref_src_grid_name,
-                       char const * ref_tgt_grid_name);
+void utest_check_weight_file(
+  char const * file_name, int const * ref_src_address,
+  int const * ref_tgt_address, double const * ref_weights,
+  unsigned ref_num_links,
+  enum yac_location const * ref_src_locations,
+  unsigned ref_num_src_fields,
+  int const * ref_num_links_per_src_field,
+  int const * ref_tgt_id_fixed,
+  double const * ref_fixed_values,
+  int const * ref_num_tgt_per_fixed_value,
+  unsigned ref_num_fixed_values,
+  enum yac_location ref_tgt_location,
+  char const * ref_src_grid_name,
+  char const * ref_tgt_grid_name);
 
 #endif // WEIGHT_FILE_COMMON_H
 

@@ -157,7 +157,7 @@ static void utest_submain_2(
     LLtoXYZ_deg(edge_coordinates_x[i], edge_coordinates_y[i], edge_coords[i]);
 
   struct yac_basic_grid_data grid_data =
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_rank], local_count[my_rank], with_halo);
   size_t num_vertices = grid_data.num_vertices;
@@ -284,7 +284,7 @@ static void utest_submain_2(
 
     for (size_t i = 0; i < num_vertices; ++i) {
       if (grid_data.core_vertex_mask[i]) {
-        if (double_are_unequal(
+        if (utest_double_are_unequal(
               target_data[0][i],
               ref_global_target_data[grid_data.vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");
@@ -386,7 +386,7 @@ static void utest_submain_2(
 
     for (size_t i = 0; i < num_vertices; ++i) {
       if (grid_data.core_vertex_mask[i]) {
-        if (double_are_unequal(
+        if (utest_double_are_unequal(
               target_data[0][i],
               ref_global_target_data[grid_data.vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");
@@ -897,7 +897,7 @@ static void utest_submain_1(
       LLtoXYZ_deg(cell_coordinates_x[j], cell_coordinates_y[i], cell_coords[k]);
 
   struct yac_basic_grid_data grid_data =
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       vertex_coordinates_x, vertex_coordinates_y, num_global_cells,
       local_start[my_rank], local_count[my_rank], with_halo);
   size_t num_vertices = grid_data.num_vertices;
@@ -1024,7 +1024,7 @@ static void utest_submain_1(
 
     for (size_t i = 0; i < num_vertices; ++i) {
       if (grid_data.core_vertex_mask[i]) {
-        if (double_are_unequal(
+        if (utest_double_are_unequal(
               target_data[0][i],
               ref_global_target_data[grid_data.vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");
@@ -1126,7 +1126,7 @@ static void utest_submain_1(
 
     for (size_t i = 0; i < num_vertices; ++i) {
       if (grid_data.core_vertex_mask[i]) {
-        if (double_are_unequal(
+        if (utest_double_are_unequal(
               target_data[0][i],
               ref_global_target_data[grid_data.vertex_ids[i]]))
           PUT_ERR("error in interpolated data on target side\n");

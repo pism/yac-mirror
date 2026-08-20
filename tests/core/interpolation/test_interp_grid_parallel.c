@@ -37,7 +37,7 @@ int main(int argc, char** argv) {
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
-  set_even_io_rank_list(MPI_COMM_WORLD);
+  utest_set_even_io_rank_list(MPI_COMM_WORLD);
 
   { // general test using ICON grid files
 
@@ -135,7 +135,7 @@ int main(int argc, char** argv) {
         }
 
         struct yac_basic_grid_data grid_data =
-          yac_generate_basic_grid_data_reg2d(
+          utest_generate_basic_grid_data_reg2d(
             coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
             local_start[comm_rank], local_count[comm_rank], with_halo);
 
@@ -619,7 +619,7 @@ int main(int argc, char** argv) {
           }
 
           struct yac_basic_grid_data grid_data =
-            yac_generate_basic_grid_data_reg2d(
+            utest_generate_basic_grid_data_reg2d(
               coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
               local_start[comm_rank], local_count[comm_rank], with_halo);
 
@@ -742,7 +742,7 @@ int main(int argc, char** argv) {
         for (int j = 0; j < 5; ++j) coordinates_x[j] *= YAC_RAD;
         for (int j = 0; j < 4; ++j) coordinates_y[j] *= YAC_RAD;
         struct yac_basic_grid_data grid_data =
-          yac_generate_basic_grid_data_reg2d(
+          utest_generate_basic_grid_data_reg2d(
             coordinates_x, coordinates_y, num_cells,
             local_start[comm_rank], local_count, with_halo);
         const char *grid_name = "identical_artificial_grid";

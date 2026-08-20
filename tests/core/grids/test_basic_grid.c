@@ -1119,7 +1119,7 @@ static void utest_check_basic_grid(
     PUT_ERR("ERROR in yac_basic_grid_get_name");
 
   // yac_basic_grid_get_data
-  check_basic_grid_data(
+  utest_check_basic_grid_data(
     ref_grid_data, *yac_basic_grid_get_data(grid), ref_grid_name);
 
   for (size_t loc_idx = 0; loc_idx < NUM_LOCACTIONS; ++loc_idx) {

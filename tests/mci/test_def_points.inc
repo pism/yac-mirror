@@ -99,7 +99,7 @@
   call test(yac_fget_grid_size(yac_location_corner, grid_id) == product(nbr_vertices))
   call test(yac_fget_grid_size(yac_location_edge, grid_id) == nbr_edges)
 
-  call start_test("def_points")
+  call utest_start_test("def_points")
 
   point_id = -99
 
@@ -201,6 +201,6 @@
 
   call yac_ffinalize ( )
 
-  call stop_test
+  call utest_stop_test
 
-  call exit_tests
+  call utest_exit_tests

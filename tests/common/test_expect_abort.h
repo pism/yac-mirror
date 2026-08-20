@@ -95,7 +95,7 @@ static struct {
 } yac_test_abort_state_ __attribute__((unused));
 
 /** Internal abort handler: longjmps back into the calling macro. */
-static inline void yac_test_abort_handler_(
+static inline void utest_abort_handler_(
   MPI_Comm comm, char const * msg, char const * source, int line) {
 
   UNUSED(comm); UNUSED(source); UNUSED(line);
@@ -121,7 +121,7 @@ static inline void yac_test_abort_handler_(
  * for statements that are expected to abort in builds in which the internal
  * asserts are compiled out.
  */
-static inline int yac_test_abort_skip_(
+static inline int utest_abort_skip_(
   enum yac_test_abort_result expected_result) {
 
 #if YAC_TEST_ABORT_UNHAPPY_PATH_ENABLED
@@ -132,7 +132,7 @@ static inline int yac_test_abort_skip_(
 #endif
 }
 
-static inline char const * yac_test_abort_result_name_(
+static inline char const * utest_abort_result_name_(
   enum yac_test_abort_result result) {
 
   switch (result) {
@@ -148,7 +148,7 @@ static inline char const * yac_test_abort_result_name_(
  * details of a mismatch and returns whether the test failed.
  * (counting the error is left to the caller)
  */
-static inline int yac_test_abort_failed_(
+static inline int utest_abort_failed_(
   enum yac_test_abort_result result,
   enum yac_test_abort_result expected_result, char const * source, int line) {
 
@@ -156,8 +156,8 @@ static inline int yac_test_abort_failed_(
 
   fprintf(
     stderr, "ERROR(%s:%d): expected \"%s\" but got \"%s\"\n", source, line,
-    yac_test_abort_result_name_(expected_result),
-    yac_test_abort_result_name_(result));
+    utest_abort_result_name_(expected_result),
+    utest_abort_result_name_(result));
   if (yac_test_abort_state_.msg_[0] != '\0')
     fprintf(
       stderr, "  abort message on this process: \"%s\"\n",
@@ -171,7 +171,7 @@ static inline int yac_test_abort_failed_(
  * only a unanimous outcome counts, otherwise an abort on any process
  * determines the result.
  */
-static inline enum yac_test_abort_result yac_test_abort_reduce_(
+static inline enum yac_test_abort_result utest_abort_reduce_(
   enum yac_test_abort_result result, MPI_Comm comm, int require_all) {
 
   int mask = (int)result;
@@ -236,7 +236,7 @@ static inline enum yac_test_abort_result yac_test_abort_reduce_(
     yac_test_abort_state_.substr_ = (expected_substr);              \
     yac_test_abort_state_.msg_[0] = '\0';                           \
     yac_test_abort_state_.active_ = 1;                              \
-    yac_set_abort_handler((yac_abort_func)yac_test_abort_handler_); \
+    yac_set_abort_handler((yac_abort_func)utest_abort_handler_); \
     (result_var) = YAC_TEST_ABORT_NO_CALL;                          \
     switch (setjmp(yac_test_abort_state_.jmp)) {                    \
       case 0: /* direct return from setjmp                        */\
@@ -287,7 +287,7 @@ static inline enum yac_test_abort_result yac_test_abort_reduce_(
   test_failed, expected_result, expected_substr, ...)                  \
   do {                                                                 \
     enum yac_test_abort_result yac_test_expected_ = (expected_result); \
-    if (yac_test_abort_skip_(yac_test_expected_)) {                    \
+    if (utest_abort_skip_(yac_test_expected_)) {                    \
       (test_failed) = 0;                                               \
     } else {                                                           \
       /* volatile because the value is set between setjmp and longjmp  \
@@ -296,7 +296,7 @@ static inline enum yac_test_abort_result yac_test_abort_reduce_(
       YAC_TEST_ABORT_RUN_(                                             \
         yac_test_result_, expected_substr, __VA_ARGS__);               \
       (test_failed) =                                                  \
-        yac_test_abort_failed_(                                        \
+        utest_abort_failed_(                                        \
           yac_test_result_, yac_test_expected_, __FILE__, __LINE__);   \
     }                                                                  \
   } while (0)
@@ -328,7 +328,7 @@ static inline enum yac_test_abort_result yac_test_abort_reduce_(
   test_failed, expected_result, expected_substr, comm, ...)            \
   do {                                                                 \
     enum yac_test_abort_result yac_test_expected_ = (expected_result); \
-    if (yac_test_abort_skip_(yac_test_expected_)) {                    \
+    if (utest_abort_skip_(yac_test_expected_)) {                    \
       (test_failed) = 0;                                               \
     } else {                                                           \
       /* volatile because the value is set between setjmp and longjmp  \
@@ -337,8 +337,8 @@ static inline enum yac_test_abort_result yac_test_abort_reduce_(
       YAC_TEST_ABORT_RUN_(                                             \
         yac_test_result_, expected_substr, __VA_ARGS__);               \
       (test_failed) =                                                  \
-        yac_test_abort_failed_(                                        \
-          yac_test_abort_reduce_(yac_test_result_, (comm), 0),         \
+        utest_abort_failed_(                                        \
+          utest_abort_reduce_(yac_test_result_, (comm), 0),         \
           yac_test_expected_, __FILE__, __LINE__);                     \
     }                                                                  \
   } while (0)
@@ -371,7 +371,7 @@ static inline enum yac_test_abort_result yac_test_abort_reduce_(
   test_failed, expected_result, expected_substr, comm, ...)            \
   do {                                                                 \
     enum yac_test_abort_result yac_test_expected_ = (expected_result); \
-    if (yac_test_abort_skip_(yac_test_expected_)) {                    \
+    if (utest_abort_skip_(yac_test_expected_)) {                    \
       (test_failed) = 0;                                               \
     } else {                                                           \
       /* volatile because the value is set between setjmp and longjmp  \
@@ -380,8 +380,8 @@ static inline enum yac_test_abort_result yac_test_abort_reduce_(
       YAC_TEST_ABORT_RUN_(                                             \
         yac_test_result_, expected_substr, __VA_ARGS__);               \
       (test_failed) =                                                  \
-        yac_test_abort_failed_(                                        \
-          yac_test_abort_reduce_(yac_test_result_, (comm), 1),         \
+        utest_abort_failed_(                                        \
+          utest_abort_reduce_(yac_test_result_, (comm), 1),         \
           yac_test_expected_, __FILE__, __LINE__);                     \
     }                                                                  \
   } while (0)

@@ -172,14 +172,14 @@ int main (void) {
   // two cell are very close to each other
   {
     struct yac_grid_cell TargetCell =
-      generate_cell_rad((double[]){0.098707396293595859,
+      utest_generate_cell_rad((double[]){0.098707396293595859,
                                    0.117826295355522680,
                                    0.098174496441371703},
                         (double[]){0.333033372840672190,
                                    0.345484775276814930,
                                    0.353335609258583650}, gc_edges, 3);
     struct yac_grid_cell SourceCell =
-      generate_cell_rad((double[]){0.073631077818510776,
+      utest_generate_cell_rad((double[]){0.073631077818510776,
                                    0.098174770424681035,
                                    0.098174770424681035,
                                    0.073631077818510776},
@@ -636,15 +636,15 @@ int main (void) {
   { // test the barycenter returned by yac_compute_overlap_info for a
     // target cell with more than 4 edges
     struct yac_grid_cell TargetCell =
-      generate_cell_deg((double[]){-0.5,  0.5, 0.75, 0.5, -0.5, -0.75},
+      utest_generate_cell_deg((double[]){-0.5,  0.5, 0.75, 0.5, -0.5, -0.75},
                         (double[]){-0.5, -0.5, 0.0 , 0.5,  0.5,  0.0},
                         gc_edges, 6);
     struct yac_grid_cell SourceCells[] = {
-      generate_cell_deg((double[]){0.3, -0.3,  0.0},
+      utest_generate_cell_deg((double[]){0.3, -0.3,  0.0},
                         (double[]){0.3,  0.3, -0.3}, gc_edges, 3),
-      generate_cell_deg((double[]){-0.4,  0.4, 0.4, -0.4},
+      utest_generate_cell_deg((double[]){-0.4,  0.4, 0.4, -0.4},
                         (double[]){-0.4, -0.4, 0.4,  0.4}, gc_edges, 4),
-      generate_cell_deg((double[]){-0.6,  0.6, 0.8, 0.6, -0.6, -0.8},
+      utest_generate_cell_deg((double[]){-0.6,  0.6, 0.8, 0.6, -0.6, -0.8},
                         (double[]){-0.6, -0.6, 0.0, 0.6,  0.6,  0.0},
                         gc_edges, 6)};
     enum {nSourceCells = sizeof(SourceCells)/sizeof(SourceCells[0])};
@@ -692,25 +692,25 @@ int main (void) {
     
     struct yac_grid_cell TargetCells[] =
        // normal triangle
-      {generate_cell_deg((double[]){-0.5, 0.5, -0.5},
+      {utest_generate_cell_deg((double[]){-0.5, 0.5, -0.5},
                          (double[]){-0.5, 0.5,  0.5}, gc_edges, 3),
        // triangle with a duplicated vertex to simulate a degenerated cell
-       generate_cell_deg((double[]){-0.5, 0.5, -0.5, -0.5},
+       utest_generate_cell_deg((double[]){-0.5, 0.5, -0.5, -0.5},
                          (double[]){-0.5, 0.5,  0.5,  0.5}, gc_edges, 4)};
     enum {nTargetCells = sizeof(TargetCells)/sizeof(TargetCells[0])};
 
     struct yac_grid_cell SourceCells[] = {
-      generate_cell_deg((double[]){-0.6, 0.7, -0.6},
+      utest_generate_cell_deg((double[]){-0.6, 0.7, -0.6},
                         (double[]){-0.7, 0.6,  0.6}, gc_edges, 3),
-      generate_cell_deg((double[]){-0.4, 0.3, -0.4},
+      utest_generate_cell_deg((double[]){-0.4, 0.3, -0.4},
                         (double[]){-0.3, 0.4,  0.4}, gc_edges, 3),
-      generate_cell_deg((double[]){-0.5, 0.5, -0.5},
+      utest_generate_cell_deg((double[]){-0.5, 0.5, -0.5},
                         (double[]){-0.5, 0.5,  0.5}, gc_edges, 3),
-      generate_cell_deg((double[]){0.0, 1.0, 1.0, 0.0},
+      utest_generate_cell_deg((double[]){0.0, 1.0, 1.0, 0.0},
                         (double[]){0.0, 0.0, 1.0, 1.0}, latlon_edges, 4),
-      generate_cell_deg((double[]){-1.0,  0.0, 0.0, -1.0},
+      utest_generate_cell_deg((double[]){-1.0,  0.0, 0.0, -1.0},
                         (double[]){-1.0, -1.0, 1.0,  1.0}, latlon_edges, 4),
-      generate_cell_deg((double[]){1.0, 2.0, 2.0, 1.0},
+      utest_generate_cell_deg((double[]){1.0, 2.0, 2.0, 1.0},
                         (double[]){1.0, 1.0, 2.0, 2.0}, latlon_edges, 4)};
     enum {nSourceCells = sizeof(SourceCells)/sizeof(SourceCells[0])};
 
@@ -725,21 +725,21 @@ int main (void) {
       ref_area[2] = yac_grid_cell_area_info(TargetCells[0], ref_barycenter[2], 1.0);
       {
         double intersection[3], intersection_lon, intersection_lat;
-        if (!intersect(YAC_GREAT_CIRCLE_EDGE, -0.5, 0.5, 0.5, 0.5,
+        if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -0.5, 0.5, 0.5, 0.5,
                        YAC_GREAT_CIRCLE_EDGE,  0.0, 0.0, 0.0, 1.0, intersection))
           return EXIT_FAILURE;
         XYZtoLL(intersection, &intersection_lon, &intersection_lat);
         intersection_lon /= YAC_RAD;
         intersection_lat /= YAC_RAD;
         struct yac_grid_cell overlap_cell =
-          generate_cell_deg((double[]){0.0, 0.5, intersection_lon},
+          utest_generate_cell_deg((double[]){0.0, 0.5, intersection_lon},
                             (double[]){0.0, 0.5, intersection_lat},
                             gc_edges, 3);
         ref_area[3] =
           yac_grid_cell_area_info(overlap_cell, ref_barycenter[3], 1.0);
         yac_free_grid_cell(&overlap_cell);
         overlap_cell =
-          generate_cell_deg((double[]){-0.5, -0.5, 0.0, intersection_lon},
+          utest_generate_cell_deg((double[]){-0.5, -0.5, 0.0, intersection_lon},
                             (double[]){ 0.5, -0.5, 0.0, intersection_lat},
                             gc_edges, 4);
         ref_area[4] =
@@ -851,7 +851,7 @@ static void utest_check_partial_areas_deg(
   utest_check_partial_areas(
     tgt_lon, tgt_lat, tgt_edges, tgt_count,
     src_lons, src_lats, src_edges, src_counts, nSourceCells,
-    generate_cell_deg);
+    utest_generate_cell_deg);
 }
 
 static void utest_check_partial_areas_rad(
@@ -863,5 +863,5 @@ static void utest_check_partial_areas_rad(
   utest_check_partial_areas(
     tgt_lon, tgt_lat, tgt_edges, tgt_count,
     src_lons, src_lats, src_edges, src_counts, nSourceCells,
-    generate_cell_rad);
+    utest_generate_cell_rad);
 }

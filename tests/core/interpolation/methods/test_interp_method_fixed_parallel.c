@@ -60,7 +60,7 @@ static char const * grid_names[2] = {"src_grid", "tgt_grid"};
  *    |       |       |
  *    00--00--01--02--02
  */
-static void test_fixed_value(double fixed_value)
+static void utest_fixed_value(double fixed_value)
 {
   int is_tgt = split_comm_size == 1;
   double coordinates_x[2][4] = {{0.0,1.0,2.0,3.0}, {0.5,1.5,2.5}};
@@ -75,7 +75,7 @@ static void test_fixed_value(double fixed_value)
     coordinates_y[is_tgt][i] *= YAC_RAD;
 
   struct yac_basic_grid_data grid_data =
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
       local_start[is_tgt][split_comm_rank],
       local_count[is_tgt][split_comm_rank], with_halo);
@@ -184,15 +184,15 @@ int main(void) {
   // fixed-value interpolation with two source processes and one target process
   // ALL target points must receive exactly -1.0
   // tests both YAC_MAPPING_ON_SRC and YAC_MAPPING_ON_TGT reorder types
-  test_fixed_value(-1.0);
+  utest_fixed_value(-1.0);
 
   // Test 2: Fixed value = 0.0
   // Every target point must receive exactly 0.0
-  test_fixed_value(0.0);
+  utest_fixed_value(0.0);
 
   // Test 3: Fixed value = NaN
   // Every target point must receive NaN (verified via memcmp on bit pattern)
-  test_fixed_value(NAN);
+  utest_fixed_value(NAN);
 
   { // Test 4: Fixed as fallback in a method stack (avg first, then fixed)
     // Source grid has a mask that leaves the top-right corner uncovered.
@@ -230,7 +230,7 @@ int main(void) {
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -349,7 +349,7 @@ int main(void) {
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);

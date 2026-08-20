@@ -14,11 +14,11 @@
  * Basic runtime tests for the LAPACK interface wrapper.
  */
 
-static int nearly_equal(double a, double b, double tol) {
+static int utest_nearly_equal(double a, double b, double tol) {
   return fabs(a - b) <= tol;
 }
 
-static void check_identity_2x2(
+static void utest_check_identity_2x2(
   double const a_col_major[4], double const inv_col_major[4],
   double tol, char const * test_name) {
 
@@ -30,15 +30,15 @@ static void check_identity_2x2(
     a_col_major[1] * inv_col_major[2] + a_col_major[3] * inv_col_major[3]
   };
 
-  if (!nearly_equal(c[0], 1.0, tol) ||
-      !nearly_equal(c[1], 0.0, tol) ||
-      !nearly_equal(c[2], 0.0, tol) ||
-      !nearly_equal(c[3], 1.0, tol)) {
+  if (!utest_nearly_equal(c[0], 1.0, tol) ||
+      !utest_nearly_equal(c[1], 0.0, tol) ||
+      !utest_nearly_equal(c[2], 0.0, tol) ||
+      !utest_nearly_equal(c[3], 1.0, tol)) {
     PUT_ERR_F("ERROR in %s: A*Ainv != I", test_name);
   }
 }
 
-static void symmetrise_from_upper_2x2(double a_col_major[4]) {
+static void utest_symmetrise_from_upper_2x2(double a_col_major[4]) {
 
   a_col_major[1] = a_col_major[2];
 }
@@ -58,8 +58,8 @@ int main(void) {
 
     if (info != 0) PUT_ERR_F("ERROR in LAPACKE_dgesv: info=%d", (int)info);
 
-    if (!nearly_equal(b[0], 1.0, 1e-12) ||
-        !nearly_equal(b[1], 2.0, 1e-12))
+    if (!utest_nearly_equal(b[0], 1.0, 1e-12) ||
+        !utest_nearly_equal(b[1], 2.0, 1e-12))
       PUT_ERR_F(
         "ERROR in LAPACKE_dgesv: wrong solution [%1.16e, %1.16e]", b[0], b[1]);
   }
@@ -81,7 +81,7 @@ int main(void) {
         PUT_ERR_F("ERROR in LAPACKE_dgetri_work: info=%d", (int)info);
     }
 
-    if (info == 0) check_identity_2x2(a_ref, a_inv, 1e-12, "dgetrf+dgetri");
+    if (info == 0) utest_check_identity_2x2(a_ref, a_inv, 1e-12, "dgetrf+dgetri");
   }
 
 #ifndef YAC_LAPACK_NO_DSYTR
@@ -106,8 +106,8 @@ int main(void) {
     }
 
     if (info == 0) {
-      symmetrise_from_upper_2x2(a_inv);
-      check_identity_2x2(a_ref, a_inv, 1e-12, "dsytrf+dsytri");
+      utest_symmetrise_from_upper_2x2(a_inv);
+      utest_check_identity_2x2(a_ref, a_inv, 1e-12, "dsytrf+dsytri");
     }
   }
 #endif

@@ -17,10 +17,10 @@
  * Fortran bindings.
  */
 
-void yac_test_yaxt_init(void) {
+void utest_yaxt_init(void) {
   xt_initialize(MPI_COMM_WORLD);
 }
 
-void yac_test_yaxt_finalize(void) {
+void utest_yaxt_finalize(void) {
   xt_finalize();
 }

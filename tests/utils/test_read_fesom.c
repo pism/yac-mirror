@@ -19,17 +19,17 @@
  * This contains examples for yac_read_fesom_basic_grid_data.
  */
 
-static void write_dummy_grid_file(char * name);
-static void check_grid(struct yac_basic_grid_data grid);
+static void utest_write_dummy_grid_file(char * name);
+static void utest_check_grid(struct yac_basic_grid_data grid);
 
 int main(void) {
 
-   write_dummy_grid_file("fesom_grid.nc");
+   utest_write_dummy_grid_file("fesom_grid.nc");
 
    { // yac_read_fesom_basic_grid_data
       struct yac_basic_grid_data fesom_grid =
          yac_read_fesom_basic_grid_data("fesom_grid.nc");
-      check_grid(fesom_grid);
+      utest_check_grid(fesom_grid);
 
 // #define WRITE_VTK_GRID_FILE
 #ifdef WRITE_VTK_GRID_FILE
@@ -42,7 +42,7 @@ int main(void) {
    { // yac_read_fesom_basic_grid
       struct yac_basic_grid * fesom_grid =
          yac_read_fesom_basic_grid("fesom_grid.nc", "fesom_grid");
-      check_grid(*yac_basic_grid_get_data(fesom_grid));
+      utest_check_grid(*yac_basic_grid_get_data(fesom_grid));
       yac_basic_grid_delete(fesom_grid);
    }
 
@@ -51,7 +51,7 @@ int main(void) {
    return TEST_EXIT_CODE;
 }
 
-static void write_dummy_grid_file(char * file_name) {
+static void utest_write_dummy_grid_file(char * file_name) {
 
   int ncid;
 
@@ -113,7 +113,7 @@ static void write_dummy_grid_file(char * file_name) {
   YAC_HANDLE_ERROR(nc_close(ncid));
 }
 
-static void check_grid(struct yac_basic_grid_data grid) {
+static void utest_check_grid(struct yac_basic_grid_data grid) {
 
   size_t ref_num_cells = 8;
 

@@ -40,24 +40,24 @@ struct interp_weights_data {
   size_t * src_field_buffer_sizes;
 };
 
-static void compute_tgt_field(
+static void utest_compute_tgt_field(
   double *** src_field_buffer, double *** src_frac_mask_buffer,
   double ** tgt_field, size_t collection_size,
   struct interp_weights_data interp_weights_data,
   size_t num_tgt_points, int use_csr_format);
 
-static void interp_weights_data_free(
+static void utest_interp_weights_data_free(
   struct interp_weights_data * interp_weights_data);
 
-static void multi_compute_weights(
+static void utest_multi_compute_weights(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
 
-static struct interp_weights_data get_interp_weights_data(
+static struct interp_weights_data utest_get_interp_weights_data(
   int field_id, int use_csr_format);
 
-static void check_results(
+static void utest_check_results(
   int is_tgt, int info, size_t collection_size, size_t num_tgt_points,
   double *** src_field_buffer, double *** src_frac_mask_buffer,
   struct interp_weights_data interp_weights_data, int * tgt_global_ids,
@@ -237,7 +237,7 @@ int main(void) {
   size_t collection_size = 1;
   if (is_src)
     yac_cadd_compute_weights_callback(
-      multi_compute_weights, NULL, "multi_compute_weights");
+      utest_multi_compute_weights, NULL, "multi_compute_weights");
   double fixed_value = -2.0;
   double frac_mask_fallback_value = 3.0;
   int interp_stack_conserv, interp_stack_callback;
@@ -624,7 +624,7 @@ int main(void) {
   // extract interpolation weight data and allocate source field buffer
   for (size_t i = 0; i < sizeof(test_configs) / sizeof(test_configs[0]); ++i) {
     test_configs[i].interp_weights_data =
-      get_interp_weights_data(
+      utest_get_interp_weights_data(
         test_configs[i].field[TGT].id, test_configs[i].use_csr_format);
     size_t num_src_fields = test_configs[i].interp_weights_data.num_src_fields;
     size_t * src_field_buffer_sizes =
@@ -767,7 +767,7 @@ int main(void) {
         }
       } // role
 
-      check_results(
+      utest_check_results(
         is_tgt, info, COLLECTION_SIZE, NUM_TGT_CELLS,
         src_field_buffer, NULL, test_configs[TEST_IDX].interp_weights_data,
         test_configs[TEST_IDX].field[TGT].global_ids[0],
@@ -882,7 +882,7 @@ int main(void) {
         }
       } // role
 
-      check_results(
+      utest_check_results(
         is_tgt, info, COLLECTION_SIZE, NUM_TGT_CELLS,
         src_field_buffer, src_frac_mask_buffer,
         test_configs[TEST_IDX].interp_weights_data,
@@ -1048,7 +1048,7 @@ int main(void) {
             }
           } // role
 
-          check_results(
+          utest_check_results(
             is_tgt, info, COLLECTION_SIZE, NUM_TGT_CELLS,
             src_field_buffer, with_frac_mask?src_frac_mask_buffer:NULL,
             test_configs[test_idx].interp_weights_data,
@@ -1107,7 +1107,7 @@ int main(void) {
       }
     } // role
 
-    check_results(
+    utest_check_results(
       is_tgt, info, COLLECTION_SIZE, NUM_TGT_VERTICES,
       src_field_buffer, NULL,
       test_configs[TEST_IDX].interp_weights_data,
@@ -1163,7 +1163,7 @@ int main(void) {
       }
     } // role
 
-    check_results(
+    utest_check_results(
       is_tgt, info, COLLECTION_SIZE, NUM_TGT_CELLS,
       src_field_buffer, NULL,
       test_configs[TEST_IDX].interp_weights_data,
@@ -1268,7 +1268,7 @@ int main(void) {
         }
       } // role
 
-      check_results(
+      utest_check_results(
         is_tgt, info, COLLECTION_SIZE, NUM_TGT_CELLS,
         src_field_buffer, NULL, test_configs[TEST_IDX].interp_weights_data,
         test_configs[TEST_IDX].field[TGT].global_ids[0],
@@ -1292,14 +1292,14 @@ int main(void) {
         free(test_configs[i].src_frac_mask_buffer[j]);
       free(test_configs[i].src_frac_mask_buffer);
     }
-    if (is_tgt) interp_weights_data_free(&test_configs[i].interp_weights_data);
+    if (is_tgt) utest_interp_weights_data_free(&test_configs[i].interp_weights_data);
   }
 
   yac_cfinalize();
   return TEST_EXIT_CODE;
 }
 
-static void compute_tgt_field(
+static void utest_compute_tgt_field(
   double *** src_field_buffer, double *** src_frac_mask_buffer,
   double ** tgt_field, size_t collection_size,
   struct interp_weights_data interp_weights_data,
@@ -1410,7 +1410,7 @@ static void compute_tgt_field(
   }
 }
 
-static void interp_weights_data_free(
+static void utest_interp_weights_data_free(
   struct interp_weights_data * interp_weights_data) {
 
   free(interp_weights_data->fixed_values);
@@ -1425,7 +1425,7 @@ static void interp_weights_data_free(
   free(interp_weights_data->src_field_buffer_sizes);
 }
 
-static void multi_compute_weights(
+static void utest_multi_compute_weights(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {
@@ -1453,7 +1453,7 @@ static void multi_compute_weights(
   result_count[use_second_src_field^1] = 0;
 }
 
-static struct interp_weights_data get_interp_weights_data(
+static struct interp_weights_data utest_get_interp_weights_data(
   int field_id, int use_csr_format) {
 
   struct interp_weights_data data;
@@ -1491,7 +1491,7 @@ static struct interp_weights_data get_interp_weights_data(
   return data;
 }
 
-static void check_results(
+static void utest_check_results(
   int is_tgt, int info, size_t collection_size, size_t num_tgt_points,
   double *** src_field_buffer, double *** src_frac_mask_buffer,
   struct interp_weights_data interp_weights_data, int * tgt_global_ids,
@@ -1513,7 +1513,7 @@ static void check_results(
         tgt_field[i][j] = -1.0;
 
     // compute target field
-    compute_tgt_field(
+    utest_compute_tgt_field(
       src_field_buffer, src_frac_mask_buffer,
       (double**)tgt_field, collection_size, interp_weights_data,
       num_tgt_points, use_csr_format);

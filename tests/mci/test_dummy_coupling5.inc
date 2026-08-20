@@ -83,7 +83,7 @@
 
   ! ===================================================================
 
-  CALL start_test('dummy_coupling5')
+  CALL utest_start_test('dummy_coupling5')
 
   CALL MPI_Init (ierror)
 
@@ -103,7 +103,7 @@
 
       IF (global_size /= 3) THEN
         WRITE ( * , * ) "Wrong number of processes (should be 3)"
-        CALL error_exit
+        CALL utest_error_exit
       ENDIF
 
       is_target = global_rank < 2
@@ -424,14 +424,14 @@
 
   CALL MPI_Finalize(ierror)
 
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 ! ----------------------------------------------------------
 
 CONTAINS
 
-  SUBROUTINE error_exit ()
+  SUBROUTINE utest_error_exit ()
 
     USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
     USE utest
@@ -439,8 +439,8 @@ CONTAINS
     INTEGER :: ierror
 
     CALL test ( .FALSE. )
-    CALL stop_test
-    CALL exit_tests
+    CALL utest_stop_test
+    CALL utest_exit_tests
     CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
 
-  END SUBROUTINE error_exit
+  END SUBROUTINE utest_error_exit

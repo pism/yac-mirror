@@ -92,7 +92,7 @@ int main(void) {
        ++coord_unit_idx) {
 
     if (comm_rank == 0)
-      write_test_grid_file(filename, coord_unit[coord_unit_idx]);
+      utest_write_test_grid_file(filename, coord_unit[coord_unit_idx]);
 
     // ensure that the grid file exists
     MPI_Barrier(MPI_COMM_WORLD);
@@ -129,10 +129,10 @@ int main(void) {
           PUT_ERR("wrong global cell id\n");
         if (cell_owner[i] != ref_cell_owner[i])
           PUT_ERR("wrong cell owner\n");
-        if (double_are_unequal(
+        if (utest_double_are_unequal(
               x_cells[i], clon[ref_global_cell_ids[comm_rank][i]] * YAC_RAD))
           PUT_ERR("wrong cell longitude\n");
-        if (double_are_unequal(
+        if (utest_double_are_unequal(
               y_cells[i], clat[ref_global_cell_ids[comm_rank][i]] * YAC_RAD))
           PUT_ERR("wrong cell latitude\n");
         if (cell_mask[i] != mask[ref_global_cell_ids[comm_rank][i]])
@@ -142,10 +142,10 @@ int main(void) {
         if (global_vertex_ids[i] != ref_global_vertex_ids[comm_rank][i])
           PUT_ERR("wrong global vertex id\n");
         if (vertex_owner[i] != ref_vertex_owner[i]) PUT_ERR("wrong vertex owner\n");
-        if (double_are_unequal(
+        if (utest_double_are_unequal(
               x_vertices[i], vlon[ref_global_vertex_ids[comm_rank][i]] * YAC_RAD))
           PUT_ERR("wrong vertex longitude\n");
-        if (double_are_unequal(
+        if (utest_double_are_unequal(
               y_vertices[i], vlat[ref_global_vertex_ids[comm_rank][i]] * YAC_RAD))
           PUT_ERR("wrong vertex latitude\n");
 
@@ -164,7 +164,7 @@ int main(void) {
     }
 
     {
-      set_even_io_rank_list(MPI_COMM_WORLD);
+      utest_set_even_io_rank_list(MPI_COMM_WORLD);
       struct yac_basic_grid_data grid_data =
         yac_read_icon_basic_grid_data_parallel(filename, MPI_COMM_WORLD);
       if (grid_data.num_cells != 4)
@@ -172,7 +172,7 @@ int main(void) {
       if (grid_data.num_vertices != 6)
         PUT_ERR("error in yac_read_icon_basic_grid_data_parallel");
       yac_basic_grid_data_free(grid_data);
-      clear_yac_io_env();
+      utest_clear_yac_io_env();
     }
 
     {

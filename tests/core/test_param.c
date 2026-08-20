@@ -85,7 +85,7 @@ static int oneof_bool_is_defined = 1;
 static char const * oneof_default_param_name = "int_sub";
 
 // Factory for oneof subparam (int_sub)
-static int oneof_factory(
+static int utest_oneof_factory(
   const char *name, void **obj,
   struct yac_param **param, int *is_default) {
   UNUSED(name);
@@ -146,7 +146,7 @@ static int oneof_factory(
 }
 
 // Factory that always fails (for testing error handling in oneof)
-static int oneof_failing_factory(
+static int utest_oneof_failing_factory(
   const char *name, void **obj,
   struct yac_param **param, int *is_default) {
   UNUSED(name);
@@ -169,7 +169,7 @@ static void utest_oneof_param_interfaces(void) {
     int subparam_is_default = 0;
     struct yac_param *param =
       yac_param_oneof_new(
-        param_name, oneof_factory, &created_obj, subparam, subparam_is_default);
+        param_name, utest_oneof_factory, &created_obj, subparam, subparam_is_default);
 
     // get_type
     enum yac_param_type type =
@@ -289,7 +289,7 @@ static void utest_oneof_param_interfaces(void) {
     int subparam_is_default = 0;
     struct yac_param *param =
       yac_param_oneof_new(
-        param_name, oneof_factory, &created_obj, subparam, subparam_is_default);
+        param_name, utest_oneof_factory, &created_obj, subparam, subparam_is_default);
 
     // is_default (undefined oneof counts as default)
     int ret = yac_param_is_default(param);
@@ -345,7 +345,7 @@ static void utest_oneof_param_interfaces(void) {
       char const * param_name = "oneof_param_predefined";
       struct yac_param *param =
         yac_param_oneof_new(
-          param_name, oneof_factory, &predef_val, predef_subparam,
+          param_name, utest_oneof_factory, &predef_val, predef_subparam,
           subparam_is_default);
 
       // get_sub_by_index should return the pre-defined subparam unchanged
@@ -384,7 +384,7 @@ static void utest_oneof_param_interfaces(void) {
       char const * param_name = "oneof_param_predefined";
       struct yac_param *param =
         yac_param_oneof_new(
-          param_name, oneof_factory, &predef_val, predef_subparam,
+          param_name, utest_oneof_factory, &predef_val, predef_subparam,
           subparam_is_default);
 
       // get_sub_by_index should return the pre-defined subparam unchanged
@@ -419,7 +419,7 @@ static void utest_oneof_param_interfaces(void) {
     int subparam_is_default = 0;
     struct yac_param *param =
       yac_param_oneof_new(
-        "oneof_param_fail_idx", oneof_failing_factory, &created_obj, NULL,
+        "oneof_param_fail_idx", utest_oneof_failing_factory, &created_obj, NULL,
         subparam_is_default);
     struct yac_param *sub = NULL;
     int ret = yac_param_get_sub_by_index(param, 0, &sub);
@@ -435,7 +435,7 @@ static void utest_oneof_param_interfaces(void) {
     int subparam_is_default = 0;
     struct yac_param *param =
       yac_param_oneof_new(
-        "oneof_param_fail_name", oneof_failing_factory, &created_obj, NULL,
+        "oneof_param_fail_name", utest_oneof_failing_factory, &created_obj, NULL,
         subparam_is_default);
     struct yac_param *sub = NULL;
     int ret =
@@ -446,7 +446,7 @@ static void utest_oneof_param_interfaces(void) {
   }
 }
 
-static struct yac_param * get_sub_by_name(
+static struct yac_param * utest_get_sub_by_name(
   struct yac_param *param, char const *name) {
   struct yac_param *sub = NULL;
   int ret = yac_param_get_sub_by_name(param, name, &sub);
@@ -563,9 +563,9 @@ static void utest_struct_param_interfaces(void) {
 
   // Set subset of subparams to default
   yac_param_set_scalar_int(
-    get_sub_by_name(param, int_param_name), int_default);
+    utest_get_sub_by_name(param, int_param_name), int_default);
   yac_param_set_scalar_int(
-    get_sub_by_name(param, bool_param_name), bool_default);
+    utest_get_sub_by_name(param, bool_param_name), bool_default);
 
   // is_default (should still be false since str_sub is not default)
   ret = yac_param_is_default(param);
@@ -574,7 +574,7 @@ static void utest_struct_param_interfaces(void) {
 
   // Set remaining subparam to default
   yac_param_set_scalar(
-    get_sub_by_name(param, str_param_name), str_default);
+    utest_get_sub_by_name(param, str_param_name), str_default);
 
   // is_default (should be true now)
   ret = yac_param_is_default(param);
@@ -2359,7 +2359,7 @@ static void utest_deg_rad_conversion(void) {
   }
 }
 
-static struct yac_param * get_sub_by_index(
+static struct yac_param * utest_get_sub_by_index(
   struct yac_param *param, size_t idx) {
   struct yac_param *sub = NULL;
   int ret = yac_param_get_sub_by_index(param, idx, &sub);
@@ -2377,7 +2377,7 @@ static int list_param_has_default = 1;
 static int list_param_is_defined = 1;
 
 // Factory for unnamed int param (for append)
-static int default_factory(
+static int utest_default_factory(
   void **element_ptr, struct yac_param **param_ptr) {
   int *elem = xmalloc(sizeof(int));
   *elem = list_param_init_value;
@@ -2389,14 +2389,14 @@ static int default_factory(
   return 0;
 }
 
-static int failing_default_factory(
+static int utest_failing_default_factory(
   void **element_ptr, struct yac_param **param_ptr) {
   UNUSED(element_ptr);
   UNUSED(param_ptr);
   return 1;
 }
 
-static int list_existing_element_get_param(
+static int utest_list_existing_element_get_param(
   void *element, struct yac_param **param_ptr) {
   *param_ptr = yac_param_int_new(
     list_param_name, (int *)element,
@@ -2417,7 +2417,7 @@ static void utest_list_param_interfaces(void) {
     void **list = NULL;
     struct yac_param *param =
       yac_param_list_new(
-        param_name, &list, default_factory, NULL);
+        param_name, &list, utest_default_factory, NULL);
 
     // get_type
     enum yac_param_type type =
@@ -2498,7 +2498,7 @@ static void utest_list_param_interfaces(void) {
         PUT_ERR(
           "list param get_sub_by_index failed for valid index (set default)");
       yac_param_set_scalar_int(
-        get_sub_by_index(param, i), list_param_default_value);
+        utest_get_sub_by_index(param, i), list_param_default_value);
     }
 
     // is_default (should still be false, since the list is not empty)
@@ -2519,7 +2519,7 @@ static void utest_list_param_interfaces(void) {
     void ***err_list_handle = &err_list_ptr;
     struct yac_param *err_param =
       yac_param_list_new(
-        param_name, err_list_handle, failing_default_factory, NULL);
+        param_name, err_list_handle, utest_failing_default_factory, NULL);
     struct yac_param *added = NULL;
     ret = yac_param_append(err_param, &added);
     if (ret == 0)
@@ -2537,8 +2537,8 @@ static void utest_list_param_interfaces(void) {
     existing_list[3] = NULL;
     struct yac_param *existing_param =
       yac_param_list_new(
-        param_name, &existing_list, default_factory,
-        list_existing_element_get_param);
+        param_name, &existing_list, utest_default_factory,
+        utest_list_existing_element_get_param);
 
     // is_default should be false since the list is not empty
     ret = yac_param_is_default(existing_param);

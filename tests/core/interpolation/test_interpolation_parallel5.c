@@ -126,7 +126,7 @@ int main(int argc, char *argv[]) {
     (is_source)?
       yac_basic_grid_new(
         source_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           src_coordinates_x, src_coordinates_y, src_global_num_cells,
           src_local_start[comm_rank-1], src_local_count, src_with_halo)):
       yac_basic_grid_empty_new(source_grid_name);
@@ -147,7 +147,7 @@ int main(int argc, char *argv[]) {
     (is_target)?
       yac_basic_grid_new(
         target_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           tgt_coordinates_x, tgt_coordinates_y, tgt_global_num_cells,
           tgt_local_start[comm_rank], tgt_local_count, tgt_with_halo)):
       yac_basic_grid_empty_new(target_grid_name);
@@ -194,7 +194,7 @@ int main(int argc, char *argv[]) {
       int * num_tgt_per_fixed_value = NULL;
       size_t num_fixed_values = 0;
 
-      write_weight_file(
+      utest_write_weight_file(
         sum_weight_file_name, src_indices, tgt_indices, weights, num_links,
         src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
         num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -313,7 +313,7 @@ int main(int argc, char *argv[]) {
 
           for (size_t i = 0; i < tgt_grid_data->num_vertices; ++i) {
             if (tgt_grid_data->core_vertex_mask[i]) {
-              if (double_are_unequal(
+              if (utest_double_are_unequal(
                     target_data[0][i],
                     ref_target_data
                       [method_stack_index][tgt_grid_data->vertex_ids[i]]))

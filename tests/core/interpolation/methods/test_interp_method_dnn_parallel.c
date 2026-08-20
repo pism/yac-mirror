@@ -155,7 +155,7 @@ int main (void) {
     int const is_tgt = comm_rank == TGT_RANK;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[comm_rank], local_count[comm_rank], with_halo);
 
@@ -584,7 +584,7 @@ static double utest_compute_gauss_result(
   return result;
 }
 
-static void inverse(double * A, size_t n);
+static void utest_inverse(double * A, size_t n);
 
 static double utest_compute_rbf_result(
   size_t const n, size_t const * src_indices, size_t const tgt_index,
@@ -630,7 +630,7 @@ static double utest_compute_rbf_result(
   }
 
   // compute inverse of A
-  inverse(&A[0][0], n);
+  utest_inverse(&A[0][0], n);
 
   // compute a[n] - distances from target to sources with rbf applied
   double tgt_coord[3];
@@ -659,7 +659,7 @@ static double utest_compute_rbf_result(
   return result;
 }
 
-static void inverse(double * A, size_t n) {
+static void utest_inverse(double * A, size_t n) {
 
 // LAPACKE_dsytrf_work and LAPACKE_dsytri might not be available
 // (see yac_lapack_interface.h).

@@ -58,7 +58,7 @@ typedef struct {
   int call_order_count;
 } instr_counters;
 
-static void record_call(instr_counters * ctx, int tag) {
+static void utest_record_call(instr_counters * ctx, int tag) {
   if (ctx->call_order_count < (int)(sizeof(ctx->call_order) /
                                      sizeof(ctx->call_order[0])))
     ctx->call_order[ctx->call_order_count++] = tag;
@@ -67,41 +67,41 @@ static void record_call(instr_counters * ctx, int tag) {
 // tags used to encode (callback kind, region id) pairs in call_order
 enum { CREATE_TAG = 0, START_TAG = 100, STOP_TAG = 200, DESTROY_TAG = 300 };
 
-static void * test_create_cb(int id, void * user_data) {
+static void * utest_create_cb(int id, void * user_data) {
 
   instr_counters * ctx = (instr_counters *)user_data;
   ctx->create_calls[id]++;
-  record_call(ctx, CREATE_TAG + id);
+  utest_record_call(ctx, CREATE_TAG + id);
   return &dummy_handle_storage[id];
 }
 
-static void test_start_cb(
+static void utest_start_cb(
   int id, void * handle, int depth, void * user_data) {
 
   instr_counters * ctx = (instr_counters *)user_data;
   ctx->start_calls[id]++;
   ctx->last_start_depth[id] = depth;
   ctx->last_start_handle[id] = handle;
-  record_call(ctx, START_TAG + id);
+  utest_record_call(ctx, START_TAG + id);
 }
 
-static void test_stop_cb(
+static void utest_stop_cb(
   int id, void * handle, int depth, void * user_data) {
 
   instr_counters * ctx = (instr_counters *)user_data;
   ctx->stop_calls[id]++;
   ctx->last_stop_depth[id] = depth;
   ctx->last_stop_handle[id] = handle;
-  record_call(ctx, STOP_TAG + id);
+  utest_record_call(ctx, STOP_TAG + id);
 }
 
-static void test_destroy_cb(
+static void utest_destroy_cb(
   int id, void * handle, void * user_data) {
 
   instr_counters * ctx = (instr_counters *)user_data;
   ctx->destroy_calls[id]++;
   ctx->last_destroy_handle[id] = handle;
-  record_call(ctx, DESTROY_TAG + id);
+  utest_record_call(ctx, DESTROY_TAG + id);
 }
 
 static void utest_region_name(void) {
@@ -153,7 +153,7 @@ static void utest_single_region(void) {
   // ensure a clean starting state, regardless of test order
   yac_instrument_clear_callbacks();
   yac_instrument_set_callbacks(
-    test_create_cb, test_start_cb, test_stop_cb, test_destroy_cb, &ctx);
+    utest_create_cb, utest_start_cb, utest_stop_cb, utest_destroy_cb, &ctx);
 
   { // test that a single region can be started/stopped, and the callbacks are
     // invoked correctly
@@ -216,7 +216,7 @@ static void utest_nested_regions(void) {
   // ensure a clean starting state, regardless of test order
   yac_instrument_clear_callbacks();
   yac_instrument_set_callbacks(
-    test_create_cb, test_start_cb, test_stop_cb, test_destroy_cb, &ctx);
+    utest_create_cb, utest_start_cb, utest_stop_cb, utest_destroy_cb, &ctx);
 
   // test that nested regions can be started/stopped, and the callbacks are
   // invoked correctly, with proper depth and handle values
@@ -273,7 +273,7 @@ static void utest_deeply_nested_regions(void) {
   // ensure a clean starting state, regardless of test order
   yac_instrument_clear_callbacks();
   yac_instrument_set_callbacks(
-    test_create_cb, test_start_cb, test_stop_cb, test_destroy_cb, &ctx);
+    utest_create_cb, utest_start_cb, utest_stop_cb, utest_destroy_cb, &ctx);
 
   // test nesting of four distinct region IDs, all strictly nested inside
   // one another (depth increases by one on every start, in the order the
@@ -327,7 +327,7 @@ static void utest_sibling_nested_regions(void) {
   // ensure a clean starting state, regardless of test order
   yac_instrument_clear_callbacks();
   yac_instrument_set_callbacks(
-    test_create_cb, test_start_cb, test_stop_cb, test_destroy_cb, &ctx);
+    utest_create_cb, utest_start_cb, utest_stop_cb, utest_destroy_cb, &ctx);
 
   // test that two sibling regions, both nested inside the same parent but
   // not overlapping with each other, are each reported at the same depth,
@@ -391,7 +391,7 @@ static void utest_reregister_destroys_old_handles(void) {
 
   yac_instrument_clear_callbacks();
   yac_instrument_set_callbacks(
-    test_create_cb, test_start_cb, test_stop_cb, test_destroy_cb, &ctx_old);
+    utest_create_cb, utest_start_cb, utest_stop_cb, utest_destroy_cb, &ctx_old);
 
   // resolve the region under the old registration (creates a handle)
   YAC_INSTRUMENT_START(YAC_INSTR_COMPUTE_TGT_FIELD);
@@ -400,7 +400,7 @@ static void utest_reregister_destroys_old_handles(void) {
   // switching to a new registration must destroy the old registration's
   // handle, using the OLD destroy_cb/user_data
   yac_instrument_set_callbacks(
-    test_create_cb, test_start_cb, test_stop_cb, test_destroy_cb, &ctx_new);
+    utest_create_cb, utest_start_cb, utest_stop_cb, utest_destroy_cb, &ctx_new);
 
   if (ctx_old.destroy_calls[YAC_INSTR_COMPUTE_TGT_FIELD] != 1)
     PUT_ERR(
@@ -437,7 +437,7 @@ static void utest_start_only_no_stop_cb(void) {
   // only start_cb is provided (no stop_cb) - this is a valid combination:
   // instrumentation is enabled as soon as start_cb or stop_cb is set
   yac_instrument_set_callbacks(
-    test_create_cb, test_start_cb, NULL, test_destroy_cb, &ctx);
+    utest_create_cb, utest_start_cb, NULL, utest_destroy_cb, &ctx);
 
   YAC_INSTRUMENT_START(YAC_INSTR_COMPUTE_TGT_FIELD);
   YAC_INSTRUMENT_STOP(YAC_INSTR_COMPUTE_TGT_FIELD);

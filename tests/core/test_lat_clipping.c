@@ -23,7 +23,7 @@ static void utest_lat_clipping(struct yac_grid_cell cells,
                               struct yac_grid_cell * ref_cells,
                               unsigned num_ref_cells);
 
-static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b);
+static int utest_compare_cells(struct yac_grid_cell a, struct yac_grid_cell b);
 
 static void utest_lat_clipping_degenerate_cells(void);
 
@@ -32,7 +32,7 @@ static double utest_get_intersection(
 
   double intersection[3], intersection_lon, intersection_lat;
 
-  if (!intersect(edge_type, points[0][0], points[0][1],
+  if (!utest_intersect(edge_type, points[0][0], points[0][1],
                             points[1][0], points[1][1],
                  YAC_LAT_CIRCLE_EDGE, points[0][0], lat,
                                   points[1][0], lat, intersection))
@@ -62,266 +62,266 @@ int main (void) {
 
   // a gaussian cell outside the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-5,-5,5,5}, latlon_edges, 4),
     (double[2]){10, 20}, NULL, 0);
 
   // a gaussian cell outside the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-5,-5,10,10}, latlon_edges, 4),
     (double[2]){10, 20}, NULL, 0);
 
   // a gaussian cell outside the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){20,20,30,30}, latlon_edges, 4),
     (double[2]){10, 20}, NULL, 0);
 
   // a gaussian cell outside the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){80,80,90,90}, latlon_edges, 4),
     (double[2]){10, 20}, NULL, 0);
 
   // a gaussian cell outside the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-80,-80,-90,-90}, latlon_edges, 4),
     (double[2]){10, 20}, NULL, 0);
 
   // a gaussian cell outside the lat bound (one bound is at a pole)
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){80, 90}, NULL, 0);
 
   // a gaussian cell outside the lat bound (both bounds are identical)
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){0, 0}, NULL, 0);
 
   // a gaussian cell outside the lat bound (both bounds are identical)
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-10,-10,-20,-20}, latlon_edges, 4),
     (double[2]){0, 0}, NULL, 0);
 
   // a gaussian cell outside the lat bound (both bounds are identical)
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-5,-5,5,5}, latlon_edges, 4),
     (double[2]){0, 0}, NULL, 0);
 
   // a gaussian cell overlapping with the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-10,-10,10,10}, latlon_edges, 4),
     (double[2]){-5, 5},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){-5,5,5,-5},
        (double[4]){-5,-5,5,5}, latlon_edges, 4)}, 1);
 
   // a gaussian cell overlapping with the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){12, 15},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){12,12,15,15}, latlon_edges, 4)}, 1);
 
   // a gaussian cell overlapping with the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){15, 25},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){15,15,20,20}, latlon_edges, 4)}, 1);
 
   // a gaussian cell overlapping with the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){15, 5},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){15,15,10,10}, latlon_edges, 4)}, 1);
 
   // a gaussian cell overlapping with the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){5, 25},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){90, 80}, NULL, 0);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){90,90,70,70}, latlon_edges, 4),
     (double[2]){90, 80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){90,90,80,80}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){90,90,85,85}, latlon_edges, 4),
     (double[2]){90, 80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){90,90,85,85}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,83,83}, latlon_edges, 4),
     (double[2]){90, 80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,83,83}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,83,83}, latlon_edges, 4),
     (double[2]){90, 80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,83,83}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,70,70}, latlon_edges, 4),
     (double[2]){90, 80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){88,88,80,80}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){10,10,20,20}, latlon_edges, 4),
     (double[2]){-90, -80}, NULL, 0);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-90,-90,-70,-70}, latlon_edges, 4),
     (double[2]){-90, -80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-90,-90,-80,-80}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-90,-90,-85,-85}, latlon_edges, 4),
     (double[2]){-90, -80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-90,-90,-85,-85}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4),
     (double[2]){-90, -80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4),
     (double[2]){-90, -80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-83,-83}, latlon_edges, 4)}, 1);
 
   // a gaussian cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-70,-70}, latlon_edges, 4),
     (double[2]){-90, -80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[4]){40,45,45,40},
        (double[4]){-88,-88,-80,-80}, latlon_edges, 4)}, 1);
 
   // a gaussian cell that touches the north pole and partially overlaps
   // with the bounds
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[4]){0,5,5,0},
        (double[4]){90,90,85,85}, latlon_edges, 4),
     (double[2]){89.9, 80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
         (double[4]){0,5,5,0},
         (double[4]){89.9,89.9,85,85}, latlon_edges, 4)}, 1);
 
   // a triangle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[3]){10,20,15},
        (double[3]){30,30,40}, gc_edges, 3),
     (double[2]){35, 50},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){15,
                   utest_get_intersection(
                      YAC_GREAT_CIRCLE_EDGE,
@@ -335,12 +335,12 @@ int main (void) {
 
   // a triangle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[3]){10,20,15},
        (double[3]){30,30,40}, gc_edges, 3),
     (double[2]){35, 25},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){20, 10,
                   utest_get_intersection(
                      YAC_GREAT_CIRCLE_EDGE,
@@ -354,23 +354,23 @@ int main (void) {
 
   // a triangle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){10,20,15},
        (double[]){30,30,40}, gc_edges, 3),
     (double[2]){45, 25},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){10,20,15},
        (double[]){30,30,40}, gc_edges, 3)}, 1);
 
   // a triangle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[3]){10,20,15},
        (double[3]){30,30,40}, gc_edges, 3),
     (double[2]){32, 38},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){utest_get_intersection(
                     YAC_GREAT_CIRCLE_EDGE,
                     (double[2][2]){{15, 40}, {20, 30}}, 32),
@@ -389,12 +389,12 @@ int main (void) {
 
   // a triangle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[3]){-20,20,0},
        (double[3]){80,80,85}, gc_edges, 3),
     (double[2]){80.001, 89},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){0,
                   utest_get_intersection(
                     YAC_GREAT_CIRCLE_EDGE,
@@ -415,68 +415,68 @@ int main (void) {
 
   // a triangle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){10,20,15},
        (double[]){82,82,88}, gc_edges, 3),
     (double[2]){90, 80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){10,20,15},
        (double[]){82,82,88}, gc_edges, 3)}, 1);
 
   // a triangle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){10,20,15},
        (double[]){-82,-82,-88}, gc_edges, 3),
     (double[2]){90, 80}, NULL, 0);
 
   // a triangle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){10,20,15},
        (double[]){-82,-82,-88}, gc_edges, 3),
     (double[2]){-90, -80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){10,20,15},
        (double[]){-82,-82,-88}, gc_edges, 3)}, 1);
 
   // a triangle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){10,20,15},
        (double[]){82,82,88}, gc_edges, 3),
     (double[2]){-90, -80}, NULL, 0);
 
   // a triangle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){10,20,15},
        (double[]){82,82,88}, gc_edges, 3),
     (double[2]){90, 90}, NULL, 0);
 
   // a triangle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){10,20,15},
        (double[]){82,82,88}, gc_edges, 3),
     (double[2]){-90, -90}, NULL, 0);
 
   // a triangle cell covering the pole
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,120,240},
        (double[]){80,80,80}, gc_edges, 3),
     (double[2]){90, 70},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){0,120,240},
        (double[]){80,80,80}, gc_edges, 3)}, 1);
 
   // a triangle cell covering the pole
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,120,240},
        (double[]){80,80,80}, gc_edges, 3),
     (double[2]){60, 70}, NULL, 0);
@@ -487,12 +487,12 @@ int main (void) {
   temp_lon[1] =
     utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
     (double[2]){90, 80},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1]},
        (double[]){85,80,80},
        (enum yac_edge_type[]){
@@ -509,12 +509,12 @@ int main (void) {
   temp_lon[3] =
     utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 72);
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
     (double[2]){90, 72},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1],temp_lon[2],temp_lon[3]},
        (double[]){85,72,72,72,72},
        (enum yac_edge_type[]){
@@ -527,12 +527,12 @@ int main (void) {
   temp_lon[1] =
     utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
     (double[2]){80, 65},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){temp_lon[0],120,240,temp_lon[1]},
        (double[]){80,70,70,80},
        (enum yac_edge_type[]){
@@ -549,12 +549,12 @@ int main (void) {
   temp_lon[3] =
     utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 84);
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
     (double[2]){80, 84},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){temp_lon[0],temp_lon[1],temp_lon[2],temp_lon[3]},
        (double[]){84,80,80,84},
        (enum yac_edge_type[]){
@@ -576,12 +576,12 @@ int main (void) {
   temp_lon[5] =
     utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 85}, {240, 70}}, 80);
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,120,240},
        (double[]){85,70,70}, gc_edges, 3),
     (double[2]){80, 72},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){temp_lon[0],temp_lon[1],temp_lon[2],
                   temp_lon[3],temp_lon[4],temp_lon[5]},
        (double[]){80,72,72,72,72,80},
@@ -595,12 +595,12 @@ int main (void) {
   temp_lon[1] =
     utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{0, 90}, {240, 80}}, 85);
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,120,240},
        (double[]){90,80,80}, gc_edges, 3),
     (double[2]){90, 85},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1]},
        (double[]){90,85,85},
        (enum yac_edge_type[]){
@@ -616,12 +616,12 @@ int main (void) {
   temp_lon[3] =
     utest_get_intersection(YAC_GREAT_CIRCLE_EDGE, (double[2][2]){{10, -5}, {0, 0}}, -2.5);
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,10,10},
        (double[]){0,5,-5}, gc_edges, 3),
     (double[2]){2.5, -2.5},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){0,temp_lon[0],temp_lon[1],temp_lon[2],temp_lon[3]},
        (double[]){0,2.5,2.5,-2.5,-2.5},
        (enum yac_edge_type[]){
@@ -634,18 +634,18 @@ int main (void) {
 
   // the cell is completely within the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,0,90},
        (double[]){90,70,70}, lonlat_pole_edges, 3),
     (double[2]){60, 90},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){0,0,90},
        (double[]){90,70,70}, lonlat_pole_edges, 3)}, 1);
 
   // the cell is outside of the lat bound
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,0,90},
        (double[]){90,70,70}, lonlat_pole_edges, 3),
     (double[2]){30, 60}, NULL, 0);
@@ -653,12 +653,12 @@ int main (void) {
   // only the lower lat bound overlaps with the cell
   // (the pole remains part of the overlap)
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,0,90},
        (double[]){90,70,70}, lonlat_pole_edges, 3),
     (double[2]){75, 90},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){0,0,90},
        (double[]){90,75,75}, lonlat_pole_edges, 3)}, 1);
 
@@ -666,12 +666,12 @@ int main (void) {
   // (the pole is clipped off, which turns the triangle into a lon-lat cell
   //  with four corners)
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,0,90},
        (double[]){90,70,70}, lonlat_pole_edges, 3),
     (double[2]){75, 85},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){0,90,90,0},
        (double[]){75,75,85,85}, latlon_edges, 4)}, 1);
 
@@ -681,18 +681,18 @@ int main (void) {
   // first and their last vertex is only 20 degree, even though the two edges
   // together cover 340 degree.
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,170,340},
        (double[]){45,45,45}, lat3_edges, 3),
     (double[2]){0, 90},
     (struct yac_grid_cell[]){
-      generate_cell_deg(
+      utest_generate_cell_deg(
        (double[]){0,170,340},
        (double[]){45,45,45}, lat3_edges, 3)}, 1);
 
   // empty great circle cell
   utest_lat_clipping(
-    generate_cell_deg(
+    utest_generate_cell_deg(
        (double[]){0,0,0},
        (double[]){-5,0,5}, gc_edges, 3),
     (double[2]){2.5, -2.5}, NULL, 0);
@@ -721,9 +721,9 @@ static void utest_lat_clipping_degenerate_cells(void) {
 
   // fill the overlap buffer with non-empty overlaps
   struct yac_grid_cell cells[2] = {
-    generate_cell_deg(
+    utest_generate_cell_deg(
       (double[4]){-5,5,5,-5}, (double[4]){-5,-5,5,5}, latlon_edges, 4),
-    generate_cell_deg(
+    utest_generate_cell_deg(
       (double[4]){5,15,15,5}, (double[4]){-5,-5,5,5}, latlon_edges, 4)};
   yac_cell_lat_clipping(2, cells, rad_lat_bounds, overlap_buffer);
   for (int i = 0; i < 2; ++i) {
@@ -752,7 +752,7 @@ static void utest_lat_clipping_degenerate_cells(void) {
   for (int i = 0; i < 2; ++i) yac_free_grid_cell(overlap_buffer + i);
 }
 
-static int compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
+static int utest_compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
 
   // Trigonometric functions can be very inaccurate depending on the compiler
   // and the optimsation level. Therefore, we use angle_tol instead of
@@ -851,7 +851,7 @@ static void utest_lat_clipping(struct yac_grid_cell cell,
               } else {
                 int match = 0;
                 for (int i = 0; i < (int)num_ref_cells; ++i)
-                  match |= !compare_cells(overlap_cell, ref_cells[i]);
+                  match |= !utest_compare_cells(overlap_cell, ref_cells[i]);
                 if (!match)
                   PUT_ERR("ERROR: wrong clipping cell\n");
               }

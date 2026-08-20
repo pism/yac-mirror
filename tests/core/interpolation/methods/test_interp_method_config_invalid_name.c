@@ -14,7 +14,7 @@
 #include "tests.h"
 #include "test_common.h"
 
-static void custom_abort_handler(
+static void utest_custom_abort_handler(
   MPI_Comm comm, char const * msg, char const * source, int line) {
 
   UNUSED(comm);
@@ -30,7 +30,7 @@ static void custom_abort_handler(
 int main(void) {
   MPI_Init(NULL, NULL);
 
-  yac_set_abort_handler((yac_abort_func)custom_abort_handler);
+  yac_set_abort_handler((yac_abort_func)utest_custom_abort_handler);
 
 // for coverage tests internal asserts are deactivated, therefore the following
 // code cannot safely be executed

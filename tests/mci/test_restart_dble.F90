@@ -58,19 +58,19 @@ PROGRAM main
 
   INTERFACE
 
-    SUBROUTINE C_UNLINK ( path ) BIND ( c, name='unlink' )
+    SUBROUTINE UTEST_C_UNLINK ( path ) BIND ( c, name='unlink' )
 
       USE, INTRINSIC :: iso_c_binding, only : c_char
 
       CHARACTER(KIND=c_char), DIMENSION(*) :: path
 
-    END SUBROUTINE C_UNLINK
+    END SUBROUTINE UTEST_C_UNLINK
 
   END INTERFACE
 
   ! ===================================================================
 
-  CALL start_test('dummy_restart_dble')
+  CALL utest_start_test('dummy_restart_dble')
 
   CALL test(COMMAND_ARGUMENT_COUNT() == 1)
   CALL GET_COMMAND_ARGUMENT(1, grid_dir, arg_len)
@@ -80,32 +80,32 @@ PROGRAM main
   ! run the models multiple time to check whether YAC can be restarted
 
   ! no coupling
-  CALL run_model_config(.FALSE., .FALSE., .FALSE., grid_dir)
-  CALL run_model_config(.FALSE., .FALSE., .TRUE., grid_dir)
+  CALL utest_run_model_config(.FALSE., .FALSE., .FALSE., grid_dir)
+  CALL utest_run_model_config(.FALSE., .FALSE., .TRUE., grid_dir)
   ! coupling only in one direction
-  CALL run_model_config(.TRUE., .FALSE., .FALSE., grid_dir)
-  CALL run_model_config(.TRUE., .FALSE., .TRUE., grid_dir)
+  CALL utest_run_model_config(.TRUE., .FALSE., .FALSE., grid_dir)
+  CALL utest_run_model_config(.TRUE., .FALSE., .TRUE., grid_dir)
   ! no coupling
-  CALL run_model_config(.FALSE., .TRUE., .FALSE., grid_dir)
-  CALL run_model_config(.FALSE., .TRUE., .TRUE., grid_dir)
+  CALL utest_run_model_config(.FALSE., .TRUE., .FALSE., grid_dir)
+  CALL utest_run_model_config(.FALSE., .TRUE., .TRUE., grid_dir)
   ! coupling in both direction
-  CALL run_model_config(.TRUE., .TRUE., .FALSE., grid_dir)
-  CALL run_model_config(.TRUE., .TRUE., .TRUE., grid_dir)
+  CALL utest_run_model_config(.TRUE., .TRUE., .FALSE., grid_dir)
+  CALL utest_run_model_config(.TRUE., .TRUE., .TRUE., grid_dir)
 
   DEALLOCATE(field_out_data)
   DEALLOCATE(field_in_data)
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
-  IF (global_rank == 0) CALL C_UNLINK(TRIM(config_filename) // c_null_char)
+  IF (global_rank == 0) CALL UTEST_C_UNLINK(TRIM(config_filename) // c_null_char)
 
   CALL yac_ffinalize()
 
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 CONTAINS
 
-  SUBROUTINE error_exit ()
+  SUBROUTINE utest_error_exit ()
 
     USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
     USE utest
@@ -113,13 +113,13 @@ CONTAINS
     INTEGER :: ierror
 
     CALL test ( .FALSE. )
-    CALL stop_test
-    CALL exit_tests
+    CALL utest_stop_test
+    CALL utest_exit_tests
     CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
 
-  END SUBROUTINE error_exit
+  END SUBROUTINE utest_error_exit
 
-  SUBROUTINE run_model_config( &
+  SUBROUTINE utest_run_model_config( &
     icon_to_cube, cube_to_icon, config_from_file, grid_dir)
 
     USE mpi
@@ -146,15 +146,15 @@ CONTAINS
     CHARACTER (LEN=:), ALLOCATABLE :: config
 
     INTERFACE
-      SUBROUTINE generate_icon_grid(comm_rank, comm_size, grid_dir)
+      SUBROUTINE utest_generate_icon_grid(comm_rank, comm_size, grid_dir)
         INTEGER, INTENT(IN) :: comm_rank
         INTEGER, INTENT(IN) :: comm_size
         CHARACTER (LEN=*)   :: grid_dir
-      END SUBROUTINE generate_icon_grid
-      SUBROUTINE generate_cube_grid(comm_rank, comm_size)
+      END SUBROUTINE utest_generate_icon_grid
+      SUBROUTINE utest_generate_cube_grid(comm_rank, comm_size)
         INTEGER, INTENT(IN) :: comm_rank
         INTEGER, INTENT(IN) :: comm_size
-      END SUBROUTINE generate_cube_grid
+      END SUBROUTINE utest_generate_cube_grid
     END INTERFACE
 
     CALL yac_finit()
@@ -167,7 +167,7 @@ CONTAINS
 
     IF (global_size < 3) THEN
       WRITE ( * , * ) "Wrong number of processes (should be at least 3)"
-      CALL error_exit
+      CALL utest_error_exit
     ENDIF
 
     is_icon = global_rank < (global_size / 2)
@@ -183,9 +183,9 @@ CONTAINS
     ! if no points have been registered yet
     IF (point_id == HUGE(point_id)) THEN
       IF (is_icon) THEN
-        CALL generate_icon_grid(local_rank, local_size, grid_dir)
+        CALL utest_generate_icon_grid(local_rank, local_size, grid_dir)
       ELSE
-        CALL generate_cube_grid(local_rank, local_size)
+        CALL utest_generate_cube_grid(local_rank, local_size)
       END IF
     END IF
 
@@ -276,11 +276,11 @@ CONTAINS
 
     CALL yac_fcleanup()
 
-  END SUBROUTINE run_model_config
+  END SUBROUTINE utest_run_model_config
 
 END PROGRAM
 
-SUBROUTINE generate_icon_grid(comm_rank, comm_size, grid_dir)
+SUBROUTINE utest_generate_icon_grid(comm_rank, comm_size, grid_dir)
 
   USE yac
   USE field_data, ONLY: field_out_data, field_in_data, field_data_size, point_id
@@ -290,13 +290,13 @@ SUBROUTINE generate_icon_grid(comm_rank, comm_size, grid_dir)
 
   INTERFACE
 
-    SUBROUTINE C_FREE ( ptr ) BIND ( c, NAME='free' )
+    SUBROUTINE utest_C_FREE ( ptr ) BIND ( c, NAME='free' )
 
       USE, INTRINSIC :: iso_c_binding, ONLY : c_ptr
 
       TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
 
-    END SUBROUTINE C_FREE
+    END SUBROUTINE utest_C_FREE
 
   END INTERFACE
 
@@ -323,7 +323,7 @@ SUBROUTINE generate_icon_grid(comm_rank, comm_size, grid_dir)
 
   LOGICAL, ALLOCATABLE :: cell_mask(:)
 
-  CALL yac_read_part_icon_grid_information(                                  &
+  CALL utest_read_part_icon_grid_information(                                  &
     TRIM(grid_dir) // 'icon_grid_R02B01.nc', nbr_vertices, nbr_cells, &
     num_vertices_per_cell, cell_to_vertex, x_vertices, y_vertices,           &
     x_cells, y_cells, global_cell_id, cell_mask_int, cell_core_mask,         &
@@ -349,34 +349,34 @@ SUBROUTINE generate_icon_grid(comm_rank, comm_size, grid_dir)
   ALLOCATE(field_out_data(nbr_cells,1))
   field_data_size = nbr_cells
   field_out_data(:,1) =                          &
-    MERGE(test_harmonic(x_cells(:), y_cells(:)), &
+    MERGE(utest_harmonic(x_cells(:), y_cells(:)), &
           DUMMY_VALUE, cell_core_mask == 1)
   ALLOCATE(field_in_data(nbr_cells,1))
 
-  IF (ASSOCIATED(num_vertices_per_cell)) CALL C_FREE(c_loc(num_vertices_per_cell(1)))
-  IF (ASSOCIATED(cell_to_vertex)) CALL C_FREE(c_loc(cell_to_vertex(1)))
-  IF (ASSOCIATED(x_vertices)) CALL C_FREE(c_loc(x_vertices(1)))
-  IF (ASSOCIATED(y_vertices)) CALL C_FREE(c_loc(y_vertices(1)))
-  IF (ASSOCIATED(x_cells)) CALL C_FREE(c_loc(x_cells(1)))
-  IF (ASSOCIATED(y_cells)) CALL C_FREE(c_loc(y_cells(1)))
+  IF (ASSOCIATED(num_vertices_per_cell)) CALL utest_C_FREE(c_loc(num_vertices_per_cell(1)))
+  IF (ASSOCIATED(cell_to_vertex)) CALL utest_C_FREE(c_loc(cell_to_vertex(1)))
+  IF (ASSOCIATED(x_vertices)) CALL utest_C_FREE(c_loc(x_vertices(1)))
+  IF (ASSOCIATED(y_vertices)) CALL utest_C_FREE(c_loc(y_vertices(1)))
+  IF (ASSOCIATED(x_cells)) CALL utest_C_FREE(c_loc(x_cells(1)))
+  IF (ASSOCIATED(y_cells)) CALL utest_C_FREE(c_loc(y_cells(1)))
 
-  IF (ASSOCIATED(cell_mask_int)) CALL C_FREE(c_loc(cell_mask_int(1)))
-  IF (ASSOCIATED(global_cell_id)) CALL C_FREE(c_loc(global_cell_id(1)))
-  IF (ASSOCIATED(cell_core_mask)) CALL C_FREE(c_loc(cell_core_mask(1)))
-  IF (ASSOCIATED(global_corner_id)) CALL C_FREE(c_loc(global_corner_id(1)))
-  IF (ASSOCIATED(corner_core_mask)) CALL C_FREE(c_loc(corner_core_mask(1)))
+  IF (ASSOCIATED(cell_mask_int)) CALL utest_C_FREE(c_loc(cell_mask_int(1)))
+  IF (ASSOCIATED(global_cell_id)) CALL utest_C_FREE(c_loc(global_cell_id(1)))
+  IF (ASSOCIATED(cell_core_mask)) CALL utest_C_FREE(c_loc(cell_core_mask(1)))
+  IF (ASSOCIATED(global_corner_id)) CALL utest_C_FREE(c_loc(global_corner_id(1)))
+  IF (ASSOCIATED(corner_core_mask)) CALL utest_C_FREE(c_loc(corner_core_mask(1)))
 
 CONTAINS
 
-  ELEMENTAL DOUBLE PRECISION FUNCTION test_harmonic ( lon, lat )
+  ELEMENTAL DOUBLE PRECISION FUNCTION utest_harmonic ( lon, lat )
     DOUBLE PRECISION, INTENT(IN) :: lon, lat
 
     DOUBLE PRECISION, PARAMETER :: YAC_RAD = 0.017453292519943 ! M_PI / 180.0
-    test_harmonic = &
+    utest_harmonic = &
       2.0 + ((sin(2.0 * lat * YAC_RAD))**16.0  * cos(16.0 * lon * YAC_RAD))
-  END FUNCTION test_harmonic
+  END FUNCTION utest_harmonic
 
-  SUBROUTINE yac_read_part_icon_grid_information ( grid_file,             &
+  SUBROUTINE utest_read_part_icon_grid_information ( grid_file,             &
                                                    nbr_vertices,          &
                                                    nbr_cells,             &
                                                    num_vertices_per_cell, &
@@ -399,7 +399,7 @@ CONTAINS
 
     INTERFACE
 
-      SUBROUTINE yac_read_part_icon_grid_information_c ( grid_file,              &
+      SUBROUTINE utest_read_part_icon_grid_information_c ( grid_file,              &
                                                          nbr_vertices,           &
                                                          nbr_cells,              &
                                                          num_vertices_per_cell,  &
@@ -434,7 +434,7 @@ CONTAINS
         INTEGER ( kind=c_int ), VALUE          :: comm_rank
         INTEGER ( kind=c_int ), VALUE          :: comm_size
 
-      END SUBROUTINE yac_read_part_icon_grid_information_c
+      END SUBROUTINE utest_read_part_icon_grid_information_c
 
     END INTERFACE
 
@@ -467,7 +467,7 @@ CONTAINS
     TYPE(c_ptr)  :: global_corner_ids_
     TYPE(c_ptr)  :: corner_core_mask_
 
-    CALL yac_read_part_icon_grid_information_c ( TRIM(grid_file) // c_null_char, &
+    CALL utest_read_part_icon_grid_information_c ( TRIM(grid_file) // c_null_char, &
                                                  nbr_vertices,                   &
                                                  nbr_cells,                      &
                                                  num_vertices_per_cell_,         &
@@ -496,13 +496,13 @@ CONTAINS
 
     cell_to_vertex = cell_to_vertex + 1
 
-  END SUBROUTINE yac_read_part_icon_grid_information
+  END SUBROUTINE utest_read_part_icon_grid_information
 
-END SUBROUTINE generate_icon_grid
+END SUBROUTINE utest_generate_icon_grid
 
 ! ----------------------------------------------------------
 
-SUBROUTINE generate_cube_grid(comm_rank, comm_size)
+SUBROUTINE utest_generate_cube_grid(comm_rank, comm_size)
 
   USE yac
   USE field_data, ONLY: field_out_data, field_in_data, field_data_size, point_id
@@ -512,13 +512,13 @@ SUBROUTINE generate_cube_grid(comm_rank, comm_size)
 
   INTERFACE
 
-    SUBROUTINE C_FREE ( ptr ) BIND ( c, NAME='free' )
+    SUBROUTINE utest_C_FREE ( ptr ) BIND ( c, NAME='free' )
 
       USE, INTRINSIC :: iso_c_binding, ONLY : c_ptr
 
       TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
 
-    END SUBROUTINE C_FREE
+    END SUBROUTINE utest_C_FREE
 
   END INTERFACE
 
@@ -543,7 +543,7 @@ SUBROUTINE generate_cube_grid(comm_rank, comm_size)
   INTEGER, POINTER :: global_cell_id(:)
   INTEGER, POINTER :: global_corner_id(:)
 
-  CALL yac_generate_part_cube_grid_information(                        &
+  CALL utest_generate_part_cube_grid_information(                        &
     n, nbr_vertices, nbr_cells, num_vertices_per_cell, cell_to_vertex, &
     x_vertices, y_vertices, x_cells, y_cells, global_cell_id,          &
     cell_core_mask, global_corner_id, corner_core_mask,                &
@@ -564,33 +564,33 @@ SUBROUTINE generate_cube_grid(comm_rank, comm_size)
   ALLOCATE(field_out_data(nbr_cells,1))
   field_data_size = nbr_cells
   field_out_data(:,1) =                          &
-    MERGE(test_harmonic(x_cells(:), y_cells(:)), &
+    MERGE(utest_harmonic(x_cells(:), y_cells(:)), &
           DUMMY_VALUE, cell_core_mask == 1)
   ALLOCATE(field_in_data(nbr_cells,1))
 
-  IF (ASSOCIATED(num_vertices_per_cell)) CALL C_FREE(c_loc(num_vertices_per_cell(1)))
-  IF (ASSOCIATED(cell_to_vertex)) CALL C_FREE(c_loc(cell_to_vertex(1)))
-  IF (ASSOCIATED(x_vertices)) CALL C_FREE(c_loc(x_vertices(1)))
-  IF (ASSOCIATED(y_vertices)) CALL C_FREE(c_loc(y_vertices(1)))
-  IF (ASSOCIATED(x_cells)) CALL C_FREE(c_loc(x_cells(1)))
-  IF (ASSOCIATED(y_cells)) CALL C_FREE(c_loc(y_cells(1)))
+  IF (ASSOCIATED(num_vertices_per_cell)) CALL utest_C_FREE(c_loc(num_vertices_per_cell(1)))
+  IF (ASSOCIATED(cell_to_vertex)) CALL utest_C_FREE(c_loc(cell_to_vertex(1)))
+  IF (ASSOCIATED(x_vertices)) CALL utest_C_FREE(c_loc(x_vertices(1)))
+  IF (ASSOCIATED(y_vertices)) CALL utest_C_FREE(c_loc(y_vertices(1)))
+  IF (ASSOCIATED(x_cells)) CALL utest_C_FREE(c_loc(x_cells(1)))
+  IF (ASSOCIATED(y_cells)) CALL utest_C_FREE(c_loc(y_cells(1)))
 
-  IF (ASSOCIATED(global_cell_id)) CALL C_FREE(c_loc(global_cell_id(1)))
-  IF (ASSOCIATED(cell_core_mask)) CALL C_FREE(c_loc(cell_core_mask(1)))
-  IF (ASSOCIATED(global_corner_id)) CALL C_FREE(c_loc(global_corner_id(1)))
-  IF (ASSOCIATED(corner_core_mask)) CALL C_FREE(c_loc(corner_core_mask(1)))
+  IF (ASSOCIATED(global_cell_id)) CALL utest_C_FREE(c_loc(global_cell_id(1)))
+  IF (ASSOCIATED(cell_core_mask)) CALL utest_C_FREE(c_loc(cell_core_mask(1)))
+  IF (ASSOCIATED(global_corner_id)) CALL utest_C_FREE(c_loc(global_corner_id(1)))
+  IF (ASSOCIATED(corner_core_mask)) CALL utest_C_FREE(c_loc(corner_core_mask(1)))
 
 CONTAINS
 
-  ELEMENTAL DOUBLE PRECISION FUNCTION test_harmonic ( lon, lat )
+  ELEMENTAL DOUBLE PRECISION FUNCTION utest_harmonic ( lon, lat )
     DOUBLE PRECISION, INTENT(IN) :: lon, lat
 
     DOUBLE PRECISION, PARAMETER :: YAC_RAD = 0.017453292519943 ! M_PI / 180.0
-    test_harmonic = &
+    utest_harmonic = &
       2.0 + ((sin(2.0 * lat * YAC_RAD))**16.0  * cos(16.0 * lon * YAC_RAD))
-  END FUNCTION test_harmonic
+  END FUNCTION utest_harmonic
 
-  SUBROUTINE yac_generate_part_cube_grid_information ( n,                     &
+  SUBROUTINE utest_generate_part_cube_grid_information ( n,                     &
                                                        nbr_vertices,          &
                                                        nbr_cells,             &
                                                        num_vertices_per_cell, &
@@ -612,7 +612,7 @@ CONTAINS
 
     INTERFACE
 
-      SUBROUTINE yac_generate_part_cube_grid_information_c ( n,                      &
+      SUBROUTINE utest_generate_part_cube_grid_information_c ( n,                      &
                                                              nbr_vertices,           &
                                                              nbr_cells,              &
                                                              num_vertices_per_cell,  &
@@ -645,7 +645,7 @@ CONTAINS
         INTEGER ( kind=c_int ), VALUE :: comm_rank
         INTEGER ( kind=c_int ), VALUE :: comm_size
 
-      END SUBROUTINE yac_generate_part_cube_grid_information_c
+      END SUBROUTINE utest_generate_part_cube_grid_information_c
 
     END INTERFACE
 
@@ -676,7 +676,7 @@ CONTAINS
     TYPE(c_ptr) :: global_corner_ids_
     TYPE(c_ptr) :: corner_core_mask_
 
-    CALL yac_generate_part_cube_grid_information_c ( n,                        &
+    CALL utest_generate_part_cube_grid_information_c ( n,                        &
                                                      nbr_vertices,             &
                                                      nbr_cells,                &
                                                      num_vertices_per_cell_,   &
@@ -703,6 +703,6 @@ CONTAINS
 
     cell_to_vertex = cell_to_vertex + 1
 
-  END SUBROUTINE yac_generate_part_cube_grid_information
+  END SUBROUTINE utest_generate_part_cube_grid_information
 
-END SUBROUTINE generate_cube_grid
+END SUBROUTINE utest_generate_cube_grid

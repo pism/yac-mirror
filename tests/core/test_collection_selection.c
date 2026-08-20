@@ -21,7 +21,7 @@ static void utest_single_with_explicit_non_zero_index(void);
 static void utest_noncontiguous(void);
 static void utest_copy(void);
 static void utest_zero_size(void);
-static void test_compare(void);
+static void utest_compare(void);
 static void utest_pack_unpack(void);
 
 int main(void) {
@@ -35,7 +35,7 @@ int main(void) {
   utest_single_with_explicit_non_zero_index();
   utest_copy();
   utest_zero_size();
-  test_compare();
+  utest_compare();
   utest_pack_unpack();
 
   MPI_Finalize();
@@ -207,7 +207,7 @@ static void utest_single_with_explicit_non_zero_index(void) {
   yac_collection_selection_delete(sel);
 }
 
-static void test_compare(void) {
+static void utest_compare(void) {
 
   // --- Case 1: both NULL
   if (yac_collection_selection_compare(NULL, NULL) != 0)

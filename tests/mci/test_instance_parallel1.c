@@ -35,12 +35,12 @@
  * processes.
  */
 
-static void compute_weights_callback(
+static void utest_compute_weights_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
 
-static void do_search_callback(yac_int const * global_ids,
+static void utest_do_search_callback(yac_int const * global_ids,
   double const (*coordinates_xyz)[3], size_t count, void * user_data);
 
 int main(int argc, char** argv) {
@@ -163,7 +163,7 @@ int main(int argc, char** argv) {
         unlink("comp_1.log");
         unlink("comp_2.log");
 
-        check_grid_file(
+        utest_check_grid_file(
           grid_filename, "grid2", 1, 4,
           (double[]){0,0,1,1}, (double[]){0.5,1.5,1.5,0.5}, NULL, NULL,
           (int[]){0}, (int[]){1}, NULL, NULL, NULL, NULL);
@@ -643,7 +643,7 @@ int main(int argc, char** argv) {
       for (size_t i = 0; i < 5; ++i) coordinates_y[i] *= YAC_RAD;
 
       struct yac_basic_grid_data grid_data =
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[rank], local_count[rank], with_halo);
 
@@ -692,7 +692,7 @@ int main(int argc, char** argv) {
         int * num_tgt_per_fixed_value = NULL;
         size_t num_fixed_values = 0;
 
-        write_weight_file(
+        utest_write_weight_file(
           weight_file_name, src_indices, tgt_indices, weights, num_links,
           src_locations, num_src_fields, num_links_per_field, tgt_id_fixed,
           num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -702,7 +702,7 @@ int main(int argc, char** argv) {
       // register weight computation callback routine
       if (comp_idx == 0)
         yac_cadd_compute_weights_callback(
-          compute_weights_callback, NULL, "compute_weights_callback");
+          utest_compute_weights_callback, NULL, "compute_weights_callback");
 
       char * field_name[] = {"AVG_ARITHMETIC",
                              "AVG_DIST",
@@ -890,7 +890,7 @@ int main(int argc, char** argv) {
     char * coupling_period = strdup(yac_time_to_ISO("60", C_SECOND));
     int do_search_count = 0;
     yac_interp_method_check_add_do_search_callback(
-      do_search_callback, &do_search_count, "do_search_key");
+      utest_do_search_callback, &do_search_count, "do_search_key");
     yac_interp_stack_config_add_check(interp_stack, NULL, "do_search_key");
     yac_interp_stack_config_add_nnn(
       interp_stack, YAC_INTERP_NNN_WEIGHTED_DEFAULT,
@@ -1003,7 +1003,7 @@ int main(int argc, char** argv) {
     char * coupling_period = strdup(yac_time_to_ISO("60", C_SECOND));
     int do_search_count = 0;
     yac_interp_method_check_add_do_search_callback(
-      do_search_callback, &do_search_count, "do_search_key_2");
+      utest_do_search_callback, &do_search_count, "do_search_key_2");
     yac_interp_stack_config_add_check(interp_stack, NULL, "do_search_key_2");
     yac_interp_stack_config_add_nnn(
       interp_stack, YAC_INTERP_NNN_WEIGHTED_DEFAULT,
@@ -1369,7 +1369,7 @@ int main(int argc, char** argv) {
   return TEST_EXIT_CODE;
 }
 
-static void compute_weights_callback(
+static void utest_compute_weights_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {
@@ -1386,7 +1386,7 @@ static void compute_weights_callback(
   }
 }
 
-static void do_search_callback(
+static void utest_do_search_callback(
   yac_int const * global_ids, double const (*coordinates_xyz)[3],
   size_t count, void * user_data) {
 

@@ -22,13 +22,13 @@ PROGRAM main
 
   INTERFACE
 
-    SUBROUTINE c_free ( ptr ) BIND ( c, name='free' )
+    SUBROUTINE utest_c_free ( ptr ) BIND ( c, name='free' )
 
       USE, INTRINSIC :: iso_c_binding, only : c_ptr
 
       TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
 
-    END SUBROUTINE c_free
+    END SUBROUTINE utest_c_free
 
   END INTERFACE
 
@@ -105,10 +105,10 @@ PROGRAM main
   INTEGER(kind=c_int) :: has_mismatched_coordinates
 
   INTERFACE
-    SUBROUTINE C_UNLINK ( path ) BIND ( c, name='unlink' )
+    SUBROUTINE UTEST_C_UNLINK ( path ) BIND ( c, name='unlink' )
       USE, INTRINSIC :: iso_c_binding, only : c_char
       CHARACTER(KIND=c_char), DIMENSION(*) :: path
-    END SUBROUTINE C_UNLINK
+    END SUBROUTINE UTEST_C_UNLINK
   END INTERFACE
 
   ! counters/results filled in by the instrumentation callbacks below,
@@ -129,7 +129,7 @@ PROGRAM main
 
   ! ===================================================================
 
-  CALL start_test('fortran_api')
+  CALL utest_start_test('fortran_api')
 
   CALL yac_mpi_init_c()
   CALL yac_yaxt_init_c(MPI_COMM_WORLD)
@@ -153,10 +153,10 @@ PROGRAM main
   ! registered before any grid/interpolation setup below, so every
   ! subsequent interpolation execution is instrumented
   CALL yac_instrument_set_callbacks_c( &
-    c_funloc(test_instrument_create_cb), &
-    c_funloc(test_instrument_start_cb), &
-    c_funloc(test_instrument_stop_cb), &
-    c_funloc(test_instrument_destroy_cb), &
+    c_funloc(utest_instrument_create_cb), &
+    c_funloc(utest_instrument_start_cb), &
+    c_funloc(utest_instrument_stop_cb), &
+    c_funloc(utest_instrument_destroy_cb), &
     c_loc(instr_ctx))
 
   ! empty grids
@@ -435,10 +435,10 @@ PROGRAM main
 
   ! interpolation check
   CALL yac_interp_method_check_add_constructor_callback_c( &
-    c_funloc(constructor_callback), c_loc(constructor_call_count), &
+    c_funloc(utest_constructor_callback), c_loc(constructor_call_count), &
     "constructor_callback" // c_null_char)
   CALL yac_interp_method_check_add_do_search_callback_c( &
-    c_funloc(do_search_callback), c_loc(do_search_call_count), &
+    c_funloc(utest_do_search_callback), c_loc(do_search_call_count), &
     "do_search_callback" // c_null_char)
 
   ! setup structures for extended spmap configuration
@@ -662,10 +662,10 @@ PROGRAM main
   CALL yac_interpolation_gen_config_delete_c(interpolation_gen_config)
   CALL yac_interpolation_gen_config_delete_c(interpolation_gen_config_copy)
   CALL yac_collection_selection_delete_c(collection_selection)
-  CALL C_UNLINK("test_fortran_api_weights.nc" // c_null_char)
+  CALL UTEST_C_UNLINK("test_fortran_api_weights.nc" // c_null_char)
   CALL yac_interp_weights_delete_c(interp_weights)
   CALL yac_interp_method_delete_c(interp_method)
-  CALL c_free(interp_method)
+  CALL utest_c_free(interp_method)
   CALL yac_interp_stack_config_delete_c(interp_stack_config_cpy)
   CALL yac_interp_stack_config_delete_c(interp_stack_config)
   CALL yac_interp_method_cleanup_c()
@@ -848,12 +848,12 @@ PROGRAM main
   CALL yac_mpi_cleanup_c()
   CALL yac_mpi_finalize_c()
 
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 CONTAINS
 
-  SUBROUTINE constructor_callback(user_data) BIND(C)
+  SUBROUTINE utest_constructor_callback(user_data) BIND(C)
 
     TYPE(c_ptr), value :: user_data
 
@@ -863,9 +863,9 @@ CONTAINS
 
     constructor_call_count = constructor_call_count + 1
 
-  END SUBROUTINE constructor_callback
+  END SUBROUTINE utest_constructor_callback
 
-  SUBROUTINE do_search_callback( &
+  SUBROUTINE utest_do_search_callback( &
     global_ids, coordinates_xyz, count, user_data) BIND(C)
 
     TYPE(c_ptr), value :: global_ids
@@ -885,7 +885,7 @@ CONTAINS
 
   END SUBROUTINE
 
-  FUNCTION test_instrument_create_cb(id, user_data) BIND(C) RESULT(handle)
+  FUNCTION utest_instrument_create_cb(id, user_data) BIND(C) RESULT(handle)
 
     INTEGER(kind=c_int), VALUE :: id
     TYPE(c_ptr), VALUE         :: user_data
@@ -905,9 +905,9 @@ CONTAINS
     ! for this callback)
     handle = user_data
 
-  END FUNCTION test_instrument_create_cb
+  END FUNCTION utest_instrument_create_cb
 
-  SUBROUTINE test_instrument_start_cb( &
+  SUBROUTINE utest_instrument_start_cb( &
     id, region_handle, depth, user_data) BIND(C)
 
     INTEGER(kind=c_int), VALUE :: id
@@ -925,9 +925,9 @@ CONTAINS
     IF (.NOT. c_associated(region_handle, user_data)) &
       ctx%bad_handle_count = ctx%bad_handle_count + 1
 
-  END SUBROUTINE test_instrument_start_cb
+  END SUBROUTINE utest_instrument_start_cb
 
-  SUBROUTINE test_instrument_stop_cb( &
+  SUBROUTINE utest_instrument_stop_cb( &
     id, region_handle, depth, user_data) BIND(C)
 
     INTEGER(kind=c_int), VALUE :: id
@@ -945,9 +945,9 @@ CONTAINS
     IF (.NOT. c_associated(region_handle, user_data)) &
       ctx%bad_handle_count = ctx%bad_handle_count + 1
 
-  END SUBROUTINE test_instrument_stop_cb
+  END SUBROUTINE utest_instrument_stop_cb
 
-  SUBROUTINE test_instrument_destroy_cb(id, region_handle, user_data) BIND(C)
+  SUBROUTINE utest_instrument_destroy_cb(id, region_handle, user_data) BIND(C)
 
     INTEGER(kind=c_int), VALUE :: id
     TYPE(c_ptr), VALUE         :: region_handle
@@ -962,6 +962,6 @@ CONTAINS
     IF (.NOT. c_associated(region_handle, user_data)) &
       ctx%bad_handle_count = ctx%bad_handle_count + 1
 
-  END SUBROUTINE test_instrument_destroy_cb
+  END SUBROUTINE utest_instrument_destroy_cb
 
 END PROGRAM main

@@ -15,7 +15,7 @@
  * This contains an example of how to use yac_abort_message.
  */
 
-static void custom_error_handler(
+static void utest_custom_error_handler(
   MPI_Comm comm, const char * msg, const char * source, int line);
 
 char const * ref_msg = "reference message";
@@ -40,9 +40,9 @@ int main (void) {
     PUT_ERR("error in yac_get_abort_handler/yac_get_default_abort_handler");
 
   yac_set_default_comm(ref_comm_world);
-  yac_set_abort_handler((yac_abort_func)custom_error_handler);
+  yac_set_abort_handler((yac_abort_func)utest_custom_error_handler);
 
-  if (yac_get_abort_handler() != custom_error_handler)
+  if (yac_get_abort_handler() != utest_custom_error_handler)
     PUT_ERR("error in yac_get_abort_handler");
 
   yac_restore_default_abort_handler();
@@ -51,7 +51,7 @@ int main (void) {
       yac_get_default_abort_handler())
     PUT_ERR("error in yac_get_abort_handler/yac_get_default_abort_handler");
 
-  yac_set_abort_handler((yac_abort_func)custom_error_handler);
+  yac_set_abort_handler((yac_abort_func)utest_custom_error_handler);
 
   int rank;
   MPI_Comm_rank(ref_comm_world, &rank);
@@ -73,7 +73,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void custom_error_handler(
+static void utest_custom_error_handler(
   MPI_Comm comm, const char * msg, const char * source, int line) {
 
   MPI_Barrier(comm);

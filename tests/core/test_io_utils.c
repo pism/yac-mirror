@@ -18,10 +18,10 @@
  * yac_file_contains, yac_file_path_join and yac_remove_directory.
  */
 
-static void utest_yac_file_exists(char const * tmp_base_path);
-static void utest_yac_file_contains(char const * tmp_base_path);
-static void utest_yac_file_path_join(void);
-static void utest_yac_remove_directory(char const * tmp_base_path);
+static void utest_file_exists(char const * tmp_base_path);
+static void utest_file_contains(char const * tmp_base_path);
+static void utest_file_path_join(void);
+static void utest_remove_directory(char const * tmp_base_path);
 
 int main(int argc, char ** argv) {
 
@@ -30,10 +30,10 @@ int main(int argc, char ** argv) {
     return TEST_EXIT_CODE;
   }
 
-  utest_yac_file_exists(argv[1]);
-  utest_yac_file_contains(argv[1]);
-  utest_yac_file_path_join();
-  utest_yac_remove_directory(argv[1]);
+  utest_file_exists(argv[1]);
+  utest_file_contains(argv[1]);
+  utest_file_path_join();
+  utest_remove_directory(argv[1]);
 
   return TEST_EXIT_CODE;
 }
@@ -86,7 +86,7 @@ static char * utest_write_tmp_file(
   return path;
 }
 
-static void utest_yac_file_exists(char const * tmp_base_path) {
+static void utest_file_exists(char const * tmp_base_path) {
 
   { // test non-existent file
 
@@ -117,7 +117,7 @@ static void utest_yac_file_exists(char const * tmp_base_path) {
   }
 }
 
-static void utest_yac_file_contains(char const * tmp_base_path) {
+static void utest_file_contains(char const * tmp_base_path) {
 
   { // test file containing the needle
     char * path = utest_write_tmp_file(
@@ -142,7 +142,7 @@ static void utest_yac_file_contains(char const * tmp_base_path) {
   }
 }
 
-static void utest_yac_file_path_join(void) {
+static void utest_file_path_join(void) {
 
   { // test joining two simple path components
     char * path = yac_file_path_join("base", "file.txt", NULL);
@@ -194,7 +194,7 @@ static void utest_yac_file_path_join(void) {
   }
 }
 
-static void utest_yac_remove_directory(char const * tmp_base_path) {
+static void utest_remove_directory(char const * tmp_base_path) {
 
   { // test empty directory
 

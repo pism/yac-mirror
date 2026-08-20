@@ -21,28 +21,28 @@ program test_mpi_handshake
 
   call mpi_init(ierror)
 
-  call test_yaxt_init()
+  call utest_yaxt_init()
 
   call mpi_comm_rank ( mpi_comm_world, global_rank, ierror )
   call mpi_comm_size ( mpi_comm_world, global_size, ierror )
 
   if (global_size /= 6) then
     write ( * , * ) "wrong number of processes (should be 6)"
-    call error_exit
+    call utest_error_exit
   endif
 
-  call test_fmpi_handshake()
+  call utest_fmpi_handshake()
 
-  call test_yaxt_finalize()
+  call utest_yaxt_finalize()
 
   call mpi_finalize(ierror)
 
-  call stop_test
-  call exit_tests
+  call utest_stop_test
+  call utest_exit_tests
 
 contains
 
-  subroutine test_fmpi_handshake ()
+  subroutine utest_fmpi_handshake ()
 
     integer :: color
 
@@ -114,9 +114,9 @@ contains
       call test(main_comm == mpi_comm_null)
     end if
 
-  end subroutine test_fmpi_handshake
+  end subroutine utest_fmpi_handshake
 
-  subroutine error_exit ()
+  subroutine utest_error_exit ()
 
     use mpi, only : mpi_abort, mpi_comm_world
     use utest
@@ -124,11 +124,11 @@ contains
     integer :: ierror
 
     call test ( .false. )
-    call stop_test
-    call exit_tests
+    call utest_stop_test
+    call utest_exit_tests
     call mpi_abort ( mpi_comm_world, 999, ierror )
 
-  end subroutine error_exit
+  end subroutine utest_error_exit
 
 end program test_mpi_handshake
 

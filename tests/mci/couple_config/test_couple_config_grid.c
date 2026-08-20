@@ -19,7 +19,7 @@
  * Unit tests for \ref yac_couple_config_grid and related routines.
  */
 
-static int has_grid_named(
+static int utest_has_grid_named(
   struct yac_couple_config_grid const * grids,
   size_t num_grids, char const * name);
 
@@ -139,11 +139,11 @@ int main(void) {
     // after merge we should have three grids: "shared", "r0", and "r1"
     if (num_grids != 3)
       PUT_ERR("grids_merge: expected three merged grids");
-    if (!has_grid_named(grids, num_grids, "shared"))
+    if (!utest_has_grid_named(grids, num_grids, "shared"))
       PUT_ERR("grids_merge: missing grid \"shared\"");
-    if (!has_grid_named(grids, num_grids, "r0"))
+    if (!utest_has_grid_named(grids, num_grids, "r0"))
       PUT_ERR("grids_merge: missing grid \"r0\"");
-    if (!has_grid_named(grids, num_grids, "r1"))
+    if (!utest_has_grid_named(grids, num_grids, "r1"))
       PUT_ERR("grids_merge: missing grid \"r1\"");
 
     if (strcmp(grids[component.fields[0].grid_idx].name, "shared"))
@@ -164,7 +164,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static int has_grid_named(
+static int utest_has_grid_named(
   struct yac_couple_config_grid const * grids,
   size_t num_grids,
   char const * name) {

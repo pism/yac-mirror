@@ -22,7 +22,7 @@ program test_init_finalize
   integer  :: ierror
   integer  :: local_communicator
 
-  call start_test("yac_finit and yac_ffinalize")
+  call utest_start_test("yac_finit and yac_ffinalize")
 
   call yac_finit ( )
 
@@ -37,9 +37,9 @@ program test_init_finalize
 
   call yac_ffinalize ( )
 
-  call stop_test
+  call utest_stop_test
 
-  call exit_tests
+  call utest_exit_tests
 
 end program test_init_finalize
 

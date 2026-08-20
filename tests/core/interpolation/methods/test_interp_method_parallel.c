@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
   MPI_Comm_size(MPI_COMM_WORLD, &comm_size);
 
-  set_even_io_rank_list(MPI_COMM_WORLD);
+  utest_set_even_io_rank_list(MPI_COMM_WORLD);
 
   if (argc != 2) {
     PUT_ERR("ERROR: missing grid file directory");
@@ -148,7 +148,7 @@ int main(int argc, char** argv) {
         int * num_tgt_per_fixed_value = NULL;
         size_t num_fixed_values = 0;
 
-        write_weight_file(
+        utest_write_weight_file(
           weight_file_empty, src_indices, tgt_indices, weights, num_links,
           src_locations, NUM_SRC_FIELDS, num_links_per_field, tgt_id_fixed,
           num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,
@@ -171,7 +171,7 @@ int main(int argc, char** argv) {
         int num_tgt_per_fixed_value[] = {4};
         size_t num_fixed_values = 1;
 
-        write_weight_file(
+        utest_write_weight_file(
           weight_file_fixed, src_indices, tgt_indices, weights, num_links,
           src_locations, NUM_SRC_FIELDS, num_links_per_field, tgt_id_fixed,
           num_fixed_tgt, fixed_values, num_tgt_per_fixed_value,

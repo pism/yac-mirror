@@ -176,7 +176,7 @@ int main(void) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -381,7 +381,7 @@ int main(void) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -645,7 +645,7 @@ int main(void) {
       coordinates_y[i] *= YAC_RAD * grid_scale;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -755,7 +755,7 @@ int main(void) {
                  ++io_config_idx) {
 
               // clear environment
-              clear_yac_io_env();
+              utest_clear_yac_io_env();
 
               setenv("YAC_IO_RANK_LIST", io_ranks[io_config_idx], 1);
               setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "12", 1);
@@ -1107,7 +1107,7 @@ int main(void) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -1263,7 +1263,7 @@ int main(void) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -1497,7 +1497,7 @@ int main(void) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);

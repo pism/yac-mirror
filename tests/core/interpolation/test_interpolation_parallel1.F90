@@ -20,10 +20,10 @@ PROGRAM main
   INTERFACE
 
     ! fortran interface to C routine from dist_grid_utils
-    FUNCTION yac_generate_basic_grid_reg2d_c( &
+    FUNCTION utest_generate_basic_grid_reg2d_c( &
       name, coordinates_x, coordinates_y, num_cells, &
       local_start, local_count, with_halo) &
-      BIND ( c, name='yac_generate_basic_grid_reg2d' )
+      BIND ( c, name='utest_generate_basic_grid_reg2d' )
 
       USE, INTRINSIC :: iso_c_binding
 
@@ -35,8 +35,8 @@ PROGRAM main
       INTEGER(kind=c_size_t)     :: local_count(2)
       INTEGER(kind=c_int), value :: with_halo
 
-      TYPE(c_ptr) :: yac_generate_basic_grid_reg2d_c
-    END FUNCTION yac_generate_basic_grid_reg2d_c
+      TYPE(c_ptr) :: utest_generate_basic_grid_reg2d_c
+    END FUNCTION utest_generate_basic_grid_reg2d_c
   END INTERFACE
 
   CHARACTER(LEN=*), PARAMETER :: grid_name_src = "src_grid"
@@ -57,7 +57,7 @@ PROGRAM main
   REAL(KIND=c_double), PARAMETER :: &
     YAC_RAD = 0.01745329251994329576923690768489_c_double ! M_PI / 180
 
-  CALL start_test('interpolation_parallel1')
+  CALL utest_start_test('interpolation_parallel1')
 
   CALL yac_mpi_init_c()
   CALL yac_yaxt_init_c(MPI_COMM_WORLD)
@@ -81,17 +81,17 @@ PROGRAM main
     MPI_COMM_WORLD, MERGE(1,0,tgt_flag), 0, split_comm, ierror)
 
   IF (tgt_flag) THEN
-    CALL target_main(MPI_COMM_WORLD, split_comm, reorder_type)
+    CALL utest_target_main(MPI_COMM_WORLD, split_comm, reorder_type)
   ELSE
-    CALL source_main(MPI_COMM_WORLD, split_comm, reorder_type)
+    CALL utest_source_main(MPI_COMM_WORLD, split_comm, reorder_type)
   END IF
 
   CALL MPI_Comm_free(split_comm, ierror)
 
   CALL yac_mpi_finalize_c()
 
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 CONTAINS
 
@@ -118,7 +118,7 @@ CONTAINS
   !    |       |       |       |       |       |
   !    00--01--01--02--02--04--03--06--04--08--05
   !
-  SUBROUTINE source_main(global_comm, source_comm, reorder_type)
+  SUBROUTINE utest_source_main(global_comm, source_comm, reorder_type)
 
     INTEGER, INTENT(IN) :: global_comm
     INTEGER, INTENT(IN) :: source_comm
@@ -171,7 +171,7 @@ CONTAINS
     CALL MPI_Comm_rank(source_comm, my_source_rank, ierror)
 
     src_grid = &
-      yac_generate_basic_grid_reg2d_c( &
+      utest_generate_basic_grid_reg2d_c( &
         TRIM(grid_name_src) // c_null_char, &
         coordinates_x, coordinates_y, num_cells, &
         local_start(:, my_source_rank + 1), &
@@ -257,7 +257,7 @@ CONTAINS
   !    |       |       |       |       |       |       |
   !    00--00--01--02--02--04--03--06--04--08--05--10--06
   !
-  SUBROUTINE target_main(global_comm, target_comm, reorder_type)
+  SUBROUTINE utest_target_main(global_comm, target_comm, reorder_type)
 
 
     INTEGER, INTENT(IN) :: global_comm
@@ -309,7 +309,7 @@ CONTAINS
     CALL MPI_Comm_rank(target_comm, my_target_rank, ierror)
 
     tgt_grid = &
-      yac_generate_basic_grid_reg2d_c( &
+      utest_generate_basic_grid_reg2d_c( &
         TRIM(grid_name_tgt) // c_null_char, &
         coordinates_x, coordinates_y, num_cells, &
         local_start(:, my_target_rank + 1), &

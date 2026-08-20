@@ -19,10 +19,10 @@ PROGRAM main
   IMPLICIT NONE
 
   INTERFACE
-    SUBROUTINE write_dummy_scrip_grid_file_c ( &
+    SUBROUTINE utest_write_dummy_scrip_grid_file_c ( &
       grid_name, grid_filename, mask_filename, &
       with_corner, num_lon, num_lat, lon_range, lat_range ) &
-      BIND ( c, name='write_dummy_scrip_grid_file' )
+      BIND ( c, name='utest_write_dummy_scrip_grid_file' )
       USE, INTRINSIC :: iso_c_binding, only : c_char, c_int, c_size_t, c_double
       CHARACTER(KIND=c_char), DIMENSION(*) :: grid_name
       CHARACTER(KIND=c_char), DIMENSION(*) :: grid_filename
@@ -32,14 +32,14 @@ PROGRAM main
       INTEGER(KIND=c_size_t), value        :: num_lat
       REAL(KIND=c_double), DIMENSION(*)    :: lat_range
       REAL(KIND=c_double), DIMENSION(*)    :: lon_range
-    END SUBROUTINE write_dummy_scrip_grid_file_c
+    END SUBROUTINE utest_write_dummy_scrip_grid_file_c
   END INTERFACE
 
   INTERFACE
-    SUBROUTINE C_UNLINK ( path ) BIND ( c, name='unlink' )
+    SUBROUTINE UTEST_C_UNLINK ( path ) BIND ( c, name='unlink' )
       USE, INTRINSIC :: iso_c_binding, only : c_char
       CHARACTER(KIND=c_char), DIMENSION(*) :: path
-    END SUBROUTINE C_UNLINK
+    END SUBROUTINE UTEST_C_UNLINK
   END INTERFACE
 
   INTEGER :: comm_size, comm_rank
@@ -47,7 +47,7 @@ PROGRAM main
 
   ! ===================================================================
 
-  CALL start_test('read_scrip_parallel')
+  CALL utest_start_test('read_scrip_parallel')
 
   CALL MPI_Init(ierror)
 
@@ -60,26 +60,26 @@ PROGRAM main
   ! ===================================================================
   ! yac_read_scrip_basic_grid_parallel
   ! ===================================================================
-  CALL test_yac_read_scrip_basic_grid_parallel()
+  CALL utest_yac_read_scrip_basic_grid_parallel()
 
   ! ===================================================================
   ! yac_read_scrip_cloud_basic_grid_parallel
   ! ===================================================================
-  CALL test_yac_read_scrip_cloud_basic_grid_parallel()
+  CALL utest_yac_read_scrip_cloud_basic_grid_parallel()
 
   ! ===================================================================
   ! yac_read_scrip_generic_basic_grid_parallel
   ! ===================================================================
-  CALL test_yac_read_scrip_generic_basic_grid_parallel()
+  CALL utest_yac_read_scrip_generic_basic_grid_parallel()
 
   CALL MPI_Finalize(ierror)
 
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 CONTAINS
 
-  SUBROUTINE test_yac_read_scrip_basic_grid_parallel()
+  SUBROUTINE utest_yac_read_scrip_basic_grid_parallel()
 
     IMPLICIT NONE
 
@@ -103,7 +103,7 @@ CONTAINS
 
     ! write dummy scrip grid file
     IF (comm_rank == 0) &
-      CALL write_dummy_scrip_grid_file_c( &
+      CALL utest_write_dummy_scrip_grid_file_c( &
         grid_name, grid_filename, mask_filename, with_corner, &
         360_c_size_t, 180_c_size_t, (/0.0_c_double, 360.0_c_double/), &
         (/-90.0_c_double, 90.0_c_double/))
@@ -123,13 +123,13 @@ CONTAINS
     ! delete dummy scrip grid file
     CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
     IF (comm_rank == 0) THEN
-      CALL C_UNLINK(grid_filename)
-      CALL C_UNLINK(mask_filename)
+      CALL UTEST_C_UNLINK(grid_filename)
+      CALL UTEST_C_UNLINK(mask_filename)
     END IF
 
-  END SUBROUTINE test_yac_read_scrip_basic_grid_parallel
+  END SUBROUTINE utest_yac_read_scrip_basic_grid_parallel
 
-  SUBROUTINE test_yac_read_scrip_cloud_basic_grid_parallel()
+  SUBROUTINE utest_yac_read_scrip_cloud_basic_grid_parallel()
 
     IMPLICIT NONE
 
@@ -155,7 +155,7 @@ CONTAINS
 
     ! write dummy scrip grid file
     IF (comm_rank == 0) &
-      CALL write_dummy_scrip_grid_file_c( &
+      CALL utest_write_dummy_scrip_grid_file_c( &
         grid_name, grid_filename, mask_filename, with_corner, &
         380_c_size_t, 180_c_size_t, (/0.0_c_double, 380.0_c_double/), &
         (/-90.0_c_double, 90.0_c_double/))
@@ -181,13 +181,13 @@ CONTAINS
     ! delete dummy scrip grid file
     CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
     IF (comm_rank == 0) THEN
-      CALL C_UNLINK(grid_filename)
-      CALL C_UNLINK(mask_filename)
+      CALL UTEST_C_UNLINK(grid_filename)
+      CALL UTEST_C_UNLINK(mask_filename)
     END IF
 
-  END SUBROUTINE test_yac_read_scrip_cloud_basic_grid_parallel
+  END SUBROUTINE utest_yac_read_scrip_cloud_basic_grid_parallel
 
-  SUBROUTINE test_yac_read_scrip_generic_basic_grid_parallel()
+  SUBROUTINE utest_yac_read_scrip_generic_basic_grid_parallel()
 
     IMPLICIT NONE
 
@@ -220,7 +220,7 @@ CONTAINS
     ! write dummy scrip grid file
     IF (comm_rank == 0) THEN
       with_corner = 1_c_int
-      CALL write_dummy_scrip_grid_file_c( &
+      CALL utest_write_dummy_scrip_grid_file_c( &
         grid_name, grid_filename, mask_filename, with_corner, &
         360_c_size_t, 180_c_size_t, (/0.0_c_double, 360.0_c_double/), &
         (/-90.0_c_double, 90.0_c_double/))
@@ -244,8 +244,8 @@ CONTAINS
     ! delete dummy scrip grid file
     CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
     IF (comm_rank == 0) THEN
-      CALL C_UNLINK(grid_filename)
-      CALL C_UNLINK(mask_filename)
+      CALL UTEST_C_UNLINK(grid_filename)
+      CALL UTEST_C_UNLINK(mask_filename)
     END IF
 
     CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
@@ -253,7 +253,7 @@ CONTAINS
     ! write dummy scrip cloud grid file
     IF (comm_rank == 0) THEN
       with_corner = 0_c_int
-      CALL write_dummy_scrip_grid_file_c( &
+      CALL utest_write_dummy_scrip_grid_file_c( &
         grid_name, grid_filename, mask_filename, with_corner, &
         380_c_size_t, 180_c_size_t, (/0.0_c_double, 380.0_c_double/), &
         (/-90.0_c_double, 90.0_c_double/))
@@ -277,10 +277,10 @@ CONTAINS
     ! delete dummy scrip grid file
     CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
     IF (comm_rank == 0) THEN
-      CALL C_UNLINK(grid_filename)
-      CALL C_UNLINK(mask_filename)
+      CALL UTEST_C_UNLINK(grid_filename)
+      CALL UTEST_C_UNLINK(mask_filename)
     END IF
 
-  END SUBROUTINE test_yac_read_scrip_generic_basic_grid_parallel
+  END SUBROUTINE utest_yac_read_scrip_generic_basic_grid_parallel
 
 END PROGRAM main

@@ -21,7 +21,7 @@
  *   Basic test for yac_interp_method_config.
  */
 
-static struct yac_param * get_subparam(
+static struct yac_param * utest_get_subparam(
   struct yac_param * param, char const * subparam_name);
 
 int main(void) {
@@ -447,10 +447,10 @@ struct yac_interp_method_config *config =
 struct yac_param *root = yac_interp_method_config_get_param(config);
 
 // Set custom values to configure Gaussian-weighted NNN.
-yac_param_set_scalar(get_subparam(root, "weighted"), "gauss_weighted");
-yac_param_set_scalar_int(get_subparam(root, "n"), 8);
-yac_param_set_scalar_dble(get_subparam(root, "max_search_distance"), 0.2);
-yac_param_set_scalar_dble(get_subparam(root, "gauss_scale"), 0.75);
+yac_param_set_scalar(utest_get_subparam(root, "weighted"), "gauss_weighted");
+yac_param_set_scalar_int(utest_get_subparam(root, "n"), 8);
+yac_param_set_scalar_dble(utest_get_subparam(root, "max_search_distance"), 0.2);
+yac_param_set_scalar_dble(utest_get_subparam(root, "gauss_scale"), 0.75);
 
 // The parameter tree handle is cached and owned by the config.
 
@@ -877,7 +877,7 @@ yac_interp_method_delete(stack);
  *
  * \return Pointer to the selected sub-parameter, or `NULL` if lookup failed.
  */
-static struct yac_param * get_subparam(
+static struct yac_param * utest_get_subparam(
   struct yac_param * param, char const * subparam_name) {
 
   struct yac_param *subparam = NULL;

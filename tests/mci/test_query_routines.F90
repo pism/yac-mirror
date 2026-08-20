@@ -39,10 +39,10 @@ PROGRAM test_query_routines
            field_names(0), field_names_instance(0), &
            comp_grid_names(0))
 
-  CALL start_test("test_query_routines")
+  CALL utest_start_test("test_query_routines")
 
   CALL MPI_Init(ierror)
-  CALL test_yaxt_init()
+  CALL utest_yaxt_init()
 
   ! Test yac_fdefault_instance_defined before initialization
   CALL test(.NOT. yac_fdefault_instance_defined())
@@ -458,11 +458,11 @@ PROGRAM test_query_routines
 
   CALL yac_ffinalize(yac_id)
   CALL yac_ffinalize()
-  CALL test_yaxt_finalize()
+  CALL utest_yaxt_finalize()
   CALL MPI_Finalize(ierror)
 
-  CALL stop_test
+  CALL utest_stop_test
 
-  CALL exit_tests
+  CALL utest_exit_tests
 
 END PROGRAM test_query_routines

@@ -177,7 +177,7 @@ static void utest_submain_tgt(
   size_t local_count[4][2] = {{3,3},{3,3},{3,3},{3,3}};
 
   struct yac_basic_grid_data grid_data =
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_rank], local_count[my_rank], with_halo);
   size_t num_cells = grid_data.num_cells;
@@ -303,7 +303,7 @@ static void utest_submain_src(
     double * fixed_values = NULL;
     int * num_tgt_per_fixed_value = NULL;
     unsigned num_fixed_values = 0;
-    write_weight_file(weight_file_in, src_address_file, tgt_address_file,
+    utest_write_weight_file(weight_file_in, src_address_file, tgt_address_file,
                       weights_file, num_links_file, src_locations,
                       1, (int*)&num_links_file, tgt_id_fixed, num_fixed_tgt,
                       fixed_values, num_tgt_per_fixed_value, num_fixed_values,
@@ -314,7 +314,7 @@ static void utest_submain_src(
   size_t local_count[4][2] = {{1,6},{2,6},{2,6},{1,6}};
 
   struct yac_basic_grid_data grid_data =
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_rank], local_count[my_rank], with_halo);
   size_t num_vertices = grid_data.num_vertices;
@@ -387,7 +387,7 @@ static void utest_submain_src(
     if (my_rank == 0) {
       enum yac_location ref_src_locations[1] = {YAC_LOC_CORNER};
       enum yac_location ref_tgt_location = YAC_LOC_CELL;
-      check_weight_file(weight_file_out, ref_src_address, ref_tgt_address,
+      utest_check_weight_file(weight_file_out, ref_src_address, ref_tgt_address,
                         ref_weights, ref_num_links, ref_src_locations,
                         1, (int*)&ref_num_links, ref_tgt_address_fixed,
                         ref_fixed_values, ref_num_tgt_per_fixed_value,

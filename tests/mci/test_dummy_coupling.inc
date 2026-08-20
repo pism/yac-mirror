@@ -70,7 +70,7 @@
 
   INTEGER :: arg_len
 
-  CALL start_test("dummy_coupling")
+  CALL utest_start_test("dummy_coupling")
 
   CALL test(COMMAND_ARGUMENT_COUNT() == 1)
   CALL GET_COMMAND_ARGUMENT(1, config_dir, arg_len)
@@ -85,33 +85,33 @@
   SELECT CASE ( rank )
 
       CASE ( 0 )
-          CALL dummy_atmosphere ( )
+          CALL utest_dummy_atmosphere ( )
 
       CASE ( 1 )
-          CALL dummy_ocean ( )
+          CALL utest_dummy_ocean ( )
 
       CASE ( 2 )
-          CALL dummy_io ( )
+          CALL utest_dummy_io ( )
 
       CASE DEFAULT
           WRITE ( * , * ) "Too many processes have been launched"
           CALL test ( .FALSE. )
-          CALL stop_test
-          CALL exit_tests
+          CALL utest_stop_test
+          CALL utest_exit_tests
           CALL mpi_abort (MPI_COMM_WORLD, 999, ierror)
 
   END SELECT
 
   CALL yac_ffinalize
 
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 CONTAINS
 
 ! ------------------------------------------------------------------------
 
-SUBROUTINE dummy_atmosphere ( )
+SUBROUTINE utest_dummy_atmosphere ( )
 
   USE mpi
   USE yac
@@ -487,11 +487,11 @@ SUBROUTINE dummy_atmosphere ( )
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)
 
-END SUBROUTINE dummy_atmosphere
+END SUBROUTINE utest_dummy_atmosphere
 
 ! ------------------------------------------------------------------------
 
-SUBROUTINE dummy_ocean ( )
+SUBROUTINE utest_dummy_ocean ( )
 
   USE mpi
   USE yac
@@ -736,11 +736,11 @@ SUBROUTINE dummy_ocean ( )
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)
 
-END SUBROUTINE dummy_ocean
+END SUBROUTINE utest_dummy_ocean
 
 ! ------------------------------------------------------------------------
 
-SUBROUTINE dummy_io ( )
+SUBROUTINE utest_dummy_io ( )
 
   USE mpi
   USE yac
@@ -767,4 +767,4 @@ SUBROUTINE dummy_io ( )
 
   CALL yac_fenddef ( )
 
-END SUBROUTINE dummy_io
+END SUBROUTINE utest_dummy_io

@@ -58,7 +58,7 @@ struct distance_index {
   size_t index;
 };
 
-static int compare_distance_index(const void * a, const void * b) {
+static int utest_compare_distance_index(const void * a, const void * b) {
 
   int ret = (((struct distance_index*)a)->distance >
              ((struct distance_index*)b)->distance) -
@@ -73,7 +73,7 @@ static int compare_distance_index(const void * a, const void * b) {
   return ret;
 }
 
-static void point_sphere_test_NNN(
+static void utest_point_sphere_test_NNN(
   struct point_sphere_part_search * search, size_t n,
   double (*sphere_part_coordinates_xyz)[3],
   double (*search_coordinates_xyz)[3], size_t num_points,
@@ -99,7 +99,7 @@ static void point_sphere_test_NNN(
 
       size_t ref_num_local_points = 1, m = 0;
       for (; (ref_num_local_points < num_points); ++ref_num_local_points)
-        if (double_are_unequal(
+        if (utest_double_are_unequal(
               curr_distances[ref_num_local_points-1].distance,
               curr_distances[ref_num_local_points].distance))
           if (++m == n) break;
@@ -132,7 +132,7 @@ static void point_sphere_test_NNN(
   }
 }
 
-static void point_sphere_test_NNN_ubound(
+static void utest_point_sphere_test_NNN_ubound(
   struct point_sphere_part_search * search, size_t num_points,
   yac_coordinate_pointer xyz_coordinates, size_t n,
   struct distance_index * distances) {
@@ -153,7 +153,7 @@ static void point_sphere_test_NNN_ubound(
   }
 }
 
-static void point_sphere_test_NNN_bnd_circle(
+static void utest_point_sphere_test_NNN_bnd_circle(
   struct point_sphere_part_search * search, size_t num_points,
   yac_coordinate_pointer xyz_coordinates, size_t n,
   struct distance_index * distances) {
@@ -214,16 +214,16 @@ static void point_sphere_test_NNN_bnd_circle(
   free(num_local_point_ids);
 }
 
-static void gen_random_point(double * point) {
+static void utest_gen_random_point(double * point) {
 
   double x_coordinate = 2.0 * M_PI * (((double)rand()) / ((double)RAND_MAX));
   double y_coordinate = M_PI * (((double)rand()) / ((double)RAND_MAX)) - M_PI_2;
   LLtoXYZ(x_coordinate, y_coordinate, point);
 }
 
-static void gen_random_bnd_circle(struct bounding_circle * circle) {
+static void utest_gen_random_bnd_circle(struct bounding_circle * circle) {
 
-  gen_random_point(circle->base_vector);
+  utest_gen_random_point(circle->base_vector);
   double angle = M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
   circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
   circle->sq_crd = DBL_MAX;
@@ -250,11 +250,11 @@ static void utest_random_test(size_t const num_points) {
     xmalloc(num_points * num_points * sizeof(*distances));
 
   for (size_t i = 0; i < num_points; ++i) {
-    gen_random_bnd_circle(bnd_circles + i);
+    utest_gen_random_bnd_circle(bnd_circles + i);
     global_ids[i] = (yac_int)i;
   }
   for (size_t k = 0; k < 2 * num_points; ++k)
-    gen_random_point(coordinates_xyz[k]);
+    utest_gen_random_point(coordinates_xyz[k]);
 
   for (size_t j = 0; j < num_points; ++j) {
     for (size_t k = 0; k < num_points; ++k) {
@@ -265,7 +265,7 @@ static void utest_random_test(size_t const num_points) {
     }
     qsort(
       distances + j * num_points, num_points, sizeof(*distances),
-      compare_distance_index);
+      utest_compare_distance_index);
   }
 
   struct point_sphere_part_search * search =
@@ -274,17 +274,17 @@ static void utest_random_test(size_t const num_points) {
       global_ids);
 
   for (size_t n = 1; n < 16; ++n)
-    point_sphere_test_NNN(
+    utest_point_sphere_test_NNN(
       search, n, coordinates_xyz_a, coordinates_xyz_b, num_points,
       &local_point_ids, &local_point_ids_array_size, num_local_point_ids,
       distances);
 
   for (size_t n = 1; n < MIN(num_points,16); ++n)
-    point_sphere_test_NNN_ubound(
+    utest_point_sphere_test_NNN_ubound(
       search, num_points, coordinates_xyz_b, n, distances);
 
   for (size_t n = 1; n < MIN(num_points,16); ++n)
-    point_sphere_test_NNN_bnd_circle(
+    utest_point_sphere_test_NNN_bnd_circle(
       search, num_points, coordinates_xyz_b, n, distances);
 
   yac_delete_point_sphere_part_search(search);
@@ -440,7 +440,7 @@ static void utest_empty_branch_test(size_t num_points_a) {
       distances[i * num_points_a + j].index = j;
     }
     qsort(distances + i * num_points_a, num_points_a, sizeof(*distances),
-          compare_distance_index);
+          utest_compare_distance_index);
   }
 
   for (size_t i = 0; i < num_points_b; ++i)
@@ -457,7 +457,7 @@ static void utest_empty_branch_test(size_t num_points_a) {
     size_t ref_num_local_points;
     for (ref_num_local_points = 1;
          (ref_num_local_points < num_points_a); ++ref_num_local_points)
-      if (double_are_unequal(
+      if (utest_double_are_unequal(
             curr_distances[ref_num_local_points-1].distance,
             curr_distances[ref_num_local_points].distance)) break;
 
@@ -889,13 +889,13 @@ static void utest_bnd_circle_random_test(
 
   // Generate random points
   for (size_t i = 0; i < num_points; ++i) {
-    gen_random_point(xyz_coordinates[i]);
+    utest_gen_random_point(xyz_coordinates[i]);
     global_ids[i] = (yac_int)i;
   }
 
   // Generate random bounding circles
   for (size_t i = 0; i < num_circles; ++i)
-    gen_random_bnd_circle(&bnd_circles[i]);
+    utest_gen_random_bnd_circle(&bnd_circles[i]);
 
   struct point_sphere_part_search * search =
     yac_point_sphere_part_search_new(

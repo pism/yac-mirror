@@ -666,7 +666,7 @@ int main(int argc, char** argv) {
     MPI_Comm_split(MPI_COMM_WORLD, is_src, 0, &local_grid_comm);
     MPI_Comm_size(local_grid_comm, &local_grid_comm_size);
 
-    set_even_io_rank_list(local_grid_comm);
+    utest_set_even_io_rank_list(local_grid_comm);
 
     setenv("YAC_YAXT_EXCHANGER", "irecv_isend", 1);
 
@@ -817,7 +817,7 @@ int main(int argc, char** argv) {
     MPI_Comm_split(MPI_COMM_WORLD, is_src, 0, &local_grid_comm);
     MPI_Comm_size(local_grid_comm, &local_grid_comm_size);
 
-    set_even_io_rank_list(local_grid_comm);
+    utest_set_even_io_rank_list(local_grid_comm);
 
     if (argc != 2) {
       PUT_ERR("ERROR: missing grid file directory");
@@ -1012,7 +1012,7 @@ int main(int argc, char** argv) {
     MPI_Comm_split(MPI_COMM_WORLD, is_src, 0, &local_grid_comm);
     MPI_Comm_size(local_grid_comm, &local_grid_comm_size);
 
-    set_even_io_rank_list(local_grid_comm);
+    utest_set_even_io_rank_list(local_grid_comm);
 
     if (argc != 2) {
       PUT_ERR("ERROR: missing grid file directory");
@@ -3239,7 +3239,7 @@ static int utest_check_fixed_results_(
   return err_count;
 }
 
-static double ** allocate_src_data_raw(
+static double ** utest_allocate_src_data_raw(
   size_t collection_size, struct yac_interp_weights_data interp_weights_data) {
 
   double ** src_data_raw;
@@ -3276,7 +3276,7 @@ static double ** allocate_src_data_raw(
   return src_data_raw;
 }
 
-static void deallocate_src_data_raw(
+static void utest_deallocate_src_data_raw(
   size_t collection_size, struct yac_interp_weights_data interp_weights_data,
   double ** src_data_raw) {
 
@@ -3299,7 +3299,7 @@ static void deallocate_src_data_raw(
 // NVHPC has problems compiling this routine if it is inlined
 #pragma noinline
 #endif
-static void apply_interp_weights_data(
+static void utest_apply_interp_weights_data(
   size_t collection_size, struct yac_interp_weights_data interp_weights_data,
   double ** src_data_raw, double ** tgt_field) {
 
@@ -3415,7 +3415,7 @@ static void utest_interpolation_execute_frac_raw(
 
   // allocate receive buffer
   double ** src_data_raw =
-    allocate_src_data_raw(collection_size, interp_weights_data);
+    utest_allocate_src_data_raw(collection_size, interp_weights_data);
 
   // execute interpolation
   yac_interpolation_exchange_execute(
@@ -3423,11 +3423,11 @@ static void utest_interpolation_execute_frac_raw(
     "utest_interpolation_execute_raw");
 
   // compute target field
-  apply_interp_weights_data(
+  utest_apply_interp_weights_data(
     collection_size, interp_weights_data, src_data_raw, tgt_field);
 
   // free receive buffer
-  deallocate_src_data_raw(collection_size, interp_weights_data, src_data_raw);
+  utest_deallocate_src_data_raw(collection_size, interp_weights_data, src_data_raw);
 }
 
 static void utest_interpolation_execute_raw(
@@ -3440,7 +3440,7 @@ static void utest_interpolation_execute_raw(
     src_fields, NULL, tgt_field);
 }
 
-static void interpolation_put_frac_raw(
+static void utest_interpolation_put_frac_raw(
   struct yac_interpolation_exchange * interpolation_exchange,
   struct yac_interp_weights_data interp_weights_data,
   size_t collection_size, double *** src_fields, double *** src_frac_masks) {
@@ -3467,35 +3467,35 @@ static void interpolation_put_frac_raw(
     interpolation_exchange, src_fields_2d, "interpolation_put_frac_raw");
 }
 
-static void interpolation_put_raw(
+static void utest_interpolation_put_raw(
   struct yac_interpolation_exchange * interpolation_exchange,
   struct yac_interp_weights_data interp_weights_data,
   size_t collection_size, double *** src_fields) {
 
-  interpolation_put_frac_raw(
+  utest_interpolation_put_frac_raw(
     interpolation_exchange, interp_weights_data, collection_size,
     src_fields, NULL);
 }
 
-static void interpolation_get_raw(
+static void utest_interpolation_get_raw(
   struct yac_interpolation_exchange * interpolation_exchange,
   struct yac_interp_weights_data interp_weights_data,
   size_t collection_size, double ** tgt_field) {
 
   // allocate receive buffer
   double ** src_data_raw =
-    allocate_src_data_raw(collection_size, interp_weights_data);
+    utest_allocate_src_data_raw(collection_size, interp_weights_data);
 
   // receive source data
   yac_interpolation_exchange_execute_get(
     interpolation_exchange, src_data_raw, "interpolation_get_raw");
 
   // compute target field
-  apply_interp_weights_data(
+  utest_apply_interp_weights_data(
     collection_size, interp_weights_data, src_data_raw, tgt_field);
 
   // free receive buffer
-  deallocate_src_data_raw(collection_size, interp_weights_data, src_data_raw);
+  utest_deallocate_src_data_raw(collection_size, interp_weights_data, src_data_raw);
 }
 
 static int utest_check_fixed_results_raw_(
@@ -3690,11 +3690,11 @@ static int utest_check_direct_results(
               src_fields, tgt_field);
           } else {
             if (is_src)
-              interpolation_put_raw(
+              utest_interpolation_put_raw(
                 interpolation_exchange, interp_weights_data, collection_size,
                 src_fields);
             else
-              interpolation_get_raw(
+              utest_interpolation_get_raw(
                 interpolation_exchange, interp_weights_data, collection_size,
                 tgt_field);
           }
@@ -3815,11 +3815,11 @@ static int utest_check_direct_results(
               src_fields, src_frac_masks, tgt_field);
           } else {
             if (is_src)
-              interpolation_put_frac_raw(
+              utest_interpolation_put_frac_raw(
                 interpolation_exchange, interp_weights_data, collection_size,
                 src_fields, src_frac_masks);
             else
-              interpolation_get_raw(
+              utest_interpolation_get_raw(
                 interpolation_exchange, interp_weights_data, collection_size,
                 tgt_field);
           }
@@ -3884,7 +3884,7 @@ static struct yac_basic_grid_data
   for (size_t i = 0; i <= global_num_cells; ++i) coordinates_x[i] = (double)i;
 
   return
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells, local_start, local_count, 0);
 }
 
@@ -4022,7 +4022,7 @@ static int utest_check_results_ref(
   return err_count;
 }
 
-int get_logical_attribute(int ncid, char const * attribute_name) {
+int utest_get_logical_attribute(int ncid, char const * attribute_name) {
 
   int attribute;
 
@@ -4058,8 +4058,8 @@ static void utest_get_basic_weight_file_info(
   }
 
   yac_nc_open(weight_file_name, NC_NOWRITE, &ncid);
-  *contains_links = get_logical_attribute(ncid, "contains_links");
-  *contains_fixed = get_logical_attribute(ncid, "contains_fixed_dst");
+  *contains_links = utest_get_logical_attribute(ncid, "contains_links");
+  *contains_fixed = utest_get_logical_attribute(ncid, "contains_fixed_dst");
   YAC_HANDLE_ERROR(nc_close(ncid));
 }
 

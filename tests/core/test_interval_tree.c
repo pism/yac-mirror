@@ -40,7 +40,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static inline struct interval rand_interval() {
+static inline struct interval utest_rand_interval() {
   double x, y;
   struct interval iv;
   x = (double)(random() - RAND_MAX/2);
@@ -57,12 +57,12 @@ static void utest_do_test(struct interval_node *tree, size_t num_nodes,
   size_t j, noverlaps;
   unsigned i;
   for (i = 0; i < num_nodes; ++i)
-    tree[i].range = rand_interval();
+    tree[i].range = utest_rand_interval();
   yac_generate_interval_tree(tree, num_nodes);
   for (i = 0; i < ntests; ++i)
   {
     struct interval iv;
-    iv = rand_interval();
+    iv = utest_rand_interval();
     overlaps->num_overlaps = 0;
     yac_search_interval_tree(tree, num_nodes, iv, overlaps);
     for (j = 0; j < overlaps->num_overlaps; ++j)

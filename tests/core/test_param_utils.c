@@ -26,14 +26,14 @@
  *   Tests for yac_param_utils.
  */
 
-static void test_scalar_int_roundtrip(MPI_Comm comm);
-static void test_scalar_dble_roundtrip(MPI_Comm comm);
-static void test_scalar_str_roundtrip(MPI_Comm comm);
-static void test_struct_roundtrip(MPI_Comm comm);
-static void test_list_roundtrip(MPI_Comm comm);
-static void test_empty_list_roundtrip(MPI_Comm comm);
+static void utest_scalar_int_roundtrip(MPI_Comm comm);
+static void utest_scalar_dble_roundtrip(MPI_Comm comm);
+static void utest_scalar_str_roundtrip(MPI_Comm comm);
+static void utest_struct_roundtrip(MPI_Comm comm);
+static void utest_list_roundtrip(MPI_Comm comm);
+static void utest_empty_list_roundtrip(MPI_Comm comm);
 
-static int list_default_factory(
+static int utest_list_default_factory(
   void ** element_ptr, struct yac_param ** param_ptr) {
 
   int * value = malloc(sizeof(*value));
@@ -46,7 +46,7 @@ static int list_default_factory(
   return (*param_ptr == NULL);
 }
 
-static void free_int_list(void ** list) {
+static void utest_free_int_list(void ** list) {
 
   if (list == NULL) return;
   for (size_t i = 0; list[i] != NULL; ++i) free(list[i]);
@@ -58,19 +58,19 @@ int main(void) {
   // Run all checks with a single local rank.
   MPI_Init(NULL, NULL);
 
-  test_scalar_int_roundtrip(MPI_COMM_SELF);
-  test_scalar_dble_roundtrip(MPI_COMM_SELF);
-  test_scalar_str_roundtrip(MPI_COMM_SELF);
-  test_struct_roundtrip(MPI_COMM_SELF);
-  test_list_roundtrip(MPI_COMM_SELF);
-  test_empty_list_roundtrip(MPI_COMM_SELF);
+  utest_scalar_int_roundtrip(MPI_COMM_SELF);
+  utest_scalar_dble_roundtrip(MPI_COMM_SELF);
+  utest_scalar_str_roundtrip(MPI_COMM_SELF);
+  utest_struct_roundtrip(MPI_COMM_SELF);
+  utest_list_roundtrip(MPI_COMM_SELF);
+  utest_empty_list_roundtrip(MPI_COMM_SELF);
 
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
 }
 
-static void test_scalar_int_roundtrip(MPI_Comm comm) {
+static void utest_scalar_int_roundtrip(MPI_Comm comm) {
 
   { // Test pack/unpack of a single int parameter with default value in defined
     // state
@@ -173,7 +173,7 @@ static void test_scalar_int_roundtrip(MPI_Comm comm) {
   }
 }
 
-static void test_scalar_dble_roundtrip(MPI_Comm comm) {
+static void utest_scalar_dble_roundtrip(MPI_Comm comm) {
 
   { // Test pack/unpack of a single double parameter with default value in
     // defined state
@@ -279,7 +279,7 @@ static void test_scalar_dble_roundtrip(MPI_Comm comm) {
   }
 }
 
-static void test_scalar_str_roundtrip(MPI_Comm comm) {
+static void utest_scalar_str_roundtrip(MPI_Comm comm) {
 
   { // Test pack/unpack of a single string parameter with default value in
     // defined state
@@ -385,7 +385,7 @@ static void test_scalar_str_roundtrip(MPI_Comm comm) {
   }
 }
 
-static void test_struct_roundtrip(MPI_Comm comm) {
+static void utest_struct_roundtrip(MPI_Comm comm) {
 
   { // Struct path packs only non-default children by name
 
@@ -595,7 +595,7 @@ static void test_struct_roundtrip(MPI_Comm comm) {
   }
 }
 
-static void test_list_roundtrip(MPI_Comm comm) {
+static void utest_list_roundtrip(MPI_Comm comm) {
 
   { // List path serializes element count and element records in order
     char const * param_name = "list";
@@ -603,7 +603,7 @@ static void test_list_roundtrip(MPI_Comm comm) {
     // Create a list parameter with a default factory for elements
     void ** list = NULL;
     struct yac_param * param =
-      yac_param_list_new(param_name, &list, list_default_factory, NULL);
+      yac_param_list_new(param_name, &list, utest_list_default_factory, NULL);
 
     // Add two elements to the list
     struct yac_param * elem0 = NULL;
@@ -632,7 +632,7 @@ static void test_list_roundtrip(MPI_Comm comm) {
     void ** unpacked_list = NULL;
     struct yac_param * unpacked_param =
       yac_param_list_new(
-        param_name, &unpacked_list, list_default_factory, NULL);
+        param_name, &unpacked_list, utest_list_default_factory, NULL);
 
     // Unpack the list parameter from the buffer
     pos = 0;
@@ -652,13 +652,13 @@ static void test_list_roundtrip(MPI_Comm comm) {
     // Clean up
     yac_param_delete(param);
     yac_param_delete(unpacked_param);
-    free_int_list(list);
-    free_int_list(unpacked_list);
+    utest_free_int_list(list);
+    utest_free_int_list(unpacked_list);
     free(buffer);
   }
 }
 
-static void test_empty_list_roundtrip(MPI_Comm comm) {
+static void utest_empty_list_roundtrip(MPI_Comm comm) {
 
   { // Explicitly cover list unpack with sub_count = 0
     char const * param_name = "list";
@@ -666,7 +666,7 @@ static void test_empty_list_roundtrip(MPI_Comm comm) {
     // Create a list parameter with a default factory for elements
     void ** list = NULL;
     struct yac_param * param =
-      yac_param_list_new(param_name, &list, list_default_factory, NULL);
+      yac_param_list_new(param_name, &list, utest_list_default_factory, NULL);
 
     // Get pack size for the list parameter
     size_t pack_size = yac_param_get_pack_size(param, comm, __func__);
@@ -683,7 +683,7 @@ static void test_empty_list_roundtrip(MPI_Comm comm) {
     void ** unpacked_list = NULL;
     struct yac_param * unpacked_param =
       yac_param_list_new(
-        param_name, &unpacked_list, list_default_factory, NULL);
+        param_name, &unpacked_list, utest_list_default_factory, NULL);
 
     // Unpack the list parameter from the buffer
     pos = 0;
@@ -698,8 +698,8 @@ static void test_empty_list_roundtrip(MPI_Comm comm) {
     // Clean up
     yac_param_delete(param);
     yac_param_delete(unpacked_param);
-    free_int_list(list);
-    free_int_list(unpacked_list);
+    utest_free_int_list(list);
+    utest_free_int_list(unpacked_list);
     free(buffer);
   }
 }

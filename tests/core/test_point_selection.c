@@ -117,7 +117,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static inline int compare_size_t(const void * a, const void * b) {
+static inline int utest_compare_size_t(const void * a, const void * b) {
 
   size_t const * a_ = a, * b_ = b;
 
@@ -153,7 +153,7 @@ static void utest_check_point_selection_(
     // original list of points
     qsort(
       point_indices_copy + num_points - num_selected_points,
-      num_selected_points, sizeof(*point_indices_copy), compare_size_t);
+      num_selected_points, sizeof(*point_indices_copy), utest_compare_size_t);
     for (size_t i = 0, j = num_points - num_selected_points;
          i < num_selected_points; ++i, ++j)
       if (point_indices_copy[j] != ref_sorted_selected_points[i])
@@ -162,7 +162,7 @@ static void utest_check_point_selection_(
     // check original list of points
     qsort(
       point_indices_copy, num_points, sizeof(*point_indices_copy),
-      compare_size_t);
+      utest_compare_size_t);
     for (size_t i = 0; i < num_points; ++i)
       if (point_indices_copy[i] != ref_sorted_points[i])
         PUT_ERR("error in original point list");
@@ -187,10 +187,10 @@ static void utest_check_point_selection(
     sorted_point_indices, point_indices, num_points * sizeof(*point_indices));
   qsort(
     sorted_point_indices, num_points, sizeof(*sorted_point_indices),
-    compare_size_t);
+    utest_compare_size_t);
   qsort(
     ref_selected_points, ref_num_selected_points, sizeof(*ref_selected_points),
-    compare_size_t);
+    utest_compare_size_t);
 
   { // check original point selection
     utest_check_point_selection_(

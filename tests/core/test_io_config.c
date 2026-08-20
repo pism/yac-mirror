@@ -40,7 +40,7 @@ int main(void) {
   { // rank list
 
     // clear environment
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
 
     setenv("YAC_IO_RANK_LIST", "1,3,5,7,9,11", 1);
     setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "12", 1);
@@ -56,7 +56,7 @@ int main(void) {
   { // rank list (order of processes in reversed compared to MPI_COMM_WORLD)
 
     // clear environment
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
 
     setenv("YAC_IO_RANK_LIST", "0,1,4,7", 1);
     setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "12", 1);
@@ -79,7 +79,7 @@ int main(void) {
   { // rank list (comm contains only a subset of MPI_COMM_WORLD)
 
     // clear environment
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
 
     setenv("YAC_IO_RANK_LIST", "1,4,7,10", 1);
     setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "12", 1);
@@ -103,7 +103,7 @@ int main(void) {
   { // rank list + maximum number of io ranks
 
     // clear environment
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
 
     setenv("YAC_IO_RANK_LIST", "1,3,5,7,9,11", 1);
     setenv("YAC_IO_MAX_NUM_RANKS", "3", 1);
@@ -121,7 +121,7 @@ int main(void) {
   { // rank list + rank exclude list
 
     // clear environment
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
 
     setenv("YAC_IO_RANK_LIST", "0,1,2,3,4,5,6,7,8,9,10,11", 1);
     setenv("YAC_IO_RANK_EXCLUDE_LIST", "0,2,4,6,8,10", 1);
@@ -138,7 +138,7 @@ int main(void) {
   { // rank list + rank exclude list + sub-communicator
 
     // clear environment
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
 
     setenv("YAC_IO_RANK_LIST", "0,1,2,3,4,5,6,7,8,9,10,11", 1);
     setenv("YAC_IO_RANK_EXCLUDE_LIST", "0,2,4,6,8,10", 1);
@@ -163,7 +163,7 @@ int main(void) {
   { // limited number of ranks per node
 
     // clear environment
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
 
     setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "1", 1);
 

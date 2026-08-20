@@ -22,7 +22,7 @@ program test_core_version
   character(len=:), allocatable :: function_version
   logical :: yac_core_version_is_greater_equal
 
-  call start_test("yac_core_version")
+  call utest_start_test("yac_core_version")
 
   allocate(character(32) :: function_version)
   function_version = yac_get_core_version_c()
@@ -92,8 +92,8 @@ program test_core_version
 # endif
   call test(.NOT. yac_core_version_is_greater_equal)
 
-  call stop_test
+  call utest_stop_test
 
-  call exit_tests
+  call utest_exit_tests
 
 end program test_core_version

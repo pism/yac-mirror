@@ -24,7 +24,7 @@
  * @param[in] ref_core_edge_mask       reference core edge mask
  * @remark arguments ref_lat, ref_lon, ref_global_ids, ref_core_cell_mask can be NULL
  */
-void check_grid_file(
+void utest_check_grid_file(
   char const * filename, char const * grid_name,
   size_t ref_num_cells, size_t ref_num_corners_per_cell,
   double * ref_cla, double * ref_clo, double * ref_lat, double * ref_lon,
@@ -32,11 +32,11 @@ void check_grid_file(
   int * ref_vertex_global_ids, int * ref_core_vertex_mask,
   int * ref_edge_global_ids, int * ref_core_edge_mask);
 
-void write_dummy_exodus_grid_file(
+void utest_write_dummy_exodus_grid_file(
   char const * grid_filename, size_t num_lon, size_t num_lat,
   double lon_range[2], double lat_range[2]);
 
-void write_dummy_scrip_grid_file(
+void utest_write_dummy_scrip_grid_file(
   char * grid_name, char * grid_filename, char * mask_filename,
   int with_corners, size_t num_lon, size_t num_lat,
   double lon_range[2], double lat_range[2]);

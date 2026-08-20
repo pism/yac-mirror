@@ -26,7 +26,7 @@ enum grid_type {
    CURVE2D,
 };
 
-static void utest_test_grid_data__1x1(
+static void utest_grid_data__1x1(
   struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[4] = {0.5,1.5,0.5,1.5};
@@ -67,10 +67,10 @@ static void utest_test_grid_data__1x1(
     .num_total_vertices = 4,
     .num_total_edges = 4};
 
-  check_basic_grid_data(grid, ref_grid_data, grid_name);
+  utest_check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
-static void utest_test_grid_data__2x2(
+static void utest_grid_data__2x2(
   struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[9] = {0,1,2,0,1,2,0,1,2};
@@ -129,7 +129,7 @@ static void utest_test_grid_data__2x2(
     for (size_t i = 0, k = 0; i < 2; ++i) {
       for (size_t j = 0; j < 2; ++j, ++k) {
         struct yac_grid_cell cell =
-          generate_cell_deg(
+          utest_generate_cell_deg(
             cell_coords_x[j], cell_coords_y[i], edge_types[type == REG2D], 4);
         ref_cell_areas[k] = yac_grid_cell_area(cell);
         yac_free_grid_cell(&cell);
@@ -144,10 +144,10 @@ static void utest_test_grid_data__2x2(
     if (fabs(ref_cell_areas[i] - cell_areas[i]) > YAC_AREA_TOL)
       PUT_ERR("ERROR in yac_basic_grid_data_compute_cell_areas");
 
-  check_basic_grid_data(grid, ref_grid_data, grid_name);
+  utest_check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
-static void utest_test_grid_data__2x3(
+static void utest_grid_data__2x3(
   struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[12] = {0,1,2,0,1,2,0,1,2,0,1,2};
@@ -202,10 +202,10 @@ static void utest_test_grid_data__2x3(
     .num_total_vertices = 12,
     .num_total_edges = 17};
 
-  check_basic_grid_data(grid, ref_grid_data, grid_name);
+  utest_check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
-static void utest_test_grid_data__3x3(
+static void utest_grid_data__3x3(
   struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[16] = {0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3};
@@ -269,10 +269,10 @@ static void utest_test_grid_data__3x3(
     .num_total_vertices = 16,
     .num_total_edges = 24};
 
-  check_basic_grid_data(grid, ref_grid_data, grid_name);
+  utest_check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
-static void utest_test_grid_data__3x3_cloud(
+static void utest_grid_data__3x3_cloud(
   struct yac_basic_grid_data grid, char * grid_name) {
 
   double ref_coords_x[16] = {0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3};
@@ -306,10 +306,10 @@ static void utest_test_grid_data__3x3_cloud(
     .num_total_vertices = 16,
     .num_total_edges = 0};
 
-  check_basic_grid_data(grid, ref_grid_data, grid_name);
+  utest_check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
-static void utest_test_grid_data__3x3_reg2d_rot(
+static void utest_grid_data__3x3_reg2d_rot(
   struct yac_basic_grid_data grid, char * grid_name,
   double rot_axis[3], struct sin_cos_angle rot_angle) {
 
@@ -374,10 +374,10 @@ static void utest_test_grid_data__3x3_reg2d_rot(
     .num_total_vertices = 16,
     .num_total_edges = 24};
 
-  check_basic_grid_data(grid, ref_grid_data, grid_name);
+  utest_check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
-static void utest_test_grid_data__3x2(
+static void utest_grid_data__3x2(
   struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[12] = {0,1,2,3,0,1,2,3,0,1,2,3};
@@ -434,10 +434,10 @@ static void utest_test_grid_data__3x2(
     .num_total_vertices = 12,
     .num_total_edges = 17};
 
-  check_basic_grid_data(grid, ref_grid_data, grid_name);
+  utest_check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
-static void utest_test_grid_data__1x4(
+static void utest_grid_data__1x4(
   struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[10] = {0,1,0,1,0,1,0,1,0,1};
@@ -490,10 +490,10 @@ static void utest_test_grid_data__1x4(
     .num_total_vertices = 10,
     .num_total_edges = 13};
 
-  check_basic_grid_data(grid, ref_grid_data, grid_name);
+  utest_check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
-static void utest_test_grid_data__4x1(
+static void utest_grid_data__4x1(
   struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
   double ref_coords_x[10] = {0,1,2,3,4,0,1,2,3,4};
@@ -542,10 +542,10 @@ static void utest_test_grid_data__4x1(
     .num_total_vertices = 10,
     .num_total_edges = 13};
 
-  check_basic_grid_data(grid, ref_grid_data, grid_name);
+  utest_check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
-static void utest_test_grid_data__6x4_cyclic(
+static void utest_grid_data__6x4_cyclic(
   struct yac_basic_grid_data grid, char * grid_name) {
 
   double ref_coords_x[6] = {0,60,120,180,240,300};
@@ -623,7 +623,7 @@ static void utest_test_grid_data__6x4_cyclic(
     .num_total_vertices = 30,
     .num_total_edges = 54};
 
-  check_basic_grid_data(grid, ref_grid_data, grid_name);
+  utest_check_basic_grid_data(grid, ref_grid_data, grid_name);
 }
 
 static void utest_check_cell_triangulation(
@@ -635,7 +635,7 @@ static void utest_check_cell_triangulation(
     tmp_edge_type[i] = YAC_GREAT_CIRCLE_EDGE;
 
   struct yac_grid_cell cell =
-    generate_cell_deg(
+    utest_generate_cell_deg(
       coordinates_x, coordinates_y, tmp_edge_type, num_corners);
 
   double cell_area = yac_grid_cell_area(cell);
@@ -717,7 +717,7 @@ int main (void) {
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__1x1(reg_grid, "regular 2d grid", REG2D);
+      utest_grid_data__1x1(reg_grid, "regular 2d grid", REG2D);
 
       yac_basic_grid_data_free(reg_grid);
    }
@@ -736,7 +736,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__1x1(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
+      utest_grid_data__1x1(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -753,7 +753,7 @@ int main (void) {
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__1x1(curvi_grid, "curvilinear 2d grid", CURVE2D);
+      utest_grid_data__1x1(curvi_grid, "curvilinear 2d grid", CURVE2D);
 
       yac_basic_grid_data_free(curvi_grid);
    }
@@ -772,7 +772,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__1x1(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+      utest_grid_data__1x1(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -794,7 +794,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__1x1(
+      utest_grid_data__1x1(
         unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -817,7 +817,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__1x1(
+      utest_grid_data__1x1(
         unstruct_edge_grid, "unstructured edge 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -835,7 +835,7 @@ int main (void) {
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__2x2(reg_grid, "regular 2d grid", REG2D);
+      utest_grid_data__2x2(reg_grid, "regular 2d grid", REG2D);
 
       yac_basic_grid_data_free(reg_grid);
    }
@@ -854,7 +854,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__2x2(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
+      utest_grid_data__2x2(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -871,7 +871,7 @@ int main (void) {
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__2x2(curvi_grid, "curvilinear 2d grid", CURVE2D);
+      utest_grid_data__2x2(curvi_grid, "curvilinear 2d grid", CURVE2D);
 
       yac_basic_grid_data_free(curvi_grid);
    }
@@ -890,7 +890,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__2x2(
+      utest_grid_data__2x2(
         unstruct_grid, "unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
@@ -915,7 +915,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__2x2(
+      utest_grid_data__2x2(
         unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -940,7 +940,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__2x2(
+      utest_grid_data__2x2(
         unstruct_edge_grid, "unstructured edge lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -958,7 +958,7 @@ int main (void) {
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__2x3(reg_grid, "regular 2d grid", REG2D);
+      utest_grid_data__2x3(reg_grid, "regular 2d grid", REG2D);
 
       yac_basic_grid_data_free(reg_grid);
    }
@@ -979,7 +979,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__2x3(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
+      utest_grid_data__2x3(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -996,7 +996,7 @@ int main (void) {
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__2x3(curvi_grid, "curvilinear 2d grid", CURVE2D);
+      utest_grid_data__2x3(curvi_grid, "curvilinear 2d grid", CURVE2D);
 
       yac_basic_grid_data_free(curvi_grid);
    }
@@ -1017,7 +1017,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__2x3(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+      utest_grid_data__2x3(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -1044,7 +1044,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__2x3(
+      utest_grid_data__2x3(
         unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -1072,7 +1072,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__2x3(
+      utest_grid_data__2x3(
         unstruct_edge_grid, "unstructured edge lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -1090,7 +1090,7 @@ int main (void) {
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__3x3(reg_grid, "regular 2d grid", REG2D);
+      utest_grid_data__3x3(reg_grid, "regular 2d grid", REG2D);
 
       yac_basic_grid_data_free(reg_grid);
    }
@@ -1111,7 +1111,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__3x3(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
+      utest_grid_data__3x3(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -1128,7 +1128,7 @@ int main (void) {
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__3x3(curvi_grid, "curvilinear 2d grid", CURVE2D);
+      utest_grid_data__3x3(curvi_grid, "curvilinear 2d grid", CURVE2D);
 
       yac_basic_grid_data_free(curvi_grid);
    }
@@ -1149,7 +1149,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__3x3(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+      utest_grid_data__3x3(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -1176,7 +1176,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__3x3(
+      utest_grid_data__3x3(
         unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -1204,7 +1204,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__3x3(
+      utest_grid_data__3x3(
         unstruct_edge_grid, "unstructured edge lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -1222,7 +1222,7 @@ int main (void) {
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__3x2(reg_grid, "regular 2d grid", REG2D);
+      utest_grid_data__3x2(reg_grid, "regular 2d grid", REG2D);
 
       yac_basic_grid_data_free(reg_grid);
    }
@@ -1242,7 +1242,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__3x2(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
+      utest_grid_data__3x2(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -1259,7 +1259,7 @@ int main (void) {
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__3x2(curvi_grid, "curvilinear 2d grid", CURVE2D);
+      utest_grid_data__3x2(curvi_grid, "curvilinear 2d grid", CURVE2D);
 
       yac_basic_grid_data_free(curvi_grid);
    }
@@ -1279,7 +1279,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__3x2(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+      utest_grid_data__3x2(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -1304,7 +1304,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__3x2(
+      utest_grid_data__3x2(
         unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -1330,7 +1330,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__3x2(
+      utest_grid_data__3x2(
         unstruct_edge_grid, "unstructured edge lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -1348,7 +1348,7 @@ int main (void) {
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__1x4(reg_grid, "regular 2d grid", REG2D);
+      utest_grid_data__1x4(reg_grid, "regular 2d grid", REG2D);
 
       yac_basic_grid_data_free(reg_grid);
    }
@@ -1367,7 +1367,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__1x4(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
+      utest_grid_data__1x4(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -1384,7 +1384,7 @@ int main (void) {
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__1x4(curvi_grid, "curvilinear 2d grid", CURVE2D);
+      utest_grid_data__1x4(curvi_grid, "curvilinear 2d grid", CURVE2D);
 
       yac_basic_grid_data_free(curvi_grid);
    }
@@ -1403,7 +1403,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__1x4(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+      utest_grid_data__1x4(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -1426,7 +1426,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__1x4(
+      utest_grid_data__1x4(
         unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -1450,7 +1450,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__1x4(
+      utest_grid_data__1x4(
         unstruct_edge_grid, "unstructured edge 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -1468,7 +1468,7 @@ int main (void) {
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__4x1(reg_grid, "regular 2d grid", REG2D);
+      utest_grid_data__4x1(reg_grid, "regular 2d grid", REG2D);
 
       yac_basic_grid_data_free(reg_grid);
    }
@@ -1485,7 +1485,7 @@ int main (void) {
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__6x4_cyclic(reg_grid, "regular 2d grid");
+      utest_grid_data__6x4_cyclic(reg_grid, "regular 2d grid");
 
       yac_basic_grid_data_free(reg_grid);
    }
@@ -1504,7 +1504,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__4x1(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
+      utest_grid_data__4x1(unstruct_grid, "unstructured 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -1521,7 +1521,7 @@ int main (void) {
         yac_generate_basic_grid_data_curve_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      utest_test_grid_data__4x1(curvi_grid, "curvilinear 2d grid", CURVE2D);
+      utest_grid_data__4x1(curvi_grid, "curvilinear 2d grid", CURVE2D);
 
       yac_basic_grid_data_free(curvi_grid);
    }
@@ -1540,7 +1540,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__4x1(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
+      utest_grid_data__4x1(unstruct_grid, "unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -1563,7 +1563,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__4x1(
+      utest_grid_data__4x1(
         unstruct_edge_grid, "unstructured edge 2d grid", UNSTRUCT);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -1587,7 +1587,7 @@ int main (void) {
           num_vertices, num_cells, num_edges, num_edges_per_cell,
           coord_x, coord_y, cell_to_edge, edge_to_vertex);
 
-      utest_test_grid_data__4x1(
+      utest_grid_data__4x1(
         unstruct_edge_grid, "unstructured edge lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_edge_grid);
@@ -1607,7 +1607,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__2x2(
+      utest_grid_data__2x2(
         unstruct_grid, "periodic unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
@@ -1643,7 +1643,7 @@ int main (void) {
           num_vertices, num_cells, num_vertices_per_cell,
           coord_x, coord_y, cell_to_vertex);
 
-      utest_test_grid_data__3x3_cloud(unstruct_grid, "unstructured 2d grid cloud");
+      utest_grid_data__3x3_cloud(unstruct_grid, "unstructured 2d grid cloud");
 
       yac_basic_grid_data_free(unstruct_grid);
    }
@@ -1657,7 +1657,7 @@ int main (void) {
       struct yac_basic_grid_data cloud_grid =
         yac_generate_basic_grid_data_cloud_deg(num_coords, coord_x, coord_y);
 
-      utest_test_grid_data__3x3_cloud(cloud_grid, "cloud 2d grid");
+      utest_grid_data__3x3_cloud(cloud_grid, "cloud 2d grid");
 
       yac_basic_grid_data_free(cloud_grid);
    }
@@ -1679,7 +1679,7 @@ int main (void) {
       double rot_axis[] = {0.0, -1.0, 0.0};
       struct sin_cos_angle rot_angle =
         (struct sin_cos_angle){.sin = 1.0 / sqrt(2.0), .cos = 1.0 / sqrt(2.0)};
-      utest_test_grid_data__3x3_reg2d_rot(
+      utest_grid_data__3x3_reg2d_rot(
         reg_rot_grid, "reg rot 2d grid", rot_axis, rot_angle);
 
       yac_basic_grid_data_free(reg_rot_grid);
@@ -1702,7 +1702,7 @@ int main (void) {
       memcpy(reg_grid.cell_to_edge_offsets, reg_grid.cell_to_vertex_offsets,
              reg_grid.num_cells * sizeof(*(reg_grid.cell_to_vertex_offsets)));
 
-      utest_test_grid_data__1x1(
+      utest_grid_data__1x1(
         reg_grid, "regular 2d grid (with separate offset arrays)", REG2D);
 
       yac_basic_grid_data_free(reg_grid);
@@ -1721,7 +1721,7 @@ int main (void) {
         yac_generate_basic_grid_data_reg_2d_deg(
           num_vertices, cyclic, coord_x, coord_y);
 
-      // utest_test_grid_data__6x4_cyclic_pole(reg_grid, "regular 2d grid", REG2D);
+      // utest_grid_data__6x4_cyclic_pole(reg_grid, "regular 2d grid", REG2D);
 
       yac_basic_grid_data_free(reg_grid);
    }

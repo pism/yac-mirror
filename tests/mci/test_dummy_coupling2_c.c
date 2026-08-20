@@ -41,8 +41,8 @@ static void utest_generate_icon_grid(
 static void utest_generate_cube_grid(
   int comm_rank, int comm_size, int comp_id, int * grid_id,
   struct field_config * in_config, struct field_config * out_config);
-static void init_in_field_data(struct field_config field_config);
-static void check_results(
+static void utest_init_in_field_data(struct field_config field_config);
+static void utest_check_results(
   struct field_config field_config, struct field_config ref_field_config);
 
 int main(int argc, char** argv) {
@@ -135,13 +135,13 @@ int main(int argc, char** argv) {
         int dummy_id = in_field_configs[0].dummy_id;
         double *collection_data[1] = {in_field_configs[0].data};
 
-        init_in_field_data(in_field_configs[0]);
+        utest_init_in_field_data(in_field_configs[0]);
 
         yac_cexchange(
           dummy_id, id, 1, NULL, collection_data,
           &send_info, &recv_info, &err);
 
-        check_results(in_field_configs[0], out_field_configs[0]);
+        utest_check_results(in_field_configs[0], out_field_configs[0]);
         if (send_info != YAC_ACTION_NONE) PUT_ERR("ERROR in yac_cexchange");
         if (recv_info != YAC_ACTION_COUPLING) PUT_ERR("ERROR in yac_cexchange");
         if (err)  PUT_ERR("ERROR in yac_cexchange");
@@ -153,11 +153,11 @@ int main(int argc, char** argv) {
         int id = in_field_configs[0].id;
         double *collection_data[1] = {in_field_configs[0].data};
 
-        init_in_field_data(in_field_configs[0]);
+        utest_init_in_field_data(in_field_configs[0]);
 
         yac_cget(id, 1, collection_data, &info, &err);
 
-        check_results(in_field_configs[0], out_field_configs[0]);
+        utest_check_results(in_field_configs[0], out_field_configs[0]);
       }
 
       {
@@ -180,13 +180,13 @@ int main(int argc, char** argv) {
         out_point_set_data[0] = out_field_configs[i].data;
         double *in_collection_data[1] = {in_field_configs[i^1].data};
 
-        init_in_field_data(in_field_configs[i^1]);
+        utest_init_in_field_data(in_field_configs[i^1]);
 
         yac_cexchange(
           out_id, in_id, 1, out_collection_data, in_collection_data,
           &out_info, &in_info, &err);
 
-        check_results(in_field_configs[i^1], out_field_configs[i^1]);
+        utest_check_results(in_field_configs[i^1], out_field_configs[i^1]);
       }
     }
   }
@@ -391,12 +391,12 @@ static void utest_generate_cube_grid(
   free(cell_to_vertex);
 }
 
-static void init_in_field_data(struct field_config field_config) {
+static void utest_init_in_field_data(struct field_config field_config) {
   for (size_t i = 0; i < field_config.data_size; ++i)
     field_config.data[i] = DUMMY_VALUE;
 }
 
-static void check_results(
+static void utest_check_results(
   struct field_config field_config, struct field_config ref_field_config) {
 
   if (field_config.data_size != ref_field_config.data_size) {

@@ -931,10 +931,10 @@ int main (void) {
     // trivial 2x2 grid
     double * coords = (double[]){0.0,0.1,0.2};
     struct yac_basic_grid_data grid_data[2] =
-      {yac_generate_basic_grid_data_reg2d(
+      {utest_generate_basic_grid_data_reg2d(
          coords, coords, (size_t[]){2,2},
          (size_t[]){0,0}, (size_t[]){2,2}, 1),
-       yac_generate_basic_grid_data_reg2d(
+       utest_generate_basic_grid_data_reg2d(
          coords, coords, (size_t[]){2,2},
          (size_t[]){0,0}, (size_t[]){2,2}, 1)};
     yac_coordinate_pointer cell_center_coords =

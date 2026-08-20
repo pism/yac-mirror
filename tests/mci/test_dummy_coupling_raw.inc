@@ -127,7 +127,7 @@
   INTEGER :: num_cells
   INTEGER :: i, t
 
-  CALL start_test("dummy_coupling_raw")
+  CALL utest_start_test("dummy_coupling_raw")
 
   ! initialise YAC
   CALL yac_finit()
@@ -140,8 +140,8 @@
   IF (npes /= 4) THEN
     WRITE ( * , * ) "Invalid number of processes"
     CALL test ( .FALSE. )
-    CALL stop_test
-    CALL exit_tests
+    CALL utest_stop_test
+    CALL utest_exit_tests
     CALL mpi_abort (MPI_COMM_WORLD, 999, ierror)
   END IF
 
@@ -461,7 +461,7 @@
 
       ! compute target field
       num_cells = PRODUCT(tgt_num_cells)
-      CALL compute_tgt_field( &
+      CALL utest_compute_tgt_field( &
         tgt_field, interp_weights_data, collection_size, src_field_buffer)
 
       ! check results
@@ -474,7 +474,7 @@
 
       ! compute target field
       num_cells = PRODUCT(tgt_num_cells)
-      CALL compute_tgt_field( &
+      CALL utest_compute_tgt_field( &
         tgt_field, interp_weights_data, collection_size, src_field_buffer)
 
       ! check results
@@ -487,7 +487,7 @@
 
       ! compute target field
       num_cells = PRODUCT(tgt_num_cells)
-      CALL compute_tgt_field( &
+      CALL utest_compute_tgt_field( &
         tgt_field, interp_weights_data, collection_size, src_field_buffer)
 
       ! check results
@@ -502,7 +502,7 @@
 
       ! compute target field
       num_cells = PRODUCT(tgt_num_cells)
-      CALL compute_tgt_field( &
+      CALL utest_compute_tgt_field( &
         tgt_field, interp_weights_data, collection_size, src_field_buffer)
 
       ! check results
@@ -516,7 +516,7 @@
 
       ! compute target field
       num_cells = PRODUCT(tgt_num_cells)
-      CALL compute_tgt_field( &
+      CALL utest_compute_tgt_field( &
         tgt_field, interp_weights_data_csr, collection_size, &
         src_field_buffer)
 
@@ -532,7 +532,7 @@
 
         ! compute target field
         tgt_field = -1.0_wp
-        CALL compute_tgt_field( &
+        CALL utest_compute_tgt_field( &
           tgt_field, interp_weights_data_frac, collection_size, &
           src_field_buffer, src_frac_mask_buffer)
 
@@ -546,7 +546,7 @@
 
         ! compute target field
         tgt_field = -1.0_wp
-        CALL compute_tgt_field( &
+        CALL utest_compute_tgt_field( &
           tgt_field, interp_weights_data_frac, collection_size, &
           src_field_buffer, src_frac_mask_buffer)
 
@@ -560,7 +560,7 @@
 
         ! compute target field
         tgt_field = -1.0_wp
-        CALL compute_tgt_field( &
+        CALL utest_compute_tgt_field( &
           tgt_field, interp_weights_data_frac, collection_size, &
           src_field_buffer, src_frac_mask_buffer)
 
@@ -576,7 +576,7 @@
 
         ! compute target field
         tgt_field = -1.0_wp
-        CALL compute_tgt_field( &
+        CALL utest_compute_tgt_field( &
           tgt_field, interp_weights_data_frac, collection_size, &
           src_field_buffer, src_frac_mask_buffer)
 
@@ -653,7 +653,7 @@
         src_field(:,1,:), src_field_buffer, src_info, tgt_info, ierror)
 
       ! compute target field
-      CALL compute_tgt_field( &
+      CALL utest_compute_tgt_field( &
         tgt_field, interp_weights_data, collection_size, src_field_buffer)
 
       ! check results
@@ -666,7 +666,7 @@
         src_field, src_field_buffer, src_info, tgt_info, ierror)
 
       ! compute target field
-      CALL compute_tgt_field( &
+      CALL utest_compute_tgt_field( &
         tgt_field, interp_weights_data, collection_size, src_field_buffer)
 
       ! check results
@@ -679,7 +679,7 @@
         src_info, tgt_info, ierror)
 
       ! compute target field
-      CALL compute_tgt_field( &
+      CALL utest_compute_tgt_field( &
         tgt_field, interp_weights_data, collection_size, src_field_buffer)
 
       ! check results
@@ -692,7 +692,7 @@
         src_info, tgt_info, ierror)
 
       ! compute target field
-      CALL compute_tgt_field( &
+      CALL utest_compute_tgt_field( &
         tgt_field, interp_weights_data, collection_size, src_field_buffer)
 
       ! check results
@@ -706,7 +706,7 @@
         src_field(:,1,:), src_field_buffer, src_info, tgt_info, ierror)
 
       ! compute target field
-      CALL compute_tgt_field( &
+      CALL utest_compute_tgt_field( &
         tgt_field, interp_weights_data_csr, collection_size, &
         src_field_buffer)
 
@@ -725,7 +725,7 @@
 
         ! compute target field
         tgt_field = -1.0_wp
-        CALL compute_tgt_field( &
+        CALL utest_compute_tgt_field( &
           tgt_field, interp_weights_data_frac, collection_size, &
           src_field_buffer, src_frac_mask_buffer)
 
@@ -743,7 +743,7 @@
 
         ! compute target field
         tgt_field = -1.0_wp
-        CALL compute_tgt_field( &
+        CALL utest_compute_tgt_field( &
           tgt_field, interp_weights_data_frac, collection_size, &
           src_field_buffer, src_frac_mask_buffer)
 
@@ -759,7 +759,7 @@
 
         ! compute target field
         tgt_field = -1.0_wp
-        CALL compute_tgt_field( &
+        CALL utest_compute_tgt_field( &
           tgt_field, interp_weights_data_frac, collection_size, &
           src_field_buffer, src_frac_mask_buffer)
 
@@ -786,8 +786,8 @@
         tgt_field(0,0), ref_tgt_field(0,0), ref_tgt_field_frac(0,0,0))
       WRITE ( * , * ) "Invalid process type", is_src, is_tgt, rank, npes
       CALL test ( .FALSE. )
-      CALL stop_test
-      CALL exit_tests
+      CALL utest_stop_test
+      CALL utest_exit_tests
       CALL mpi_abort (MPI_COMM_WORLD, 999, ierror)
 
   END SELECT
@@ -798,19 +798,19 @@
     src_field_buffer_ptr, src_frac_mask_buffer_ptr, &
     tgt_field, ref_tgt_field, ref_tgt_field_frac)
   IF (is_tgt) THEN
-    CALL interp_weights_data_free(interp_weights_data)
-    CALL interp_weights_data_free(interp_weights_data_csr)
-    CALL interp_weights_data_free(interp_weights_data_frac)
+    CALL utest_interp_weights_data_free(interp_weights_data)
+    CALL utest_interp_weights_data_free(interp_weights_data_csr)
+    CALL utest_interp_weights_data_free(interp_weights_data_frac)
   END IF
 
   CALL yac_ffinalize
 
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 CONTAINS
 
-  SUBROUTINE compute_tgt_field( &
+  SUBROUTINE utest_compute_tgt_field( &
     tgt_field, interp_weights_data, collection_size, &
     src_field_buffer, src_frac_mask_buffer)
 
@@ -961,9 +961,9 @@ CONTAINS
 
     END DO
 
-  END SUBROUTINE compute_tgt_field
+  END SUBROUTINE utest_compute_tgt_field
 
-  SUBROUTINE interp_weights_data_free(interp_weights_data)
+  SUBROUTINE utest_interp_weights_data_free(interp_weights_data)
 
     TYPE(t_interp_weights_data), INTENT(INOUT) :: interp_weights_data
 
@@ -981,4 +981,4 @@ CONTAINS
       DEALLOCATE(interp_weights_data%num_src_per_tgt)
     IF (ALLOCATED(interp_weights_data%src_indptr)) &
       DEALLOCATE(interp_weights_data%src_indptr)
-  END SUBROUTINE interp_weights_data_free
+  END SUBROUTINE utest_interp_weights_data_free

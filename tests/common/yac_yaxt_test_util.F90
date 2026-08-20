@@ -13,19 +13,19 @@ module yac_yaxt_test_util
 
   private
 
-  public :: test_yaxt_init, test_yaxt_finalize
+  public :: utest_yaxt_init, utest_yaxt_finalize
 
   interface
 
     ! initialise yaxt using MPI_COMM_WORLD
-    subroutine test_yaxt_init() &
-      bind(c, name='yac_test_yaxt_init')
-    end subroutine test_yaxt_init
+    subroutine utest_yaxt_init() &
+      bind(c, name='utest_yaxt_init')
+    end subroutine utest_yaxt_init
 
     ! finalise yaxt
-    subroutine test_yaxt_finalize() &
-      bind(c, name='yac_test_yaxt_finalize')
-    end subroutine test_yaxt_finalize
+    subroutine utest_yaxt_finalize() &
+      bind(c, name='utest_yaxt_finalize')
+    end subroutine utest_yaxt_finalize
 
   end interface
 

@@ -7,12 +7,12 @@
 
 #include "grids/basic_grid.h"
 
-struct yac_basic_grid_data yac_generate_basic_grid_data_reg2d(
+struct yac_basic_grid_data utest_generate_basic_grid_data_reg2d(
   double const * coordinates_x, double const * coordinates_y,
   size_t const num_cells[2], size_t const local_start[2],
   size_t const local_count[2], int with_halo);
 
-struct yac_basic_grid * yac_generate_basic_grid_reg2d(
+struct yac_basic_grid * utest_generate_basic_grid_reg2d(
   char const * name, double const * coordinates_x,
   double const * coordinates_y, size_t const num_cells[2],
   size_t const local_start[2], size_t const local_count[2], int with_halo);

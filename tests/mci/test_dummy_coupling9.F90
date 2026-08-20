@@ -75,7 +75,7 @@ PROGRAM main
 
   ! ===================================================================
 
-  CALL start_test('dummy_coupling9')
+  CALL utest_start_test('dummy_coupling9')
 
   CALL MPI_Init(ierror)
 
@@ -87,7 +87,7 @@ PROGRAM main
 
   IF (global_size /= 3) THEN
     WRITE ( * , * ) "Wrong number of processes (should be 3)"
-    CALL error_exit
+    CALL utest_error_exit
   ENDIF
 
   is_target = global_rank == 1
@@ -368,7 +368,7 @@ PROGRAM main
               DO j = 1, COLLECTION_SIZE
                 DO k = 1, NUM_POINTS
                   check_recv_field =                               &
-                    check_tgt(                                     &
+                    utest_check_tgt(                                     &
                       recv_field(k,j), k, j, with_field_mask == 2, &
                       target_mask_type, source_mask_type)
                   CALL test(.NOT. check_recv_field)
@@ -391,14 +391,14 @@ PROGRAM main
 
   CALL MPI_Finalize(ierror)
 
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 ! ----------------------------------------------------------
 
 CONTAINS
 
-  SUBROUTINE error_exit ()
+  SUBROUTINE utest_error_exit ()
 
     USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
     USE utest
@@ -406,115 +406,115 @@ CONTAINS
     INTEGER :: ierror
 
     CALL test ( .FALSE. )
-    CALL stop_test
-    CALL exit_tests
+    CALL utest_stop_test
+    CALL utest_exit_tests
     CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
 
-  END SUBROUTINE error_exit
+  END SUBROUTINE utest_error_exit
 
-  FUNCTION check_src_even_mask(value, idx, collection_idx, with_field_mask)
+  FUNCTION utest_check_src_even_mask(value, idx, collection_idx, with_field_mask)
     DOUBLE PRECISION, INTENT(IN) :: value
     INTEGER, INTENT(IN) :: idx
     INTEGER, INTENT(IN) :: collection_idx
     LOGICAL, INTENT(IN) :: with_field_mask
-    LOGICAL :: check_src_even_mask
+    LOGICAL :: utest_check_src_even_mask
 
     NOP(idx)
     NOP(collection_idx)
     NOP(with_field_mask)
-    check_src_even_mask = (value < 0.0) .OR. (IAND(INT(value), 1) /= 0)
+    utest_check_src_even_mask = (value < 0.0) .OR. (IAND(INT(value), 1) /= 0)
   END FUNCTION
 
-  FUNCTION check_src_odd_mask(value, idx, collection_idx, with_field_mask)
+  FUNCTION utest_check_src_odd_mask(value, idx, collection_idx, with_field_mask)
     DOUBLE PRECISION, INTENT(IN) :: value
     INTEGER, INTENT(IN) :: idx
     INTEGER, INTENT(IN) :: collection_idx
     LOGICAL, INTENT(IN) :: with_field_mask
-    LOGICAL :: check_src_odd_mask
+    LOGICAL :: utest_check_src_odd_mask
 
     NOP(idx)
     NOP(collection_idx)
     NOP(with_field_mask)
-    check_src_odd_mask =  (value < 0.0) .OR. (IAND(INT(value), 1) /= 1)
+    utest_check_src_odd_mask =  (value < 0.0) .OR. (IAND(INT(value), 1) /= 1)
   END FUNCTION
 
-  FUNCTION check_src_no_mask(value, idx, collection_idx, with_field_mask)
+  FUNCTION utest_check_src_no_mask(value, idx, collection_idx, with_field_mask)
     DOUBLE PRECISION, INTENT(IN) :: value
     INTEGER, INTENT(IN) :: idx
     INTEGER, INTENT(IN) :: collection_idx
     LOGICAL, INTENT(IN) :: with_field_mask
-    LOGICAL :: check_src_no_mask
+    LOGICAL :: utest_check_src_no_mask
 
-    check_src_no_mask = &
+    utest_check_src_no_mask = &
       MERGE( &
         INT(value) /= 1 + 10 * (collection_idx - 1), &
         INT(value) /= idx + 10 * (collection_idx - 1), with_field_mask)
   END FUNCTION
 
-  FUNCTION check_tgt_even_mask( &
-    value, idx, with_field_mask, check_src)
+  FUNCTION utest_check_tgt_even_mask( &
+    value, idx, with_field_mask, utest_check_src)
     DOUBLE PRECISION, INTENT(IN) :: value
     INTEGER, INTENT(IN) :: idx
     LOGICAL, INTENT(IN) :: with_field_mask
-    LOGICAL :: check_src
-    LOGICAL :: check_tgt_even_mask
+    LOGICAL :: utest_check_src
+    LOGICAL :: utest_check_tgt_even_mask
 
     NOP(with_field_mask)
-    check_tgt_even_mask = MERGE(check_src, value /= -1.0d0, IAND(idx, 1) == 0)
+    utest_check_tgt_even_mask = MERGE(utest_check_src, value /= -1.0d0, IAND(idx, 1) == 0)
   END FUNCTION
 
-  FUNCTION check_tgt_odd_mask( &
-    value, idx, with_field_mask, check_src)
+  FUNCTION utest_check_tgt_odd_mask( &
+    value, idx, with_field_mask, utest_check_src)
     DOUBLE PRECISION, INTENT(IN) :: value
     INTEGER, INTENT(IN) :: idx
     LOGICAL, INTENT(IN) :: with_field_mask
-    LOGICAL :: check_src
-    LOGICAL :: check_tgt_odd_mask
+    LOGICAL :: utest_check_src
+    LOGICAL :: utest_check_tgt_odd_mask
 
     NOP(with_field_mask)
-    check_tgt_odd_mask = MERGE(check_src, value /= -1.0d0, IAND(idx, 1) == 1)
+    utest_check_tgt_odd_mask = MERGE(utest_check_src, value /= -1.0d0, IAND(idx, 1) == 1)
   END FUNCTION
 
-  FUNCTION check_tgt_no_mask( &
-    value, idx, with_field_mask, check_src)
+  FUNCTION utest_check_tgt_no_mask( &
+    value, idx, with_field_mask, utest_check_src)
     DOUBLE PRECISION, INTENT(IN) :: value
     INTEGER, INTENT(IN) :: idx
     LOGICAL, INTENT(IN) :: with_field_mask
-    LOGICAL :: check_src
-    LOGICAL :: check_tgt_no_mask
+    LOGICAL :: utest_check_src
+    LOGICAL :: utest_check_tgt_no_mask
 
-    check_tgt_no_mask = &
-      MERGE(value /= -1.0d0, check_src, with_field_mask .AND. (idx /= 1))
+    utest_check_tgt_no_mask = &
+      MERGE(value /= -1.0d0, utest_check_src, with_field_mask .AND. (idx /= 1))
   END FUNCTION
 
-  FUNCTION check_src( &
+  FUNCTION utest_check_src( &
     value, idx, collection_idx, with_field_mask, source_mask_type)
     DOUBLE PRECISION, INTENT(IN) :: value
     INTEGER, INTENT(IN) :: idx
     INTEGER, INTENT(IN) :: collection_idx
     LOGICAL, INTENT(IN) :: with_field_mask
     INTEGER :: source_mask_type
-    LOGICAL :: check_src
+    LOGICAL :: utest_check_src
 
     SELECT CASE (source_mask_type)
       CASE (1)
-        check_src =                                        &
-          check_src_even_mask(                             &
+        utest_check_src =                                        &
+          utest_check_src_even_mask(                             &
             value, idx, collection_idx, with_field_mask)
       CASE (2)
-        check_src =                                        &
-          check_src_odd_mask(                              &
+        utest_check_src =                                        &
+          utest_check_src_odd_mask(                              &
             value, idx, collection_idx, with_field_mask)
       CASE (3)
-        check_src =                                        &
-          check_src_no_mask(                               &
+        utest_check_src =                                        &
+          utest_check_src_no_mask(                               &
             value, idx, collection_idx, with_field_mask)
       CASE DEFAULT
-        check_src = .TRUE.
+        utest_check_src = .TRUE.
     END SELECT
   END FUNCTION
 
-  FUNCTION check_tgt( &
+  FUNCTION utest_check_tgt( &
     value, idx, collection_idx, with_field_mask, &
     target_mask_type, source_mask_type)
     DOUBLE PRECISION, INTENT(IN) :: value
@@ -523,32 +523,32 @@ CONTAINS
     LOGICAL, INTENT(IN) :: with_field_mask
     INTEGER :: target_mask_type
     INTEGER :: source_mask_type
-    LOGICAL :: check_tgt
+    LOGICAL :: utest_check_tgt
 
     SELECT CASE (target_mask_type)
       CASE (1)
-        check_tgt =                                        &
-          check_tgt_even_mask(                             &
+        utest_check_tgt =                                        &
+          utest_check_tgt_even_mask(                             &
             value, idx, with_field_mask,                   &
-            check_src(                                     &
+            utest_check_src(                                     &
               value, idx, collection_idx, with_field_mask, &
               source_mask_type))
       CASE (2)
-        check_tgt =                                        &
-          check_tgt_odd_mask(                              &
+        utest_check_tgt =                                        &
+          utest_check_tgt_odd_mask(                              &
             value, idx, with_field_mask,                   &
-            check_src(                                     &
+            utest_check_src(                                     &
               value, idx, collection_idx, with_field_mask, &
               source_mask_type))
       CASE (3)
-        check_tgt =                                        &
-          check_tgt_no_mask(                               &
+        utest_check_tgt =                                        &
+          utest_check_tgt_no_mask(                               &
             value, idx, with_field_mask,                   &
-            check_src(                                     &
+            utest_check_src(                                     &
               value, idx, collection_idx, with_field_mask, &
               source_mask_type))
       CASE DEFAULT
-        check_tgt = .TRUE.
+        utest_check_tgt = .TRUE.
     END SELECT
   END FUNCTION
 

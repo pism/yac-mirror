@@ -113,7 +113,7 @@ int main (void) {
     // generate basic grid data
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
+      utest_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
                                          num_cells, local_start, local_count,
                                          with_halo);
 
@@ -260,7 +260,7 @@ int main (void) {
     // generate basic grid data
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
+      utest_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
                                          num_cells, local_start, local_count,
                                          with_halo);
 
@@ -385,7 +385,7 @@ int main (void) {
     // generate basic grid data
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
+      utest_generate_basic_grid_data_reg2d(coordinates_x, coordinates_y,
                                          num_cells, local_start, local_count,
                                          with_halo);
 

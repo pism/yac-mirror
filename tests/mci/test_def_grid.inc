@@ -51,7 +51,7 @@
   real(wp) :: x_north_pole
   real(wp) :: y_north_pole
 
-  call start_test("def_grid")
+  call utest_start_test("def_grid")
 
   call yac_finit ( )
 
@@ -566,6 +566,6 @@
 
   call yac_ffinalize
 
-  call stop_test
+  call utest_stop_test
 
-  call exit_tests
+  call utest_exit_tests

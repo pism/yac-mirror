@@ -21,7 +21,7 @@
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
-static void gen_weight_file(void);
+static void utest_gen_weight_file(void);
 static void utest_comp1_main(void);
 static void utest_comp2_main(void);
 static int utest_gen_field_avg(int yac_id);
@@ -56,7 +56,7 @@ char const * test_config_filename_json =
 
 char const * grid_output_filename = "test_dynamic_config_c_grids.nc";
 
-void compute_weights_callback(
+void utest_compute_weights_callback(
   double const tgt_coords[3],
   int src_cell_id, size_t src_cell_idx,
   int const **global_results_points, double **result_weights,
@@ -100,9 +100,9 @@ int main (void) {
   for (int i = 0; i < n_cells[1]; ++i)
     cell_lat[i] = (((double)i + 0.5) * delta_lat - 90.0) * YAC_RAD;
 
-  if (global_rank == 0) gen_weight_file();
+  if (global_rank == 0) utest_gen_weight_file();
   yac_cadd_compute_weights_callback(
-    compute_weights_callback, NULL, "compute_weights_callback");
+    utest_compute_weights_callback, NULL, "compute_weights_callback");
 
   timestep_counter = 0;
 
@@ -504,7 +504,7 @@ static int utest_gen_field_callback(int yac_id) {
   return utest_gen_field(yac_id, "callback", interp_stack);
 }
 
-static void gen_weight_file(void) {
+static void utest_gen_weight_file(void) {
 
   int yac_id, comp_id, grid_id_out, grid_id_in, point_id_out, point_id_in,
       field_id_out, field_id_in, interp_stack, ext_couple_config;

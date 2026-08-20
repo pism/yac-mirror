@@ -221,37 +221,37 @@ int main(void) {
                     free(cell_center_coords);
                     if (with_cell_global_ids && (basic_grid_data->num_cells > 0))
                       basic_grid_data->cell_ids =
-                        to_pointer(
+                        utest_to_pointer(
                           decomp[decomp_idx].cell_global_ids[comm_rank],
                           basic_grid_data->num_cells * sizeof(decomp[0].cell_global_ids[0]));
                     if (with_core_cell_mask && (basic_grid_data->num_cells > 0))
                       basic_grid_data->core_cell_mask =
-                        to_pointer(
+                        utest_to_pointer(
                           decomp[decomp_idx].core_cell_mask[comm_rank],
                           basic_grid_data->num_cells * sizeof(decomp[0].core_cell_mask[0]));
                     if (with_vertex_global_ids && (basic_grid_data->num_vertices > 0))
                       basic_grid_data->vertex_ids =
-                        to_pointer(
+                        utest_to_pointer(
                           decomp[decomp_idx].vertex_global_ids[comm_rank],
                           basic_grid_data->num_vertices * sizeof(decomp[0].vertex_global_ids[0]));
                     if (with_core_vertex_mask && (basic_grid_data->num_vertices > 0))
                       basic_grid_data->core_vertex_mask =
-                        to_pointer(
+                        utest_to_pointer(
                           decomp[decomp_idx].core_vertex_mask[comm_rank],
                           basic_grid_data->num_vertices * sizeof(decomp[0].core_vertex_mask[0]));
                     if (with_edge_global_ids && (basic_grid_data->num_edges > 0))
                       basic_grid_data->edge_ids =
-                        to_pointer(
+                        utest_to_pointer(
                           decomp[decomp_idx].edge_global_ids[comm_rank],
                           basic_grid_data->num_edges * sizeof(decomp[0].edge_global_ids[0]));
                     if (with_core_edge_mask && (basic_grid_data->num_edges > 0))
                       basic_grid_data->core_edge_mask =
-                        to_pointer(
+                        utest_to_pointer(
                           decomp[decomp_idx].core_edge_mask[comm_rank],
                           basic_grid_data->num_edges * sizeof(decomp[0].core_edge_mask[0][0]));
 
                     // set up io configuration
-                    clear_yac_io_env();
+                    utest_clear_yac_io_env();
                     setenv("YAC_IO_RANK_LIST", "0,2", 1);
                     setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "3", 1);
 
@@ -325,7 +325,7 @@ int main(void) {
                          {1,0,1,0},{1,0,1,0},{1,0,1,0},{1,0,1,0},{1,0,1,0},
                          {1,0,1,0},{1,0,1,0},{1,0,1,0},{1,0,1,0},{1,0,1,0}};
 
-                      check_grid_file(
+                      utest_check_grid_file(
                         grid_filename, grid_name, NUM_CELLS, NUM_CRN,
                         &ref_cla[0][0], &ref_clo[0][0],
                         with_cell_centers?ref_lat:NULL,
@@ -375,32 +375,32 @@ int main(void) {
     struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
     grid_data->cell_ids =
-      to_pointer(
+      utest_to_pointer(
         cell_global_ids[comm_rank],
         grid_data->num_cells * sizeof(cell_global_ids[0]));
     grid_data->core_cell_mask =
-      to_pointer(
+      utest_to_pointer(
         core_cell_mask[comm_rank],
         grid_data->num_cells * sizeof(core_cell_mask[0]));
     grid_data->vertex_ids =
-      to_pointer(
+      utest_to_pointer(
         vertex_global_ids[comm_rank],
         grid_data->num_vertices * sizeof(vertex_global_ids[0]));
     grid_data->core_vertex_mask =
-      to_pointer(
+      utest_to_pointer(
         core_vertex_mask[comm_rank],
         grid_data->num_vertices * sizeof(core_vertex_mask[0]));
     grid_data->edge_ids =
-      to_pointer(
+      utest_to_pointer(
         edge_global_ids[comm_rank],
         grid_data->num_edges * sizeof(edge_global_ids[0]));
     grid_data->core_edge_mask =
-      to_pointer(
+      utest_to_pointer(
         core_edge_mask[comm_rank],
         grid_data->num_edges * sizeof(core_edge_mask[0][0]));
 
     // set up io configuration
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
     setenv("YAC_IO_RANK_LIST", "0,2", 1);
     setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "3", 1);
 
@@ -429,7 +429,7 @@ int main(void) {
       int ref_core_edge_mask[NUM_CELLS][NUM_CRN] =
         {{1,1,1,1,INT_MAX},{1,1,1,1,1},{1,1,1,INT_MAX,INT_MAX}};
 
-      check_grid_file(
+      utest_check_grid_file(
         grid_filename, grid_name, NUM_CELLS, NUM_CRN,
         &ref_cla[0][0], &ref_clo[0][0], NULL, NULL,
         ref_cell_global_ids, ref_core_cell_mask,

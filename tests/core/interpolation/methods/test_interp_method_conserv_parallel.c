@@ -164,7 +164,7 @@ static void utest_test1() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
@@ -183,7 +183,7 @@ static void utest_test1() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -377,7 +377,7 @@ static void utest_test2() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
@@ -396,7 +396,7 @@ static void utest_test2() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -593,7 +593,7 @@ static void utest_test3() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
@@ -624,7 +624,7 @@ static void utest_test3() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -837,7 +837,7 @@ static void utest_test4() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
@@ -871,7 +871,7 @@ static void utest_test4() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -1115,7 +1115,7 @@ static void utest_test5() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
@@ -1159,7 +1159,7 @@ static void utest_test5() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -1412,7 +1412,7 @@ static void utest_test6() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
@@ -1443,7 +1443,7 @@ static void utest_test6() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -1656,7 +1656,7 @@ static void utest_test7() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
@@ -1687,7 +1687,7 @@ static void utest_test7() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -1906,7 +1906,7 @@ static void utest_test8() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
@@ -1928,7 +1928,7 @@ static void utest_test8() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -2220,7 +2220,7 @@ static void utest_test9() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
@@ -2282,7 +2282,7 @@ static void utest_test9() {
 
     tgt_grid =
       yac_basic_grid_new(
-        tgt_grid_name, yac_generate_basic_grid_data_reg2d(
+        tgt_grid_name, utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -2490,7 +2490,7 @@ static void utest_test10() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
     yac_basic_grid_add_mask(src_grid, YAC_LOC_CELL, cell_mask, 9, NULL);
@@ -2510,7 +2510,7 @@ static void utest_test10() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -2714,7 +2714,7 @@ static void utest_test11() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
     yac_basic_grid_add_mask(src_grid, YAC_LOC_CELL, cell_mask, 9, NULL);
@@ -2734,7 +2734,7 @@ static void utest_test11() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -2937,7 +2937,7 @@ static void utest_test12() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
@@ -2976,7 +2976,7 @@ static void utest_test12() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);
@@ -3232,7 +3232,7 @@ static void utest_test13() {
     src_grid =
       yac_basic_grid_new(
         src_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else src_grid = yac_basic_grid_empty_new(src_grid_name);
@@ -3474,7 +3474,7 @@ static void utest_test14() {
                             1,1,1,
                             1,0,1};
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo);
     for (size_t i = 0; i < grid_data.num_cells; ++i)
@@ -3511,7 +3511,7 @@ static void utest_test14() {
     tgt_grid =
       yac_basic_grid_new(
         tgt_grid_name,
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start[comm_rank], local_count[comm_rank], with_halo));
   } else tgt_grid = yac_basic_grid_empty_new(tgt_grid_name);

@@ -26,7 +26,7 @@
     printf("%d.%d) %s\n", test_major_idx, test_minor_idx, (DESC)); \
   }
 
-static void utest_test_clipping(struct yac_grid_cell cells[2],
+static void utest_clipping(struct yac_grid_cell cells[2],
                                 struct yac_grid_cell * ref_cells,
                                 unsigned num_ref_cells);
 
@@ -54,9 +54,9 @@ int main (void) {
   TEST_START("clipping with an empty source cell");
   {
     struct yac_grid_cell SourceCells[] =
-      {generate_cell_deg(NULL, NULL, gc_edges, 0)};
+      {utest_generate_cell_deg(NULL, NULL, gc_edges, 0)};
     struct yac_grid_cell TargetCell =
-      generate_cell_deg((double[]){0.0, 0.5, 0.0, -0.5},
+      utest_generate_cell_deg((double[]){0.0, 0.5, 0.0, -0.5},
                         (double[]){-0.5, 0.0, 0.7, 0.0}, gc_edges, 4);
     yac_cell_clipping(1, SourceCells, TargetCell, overlap_cell);
     if (utest_compare_cells(overlap_cell[0], SourceCells[0]))
@@ -98,23 +98,23 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.6, 0.6, 0.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.6, 0.6, 0.0,
                    YAC_GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0, 0.5, 0.0, -0.5},
+        utest_generate_cell_deg((double[]){0.0, 0.5, 0.0, -0.5},
                           (double[]){-0.5, 0.0, 0.7, 0.0}, gc_edges, 4),
-        generate_cell_deg((double[]){0.0, 0.6, 0.0, -0.6},
+        utest_generate_cell_deg((double[]){0.0, 0.6, 0.0, -0.6},
                           (double[]){0.6, 0.0, -0.6, 0.0}, gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0, intersection_lon, 0.5, 0.0, -0.5, -intersection_lon},
+        utest_generate_cell_deg((double[]){0.0, intersection_lon, 0.5, 0.0, -0.5, -intersection_lon},
                           (double[]){0.6, intersection_lat, 0.0, -0.5, 0.0, intersection_lat}, gc_edges, 6)},
       // number of reference cells
       1);
@@ -149,23 +149,23 @@ int main (void) {
 
   {
     double intersection[3], intersection_lon, intersection_lat;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.6, 0.6, 0.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.6, 0.6, 0.0,
                    YAC_GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 0.0,-0.5,0.0,0.5},
+        utest_generate_cell_deg((double[]){ 0.0,-0.5,0.0,0.5},
                           (double[]){-0.5,0.0,0.7,0.0}, gc_edges, 4),
-        generate_cell_deg((double[]){0.6,0.0,-0.6},
+        utest_generate_cell_deg((double[]){0.6,0.0,-0.6},
                           (double[]){0.0,0.6,0.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,intersection_lon,0.5,-0.5,-intersection_lon},
+        utest_generate_cell_deg((double[]){0.0,intersection_lon,0.5,-0.5,-intersection_lon},
                           (double[]){0.6,intersection_lat,0.0,0.0,intersection_lat}, gc_edges, 5)},
       // number of reference cells
       1);
@@ -200,10 +200,10 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.1, 1.0, 0.1,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.1, 1.0, 0.1,
                    YAC_GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.1, 0.6, 0.6,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.1, 0.6, 0.6,
                    YAC_GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
@@ -212,16 +212,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
+        utest_generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
                           (double[]){-0.5,0.0,0.7,0.0}, gc_edges, 4),
-        generate_cell_deg((double[]){1.0,0.6,0.0},
+        utest_generate_cell_deg((double[]){1.0,0.6,0.0},
                           (double[]){0.1,0.6,0.1}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,intersection_lon[0],intersection_lon[1]},
+        utest_generate_cell_deg((double[]){0.0,intersection_lon[0],intersection_lon[1]},
                           (double[]){0.1,intersection_lat[0],intersection_lat[1]}, gc_edges, 3)},
       // number of reference cells
       1);
@@ -256,10 +256,10 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,0.6,0.5,0.1,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,0.6,0.5,0.1,
                    YAC_GREAT_CIRCLE_EDGE, 0.0,0.7,0.5,0.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -0.5,0.1,0.5,0.1,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -0.5,0.1,0.5,0.1,
                    YAC_GREAT_CIRCLE_EDGE,  0.0,0.7,0.5,0.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
@@ -268,17 +268,20 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
+        utest_generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
                           (double[]){-0.5,0.0,0.7,0.0}, gc_edges, 4),
-        generate_cell_deg((double[]){0.5,0.0,-0.5},
+        utest_generate_cell_deg((double[]){0.5,0.0,-0.5},
                           (double[]){0.1,0.6,0.1}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,intersection_lon[0],intersection_lon[1],-intersection_lon[1],-intersection_lon[0]},
-                          (double[]){0.6,intersection_lat[0],intersection_lat[1],intersection_lat[1],intersection_lat[0]}, gc_edges, 5)},
+        utest_generate_cell_deg(
+          (double[]){0.0,intersection_lon[0], intersection_lon[1],
+                     -intersection_lon[1],-intersection_lon[0]},
+          (double[]){0.6,intersection_lat[0],intersection_lat[1],
+                     intersection_lat[1],intersection_lat[0]}, gc_edges, 5)},
       // number of reference cells
       1);
   }
@@ -321,7 +324,7 @@ int main (void) {
   // generate reference intersection cells
   {
     double intersection[3], intersection_lon, intersection_lat;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.5, 0.6, 0.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0, 0.5, 0.6, 0.0,
                    YAC_GREAT_CIRCLE_EDGE, 0.0, 0.7, 0.5, 0.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
@@ -329,10 +332,10 @@ int main (void) {
     intersection_lat /= YAC_RAD;
 
     struct yac_grid_cell ref_cells[] = {
-      generate_cell_deg((double[]){0.0,intersection_lon,0.5,-0.5,-intersection_lon},
+      utest_generate_cell_deg((double[]){0.0,intersection_lon,0.5,-0.5,-intersection_lon},
                         (double[]){0.5,intersection_lat,0.0,0.0,intersection_lat},
                         gc_edges, 5),
-      generate_cell_deg((double[]){0.0,-intersection_lon,-0.5,0.5,intersection_lon},
+      utest_generate_cell_deg((double[]){0.0,-intersection_lon,-0.5,0.5,intersection_lon},
                         (double[]){-0.5,-intersection_lat,0.0,0.0,-intersection_lat},
                         gc_edges, 5)};
 
@@ -344,12 +347,12 @@ int main (void) {
               for (int tgt_start = 0; tgt_start < 4; ++tgt_start) {
 
                 struct yac_grid_cell SourceCells[] = {
-                  generate_cell_deg((double[]){0.6,0.0,-0.6},
+                  utest_generate_cell_deg((double[]){0.6,0.0,-0.6},
                                   (double[]){0.0,0.5,0.0}, gc_edges, 3),
-                  generate_cell_deg((double[]){0.6,-0.6,0.0},
+                  utest_generate_cell_deg((double[]){0.6,-0.6,0.0},
                                   (double[]){0.0,0.0,-0.5}, gc_edges, 3)};
                 struct yac_grid_cell TargetCell =
-                  generate_cell_deg((double[]){0.5,0.0,-0.5,0.0},
+                  utest_generate_cell_deg((double[]){0.5,0.0,-0.5,0.0},
                                   (double[]){0.0,0.7,0.0,-0.7}, gc_edges, 4);
 
                 yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
@@ -406,9 +409,9 @@ int main (void) {
   // generate reference intersection cells
   {
     struct yac_grid_cell ref_cells[] = {
-      generate_cell_deg((double[]){0.0,0.6,-0.6},
+      utest_generate_cell_deg((double[]){0.0,0.6,-0.6},
                         (double[]){0.5,0.0,0.0}, gc_edges, 3),
-      generate_cell_deg((double[]){0.0,0.6,-0.6},
+      utest_generate_cell_deg((double[]){0.0,0.6,-0.6},
                         (double[]){-0.5,0.0,0.0}, gc_edges, 3)};
 
     for (int src_order_a = -1; src_order_a <= 1; src_order_a += 2) {
@@ -419,12 +422,12 @@ int main (void) {
               for (int tgt_start = 0; tgt_start < 4; ++tgt_start) {
 
                 struct yac_grid_cell SourceCells[] = {
-                  generate_cell_deg((double[]){0.6,0.0,-0.6},
+                  utest_generate_cell_deg((double[]){0.6,0.0,-0.6},
                                   (double[]){0.0,0.5,0.0}, gc_edges, 3),
-                  generate_cell_deg((double[]){0.6,-0.6,0.0},
+                  utest_generate_cell_deg((double[]){0.6,-0.6,0.0},
                                   (double[]){0.0,0.0,-0.5}, gc_edges, 3)};
                 struct yac_grid_cell TargetCell =
-                  generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+                  utest_generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                                   (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4);
 
                 yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
@@ -477,16 +480,16 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+        utest_generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4),
-        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+        utest_generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+        utest_generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // number of reference cells
       1);
@@ -523,16 +526,16 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
+        utest_generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
                           (double[]){0.4,0.0,-0.4,0.0}, gc_edges, 4),
-        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+        utest_generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
+        utest_generate_cell_deg((double[]){0.0,-0.5,0.0,0.5},
                           (double[]){0.4,0.0,-0.4,0.0}, gc_edges, 4)},
       // number of reference cells
       1);
@@ -569,16 +572,16 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,-0.7,0.0,0.7},
+        utest_generate_cell_deg((double[]){0.0,-0.7,0.0,0.7},
                           (double[]){0.6,0.0,-0.6,0.0}, gc_edges, 4),
-        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+        utest_generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+        utest_generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // number of reference cells
       1);
@@ -614,16 +617,16 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,0.6,1.0,0.5},
+        utest_generate_cell_deg((double[]){0.0,0.6,1.0,0.5},
                           (double[]){0.5,0.0,0.0,0.5}, gc_edges, 4),
-        generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
+        utest_generate_cell_deg((double[]){0.0,-0.6,0.0,0.6},
                           (double[]){0.5,0.0,-0.5,0.0}, gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -654,16 +657,16 @@ int main (void) {
   {
     double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 108.0000, -7.2167, 88.4979, -19.2921,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 108.0000, -7.2167, 88.4979, -19.2921,
                    YAC_GREAT_CIRCLE_EDGE, 90.0, 0.0, 90.0, -22.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 88.4979, -19.2921, 108.0000, -26.5650,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 88.4979, -19.2921, 108.0000, -26.5650,
                    YAC_GREAT_CIRCLE_EDGE, 90.0, 0.0, 90.0, -22.5, intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 88.4979, -19.2921, 108.0000, -26.5650,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 88.4979, -19.2921, 108.0000, -26.5650,
                    YAC_GREAT_CIRCLE_EDGE, 90.0, -22.5, 112.5, -22.5, intersection[2]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 108.0000, -26.5650, 108.0000, -7.2167,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 108.0000, -26.5650, 108.0000, -7.2167,
                    YAC_GREAT_CIRCLE_EDGE, 90.0, -22.5, 112.5, -22.5, intersection[3]))
       return EXIT_FAILURE;
     for (int i = 0; i < 4; ++i) {
@@ -672,16 +675,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){90.0,112.5,112.5,90.0},
+        utest_generate_cell_deg((double[]){90.0,112.5,112.5,90.0},
                           (double[]){-22.5,-22.5,0.0,0.0}, gc_edges, 4),
-        generate_cell_deg((double[]){108.0000,88.4979,108.0000},
+        utest_generate_cell_deg((double[]){108.0000,88.4979,108.0000},
                           (double[]){-7.2167,-19.2921,-26.5650}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){108.0000,
+        utest_generate_cell_deg((double[]){108.0000,
                                    intersection_lon[0],
                                    intersection_lon[1],
                                    intersection_lon[2],
@@ -720,16 +723,16 @@ int main (void) {
   {
     double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,0.0,-0.75,0.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,0.0,-0.75,0.0,
                    YAC_GREAT_CIRCLE_EDGE, -0.5,0.5,-0.5,-0.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -0.75,0.0,0.0,-0.75,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -0.75,0.0,0.0,-0.75,
                    YAC_GREAT_CIRCLE_EDGE, -0.5,0.5,-0.5,-0.5, intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -0.75,0.0,0.0,-0.75,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -0.75,0.0,0.0,-0.75,
                    YAC_GREAT_CIRCLE_EDGE, -0.5,-0.5,0.5,-0.5, intersection[2]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,-0.75,0.0,0.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,-0.75,0.0,0.0,
                    YAC_GREAT_CIRCLE_EDGE, -0.5,-0.5,0.5,-0.5, intersection[3]))
       return EXIT_FAILURE;
     for (int i = 0; i < 4; ++i) {
@@ -738,16 +741,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-0.5,0.5,0.5,-0.5},
+        utest_generate_cell_deg((double[]){-0.5,0.5,0.5,-0.5},
                           (double[]){-0.5,-0.5,0.5,0.5}, gc_edges, 4),
-        generate_cell_deg((double[]){0.0,-0.75,0.0},
+        utest_generate_cell_deg((double[]){0.0,-0.75,0.0},
                           (double[]){0.0,0.0,-0.75}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,
+        utest_generate_cell_deg((double[]){0.0,
                                      intersection_lon[0],
                                      intersection_lon[1],
                                      intersection_lon[2],
@@ -794,7 +797,7 @@ int main (void) {
                            { 0.7, 0.0,-0.7, 0.0}};
 
     for (int i = 0; i < 8; ++i) {
-      if (!intersect(YAC_GREAT_CIRCLE_EDGE, src_data[0][i/2],
+      if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, src_data[0][i/2],
                                  src_data[1][i/2],
                                  src_data[0][(i/2+1)%4],
                                  src_data[1][(i/2+1)%4],
@@ -808,16 +811,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-0.5,0.5,0.5,-0.5},
+        utest_generate_cell_deg((double[]){-0.5,0.5,0.5,-0.5},
                           (double[]){-0.5,-0.5,0.5,0.5}, gc_edges, 4),
-        generate_cell_deg((double[]){0.0,0.7,0.0,-0.7},
+        utest_generate_cell_deg((double[]){0.0,0.7,0.0,-0.7},
                           (double[]){-0.7,0.0,0.7,0.0}, gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(intersection_lon, intersection_lat, gc_edges, 8)},
+        utest_generate_cell_deg(intersection_lon, intersection_lat, gc_edges, 8)},
       // number of reference cells
       1);
   }
@@ -845,15 +848,15 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,1.0,1.0,0.0},
+        utest_generate_cell_deg((double[]){0.0,1.0,1.0,0.0},
                           (double[]){0.0,0.0,1.0,1.0}, gc_edges, 4),
-        generate_cell_deg((double[]){2.0,3.0,3.0,2.0},
+        utest_generate_cell_deg((double[]){2.0,3.0,3.0,2.0},
                           (double[]){0.0,0.0,1.0,1.0}, gc_edges, 4)},
       // reference cells
-      (struct yac_grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
+      (struct yac_grid_cell[]){utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -880,15 +883,15 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,1.0,1.0,0.0},
+        utest_generate_cell_deg((double[]){0.0,1.0,1.0,0.0},
                           (double[]){0.0,0.0,1.0,1.0}, gc_edges, 4),
-        generate_cell_deg((double[]){1.0,2.0,2.0,1.0},
+        utest_generate_cell_deg((double[]){1.0,2.0,2.0,1.0},
                           (double[]){2.0,2.0,3.0,3.0}, gc_edges, 4)},
       // reference cells
-      (struct yac_grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
+      (struct yac_grid_cell[]){utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -918,10 +921,10 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 1.0,-1.0,1.0,1.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 1.0,-1.0,1.0,1.0,
                    YAC_GREAT_CIRCLE_EDGE, 0.0,-0.5,1.5,0.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 1.0,-1.0,1.0,1.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 1.0,-1.0,1.0,1.0,
                    YAC_GREAT_CIRCLE_EDGE, 1.5,0.5,-1.5,0.5, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
@@ -930,16 +933,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){1.5,-1.5,0.0},
+        utest_generate_cell_deg((double[]){1.5,-1.5,0.0},
                           (double[]){0.5,0.5,-0.5}, gc_edges, 3),
-        generate_cell_deg((double[]){-1.0,1.0,1.0,-1.0},
+        utest_generate_cell_deg((double[]){-1.0,1.0,1.0,-1.0},
                           (double[]){-1.0,-1.0,1.0,1.0}, gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,
+        utest_generate_cell_deg((double[]){0.0,
                                    intersection_lon[0],
                                    intersection_lon[1],
                                    -intersection_lon[1],
@@ -975,32 +978,32 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,2.0,1.0},
+        utest_generate_cell_deg((double[]){0.0,2.0,1.0},
                           (double[]){0.0,0.0,1.0}, gc_edges, 3),
-        generate_cell_deg((double[]){0.0,1.0, 0.5},
+        utest_generate_cell_deg((double[]){0.0,1.0, 0.5},
                           (double[]){0.0,0.0,-0.5}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
 
   TEST_START("touching edges")
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){160.0,180.0,180.0},
+        utest_generate_cell_deg((double[]){160.0,180.0,180.0},
                           (double[]){ 65.0, 65.0, 90.0}, gc_edges, 3),
-        generate_cell_deg((double[]){180.0,200.0,  0.0},
+        utest_generate_cell_deg((double[]){180.0,200.0,  0.0},
                           (double[]){ 70.0, 70.0, 90.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -1027,16 +1030,16 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 0.0, 1.0,1.0,0.0},
+        utest_generate_cell_deg((double[]){ 0.0, 1.0,1.0,0.0},
                           (double[]){-1.0,-1.0,0.0,0.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-0.5, 0.5,0.5,-0.5},
+        utest_generate_cell_deg((double[]){-0.5, 0.5,0.5,-0.5},
                           (double[]){-0.5,-0.5,0.5, 0.5}, latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,0.5, 0.5, 0.0},
+        utest_generate_cell_deg((double[]){0.0,0.5, 0.5, 0.0},
                           (double[]){0.0,0.0,-0.5,-0.5}, latlon_edges, 4)},
       // number of reference cells
       1);
@@ -1063,16 +1066,16 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 0.0,-1.0,-1.0,0.0},
+        utest_generate_cell_deg((double[]){ 0.0,-1.0,-1.0,0.0},
                           (double[]){-1.0,-1.0, 0.0,0.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-0.5, 0.5,0.5,-0.5},
+        utest_generate_cell_deg((double[]){-0.5, 0.5,0.5,-0.5},
                           (double[]){-0.5,-0.5,0.5, 0.5}, latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,-0.5,-0.5, 0.0},
+        utest_generate_cell_deg((double[]){0.0,-0.5,-0.5, 0.0},
                           (double[]){0.0, 0.0,-0.5,-0.5}, latlon_edges, 4)},
       // number of reference cells
       1);
@@ -1103,27 +1106,27 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(YAC_LAT_CIRCLE_EDGE,   -20.0,40.0, 0.0,40.0,
+    if (!utest_intersect(YAC_LAT_CIRCLE_EDGE,   -20.0,40.0, 0.0,40.0,
                    YAC_GREAT_CIRCLE_EDGE, -20.0,39.0,20.0,39.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 39.0,22.0,39.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon,-intersection_lon},
+        utest_generate_cell_deg((double[]){intersection_lon,-intersection_lon},
                           (double[]){intersection_lat,intersection_lat},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 2),
-        generate_cell_deg((double[]){intersection_lon,-intersection_lon},
+        utest_generate_cell_deg((double[]){intersection_lon,-intersection_lon},
                           (double[]){intersection_lat,intersection_lat},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 2)},
@@ -1155,27 +1158,27 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(YAC_LAT_CIRCLE_EDGE,   20.0,40.0,-19.0,40.0,
+    if (!utest_intersect(YAC_LAT_CIRCLE_EDGE,   20.0,40.0,-19.0,40.0,
                    YAC_GREAT_CIRCLE_EDGE, 20.0,39.0,-20.0,40.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 40.0,22.0,39.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,intersection_lon},
+        utest_generate_cell_deg((double[]){-20.0,intersection_lon},
                           (double[]){ 40.0,intersection_lat},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 2),
-        generate_cell_deg((double[]){-20.0,intersection_lon},
+        utest_generate_cell_deg((double[]){-20.0,intersection_lon},
                           (double[]){ 40.0,intersection_lat},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 2)},
@@ -1207,10 +1210,10 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE,  19.0,59.0, 0.0,80.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE,  19.0,59.0, 0.0,80.0,
                    YAC_LAT_CIRCLE_EDGE, -20.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 19.0, 59.0,-19.0, 59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 19.0, 59.0,-19.0, 59.0,
                    YAC_LAT_CIRCLE_EDGE, -20.0, 60.0, 0.0, 60.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
@@ -1219,16 +1222,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-19.0, 0.0,19.0},
+        utest_generate_cell_deg((double[]){-19.0, 0.0,19.0},
                           (double[]){ 59.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){19.0,intersection_lon[0],
+        utest_generate_cell_deg((double[]){19.0,intersection_lon[0],
                                    fabs(intersection_lon[1]),
                                    -fabs(intersection_lon[1]),
                                    -intersection_lon[0],-19.0},
@@ -1236,11 +1239,13 @@ int main (void) {
                           (enum yac_edge_type[]){
                           YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
                           YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6),
-        generate_cell_deg((double[]){19.0,intersection_lon[0],-intersection_lon[0],-19.0,-fabs(intersection_lon[1]),fabs(intersection_lon[1])},
-                          (double[]){59.0,60.0,60.0,59.0,60.0,60.0},
-                          (enum yac_edge_type[]){
-                          YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
-                          YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6)},
+        utest_generate_cell_deg(
+          (double[]){19.0,intersection_lon[0],-intersection_lon[0],
+                     -19.0,-fabs(intersection_lon[1]),fabs(intersection_lon[1])},
+          (double[]){59.0,60.0,60.0,59.0,60.0,60.0},
+          (enum yac_edge_type[]){
+          YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
+          YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6)},
       // number of reference cells
       2);
   }
@@ -1270,10 +1275,10 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
                    YAC_LAT_CIRCLE_EDGE,   -19.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
                    YAC_LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
@@ -1282,20 +1287,20 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0,21.0,21.0},
+        utest_generate_cell_deg((double[]){-20.0,21.0,21.0},
                           (double[]){ 60.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){20.0,intersection_lon[0],intersection_lon[1]},
+        utest_generate_cell_deg((double[]){20.0,intersection_lon[0],intersection_lon[1]},
                           (double[]){60.0,intersection_lat[0],intersection_lat[1]},
                           (enum yac_edge_type[]){
                           YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 3),
-        generate_cell_deg((double[]){20.0,intersection_lon[0],-20.0,intersection_lon[1]},
+        utest_generate_cell_deg((double[]){20.0,intersection_lon[0],-20.0,intersection_lon[1]},
                           (double[]){60.0,intersection_lat[0], 60.0,intersection_lat[1]},
                           (enum yac_edge_type[]){
                           YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 4)},
@@ -1329,13 +1334,13 @@ int main (void) {
   {
     double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
                    YAC_LAT_CIRCLE_EDGE,   -19.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,59.0,
                    YAC_LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,40.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,60.0,21.0,40.0,
                    YAC_LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[2]))
       return EXIT_FAILURE;
     for (int i = 0; i < 3; ++i) {
@@ -1344,16 +1349,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0,21.0,21.0},
+        utest_generate_cell_deg((double[]){-20.0,21.0,21.0},
                           (double[]){ 60.0,40.0,59.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon[0],intersection_lon[1],intersection_lon[2],-20.0},
+        utest_generate_cell_deg((double[]){intersection_lon[0],intersection_lon[1],intersection_lon[2],-20.0},
                           (double[]){intersection_lat[0],intersection_lat[1],intersection_lat[2], 60.0},
                           (enum yac_edge_type[]){
                           YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 4)},
@@ -1385,28 +1390,28 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,39.0,20.0,39.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,39.0,20.0,39.0,
                    YAC_LAT_CIRCLE_EDGE,   -20.0,40.0, 0.0,40.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon,intersection_lon+40.0,
+        utest_generate_cell_deg((double[]){intersection_lon,intersection_lon+40.0,
                                      intersection_lon+40.0,intersection_lon},
                           (double[]){40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0,20.0, 0.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0, 0.0},
                           (double[]){ 39.0,39.0,20.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon,-intersection_lon},
+        utest_generate_cell_deg((double[]){intersection_lon,-intersection_lon},
                           (double[]){40.0,40.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 2),
-        generate_cell_deg((double[]){intersection_lon,-intersection_lon},
+        utest_generate_cell_deg((double[]){intersection_lon,-intersection_lon},
                           (double[]){40.0,40.0},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 2)},
@@ -1438,10 +1443,10 @@ int main (void) {
   {
     double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,39.0,20.0,39.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -20.0,39.0,20.0,39.0,
                    YAC_LAT_CIRCLE_EDGE,   -20.0,40.0, 0.0,40.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE,  20.0,39.0,-20.0,50.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE,  20.0,39.0,-20.0,50.0,
                    YAC_LAT_CIRCLE_EDGE,   -20.0,40.0, 20.0,40.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
@@ -1449,7 +1454,7 @@ int main (void) {
       intersection_lon[i] /= YAC_RAD;
       intersection_lat[i] /= YAC_RAD;
     }
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 20.0,39.0,-20.0,50.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 20.0,39.0,-20.0,50.0,
                    YAC_LON_CIRCLE_EDGE,   intersection_lon[0],40.0,
                                  intersection_lon[0],60.0, intersection[2]))
       return EXIT_FAILURE;
@@ -1457,19 +1462,19 @@ int main (void) {
     intersection_lon[2] /= YAC_RAD;
     intersection_lat[2] /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon[0],
+        utest_generate_cell_deg((double[]){intersection_lon[0],
                                      intersection_lon[0]+40.0,
                                      intersection_lon[0]+40.0,
                                      intersection_lon[0]},
                           (double[]){40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,-20.0},
                           (double[]){ 39.0,39.0, 50.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon[0],-intersection_lon[0],
+        utest_generate_cell_deg((double[]){intersection_lon[0],-intersection_lon[0],
                                    intersection_lon[1],intersection_lon[2]},
                           (double[]){40.0,40.0,40.0,intersection_lat[2]},
                           (enum yac_edge_type[]){
@@ -1501,20 +1506,20 @@ int main (void) {
     */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0, 60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 40.0,20.0,40.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0},
                           (double[]){ 40.0,40.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 2),
-        generate_cell_deg((double[]){-20.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0},
                           (double[]){ 40.0,40.0},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 2)},
@@ -1544,16 +1549,16 @@ int main (void) {
     */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 40.0,50.0,40.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,0.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,0.0},
                           (double[]){40.0,40.0,50.0},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 3)},
@@ -1583,16 +1588,16 @@ int main (void) {
     */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 60.0,50.0,60.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,0.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,0.0},
                           (double[]){60.0,60.0,50.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 3)},
@@ -1622,20 +1627,20 @@ int main (void) {
     */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){ 60.0,70.0,60.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0},
                           (double[]){60.0,60.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 2),
-        generate_cell_deg((double[]){-20.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0},
                           (double[]){60.0,60.0},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 2)},
@@ -1665,16 +1670,16 @@ int main (void) {
     */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){-40.0,-40.0,-60.0,-60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){-40.0,-50.0,-40.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,0.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,0.0},
                           (double[]){-40.0,-40.0,-50.0}, gc_edges, 3)},
       // number of reference cells
       1);
@@ -1704,23 +1709,23 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(YAC_LAT_CIRCLE_EDGE,   -20.0,60.0,14.9,60.0,
+    if (!utest_intersect(YAC_LAT_CIRCLE_EDGE,   -20.0,60.0,14.9,60.0,
                    YAC_GREAT_CIRCLE_EDGE, -15.0,59.0,15.0,60.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){60.0,60.0,40.0,40.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-15.0, 0.0,15.0},
+        utest_generate_cell_deg((double[]){-15.0, 0.0,15.0},
                           (double[]){59.0,45.0,60.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon,15.0,0.0,-15.0},
+        utest_generate_cell_deg((double[]){intersection_lon,15.0,0.0,-15.0},
                           (double[]){intersection_lat,60.0,45.0,59.0},
                           (enum yac_edge_type[]){
                               YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
@@ -1750,10 +1755,10 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_LAT_CIRCLE_EDGE,   -20.0, 59.0, 0.0, 59.0,
+    if (!utest_intersect(YAC_LAT_CIRCLE_EDGE,   -20.0, 59.0, 0.0, 59.0,
                    YAC_GREAT_CIRCLE_EDGE, -20.0, 58.5,20.0, 58.5, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_LAT_CIRCLE_EDGE,   -20.0, 60.0, 0.0, 60.0,
+    if (!utest_intersect(YAC_LAT_CIRCLE_EDGE,   -20.0, 60.0, 0.0, 60.0,
                    YAC_GREAT_CIRCLE_EDGE, -20.0, 58.5,20.0, 58.5, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
@@ -1762,16 +1767,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){60.0,60.0,59.0,59.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){58.5,40.0,58.5}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ intersection_lon[0],
+        utest_generate_cell_deg((double[]){ intersection_lon[0],
                                       intersection_lon[1],
                                      -intersection_lon[1],
                                      -intersection_lon[0]},
@@ -1807,10 +1812,10 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 20.0,59.0,0.0,80.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 20.0,59.0,0.0,80.0,
                    YAC_LAT_CIRCLE_EDGE,  -20.0, 60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 20.0, 59.0,-20.0, 59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 20.0, 59.0,-20.0, 59.0,
                    YAC_LAT_CIRCLE_EDGE,  -20.0, 60.0, 0.0, 60.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
@@ -1819,16 +1824,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){59.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){20.0,intersection_lon[0],
+        utest_generate_cell_deg((double[]){20.0,intersection_lon[0],
                                      fabs(intersection_lon[1]),
                                      -fabs(intersection_lon[1]),
                                      -intersection_lon[0],-20.0},
@@ -1836,7 +1841,7 @@ int main (void) {
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6),
-        generate_cell_deg((double[]){20.0,intersection_lon[0],
+        utest_generate_cell_deg((double[]){20.0,intersection_lon[0],
                                      -intersection_lon[0],-20.0,
                                      -fabs(intersection_lon[1]),
                                      fabs(intersection_lon[1])},
@@ -1872,23 +1877,23 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 20.0,59.0,-20.0,59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 20.0,59.0,-20.0,59.0,
                    YAC_LAT_CIRCLE_EDGE,  -20.0,60.0,0.0,60.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0, 0.0,20.0},
+        utest_generate_cell_deg((double[]){-20.0, 0.0,20.0},
                           (double[]){59.0,50.0,59.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon,-intersection_lon,
+        utest_generate_cell_deg((double[]){intersection_lon,-intersection_lon,
                                      20.0,0.0,-20.0},
                           (double[]){60.0,60.0,59.0,50.0,59.0},
                           (enum yac_edge_type[]){
@@ -1922,23 +1927,23 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -19.0,19.0,19.0,19.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -19.0,19.0,19.0,19.0,
                    YAC_LAT_CIRCLE_EDGE,   -20.0,20.0, 0.0,20.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 20.0,20.0,-20.0,-20.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-19.0,-19.0,19.0,19.0},
+        utest_generate_cell_deg((double[]){-19.0,-19.0,19.0,19.0},
                           (double[]){ 19.0,-19.0,-19.0,19.0}, gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-19.0,intersection_lon,
+        utest_generate_cell_deg((double[]){-19.0,intersection_lon,
                                      -intersection_lon,19.0,19.0,
                                      -intersection_lon,intersection_lon,-19.0},
                           (double[]){19.0,20.0,20.0,19.0,
@@ -1975,23 +1980,23 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -40.0, 45.0, 0.0, 45.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -40.0, 45.0, 0.0, 45.0,
                    YAC_LON_CIRCLE_EDGE,   -20.0, 40.0,-20.0, 60.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-40.0, 0.0,-20.0},
+        utest_generate_cell_deg((double[]){-40.0, 0.0,-20.0},
                           (double[]){ 45.0,45.0,55.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,-20.0,0.0},
+        utest_generate_cell_deg((double[]){-20.0,-20.0,0.0},
                           (double[]){intersection_lat,55.0,45.0},
                           (enum yac_edge_type[]){
                             YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 3)},
@@ -2022,16 +2027,16 @@ int main (void) {
     */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-10.0,10.0,10.0},
+        utest_generate_cell_deg((double[]){-10.0,10.0,10.0},
                           (double[]){ 40.0,30.0,50.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-10.0,10.0,10.0},
+        utest_generate_cell_deg((double[]){-10.0,10.0,10.0},
                           (double[]){40.0,50.0,40.0},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 3)},
@@ -2064,10 +2069,10 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0, 61.0,21.0, 59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -20.0, 61.0,21.0, 59.0,
                    YAC_LAT_CIRCLE_EDGE,   -20.0, 60.0,20.0, 60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -20.0, 61.0,21.0, 59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -20.0, 61.0,21.0, 59.0,
                    YAC_LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
@@ -2076,16 +2081,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0,21.0,21.0},
+        utest_generate_cell_deg((double[]){-20.0,21.0,21.0},
                           (double[]){61.0,80.0,59.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){20.0,intersection_lon[0],
+        utest_generate_cell_deg((double[]){20.0,intersection_lon[0],
                                      intersection_lon[1]},
                           (double[]){60.0,intersection_lat[0],
                                      intersection_lat[1]},
@@ -2119,30 +2124,30 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_LON_CIRCLE_EDGE,     0.0,60.0,0.0,30.0,
+    if (!utest_intersect(YAC_LON_CIRCLE_EDGE,     0.0,60.0,0.0,30.0,
                    YAC_GREAT_CIRCLE_EDGE, -20.0, 40.0,20.0, 40.0, intersection[0]))
       return EXIT_FAILURE;
     XYZtoLL(intersection[0], &intersection_lon[0], &intersection_lat[0]);
     intersection_lon[0] /= YAC_RAD;
     intersection_lat[0] /= YAC_RAD;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,intersection_lat[0],20.0,30.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,intersection_lat[0],20.0,30.0,
                    YAC_LAT_CIRCLE_EDGE, -20.0, 40.0,20.0, 40.0, intersection[1]))
       return EXIT_FAILURE;
     XYZtoLL(intersection[1], &intersection_lon[1], &intersection_lat[1]);
     intersection_lon[1] /= YAC_RAD;
     intersection_lat[1] /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-20.0,20.0, 0.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0, 0.0},
                           (double[]){30.0,30.0,intersection_lat[0]},
                           gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0,intersection_lon[1],
+        utest_generate_cell_deg((double[]){0.0,intersection_lon[1],
                                      -intersection_lon[1]},
                           (double[]){intersection_lat[0],40.0,40.0},
                           (enum yac_edge_type[]){
@@ -2175,16 +2180,16 @@ int main (void) {
   {
     double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -21.0, 59.0,21.0, 59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -21.0, 59.0,21.0, 59.0,
                    YAC_LON_CIRCLE_EDGE,    20.0,40.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
                    YAC_LON_CIRCLE_EDGE,  20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
                    YAC_LAT_CIRCLE_EDGE, -20.0, 60.0,20.0, 60.0, intersection[2]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE,-21.0, 59.0,21.0, 59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE,-21.0, 59.0,21.0, 59.0,
                    YAC_LAT_CIRCLE_EDGE,    0.0,60.0,20.0,60.0, intersection[3]))
       return EXIT_FAILURE;
     for (int i = 0; i < 4; ++i) {
@@ -2193,16 +2198,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-21.0, 0.0,21.0},
+        utest_generate_cell_deg((double[]){-21.0, 0.0,21.0},
                           (double[]){59.0,70.0,59.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
+        utest_generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
                                      intersection_lon[3],-intersection_lon[3],
                                      -intersection_lon[2],-20.0,-20.0},
                           (double[]){intersection_lat[0],intersection_lat[1],
@@ -2212,7 +2217,7 @@ int main (void) {
                             YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
                             YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
                             YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 8),
-        generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
+        utest_generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
                                      intersection_lon[3],-intersection_lon[3],
                                      -intersection_lon[2],-20.0,-20.0,
                                      -intersection_lon[3],intersection_lon[3]},
@@ -2224,7 +2229,7 @@ int main (void) {
                             YAC_LAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
                             YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
                             YAC_GREAT_CIRCLE_EDGE}, 10),
-        generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
+        utest_generate_cell_deg((double[]){20.0,20.0,intersection_lon[2],
                                      -intersection_lon[2],-20.0,-20.0,
                                      -intersection_lon[3],intersection_lon[3]},
                           (double[]){intersection_lat[0],intersection_lat[1],
@@ -2263,10 +2268,10 @@ int main (void) {
   {
     double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,70.0,21.0,59.0,
                    YAC_LAT_CIRCLE_EDGE,   0.0,60.0,25.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE,-21.0,59.0,21.0,59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE,-21.0,59.0,21.0,59.0,
                    YAC_LAT_CIRCLE_EDGE,    0.0,60.0,25.0,60.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
@@ -2274,7 +2279,7 @@ int main (void) {
       intersection_lon[i] /= YAC_RAD;
       intersection_lat[i] /= YAC_RAD;
     }
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -21.0, 59.0,21.0, 59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -21.0, 59.0,21.0, 59.0,
                    YAC_LON_CIRCLE_EDGE,   intersection_lon[0],60.0,intersection_lon[0],
                                  40.0, intersection[2]))
       return EXIT_FAILURE;
@@ -2282,17 +2287,17 @@ int main (void) {
     intersection_lon[2] /= YAC_RAD;
     intersection_lat[2] /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-intersection_lon[0],intersection_lon[0],
+        utest_generate_cell_deg((double[]){-intersection_lon[0],intersection_lon[0],
                                      intersection_lon[0],-intersection_lon[0]},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-21.0, 0.0,21.0},
+        utest_generate_cell_deg((double[]){-21.0, 0.0,21.0},
                           (double[]){59.0,70.0,59.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
+        utest_generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
                                      intersection_lon[1],-intersection_lon[1],
                                      -intersection_lon[0],-intersection_lon[2]},
                           (double[]){intersection_lat[2],60.0,60.0,60.0,60.0,
@@ -2300,7 +2305,7 @@ int main (void) {
                           (enum yac_edge_type[]){
                             YAC_LON_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
                             YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 6),
-        generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
+        utest_generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
                                      intersection_lon[1],-intersection_lon[1],
                                      -intersection_lon[0],-intersection_lon[2],
                                      -intersection_lon[1],intersection_lon[1]},
@@ -2310,7 +2315,7 @@ int main (void) {
                             YAC_LON_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 8),
-        generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
+        utest_generate_cell_deg((double[]){intersection_lon[2],intersection_lon[0],
                                      -intersection_lon[0],-intersection_lon[2],
                                      -intersection_lon[1],intersection_lon[1]},
                           (double[]){intersection_lat[2],60.0,60.0,
@@ -2346,14 +2351,14 @@ int main (void) {
   {
     double intersection[3][3], intersection_lon[3], intersection_lat[3];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 21.0,59.0,-21.0,59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 21.0,59.0,-21.0,59.0,
                    YAC_LAT_CIRCLE_EDGE,   0.0,60.0,20.0,60.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 21.0, 59.0,-21.0, 59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 21.0, 59.0,-21.0, 59.0,
                    YAC_LON_CIRCLE_EDGE,   20.0,40.0,20.0,60.0, intersection[1]))
       return EXIT_FAILURE;
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,50.0,21.0,59.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.0,50.0,21.0,59.0,
                    YAC_LON_CIRCLE_EDGE,  20.0,40.0,20.0,60.0, intersection[2]))
       return EXIT_FAILURE;
     for (int i = 0; i < 3; ++i) {
@@ -2362,16 +2367,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
+        utest_generate_cell_deg((double[]){-20.0,20.0,20.0,-20.0},
                           (double[]){ 40.0,40.0,60.0,60.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-21.0, 0.0,21.0},
+        utest_generate_cell_deg((double[]){-21.0, 0.0,21.0},
                           (double[]){59.0,50.0,59.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon[0],20.0,20.0,0.0,-20.0,
+        utest_generate_cell_deg((double[]){intersection_lon[0],20.0,20.0,0.0,-20.0,
                                      -20.0,-intersection_lon[0]},
                           (double[]){60.0,intersection_lat[1],
                                      intersection_lat[2],50.0,
@@ -2405,22 +2410,22 @@ int main (void) {
 
   {
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+        utest_generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5),
-        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+        utest_generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 80.0,80.0,80.0,80.0,80.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+        utest_generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
@@ -2450,22 +2455,22 @@ int main (void) {
 
   {
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+        utest_generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5),
-        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+        utest_generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+        utest_generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
@@ -2495,22 +2500,22 @@ int main (void) {
 
   {
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+        utest_generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5),
-        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+        utest_generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){-85.0,-85.0,-85.0,-85.0,-85.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -2538,22 +2543,22 @@ int main (void) {
 
   {
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+        utest_generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5),
-        generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
+        utest_generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
                             YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 6)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
+        utest_generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
@@ -2587,10 +2592,10 @@ int main (void) {
 
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_LAT_CIRCLE_EDGE,   0.0,85.5,30.0,85.5,
+    if (!utest_intersect(YAC_LAT_CIRCLE_EDGE,   0.0,85.5,30.0,85.5,
                    YAC_GREAT_CIRCLE_EDGE, 0.0,85.0,60.0,85.0, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_LAT_CIRCLE_EDGE,  30.0,85.5,60.0,85.5,
+    if (!utest_intersect(YAC_LAT_CIRCLE_EDGE,  30.0,85.5,60.0,85.5,
                    YAC_GREAT_CIRCLE_EDGE, 0.0,85.0,60.0,85.0, intersection[1]))
       return EXIT_FAILURE;
     for (int i = 0; i < 2; ++i) {
@@ -2599,15 +2604,15 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
+        utest_generate_cell_deg((double[]){  0.0,72.0,144.0,216.0,288.0},
                           (double[]){ 85.5,85.5,85.5,85.5,85.5},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE}, 5),
-        generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
+        utest_generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
                           (double[]){ 85.0,85.0,85.0,85.0,85.0,85.0},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
@@ -2615,7 +2620,7 @@ int main (void) {
                           YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 6)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon[0]+60.0*0.0,
+        utest_generate_cell_deg((double[]){intersection_lon[0]+60.0*0.0,
                                      intersection_lon[1]+60.0*0.0,
                                      intersection_lon[0]+60.0*1.0,
                                      intersection_lon[1]+60.0*1.0,
@@ -2665,16 +2670,16 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){355.0,360.0,360.0,355.0},
+        utest_generate_cell_deg((double[]){355.0,360.0,360.0,355.0},
                           (double[]){  0.0, 0.0, 5.0, 5.0}, gc_edges, 4),
-        generate_cell_deg((double[]){240.0,250.0,250.0,240.0},
+        utest_generate_cell_deg((double[]){240.0,250.0,250.0,240.0},
                           (double[]){-10.0,-10.0, 0.0, 0.0}, gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -2703,16 +2708,16 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 2.0,2.0,4.0},
+        utest_generate_cell_deg((double[]){ 2.0,2.0,4.0},
                           (double[]){-1.0,1.0,1.0}, gc_edges, 3),
-        generate_cell_deg((double[]){0.0,2.0,2.0,0.0},
+        utest_generate_cell_deg((double[]){0.0,2.0,2.0,0.0},
                           (double[]){0.0,0.0,2.0,2.0}, latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -2722,23 +2727,23 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(YAC_LON_CIRCLE_EDGE,   1.0,90.0,1.0,80.0,
+    if (!utest_intersect(YAC_LON_CIRCLE_EDGE,   1.0,90.0,1.0,80.0,
                    YAC_GREAT_CIRCLE_EDGE, 0.0,85.0,5.0,85.0, intersection))
       return EXIT_FAILURE;
     XYZtoLL(intersection, &intersection_lon, &intersection_lat);
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){  0.0,180.0, 5.0},
+        utest_generate_cell_deg((double[]){  0.0,180.0, 5.0},
                           (double[]){85.0,90.0,85.0}, gc_edges, 3),
-        generate_cell_deg((double[]){ 1.0,-5.0,-5.0,1.0},
+        utest_generate_cell_deg((double[]){ 1.0,-5.0,-5.0,1.0},
                           (double[]){80.0,80.0,90.0,90.0}, latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){1.0,0.0,0.0},
+        utest_generate_cell_deg((double[]){1.0,0.0,0.0},
                           (double[]){intersection_lat,85.0,90.0},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 3)},
@@ -2752,25 +2757,25 @@ int main (void) {
 
     double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!intersect(YAC_LAT_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
+    if (!utest_intersect(YAC_LAT_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
                                       0.49087385212340517437,-0.88357293382212931387,
                    YAC_GREAT_CIRCLE_EDGE, 0.47953965147452792817,-0.90109638077934106626,
                                       0.46519399935013672209,-0.88122392525212978054,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_LON_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
+    if (!utest_intersect(YAC_LON_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
                                       0.46633015951723494341,-0.85902924121595902740,
                    YAC_GREAT_CIRCLE_EDGE, 0.47953965147452792817,-0.90109638077934106626,
                                       0.46519399935013672209,-0.88122392525212978054,
                    intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_LON_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
+    if (!utest_intersect(YAC_LON_CIRCLE_EDGE,   0.46633015951723494341,-0.88357293382212931387,
                                       0.46633015951723494341,-0.85902924121595902740,
                    YAC_GREAT_CIRCLE_EDGE, 0.50100250912415544846,-0.88440597750634275531,
                                       0.46519399935013672209,-0.88122392525212978054,
                    intersection[2]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_LON_CIRCLE_EDGE,   0.49087385212340517437,-0.88357293382212931387,
+    if (!utest_intersect(YAC_LON_CIRCLE_EDGE,   0.49087385212340517437,-0.88357293382212931387,
                                       0.49087385212340517437,-0.85902924121595902740,
                    YAC_GREAT_CIRCLE_EDGE, 0.50100250912415544846,-0.88440597750634275531,
                                       0.46519399935013672209,-0.88122392525212978054,
@@ -2782,10 +2787,10 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 0.46633015951723494341,
+        utest_generate_cell_deg((double[]){ 0.46633015951723494341,
                                       0.49087385212340517437,
                                       0.49087385212340517437,
                                       0.46633015951723494341},
@@ -2793,7 +2798,7 @@ int main (void) {
                                      -0.88357293382212931387,
                                      -0.85902924121595902740,
                                      -0.85902924121595902740}, latlon_edges, 4),
-        generate_cell_deg((double[]){ 0.47953965147452792817,
+        utest_generate_cell_deg((double[]){ 0.47953965147452792817,
                                       0.50100250912415544846,
                                       0.46519399935013672209},
                           (double[]){-0.90109638077934106626,
@@ -2801,7 +2806,7 @@ int main (void) {
                                      -0.88122392525212978054}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.49087385212340517437,
+        utest_generate_cell_deg((double[]){0.49087385212340517437,
                                      intersection_lon[0],
                                      0.46633015951723494341,
                                      0.46633015951723494341,
@@ -2824,16 +2829,16 @@ int main (void) {
 
     double intersection[4][3], intersection_lon[4], intersection_lat[4];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.75,180.25,-89.50,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.75,180.25,-89.50,
                    YAC_GREAT_CIRCLE_EDGE, 180.2,-89.6,180.3,-89.6, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.75,180.25,-89.50,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.75,180.25,-89.50,
                    YAC_GREAT_CIRCLE_EDGE, 180.3,-89.5,180.2,-89.5, intersection[1]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.5,180.00,-89.5,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.5,180.00,-89.5,
                    YAC_GREAT_CIRCLE_EDGE, 180.3,-89.5,180.2,-89.5, intersection[2]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.5,180.00,-89.5,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 180.25,-89.5,180.00,-89.5,
                    YAC_GREAT_CIRCLE_EDGE, 180.2,-89.5,180.2,-89.6, intersection[3]))
       return EXIT_FAILURE;
     for (int i = 0; i < 4; ++i) {
@@ -2842,16 +2847,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){180.2,180.3,180.3,180.2},
+        utest_generate_cell_deg((double[]){180.2,180.3,180.3,180.2},
                           (double[]){-89.6,-89.6,-89.5,-89.5}, gc_edges, 4),
-        generate_cell_deg((double[]){180.00,180.25,180.25,180.00},
+        utest_generate_cell_deg((double[]){180.00,180.25,180.25,180.00},
                           (double[]){-89.75,-89.75,-89.50,-89.50}, gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){180.2,180.25,180.25,
+        utest_generate_cell_deg((double[]){180.2,180.25,180.25,
                                      intersection_lon[2],180.20},
                           (double[]){-89.6,intersection_lat[0],
                                      intersection_lat[1],intersection_lat[2],
@@ -2865,7 +2870,7 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_LAT_CIRCLE_EDGE,   1.20264093770234/YAC_RAD,
+    if (!utest_intersect(YAC_LAT_CIRCLE_EDGE,   1.20264093770234/YAC_RAD,
                                 -0.76085447079128/YAC_RAD,
                                  1.22718463030851/YAC_RAD,
                                 -0.76085447079128/YAC_RAD,
@@ -2874,7 +2879,7 @@ int main (void) {
                                  1.30774719967050/YAC_RAD,
                                 -0.76075226373764/YAC_RAD, intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_LAT_CIRCLE_EDGE,   1.20264093770234/YAC_RAD,
+    if (!utest_intersect(YAC_LAT_CIRCLE_EDGE,   1.20264093770234/YAC_RAD,
                                 -0.76085447079128/YAC_RAD,
                                  1.22718463030851/YAC_RAD,
                                 -0.76085447079128/YAC_RAD,
@@ -2889,11 +2894,11 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
-        generate_cell_deg((double[]){ 1.20264093770234/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 1.20264093770234/YAC_RAD,
                                       1.22718463030851/YAC_RAD,
                                       1.22718463030851/YAC_RAD,
                                       1.20264093770234/YAC_RAD},
@@ -2902,7 +2907,7 @@ int main (void) {
                                      -0.73631077818511/YAC_RAD,
                                      -0.73631077818511/YAC_RAD},
                           latlon_edges, 4),
-        generate_cell_deg((double[]){ 1.20552692320133/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 1.20552692320133/YAC_RAD,
                                       1.25663706143592/YAC_RAD,
                                       1.30774719967050/YAC_RAD},
                           (double[]){-0.76075226373764/YAC_RAD,
@@ -2910,13 +2915,13 @@ int main (void) {
                                      -0.76075226373763/YAC_RAD}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){1.20552692320133/YAC_RAD,
+        utest_generate_cell_deg((double[]){1.20552692320133/YAC_RAD,
                                      intersection_lon[0], intersection_lon[1]},
                           (double[]){-0.76075226373764/YAC_RAD,
                                      intersection_lat[0], intersection_lat[1]},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE}, 3),
-        generate_cell_deg((double[]){1.20552692320133/YAC_RAD,
+        utest_generate_cell_deg((double[]){1.20552692320133/YAC_RAD,
                                      intersection_lon[0],
                                      1.22718463030851/YAC_RAD,
                                      intersection_lon[1]},
@@ -2934,35 +2939,35 @@ int main (void) {
   TEST_START("example in which all coordinates are 0 (occurred in a test"
              " of Uwe due to erroneous input data)")
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
-        generate_cell_deg((double[]){0, 0, 0, 0},
+        utest_generate_cell_deg((double[]){0, 0, 0, 0},
                           (double[]){0, 0, 0, 0}, latlon_edges, 4),
-        generate_cell_deg((double[]){0, 0, 0},
+        utest_generate_cell_deg((double[]){0, 0, 0},
                           (double[]){0, 0, 0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
 
   TEST_START("example example take from ICON_toy");
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
-        generate_cell_deg((double[]){3.1415926372157803/YAC_RAD,
+        utest_generate_cell_deg((double[]){3.1415926372157803/YAC_RAD,
                                      0.9682712007396151/YAC_RAD,
                                      -1.8849555862661402/YAC_RAD},
                           (double[]){-1.5418135425481947/YAC_RAD,
                                      -1.5707963262077691/YAC_RAD,
                                      -1.5418135428532602/YAC_RAD},
                           gc_edges, 3),
-        generate_cell_deg((double[]){1.2517283229146832/YAC_RAD,
+        utest_generate_cell_deg((double[]){1.2517283229146832/YAC_RAD,
                                      1.2762720155208536/YAC_RAD,
                                      1.2762720155208536/YAC_RAD,
                                      1.2517283229146832/YAC_RAD},
@@ -2973,7 +2978,7 @@ int main (void) {
                           latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -2982,7 +2987,7 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0.9682712007396151/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0.9682712007396151/YAC_RAD,
                                 -1.5707963262077691/YAC_RAD,
                                  3.1415926372157803/YAC_RAD,
                                 -1.5418135425481947/YAC_RAD,
@@ -2992,7 +2997,7 @@ int main (void) {
                                 -1.5462526341887264/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.8849555862661402/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -1.8849555862661402/YAC_RAD,
                                  -1.5418135428532602/YAC_RAD,
                                   3.1415926372157803/YAC_RAD,
                                  -1.5418135425481947/YAC_RAD,
@@ -3008,17 +3013,17 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 3.1415926372157803/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 3.1415926372157803/YAC_RAD,
                                       0.9682712007396151/YAC_RAD,
                                      -1.8849555862661402/YAC_RAD},
                           (double[]){-1.5418135425481947/YAC_RAD,
                                      -1.5707963262077691/YAC_RAD,
                                      -1.5418135428532602/YAC_RAD}, gc_edges, 3),
-        generate_cell_deg((double[]){ 3.1170489609836229/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 3.1170489609836229/YAC_RAD,
                                       3.1415926535897931/YAC_RAD,
                                       3.1415926535897931/YAC_RAD,
                                       3.1170489609836229/YAC_RAD},
@@ -3029,7 +3034,7 @@ int main (void) {
                           latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 3.1415926535897931/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 3.1415926535897931/YAC_RAD,
                                       intersection_lon[0],
                                       3.1415926372157803/YAC_RAD,
                                       intersection_lon[1]},
@@ -3040,7 +3045,7 @@ int main (void) {
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,
                             YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 4),
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       2);
   }
@@ -3049,7 +3054,7 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.2564300972590368/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -1.2564300972590368/YAC_RAD,
                                   1.5418206553283160/YAC_RAD,
                                   1.2277260313871721/YAC_RAD,
                                   1.5707871564758291/YAC_RAD,
@@ -3059,7 +3064,7 @@ int main (void) {
                                   1.5707963267948966/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.2564300972590368/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -1.2564300972590368/YAC_RAD,
                                   1.5418206553283160/YAC_RAD,
                                   1.2277260313871721/YAC_RAD,
                                   1.5707871564758291/YAC_RAD,
@@ -3075,16 +3080,16 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-1.2564300972590368/YAC_RAD,
+        utest_generate_cell_deg((double[]){-1.2564300972590368/YAC_RAD,
                                       1.2277260313871721/YAC_RAD,
                                      -2.5134348157836111/YAC_RAD},
                           (double[]){ 1.5418206553283160/YAC_RAD,
                                       1.5707871564758291/YAC_RAD,
                                       1.5418209335124486/YAC_RAD}, gc_edges, 3),
-        generate_cell_deg((double[]){ 0.0000000000000000/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 0.0000000000000000/YAC_RAD,
                                       0.0245436926061703/YAC_RAD,
                                       0.0245436926061703/YAC_RAD,
                                       0.0000000000000000/YAC_RAD},
@@ -3095,7 +3100,7 @@ int main (void) {
                           latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0,intersection_lon[0],intersection_lon[1]},
+        utest_generate_cell_deg((double[]){0,intersection_lon[0],intersection_lon[1]},
                           (double[]){90.0,intersection_lat[0],
                                      intersection_lat[1]},
                           (enum yac_edge_type[]){
@@ -3108,7 +3113,7 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -2.1798479726998332/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -2.1798479726998332/YAC_RAD,
                                  -0.0311624518327736/YAC_RAD,
                                  -2.1991148570983681/YAC_RAD,
                                   0.0000000043633749/YAC_RAD,
@@ -3118,7 +3123,7 @@ int main (void) {
                                   0.0000000000000000/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -2.2190472361409284/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -2.2190472361409284/YAC_RAD,
                                  -0.0338654325037920/YAC_RAD,
                                  -2.1991148570983681/YAC_RAD,
                                   0.0000000043633749/YAC_RAD,
@@ -3134,18 +3139,18 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-2.1798479726998332/YAC_RAD,
+        utest_generate_cell_deg((double[]){-2.1798479726998332/YAC_RAD,
                                      -2.1991148570983681/YAC_RAD,
                                      -2.2190472361409284/YAC_RAD},
                           (double[]){-0.0311624518327736/YAC_RAD,
                                       0.0000000043633749/YAC_RAD,
                                      -0.0338654325037920/YAC_RAD},
                           gc_edges, 3),
-        generate_cell_deg((double[]){ 4.0742529726242633/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 4.0742529726242633/YAC_RAD,
                                       4.0987966652304335/YAC_RAD,
                                       4.0987966652304335/YAC_RAD,
                                       4.0742529726242633/YAC_RAD},
@@ -3156,7 +3161,7 @@ int main (void) {
                           latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-2.1991148570983681/YAC_RAD,
+        utest_generate_cell_deg((double[]){-2.1991148570983681/YAC_RAD,
                                      intersection_lon[0],
                                      intersection_lon[1]},
                           (double[]){0.0000000043633749/YAC_RAD,
@@ -3172,7 +3177,7 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 3.1415926521557882/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 3.1415926521557882/YAC_RAD,
                                 -0.9805860393425995/YAC_RAD,
                                  3.1415926520689506/YAC_RAD,
                                 -1.0172219678978514/YAC_RAD,
@@ -3182,7 +3187,7 @@ int main (void) {
                                 -1.0062913968529805/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 3.1415926521557882/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 3.1415926521557882/YAC_RAD,
                                 -0.9805860393425995/YAC_RAD,
                                  3.1415926520689506/YAC_RAD,
                                 -1.0172219678978514/YAC_RAD,
@@ -3198,17 +3203,17 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 3.1415926521557882/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 3.1415926521557882/YAC_RAD,
                                       3.1415926520689506/YAC_RAD,
                                      -3.0774466652769172/YAC_RAD},
                           (double[]){-0.9805860393425995/YAC_RAD,
                                      -1.0172219678978514/YAC_RAD,
                                      -0.9979427097227050/YAC_RAD}, gc_edges, 3),
-        generate_cell_deg((double[]){ 3.1170489609836229/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 3.1170489609836229/YAC_RAD,
                                       3.1415926535897931/YAC_RAD,
                                       3.1415926535897931/YAC_RAD,
                                       3.1170489609836229/YAC_RAD},
@@ -3219,7 +3224,7 @@ int main (void) {
                           latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 3.1415926535897931/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 3.1415926535897931/YAC_RAD,
                                       3.1415926535897931/YAC_RAD,
                                      intersection_lon[0],intersection_lon[1]},
                           (double[]){-0.9817477042468103/YAC_RAD,
@@ -3228,7 +3233,7 @@ int main (void) {
                                      -0.9817477042468103/YAC_RAD},
                           (enum yac_edge_type[]){
                             YAC_LON_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LAT_CIRCLE_EDGE}, 4),
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       2);
   }
@@ -3236,17 +3241,17 @@ int main (void) {
   TEST_START("example example take from ICON_toy");
   {
 
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 1.8849555814614660/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 1.8849555814614660/YAC_RAD,
                                       0.9682712007396151/YAC_RAD,
                                       3.1415926372157803/YAC_RAD},
                           (double[]){-1.5418135420482968/YAC_RAD,
                                      -1.5707963262077691/YAC_RAD,
                                      -1.5418135425481947/YAC_RAD}, gc_edges, 3),
-        generate_cell_deg((double[]){ 1.0799224746714915/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 1.0799224746714915/YAC_RAD,
                                       1.1044661672776617/YAC_RAD,
                                       1.1044661672776617/YAC_RAD,
                                       1.0799224746714915/YAC_RAD},
@@ -3257,7 +3262,7 @@ int main (void) {
                           latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -3265,17 +3270,17 @@ int main (void) {
   TEST_START("example example take from ICON_toy");
   {
 
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 3.1415926372157803/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 3.1415926372157803/YAC_RAD,
                                       0.9682712007396151/YAC_RAD,
                                      -1.8849555862661402/YAC_RAD},
                           (double[]){-1.5418135425481947/YAC_RAD,
                                      -1.5707963262077691/YAC_RAD,
                                      -1.5418135428532602/YAC_RAD}, gc_edges, 3),
-        generate_cell_deg((double[]){ 1.5707963267948966/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 1.5707963267948966/YAC_RAD,
                                       1.5953400194010670/YAC_RAD,
                                       1.5953400194010670/YAC_RAD,
                                       1.5707963267948966/YAC_RAD},
@@ -3286,7 +3291,7 @@ int main (void) {
                           latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -3295,7 +3300,7 @@ int main (void) {
   {
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 1.25664579522418/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 1.25664579522418/YAC_RAD,
                                  1.54180416508220/YAC_RAD,
                                  0.00031736492867/YAC_RAD,
                                  1.54181036404629/YAC_RAD,
@@ -3305,7 +3310,7 @@ int main (void) {
                                  1.54625263418873/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 1.25664579522418/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 1.25664579522418/YAC_RAD,
                                  1.54180416508220/YAC_RAD,
                                  0.00031736492867/YAC_RAD,
                                  1.54181036404629/YAC_RAD,
@@ -3321,17 +3326,17 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){1.25664579522418/YAC_RAD,
+        utest_generate_cell_deg((double[]){1.25664579522418/YAC_RAD,
                                      1.22772603138717/YAC_RAD,
                                      0.00031736492867/YAC_RAD},
                           (double[]){1.54180416508220/YAC_RAD,
                                      1.57078715647583/YAC_RAD,
                                      1.54181036404629/YAC_RAD}, gc_edges, 3),
-        generate_cell_deg((double[]){0.90811662642830/YAC_RAD,
+        utest_generate_cell_deg((double[]){0.90811662642830/YAC_RAD,
                                      0.93266031903447/YAC_RAD,
                                      0.93266031903447/YAC_RAD,
                                      0.90811662642830/YAC_RAD},
@@ -3342,7 +3347,7 @@ int main (void) {
                           latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.93266031903447/YAC_RAD,
+        utest_generate_cell_deg((double[]){0.93266031903447/YAC_RAD,
                                      intersection_lon[0],
                                      intersection_lon[1]},
                           (double[]){1.54625263418873/YAC_RAD,
@@ -3350,7 +3355,7 @@ int main (void) {
                                      intersection_lat[1]},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE,YAC_GREAT_CIRCLE_EDGE,YAC_LON_CIRCLE_EDGE}, 3),
-        generate_cell_deg((double[]){0.93266031903447/YAC_RAD,
+        utest_generate_cell_deg((double[]){0.93266031903447/YAC_RAD,
                                      0.90811662642830/YAC_RAD,
                                      intersection_lon[0],
                                      intersection_lon[1]},
@@ -3366,11 +3371,11 @@ int main (void) {
 
   TEST_START("example example take from ICON_toy");
   {
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 4.9999997254688875/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 4.9999997254688875/YAC_RAD,
                                       4.9999997254688875/YAC_RAD,
                                       5.0078539201557488/YAC_RAD,
                                       5.0078539201557488/YAC_RAD},
@@ -3379,7 +3384,7 @@ int main (void) {
                                      -1.2946797849754812/YAC_RAD,
                                      -1.2878469125666649/YAC_RAD},
                           gc_edges, 4),
-        generate_cell_deg((double[]){ 5.0069132916587327/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 5.0069132916587327/YAC_RAD,
                                       5.0130492148102759/YAC_RAD,
                                       5.0130492148102759/YAC_RAD,
                                       5.0069132916587327/YAC_RAD},
@@ -3390,7 +3395,7 @@ int main (void) {
                           latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 5.0069132916587327/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 5.0069132916587327/YAC_RAD,
                                       5.0078539201557488/YAC_RAD,
                                       5.0078539201557488/YAC_RAD,
                                       5.0069132916587327/YAC_RAD},
@@ -3410,7 +3415,7 @@ int main (void) {
 
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 2.5132741228718345/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 2.5132741228718345/YAC_RAD,
                                  1.5494144670074232/YAC_RAD,
                                  3.7699111843077517/YAC_RAD,
                                  1.5494144670074232/YAC_RAD,
@@ -3420,7 +3425,7 @@ int main (void) {
                                  1.5533430342749532/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 2.5132741228718345/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 2.5132741228718345/YAC_RAD,
                                  1.5494144670074232/YAC_RAD,
                                  3.7699111843077517/YAC_RAD,
                                  1.5494144670074232/YAC_RAD,
@@ -3436,11 +3441,11 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){3.2637657012293961/YAC_RAD,
+        utest_generate_cell_deg((double[]){3.2637657012293961/YAC_RAD,
                                      3.2812189937493392/YAC_RAD,
                                      3.2812189937493392/YAC_RAD,
                                      3.2637657012293961/YAC_RAD},
@@ -3449,7 +3454,7 @@ int main (void) {
                                      1.5533430342749532/YAC_RAD,
                                      1.5533430342749532/YAC_RAD},
                           latlon_edges, 4),
-        generate_cell_deg((double[]){1.2566370614359175/YAC_RAD,
+        utest_generate_cell_deg((double[]){1.2566370614359175/YAC_RAD,
                                      2.5132741228718345/YAC_RAD,
                                      3.7699111843077517/YAC_RAD,
                                      5.0265482457436690/YAC_RAD,
@@ -3464,7 +3469,7 @@ int main (void) {
                           gc_edges, 6)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){intersection_lon[0],
+        utest_generate_cell_deg((double[]){intersection_lon[0],
                                      3.2812189937493392/YAC_RAD,
                                      3.2812189937493392/YAC_RAD},
                           (double[]){1.5533430342749532/YAC_RAD,
@@ -3480,18 +3485,18 @@ int main (void) {
   TEST_START("example provided by Rene");
   {
 
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 1.8849563731522099/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 1.8849563731522099/YAC_RAD,
                                       1.8465416851483734/YAC_RAD,
                                       1.8661276404324745/YAC_RAD},
                           (double[]){-0.4124872765902973/YAC_RAD,
                                      -0.4149531265147232/YAC_RAD,
                                      -0.4401304121445256/YAC_RAD},
                           gc_edges, 3),
-        generate_cell_deg((double[]){ 1.8443992887189797/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 1.8443992887189797/YAC_RAD,
                                       1.8849555921538759/YAC_RAD,
                                       1.9255118955887724/YAC_RAD},
                           (double[]){-0.4121554426487201/YAC_RAD,
@@ -3500,7 +3505,7 @@ int main (void) {
                           gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 1.8849563731522099/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 1.8849563731522099/YAC_RAD,
                                       1.8465416851483734/YAC_RAD,
                                       1.8661276404324745/YAC_RAD},
                           (double[]){-0.4124872765902973/YAC_RAD,
@@ -3514,7 +3519,7 @@ int main (void) {
   {
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.9037843097448526/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -1.9037843097448526/YAC_RAD,
                                  -0.4401294427665800/YAC_RAD,
                                  -1.8849555925510342/YAC_RAD,
                                  -0.4636476094897370/YAC_RAD,
@@ -3528,18 +3533,18 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-1.9037843097448526/YAC_RAD,
+        utest_generate_cell_deg((double[]){-1.9037843097448526/YAC_RAD,
                                      -1.8849555925510342/YAC_RAD,
                                      -1.8661268754099334/YAC_RAD},
                           (double[]){-0.4401294427665800/YAC_RAD,
                                      -0.4636476094897370/YAC_RAD,
                                      -0.4401294427950335/YAC_RAD},
                           gc_edges, 3),
-        generate_cell_deg((double[]){-1.8849555921538759/YAC_RAD,
+        utest_generate_cell_deg((double[]){-1.8849555921538759/YAC_RAD,
                                      -1.8849555921538759/YAC_RAD,
                                      -1.9528559331227824/YAC_RAD},
                           (double[]){-0.5268929705698896/YAC_RAD,
@@ -3548,13 +3553,13 @@ int main (void) {
                           gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-1.8849555921538759/YAC_RAD,
+        utest_generate_cell_deg((double[]){-1.8849555921538759/YAC_RAD,
                                      -1.8849555921538759/YAC_RAD,
                                      intersection_lon},
                           (double[]){-0.4636476094897370/YAC_RAD,
                                      -0.4636476090008059/YAC_RAD,
                                      intersection_lat}, gc_edges, 3),
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       2);
   }
@@ -3564,7 +3569,7 @@ int main (void) {
 
     double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.2566370614359172/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -1.2566370614359172/YAC_RAD,
                                  -0.5535743588970451/YAC_RAD,
                                  -1.1715639552378114/YAC_RAD,
                                  -0.5519553785110131/YAC_RAD,
@@ -3574,7 +3579,7 @@ int main (void) {
                                  -0.5882204740702072/YAC_RAD,
                    intersection[0]))
       return EXIT_FAILURE;
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -1.2566370614359172/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -1.2566370614359172/YAC_RAD,
                                  -0.5535743588970451/YAC_RAD,
                                  -1.1715639552378114/YAC_RAD,
                                  -0.5519553785110131/YAC_RAD,
@@ -3590,18 +3595,18 @@ int main (void) {
       intersection_lat[i] /= YAC_RAD;
     }
 
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-1.2346024154180213/YAC_RAD,
+        utest_generate_cell_deg((double[]){-1.2346024154180213/YAC_RAD,
                                      -1.2566370573287293/YAC_RAD,
                                      -1.2786717012447690/YAC_RAD},
                           (double[]){-0.5882204740702072/YAC_RAD,
                                      -0.5535743562505872/YAC_RAD,
                                      -0.5882204751704803/YAC_RAD},
                           gc_edges, 3),
-        generate_cell_deg((double[]){-1.2156135107669752/YAC_RAD,
+        utest_generate_cell_deg((double[]){-1.2156135107669752/YAC_RAD,
                                      -1.2566370614359172/YAC_RAD,
                                      -1.1715639552378114/YAC_RAD},
                           (double[]){-0.4835340719879115/YAC_RAD,
@@ -3610,8 +3615,8 @@ int main (void) {
                           gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0),
-        generate_cell_deg((double[]){-1.2566370573287293/YAC_RAD,
+        utest_generate_cell_deg(NULL, NULL, NULL, 0),
+        utest_generate_cell_deg((double[]){-1.2566370573287293/YAC_RAD,
                                      intersection_lon[0],
                                      intersection_lon[1]},
                           (double[]){-0.5535743562505872/YAC_RAD,
@@ -3624,18 +3629,18 @@ int main (void) {
   TEST_GROUP_START();
   TEST_START("handling of 'triangle' in which all corners on on a gc");
   {
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0, 1, 2},
+        utest_generate_cell_deg((double[]){0, 1, 2},
                           (double[]){0, 0, 0}, gc_edges, 3),
-        generate_cell_deg((double[]){0, 1, 2},
+        utest_generate_cell_deg((double[]){0, 1, 2},
                           (double[]){0, 0, 0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0),
-        generate_cell_deg((double[]){0, 1, 2},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0),
+        utest_generate_cell_deg((double[]){0, 1, 2},
                           (double[]){0, 0, 0}, gc_edges, 3)},
       // number of reference cells
       2);
@@ -3643,18 +3648,18 @@ int main (void) {
 
   TEST_START("handling of 'triangle' in which all corners on on a gc");
   {
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0, 1, 1},
+        utest_generate_cell_deg((double[]){0, 1, 1},
                           (double[]){0, 0, 1}, gc_edges, 3),
-        generate_cell_deg((double[]){0, 1, 2},
+        utest_generate_cell_deg((double[]){0, 1, 2},
                           (double[]){0, 0, 0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0),
-        generate_cell_deg((double[]){0, 1, 2},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0),
+        utest_generate_cell_deg((double[]){0, 1, 2},
                           (double[]){0, 0, 0}, gc_edges, 3)},
       // number of reference cells
       2);
@@ -3663,11 +3668,11 @@ int main (void) {
   TEST_START("");
   {
 
-    utest_test_clipping(
+    utest_clipping(
 
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 1.5462526341887264/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 1.5462526341887264/YAC_RAD,
                                       1.5707963267948966/YAC_RAD,
                                       1.5707963267948966/YAC_RAD,
                                       1.5462526341887264/YAC_RAD},
@@ -3676,7 +3681,7 @@ int main (void) {
                                      -1.5462526341887264/YAC_RAD,
                                      -1.5462526341887264/YAC_RAD},
                           latlon_edges, 4),
-        generate_cell_deg((double[]){ 1.5707963267948966/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 1.5707963267948966/YAC_RAD,
                                       1.5707963267948966/YAC_RAD,
                                       1.2491662739534428/YAC_RAD,
                                       1.1072089649419674/YAC_RAD},
@@ -3687,7 +3692,7 @@ int main (void) {
                           gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -3697,7 +3702,7 @@ int main (void) {
 
     double intersection[3], intersection_lon, intersection_lat;
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0/YAC_RAD,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0/YAC_RAD,
                                 -1.5339807878856395/YAC_RAD,
                                  0.32163005284145374/YAC_RAD,
                                 -1.5319928455462422/YAC_RAD,
@@ -3711,10 +3716,10 @@ int main (void) {
     intersection_lon /= YAC_RAD;
     intersection_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 0/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 0/YAC_RAD,
                                       0.024543692606170259/YAC_RAD,
                                       0.024543692606170259/YAC_RAD,
                                       0/YAC_RAD},
@@ -3723,7 +3728,7 @@ int main (void) {
                                      -1.5217089415825564/YAC_RAD,
                                      -1.5217089415825564/YAC_RAD},
                           latlon_edges, 4),
-        generate_cell_deg((double[]){ 0/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 0/YAC_RAD,
                                       0.32163005284145374/YAC_RAD,
                                       0.24480144176769322/YAC_RAD,
                                       0/YAC_RAD},
@@ -3734,7 +3739,7 @@ int main (void) {
                           gc_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){ 0/YAC_RAD,
+        utest_generate_cell_deg((double[]){ 0/YAC_RAD,
                                       0.024543692606170259/YAC_RAD,
                                       0.024543692606170259/YAC_RAD,
                                       0/YAC_RAD},
@@ -3767,21 +3772,21 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-5.0, 5.0, 0.0},
+        utest_generate_cell_deg((double[]){-5.0, 5.0, 0.0},
                           (double[]){85.0, 85.0, 90.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE}, 3),
-        generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
+        utest_generate_cell_deg((double[]){  0.0,60.0,120.0,180.0,240.0,300.0},
                           (double[]){ 84.0,84.0,84.0,84.0,84.0,84.0},
                           (enum yac_edge_type[]){
                             YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
                             YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}, 6)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-5.0, 5.0, 0.0},
+        utest_generate_cell_deg((double[]){-5.0, 5.0, 0.0},
                           (double[]){85.0, 85.0, 90.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE}, 3)},
@@ -3811,16 +3816,16 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
+        utest_generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
                           (double[]){-1.0,-1.0, 1.0, 1.0}, latlon_edges, 4),
-        generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
+        utest_generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
                           (double[]){-0.5,-0.5, 0.5, 0.5}, latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
+        utest_generate_cell_deg((double[]){-1.0, 1.0, 1.0,-1.0},
                           (double[]){-0.5,-0.5, 0.5, 0.5}, latlon_edges, 4)},
       // number of reference cells
       1);
@@ -3850,24 +3855,24 @@ int main (void) {
   {
     double touch_point[3], touch_lon, touch_lat;
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -10.0, 80.0, 10.0, 80.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -10.0, 80.0, 10.0, 80.0,
                    YAC_LON_CIRCLE_EDGE, 0.0, 70.0, 0.0, 90.0, touch_point))
       return EXIT_FAILURE;
     XYZtoLL(touch_point, &touch_lon, &touch_lat);
     touch_lon /= YAC_RAD;
     touch_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
-        generate_cell_deg((double[]){-10.0, 10.0, 10.0, -10.0},
+        utest_generate_cell_deg((double[]){-10.0, 10.0, 10.0, -10.0},
                           (double[]){touch_lat, touch_lat, 90.0, 90.0},
                           latlon_edges, 4),
-        generate_cell_deg((double[]){0.0, 10.0, -10.0},
+        utest_generate_cell_deg((double[]){0.0, 10.0, -10.0},
                           (double[]){0.0, 80.0, 80.0}, gc_edges, 3)},
       // reference cells
-      (struct yac_grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
+      (struct yac_grid_cell[]){utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -3896,27 +3901,27 @@ int main (void) {
   {
     double touch_point[3], touch_lon, touch_lat;
 
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -10.0, 80.0, 10.0, 80.0,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -10.0, 80.0, 10.0, 80.0,
                    YAC_LON_CIRCLE_EDGE, 0.0, 70.0, 0.0, 90.0, touch_point))
       return EXIT_FAILURE;
     XYZtoLL(touch_point, &touch_lon, &touch_lat);
     touch_lon /= YAC_RAD;
     touch_lat /= YAC_RAD;
 
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
-        generate_cell_deg((double[]){-15.0, 15.0, 15.0, -15.0},
+        utest_generate_cell_deg((double[]){-15.0, 15.0, 15.0, -15.0},
                           (double[]){60.0, 60.0, touch_lat, touch_lat},
                           latlon_edges, 4),
-        generate_cell_deg((double[]){0.0, 10.0, -10.0},
+        utest_generate_cell_deg((double[]){0.0, 10.0, -10.0},
                           (double[]){70.0, 80.0, 80.0}, gc_edges, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){0.0, 10.0, -10.0},
+        utest_generate_cell_deg((double[]){0.0, 10.0, -10.0},
                           (double[]){70.0, 80.0, 80.0}, gc_edges, 3),
-        generate_cell_deg((double[]){0.0, 10.0, 0.0, -10.0},
+        utest_generate_cell_deg((double[]){0.0, 10.0, 0.0, -10.0},
                           (double[]){70.0, 80.0, touch_lat, 80.0}, gc_edges, 4)},
       // number of reference cells
       2);
@@ -3934,16 +3939,16 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
-        generate_cell_deg((double[]){0.0, 1.0, 1.0, 0.0},
+        utest_generate_cell_deg((double[]){0.0, 1.0, 1.0, 0.0},
                           (double[]){0.0, 0.0, 1.0, 1.0},
                           latlon_edges, 4),
-        generate_cell_deg((double[]){0.0}, (double[]){0.0}, gc_edges, 1)},
+        utest_generate_cell_deg((double[]){0.0}, (double[]){0.0}, gc_edges, 1)},
       // reference cells
-      (struct yac_grid_cell[]){generate_cell_deg(NULL, NULL, NULL, 0)},
+      (struct yac_grid_cell[]){utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -3967,29 +3972,29 @@ int main (void) {
   */
 
   {
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
-        generate_cell_deg((double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
+        utest_generate_cell_deg((double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
                           (double[]){2.0,0.5,0.0,-0.5,-2.0,-0.5,0.0,0.5},
                           gc_edges, 8),
-        generate_cell_deg((double[]){-0.4,0.4,0.4,-0.4},
+        utest_generate_cell_deg((double[]){-0.4,0.4,0.4,-0.4},
                           (double[]){0.4,0.4,-0.4,-0.4}, latlon_edges, 4)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg((double[]){-0.4,0.4,0.4,-0.4},
+        utest_generate_cell_deg((double[]){-0.4,0.4,0.4,-0.4},
                           (double[]){0.4,0.4,-0.4,-0.4}, latlon_edges, 4)},
       // number of reference cells
       1);
   }
 
   { // example from the CDO
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
-        generate_cell_3d(
+        utest_generate_cell_3d(
           (yac_coordinate_pointer)
             (double[4][3])
               {{-0.25877962570833368, 0.0045170151688387894, -0.9659258262890682},
@@ -3997,7 +4002,7 @@ int main (void) {
                {-0.27563735581699916, 3.3755840552672809e-17, -0.96126169593831889},
                {-0.27559537491262875, 0.004810535163016382, -0.96126169593831889}},
           latlon_edges, 4),
-        generate_cell_3d(
+        utest_generate_cell_3d(
           (yac_coordinate_pointer)
             (double[3][3])
               {{0.26672229713350176, 7.0351165064716449e-15, -0.96377342576553127},
@@ -4007,7 +4012,7 @@ int main (void) {
 
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -4015,18 +4020,18 @@ int main (void) {
   { // example from the ICON -> HEALPIX coupling
     // (HEALPIX using multiple vertices per edge)
     // an edge of one cell is on the plane of an edge of the other cell
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
-        generate_cell_3d(
+        utest_generate_cell_3d(
           (yac_coordinate_pointer)
             (double[3][3])
               {{2.696547328754725914e-01,4.443826381960052641e-01, -8.542894099237189343e-01},
                {2.688564204809740787e-01,4.437764761162059091e-01, -8.548559319628309394e-01},
                {2.699802844797243861e-01,4.433103539234195534e-01, -8.547435732993490243e-01}},
           gc_edges, 3),
-        generate_cell_3d(
+        utest_generate_cell_3d(
           (yac_coordinate_pointer)
             (double[3][3])
               {{2.697116319678348195e-01, 4.415099038379987628e-01, -8.557596861235099439e-01},
@@ -4036,7 +4041,7 @@ int main (void) {
 
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -4055,21 +4060,21 @@ int main (void) {
 
   {
     // the other cell is a lon-lat cell
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
-        generate_cell_deg((double[]){0.0, 10.0, 10.0, 0.0},
+        utest_generate_cell_deg((double[]){0.0, 10.0, 10.0, 0.0},
                           (double[]){40.0, 40.0, 50.0, 50.0},
                           latlon_edges, 4),
-        generate_cell_deg((double[]){0.0, 30.0, 60.0},
+        utest_generate_cell_deg((double[]){0.0, 30.0, 60.0},
                           (double[]){45.0, 45.0, 45.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE}, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -4078,21 +4083,21 @@ int main (void) {
     // the other cell only has great circle edges
     // (in this case the clipping of the two cells is being switched, because
     //  the degenerated cell is a YAC_LAT_CELL)
-    utest_test_clipping(
+    utest_clipping(
       // input cells
 
       (struct yac_grid_cell[2]){
-        generate_cell_deg((double[]){0.0, 10.0, 10.0, 0.0},
+        utest_generate_cell_deg((double[]){0.0, 10.0, 10.0, 0.0},
                           (double[]){40.0, 40.0, 50.0, 50.0},
                           gc_edges, 4),
-        generate_cell_deg((double[]){0.0, 30.0, 60.0},
+        utest_generate_cell_deg((double[]){0.0, 30.0, 60.0},
                           (double[]){45.0, 45.0, 45.0},
                           (enum yac_edge_type[]){
                             YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
                             YAC_LAT_CIRCLE_EDGE}, 3)},
       // reference cells
       (struct yac_grid_cell[]){
-        generate_cell_deg(NULL, NULL, NULL, 0)},
+        utest_generate_cell_deg(NULL, NULL, NULL, 0)},
       // number of reference cells
       1);
   }
@@ -4127,19 +4132,19 @@ int main (void) {
 
       double lat_offset = lat_offset_factor[i] * yac_angle_tol / YAC_RAD;
 
-      utest_test_clipping(
+      utest_clipping(
         // input cells
 
         (struct yac_grid_cell[2]){
-          generate_cell_deg((double[]){10.0, 0.0, -10.0},
+          utest_generate_cell_deg((double[]){10.0, 0.0, -10.0},
                             (double[]){-lat_offset, 2.0, lat_offset},
                             gc_edges, 3),
-          generate_cell_deg((double[]){-20.0, 20.0, 20.0, -20.0},
+          utest_generate_cell_deg((double[]){-20.0, 20.0, 20.0, -20.0},
                             (double[]){0.0, 0.0, 4.0, 4.0}, gc_edges, 4)},
 
         // reference cells
         (struct yac_grid_cell[]){
-          generate_cell_deg((double[]){10.0, 0.0, -10.0},
+          utest_generate_cell_deg((double[]){10.0, 0.0, -10.0},
                             (double[]){0.0, 2.0, 0.0}, gc_edges, 3)},
         // number of reference cells
         1);
@@ -4300,7 +4305,7 @@ static int utest_compare_cells(struct yac_grid_cell a, struct yac_grid_cell b) {
   return 1;
 }
 
-static void utest_test_clipping(struct yac_grid_cell cells[2],
+static void utest_clipping(struct yac_grid_cell cells[2],
                           struct yac_grid_cell * ref_cells,
                           unsigned num_ref_cells) {
 

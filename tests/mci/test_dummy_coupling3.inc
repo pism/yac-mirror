@@ -157,24 +157,24 @@
   LOGICAL :: file_exists
 
   INTERFACE
-    SUBROUTINE C_UNLINK ( path ) BIND ( c, name='unlink' )
+    SUBROUTINE UTEST_C_UNLINK ( path ) BIND ( c, name='unlink' )
       USE, INTRINSIC :: iso_c_binding, only : c_char
       CHARACTER(KIND=c_char), DIMENSION(*) :: path
-    END SUBROUTINE C_UNLINK
+    END SUBROUTINE UTEST_C_UNLINK
   END INTERFACE
 
   ! ===================================================================
 
-  CALL start_test('dummy_coupling3')
+  CALL utest_start_test('dummy_coupling3')
   CALL MPI_Init(ierror)
-  CALL test_yaxt_init()
+  CALL utest_yaxt_init()
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, global_rank, ierror)
   CALL MPI_Comm_size(MPI_COMM_WORLD, global_size, ierror)
 
   IF (global_size /= 10) THEN
     WRITE ( * , * ) "Wrong number of processes (should be 10)"
-    CALL error_exit
+    CALL utest_error_exit
   ENDIF
 
   ! ranks 8 and 9 do not initialise YAC, but still need to call the
@@ -182,10 +182,10 @@
   IF (global_rank > 7) THEN
 
     CALL yac_finit_dummy()
-    CALL test_yaxt_finalize()
+    CALL utest_yaxt_finalize()
     CALL MPI_Finalize(ierror)
-    CALL stop_test
-    CALL exit_tests
+    CALL utest_stop_test
+    CALL utest_exit_tests
     STOP
   END IF
 
@@ -243,19 +243,19 @@
       SELECT CASE (local_comp_names(comp_idx)(6:6))
 
       CASE ("a")
-        CALL generate_icon_grid_data ( default_comp_comms(comp_idx), &
+        CALL utest_generate_icon_grid_data ( default_comp_comms(comp_idx), &
                                        comp_grid_data(comp_idx),     &
                                        icon_grid_dir )
       CASE ("b")
-        CALL generate_cube_grid_data ( default_comp_comms(comp_idx), &
+        CALL utest_generate_cube_grid_data ( default_comp_comms(comp_idx), &
                                        comp_grid_data(comp_idx) )
       CASE ("c")
-        CALL generate_mpiom_grid_data ( default_comp_comms(comp_idx), &
+        CALL utest_generate_mpiom_grid_data ( default_comp_comms(comp_idx), &
                                         comp_grid_data(comp_idx),     &
                                         mpiom_grid_dir )
       CASE DEFAULT
         WRITE ( * , * ) ' Unknown component!'
-        CALL error_exit ()
+        CALL utest_error_exit ()
 
       END SELECT
 
@@ -349,7 +349,7 @@
 
     DO comp_idx = 1, num_local_comps
       yac_intra_infos(comp_idx) =        &
-           setup_intra_comp_yac (        &
+           utest_setup_intra_comp_yac (        &
            default_comp_comms(comp_idx), &
            local_comp_names(comp_idx),   &
            cell_point_ids(comp_idx),     &
@@ -360,7 +360,7 @@
     ! register in and out fields
 
     DO comp_idx = 1, num_local_comps
-      CALL def_default_fields (              &
+      CALL utest_def_default_fields (              &
            default_comp_ids(comp_idx),       &
            local_comp_names(comp_idx),       &
            cell_point_ids(comp_idx),         &
@@ -383,7 +383,7 @@
   IF (global_rank == 0) THEN
     INQUIRE(FILE="coupling_test3_default_enddef" // TEST_SUFFIX // ".yaml", EXIST=file_exists)
     CALL test(file_exists)
-    CALL C_UNLINK("coupling_test3_default_enddef" // TEST_SUFFIX // ".yaml" // c_null_char)
+    CALL UTEST_C_UNLINK("coupling_test3_default_enddef" // TEST_SUFFIX // ".yaml" // c_null_char)
   END IF
 
   ! setup YAC instances that only couple all component combinations
@@ -411,7 +411,7 @@
         nbr_cells = (/ comp_grid_data(1)%nbr_cells, comp_grid_data(2)%nbr_cells /)
 
         yac_comp_pair_infos(k) =                  &
-           setup_comp_pair_yac ( comp_pair_names, &
+           utest_setup_comp_pair_yac ( comp_pair_names, &
                                  cell_point_ids,  &
                                  nbr_cells,       &
                                  local_comp_idx,  &
@@ -448,7 +448,7 @@
       DO i = 1, comp_grid_data(comp_idx)%nbr_cells
         IF ( comp_grid_data(comp_idx)%cell_core_mask(i) == 1 ) THEN
           out_field(comp_idx)%data(i,:,:) = &
-            test_harmonic(comp_grid_data(comp_idx)%x_cells(i), &
+            utest_harmonic(comp_grid_data(comp_idx)%x_cells(i), &
                           comp_grid_data(comp_idx)%y_cells(i))
         ELSE
           out_field(comp_idx)%data(i,:,:) = DUMMY_VALUE
@@ -522,7 +522,7 @@
     DO comp_idx = 1, num_local_comps
       DEALLOCATE(out_field(comp_idx)%data)
       DEALLOCATE(in_field(comp_idx)%data)
-      CALL grid_data_free ( comp_grid_data(comp_idx) )
+      CALL utest_grid_data_free ( comp_grid_data(comp_idx) )
     END DO
 
     ! do some exchanges between within the component pair YAC instances
@@ -624,20 +624,20 @@
 
   CALL yac_ffinalize ()
 
-  CALL test_yaxt_finalize()
+  CALL utest_yaxt_finalize()
   CALL MPI_Finalize (ierror)
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 CONTAINS
 
-  FUNCTION test_harmonic ( lon, lat )
+  FUNCTION utest_harmonic ( lon, lat )
     real(wp) :: lon, lat
-    real(wp) :: test_harmonic
-    test_harmonic = 2.0 + ((sin(2.0 * lat))**16.0  * cos(16.0 * lon))
-  END FUNCTION test_harmonic
+    real(wp) :: utest_harmonic
+    utest_harmonic = 2.0 + ((sin(2.0 * lat))**16.0  * cos(16.0 * lon))
+  END FUNCTION utest_harmonic
 
-  FUNCTION setup_intra_comp_yac ( comp_comm,         &
+  FUNCTION utest_setup_intra_comp_yac ( comp_comm,         &
                                   comp_name,         &
                                   base_point_id,     &
                                   regional_point_id, &
@@ -741,7 +741,7 @@ CONTAINS
   IF (comp_rank == 0) THEN
     INQUIRE(FILE=yaml_filename_sync, EXIST=file_exists)
     CALL test(file_exists)
-    CALL C_UNLINK(TRIM(yaml_filename_sync) // c_null_char)
+    CALL UTEST_C_UNLINK(TRIM(yaml_filename_sync) // c_null_char)
   END IF
 
   CALL test(yac_fget_start_datetime(yac_id) == '1800-01-01T00:00:00.000')
@@ -759,7 +759,7 @@ CONTAINS
   IF (comp_rank == 0) THEN
     INQUIRE(FILE=json_filename_enddef, EXIST=file_exists)
     CALL test(file_exists)
-    CALL C_UNLINK(TRIM(json_filename_enddef) // c_null_char)
+    CALL UTEST_C_UNLINK(TRIM(json_filename_enddef) // c_null_char)
   END IF
 
   yac_intra_info%yac_id       = yac_id
@@ -772,11 +772,11 @@ CONTAINS
   temp_collection_size = yac_fget_collection_size_from_field_id(field_ids(1))
   CALL test(temp_collection_size == collection_size)
 
-END FUNCTION setup_intra_comp_yac
+END FUNCTION utest_setup_intra_comp_yac
 
 ! ----------------------------------------------------------
 
-FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
+FUNCTION utest_setup_comp_pair_yac ( comp_pair_names,    &
                                point_ids,          &
                                nbr_cells,          &
                                local_comp_indices, &
@@ -911,7 +911,7 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
 
         CASE DEFAULT
           WRITE ( * , * ) "invalid role"
-          CALL error_exit ()
+          CALL utest_error_exit ()
 
         END SELECT
 
@@ -919,17 +919,17 @@ FUNCTION setup_comp_pair_yac ( comp_pair_names,    &
 
       IF ( roles(1) == roles (2) ) THEN
         WRITE ( * , * ) "roles should not match"
-        CALL error_exit ()
+        CALL utest_error_exit ()
       END IF
 
     END IF
 
   END DO
 
-END FUNCTION setup_comp_pair_yac
+END FUNCTION utest_setup_comp_pair_yac
 ! ----------------------------------------------------------
 
-SUBROUTINE def_default_fields ( comp_id,       &
+SUBROUTINE utest_def_default_fields ( comp_id,       &
                                 comp_name,     &
                                 cell_point_id, &
                                 in_field_ids,  &
@@ -981,11 +981,11 @@ SUBROUTINE def_default_fields ( comp_id,       &
 
   END DO
 
-END SUBROUTINE def_default_fields
+END SUBROUTINE utest_def_default_fields
 
 ! ----------------------------------------------------------
 
-SUBROUTINE error_exit ()
+SUBROUTINE utest_error_exit ()
 
   USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
   USE utest
@@ -995,15 +995,15 @@ SUBROUTINE error_exit ()
   INTEGER :: ierror
 
   CALL test ( .FALSE. )
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
   CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
 
-END SUBROUTINE error_exit
+END SUBROUTINE utest_error_exit
 
 ! ----------------------------------------------------------
 
-SUBROUTINE grid_data_free ( grid )
+SUBROUTINE utest_grid_data_free ( grid )
 
   USE iso_c_binding, ONLY : c_loc
 
@@ -1013,40 +1013,40 @@ SUBROUTINE grid_data_free ( grid )
 
   INTERFACE
 
-    SUBROUTINE C_FREE ( ptr ) BIND ( c, name='free' )
+    SUBROUTINE utest_C_FREE ( ptr ) BIND ( c, name='free' )
 
       USE, INTRINSIC :: iso_c_binding, only : c_ptr
 
       TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
 
-    END SUBROUTINE C_FREE
+    END SUBROUTINE utest_C_FREE
 
   END INTERFACE
 
   IF (ASSOCIATED(grid%num_vertices_per_cell)) &
-    CALL C_FREE(c_loc(grid%num_vertices_per_cell(1)))
+    CALL utest_C_FREE(c_loc(grid%num_vertices_per_cell(1)))
   IF (ASSOCIATED(grid%cell_to_vertex)) &
-    CALL C_FREE(c_loc(grid%cell_to_vertex(1)))
+    CALL utest_C_FREE(c_loc(grid%cell_to_vertex(1)))
   IF (ALLOCATED(grid%x_vertices)) DEALLOCATE(grid%x_vertices)
   IF (ALLOCATED(grid%y_vertices)) DEALLOCATE(grid%y_vertices)
   IF (ALLOCATED(grid%x_cells)) DEALLOCATE(grid%x_cells)
   IF (ALLOCATED(grid%y_cells)) DEALLOCATE(grid%y_cells)
   IF (ASSOCIATED(grid%cell_mask)) &
-    CALL C_FREE(c_loc(grid%cell_mask(1)))
+    CALL utest_C_FREE(c_loc(grid%cell_mask(1)))
   IF (ASSOCIATED(grid%global_cell_id)) &
-    CALL C_FREE(c_loc(grid%global_cell_id(1)))
+    CALL utest_C_FREE(c_loc(grid%global_cell_id(1)))
   IF (ASSOCIATED(grid%cell_core_mask)) &
-    CALL C_FREE(c_loc(grid%cell_core_mask(1)))
+    CALL utest_C_FREE(c_loc(grid%cell_core_mask(1)))
   IF (ASSOCIATED(grid%global_corner_id)) &
-    CALL C_FREE(c_loc(grid%global_corner_id(1)))
+    CALL utest_C_FREE(c_loc(grid%global_corner_id(1)))
   IF (ASSOCIATED(grid%corner_core_mask)) &
-    CALL C_FREE(c_loc(grid%corner_core_mask(1)))
+    CALL utest_C_FREE(c_loc(grid%corner_core_mask(1)))
 
-END SUBROUTINE grid_data_free
+END SUBROUTINE utest_grid_data_free
 
 ! ----------------------------------------------------------
 
-SUBROUTINE generate_icon_grid_data ( comm, grid, grid_dir )
+SUBROUTINE utest_generate_icon_grid_data ( comm, grid, grid_dir )
 
   USE mpi
   USE iso_c_binding, ONLY : c_loc
@@ -1067,13 +1067,13 @@ SUBROUTINE generate_icon_grid_data ( comm, grid, grid_dir )
 
   INTERFACE
 
-    SUBROUTINE C_FREE ( ptr ) BIND ( c, name='free' )
+    SUBROUTINE utest_C_FREE ( ptr ) BIND ( c, name='free' )
 
       USE, INTRINSIC :: iso_c_binding, only : c_ptr
 
       TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
 
-    END SUBROUTINE C_FREE
+    END SUBROUTINE utest_C_FREE
 
   END INTERFACE
 
@@ -1082,7 +1082,7 @@ SUBROUTINE generate_icon_grid_data ( comm, grid, grid_dir )
 
   grid%name = "icon_grid";
 
-  CALL yac_read_part_icon_grid_information (         &
+  CALL utest_read_part_icon_grid_information (         &
     TRIM(grid_dir) // "icon_grid_R02B01.nc",  &
     grid%nbr_vertices, grid%nbr_cells,               &
     grid%num_vertices_per_cell, grid%cell_to_vertex, &
@@ -1094,22 +1094,22 @@ SUBROUTINE generate_icon_grid_data ( comm, grid, grid_dir )
   IF (ASSOCIATED(x_vertices)) THEN
     ALLOCATE(grid%x_vertices(SIZE(x_vertices)))
     grid%x_vertices = REAL(x_vertices, kind=wp)
-    CALL C_FREE(c_loc(x_vertices(1)))
+    CALL utest_C_FREE(c_loc(x_vertices(1)))
   END IF
   IF (ASSOCIATED(y_vertices)) THEN
     ALLOCATE(grid%y_vertices(SIZE(y_vertices)))
     grid%y_vertices = REAL(y_vertices, kind=wp)
-    CALL C_FREE(c_loc(y_vertices(1)))
+    CALL utest_C_FREE(c_loc(y_vertices(1)))
   END IF
   IF (ASSOCIATED(x_cells)) THEN
     ALLOCATE(grid%x_cells(SIZE(x_cells)))
     grid%x_cells = REAL(x_cells, kind=wp)
-    CALL C_FREE(c_loc(x_cells(1)))
+    CALL utest_C_FREE(c_loc(x_cells(1)))
   END IF
   IF (ASSOCIATED(y_cells)) THEN
     ALLOCATE(grid%y_cells(SIZE(y_cells)))
     grid%y_cells = REAL(y_cells, kind=wp)
-    CALL C_FREE(c_loc(y_cells(1)))
+    CALL utest_C_FREE(c_loc(y_cells(1)))
   END IF
 
   DO i = 1, grid%nbr_cells
@@ -1118,9 +1118,9 @@ SUBROUTINE generate_icon_grid_data ( comm, grid, grid_dir )
      END IF
   END DO
 
-END SUBROUTINE generate_icon_grid_data
+END SUBROUTINE utest_generate_icon_grid_data
 
-SUBROUTINE yac_read_part_icon_grid_information ( grid_file,          &
+SUBROUTINE utest_read_part_icon_grid_information ( grid_file,          &
                                               nbr_vertices,          &
                                               nbr_cells,             &
                                               num_vertices_per_cell, &
@@ -1143,7 +1143,7 @@ SUBROUTINE yac_read_part_icon_grid_information ( grid_file,          &
 
   INTERFACE
 
-    SUBROUTINE yac_read_part_icon_grid_information_c ( grid_file,              &
+    SUBROUTINE utest_read_part_icon_grid_information_c ( grid_file,              &
                                                        nbr_vertices,           &
                                                        nbr_cells,              &
                                                        num_vertices_per_cell,  &
@@ -1178,7 +1178,7 @@ SUBROUTINE yac_read_part_icon_grid_information ( grid_file,          &
       INTEGER ( kind=c_int ), VALUE          :: comm_rank
       INTEGER ( kind=c_int ), VALUE          :: comm_size
 
-    END SUBROUTINE yac_read_part_icon_grid_information_c
+    END SUBROUTINE utest_read_part_icon_grid_information_c
 
   END INTERFACE
 
@@ -1211,7 +1211,7 @@ SUBROUTINE yac_read_part_icon_grid_information ( grid_file,          &
   TYPE(c_ptr)  :: global_corner_ids_
   TYPE(c_ptr)  :: corner_core_mask_
 
-  CALL yac_read_part_icon_grid_information_c ( TRIM(grid_file) // c_null_char, &
+  CALL utest_read_part_icon_grid_information_c ( TRIM(grid_file) // c_null_char, &
                                                nbr_vertices,                   &
                                                nbr_cells,                      &
                                                num_vertices_per_cell_,         &
@@ -1240,11 +1240,11 @@ SUBROUTINE yac_read_part_icon_grid_information ( grid_file,          &
 
   cell_to_vertex = cell_to_vertex + 1
 
-END SUBROUTINE yac_read_part_icon_grid_information
+END SUBROUTINE utest_read_part_icon_grid_information
 
 ! ----------------------------------------------------------
 
-SUBROUTINE generate_cube_grid_data ( comm, grid )
+SUBROUTINE utest_generate_cube_grid_data ( comm, grid )
 
   USE mpi
   USE iso_c_binding, ONLY : c_loc
@@ -1264,13 +1264,13 @@ SUBROUTINE generate_cube_grid_data ( comm, grid )
 
   INTERFACE
 
-    SUBROUTINE C_FREE ( ptr ) BIND ( c, name='free' )
+    SUBROUTINE utest_C_FREE ( ptr ) BIND ( c, name='free' )
 
       USE, INTRINSIC :: iso_c_binding, only : c_ptr
 
       TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
 
-    END SUBROUTINE C_FREE
+    END SUBROUTINE utest_C_FREE
 
   END INTERFACE
 
@@ -1279,7 +1279,7 @@ SUBROUTINE generate_cube_grid_data ( comm, grid )
 
   grid%name = "cube_grid"
 
-  CALL yac_generate_part_cube_grid_information ( n,  &
+  CALL utest_generate_part_cube_grid_information ( n,  &
     grid%nbr_vertices, grid%nbr_cells,               &
     grid%num_vertices_per_cell, grid%cell_to_vertex, &
     x_vertices, y_vertices, x_cells, y_cells,        &
@@ -1290,29 +1290,29 @@ SUBROUTINE generate_cube_grid_data ( comm, grid )
   IF (ASSOCIATED(x_vertices)) THEN
     ALLOCATE(grid%x_vertices(SIZE(x_vertices)))
     grid%x_vertices = REAL(x_vertices, kind=wp)
-    CALL C_FREE(c_loc(x_vertices(1)))
+    CALL utest_C_FREE(c_loc(x_vertices(1)))
   END IF
   IF (ASSOCIATED(y_vertices)) THEN
     ALLOCATE(grid%y_vertices(SIZE(y_vertices)))
     grid%y_vertices = REAL(y_vertices, kind=wp)
-    CALL C_FREE(c_loc(y_vertices(1)))
+    CALL utest_C_FREE(c_loc(y_vertices(1)))
   END IF
   IF (ASSOCIATED(x_cells)) THEN
     ALLOCATE(grid%x_cells(SIZE(x_cells)))
     grid%x_cells = REAL(x_cells, kind=wp)
-    CALL C_FREE(c_loc(x_cells(1)))
+    CALL utest_C_FREE(c_loc(x_cells(1)))
   END IF
   IF (ASSOCIATED(y_cells)) THEN
     ALLOCATE(grid%y_cells(SIZE(y_cells)))
     grid%y_cells = REAL(y_cells, kind=wp)
-    CALL C_FREE(c_loc(y_cells(1)))
+    CALL utest_C_FREE(c_loc(y_cells(1)))
   END IF
 
   grid%cell_mask => NULL()
 
-END SUBROUTINE generate_cube_grid_data
+END SUBROUTINE utest_generate_cube_grid_data
 
-SUBROUTINE yac_generate_part_cube_grid_information ( n,                     &
+SUBROUTINE utest_generate_part_cube_grid_information ( n,                     &
                                                      nbr_vertices,          &
                                                      nbr_cells,             &
                                                      num_vertices_per_cell, &
@@ -1334,7 +1334,7 @@ SUBROUTINE yac_generate_part_cube_grid_information ( n,                     &
 
   INTERFACE
 
-    SUBROUTINE yac_generate_part_cube_grid_information_c ( n,                      &
+    SUBROUTINE utest_generate_part_cube_grid_information_c ( n,                      &
                                                            nbr_vertices,           &
                                                            nbr_cells,              &
                                                            num_vertices_per_cell,  &
@@ -1367,7 +1367,7 @@ SUBROUTINE yac_generate_part_cube_grid_information ( n,                     &
       INTEGER ( kind=c_int ), VALUE :: comm_rank
       INTEGER ( kind=c_int ), VALUE :: comm_size
 
-    END SUBROUTINE yac_generate_part_cube_grid_information_c
+    END SUBROUTINE utest_generate_part_cube_grid_information_c
 
   END INTERFACE
 
@@ -1398,7 +1398,7 @@ SUBROUTINE yac_generate_part_cube_grid_information ( n,                     &
   TYPE(c_ptr) :: global_corner_ids_
   TYPE(c_ptr) :: corner_core_mask_
 
-  CALL yac_generate_part_cube_grid_information_c ( n,                        &
+  CALL utest_generate_part_cube_grid_information_c ( n,                        &
                                                    nbr_vertices,             &
                                                    nbr_cells,                &
                                                    num_vertices_per_cell_,   &
@@ -1425,11 +1425,11 @@ SUBROUTINE yac_generate_part_cube_grid_information ( n,                     &
 
   cell_to_vertex = cell_to_vertex + 1
 
-END SUBROUTINE yac_generate_part_cube_grid_information
+END SUBROUTINE utest_generate_part_cube_grid_information
 
 ! ----------------------------------------------------------
 
-SUBROUTINE generate_mpiom_grid_data ( comm, grid, grid_dir )
+SUBROUTINE utest_generate_mpiom_grid_data ( comm, grid, grid_dir )
 
   USE mpi
   USE iso_c_binding, ONLY : c_loc
@@ -1450,13 +1450,13 @@ SUBROUTINE generate_mpiom_grid_data ( comm, grid, grid_dir )
 
   INTERFACE
 
-    SUBROUTINE C_FREE ( ptr ) BIND ( c, name='free' )
+    SUBROUTINE utest_C_FREE ( ptr ) BIND ( c, name='free' )
 
       USE, INTRINSIC :: iso_c_binding, only : c_ptr
 
       TYPE ( c_ptr ), INTENT(IN), VALUE :: ptr
 
-    END SUBROUTINE C_FREE
+    END SUBROUTINE utest_C_FREE
 
   END INTERFACE
 
@@ -1465,7 +1465,7 @@ SUBROUTINE generate_mpiom_grid_data ( comm, grid, grid_dir )
 
   grid%name = "mpiom_grid"
 
-  CALL yac_read_part_mpiom_grid_information (        &
+  CALL utest_read_part_mpiom_grid_information (        &
     TRIM(grid_dir) // "GR30_lsm.nc",                 &
     grid%nbr_vertices, grid%nbr_cells,               &
     grid%num_vertices_per_cell, grid%cell_to_vertex, &
@@ -1477,22 +1477,22 @@ SUBROUTINE generate_mpiom_grid_data ( comm, grid, grid_dir )
   IF (ASSOCIATED(x_vertices)) THEN
     ALLOCATE(grid%x_vertices(SIZE(x_vertices)))
     grid%x_vertices = REAL(x_vertices, kind=wp)
-    CALL C_FREE(c_loc(x_vertices(1)))
+    CALL utest_C_FREE(c_loc(x_vertices(1)))
   END IF
   IF (ASSOCIATED(y_vertices)) THEN
     ALLOCATE(grid%y_vertices(SIZE(y_vertices)))
     grid%y_vertices = REAL(y_vertices, kind=wp)
-    CALL C_FREE(c_loc(y_vertices(1)))
+    CALL utest_C_FREE(c_loc(y_vertices(1)))
   END IF
   IF (ASSOCIATED(x_cells)) THEN
     ALLOCATE(grid%x_cells(SIZE(x_cells)))
     grid%x_cells = REAL(x_cells, kind=wp)
-    CALL C_FREE(c_loc(x_cells(1)))
+    CALL utest_C_FREE(c_loc(x_cells(1)))
   END IF
   IF (ASSOCIATED(y_cells)) THEN
     ALLOCATE(grid%y_cells(SIZE(y_cells)))
     grid%y_cells = REAL(y_cells, kind=wp)
-    CALL C_FREE(c_loc(y_cells(1)))
+    CALL utest_C_FREE(c_loc(y_cells(1)))
   END IF
 
   DO i = 1, grid%nbr_cells
@@ -1503,9 +1503,9 @@ SUBROUTINE generate_mpiom_grid_data ( comm, grid, grid_dir )
     END IF
   END DO
 
-END SUBROUTINE generate_mpiom_grid_data
+END SUBROUTINE utest_generate_mpiom_grid_data
 
-SUBROUTINE yac_read_part_mpiom_grid_information ( grid_file,              &
+SUBROUTINE utest_read_part_mpiom_grid_information ( grid_file,              &
                                                   nbr_vertices,           &
                                                   nbr_cells,              &
                                                   num_vertices_per_cell,  &
@@ -1526,7 +1526,7 @@ SUBROUTINE yac_read_part_mpiom_grid_information ( grid_file,              &
 
   INTERFACE
 
-    SUBROUTINE yac_read_part_mpiom_grid_information_c ( grid_file,              &
+    SUBROUTINE utest_read_part_mpiom_grid_information_c ( grid_file,              &
                                                         nbr_vertices,           &
                                                         nbr_cells,              &
                                                         num_vertices_per_cell,  &
@@ -1561,7 +1561,7 @@ SUBROUTINE yac_read_part_mpiom_grid_information ( grid_file,              &
       INTEGER ( kind=c_int ), VALUE          :: comm_rank
       INTEGER ( kind=c_int ), VALUE          :: comm_size
 
-    END SUBROUTINE yac_read_part_mpiom_grid_information_c
+    END SUBROUTINE utest_read_part_mpiom_grid_information_c
 
   END INTERFACE
 
@@ -1594,7 +1594,7 @@ SUBROUTINE yac_read_part_mpiom_grid_information ( grid_file,              &
   TYPE(c_ptr)  :: global_corner_ids_
   TYPE(c_ptr)  :: corner_core_mask_
 
-  CALL yac_read_part_mpiom_grid_information_c ( TRIM(grid_file) // c_null_char, &
+  CALL utest_read_part_mpiom_grid_information_c ( TRIM(grid_file) // c_null_char, &
                                                 nbr_vertices,                   &
                                                 nbr_cells,                      &
                                                 num_vertices_per_cell_,         &
@@ -1623,4 +1623,4 @@ SUBROUTINE yac_read_part_mpiom_grid_information ( grid_file,              &
 
   cell_to_vertex = cell_to_vertex + 1
 
-END SUBROUTINE yac_read_part_mpiom_grid_information
+END SUBROUTINE utest_read_part_mpiom_grid_information

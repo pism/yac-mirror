@@ -42,10 +42,10 @@ PROGRAM main
   LOGICAL :: file_exists
 
   INTERFACE
-    SUBROUTINE C_UNLINK ( path ) BIND ( c, name='unlink' )
+    SUBROUTINE UTEST_C_UNLINK ( path ) BIND ( c, name='unlink' )
       USE, INTRINSIC :: iso_c_binding, only : c_char
       CHARACTER(KIND=c_char), DIMENSION(*) :: path
-    END SUBROUTINE C_UNLINK
+    END SUBROUTINE UTEST_C_UNLINK
   END INTERFACE
 
   CALL MPI_Init(ierror)
@@ -54,7 +54,7 @@ PROGRAM main
 
   IF (global_size /= 4) THEN
     WRITE ( * , * ) "Wrong number of processes (should be 4)"
-    CALL error_exit
+    CALL utest_error_exit
   ENDIF
 
   ALLOCATE(data(n_cells(1), n_cells(2)))
@@ -74,14 +74,14 @@ PROGRAM main
      cell_lat(i) = ((DBLE(i)-0.5)*delta_lat-90.)*YAC_RAD
   END DO
 
-  IF (rank == 0) CALL gen_weight_file()
+  IF (rank == 0) CALL utest_gen_weight_file()
 
   timestep_counter = 0
 
   IF ( MODULO(rank, 2) .eq. 0 ) THEN
-     CALL comp1_main()
+     CALL utest_comp1_main()
   ELSE
-     CALL comp2_main()
+     CALL utest_comp2_main()
   END IF
 
   IF (rank == 0) THEN
@@ -91,11 +91,11 @@ PROGRAM main
     CALL test(file_exists)
     INQUIRE(FILE=grid_output_filename, EXIST=file_exists)
     CALL test(file_exists)
-    CALL C_UNLINK(TRIM(grid_output_filename) // c_null_char)
-    CALL C_UNLINK(TRIM(test_config_filename_json) // c_null_char)
-    CALL C_UNLINK(TRIM(test_config_filename_yaml) // c_null_char)
-    CALL C_UNLINK(TRIM(weight_file_name) // c_null_char)
-    CALL C_UNLINK(TRIM(weight_file_name_dummy) // c_null_char)
+    CALL UTEST_C_UNLINK(TRIM(grid_output_filename) // c_null_char)
+    CALL UTEST_C_UNLINK(TRIM(test_config_filename_json) // c_null_char)
+    CALL UTEST_C_UNLINK(TRIM(test_config_filename_yaml) // c_null_char)
+    CALL UTEST_C_UNLINK(TRIM(weight_file_name) // c_null_char)
+    CALL UTEST_C_UNLINK(TRIM(weight_file_name_dummy) // c_null_char)
   END IF
 
   DEALLOCATE(data, cell_lon, cell_lat, corner_lon, corner_lat)
@@ -106,7 +106,7 @@ PROGRAM main
 
 CONTAINS
 
-  SUBROUTINE gen_weight_file()
+  SUBROUTINE utest_gen_weight_file()
 
     INTEGER :: yac_id
     INTEGER :: grid_id_out, grid_id_in
@@ -154,9 +154,9 @@ CONTAINS
 
     CALL yac_fenddef(yac_id)
     CALL yac_ffinalize(yac_id)
-  END SUBROUTINE gen_weight_file
+  END SUBROUTINE utest_gen_weight_file
 
-  SUBROUTINE comp1_main()
+  SUBROUTINE utest_comp1_main()
 
     IMPLICIT NONE
 
@@ -240,9 +240,9 @@ CONTAINS
 
     CALL yac_ffinalize()
 
-  END SUBROUTINE comp1_main
+  END SUBROUTINE utest_comp1_main
 
-  SUBROUTINE comp2_main()
+  SUBROUTINE utest_comp2_main()
     IMPLICIT NONE
     INTEGER :: yac_id, avg_interp, i, field_in(16)
     CHARACTER (LEN=:), ALLOCATABLE :: config
@@ -300,22 +300,22 @@ CONTAINS
     CALL yac_ffree_interp_stack_config(avg_interp)
 
     ! check all interpolation methods
-    field_in(1) = gen_field_avg(yac_id)
-    field_in(2) = gen_field_ncc(yac_id)
-    field_in(3) = gen_field_nnn(yac_id)
-    field_in(4) = gen_field_dnn(yac_id)
-    field_in(5) = gen_field_rbf(yac_id)
-    field_in(6) = gen_field_rbf_opts(yac_id)
-    field_in(7) = gen_field_conserv(yac_id)
-    field_in(8) = gen_field_spmap_yac(yac_id)
-    field_in(9) = gen_field_spmap_file(yac_id)
-    field_in(10) = gen_field_spmap_ext(yac_id)
-    field_in(11) = gen_field_spmap_ext_file(yac_id)
-    field_in(12) = gen_field_hcsbb(yac_id)
-    field_in(13) = gen_field_user_file(yac_id)
-    field_in(14) = gen_field_user_file_opts(yac_id)
-    field_in(15) = gen_field_fixed(yac_id)
-    field_in(16) = gen_field_creep(yac_id)
+    field_in(1) = utest_gen_field_avg(yac_id)
+    field_in(2) = utest_gen_field_ncc(yac_id)
+    field_in(3) = utest_gen_field_nnn(yac_id)
+    field_in(4) = utest_gen_field_dnn(yac_id)
+    field_in(5) = utest_gen_field_rbf(yac_id)
+    field_in(6) = utest_gen_field_rbf_opts(yac_id)
+    field_in(7) = utest_gen_field_conserv(yac_id)
+    field_in(8) = utest_gen_field_spmap_yac(yac_id)
+    field_in(9) = utest_gen_field_spmap_file(yac_id)
+    field_in(10) = utest_gen_field_spmap_ext(yac_id)
+    field_in(11) = utest_gen_field_spmap_ext_file(yac_id)
+    field_in(12) = utest_gen_field_hcsbb(yac_id)
+    field_in(13) = utest_gen_field_user_file(yac_id)
+    field_in(14) = utest_gen_field_user_file_opts(yac_id)
+    field_in(15) = utest_gen_field_fixed(yac_id)
+    field_in(16) = utest_gen_field_creep(yac_id)
 
     CALL yac_fenddef( &
       yac_id, YAC_YAML_EMITTER_DEFAULT_F, config)
@@ -343,9 +343,9 @@ CONTAINS
 
     CALL yac_ffinalize(yac_id)
 
-  END SUBROUTINE comp2_main
+  END SUBROUTINE utest_comp2_main
 
-  FUNCTION gen_field(yac_id, field_name, interp_stack) RESULT(field_id)
+  FUNCTION utest_gen_field(yac_id, field_name, interp_stack) RESULT(field_id)
     INTEGER, INTENT(IN) :: yac_id
     CHARACTER(len=*), INTENT(IN) :: field_name
     INTEGER, INTENT(IN) :: interp_stack
@@ -359,63 +359,63 @@ CONTAINS
       "1", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE, interp_stack, &
       weight_file_on_existing = YAC_WGT_ON_EXISTING_OVERWRITE)
     CALL yac_ffree_interp_stack_config(interp_stack)
-  END FUNCTION gen_field
+  END FUNCTION utest_gen_field
 
-  FUNCTION gen_field_avg(yac_id)
+  FUNCTION utest_gen_field_avg(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_avg
+    INTEGER :: utest_gen_field_avg
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_average( &
       interp_stack, YAC_AVG_ARITHMETIC, 1)
-    gen_field_avg = gen_field(yac_id, "avg", interp_stack)
-  END FUNCTION gen_field_avg
+    utest_gen_field_avg = utest_gen_field(yac_id, "avg", interp_stack)
+  END FUNCTION utest_gen_field_avg
 
-  FUNCTION gen_field_ncc(yac_id)
+  FUNCTION utest_gen_field_ncc(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_ncc
+    INTEGER :: utest_gen_field_ncc
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_ncc( &
       interp_stack, YAC_NCC_AVG, 1)
-    gen_field_ncc = gen_field(yac_id, "ncc", interp_stack)
-  END FUNCTION gen_field_ncc
+    utest_gen_field_ncc = utest_gen_field(yac_id, "ncc", interp_stack)
+  END FUNCTION utest_gen_field_ncc
 
-  FUNCTION gen_field_nnn(yac_id)
+  FUNCTION utest_gen_field_nnn(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_nnn
+    INTEGER :: utest_gen_field_nnn
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_nnn( &
       interp_stack, YAC_NNN_AVG, 3, 0.0d0, 1.0d0)
-    gen_field_nnn = gen_field(yac_id, "nnn", interp_stack)
-  END FUNCTION gen_field_nnn
+    utest_gen_field_nnn = utest_gen_field(yac_id, "nnn", interp_stack)
+  END FUNCTION utest_gen_field_nnn
 
-  FUNCTION gen_field_dnn(yac_id)
+  FUNCTION utest_gen_field_dnn(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_dnn
+    INTEGER :: utest_gen_field_dnn
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_dnn( &
       interp_stack, YAC_DNN_DIST, YAC_DNN_SEARCH_DISTANCE_FIXED, 0.1d0, 1.0d0)
-    gen_field_dnn = gen_field(yac_id, "dnn", interp_stack)
-  END FUNCTION gen_field_dnn
+    utest_gen_field_dnn = utest_gen_field(yac_id, "dnn", interp_stack)
+  END FUNCTION utest_gen_field_dnn
 
-  FUNCTION gen_field_rbf(yac_id)
+  FUNCTION utest_gen_field_rbf(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_rbf
+    INTEGER :: utest_gen_field_rbf
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_rbf(interp_stack)
-    gen_field_rbf = gen_field(yac_id, "rbf", interp_stack)
-  END FUNCTION gen_field_rbf
+    utest_gen_field_rbf = utest_gen_field(yac_id, "rbf", interp_stack)
+  END FUNCTION utest_gen_field_rbf
 
-  FUNCTION gen_field_rbf_opts(yac_id)
+  FUNCTION utest_gen_field_rbf_opts(yac_id)
     USE yac_core, ONLY : YAC_INTERP_RBF_N_DEFAULT_F, &
                          YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT_F, &
                          YAC_INTERP_RBF_SCALE_DEFAULT_F
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_rbf_opts
+    INTEGER :: utest_gen_field_rbf_opts
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_rbf( &
@@ -423,46 +423,46 @@ CONTAINS
       n=INT(YAC_INTERP_RBF_N_DEFAULT_F), &
       max_search_distance=YAC_INTERP_RBF_MAX_SEARCH_DISTANCE_DEFAULT_F, &
       scale=YAC_INTERP_RBF_SCALE_DEFAULT_F)
-    gen_field_rbf_opts = gen_field(yac_id, "rbf_opts", interp_stack)
-  END FUNCTION gen_field_rbf_opts
+    utest_gen_field_rbf_opts = utest_gen_field(yac_id, "rbf_opts", interp_stack)
+  END FUNCTION utest_gen_field_rbf_opts
 
-  FUNCTION gen_field_conserv(yac_id)
+  FUNCTION utest_gen_field_conserv(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_conserv
+    INTEGER :: utest_gen_field_conserv
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_conservative( &
       interp_stack, 1, 1, 1, YAC_CONSERV_DESTAREA)
-    gen_field_conserv = gen_field(yac_id, "conserv", interp_stack)
-  END FUNCTION gen_field_conserv
+    utest_gen_field_conserv = utest_gen_field(yac_id, "conserv", interp_stack)
+  END FUNCTION utest_gen_field_conserv
 
-  FUNCTION gen_field_spmap_yac(yac_id)
+  FUNCTION utest_gen_field_spmap_yac(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_spmap_yac
+    INTEGER :: utest_gen_field_spmap_yac
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_spmap( &
       interp_stack, 0.0d0, 0.0d0, YAC_SPMAP_AVG, YAC_SPMAP_NONE, &
       1.0d0, "" // c_null_char, "" // c_null_char, 0, &
       1.0d0, "" // c_null_char, "" // c_null_char, 0)
-    gen_field_spmap_yac = gen_field(yac_id, "spmap_yac", interp_stack)
-  END FUNCTION gen_field_spmap_yac
+    utest_gen_field_spmap_yac = utest_gen_field(yac_id, "spmap_yac", interp_stack)
+  END FUNCTION utest_gen_field_spmap_yac
 
-  FUNCTION gen_field_spmap_file(yac_id)
+  FUNCTION utest_gen_field_spmap_file(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_spmap_file
+    INTEGER :: utest_gen_field_spmap_file
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_spmap( &
       interp_stack, 0.0d0, 0.0d0, YAC_SPMAP_AVG, YAC_SPMAP_NONE, &
       0.0d0, "area.nc" // c_null_char, "src_cell_area" // c_null_char, 0, &
       0.0d0, "area.nc" // c_null_char, "tgt_cell_area" // c_null_char, 0)
-    gen_field_spmap_file = gen_field(yac_id, "spmap_file", interp_stack)
-  END FUNCTION gen_field_spmap_file
+    utest_gen_field_spmap_file = utest_gen_field(yac_id, "spmap_file", interp_stack)
+  END FUNCTION utest_gen_field_spmap_file
 
-  FUNCTION gen_field_spmap_ext(yac_id)
+  FUNCTION utest_gen_field_spmap_ext(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_spmap_ext
+    INTEGER :: utest_gen_field_spmap_ext
     INTEGER :: interp_stack
     INTEGER :: spmap_overwrite_config_ids(2)
     CALL yac_fget_spmap_overwrite_config_bnd_circle ( &
@@ -477,17 +477,17 @@ CONTAINS
       1.0d0, "" // c_null_char, "" // c_null_char, 0, &
       1.0d0, "" // c_null_char, "" // c_null_char, 0, &
       spmap_overwrite_config_ids = spmap_overwrite_config_ids)
-    gen_field_spmap_ext = gen_field(yac_id, "spmap_ext", interp_stack)
+    utest_gen_field_spmap_ext = utest_gen_field(yac_id, "spmap_ext", interp_stack)
     CALL yac_ffree_spmap_overwrite_config( &
       spmap_overwrite_config_ids(2))
     CALL yac_ffree_spmap_overwrite_config( &
       spmap_overwrite_config_ids(1))
-  END FUNCTION gen_field_spmap_ext
+  END FUNCTION utest_gen_field_spmap_ext
 
   ! overwrite configurations combined with cell areas read from file
-  FUNCTION gen_field_spmap_ext_file(yac_id)
+  FUNCTION utest_gen_field_spmap_ext_file(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_spmap_ext_file
+    INTEGER :: utest_gen_field_spmap_ext_file
     INTEGER :: interp_stack
     INTEGER :: spmap_overwrite_config_ids(1)
     CALL yac_fget_spmap_overwrite_config_bnd_circle ( &
@@ -499,65 +499,65 @@ CONTAINS
       1.0d0, "area.nc" // c_null_char, "src_cell_area" // c_null_char, 0, &
       1.0d0, "area.nc" // c_null_char, "tgt_cell_area" // c_null_char, 0, &
       spmap_overwrite_config_ids = spmap_overwrite_config_ids)
-    gen_field_spmap_ext_file = &
-      gen_field(yac_id, "spmap_ext_file", interp_stack)
+    utest_gen_field_spmap_ext_file = &
+      utest_gen_field(yac_id, "spmap_ext_file", interp_stack)
     CALL yac_ffree_spmap_overwrite_config( &
       spmap_overwrite_config_ids(1))
-  END FUNCTION gen_field_spmap_ext_file
+  END FUNCTION utest_gen_field_spmap_ext_file
 
-  FUNCTION gen_field_hcsbb(yac_id)
+  FUNCTION utest_gen_field_hcsbb(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_hcsbb
+    INTEGER :: utest_gen_field_hcsbb
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_hcsbb(interp_stack)
-    gen_field_hcsbb = gen_field(yac_id, "hcsbb", interp_stack)
-  END FUNCTION gen_field_hcsbb
+    utest_gen_field_hcsbb = utest_gen_field(yac_id, "hcsbb", interp_stack)
+  END FUNCTION utest_gen_field_hcsbb
 
-  FUNCTION gen_field_user_file(yac_id)
+  FUNCTION utest_gen_field_user_file(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_user_file
+    INTEGER :: utest_gen_field_user_file
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_user_file( &
       interp_stack, weight_file_name)
-    gen_field_user_file = gen_field(yac_id, "user_file", interp_stack)
-  END FUNCTION gen_field_user_file
+    utest_gen_field_user_file = utest_gen_field(yac_id, "user_file", interp_stack)
+  END FUNCTION utest_gen_field_user_file
 
-  FUNCTION gen_field_user_file_opts(yac_id)
+  FUNCTION utest_gen_field_user_file_opts(yac_id)
     USE yac, ONLY : YAC_FILE_MISSING_CONT, YAC_FILE_SUCCESS_STOP
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_user_file_opts
+    INTEGER :: utest_gen_field_user_file_opts
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_user_file( &
       interp_stack, weight_file_name, &
       on_missing_file=YAC_FILE_MISSING_CONT, &
       on_success=YAC_FILE_SUCCESS_STOP)
-    gen_field_user_file_opts = gen_field(yac_id, "user_file_opts", interp_stack)
-  END FUNCTION gen_field_user_file_opts
+    utest_gen_field_user_file_opts = utest_gen_field(yac_id, "user_file_opts", interp_stack)
+  END FUNCTION utest_gen_field_user_file_opts
 
-  FUNCTION gen_field_fixed(yac_id)
+  FUNCTION utest_gen_field_fixed(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_fixed
+    INTEGER :: utest_gen_field_fixed
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_fixed( &
       interp_stack, -1.0d0)
-    gen_field_fixed = gen_field(yac_id, "fixed", interp_stack)
-  END FUNCTION gen_field_fixed
+    utest_gen_field_fixed = utest_gen_field(yac_id, "fixed", interp_stack)
+  END FUNCTION utest_gen_field_fixed
 
-  FUNCTION gen_field_creep(yac_id)
+  FUNCTION utest_gen_field_creep(yac_id)
     INTEGER, INTENT(IN) :: yac_id
-    INTEGER :: gen_field_creep
+    INTEGER :: utest_gen_field_creep
     INTEGER :: interp_stack
     CALL yac_fget_interp_stack_config(interp_stack)
     CALL yac_fadd_interp_stack_config_creep( &
       interp_stack, 0)
-    gen_field_creep = gen_field(yac_id, "creep", interp_stack)
-  END FUNCTION gen_field_creep
+    utest_gen_field_creep = utest_gen_field(yac_id, "creep", interp_stack)
+  END FUNCTION utest_gen_field_creep
 
-  SUBROUTINE error_exit ()
+  SUBROUTINE utest_error_exit ()
 
     USE mpi, ONLY : mpi_abort, MPI_COMM_WORLD
     USE utest
@@ -565,10 +565,10 @@ CONTAINS
     INTEGER :: ierror
 
     CALL test ( .FALSE. )
-    CALL stop_test
-    CALL exit_tests
+    CALL utest_stop_test
+    CALL utest_exit_tests
     CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
 
-  END SUBROUTINE error_exit
+  END SUBROUTINE utest_error_exit
 
 END PROGRAM main

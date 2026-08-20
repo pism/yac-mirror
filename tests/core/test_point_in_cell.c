@@ -29,7 +29,7 @@ int main (void) {
 
    { // simple inside test
       LLtoXYZ(0, 0, point_3d);
-      cell = generate_cell_deg((double[]){-1,1,1,-1},
+      cell = utest_generate_cell_deg((double[]){-1,1,1,-1},
                                (double[]){-1,-1,1,1}, gc_edges, 4);
 
       if (!yac_point_in_cell(point_3d, cell))
@@ -39,7 +39,7 @@ int main (void) {
 
    { // simple outside test
       LLtoXYZ_deg(0, 1.5, point_3d);
-      cell = generate_cell_deg((double[]){-1,1,1,-1},
+      cell = utest_generate_cell_deg((double[]){-1,1,1,-1},
                                (double[]){-1,-1,1,1}, gc_edges, 4);
 
       if (yac_point_in_cell(point_3d, cell))
@@ -49,7 +49,7 @@ int main (void) {
 
    { // test point on edge
       LLtoXYZ_deg(0, 1, point_3d);
-      cell = generate_cell_deg((double[]){-1,1,1,-1},
+      cell = utest_generate_cell_deg((double[]){-1,1,1,-1},
                                (double[]){-1,-1,1,1}, gc_edges, 4);
       if (!yac_point_in_cell(point_3d, cell))
          PUT_ERR("error in point_in_cell (test point on edge)\n")
@@ -58,7 +58,7 @@ int main (void) {
 
    { // test near the pole
       LLtoXYZ_deg(22.5, 85.1, point_3d);
-      cell = generate_cell_deg((double[]){0,45,45,0},
+      cell = utest_generate_cell_deg((double[]){0,45,45,0},
                                (double[]){85,85,88,88}, latlon_edges, 4);
 
       if (!yac_point_in_cell(point_3d, cell))
@@ -68,7 +68,7 @@ int main (void) {
 
    { // test near the pole
       LLtoXYZ_deg(22.5, 85.1, point_3d);
-      cell = generate_cell_deg((double[]){0,45,45,0},
+      cell = utest_generate_cell_deg((double[]){0,45,45,0},
                                (double[]){85,85,88,88}, gc_edges, 4);
 
       if (yac_point_in_cell(point_3d, cell))
@@ -78,7 +78,7 @@ int main (void) {
 
    { // simple test at the pole
       LLtoXYZ_deg(45, 88.3, point_3d);
-      cell = generate_cell_deg((double[]){0,90,180,270},
+      cell = utest_generate_cell_deg((double[]){0,90,180,270},
                                (double[]){88,88,88,88},
                                (enum yac_edge_type[]){
                                   YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
@@ -91,7 +91,7 @@ int main (void) {
 
    { // simple test at the pole
       LLtoXYZ_deg(45, 88.3, point_3d);
-      cell = generate_cell_deg((double[]){0,90,180,270},
+      cell = utest_generate_cell_deg((double[]){0,90,180,270},
                                (double[]){88,88,88,88}, gc_edges, 4);
 
       if (yac_point_in_cell(point_3d, cell))
@@ -105,7 +105,7 @@ int main (void) {
             LLtoXYZ_deg(45, 90.0 * (double)i, point_3d);
             double lat_coords[5] = {88.0, 88.0, 88.0, 88.0, 88.0};
             for (int k = 0; k < 5; ++k) lat_coords[k] *= (double)j;
-            cell = generate_cell_deg((double[]){0,60,120,180,240},
+            cell = utest_generate_cell_deg((double[]){0,60,120,180,240},
                                      lat_coords, gc_edges, 5);
 
             if (yac_point_in_cell(point_3d, cell) ^ (i == j))
@@ -117,7 +117,7 @@ int main (void) {
 
    { // test point on cell corner and edge
       LLtoXYZ_deg(1, 1, point_3d);
-      cell = generate_cell_deg((double[]){0,1,1,0},
+      cell = utest_generate_cell_deg((double[]){0,1,1,0},
                                (double[]){0,0,1,1}, latlon_edges, 4);
 
       if (!yac_point_in_cell(point_3d, cell))
@@ -132,7 +132,7 @@ int main (void) {
 
    { // test point on cell corner
       LLtoXYZ_deg(1, 1, point_3d);
-      cell = generate_cell_deg((double[]){0,1,0,-1},
+      cell = utest_generate_cell_deg((double[]){0,1,0,-1},
                                (double[]){0,1,2,1}, gc_edges, 4);
 
       if (!yac_point_in_cell(point_3d, cell))
@@ -157,7 +157,7 @@ int main (void) {
 
    { // test point outside of cell
       LLtoXYZ(1.5, 0.5, point_3d);
-      cell = generate_cell_deg((double[]){0,1,1,0},
+      cell = utest_generate_cell_deg((double[]){0,1,1,0},
                                (double[]){0,0,1,1}, latlon_edges, 4);
 
       if (yac_point_in_cell(point_3d, cell))
@@ -178,7 +178,7 @@ int main (void) {
             double point_lat[3] = {40, 45, 50};
 
             LLtoXYZ_deg(0.0, point_lat[j], point_3d);
-            cell = generate_cell_deg((double[]){0,0,5},
+            cell = utest_generate_cell_deg((double[]){0,0,5},
                                      (double[]){40,50,45}, edge_type[i], 3);
 
             if (!yac_point_in_cell(point_3d, cell))
@@ -194,7 +194,7 @@ int main (void) {
 
          LLtoXYZ_deg(5.0, 10, point_3d);
          double y_coords[2][3] = {{10,10,15}, {10,10,5}};
-         cell = generate_cell_deg((double[]){0,10,0}, y_coords[i],
+         cell = utest_generate_cell_deg((double[]){0,10,0}, y_coords[i],
                                   (enum yac_edge_type[])
                                     {YAC_LAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
                                      YAC_GREAT_CIRCLE_EDGE}, 3);
@@ -211,7 +211,7 @@ int main (void) {
 
          LLtoXYZ_deg(5.0, 0, point_3d);
          double y_coords[2][3] = {{0,0,5}, {0,0,-5}};
-         cell = generate_cell_deg((double[]){0,10,0},
+         cell = utest_generate_cell_deg((double[]){0,10,0},
                                   y_coords[i], gc_edges, 3);
 
          if (!yac_point_in_cell(point_3d, cell))
@@ -229,7 +229,7 @@ int main (void) {
          enum yac_edge_type edge_type[2][3] =
             {{YAC_LON_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE},
              {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}};
-         cell = generate_cell_deg((double[]){0,0,5},
+         cell = utest_generate_cell_deg((double[]){0,0,5},
                                   (double[]){5,10,20},
                                   edge_type[i], 3);
 
@@ -249,7 +249,7 @@ int main (void) {
               YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE},
              {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
               YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}};
-         cell = generate_cell_deg((double[]){0, 0, -5, 5},
+         cell = utest_generate_cell_deg((double[]){0, 0, -5, 5},
                                   (double[]){0, 5, 10, 10},
                                   edge_type[i], 4);
 
@@ -269,7 +269,7 @@ int main (void) {
               YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE},
              {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
               YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE}};
-         cell = generate_cell_deg((double[]){0, 0, -5, 5},
+         cell = utest_generate_cell_deg((double[]){0, 0, -5, 5},
                                   (double[]){0, 5, 10, 10},
                                   edge_type[i], 4);
 
@@ -283,7 +283,7 @@ int main (void) {
 
       double x_coords[] = { 0.0, 0.5, 0.0,-0.5};
       double y_coords[] = {-0.5, 0.0, 0.5, 0.0};
-      cell = generate_cell_deg(x_coords, y_coords, gc_edges, 4);
+      cell = utest_generate_cell_deg(x_coords, y_coords, gc_edges, 4);
 
       for (unsigned i = 0; i < 4; ++i) {
          LLtoXYZ_deg(x_coords[i], y_coords[i], point_3d);
@@ -295,7 +295,7 @@ int main (void) {
 
    { // example from toy
 
-      cell = generate_cell_rad((double[]){-2.4523357834544868,
+      cell = utest_generate_cell_rad((double[]){-2.4523357834544868,
                                           -2.5132741228718340,
                                           -2.5742124622891822},
                                (double[]){-0.8955349680874743,
@@ -311,7 +311,7 @@ int main (void) {
 
    { // example from scrip toy
 
-      cell = generate_cell_3d((double[][3]){{-0.98109801397208807,
+      cell = utest_generate_cell_3d((double[][3]){{-0.98109801397208807,
                                              -1.4373158006630782e-09,
                                              -0.19351146472502487},
                                             {-0.98296571213463857,
@@ -375,7 +375,7 @@ int main (void) {
             temp_lon[i] = lon[(edge_idx + 3) % 3];
             temp_lat[i] = lat[(edge_idx + 3) % 3];
           }
-          cell = generate_cell_deg(temp_lon, temp_lat, gc_edges, 3);
+          cell = utest_generate_cell_deg(temp_lon, temp_lat, gc_edges, 3);
 
           for (size_t i = 0; i < num_test_points; ++i) {
             if (yac_point_in_cell(test_points[i].xyz, cell) !=
@@ -429,7 +429,7 @@ int main (void) {
             temp_lon[i] = lon[(edge_idx + 3) % 3];
             temp_lat[i] = lat[(edge_idx + 3) % 3];
           }
-          cell = generate_cell_deg(temp_lon, temp_lat, gc_edges, 3);
+          cell = utest_generate_cell_deg(temp_lon, temp_lat, gc_edges, 3);
 
           for (size_t i = 0; i < num_test_points; ++i) {
             if (yac_point_in_cell(test_points[i].xyz, cell) !=
@@ -447,7 +447,7 @@ int main (void) {
 
    { // example from HD
 
-      cell = generate_cell_3d((double[][3]){{0.39177807766083478,
+      cell = utest_generate_cell_3d((double[][3]){{0.39177807766083478,
                                              0.48669359266172357,
                                              0.78079400915120067},
                                             {0.39106981008544894,

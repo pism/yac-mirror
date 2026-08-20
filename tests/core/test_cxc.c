@@ -22,7 +22,7 @@ enum {
   circles_are_identical = 16,
 };
 
-static void test_results_vec(double p[3], double q[3], int ret_val,
+static void utest_results_vec(double p[3], double q[3], int ret_val,
                              double ref_p[3], double ref_q[3],
                              int ref_ret_value) {
 
@@ -87,7 +87,7 @@ static void test_results_vec(double p[3], double q[3], int ret_val,
   }
 }
 
-void test_cxc_rad(double lon_a, double lat_a, double lon_b, double lat_b,
+void utest_cxc_rad(double lon_a, double lat_a, double lon_b, double lat_b,
                   double lon_c, double lat_c, double lon_d, double lat_d,
                   enum yac_edge_type edge_type_a, enum yac_edge_type edge_type_b,
                   double lon_ref_p, double lat_ref_p,
@@ -131,32 +131,32 @@ void test_cxc_rad(double lon_a, double lat_a, double lon_b, double lat_b,
             edge_types[i], edges[i][j], edges[i][j^1],
             edge_types[i^1], edges[i^1][k], edges[i^1][k^1],
             p, q);
-        test_results_vec(
+        utest_results_vec(
           p, q, ret_val, ref_pq[i], ref_pq[i^1], ref_ret_vals[i]);
       }
     }
   }
 }
 
-void test_cxc(double lon_a, double lat_a, double lon_b, double lat_b,
+void utest_cxc(double lon_a, double lat_a, double lon_b, double lat_b,
               double lon_c, double lat_c, double lon_d, double lat_d,
               enum yac_edge_type edge_type_a, enum yac_edge_type edge_type_b,
               double lon_ref_p, double lat_ref_p,
               double lon_ref_q, double lat_ref_q, int ref_ret_val) {
 
-   test_cxc_rad(lon_a*YAC_RAD, lat_a*YAC_RAD, lon_b*YAC_RAD, lat_b*YAC_RAD,
+   utest_cxc_rad(lon_a*YAC_RAD, lat_a*YAC_RAD, lon_b*YAC_RAD, lat_b*YAC_RAD,
                 lon_c*YAC_RAD, lat_c*YAC_RAD, lon_d*YAC_RAD, lat_d*YAC_RAD,
                 edge_type_a, edge_type_b, lon_ref_p*YAC_RAD, lat_ref_p*YAC_RAD,
                 lon_ref_q*YAC_RAD, lat_ref_q*YAC_RAD, ref_ret_val);
 }
 
-static double adjust_lon(double lon, double ref) {
+static double utest_adjust_lon(double lon, double ref) {
   while (lon < ref - 180) lon += 360;
   while (lon > ref + 180) lon -= 360;
   return lon;
 }
 
-void get_edge_middle_point(
+void utest_get_edge_middle_point(
   enum yac_edge_type edge_type,
   double lon_a, double lat_a, double lon_b, double lat_b,
   double * lon_middle, double * lat_middle) {
@@ -187,7 +187,7 @@ void get_edge_middle_point(
       break;
     }
     case (YAC_LAT_CIRCLE_EDGE): {
-      *lon_middle = (lon_a + adjust_lon(lon_b, lon_a))*0.5;
+      *lon_middle = (lon_a + utest_adjust_lon(lon_b, lon_a))*0.5;
       *lat_middle = lat_a;
     }
   }

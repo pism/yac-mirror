@@ -41,39 +41,39 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static void gen_random_point(double * point) {
+static void utest_gen_random_point(double * point) {
 
   double x_coordinate = 2.0 * M_PI * (((double)rand()) / ((double)RAND_MAX));
   double y_coordinate = M_PI * (((double)rand()) / ((double)RAND_MAX)) - M_PI_2;
   LLtoXYZ(x_coordinate, y_coordinate, point);
 }
 
-static void gen_random_bnd_circle(struct bounding_circle * circle) {
+static void utest_gen_random_bnd_circle(struct bounding_circle * circle) {
 
-  gen_random_point(circle->base_vector);
+  utest_gen_random_point(circle->base_vector);
   double angle = M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
   circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
   circle->sq_crd = DBL_MAX;
 }
 
-static void gen_random_bnd_circle_big(struct bounding_circle * circle) {
+static void utest_gen_random_bnd_circle_big(struct bounding_circle * circle) {
 
-  gen_random_point(circle->base_vector);
+  utest_gen_random_point(circle->base_vector);
   double angle = 3.0 * M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
   circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
   circle->sq_crd = DBL_MAX;
 }
 
-static int compare_size_t(void const * a, void const * b) {
+static int utest_compare_size_t(void const * a, void const * b) {
   return
     (*(size_t const *)a > *(size_t const *)b) -
     (*(size_t const *)a < *(size_t const *)b);
 }
 
-static int check_results(
+static int utest_check_results(
   size_t * list, size_t list_size, size_t * sorted_indices, size_t count) {
 
-  qsort(list, list_size, sizeof(size_t), compare_size_t);
+  qsort(list, list_size, sizeof(size_t), utest_compare_size_t);
 
   size_t match_count = 0;
   for (size_t i = 0, j = 0; i < count; ++i) {
@@ -93,9 +93,9 @@ static void utest_random_test(size_t count) {
 
   for (size_t i = 0; i < count; ++i) {
 
-    gen_random_bnd_circle(bnd_circles_a + i);
-    gen_random_bnd_circle(bnd_circles_b + i);
-    gen_random_point(point_coords[i]);
+    utest_gen_random_bnd_circle(bnd_circles_a + i);
+    utest_gen_random_bnd_circle(bnd_circles_b + i);
+    utest_gen_random_point(point_coords[i]);
   }
 
   struct bnd_sphere_part_search * search =
@@ -116,7 +116,7 @@ static void utest_random_test(size_t count) {
           ref_results[ref_num_results++] = j;
 
       if ((ref_num_results > num_results[i]) ||
-          check_results(
+          utest_check_results(
             results + offset, num_results[i], ref_results, ref_num_results))
         PUT_ERR("ERROR in yac_bnd_sphere_part_search_do_point_search");
 
@@ -142,7 +142,7 @@ static void utest_random_test(size_t count) {
           ref_results[ref_num_results++] = j;
 
       if ((ref_num_results > num_results[i]) ||
-          check_results(
+          utest_check_results(
             results + offset, num_results[i], ref_results, ref_num_results))
         PUT_ERR("ERROR in yac_bnd_sphere_part_search_do_bnd_circle_search");
 
@@ -168,9 +168,9 @@ static void utest_random_test_big(size_t count) {
 
   for (size_t i = 0; i < count; ++i) {
 
-    gen_random_bnd_circle(bnd_circles_a + i);
-    gen_random_bnd_circle_big(bnd_circles_b + i);
-    gen_random_point(point_coords[i]);
+    utest_gen_random_bnd_circle(bnd_circles_a + i);
+    utest_gen_random_bnd_circle_big(bnd_circles_b + i);
+    utest_gen_random_point(point_coords[i]);
   }
 
   struct bnd_sphere_part_search * search =
@@ -191,7 +191,7 @@ static void utest_random_test_big(size_t count) {
           ref_results[ref_num_results++] = j;
 
       if ((ref_num_results > num_results[i]) ||
-          check_results(
+          utest_check_results(
             results + offset, num_results[i], ref_results, ref_num_results))
         PUT_ERR("ERROR in yac_bnd_sphere_part_search_do_bnd_circle_search");
 
@@ -216,8 +216,8 @@ static void utest_empty_test() {
 
   for (size_t i = 0; i < count; ++i) {
 
-    gen_random_bnd_circle(bnd_circles + i);
-    gen_random_point(point_coords[i]);
+    utest_gen_random_bnd_circle(bnd_circles + i);
+    utest_gen_random_point(point_coords[i]);
   }
 
   struct bnd_sphere_part_search * search =
@@ -305,7 +305,7 @@ static void utest_mean_point_test() {
 
   for (size_t i = 0, offset = 0; i < num_points; offset += num_results[i++])
     if ((ref_num_results[i] > num_results[i]) ||
-        check_results(
+        utest_check_results(
           results + offset, num_results[i], ref_results[i], ref_num_results[i]))
       PUT_ERR("ERROR in yac_bnd_sphere_part_search_do_point_search");
 

@@ -25,13 +25,13 @@
 #define TIME (2)
 #define NV (2)
 
-static void write_test_data_file(char const * file_name);
+static void utest_write_test_data_file(char const * file_name);
 
 int main(void) {
 
   char const * test_data_file_name = "test_read_woa_data.nc";
 
-  write_test_data_file(test_data_file_name);
+  utest_write_test_data_file(test_data_file_name);
 
   {
     // open woa data file
@@ -76,7 +76,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static void write_test_data_file(char const * file_name) {
+static void utest_write_test_data_file(char const * file_name) {
 
   int ncid;
 

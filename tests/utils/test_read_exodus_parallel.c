@@ -45,7 +45,8 @@ int main(void) {
     size_t num_lon = 271, num_lat = 181;
     double lon_range[] = {-135.0, 135.0}, lat_range[] = {-90.0, 90.0};
     if (comm_rank == 0)
-      write_dummy_exodus_grid_file(filename, num_lon, num_lat, lon_range, lat_range);
+      utest_write_dummy_exodus_grid_file(
+        filename, num_lon, num_lat, lon_range, lat_range);
 
     // ensure that the grid file exists
     MPI_Barrier(MPI_COMM_WORLD);
@@ -76,7 +77,8 @@ int main(void) {
     size_t num_lon = 271, num_lat = 181;
     double lon_range[] = {0.0, 10.0}, lat_range[] = {80.0, 90.0};
     if (comm_rank == 0)
-      write_dummy_exodus_grid_file(filename, num_lon, num_lat, lon_range, lat_range);
+      utest_write_dummy_exodus_grid_file(
+        filename, num_lon, num_lat, lon_range, lat_range);
 
     // ensure that the grid file exists
     MPI_Barrier(MPI_COMM_WORLD);

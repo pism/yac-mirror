@@ -121,7 +121,7 @@ static void utest_source_main(
   for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
   struct yac_basic_grid_data grid_data =
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_source_rank], local_count[my_source_rank], with_halo);
   struct yac_basic_grid * src_grid =
@@ -287,7 +287,7 @@ static void utest_target_main(
   for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
   struct yac_basic_grid_data grid_data =
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[my_target_rank], local_count[my_target_rank], with_halo);
   struct yac_basic_grid * tgt_grid =
@@ -374,13 +374,13 @@ static void utest_target_main(
 
       for (unsigned i = 0; i < collection_size; ++i) {
         for (unsigned j = 0; j < 16; ++j) {
-          if ((double_are_equal(ref_target_data[my_target_rank][j], -1.0)) ||
-              (double_are_equal(ref_target_data[my_target_rank][j], 1337.0))) {
-            if (double_are_unequal(target_data[i][j],
+          if ((utest_double_are_equal(ref_target_data[my_target_rank][j], -1.0)) ||
+              (utest_double_are_equal(ref_target_data[my_target_rank][j], 1337.0))) {
+            if (utest_double_are_unequal(target_data[i][j],
                                   ref_target_data[my_target_rank][j]))
               PUT_ERR("error in interpolated data on target side\n");
           } else {
-            if (double_are_unequal(
+            if (utest_double_are_unequal(
                   target_data[i][j],
                   ref_target_data[my_target_rank][j] + (double)(i * 30)))
               PUT_ERR("error in interpolated data on target side\n");
@@ -439,9 +439,9 @@ static void utest_target_main(
           if (nan_fallback_mask[my_target_rank][j]) {
             if (!isnan(target_data[i][j]))
               PUT_ERR("wrong interpolation result for NaN fixed fallback\n");
-          } else if (!double_are_equal(
+          } else if (!utest_double_are_equal(
                        ref_nan_covered[my_target_rank][j], -1.0)) {
-            if (double_are_unequal(
+            if (utest_double_are_unequal(
                   target_data[i][j],
                   ref_nan_covered[my_target_rank][j] + (double)(i * 30)))
               PUT_ERR("wrong interpolation result for NaN fixed fallback\n");

@@ -23,9 +23,9 @@
  * processes.
  */
 
-static void check_constructor(void * user_data);
+static void utest_check_constructor(void * user_data);
 
-static void check_do_search(
+static void utest_check_do_search(
   yac_int const * global_ids, double const (*coordinates_xyz)[3],
   size_t count, void * user_data);
 
@@ -47,7 +47,7 @@ enum DIRECTION {
   OUT = 1,
 };
 
-static void run_test_configuration(struct field_config test_config[2][3][4]);
+static void utest_run_test_configuration(struct field_config test_config[2][3][4]);
 
 int main (void) {
 
@@ -114,7 +114,7 @@ int main (void) {
         (direction == IN)?(other_comp_idx + 1):(local_comp_idx  + 1),
         (direction == IN)?(local_comp_idx  + 1):(other_comp_idx + 1));
       yac_interp_method_check_add_constructor_callback(
-        check_constructor,
+        utest_check_constructor,
         &(check_constructor_call_count[direction][other_comp_idx]),
         check_constructor_key);
 
@@ -123,7 +123,7 @@ int main (void) {
         (direction == IN)?(other_comp_idx + 1):(local_comp_idx  + 1),
         (direction == IN)?(local_comp_idx  + 1):(other_comp_idx + 1));
       yac_interp_method_check_add_do_search_callback(
-        check_do_search,
+        utest_check_do_search,
         &(check_do_search_call_count[direction][other_comp_idx]),
         check_do_search_key);
     }
@@ -160,7 +160,7 @@ int main (void) {
             sizeof(check_do_search_call_count));
 
       // run the current test configuration
-      run_test_configuration(test_config);
+      utest_run_test_configuration(test_config);
 
       // check results
       for (int comp_offset = -1; comp_offset <= 1; comp_offset += 2) {
@@ -184,14 +184,14 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void check_constructor(void * user_data) {
+static void utest_check_constructor(void * user_data) {
 
   ++*(int*)user_data;
 
   return;
 }
 
-static void check_do_search(
+static void utest_check_do_search(
   yac_int const * global_ids, double const (*coordinates_xyz)[3],
   size_t num_points, void * user_data) {
 
@@ -204,29 +204,29 @@ static void check_do_search(
   return;
 }
 
-static int compare_size_t(const void * a, const void * b) {
+static int utest_compare_size_t(const void * a, const void * b) {
 
   return (*((const size_t*)a) > *((const size_t*)b)) -
          (*((const size_t*)a) < *((const size_t*)b));
 }
 
-static int compare_field_config(const void * a, const void * b) {
+static int utest_compare_field_config(const void * a, const void * b) {
 
-  int ret = compare_size_t(&(((const struct field_config*)a)->grid_idx),
+  int ret = utest_compare_size_t(&(((const struct field_config*)a)->grid_idx),
                            &(((const struct field_config*)b)->grid_idx));
   if (ret) return ret;
-  else return compare_size_t(&(((const struct field_config*)a)->point_idx),
+  else return utest_compare_size_t(&(((const struct field_config*)a)->point_idx),
                              &(((const struct field_config*)b)->point_idx));
 }
 
-static int compare_field_config_src_tgt(const void * a, const void * b) {
+static int utest_compare_field_config_src_tgt(const void * a, const void * b) {
 
   int ret =
-    compare_field_config(&(((const struct field_config_src_tgt*)a)->src),
+    utest_compare_field_config(&(((const struct field_config_src_tgt*)a)->src),
                          &(((const struct field_config_src_tgt*)b)->src));
   if (ret) return ret;
   else
-    return compare_field_config(&(((const struct field_config_src_tgt*)a)->tgt),
+    return utest_compare_field_config(&(((const struct field_config_src_tgt*)a)->tgt),
                                 &(((const struct field_config_src_tgt*)b)->tgt));
 }
 
@@ -242,17 +242,17 @@ static int utest_get_num_unique_configurations(
   }
 
   qsort(
-    field_configs, 4, sizeof(field_configs[0]), compare_field_config_src_tgt);
+    field_configs, 4, sizeof(field_configs[0]), utest_compare_field_config_src_tgt);
 
   int num_unique_config = 1;
   for (int i = 1; i < 4; ++i)
-    if (compare_field_config_src_tgt(&field_configs[i-1], &field_configs[i]))
+    if (utest_compare_field_config_src_tgt(&field_configs[i-1], &field_configs[i]))
       ++num_unique_config;
 
   return num_unique_config;
 }
 
-static void run_test_configuration(struct field_config test_config[2][3][4]) {
+static void utest_run_test_configuration(struct field_config test_config[2][3][4]) {
 
   int rank;
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);

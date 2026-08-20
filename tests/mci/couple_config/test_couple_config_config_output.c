@@ -16,7 +16,7 @@
  * Unit tests for \ref yac_couple_config_config_output.
  */
 
-static struct yac_couple_config_config_output * find_output_by_ref(
+static struct yac_couple_config_config_output * utest_find_output_by_ref(
   struct yac_couple_config_config_output * config_outputs,
   size_t num_config_outputs, char const * ref) {
 
@@ -54,7 +54,7 @@ int main(void) {
       PUT_ERR("config_output_append: expected one output after first append");
 
     struct yac_couple_config_config_output * sync_output =
-      find_output_by_ref(config_outputs, num_config_outputs, "sync");
+      utest_find_output_by_ref(config_outputs, num_config_outputs, "sync");
     if (sync_output == NULL)
       PUT_ERR("config_output_append: missing ref 'sync'");
     if ((sync_output != NULL) && strcmp(sync_output->name, "debug_sync.yaml"))
@@ -85,7 +85,7 @@ int main(void) {
       PUT_ERR("config_output_append: expected two outputs after second ref");
 
     struct yac_couple_config_config_output * enddef_output =
-      find_output_by_ref(config_outputs, num_config_outputs, "enddef");
+      utest_find_output_by_ref(config_outputs, num_config_outputs, "enddef");
     if (enddef_output == NULL)
       PUT_ERR("config_output_append: missing ref 'enddef'");
     if ((enddef_output != NULL) &&
@@ -134,11 +134,11 @@ int main(void) {
       PUT_ERR("config_outputs_merge: expected 3 outputs after merge");
 
     struct yac_couple_config_config_output * sync_output =
-      find_output_by_ref(config_outputs, num_config_outputs, "sync");
+      utest_find_output_by_ref(config_outputs, num_config_outputs, "sync");
     struct yac_couple_config_config_output * r0_output =
-      find_output_by_ref(config_outputs, num_config_outputs, "r0_ref");
+      utest_find_output_by_ref(config_outputs, num_config_outputs, "r0_ref");
     struct yac_couple_config_config_output * r1_output =
-      find_output_by_ref(config_outputs, num_config_outputs, "r1_ref");
+      utest_find_output_by_ref(config_outputs, num_config_outputs, "r1_ref");
 
     if (sync_output == NULL)
       PUT_ERR("config_outputs_merge: missing 'sync' output");

@@ -87,7 +87,7 @@ int main(void) {
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -217,7 +217,7 @@ int main(void) {
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -357,7 +357,7 @@ int main(void) {
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -520,7 +520,7 @@ int main(void) {
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -668,7 +668,7 @@ int main(void) {
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -811,7 +811,7 @@ int main(void) {
       coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -974,13 +974,13 @@ int main(void) {
 
                 if (is_tgt) {
                   grid_data =
-                    yac_generate_basic_grid_data_reg2d(
+                    utest_generate_basic_grid_data_reg2d(
                       tgt_coordinates_x, tgt_coordinates_y[at_pole],
                       tgt_num_cells, tgt_local_start, tgt_local_count, 0);
                 } else {
                   if (is_reg2d_grid) {
                     grid_data =
-                      yac_generate_basic_grid_data_reg2d(
+                      utest_generate_basic_grid_data_reg2d(
                         src_coordinates_x[order_x],
                         src_coordinates_y[at_pole][order_y], src_num_cells,
                         src_local_start, src_local_count, 0);
@@ -1597,7 +1597,7 @@ int main(void) {
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][split_comm_rank],
         local_count[is_tgt][split_comm_rank], with_halo);
@@ -1830,12 +1830,12 @@ int main(void) {
 
         if (is_tgt) {
           grid_data =
-            yac_generate_basic_grid_data_reg2d(
+            utest_generate_basic_grid_data_reg2d(
               tgt_coordinates_x, tgt_coordinates_y,
               tgt_num_cells, tgt_local_start, tgt_local_count, 0);
         } else {
           grid_data =
-            yac_generate_basic_grid_data_reg2d(
+            utest_generate_basic_grid_data_reg2d(
               src_coordinates_x[order_x],
               src_coordinates_y[order_y], src_num_cells,
               src_local_start, src_local_count, 0);

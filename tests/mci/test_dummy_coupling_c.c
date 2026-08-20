@@ -65,9 +65,9 @@ int * cell_mask;
 
 int flag;
 
-static void dummy_atmosphere ();
-static void dummy_ocean ();
-static void dummy_io ();
+static void utest_dummy_atmosphere ();
+static void utest_dummy_ocean ();
+static void utest_dummy_io ();
 
 int main(int argc, char** argv) {
 
@@ -92,15 +92,15 @@ int main(int argc, char** argv) {
   switch ( rank ) {
 
   case 0:
-    dummy_atmosphere ( );
+    utest_dummy_atmosphere ( );
     break;
 
   case 1:
-    dummy_ocean ( );
+    utest_dummy_ocean ( );
     break;
 
   case 2:
-    dummy_io ( );
+    utest_dummy_io ( );
     break;
 
   default:
@@ -117,7 +117,7 @@ int main(int argc, char** argv) {
 
 /* -------------------------------------------------------------------- */
 
-static void dummy_atmosphere () {
+static void utest_dummy_atmosphere () {
 
   int size, rank;
 
@@ -354,19 +354,19 @@ static void dummy_atmosphere () {
     // SST
 
     yac_cget ( field_id[6], 1, collection_data, &info, &ierror );
-    if (info > 0 && double_are_unequal(buffer[0], 110.1 ))
+    if (info > 0 && utest_double_are_unequal(buffer[0], 110.1 ))
       PUT_ERR("wrong atmosphere CPL SST\n");
 
     // zonal velocity
 
     yac_cget ( field_id[7], 1, collection_data, &info, &ierror );
-    if (info > 0 && double_are_unequal(buffer[0], 120.1 ))
+    if (info > 0 && utest_double_are_unequal(buffer[0], 120.1 ))
       PUT_ERR("wrong atmosphere CPL OCEANU\n");
 
     // meridional velocity
 
     yac_cget ( field_id[8], 1, collection_data, &info, &ierror );
-    if (info > 0 && double_are_unequal(buffer[0], 130.1 ))
+    if (info > 0 && utest_double_are_unequal(buffer[0], 130.1 ))
       PUT_ERR("wrong atmosphere CPL OCEANV\n");
 
     // Ice thickness, concentration, T1 and T2
@@ -376,15 +376,15 @@ static void dummy_atmosphere () {
 
     for (int i = 0; i < NBR_CELLS; ++i) {
       if ( info > 0 ) {
-        if (double_are_unequal(buffer[0*NBR_CELLS + i], 140.1 ))
+        if (utest_double_are_unequal(buffer[0*NBR_CELLS + i], 140.1 ))
           PUT_ERR ( "wrong atmosphere CPL ice 1\n");
-        if (double_are_unequal(buffer[1*NBR_CELLS + i], 140.2 ))
+        if (utest_double_are_unequal(buffer[1*NBR_CELLS + i], 140.2 ))
           PUT_ERR ( "wrong atmosphere CPL ice 2\n");
-        if (double_are_unequal(buffer[2*NBR_CELLS + i], 140.3 ))
+        if (utest_double_are_unequal(buffer[2*NBR_CELLS + i], 140.3 ))
           PUT_ERR ( "wrong atmosphere CPL ice 3\n");
-        if (double_are_unequal(buffer[3*NBR_CELLS + i], 140.4 ))
+        if (utest_double_are_unequal(buffer[3*NBR_CELLS + i], 140.4 ))
           PUT_ERR ( "wrong atmosphere CPL ice 4\n");
-        if (double_are_unequal(buffer[4*NBR_CELLS + i], 140.5 ))
+        if (utest_double_are_unequal(buffer[4*NBR_CELLS + i], 140.5 ))
           PUT_ERR ( "wrong atmosphere CPL ice 5\n");
       }
     }
@@ -402,7 +402,7 @@ static void dummy_atmosphere () {
 
 /* -------------------------------------------------------------------- */
 
-static void dummy_ocean () {
+static void utest_dummy_ocean () {
 
   int size, rank;
 
@@ -619,7 +619,7 @@ static void dummy_ocean () {
 
 /* -------------------------------------------------------------------- */
 
-static void dummy_io () {
+static void utest_dummy_io () {
 
   int size, rank;
 

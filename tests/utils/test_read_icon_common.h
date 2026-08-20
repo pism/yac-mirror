@@ -35,7 +35,7 @@ static int mask[16] = {0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0};
 
 enum coord_units {DEG = 0, RAD = 1};
 
-void write_test_grid_file(
+void utest_write_test_grid_file(
   char const * file_name, enum coord_units coord_unit);
 
 

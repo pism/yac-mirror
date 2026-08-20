@@ -87,7 +87,7 @@ program test_def_points
   print *, ' def_grid returned grid_id ', grid_id
   call test ( grid_id /= -99 )
 
-  call start_test("def_points")
+  call utest_start_test("def_points")
 
   location = YAC_LOCATION_CELL ! one point per cell
 
@@ -107,8 +107,8 @@ program test_def_points
 
   call yac_ffinalize ( )
 
-  call stop_test
+  call utest_stop_test
 
-  call exit_tests
+  call utest_exit_tests
 
 end program test_def_points

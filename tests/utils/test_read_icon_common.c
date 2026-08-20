@@ -34,7 +34,7 @@ int vertex_of_edge[2][30] = {{1,1,2,2,2,3,3,3,4,4,4,5, 6,6,7,7,7,8,8,8,9, 10,10,
                              {2,6,3,6,7,4,7,8,5,8,9,9, 7,10,8,10,11,9,11,12,12, 11,13,12,13,14,14, 14,15,15}};
 
 
-static void def_coord_unit_att(
+static void utest_def_coord_unit_att(
   int ncid, int var_id, enum coord_units coord_unit) {
 
   char const * units_str = (coord_unit==DEG)?"degree":"radian";
@@ -42,7 +42,7 @@ static void def_coord_unit_att(
     nc_put_att_text(ncid, var_id, "units", strlen(units_str), units_str));
 }
 
-static void write_coord(
+static void utest_write_coord(
   int ncid, int var_id, double * var, size_t var_size,
   enum coord_units coord_unit) {
 
@@ -58,7 +58,7 @@ static void write_coord(
   if (coord_unit == RAD) free(var);
 }
 
-void write_test_grid_file(
+void utest_write_test_grid_file(
   char const * file_name, enum coord_units coord_unit) {
 
   int ncid;
@@ -91,10 +91,10 @@ void write_test_grid_file(
                           &var_clat_id));
   YAC_HANDLE_ERROR(nc_def_var(ncid, "cell_sea_land_mask", NC_INT, 1, &dim_cell_id,
                           &var_mask_id));
-  def_coord_unit_att(ncid, var_vlon_id, coord_unit);
-  def_coord_unit_att(ncid, var_vlat_id, coord_unit);
-  def_coord_unit_att(ncid, var_clon_id, coord_unit);
-  def_coord_unit_att(ncid, var_clat_id, coord_unit);
+  utest_def_coord_unit_att(ncid, var_vlon_id, coord_unit);
+  utest_def_coord_unit_att(ncid, var_vlat_id, coord_unit);
+  utest_def_coord_unit_att(ncid, var_clon_id, coord_unit);
+  utest_def_coord_unit_att(ncid, var_clat_id, coord_unit);
   YAC_HANDLE_ERROR(
     nc_def_var(
       ncid, "vertex_of_cell", NC_INT, 2, (int[]){dim_nv_id, dim_cell_id},
@@ -116,10 +116,10 @@ void write_test_grid_file(
   YAC_HANDLE_ERROR(nc_enddef(ncid));
 
   // write grid data
-  write_coord(ncid, var_vlon_id, vlon, sizeof(vlon)/sizeof(vlon[0]), coord_unit);
-  write_coord(ncid, var_vlat_id, vlat, sizeof(vlat)/sizeof(vlat[0]), coord_unit);
-  write_coord(ncid, var_clon_id, clon, sizeof(clon)/sizeof(clon[0]), coord_unit);
-  write_coord(ncid, var_clat_id, clat, sizeof(clat)/sizeof(clat[0]), coord_unit);
+  utest_write_coord(ncid, var_vlon_id, vlon, sizeof(vlon)/sizeof(vlon[0]), coord_unit);
+  utest_write_coord(ncid, var_vlat_id, vlat, sizeof(vlat)/sizeof(vlat[0]), coord_unit);
+  utest_write_coord(ncid, var_clon_id, clon, sizeof(clon)/sizeof(clon[0]), coord_unit);
+  utest_write_coord(ncid, var_clat_id, clat, sizeof(clat)/sizeof(clat[0]), coord_unit);
   YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_mask_id, mask));
   YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_c2v_id, &(vertex_of_cell[0][0])));
   YAC_HANDLE_ERROR(nc_put_var_int(ncid, var_c2e_id, &(edge_of_cell[0][0])));
@@ -131,7 +131,7 @@ void write_test_grid_file(
 
 #else // YAC_NETCDF_ENABLED
 
-void write_test_grid_file(
+void utest_write_test_grid_file(
   char const * file_name, enum coord_units coord_unit) {
 
   UNUSED(file_name);
@@ -140,7 +140,7 @@ void write_test_grid_file(
 }
 #endif // YAC_NETCDF_ENABLED
 
-void write_dummy_grid_file(
+void utest_write_dummy_grid_file(
   char * grid_name, char * grid_filename, char * mask_filename,
   int with_corners, size_t num_lon, size_t num_lat,
   double lon_range[2], double lat_range[2]) {
@@ -349,7 +349,7 @@ void write_dummy_grid_file(
 #endif // YAC_NETCDF_ENABLED
 }
 
-void write_test_grid_file_f2c(char const * file_name, int coord_unit) {
+void utest_write_test_grid_file_f2c(char const * file_name, int coord_unit) {
 
-  write_test_grid_file(file_name, (enum coord_units)coord_unit);
+  utest_write_test_grid_file(file_name, (enum coord_units)coord_unit);
 }

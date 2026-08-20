@@ -61,7 +61,7 @@ int main (void) {
   exit(EXIT_SUCCESS);
 }
 
-static void def_grid(
+static void utest_def_grid(
   char const * grid_name, int comm_rank, int comm_size,
   int * grid_id, int * cell_point_id, int local_test_func_idx,
   int remote_test_func_idx, double ** field_data_out,
@@ -131,7 +131,7 @@ static void def_grid(
   free(cell_to_vertex);
 }
 
-static void run_component(
+static void utest_run_component(
   char local_comp_id, char remote_comp_id, MPI_Comm comm) {
 
   int comm_rank, comm_size;
@@ -179,7 +179,7 @@ static void run_component(
   int grid_id, cell_point_id;
   double * field_data_out, * ref_field_data_in;
   size_t field_data_size;
-  def_grid(local_grid_name, comp_rank, comp_size, &grid_id, &cell_point_id,
+  utest_def_grid(local_grid_name, comp_rank, comp_size, &grid_id, &cell_point_id,
            (int)(local_comp_id - 'A'), (int)(remote_comp_id - 'A'),
            &field_data_out, &ref_field_data_in, &field_data_size);
 
@@ -244,7 +244,7 @@ static void utest_run_setup(char local_comp_id, char comp_groups[2][2]) {
   char remote_comp_id =
     comp_groups[group_idx][comp_groups[group_idx][0] == local_comp_id];
 
-  run_component(local_comp_id, remote_comp_id, group_comm);
+  utest_run_component(local_comp_id, remote_comp_id, group_comm);
 
   MPI_Comm_free(&group_comm);
 }

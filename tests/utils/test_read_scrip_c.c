@@ -26,7 +26,7 @@ int main(void) {
 
   char * grid_filename = "test_read_scrip_c_grids.nc";
   char * mask_filename = "test_read_scrip_c_masks.nc";
-  write_dummy_scrip_grid_file(
+  utest_write_dummy_scrip_grid_file(
     DUMMY_GRID_NAME, grid_filename, mask_filename, 1,
     360, 10, (double[]){0.0,360.0}, (double[]){0.0, 10.0});
 
@@ -143,7 +143,7 @@ int main(void) {
     // create grid files
     char * grid_filename = "test_read_scrip_cloud_c_grids.nc";
     char * mask_filename = "test_read_scrip_cloud_c_masks.nc";
-    write_dummy_scrip_grid_file(
+    utest_write_dummy_scrip_grid_file(
       DUMMY_GRID_NAME, grid_filename, mask_filename, 0,
       380, 180, (double[]){0.0,380.0}, (double[]){-90.0, 90.0});
 

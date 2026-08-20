@@ -44,7 +44,7 @@ int main(void) {
   char * grid_filename = "test_read_scrip_parallel_c_grids.nc";
   char * mask_filename = "test_read_scrip_parallel_c_masks.nc";
   if (comm_rank == 0)
-    write_dummy_scrip_grid_file(
+    utest_write_dummy_scrip_grid_file(
       DUMMY_GRID_NAME, grid_filename, mask_filename, 1,
       360, 180, (double[]){0.0,360.0}, (double[]){-90.0, 90.0});
   MPI_Barrier(MPI_COMM_WORLD);
@@ -74,7 +74,7 @@ int main(void) {
 
     size_t cell_coord_idx;
 
-    set_even_io_rank_list(MPI_COMM_WORLD);
+    utest_set_even_io_rank_list(MPI_COMM_WORLD);
 
     for (int reader_idx = 0; reader_idx < 2; ++reader_idx) {
 
@@ -110,7 +110,7 @@ int main(void) {
 
       yac_basic_grid_delete(scrip_grid);
     }
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
   }
 
   { // read lon/lat grid
@@ -126,7 +126,7 @@ int main(void) {
     char * gridname = DUMMY_GRID_NAME;
 #endif
 
-    set_even_io_rank_list(MPI_COMM_WORLD);
+    utest_set_even_io_rank_list(MPI_COMM_WORLD);
     struct yac_basic_grid * scrip_grid =
       yac_read_scrip_basic_grid_parallel(
         grid_filename, mask_filename, MPI_COMM_WORLD,
@@ -141,7 +141,7 @@ int main(void) {
 #endif // WRITE_VTK_GRID_FILE
 
     yac_basic_grid_delete(scrip_grid);
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
   }
 
   { // read cloud grid (containing only cell centers)
@@ -152,7 +152,7 @@ int main(void) {
     char * grid_filename = "test_read_scrip_cloud_parallel_c_grids.nc";
     char * mask_filename = "test_read_scrip_cloud_parallel_c_masks.nc";
     if (comm_rank == 0)
-      write_dummy_scrip_grid_file(
+      utest_write_dummy_scrip_grid_file(
         DUMMY_GRID_NAME, grid_filename, mask_filename, 0,
         NUM_LON, NUM_LAT, (double[]){0.0, 380.0}, (double[]){-90.0, 90.0});
     MPI_Barrier(MPI_COMM_WORLD);
@@ -224,7 +224,7 @@ int main(void) {
       yac_basic_grid_delete(scrip_cloud_grid);
     }
 
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
 
     // delete grid files
     MPI_Barrier(MPI_COMM_WORLD);
@@ -262,7 +262,7 @@ int main(void) {
     for (int i = 0; i < NUM_LON * NUM_LAT; ++i)
       if (i % INVALID_CELL_STRIDE) ++ref_num_valid;
 
-    set_even_io_rank_list(MPI_COMM_WORLD);
+    utest_set_even_io_rank_list(MPI_COMM_WORLD);
 
     { // grid with corners
       struct yac_basic_grid * scrip_grid =
@@ -308,7 +308,7 @@ int main(void) {
       yac_basic_grid_delete(scrip_cloud_grid);
     }
 
-    clear_yac_io_env();
+    utest_clear_yac_io_env();
 
     MPI_Barrier(MPI_COMM_WORLD);
     if (comm_rank == 0) {

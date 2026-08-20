@@ -21,7 +21,7 @@ PROGRAM test_def_datetime
   INTEGER, PARAMETER :: max_opt_arg_len = 1024
   CHARACTER(max_opt_arg_len) :: config_dir
 
-  CALL start_test("yac_def_datetime")
+  CALL utest_start_test("yac_def_datetime")
 
   CALL test(COMMAND_ARGUMENT_COUNT() == 1)
   CALL GET_COMMAND_ARGUMENT(1, config_dir, arg_len)
@@ -153,9 +153,9 @@ PROGRAM test_def_datetime
 
   CALL yac_ffinalize()
 
-  CALL stop_test
+  CALL utest_stop_test
 
-  CALL exit_tests
+  CALL utest_exit_tests
 
 END PROGRAM test_def_datetime
 

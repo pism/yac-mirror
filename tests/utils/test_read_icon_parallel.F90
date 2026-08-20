@@ -22,19 +22,19 @@ PROGRAM main
     "test_read_icon_parallel_grid.nc" // c_null_char
 
   INTERFACE
-    SUBROUTINE write_test_grid_file_c ( grid_filename, coord_unit ) &
-      BIND ( c, name='write_test_grid_file_f2c' )
+    SUBROUTINE utest_write_test_grid_file_c ( grid_filename, coord_unit ) &
+      BIND ( c, name='utest_write_test_grid_file_f2c' )
       USE, INTRINSIC :: iso_c_binding, only : c_char, c_int
       CHARACTER(KIND=c_char), DIMENSION(*) :: grid_filename
       INTEGER(KIND=c_int), value           :: coord_unit
-    END SUBROUTINE write_test_grid_file_c
+    END SUBROUTINE utest_write_test_grid_file_c
   END INTERFACE
 
   INTERFACE
-    SUBROUTINE C_UNLINK ( path ) BIND ( c, name='unlink' )
+    SUBROUTINE UTEST_C_UNLINK ( path ) BIND ( c, name='unlink' )
       USE, INTRINSIC :: iso_c_binding, only : c_char
       CHARACTER(KIND=c_char), DIMENSION(*) :: path
-    END SUBROUTINE C_UNLINK
+    END SUBROUTINE UTEST_C_UNLINK
   END INTERFACE
 
   INTEGER :: comm_size, comm_rank
@@ -42,7 +42,7 @@ PROGRAM main
 
   ! ===================================================================
 
-  CALL start_test('read_icon_parallel')
+  CALL utest_start_test('read_icon_parallel')
 
   CALL MPI_Init(ierror)
 
@@ -52,7 +52,7 @@ PROGRAM main
 
   CALL test(comm_size == 4)
 
-  CALL write_test_grid_file_c(grid_filename, 0_c_int)
+  CALL utest_write_test_grid_file_c(grid_filename, 0_c_int)
 
   ! ===================================================================
   ! yac_read_icon_grid_information_parallel (incl. halos)
@@ -115,12 +115,12 @@ PROGRAM main
 
   CALL MPI_Barrier(MPI_COMM_WORLD, ierror)
   IF (comm_rank == 0) THEN
-    CALL C_UNLINK(grid_filename)
+    CALL UTEST_C_UNLINK(grid_filename)
   END IF
 
   CALL MPI_Finalize(ierror)
 
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 END PROGRAM main

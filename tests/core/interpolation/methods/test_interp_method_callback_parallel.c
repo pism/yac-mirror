@@ -29,19 +29,19 @@ struct grid_info {
   size_t num_grid_cells;
 };
 
-static void test1_callback(
+static void utest_test1_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
-static void test2_callback(
+static void utest_test2_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
-static void test3_callback(
+static void utest_test3_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
-static void test4_callback(
+static void utest_test4_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data);
@@ -71,9 +71,9 @@ int main(void) {
       char const * key;
       int user_data;
     } callbacks[] =
-      {{.func = test1_callback, .key = "test1", .user_data = 1},
-       {.func = test2_callback, .key = "test2", .user_data = 2},
-       {.func = test3_callback, .key = "test3", .user_data = 3}};
+      {{.func = utest_test1_callback, .key = "test1", .user_data = 1},
+       {.func = utest_test2_callback, .key = "test2", .user_data = 2},
+       {.func = utest_test3_callback, .key = "test3", .user_data = 3}};
     enum {NUM_CALLBACKS = sizeof(callbacks) / sizeof(callbacks[0])};
 
     for (size_t i = 0; i < NUM_CALLBACKS; ++i)
@@ -129,7 +129,7 @@ int main(void) {
       coordinates_y[is_tgt][i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
         local_start[is_tgt][(is_tgt)?0:comm_rank],
         local_count[is_tgt][(is_tgt)?0:comm_rank], with_halo);
@@ -170,9 +170,9 @@ int main(void) {
       .vertex_ids = vertex_ids,
       .cell_ids = cell_ids,
       .num_grid_cells = grid_data.num_cells};
-    yac_func_compute_weights test_functions[] = {test1_callback,
-                                                 test2_callback,
-                                                 test4_callback};
+    yac_func_compute_weights test_functions[] = {utest_test1_callback,
+                                                 utest_test2_callback,
+                                                 utest_test4_callback};
     enum {
       NUM_TEST_FUNCTIONS = sizeof(test_functions) / sizeof(test_functions[0])};
     void *user_data[NUM_TEST_FUNCTIONS] =
@@ -315,7 +315,7 @@ int main(void) {
       src_coordinates_y[i] = (double)i * YAC_RAD;
 
     struct yac_basic_grid_data src_grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         src_coordinates_x, src_coordinates_y, src_num_cells,
         src_local_start[comm_rank], src_local_count[comm_rank], with_halo);
 
@@ -332,7 +332,7 @@ int main(void) {
     struct yac_basic_grid_data tgt_grid_data;
     if (comm_rank == 0)
       tgt_grid_data =
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           tgt_coordinates_x, tgt_coordinates_y, tgt_num_cells,
           tgt_local_start, tgt_local_count, with_halo);
 
@@ -358,7 +358,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_callback_new(test3_callback, NULL),
+      {yac_interp_method_callback_new(utest_test3_callback, NULL),
        yac_interp_method_fixed_new(-1.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -421,7 +421,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static void test1_callback(
+static void utest_test1_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {
@@ -439,7 +439,7 @@ static void test1_callback(
   }
 }
 
-static void test2_callback(
+static void utest_test2_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {
@@ -474,7 +474,7 @@ static void test2_callback(
   result_count[1] = 1;
 }
 
-static void test3_callback(
+static void utest_test3_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {
@@ -494,7 +494,7 @@ static void test3_callback(
   result_count[0] = 1;
 }
 
-static void test4_callback(
+static void utest_test4_callback(
   double const tgt_coords[3], int src_cell_id, size_t src_cell_idx,
   int const ** global_results_points, double ** result_weights,
   size_t * result_count, void * user_data) {

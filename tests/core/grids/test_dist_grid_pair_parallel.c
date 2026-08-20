@@ -40,7 +40,7 @@ int main(int argc, char** argv) {
 
   xt_initialize(MPI_COMM_WORLD);
 
-  set_even_io_rank_list(MPI_COMM_WORLD);
+  utest_set_even_io_rank_list(MPI_COMM_WORLD);
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -477,7 +477,7 @@ static void utest_artificial_grids(MPI_Comm comm) {
     for (int j = 0; j < 4; ++j) coordinates_y[i][j] *= YAC_RAD;
   }
   struct yac_basic_grid_data grid_data =
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
       local_start[comm_rank], local_count[comm_rank], with_halo);
   for (size_t i = 0; i < grid_data.num_cells; ++i)
@@ -712,7 +712,7 @@ static void utest_identical_grids(MPI_Comm comm) {
   for (int j = 0; j < 4; ++j) coordinates_y[j] *= YAC_RAD;
 
   struct yac_basic_grid_data grid_data =
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start, local_count, with_halo);
   for (size_t i = 0; i < grid_data.num_cells; ++i)
@@ -765,7 +765,7 @@ static void utest_dnn_search(MPI_Comm comm) {
   for (int i = 0; i <= NUM_CELLS_Y; ++i) coordinates_y[i] *= YAC_RAD;
 
   struct yac_basic_grid_data grid_data =
-    yac_generate_basic_grid_data_reg2d(
+    utest_generate_basic_grid_data_reg2d(
       coordinates_x, coordinates_y, num_cells,
       local_start[comm_rank], local_count[comm_rank], with_halo);
 
@@ -961,10 +961,10 @@ static void utest_single_proc_basic_grid_data(MPI_Comm comm) {
   }
 
   struct yac_basic_grid_data grid_data[2] =
-    {yac_generate_basic_grid_data_reg2d(
+    {utest_generate_basic_grid_data_reg2d(
        coordinates_x[0], coordinates_y[0], num_cells[0],
        local_start[0], local_count[0], with_halo),
-     yac_generate_basic_grid_data_reg2d(
+     utest_generate_basic_grid_data_reg2d(
        coordinates_x[1], coordinates_y[1], num_cells[1],
        local_start[1], local_count[1], with_halo)};
   char const * grid_names[2] = {"src_grid", "tgt_grid"};
@@ -1373,7 +1373,7 @@ static void utest_check_dist_owner(
   }
 }
 
-static int yac_int_compare(const void * a_, const void * b_) {
+static int utest_int_compare(const void * a_, const void * b_) {
   yac_int a = *(const yac_int*)a_;
   yac_int b = *(const yac_int*)b_;
   return (a > b) - (a < b);
@@ -1498,7 +1498,7 @@ static void utest_get_vertex_neighbours(MPI_Comm comm) {
     // empty grid
     if (comm_rank == 0) {
       struct yac_basic_grid_data grid_data =
-        yac_generate_basic_grid_data_reg2d(
+        utest_generate_basic_grid_data_reg2d(
           coordinates_x, coordinates_y, num_cells,
           local_start, local_count, with_halo);
       memcpy(grid_data.cell_ids, cell_ids, sizeof(cell_ids));
@@ -1577,7 +1577,7 @@ static void utest_get_vertex_neighbours(MPI_Comm comm) {
       }
 
       // Sort the neighbour ids for easier comparison
-      qsort(neigh_ids, num_neigh, sizeof(neigh_ids[0]), yac_int_compare);
+      qsort(neigh_ids, num_neigh, sizeof(neigh_ids[0]), utest_int_compare);
 
       size_t ref_vertex_idx = SIZE_MAX;
       for (size_t j = 0; (j < NUM_TEST_VERTICES) &&

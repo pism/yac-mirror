@@ -19,7 +19,7 @@
  * Unit tests for \ref yac_couple_config_component and related routines.
  */
 
-static struct yac_couple_config_component * find_component_by_name(
+static struct yac_couple_config_component * utest_find_component_by_name(
   struct yac_couple_config_component * components,
   size_t num_components, char const * name);
 
@@ -170,11 +170,11 @@ int main(void) {
       PUT_ERR("components_merge: expected exactly three components");
 
     struct yac_couple_config_component * shared =
-      find_component_by_name(components, num_components, "shared");
+      utest_find_component_by_name(components, num_components, "shared");
     struct yac_couple_config_component * comp_r0 =
-      find_component_by_name(components, num_components, "comp_r0");
+      utest_find_component_by_name(components, num_components, "comp_r0");
     struct yac_couple_config_component * comp_r1 =
-      find_component_by_name(components, num_components, "comp_r1");
+      utest_find_component_by_name(components, num_components, "comp_r1");
 
     if (shared == NULL)
       PUT_ERR("components_merge: missing shared component");
@@ -276,7 +276,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-static struct yac_couple_config_component * find_component_by_name(
+static struct yac_couple_config_component * utest_find_component_by_name(
   struct yac_couple_config_component * components,
   size_t num_components, char const * name) {
 

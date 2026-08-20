@@ -70,10 +70,10 @@ int main (void) {
     {
       double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-      if (!intersect(YAC_GREAT_CIRCLE_EDGE, 11.5, 30.0, 10.5, 31.0,
+      if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 11.5, 30.0, 10.5, 31.0,
                      YAC_GREAT_CIRCLE_EDGE, 11.0, 29.5, 10.5, 31.5,
                      intersection[0]) ||
-          !intersect(YAC_GREAT_CIRCLE_EDGE, 9.5, 30.0, 10.5, 31.0,
+          !utest_intersect(YAC_GREAT_CIRCLE_EDGE, 9.5, 30.0, 10.5, 31.0,
                      YAC_GREAT_CIRCLE_EDGE, 10.0, 29.5, 10.5, 31.5,
                      intersection[1]))
         return EXIT_FAILURE;
@@ -84,7 +84,7 @@ int main (void) {
       }
 
       struct yac_grid_cell Polygon =
-        generate_cell_deg(
+        utest_generate_cell_deg(
           (double[]){10.5, intersection_lon[0], 10.5, intersection_lon[1]},
           (double[]){31.0, intersection_lat[0], 31.5, intersection_lat[1]},
           gc_edges, 4);
@@ -126,10 +126,10 @@ int main (void) {
     {
       double intersection[2][3], intersection_lon[2], intersection_lat[2];
 
-      if (!intersect(YAC_GREAT_CIRCLE_EDGE, 0, 6, 4, -4,
+      if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0, 6, 4, -4,
                      YAC_GREAT_CIRCLE_EDGE, -5, 5, 5, 5,
                      intersection[0]) ||
-          !intersect(YAC_GREAT_CIRCLE_EDGE, 0, 6, -4, -4,
+          !utest_intersect(YAC_GREAT_CIRCLE_EDGE, 0, 6, -4, -4,
                      YAC_GREAT_CIRCLE_EDGE, -5, 5, 5, 5,
                      intersection[1]))
         return EXIT_FAILURE;
@@ -140,7 +140,7 @@ int main (void) {
       }
 
       struct yac_grid_cell Polygon =
-        generate_cell_deg(
+        utest_generate_cell_deg(
           (double[]){-4, 4, intersection_lon[0], intersection_lon[1]},
           (double[]){-4, -4, intersection_lat[0], intersection_lat[1]}, gc_edges, 4);
       ref_area = yac_grid_cell_area_info(Polygon, ref_barycenter, 1.0);
@@ -183,7 +183,7 @@ int main (void) {
       double tri_lon[3][3] = {{0,0,90},{90,90,180},{180,180,270}};
       double tri_lat[3] = {90,89,89};
       struct yac_grid_cell Tri =
-        generate_cell_deg(tri_lon[i], tri_lat, gc_edges, 3);
+        utest_generate_cell_deg(tri_lon[i], tri_lat, gc_edges, 3);
       ref_area += yac_grid_cell_area_info(Tri, ref_barycenter, 1.0);
       yac_free_grid_cell(&Tri);
     }
@@ -274,11 +274,11 @@ int main (void) {
     double ref_barycenter[3] = {0.0, 0.0, 0.0};
     {
       struct yac_grid_cell Tri_a =
-        generate_cell_deg(
+        utest_generate_cell_deg(
           (double[]){90,180,90},
           (double[]){90,87.5,87.5}, gc_edges, 3);
       struct yac_grid_cell Tri_b =
-        generate_cell_deg(
+        utest_generate_cell_deg(
           (double[]){90,180,90},
           (double[]){90,88,88}, gc_edges, 3);
       ref_area = yac_grid_cell_area_info(Tri_a, ref_barycenter, 1.0) +
@@ -326,7 +326,7 @@ int main (void) {
     double ref_barycenter[3] = {0.0, 0.0, 0.0};
     {
       struct yac_grid_cell Quad =
-        generate_cell_deg(
+        utest_generate_cell_deg(
           (double[]){90,180,180,90},
           (double[]){87.5,87.5,89,89}, gc_edges, 4);
       ref_area = yac_grid_cell_area_info(Quad, ref_barycenter, 1.0);
@@ -372,7 +372,7 @@ int main (void) {
       double ref_barycenter[3] = {0.0, 0.0, 0.0};
       {
         struct yac_grid_cell Poly =
-          generate_cell_deg(
+          utest_generate_cell_deg(
             (double[]){0+tri_rotation,90+tri_rotation,180+tri_rotation,
                        180+tri_rotation,135+tri_rotation,90+tri_rotation,
                        45+tri_rotation,0+tri_rotation},
@@ -417,11 +417,11 @@ int main (void) {
     double ref_barycenter[3];
     {
       struct yac_grid_cell Square =
-        generate_cell_deg(
+        utest_generate_cell_deg(
           (double[]){0,90,180,270},
           (double[]){87.5,87.5,87.5,87.5}, gc_edges, 4);
       struct yac_grid_cell Polygon =
-        generate_cell_deg(
+        utest_generate_cell_deg(
           (double[]){0,45,90,135,180,225,270,315},
           (double[]){89,89,89,89,89,89,89,89}, gc_edges, 8);
       ref_area = yac_grid_cell_area(Square) - yac_grid_cell_area(Polygon);
@@ -474,7 +474,7 @@ int main (void) {
     double ref_barycenter[3];
     {
       struct yac_grid_cell Polygon =
-        generate_cell_deg(
+        utest_generate_cell_deg(
           (double[]){315,270,225,180,135,90,45,0,315,
                      315,0,45,90,135,180,225,270,315},
           (double[]){88,88,88,88,88,88,88,88,88,
@@ -704,7 +704,7 @@ int main (void) {
     double ref_barycenter[3];
     {
       struct yac_grid_cell Polygon =
-        generate_cell_deg(
+        utest_generate_cell_deg(
           (double[]){0.0,0.5,2.0,0.5,0.0,-0.5,-2.0,-0.5},
           (double[]){2.0,0.5,0.0,-0.5,-2.0,-0.5,0.0,0.5}, gc_edges, 8);
       ref_area = yac_grid_cell_area(Polygon);
@@ -741,7 +741,7 @@ int main (void) {
     double ref_barycenter[3];
     {
       struct yac_grid_cell Polygon =
-        generate_cell_deg(
+        utest_generate_cell_deg(
           (double[]){-0.5,0.5,0.5,-0.5},
           (double[]){0.5,0.5,-0.5,-0.5}, gc_edges, 4);
       ref_area = yac_grid_cell_area(Polygon);
@@ -837,13 +837,13 @@ int main (void) {
     double overlap_intersections[2][3];
 
     LLtoXYZ_deg(0.0, 85.0, lat_edge_middle);
-    if (!intersect(YAC_GREAT_CIRCLE_EDGE, -5.0, 84.99, 5.0, 84.99,
+    if (!utest_intersect(YAC_GREAT_CIRCLE_EDGE, -5.0, 84.99, 5.0, 84.99,
                    YAC_LON_CIRCLE_EDGE, 0.0, 90.0, 0.0, 80.0,
                    gc_edge_middle) ||
-        !intersect(YAC_GREAT_CIRCLE_EDGE, -5.0, 84.99, 5.0, 84.99,
+        !utest_intersect(YAC_GREAT_CIRCLE_EDGE, -5.0, 84.99, 5.0, 84.99,
                    YAC_LAT_CIRCLE_EDGE, -10.0, 85.0, 0.0, 85.0,
                    overlap_intersections[0]) ||
-        !intersect(YAC_GREAT_CIRCLE_EDGE, -5.0, 84.99, 5.0, 84.99,
+        !utest_intersect(YAC_GREAT_CIRCLE_EDGE, -5.0, 84.99, 5.0, 84.99,
                    YAC_LAT_CIRCLE_EDGE, 0.0, 85.0, 10.0, 85.0,
                    overlap_intersections[1]))
       return EXIT_FAILURE;
@@ -945,8 +945,8 @@ static void utest_check_overlap(
           }
 
           struct yac_grid_cell Polygons[2] = {
-            generate_cell_deg(curr_lon_a, curr_lat_a, curr_edges_a, count_a),
-            generate_cell_deg(curr_lon_b, curr_lat_b, curr_edges_b, count_b)};
+            utest_generate_cell_deg(curr_lon_a, curr_lat_a, curr_edges_a, count_a),
+            utest_generate_cell_deg(curr_lon_b, curr_lat_b, curr_edges_b, count_b)};
 
           utest_check_overlap_polygons(Polygons, ref_area, ref_barycenter);
 

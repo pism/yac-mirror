@@ -48,7 +48,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-static void init_ref_recv_field(
+static void utest_init_ref_recv_field(
   double ref_recv_field[][COLLECTION_SIZE][NUM_POINTS]) {
 
   for (int i = 0; i < 3; ++i)
@@ -63,7 +63,7 @@ static void init_ref_recv_field(
   }
 }
 
-static void init_temp_frac_mask(
+static void utest_init_temp_frac_mask(
   double temp_frac_mask[][COLLECTION_SIZE][NUM_POINTSETS][NUM_POINTS]) {
 
   for (int i = 0; i < NUM_FIELDS; ++i)
@@ -168,8 +168,8 @@ static void utest_aggregation() {
       {{1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0}}}};
   double temp_frac_mask[NUM_FIELDS][COLLECTION_SIZE][NUM_POINTSETS][NUM_POINTS];
   double ref_recv_field[NUM_FIELDS][COLLECTION_SIZE][NUM_POINTS];
-  init_ref_recv_field(ref_recv_field);
-  init_temp_frac_mask(temp_frac_mask);
+  utest_init_ref_recv_field(ref_recv_field);
+  utest_init_temp_frac_mask(temp_frac_mask);
 
   // do time steps
   for (int t = 0; t < 8 * COUPLING_DT; ++t) {
@@ -284,8 +284,8 @@ static void utest_aggregation() {
 
     // clean ref_recv_field at every coupling timestep
     if ((t % COUPLING_DT) == 0) {
-      init_ref_recv_field(ref_recv_field);
-      init_temp_frac_mask(temp_frac_mask);
+      utest_init_ref_recv_field(ref_recv_field);
+      utest_init_temp_frac_mask(temp_frac_mask);
     }
   }
 

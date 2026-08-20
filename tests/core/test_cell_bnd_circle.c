@@ -22,7 +22,7 @@ static void utest_check_gc_triangle(double * coordinates_x, double * coordinates
 static void utest_check_gc_quad(double * coordinates_x, double * coordinates_y);
 static void utest_check_gc(double * coordinates_x, double * coordinates_y, size_t num_corners);
 // tests whether all corners of cell are within the bounding circle
-static void utest_test_circle(struct yac_grid_cell cell, struct bounding_circle circle);
+static void utest_circle(struct yac_grid_cell cell, struct bounding_circle circle);
 // tests whether a point is within the bounding circle
 static unsigned utest_point_in_circle(double point[3], struct bounding_circle circle);
 
@@ -220,13 +220,13 @@ static void utest_check_gc_triangle(double * coordinates_x, double * coordinates
          }
 
          struct yac_grid_cell cell =
-           generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 3);
+           utest_generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 3);
 
          struct bounding_circle bnd_circle;
 
          yac_get_cell_bounding_circle(cell, &bnd_circle);
 
-         utest_test_circle(cell, bnd_circle);
+         utest_circle(cell, bnd_circle);
 
          yac_free_grid_cell(&cell);
       }
@@ -256,13 +256,13 @@ static void utest_check_gc_quad(double * coordinates_x, double * coordinates_y) 
          }
 
          struct yac_grid_cell cell =
-           generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 4);
+           utest_generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 4);
 
          struct bounding_circle bnd_circle;
 
          yac_get_cell_bounding_circle(cell, &bnd_circle);
 
-         utest_test_circle(cell, bnd_circle);
+         utest_circle(cell, bnd_circle);
 
          yac_free_grid_cell(&cell);
       }
@@ -295,14 +295,14 @@ static void utest_check_gc(
          }
 
          struct yac_grid_cell cell =
-           generate_cell_deg(
+           utest_generate_cell_deg(
              temp_coordinates_x, temp_coordinates_y, edges, num_corners);
 
          struct bounding_circle bnd_circle;
 
          yac_get_cell_bounding_circle(cell, &bnd_circle);
 
-         utest_test_circle(cell, bnd_circle);
+         utest_circle(cell, bnd_circle);
 
          yac_free_grid_cell(&cell);
       }
@@ -335,13 +335,13 @@ static void utest_check_latlon_cell(double * coordinates_x, double * coordinates
          }
 
          struct yac_grid_cell cell =
-           generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 4);
+           utest_generate_cell_deg(temp_coordinates_x, temp_coordinates_y, edges, 4);
 
          struct bounding_circle bnd_circle;
 
          yac_get_cell_bounding_circle(cell, &bnd_circle);
 
-         utest_test_circle(cell, bnd_circle);
+         utest_circle(cell, bnd_circle);
 
          yac_free_grid_cell(&cell);
       }
@@ -349,7 +349,7 @@ static void utest_check_latlon_cell(double * coordinates_x, double * coordinates
 }
 
 /** normalises a vector while keeping z (lat) constant */
-static inline void normalise_vector_lat(double v[]) {
+static inline void utest_normalise_vector_lat(double v[]) {
 
   double temp = v[0] * v[0] + v[1] * v[1];
 
@@ -377,7 +377,7 @@ static inline void normalise_vector_lat(double v[]) {
   }
 }
 
-static void utest_test_circle(struct yac_grid_cell cell, struct bounding_circle circle) {
+static void utest_circle(struct yac_grid_cell cell, struct bounding_circle circle) {
 
   for (size_t i = 0; i < cell.num_corners; ++i) {
 
@@ -404,7 +404,7 @@ static void utest_test_circle(struct yac_grid_cell cell, struct bounding_circle 
         break;
       case(YAC_LAT_CIRCLE_EDGE):
         edge_middle_point[2] = cell.coordinates_xyz[i][2];
-        normalise_vector_lat(edge_middle_point);
+        utest_normalise_vector_lat(edge_middle_point);
         break;
       default:
         PUT_ERR("invalid edge type");

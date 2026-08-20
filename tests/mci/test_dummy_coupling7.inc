@@ -44,8 +44,8 @@
   ! ===================================================================
 
   CALL MPI_Init(ierror)
-  CALL test_yaxt_init()
-  CALL start_test('dummy_coupling6')
+  CALL utest_yaxt_init()
+  CALL utest_start_test('dummy_coupling6')
 
   CALL MPI_Comm_rank(MPI_COMM_WORLD, rank, ierror)
 
@@ -59,9 +59,9 @@
           CALL yac_finit_comm_dummy(group_comms(1))
           CALL MPI_Comm_free(group_comms(1), ierror)
         CASE (1)
-          CALL run_comp_a(with_field_mask, exchange_type)
+          CALL utest_run_comp_a(with_field_mask, exchange_type)
         CASE (2)
-          CALL run_comp_b(with_field_mask, exchange_type)
+          CALL utest_run_comp_b(with_field_mask, exchange_type)
         CASE DEFAULT
           CALL test(.FALSE.)
       END SELECT
@@ -69,15 +69,15 @@
     END DO
   END DO
 
-  CALL test_yaxt_finalize()
+  CALL utest_yaxt_finalize()
   CALL MPI_Finalize(ierror)
 
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 CONTAINS
 
-  SUBROUTINE check_pair_comm(pair_comm, proc_name)
+  SUBROUTINE utest_check_pair_comm(pair_comm, proc_name)
 
     IMPLICIT NONE
 
@@ -98,7 +98,7 @@ CONTAINS
 
   END SUBROUTINE
 
-  SUBROUTINE run_comp_a(with_field_mask, exchange_type)
+  SUBROUTINE utest_run_comp_a(with_field_mask, exchange_type)
 
     USE, INTRINSIC :: ieee_arithmetic, ONLY : ieee_value, ieee_positive_inf
 
@@ -157,7 +157,7 @@ CONTAINS
     CALL yac_fget_comps_comm((/comp_A, comp_B/), 2, pair_comm)
 
     ! check the pair_comm
-    CALL check_pair_comm(pair_comm, 'A')
+    CALL utest_check_pair_comm(pair_comm, 'A')
     CALL MPI_Comm_free(pair_comm, ierror)
 
     !   define local grid
@@ -264,9 +264,9 @@ CONTAINS
 
     CALL yac_ffinalize()
 
-  END SUBROUTINE run_comp_a
+  END SUBROUTINE utest_run_comp_a
 
-  SUBROUTINE run_comp_b(with_field_mask, exchange_type)
+  SUBROUTINE utest_run_comp_b(with_field_mask, exchange_type)
 
     USE, INTRINSIC :: ieee_arithmetic
 
@@ -344,7 +344,7 @@ CONTAINS
       default_instance_id, (/comp_A, comp_B/), 2, pair_comm)
 
     ! check the pair_comm
-    CALL check_pair_comm(pair_comm, 'B')
+    CALL utest_check_pair_comm(pair_comm, 'B')
     CALL MPI_Comm_free(pair_comm, ierror)
 
     !   define local grid

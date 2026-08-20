@@ -21,7 +21,7 @@ program test_init_comm_finalize
   integer  :: ierror
   integer  :: couple_communicator, comp_communicator
 
-  call start_test("yac_finit and yac_ffinalize")
+  call utest_start_test("yac_finit and yac_ffinalize")
 
   call MPI_INIT(ierror)
 
@@ -58,8 +58,8 @@ program test_init_comm_finalize
 
   call MPI_COMM_FREE(couple_communicator, ierror)
   call MPI_FINALIZE(ierror)
-  call stop_test
-  call exit_tests
+  call utest_stop_test
+  call utest_exit_tests
 
 end program test_init_comm_finalize
 

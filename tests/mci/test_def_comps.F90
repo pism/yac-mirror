@@ -20,7 +20,7 @@ program test_def_comps
 
   logical  :: result
 
-  call start_test("def_comps")
+  call utest_start_test("def_comps")
 
   call yac_finit ( )
 
@@ -36,8 +36,8 @@ program test_def_comps
 
   call yac_ffinalize ( );
 
-  call stop_test
+  call utest_stop_test
 
-  call exit_tests
+  call utest_exit_tests
 
 end program test_def_comps

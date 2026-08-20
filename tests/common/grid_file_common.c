@@ -12,7 +12,7 @@
 #include "utils_common.h"
 #include "geometry.h"
 
-static int compare_cell_coords(double * a, double * b, int count) {
+static int utest_compare_cell_coords(double * a, double * b, int count) {
 
   for (int order = -1; order <= 1; order += 2) {
     for (int start = 0; start < count; ++start) {
@@ -32,7 +32,7 @@ static int compare_cell_coords(double * a, double * b, int count) {
   return 1;
 }
 
-static int compare_ints(int * a, int * b, int count) {
+static int utest_compare_ints(int * a, int * b, int count) {
 
   for (int order = -1; order <= 1; order += 2) {
     for (int start = 0; start < count; ++start) {
@@ -52,7 +52,7 @@ static int compare_ints(int * a, int * b, int count) {
   return 1;
 }
 
-void check_grid_file(
+void utest_check_grid_file(
   char const * filename, char const * grid_name,
   size_t ref_num_cells, size_t ref_num_corners_per_cell,
   double * ref_cla, double * ref_clo, double * ref_lat, double * ref_lon,
@@ -271,10 +271,10 @@ void check_grid_file(
             match_idx = j;
       } else {
         for (size_t j = 0; (j < ref_num_cells) && (match_idx == SIZE_MAX); ++j)
-          if (!compare_cell_coords(
+          if (!utest_compare_cell_coords(
                 curr_cla, ref_cla + j * ref_num_corners_per_cell,
                 ref_num_corners_per_cell) &&
-              !compare_cell_coords(
+              !utest_compare_cell_coords(
                 curr_clo, ref_clo + j * ref_num_corners_per_cell,
                 ref_num_corners_per_cell))
             match_idx = j;
@@ -289,11 +289,11 @@ void check_grid_file(
 
       ref_cell_flag[match_idx] = 1;
 
-      if (compare_cell_coords(
+      if (utest_compare_cell_coords(
             curr_cla, ref_cla + match_idx * ref_num_corners_per_cell,
             ref_num_corners_per_cell))
         PUT_ERR("wrong cla");
-      if (compare_cell_coords(
+      if (utest_compare_cell_coords(
             curr_clo, ref_clo + match_idx * ref_num_corners_per_cell,
             ref_num_corners_per_cell))
         PUT_ERR("wrong clo");
@@ -307,25 +307,25 @@ void check_grid_file(
         if (cmk[i] != (ref_core_cell_mask[match_idx]))
           PUT_ERR("wrong cmk");
       if (ref_vertex_global_ids)
-        if (compare_ints(
+        if (utest_compare_ints(
               vgid + i * nv_dim_len,
               ref_vertex_global_ids + match_idx * ref_num_corners_per_cell,
               ref_num_corners_per_cell))
           PUT_ERR("wrong vgid");
       if (ref_core_vertex_mask)
-        if (compare_ints(
+        if (utest_compare_ints(
               vcmk + i * nv_dim_len,
               ref_core_vertex_mask + match_idx * ref_num_corners_per_cell,
               ref_num_corners_per_cell))
           PUT_ERR("wrong vcmk");
       if (ref_edge_global_ids)
-        if (compare_ints(
+        if (utest_compare_ints(
               egid + i * nv_dim_len,
               ref_edge_global_ids + match_idx * ref_num_corners_per_cell,
               ref_num_corners_per_cell))
           PUT_ERR("wrong egid");
       if (ref_core_edge_mask)
-        if (compare_ints(
+        if (utest_compare_ints(
               ecmk + i * nv_dim_len,
               ref_core_edge_mask + match_idx * ref_num_corners_per_cell,
               ref_num_corners_per_cell))
@@ -354,7 +354,7 @@ void check_grid_file(
   YAC_HANDLE_ERROR(nc_close(ncid));
 }
 
-void write_dummy_exodus_grid_file(
+void utest_write_dummy_exodus_grid_file(
   char const * grid_filename, size_t num_lon, size_t num_lat,
   double lon_range[2], double lat_range[2]) {
 
@@ -443,7 +443,7 @@ void write_dummy_exodus_grid_file(
   }
 }
 
-void write_dummy_scrip_grid_file(
+void utest_write_dummy_scrip_grid_file(
   char * grid_name, char * grid_filename, char * mask_filename,
   int with_corners, size_t num_lon, size_t num_lat,
   double lon_range[2], double lat_range[2]) {

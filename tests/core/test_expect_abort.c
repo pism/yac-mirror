@@ -18,12 +18,12 @@ static char const * expected_msg = "ERROR(dummy): the expected message";
 static char const * unexpected_msg = "ERROR(dummy): some other message";
 static char const * expected_substr = "the expected message";
 
-static void maybe_abort(int do_abort, char const * msg) {
+static void utest_maybe_abort(int do_abort, char const * msg) {
 
   if (do_abort) yac_abort(MPI_COMM_WORLD, msg, __FILE__, __LINE__);
 }
 
-static void check(int test_failed, char const * test_name) {
+static void utest_check(int test_failed, char const * test_name) {
 
   if (test_failed) PUT_ERR_F("ERROR in %s", test_name);
 }
@@ -50,32 +50,32 @@ int main(void) {
 
     YAC_TEST_EXPECT_ABORT_SERIAL(
       test_failed, YAC_TEST_ABORT_NO_CALL, expected_substr,
-      maybe_abort(0, expected_msg));
-    check(test_failed, "SERIAL without abort");
+      utest_maybe_abort(0, expected_msg));
+    utest_check(test_failed, "SERIAL without abort");
   }
 
   { // serial: statement aborts with the expected message
 
     YAC_TEST_EXPECT_ABORT_SERIAL(
       test_failed, YAC_TEST_ABORT_EXPECTED, expected_substr,
-      maybe_abort(1, expected_msg));
-    check(test_failed, "SERIAL with abort");
+      utest_maybe_abort(1, expected_msg));
+    utest_check(test_failed, "SERIAL with abort");
   }
 
   { // serial: statement aborts with an unexpected message
 
     YAC_TEST_EXPECT_ABORT_SERIAL(
       test_failed, YAC_TEST_ABORT_UNEXPECTED, expected_substr,
-      maybe_abort(1, unexpected_msg));
-    check(test_failed, "SERIAL with unexpected message");
+      utest_maybe_abort(1, unexpected_msg));
+    utest_check(test_failed, "SERIAL with unexpected message");
   }
 
   { // serial: any message is accepted if no substring is provided
 
     YAC_TEST_EXPECT_ABORT_SERIAL(
       test_failed, YAC_TEST_ABORT_EXPECTED, NULL,
-      maybe_abort(1, unexpected_msg));
-    check(test_failed, "SERIAL without substring");
+      utest_maybe_abort(1, unexpected_msg));
+    utest_check(test_failed, "SERIAL without substring");
   }
 
   { // serial: the statement may contain commas at bracket level zero
@@ -85,8 +85,8 @@ int main(void) {
     int volatile statement_was_executed = 0;
     YAC_TEST_EXPECT_ABORT_SERIAL(
       test_failed, YAC_TEST_ABORT_EXPECTED, expected_substr,
-      statement_was_executed = 1, maybe_abort(1, expected_msg));
-    check(test_failed, "SERIAL with comma");
+      statement_was_executed = 1, utest_maybe_abort(1, expected_msg));
+    utest_check(test_failed, "SERIAL with comma");
 #if YAC_TEST_ABORT_UNHAPPY_PATH_ENABLED
     if (!statement_was_executed)
       PUT_ERR("ERROR in SERIAL with comma: statement was not executed");
@@ -104,40 +104,40 @@ int main(void) {
 
     YAC_TEST_EXPECT_ABORT_PAR_ANY(
       test_failed, YAC_TEST_ABORT_NO_CALL, expected_substr, MPI_COMM_WORLD,
-      maybe_abort(0, expected_msg));
-    check(test_failed, "PAR_ANY without abort");
+      utest_maybe_abort(0, expected_msg));
+    utest_check(test_failed, "PAR_ANY without abort");
 
     YAC_TEST_EXPECT_ABORT_PAR_ALL(
       test_failed, YAC_TEST_ABORT_NO_CALL, expected_substr, MPI_COMM_WORLD,
-      maybe_abort(0, expected_msg));
-    check(test_failed, "PAR_ALL without abort");
+      utest_maybe_abort(0, expected_msg));
+    utest_check(test_failed, "PAR_ALL without abort");
   }
 
   { // parallel: all processes abort with the expected message
 
     YAC_TEST_EXPECT_ABORT_PAR_ANY(
       test_failed, YAC_TEST_ABORT_EXPECTED, expected_substr, MPI_COMM_WORLD,
-      maybe_abort(1, expected_msg));
-    check(test_failed, "PAR_ANY with all aborting");
+      utest_maybe_abort(1, expected_msg));
+    utest_check(test_failed, "PAR_ANY with all aborting");
 
     YAC_TEST_EXPECT_ABORT_PAR_ALL(
       test_failed, YAC_TEST_ABORT_EXPECTED, expected_substr, MPI_COMM_WORLD,
-      maybe_abort(1, expected_msg));
-    check(test_failed, "PAR_ALL with all aborting");
+      utest_maybe_abort(1, expected_msg));
+    utest_check(test_failed, "PAR_ALL with all aborting");
   }
 
   { // parallel: only one process aborts with the expected message
 
     YAC_TEST_EXPECT_ABORT_PAR_ANY(
       test_failed, YAC_TEST_ABORT_EXPECTED, expected_substr, MPI_COMM_WORLD,
-      maybe_abort(comm_rank == 0, expected_msg));
-    check(test_failed, "PAR_ANY with one aborting");
+      utest_maybe_abort(comm_rank == 0, expected_msg));
+    utest_check(test_failed, "PAR_ANY with one aborting");
 
     // PAR_ALL requires all processes to abort
     YAC_TEST_EXPECT_ABORT_PAR_ALL(
       test_failed, YAC_TEST_ABORT_UNEXPECTED, expected_substr, MPI_COMM_WORLD,
-      maybe_abort(comm_rank == 0, expected_msg));
-    check(test_failed, "PAR_ALL with one aborting");
+      utest_maybe_abort(comm_rank == 0, expected_msg));
+    utest_check(test_failed, "PAR_ALL with one aborting");
   }
 
   { // parallel: all processes abort, but one with an unexpected message
@@ -145,13 +145,13 @@ int main(void) {
 
     YAC_TEST_EXPECT_ABORT_PAR_ANY(
       test_failed, YAC_TEST_ABORT_UNEXPECTED, expected_substr, MPI_COMM_WORLD,
-      maybe_abort(1, (comm_rank == 0)?expected_msg:unexpected_msg));
-    check(test_failed, "PAR_ANY with mixed messages");
+      utest_maybe_abort(1, (comm_rank == 0)?expected_msg:unexpected_msg));
+    utest_check(test_failed, "PAR_ANY with mixed messages");
 
     YAC_TEST_EXPECT_ABORT_PAR_ALL(
       test_failed, YAC_TEST_ABORT_UNEXPECTED, expected_substr, MPI_COMM_WORLD,
-      maybe_abort(1, (comm_rank == 0)?expected_msg:unexpected_msg));
-    check(test_failed, "PAR_ALL with mixed messages");
+      utest_maybe_abort(1, (comm_rank == 0)?expected_msg:unexpected_msg));
+    utest_check(test_failed, "PAR_ALL with mixed messages");
   }
 
   { // statements that are expected to abort are not executed if the internal
@@ -163,8 +163,8 @@ int main(void) {
     int volatile statement_was_executed = 0;
     YAC_TEST_EXPECT_ABORT_PAR_ALL(
       test_failed, YAC_TEST_ABORT_EXPECTED, expected_substr, MPI_COMM_WORLD,
-      statement_was_executed = 1, maybe_abort(1, expected_msg));
-    check(test_failed, "PAR_ALL unhappy path");
+      statement_was_executed = 1, utest_maybe_abort(1, expected_msg));
+    utest_check(test_failed, "PAR_ALL unhappy path");
 #if YAC_TEST_ABORT_UNHAPPY_PATH_ENABLED
     if (!statement_was_executed)
       PUT_ERR("ERROR in PAR_ALL unhappy path: statement was not executed");
@@ -176,8 +176,8 @@ int main(void) {
     statement_was_executed = 0;
     YAC_TEST_EXPECT_ABORT_PAR_ALL(
       test_failed, YAC_TEST_ABORT_NO_CALL, expected_substr, MPI_COMM_WORLD,
-      statement_was_executed = 1, maybe_abort(0, expected_msg));
-    check(test_failed, "PAR_ALL happy path");
+      statement_was_executed = 1, utest_maybe_abort(0, expected_msg));
+    utest_check(test_failed, "PAR_ALL happy path");
     if (!statement_was_executed)
       PUT_ERR("ERROR in PAR_ALL happy path: statement was not executed");
   }
@@ -189,7 +189,7 @@ int main(void) {
 
     YAC_TEST_EXPECT_ABORT_SERIAL(
       test_failed, YAC_TEST_ABORT_EXPECTED, expected_substr,
-      maybe_abort(0, expected_msg));
+      utest_maybe_abort(0, expected_msg));
 #if YAC_TEST_ABORT_UNHAPPY_PATH_ENABLED
     if (!test_failed)
       PUT_ERR("ERROR: undetected mismatch (expected abort, got none)");
@@ -201,7 +201,7 @@ int main(void) {
 
     YAC_TEST_EXPECT_ABORT_SERIAL(
       test_failed, YAC_TEST_ABORT_NO_CALL, expected_substr,
-      maybe_abort(1, expected_msg));
+      utest_maybe_abort(1, expected_msg));
     if (!test_failed)
       PUT_ERR("ERROR: undetected mismatch (expected no abort, got one)");
   }

@@ -156,7 +156,7 @@ static void utest_source_main(MPI_Comm source_comm) {
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
@@ -418,7 +418,7 @@ static void utest_source_main(MPI_Comm source_comm) {
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start[my_source_rank], local_count[my_source_rank], with_halo);
 
@@ -507,7 +507,7 @@ static void utest_source_main(MPI_Comm source_comm) {
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start, local_count, with_halo);
 
@@ -603,7 +603,7 @@ static void utest_source_main(MPI_Comm source_comm) {
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start, local_count, with_halo);
 
@@ -720,7 +720,7 @@ static void utest_source_main(MPI_Comm source_comm) {
         edge_coordinates_x[i], edge_coordinates_y[i], edge_coordinates[i]);
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start, local_count, with_halo);
 
@@ -806,7 +806,7 @@ static void utest_source_main(MPI_Comm source_comm) {
   }
 }
 
-static double compute_dist_result_(
+static double utest_compute_dist_result_(
   size_t n, size_t * src_indices, size_t tgt_index,
   double * src_coordinates_x, double * src_coordinates_y, size_t src_size_x,
   double * tgt_coordinates_x, double * tgt_coordinates_y, size_t tgt_size_x) {
@@ -832,11 +832,11 @@ static double compute_dist_result_(
   return result / weights_sum;
 }
 
-static double compute_dist_result(
+static double utest_compute_dist_result(
   size_t n, size_t * src_indices, size_t tgt_index) {
 
   return
-    compute_dist_result_(
+    utest_compute_dist_result_(
       n, src_indices, tgt_index,
       (double[]){0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0},
       (double[]){0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0}, 8,
@@ -844,11 +844,11 @@ static double compute_dist_result(
       (double[]){0.75,1.75,2.75,3.75,4.75,5.75,6.75}, 7);
 }
 
-static double compute_dist_result_2(
+static double utest_compute_dist_result_2(
   size_t n, size_t * src_indices, size_t tgt_index) {
 
   return
-    compute_dist_result_(
+    utest_compute_dist_result_(
       n, src_indices, tgt_index,
       (double[]){0.0,1.0,2.0,3.0},
       (double[]){0.0,1.0,2.0,3.0}, 4,
@@ -856,11 +856,11 @@ static double compute_dist_result_2(
       (double[]){1.0,1.5,2.0}, 3);
 }
 
-static double compute_dist_result_3(
+static double utest_compute_dist_result_3(
   size_t n, size_t * src_indices, size_t tgt_index) {
 
   return
-    compute_dist_result_(
+    utest_compute_dist_result_(
       n, src_indices, tgt_index,
       (double[]){0.0,1.0,2.0,3.0},
       (double[]){0.0,1.0,2.0,3.0}, 4,
@@ -868,7 +868,7 @@ static double compute_dist_result_3(
       (double[]){1.0,1.5,2.0}, 3);
 }
 
-static double compute_gauss_result_(
+static double utest_compute_gauss_result_(
   size_t n, size_t * src_indices, size_t tgt_index,
   double * src_coordinates_x, double * src_coordinates_y, size_t src_size_x,
   double * tgt_coordinates_x, double * tgt_coordinates_y, size_t tgt_size_x) {
@@ -916,11 +916,11 @@ static double compute_gauss_result_(
   return result;
 }
 
-static double compute_gauss_result(
+static double utest_compute_gauss_result(
   size_t n, size_t * src_indices, size_t tgt_index) {
 
   return
-    compute_gauss_result_(
+    utest_compute_gauss_result_(
       n, src_indices, tgt_index,
       (double[]){0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0},
       (double[]){0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0}, 8,
@@ -950,7 +950,7 @@ static void utest_target_main(MPI_Comm target_comm) {
           cell_coordinates_x[j], cell_coordinates_y[i], cell_coordinates[k]);
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start, local_count, with_halo);
 
@@ -1089,104 +1089,104 @@ static void utest_target_main(MPI_Comm target_comm) {
                 (50+51+58+59+60)/5.0,(51+52+59+60+61)/5.0,
                 (52+53+60+61+62)/5.0,(53+55+60+61+62)/5.0,
                 (47+53+55+61+62)/5.0},
-              {compute_dist_result(5, (size_t[]){1,8,10,16,17}, 0),
-                compute_dist_result(5, (size_t[]){1,2,10,11,17}, 1),
-                compute_dist_result(5, (size_t[]){2,3,10,11,12}, 2),
-                compute_dist_result(5, (size_t[]){3,4,11,12,13}, 3),
-                compute_dist_result(5, (size_t[]){4,5,12,13,14}, 4),
-                compute_dist_result(5, (size_t[]){5,6,13,14,15}, 5),
-                compute_dist_result(5, (size_t[]){6,7,14,15,23}, 6),
-                compute_dist_result(5, (size_t[]){8,16,17,24,25}, 7),
-                compute_dist_result(5, (size_t[]){10,17,19,25,26}, 8),
-                compute_dist_result(5, (size_t[]){10,11,19,20,26}, 9),
-                compute_dist_result(5, (size_t[]){11,12,19,20,21}, 10),
-                compute_dist_result(5, (size_t[]){12,13,20,21,22}, 11),
-                compute_dist_result(5, (size_t[]){13,14,21,22,23}, 12),
-                compute_dist_result(5, (size_t[]){14,15,22,23,31}, 13),
-                compute_dist_result(5, (size_t[]){16,17,24,25,26}, 14),
-                compute_dist_result(5, (size_t[]){17,19,25,26,34}, 15),
-                compute_dist_result(5, (size_t[]){19,20,26,28,35}, 16),
-                compute_dist_result(5, (size_t[]){19,20,21,28,29}, 17),
-                compute_dist_result(5, (size_t[]){20,21,28,29,30}, 18),
-                compute_dist_result(5, (size_t[]){21,22,29,30,31}, 19),
-                compute_dist_result(5, (size_t[]){22,23,30,31,39}, 20),
-                compute_dist_result(5, (size_t[]){24,25,32,33,34}, 21),
-                compute_dist_result(5, (size_t[]){25,26,33,34,35}, 22),
-                compute_dist_result(5, (size_t[]){26,28,34,35,43}, 23),
-                compute_dist_result(5, (size_t[]){28,29,35,37,44}, 24),
-                compute_dist_result(5, (size_t[]){28,29,30,37,38}, 25),
-                compute_dist_result(5, (size_t[]){29,30,37,38,39}, 26),
-                compute_dist_result(5, (size_t[]){30,31,38,39,47}, 27),
-                compute_dist_result(5, (size_t[]){32,33,40,41,42}, 28),
-                compute_dist_result(5, (size_t[]){33,34,41,42,43}, 29),
-                compute_dist_result(5, (size_t[]){34,35,42,43,44}, 30),
-                compute_dist_result(5, (size_t[]){35,37,43,44,52}, 31),
-                compute_dist_result(5, (size_t[]){37,38,44,46,53}, 32),
-                compute_dist_result(5, (size_t[]){37,38,39,46,47}, 33),
-                compute_dist_result(5, (size_t[]){38,39,46,47,55}, 34),
-                compute_dist_result(5, (size_t[]){40,41,48,49,50}, 35),
-                compute_dist_result(5, (size_t[]){41,42,49,50,51}, 36),
-                compute_dist_result(5, (size_t[]){42,43,50,51,52}, 37),
-                compute_dist_result(5, (size_t[]){43,44,51,52,53}, 38),
-                compute_dist_result(5, (size_t[]){44,46,52,53,61}, 39),
-                compute_dist_result(5, (size_t[]){46,47,53,55,62}, 40),
-                compute_dist_result(5, (size_t[]){46,47,53,55,62}, 41),
-                compute_dist_result(5, (size_t[]){48,49,56,57,58}, 42),
-                compute_dist_result(5, (size_t[]){49,50,57,58,59}, 43),
-                compute_dist_result(5, (size_t[]){50,51,58,59,60}, 44),
-                compute_dist_result(5, (size_t[]){51,52,59,60,61}, 45),
-                compute_dist_result(5, (size_t[]){52,53,60,61,62}, 46),
-                compute_dist_result(5, (size_t[]){53,55,60,61,62}, 47),
-                compute_dist_result(5, (size_t[]){47,53,55,61,62}, 48)},
-              {compute_gauss_result(5, (size_t[]){1,8,10,16,17}, 0),
-                compute_gauss_result(5, (size_t[]){1,2,10,11,17}, 1),
-                compute_gauss_result(5, (size_t[]){2,3,10,11,12}, 2),
-                compute_gauss_result(5, (size_t[]){3,4,11,12,13}, 3),
-                compute_gauss_result(5, (size_t[]){4,5,12,13,14}, 4),
-                compute_gauss_result(5, (size_t[]){5,6,13,14,15}, 5),
-                compute_gauss_result(5, (size_t[]){6,7,14,15,23}, 6),
-                compute_gauss_result(5, (size_t[]){8,16,17,24,25}, 7),
-                compute_gauss_result(5, (size_t[]){10,17,19,25,26}, 8),
-                compute_gauss_result(5, (size_t[]){10,11,19,20,26}, 9),
-                compute_gauss_result(5, (size_t[]){11,12,19,20,21}, 10),
-                compute_gauss_result(5, (size_t[]){12,13,20,21,22}, 11),
-                compute_gauss_result(5, (size_t[]){13,14,21,22,23}, 12),
-                compute_gauss_result(5, (size_t[]){14,15,22,23,31}, 13),
-                compute_gauss_result(5, (size_t[]){16,17,24,25,26}, 14),
-                compute_gauss_result(5, (size_t[]){17,19,25,26,34}, 15),
-                compute_gauss_result(5, (size_t[]){19,20,26,28,35}, 16),
-                compute_gauss_result(5, (size_t[]){19,20,21,28,29}, 17),
-                compute_gauss_result(5, (size_t[]){20,21,28,29,30}, 18),
-                compute_gauss_result(5, (size_t[]){21,22,29,30,31}, 19),
-                compute_gauss_result(5, (size_t[]){22,23,30,31,39}, 20),
-                compute_gauss_result(5, (size_t[]){24,25,32,33,34}, 21),
-                compute_gauss_result(5, (size_t[]){25,26,33,34,35}, 22),
-                compute_gauss_result(5, (size_t[]){26,28,34,35,43}, 23),
-                compute_gauss_result(5, (size_t[]){28,29,35,37,44}, 24),
-                compute_gauss_result(5, (size_t[]){28,29,30,37,38}, 25),
-                compute_gauss_result(5, (size_t[]){29,30,37,38,39}, 26),
-                compute_gauss_result(5, (size_t[]){30,31,38,39,47}, 27),
-                compute_gauss_result(5, (size_t[]){32,33,40,41,42}, 28),
-                compute_gauss_result(5, (size_t[]){33,34,41,42,43}, 29),
-                compute_gauss_result(5, (size_t[]){34,35,42,43,44}, 30),
-                compute_gauss_result(5, (size_t[]){35,37,43,44,52}, 31),
-                compute_gauss_result(5, (size_t[]){37,38,44,46,53}, 32),
-                compute_gauss_result(5, (size_t[]){37,38,39,46,47}, 33),
-                compute_gauss_result(5, (size_t[]){38,39,46,47,55}, 34),
-                compute_gauss_result(5, (size_t[]){40,41,48,49,50}, 35),
-                compute_gauss_result(5, (size_t[]){41,42,49,50,51}, 36),
-                compute_gauss_result(5, (size_t[]){42,43,50,51,52}, 37),
-                compute_gauss_result(5, (size_t[]){43,44,51,52,53}, 38),
-                compute_gauss_result(5, (size_t[]){44,46,52,53,61}, 39),
-                compute_gauss_result(5, (size_t[]){46,47,53,55,62}, 40),
-                compute_gauss_result(5, (size_t[]){46,47,53,55,62}, 41),
-                compute_gauss_result(5, (size_t[]){48,49,56,57,58}, 42),
-                compute_gauss_result(5, (size_t[]){49,50,57,58,59}, 43),
-                compute_gauss_result(5, (size_t[]){50,51,58,59,60}, 44),
-                compute_gauss_result(5, (size_t[]){51,52,59,60,61}, 45),
-                compute_gauss_result(5, (size_t[]){52,53,60,61,62}, 46),
-                compute_gauss_result(5, (size_t[]){53,55,60,61,62}, 47),
-                compute_gauss_result(5, (size_t[]){47,53,55,61,62}, 48)},
+              {utest_compute_dist_result(5, (size_t[]){1,8,10,16,17}, 0),
+                utest_compute_dist_result(5, (size_t[]){1,2,10,11,17}, 1),
+                utest_compute_dist_result(5, (size_t[]){2,3,10,11,12}, 2),
+                utest_compute_dist_result(5, (size_t[]){3,4,11,12,13}, 3),
+                utest_compute_dist_result(5, (size_t[]){4,5,12,13,14}, 4),
+                utest_compute_dist_result(5, (size_t[]){5,6,13,14,15}, 5),
+                utest_compute_dist_result(5, (size_t[]){6,7,14,15,23}, 6),
+                utest_compute_dist_result(5, (size_t[]){8,16,17,24,25}, 7),
+                utest_compute_dist_result(5, (size_t[]){10,17,19,25,26}, 8),
+                utest_compute_dist_result(5, (size_t[]){10,11,19,20,26}, 9),
+                utest_compute_dist_result(5, (size_t[]){11,12,19,20,21}, 10),
+                utest_compute_dist_result(5, (size_t[]){12,13,20,21,22}, 11),
+                utest_compute_dist_result(5, (size_t[]){13,14,21,22,23}, 12),
+                utest_compute_dist_result(5, (size_t[]){14,15,22,23,31}, 13),
+                utest_compute_dist_result(5, (size_t[]){16,17,24,25,26}, 14),
+                utest_compute_dist_result(5, (size_t[]){17,19,25,26,34}, 15),
+                utest_compute_dist_result(5, (size_t[]){19,20,26,28,35}, 16),
+                utest_compute_dist_result(5, (size_t[]){19,20,21,28,29}, 17),
+                utest_compute_dist_result(5, (size_t[]){20,21,28,29,30}, 18),
+                utest_compute_dist_result(5, (size_t[]){21,22,29,30,31}, 19),
+                utest_compute_dist_result(5, (size_t[]){22,23,30,31,39}, 20),
+                utest_compute_dist_result(5, (size_t[]){24,25,32,33,34}, 21),
+                utest_compute_dist_result(5, (size_t[]){25,26,33,34,35}, 22),
+                utest_compute_dist_result(5, (size_t[]){26,28,34,35,43}, 23),
+                utest_compute_dist_result(5, (size_t[]){28,29,35,37,44}, 24),
+                utest_compute_dist_result(5, (size_t[]){28,29,30,37,38}, 25),
+                utest_compute_dist_result(5, (size_t[]){29,30,37,38,39}, 26),
+                utest_compute_dist_result(5, (size_t[]){30,31,38,39,47}, 27),
+                utest_compute_dist_result(5, (size_t[]){32,33,40,41,42}, 28),
+                utest_compute_dist_result(5, (size_t[]){33,34,41,42,43}, 29),
+                utest_compute_dist_result(5, (size_t[]){34,35,42,43,44}, 30),
+                utest_compute_dist_result(5, (size_t[]){35,37,43,44,52}, 31),
+                utest_compute_dist_result(5, (size_t[]){37,38,44,46,53}, 32),
+                utest_compute_dist_result(5, (size_t[]){37,38,39,46,47}, 33),
+                utest_compute_dist_result(5, (size_t[]){38,39,46,47,55}, 34),
+                utest_compute_dist_result(5, (size_t[]){40,41,48,49,50}, 35),
+                utest_compute_dist_result(5, (size_t[]){41,42,49,50,51}, 36),
+                utest_compute_dist_result(5, (size_t[]){42,43,50,51,52}, 37),
+                utest_compute_dist_result(5, (size_t[]){43,44,51,52,53}, 38),
+                utest_compute_dist_result(5, (size_t[]){44,46,52,53,61}, 39),
+                utest_compute_dist_result(5, (size_t[]){46,47,53,55,62}, 40),
+                utest_compute_dist_result(5, (size_t[]){46,47,53,55,62}, 41),
+                utest_compute_dist_result(5, (size_t[]){48,49,56,57,58}, 42),
+                utest_compute_dist_result(5, (size_t[]){49,50,57,58,59}, 43),
+                utest_compute_dist_result(5, (size_t[]){50,51,58,59,60}, 44),
+                utest_compute_dist_result(5, (size_t[]){51,52,59,60,61}, 45),
+                utest_compute_dist_result(5, (size_t[]){52,53,60,61,62}, 46),
+                utest_compute_dist_result(5, (size_t[]){53,55,60,61,62}, 47),
+                utest_compute_dist_result(5, (size_t[]){47,53,55,61,62}, 48)},
+              {utest_compute_gauss_result(5, (size_t[]){1,8,10,16,17}, 0),
+                utest_compute_gauss_result(5, (size_t[]){1,2,10,11,17}, 1),
+                utest_compute_gauss_result(5, (size_t[]){2,3,10,11,12}, 2),
+                utest_compute_gauss_result(5, (size_t[]){3,4,11,12,13}, 3),
+                utest_compute_gauss_result(5, (size_t[]){4,5,12,13,14}, 4),
+                utest_compute_gauss_result(5, (size_t[]){5,6,13,14,15}, 5),
+                utest_compute_gauss_result(5, (size_t[]){6,7,14,15,23}, 6),
+                utest_compute_gauss_result(5, (size_t[]){8,16,17,24,25}, 7),
+                utest_compute_gauss_result(5, (size_t[]){10,17,19,25,26}, 8),
+                utest_compute_gauss_result(5, (size_t[]){10,11,19,20,26}, 9),
+                utest_compute_gauss_result(5, (size_t[]){11,12,19,20,21}, 10),
+                utest_compute_gauss_result(5, (size_t[]){12,13,20,21,22}, 11),
+                utest_compute_gauss_result(5, (size_t[]){13,14,21,22,23}, 12),
+                utest_compute_gauss_result(5, (size_t[]){14,15,22,23,31}, 13),
+                utest_compute_gauss_result(5, (size_t[]){16,17,24,25,26}, 14),
+                utest_compute_gauss_result(5, (size_t[]){17,19,25,26,34}, 15),
+                utest_compute_gauss_result(5, (size_t[]){19,20,26,28,35}, 16),
+                utest_compute_gauss_result(5, (size_t[]){19,20,21,28,29}, 17),
+                utest_compute_gauss_result(5, (size_t[]){20,21,28,29,30}, 18),
+                utest_compute_gauss_result(5, (size_t[]){21,22,29,30,31}, 19),
+                utest_compute_gauss_result(5, (size_t[]){22,23,30,31,39}, 20),
+                utest_compute_gauss_result(5, (size_t[]){24,25,32,33,34}, 21),
+                utest_compute_gauss_result(5, (size_t[]){25,26,33,34,35}, 22),
+                utest_compute_gauss_result(5, (size_t[]){26,28,34,35,43}, 23),
+                utest_compute_gauss_result(5, (size_t[]){28,29,35,37,44}, 24),
+                utest_compute_gauss_result(5, (size_t[]){28,29,30,37,38}, 25),
+                utest_compute_gauss_result(5, (size_t[]){29,30,37,38,39}, 26),
+                utest_compute_gauss_result(5, (size_t[]){30,31,38,39,47}, 27),
+                utest_compute_gauss_result(5, (size_t[]){32,33,40,41,42}, 28),
+                utest_compute_gauss_result(5, (size_t[]){33,34,41,42,43}, 29),
+                utest_compute_gauss_result(5, (size_t[]){34,35,42,43,44}, 30),
+                utest_compute_gauss_result(5, (size_t[]){35,37,43,44,52}, 31),
+                utest_compute_gauss_result(5, (size_t[]){37,38,44,46,53}, 32),
+                utest_compute_gauss_result(5, (size_t[]){37,38,39,46,47}, 33),
+                utest_compute_gauss_result(5, (size_t[]){38,39,46,47,55}, 34),
+                utest_compute_gauss_result(5, (size_t[]){40,41,48,49,50}, 35),
+                utest_compute_gauss_result(5, (size_t[]){41,42,49,50,51}, 36),
+                utest_compute_gauss_result(5, (size_t[]){42,43,50,51,52}, 37),
+                utest_compute_gauss_result(5, (size_t[]){43,44,51,52,53}, 38),
+                utest_compute_gauss_result(5, (size_t[]){44,46,52,53,61}, 39),
+                utest_compute_gauss_result(5, (size_t[]){46,47,53,55,62}, 40),
+                utest_compute_gauss_result(5, (size_t[]){46,47,53,55,62}, 41),
+                utest_compute_gauss_result(5, (size_t[]){48,49,56,57,58}, 42),
+                utest_compute_gauss_result(5, (size_t[]){49,50,57,58,59}, 43),
+                utest_compute_gauss_result(5, (size_t[]){50,51,58,59,60}, 44),
+                utest_compute_gauss_result(5, (size_t[]){51,52,59,60,61}, 45),
+                utest_compute_gauss_result(5, (size_t[]){52,53,60,61,62}, 46),
+                utest_compute_gauss_result(5, (size_t[]){53,55,60,61,62}, 47),
+                utest_compute_gauss_result(5, (size_t[]){47,53,55,61,62}, 48)},
               {0,0,0,0,0,0,0,
                 0,0,0,0,0,0,0,
                 0,0,0,0,0,0,0,
@@ -1345,7 +1345,7 @@ static void utest_target_main(MPI_Comm target_comm) {
           cell_coordinates_x[j], cell_coordinates_y[i], cell_coordinates[k]);
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start, local_count, with_halo);
 
@@ -1452,7 +1452,7 @@ static void utest_target_main(MPI_Comm target_comm) {
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start, local_count, with_halo);
 
@@ -1509,7 +1509,7 @@ static void utest_target_main(MPI_Comm target_comm) {
         {
           double ref_tgt_field[][3*3] =
             {{5.0,-2.0,6.0,
-              -2.0, compute_dist_result_2(4, (size_t[]){5,6,9,10}, 4),-2.0,
+              -2.0, utest_compute_dist_result_2(4, (size_t[]){5,6,9,10}, 4),-2.0,
               9.0,-2.0,10.0}};
 
           double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
@@ -1568,7 +1568,7 @@ static void utest_target_main(MPI_Comm target_comm) {
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start, local_count, with_halo);
 
@@ -1631,16 +1631,16 @@ static void utest_target_main(MPI_Comm target_comm) {
         // check generated interpolation
         {
           double ref_tgt_field[][3*3] =
-            {{compute_dist_result_3(4, (size_t[]){3,7,11,15}, 0),-2.0,
-                compute_dist_result_3(4, (size_t[]){3,7,11,15}, 2),
-              -2.0, compute_dist_result_3(4, (size_t[]){3,7,11,15}, 4),-2.0,
-              compute_dist_result_3(4, (size_t[]){3,7,11,15}, 6),-2.0,
-                compute_dist_result_3(4, (size_t[]){3,7,11,15}, 8)},
-             {compute_dist_result_3(4, (size_t[]){3,7,11,15}, 0),-2.0,
-                compute_dist_result_3(4, (size_t[]){3,7,11,15}, 2),
-              -2.0, compute_dist_result_3(4, (size_t[]){3,7,11,15}, 4),-2.0,
-              compute_dist_result_3(4, (size_t[]){3,7,11,15}, 6),-2.0,
-                compute_dist_result_3(4, (size_t[]){3,7,11,15}, 8)}};
+            {{utest_compute_dist_result_3(4, (size_t[]){3,7,11,15}, 0),-2.0,
+                utest_compute_dist_result_3(4, (size_t[]){3,7,11,15}, 2),
+              -2.0, utest_compute_dist_result_3(4, (size_t[]){3,7,11,15}, 4),-2.0,
+              utest_compute_dist_result_3(4, (size_t[]){3,7,11,15}, 6),-2.0,
+                utest_compute_dist_result_3(4, (size_t[]){3,7,11,15}, 8)},
+             {utest_compute_dist_result_3(4, (size_t[]){3,7,11,15}, 0),-2.0,
+                utest_compute_dist_result_3(4, (size_t[]){3,7,11,15}, 2),
+              -2.0, utest_compute_dist_result_3(4, (size_t[]){3,7,11,15}, 4),-2.0,
+              utest_compute_dist_result_3(4, (size_t[]){3,7,11,15}, 6),-2.0,
+                utest_compute_dist_result_3(4, (size_t[]){3,7,11,15}, 8)}};
 
           double ** tgt_data = xmalloc(collection_size * sizeof(*tgt_data));
           for (size_t collection_idx = 0; collection_idx < collection_size;
@@ -1699,7 +1699,7 @@ static void utest_target_main(MPI_Comm target_comm) {
     for (size_t i = 0; i <= num_cells[1]; ++i) coordinates_y[i] *= YAC_RAD;
 
     struct yac_basic_grid_data grid_data =
-      yac_generate_basic_grid_data_reg2d(
+      utest_generate_basic_grid_data_reg2d(
         coordinates_x, coordinates_y, num_cells,
         local_start, local_count, with_halo);
 

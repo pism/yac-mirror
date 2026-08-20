@@ -91,11 +91,11 @@ int main(void) {
       {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
        YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
     struct yac_grid_cell cells[] = {
-      generate_cell_deg(
+      utest_generate_cell_deg(
         icon_cell_coords[0], icon_cell_coords[1], icon_cell_edge_types, 3),
-      generate_cell_deg(
+      utest_generate_cell_deg(
         reg2d_cell_coords[0], reg2d_cell_coords[1], reg2d_cell_edge_types, 4),
-      generate_cell_deg(
+      utest_generate_cell_deg(
         fesom_cell_coords[0], fesom_cell_coords[1], fesom_cell_edge_types, 6)};
 
     yac_write_grid_cells_to_file(
@@ -117,7 +117,7 @@ int main(void) {
       {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
        YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
     struct yac_grid_cell cells[] = {
-      generate_cell_deg(
+      utest_generate_cell_deg(
         icon_cell_coords[0], icon_cell_coords[1], icon_cell_edge_types, 4)};
 
     yac_write_grid_cells_to_file(

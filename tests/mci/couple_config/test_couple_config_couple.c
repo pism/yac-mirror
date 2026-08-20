@@ -28,7 +28,7 @@ static struct yac_interp_stack_config * utest_make_avg_stack(void) {
   return s;
 }
 
-static struct yac_couple_config_couple * find_couple_by_components(
+static struct yac_couple_config_couple * utest_find_couple_by_components(
   struct yac_couple_config_couple * couples, size_t num_couples,
   size_t comp_idx_a, size_t comp_idx_b) {
 
@@ -393,9 +393,9 @@ int main(void) {
     if (couple_config.num_couples != 2)
       PUT_ERR("couples_merge: expected exactly two couples");
 
-    struct yac_couple_config_couple * c01 = find_couple_by_components(
+    struct yac_couple_config_couple * c01 = utest_find_couple_by_components(
       couple_config.couples, couple_config.num_couples, 0, 1);
-    struct yac_couple_config_couple * c02 = find_couple_by_components(
+    struct yac_couple_config_couple * c02 = utest_find_couple_by_components(
       couple_config.couples, couple_config.num_couples, 0, 2);
 
     if (c01 == NULL)

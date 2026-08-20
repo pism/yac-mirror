@@ -18,29 +18,29 @@ PROGRAM main
   CHARACTER(LEN=1024) :: grid_dir
 
   INTERFACE
-    FUNCTION yac_file_exists_c ( path ) BIND ( c, name='yac_file_exists' )
+    FUNCTION utest_file_exists_c ( path ) BIND ( c, name='yac_file_exists' )
       USE, INTRINSIC :: iso_c_binding, only : c_char, c_int
       CHARACTER(KIND=c_char), DIMENSION(*) :: path
-      INTEGER(KIND=c_int) :: yac_file_exists_c
-    END FUNCTION yac_file_exists_c
+      INTEGER(KIND=c_int) :: utest_file_exists_c
+    END FUNCTION utest_file_exists_c
   END INTERFACE
 
   ! ===================================================================
 
-  CALL start_test('read_icon')
+  CALL utest_start_test('read_icon')
 
   CALL test(command_argument_count() == 1)
 
   IF (command_argument_count() /= 1) THEN
     PRINT *, "ERROR: missing grid file directory"
-    CALL stop_test
-    CALL exit_tests
+    CALL utest_stop_test
+    CALL utest_exit_tests
   ELSE
     CALL get_command_argument(1, grid_dir)
   END IF
 
   IF (0_c_int == &
-    yac_file_exists_c( &
+    utest_file_exists_c( &
       TRIM(grid_dir)//"icon_grid_R02B01.nc"//c_null_char)) THEN
 
     STOP EXIT_SKIP_TEST
@@ -62,7 +62,7 @@ PROGRAM main
     CALL yac_basic_grid_delete_c(icon_grid)
   END BLOCK
 
-  CALL stop_test
-  CALL exit_tests
+  CALL utest_stop_test
+  CALL utest_exit_tests
 
 END PROGRAM main

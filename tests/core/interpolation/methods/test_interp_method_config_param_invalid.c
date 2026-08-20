@@ -16,7 +16,7 @@
 
 static struct yac_interp_method_config *config;
 
-static void custom_abort_handler(
+static void utest_custom_abort_handler(
   MPI_Comm comm, char const * msg, char const * source, int line) {
 
   UNUSED(comm);
@@ -35,7 +35,7 @@ int main(void) {
 
   config = yac_interp_method_config_default_from_name_new("nnn");
 
-  yac_set_abort_handler((yac_abort_func)custom_abort_handler);
+  yac_set_abort_handler((yac_abort_func)utest_custom_abort_handler);
 
 // for coverage tests internal asserts are deactivated, therefore the following
 // code cannot safely be executed
