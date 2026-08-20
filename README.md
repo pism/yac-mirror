@@ -28,7 +28,7 @@ https://dkrz-sw.gitlab-pages.dkrz.de/yac/
 
 ## Requirements
 
-- MPI
+- [MPI](https://www.mpi-forum.org/)
 - LAPACK (a bundled, limited CLAPACK fallback is used if no external
   implementation is found)
 - [libfyaml](https://github.com/pantoniou/libfyaml) (only required for the MCI
@@ -39,7 +39,7 @@ https://dkrz-sw.gitlab-pages.dkrz.de/yac/
 - [libmtime](https://gitlab.dkrz.de/icon-libraries/libmtime) (bundled version
   included; only required for the MCI library)
 
-See the [documentation](https://dkrz-sw.gitlab-pages.dkrz.de/yac/installing_yac.html)
+See the [documentation](https://dkrz-sw.gitlab-pages.dkrz.de/yac/d1/d9f/installing_yac.html)
 for the full list of requirements, including those only needed for building
 from a non-release checkout or building the documentation itself.
 
@@ -119,8 +119,9 @@ downstream CMake project via `find_package(YAC)`.
 
 ## Testing YAC
 
-With Autotools, `make check` runs the test suite. With CMake, run `ctest`
-after building:
+With Autotools, the following runs the test suite:
+```sh
+make -j8 check
 
 ```sh
 ctest --output-on-failure --parallel 8
@@ -128,10 +129,13 @@ ctest --output-on-failure --parallel 8
 
 ## Examples
 
-See the README in the `examples` directory to learn how to use the Fortran
-and C user interface. We also provide examples to test the coupling between
-realistic grids. These examples can also be used to study the behaviour of
-the various interpolations and the interpolation stack.
+The `examples` directory contains a number of C, Fortran, and Python use
+case examples, which can be used as a reference on how to use the YAC'
+interfaces. Each example therein contains its own `README` describing its
+purpose and how to use it. We also provide examples to test the
+coupling between realistic grids. These examples can also be used to
+study the behaviour of the various interpolations and the
+interpolation stack.
 
 ## Contact
 
@@ -144,4 +148,4 @@ the various interpolations and the interpolation stack.
 BSD License
 
 - see copyright notice in files.
-- for mtime source code see COPYING in mtime.
+- for mtime source code see COPYING within `mtime` directory.
