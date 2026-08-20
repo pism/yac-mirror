@@ -28,7 +28,8 @@ struct coupling_field {
   size_t collection_size; //!< number of vertical levels or bundles
   char* timestep;
 
-  char current_datetime[MAX_DATETIME_STR_LEN]; // updated only in yac_coupling_field_get_datetime
+  char current_datetime[MAX_DATETIME_STR_LEN];
+  char prev_datetime[MAX_DATETIME_STR_LEN];
 
   // data exchange
 
@@ -656,21 +657,38 @@ struct yac_interp_field const * yac_coupling_field_get_interp_fields(
   return cpl_field->interp_fields;
 }
 
-char* yac_coupling_field_get_datetime(
-  struct coupling_field * cpl_field) {
+static struct event * get_exchange_event(struct coupling_field * cpl_field) {
 
   YAC_ASSERT_F(
     (cpl_field->exchange_type == SOURCE) ||
     (cpl_field->exchange_type == TARGET),
     "datetime is not defined for non-exchanged fields (field \"%s\")",
     cpl_field->name);
-  struct event * event =
+  return
     (cpl_field->exchange_type == SOURCE)?
       cpl_field->exchange_data.put.puts[0].event:
       cpl_field->exchange_data.get.event;
+}
+
+char* yac_coupling_field_get_datetime(
+  struct coupling_field * cpl_field) {
+
   return
     yac_get_event_current_datetime(
-      event, cpl_field->current_datetime);
+      get_exchange_event(cpl_field), cpl_field->current_datetime);
+}
+
+char* yac_coupling_field_get_prev_datetime(
+  struct coupling_field * cpl_field) {
+
+  return
+    yac_get_event_previous_datetime(
+      get_exchange_event(cpl_field), cpl_field->prev_datetime);
+}
+
+int yac_coupling_field_get_action(struct coupling_field * cpl_field) {
+
+  return (int)yac_event_check(get_exchange_event(cpl_field));
 }
 
 void yac_coupling_field_delete(struct coupling_field * cpl_field) {

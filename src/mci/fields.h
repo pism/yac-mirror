@@ -444,6 +444,27 @@ void yac_set_coupling_field_get_op_raw(
 char* yac_coupling_field_get_datetime(
   struct coupling_field * cpl_field);
 
+/**
+ * get the action the coupling field would take at its current datetime
+ *
+ * @param[in] cpl_field
+ * @return the action, as a value of enum yac_action_type
+ */
+int yac_coupling_field_get_action(struct coupling_field * cpl_field);
+
+/**
+ * get the datetime of the last exchange started for the coupling field
+ *
+ * A put/get/update advances the event clock before the data has arrived,
+ * so a later wait can no longer read the step it relates to from
+ * \ref yac_coupling_field_get_datetime.
+ *
+ * @param[in] cpl_field
+ * @return the datetime string, valid until the next call
+ */
+char* yac_coupling_field_get_prev_datetime(
+  struct coupling_field * cpl_field);
+
 // destruction of fields
 void yac_coupling_field_delete(struct coupling_field * cpl_field);
 

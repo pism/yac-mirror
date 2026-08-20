@@ -31,55 +31,99 @@
  * 5. Test YAC_PAK_TRACE_AUTOFLUSH=0: flush suppressed by yac_cfinalize().
  * 6. Test YAC_PAK_TRACE_CONFIG=1: coupling_config.yaml is written.
  * 7. Test YAC_PAK_TRACE_CONFIG=0: coupling_config.yaml is not written.
+ * 8. UPDATE/AGET/WAIT appear at level 1. WAIT carries the datetime
+ *    of the exchange it completes.
+ * 9. Test with mapping on target, a level-2 REGION is nested in the WAIT.
  */
 
 #define YAC_RAD (0.01745329251994329576923690768489)
 #define SETUP_REGION_NAME "distributed grid pair generation"
 
-static int utest_csv_has_type(char const *path, char const *type) {
+#define UTEST_COL_FIELD    1
+#define UTEST_COL_TYPE     4
+#define UTEST_COL_DATETIME 6
+#define UTEST_COL_TSTART   8
+#define UTEST_COL_TEND     9
+
+static char const * utest_csv_column(char const *line, int idx) {
+  char const *p = line;
+  for (int i = 0; i < idx; i++) {
+    while (*p && *p != '\t') p++;
+    if (*p != '\t') return NULL;
+    p++;
+  }
+  return p;
+}
+
+static int utest_csv_lookup(
+  char const *path, int key_idx, char const *key,
+  int out_idx, char *buf, size_t buf_size) {
+
   FILE *f = fopen(path, "r");
   if (!f) return -1;
+
+  size_t const klen = strlen(key);
   int header_seen = 0;
-  char line[2048];
   int found = 0;
-  size_t const rlen = strlen(type);
+  char line[2048];
+
   while (!found && fgets(line, sizeof(line), f)) {
     if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') continue;
     if (!header_seen) { header_seen = 1; continue; }
-    char const *p = line;
-    int tabs = 0;
-    while (*p && tabs < 4) {
-      if (*p == '\t') tabs++;
-      p++;
-    }
-    if (tabs < 4) continue;
-    if (strncmp(p, type, rlen) == 0 && p[rlen] == '\t')
-      found = 1;
+
+    char const *k = utest_csv_column(line, key_idx);
+    if (!k || strncmp(k, key, klen) || (k[klen] != '\t')) continue;
+    found = 1;
+
+    if (buf == NULL) continue;
+    char const *out = utest_csv_column(line, out_idx);
+    size_t n = 0;
+    while (out && out[n] && (out[n] != '\t') && (n + 1 < buf_size)) n++;
+    if (out) memcpy(buf, out, n);
+    buf[n] = '\0';
   }
   fclose(f);
   return found;
 }
 
+static int utest_csv_has_type(char const *path, char const *type) {
+  return utest_csv_lookup(path, UTEST_COL_TYPE, type, 0, NULL, 0);
+}
+
 static int utest_csv_has_field(char const *path, char const *field) {
-  FILE *f = fopen(path, "r");
-  if (!f) return -1;
-  int header_seen = 0;
-  char line[2048];
-  int found = 0;
-  size_t const flen = strlen(field);
-  while (!found && fgets(line, sizeof(line), f)) {
-    if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') continue;
-    if (!header_seen) { header_seen = 1; continue; }
-    /* advance past the 1st column (rank) to the start of the field column */
-    char const *p = line;
-    while (*p && *p != '\t') p++;
-    if (*p != '\t') continue;
-    p++;
-    if (strncmp(p, field, flen) == 0 && p[flen] == '\t')
-      found = 1;
-  }
-  fclose(f);
-  return found;
+  return utest_csv_lookup(path, UTEST_COL_FIELD, field, 0, NULL, 0);
+}
+
+/* Checks that a REGION event lies within the interval of the WAIT event. */
+static int utest_csv_region_within_wait(char const *path) {
+
+  char wait_start[64], wait_end[64], region_start[64], region_end[64];
+  if ((utest_csv_lookup(path, UTEST_COL_TYPE, "WAIT", UTEST_COL_TSTART,
+                        wait_start, sizeof(wait_start)) != 1) ||
+      (utest_csv_lookup(path, UTEST_COL_TYPE, "WAIT", UTEST_COL_TEND,
+                        wait_end, sizeof(wait_end)) != 1) ||
+      (utest_csv_lookup(path, UTEST_COL_TYPE, "REGION", UTEST_COL_TSTART,
+                        region_start, sizeof(region_start)) != 1) ||
+      (utest_csv_lookup(path, UTEST_COL_TYPE, "REGION", UTEST_COL_TEND,
+                        region_end, sizeof(region_end)) != 1)) return 0;
+
+  return (atof(region_start) >= atof(wait_start)) &&
+         (atof(region_end) <= atof(wait_end));
+}
+
+/* Checks that the WAIT carries the datetime of the exchange it completes,
+ * rather than the step the field's clock has since moved on to. */
+static int utest_csv_wait_datetime_matches(
+  char const *path, char const *exchange_type) {
+
+  char exchange_dt[64], wait_dt[64];
+  if (utest_csv_lookup(
+        path, UTEST_COL_TYPE, exchange_type, UTEST_COL_DATETIME,
+        exchange_dt, sizeof(exchange_dt)) != 1) return 0;
+  if (utest_csv_lookup(
+        path, UTEST_COL_TYPE, "WAIT", UTEST_COL_DATETIME,
+        wait_dt, sizeof(wait_dt)) != 1) return 0;
+  return (exchange_dt[0] != '\0') && !strcmp(exchange_dt, wait_dt);
 }
 
 static void utest_check_types_present(char const *path,
@@ -414,6 +458,155 @@ static void utest_config_output_disabled(int rank) {
   utest_clear_trace_env();
 }
 
+/* Coupling round for the asynchronous case: the source field steps with the
+ * coupling, the target field twice as often, so that the target's second step
+ * has action NONE and can be advanced with yac_cupdate. The target receives
+ * with yac_cget_async, both sides complete with yac_cwait. */
+static void utest_run_async_round(int rank, int map_on_tgt) {
+  int const is_src = (rank == 0);
+  char const *comp_name = is_src ? "atm" : "ocn";
+  char const *grid_name = is_src ? "atm_grid" : "ocn_grid";
+
+  yac_cinit();
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+  yac_cdef_datetime("2000-01-01T00:00:00", "2000-01-01T00:00:10");
+
+  int comp_id;
+  yac_cdef_comp(comp_name, &comp_id);
+
+  int grid_id;
+  yac_cdef_grid_reg2d(
+    grid_name, (int[2]){3, 3}, (int[2]){0, 0},
+    (double[]){0 * YAC_RAD, 1 * YAC_RAD, 2 * YAC_RAD},
+    (double[]){0 * YAC_RAD, 1 * YAC_RAD, 2 * YAC_RAD},
+    &grid_id);
+
+  int point_id;
+  yac_cdef_points_reg2d(
+    grid_id, (int[2]){3, 3}, YAC_LOCATION_CORNER,
+    (double[]){0 * YAC_RAD, 1 * YAC_RAD, 2 * YAC_RAD},
+    (double[]){0 * YAC_RAD, 1 * YAC_RAD, 2 * YAC_RAD},
+    &point_id);
+
+  int field_id;
+  yac_cdef_field(
+    "heat_flux", comp_id, &point_id, 1, 1,
+    is_src ? "2" : "1", YAC_TIME_UNIT_SECOND, &field_id);
+
+  int interp;
+  yac_cget_interp_stack_config(&interp);
+
+  yac_cadd_interp_stack_config_nnn(
+    interp, YAC_NNN_AVG, map_on_tgt ? 2 : 1, 0.0, 0.0);
+
+  if (map_on_tgt) {
+    int ext_couple_config;
+    yac_cget_ext_couple_config(&ext_couple_config);
+    yac_cset_ext_couple_config_mapping_side(ext_couple_config, 0);
+    yac_cdef_couple_custom(
+      "atm", "atm_grid", "heat_flux",
+      "ocn", "ocn_grid", "heat_flux",
+      "2", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
+      interp, 0, 0, ext_couple_config);
+    yac_cfree_ext_couple_config(ext_couple_config);
+  } else {
+    yac_cdef_couple(
+      "atm", "atm_grid", "heat_flux",
+      "ocn", "ocn_grid", "heat_flux",
+      "2", YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_NONE,
+      interp, 0, 0);
+  }
+
+  yac_cfree_interp_stack_config(interp);
+
+  yac_csync_def();
+  yac_cenddef();
+
+  double pts[9] = {0};
+  int info, ierr;
+  if (is_src) {
+    double *ps[1] = {pts};
+    double **pss[1] = {ps};
+    yac_cput(field_id, 1, pss, &info, &ierr);
+    if (info != YAC_ACTION_COUPLING) INC_ERR;
+    if (ierr) INC_ERR;
+    yac_cwait(field_id);
+  } else {
+    double *prr[1] = {pts};
+    yac_cget_async(field_id, 1, prr, &info, &ierr);
+    if (info != YAC_ACTION_COUPLING) INC_ERR;
+    if (ierr) INC_ERR;
+    yac_cwait(field_id);
+    yac_cget_action(field_id, &info);
+    if (info != YAC_ACTION_NONE) INC_ERR;
+    yac_cupdate(field_id);
+  }
+
+  yac_cfinalize();
+}
+
+/* Test 8: UPDATE, AGET and WAIT are recorded at level 1, alongside PUT/GET. */
+static void utest_update_wait(int rank) {
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR", "mci_update_wait_traces", 1);
+
+  if (yac_file_exists("mci_update_wait_traces") && (rank == 0))
+    yac_remove_directory("mci_update_wait_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  utest_run_async_round(rank, 0);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const * const req_atm[] = {"PUT", "WAIT"};
+    char const * const req_ocn[] = {"AGET", "WAIT", "UPDATE"};
+    char const * const abs_atm[] = {"UPDATE"};
+    char const * const abs_ocn[] = {"GET"};
+    utest_check_types_present(
+      "mci_update_wait_traces/atm_r0.csv", req_atm, 2);
+    utest_check_types_present(
+      "mci_update_wait_traces/ocn_r1.csv", req_ocn, 3);
+    utest_check_types_absent(
+      "mci_update_wait_traces/atm_r0.csv", abs_atm, 1);
+    utest_check_types_absent(
+      "mci_update_wait_traces/ocn_r1.csv", abs_ocn, 1);
+    if (utest_csv_wait_datetime_matches(
+          "mci_update_wait_traces/ocn_r1.csv", "AGET") != 1)
+      PUT_ERR("  FAIL: WAIT datetime does not match the AGET it completes");
+    yac_remove_directory("mci_update_wait_traces");
+  }
+
+  utest_clear_trace_env();
+}
+
+/* Test 9: Mapping on target. */
+static void utest_wait_region(int rank) {
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "2", 1);
+  setenv("YAC_PAK_TRACE_DIR", "mci_wait_region_traces", 1);
+
+  if (yac_file_exists("mci_wait_region_traces") && (rank == 0))
+    yac_remove_directory("mci_wait_region_traces");
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  utest_run_async_round(rank, 1);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const *ocn_path = "mci_wait_region_traces/ocn_r1.csv";
+    char const * const req_ocn[] = {"AGET", "WAIT", "REGION"};
+    utest_check_types_present(ocn_path, req_ocn, 3);
+    if (utest_csv_region_within_wait(ocn_path) != 1)
+      PUT_ERR("  FAIL: no REGION recorded inside the WAIT");
+    yac_remove_directory("mci_wait_region_traces");
+  }
+
+  utest_clear_trace_env();
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -434,6 +627,8 @@ int main(void) {
   utest_autoflush_off(rank);
   utest_config_output(rank);
   utest_config_output_disabled(rank);
+  utest_update_wait(rank);
+  utest_wait_region(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

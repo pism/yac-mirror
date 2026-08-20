@@ -324,6 +324,24 @@ char * yac_get_event_current_datetime (
   return datetime_str;
 }
 
+char * yac_get_event_previous_datetime (
+  struct event * event, char* datetime_str) {
+
+  YAC_ASSERT(event->is_set, "event has not yet been initialised");
+
+  struct _timedelta back = *(event->model_time_step);
+  back.sign = '-';
+
+  struct _datetime previousdate;
+  struct _datetime * result =
+    addTimeDeltaToDateTime(event->currentdate, &back, &previousdate);
+  YAC_ASSERT(
+    result, "could not determine the previous datetime of the event");
+
+  datetimeToString(&previousdate, datetime_str);
+  return datetime_str;
+}
+
 static int64_t str2int64(char const * time) {
 
   char * endptr;

@@ -55,6 +55,8 @@ typedef enum {
   YAC_PAK_EVENT_TYPE_AGET,
   YAC_PAK_EVENT_TYPE_PUT,
   YAC_PAK_EVENT_TYPE_REGION,
+  YAC_PAK_EVENT_TYPE_UPDATE,
+  YAC_PAK_EVENT_TYPE_WAIT,
 } yac_pak_event_type_t;
 
 /**
@@ -68,7 +70,7 @@ typedef enum {
  */
 typedef enum {
   YAC_PAK_TRACE_LEVEL_OFF      = 0, //!< no coupling events
-  YAC_PAK_TRACE_LEVEL_COUPLING = 1, //!< PUT/GET/AGET exchange events
+  YAC_PAK_TRACE_LEVEL_COUPLING = 1, //!< PUT/GET/AGET/UPDATE/WAIT events
   YAC_PAK_TRACE_LEVEL_REGIONS  = 2, //!< + nested instrumented-region events
   YAC_PAK_TRACE_LEVEL_MAX      = YAC_PAK_TRACE_LEVEL_REGIONS, //!< highest level
 } yac_pak_trace_level_t;
@@ -164,7 +166,7 @@ int yac_pak_report(struct yac_pak * pak, FILE * out);
  * \par Environment Variables (all optional)
  *
  * - \c YAC_PAK_TRACE=0|1: Enable tracing (default: 0)
- * - \c YAC_PAK_TRACE_LEVEL=0|1|2: Coupling trace level (default: 1). Level 0 records no coupling events (setup-phase events are still recorded if \c YAC_PAK_TRACE_SETUP=1); level 1 records PUT/GET/AGET exchange events; level 2 additionally records nested interpolation/compute regions (and any deeper nesting).
+ * - \c YAC_PAK_TRACE_LEVEL=0|1|2: Coupling trace level (default: 1). Level 0 records no coupling events (setup-phase events are still recorded if \c YAC_PAK_TRACE_SETUP=1); level 1 records PUT/GET/AGET/UPDATE/WAIT; level 2 additionally records nested interpolation/compute regions (and any deeper nesting).
  * - \c YAC_PAK_TRACE_SETUP=0|1: Additionally record lifecycle events (INIT, DEF_COMP, SYNC_DEF, ENDDEF, FINALIZE) together with the setup-phase regions (distributed grid pair generation, process sphere part generation) (default: 0)
  * - \c YAC_PAK_TRACE_CAPACITY=\<n\>: In-memory event buffer size per rank (default: 4096). Buffer grows automatically; aborts on OOM.
  * - \c YAC_PAK_TRACE_DIR=\<path\>: Output directory (default: auto-generated as traces_YYYYMMDD_HHMMSS_N\<number_of_processes\>_v\<YAC_PAK_VERSION\>/)
@@ -248,12 +250,14 @@ int yac_pak_flush_trace(struct yac_pak * pak);
  * \param[in] field     Name of the field being communicated (may be NULL)
  * \param[in] component Component name (may be NULL)
  * \param[in] grid      Grid name (may be NULL)
- * \param[in] type      Event type ("PUT", "GET", "AGET", "REGION", "INIT",
- *                      "DEF_COMP", "SYNC_DEF", "ENDDEF", "FINALIZE")
+ * \param[in] type      Event type ("PUT", "GET", "AGET", "UPDATE", "WAIT",
+ *                      "REGION", "INIT", "DEF_COMP", "SYNC_DEF", "ENDDEF",
+ *                      "FINALIZE")
  * \param[in] put_idx   Per-put index for source operations (-1 for GET or
  *                      aggregated PUT; TODO: implement when needed)
  * \param[in] datetime  ISO 8601 datetime string of the coupling step
- *                      (may be NULL)
+ *                      (may be NULL). For WAIT this is the step of the
+ *                      exchange being completed, not the current one.
  * \param[in] action    Coupling action as integer (0=NONE, 1=REDUCTION,
  *                      2=COUPLING, 3=RESTART, -1=unknown)
  * \param[in] level     Coupling level of the event (see \ref

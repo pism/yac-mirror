@@ -130,6 +130,13 @@ Copy-paste sections below if needed.
   the first rank of every component writes. Component name, rank and size are
   set together at `yac_cdef_comp`. CSV files report `# component_rank` and
   `# component_size` next to `# trace_stride`.
+- Adds `UPDATE` (\ref yac_cupdate) and `WAIT` (\ref yac_cwait) trace
+  events, recorded at `YAC_PAK_TRACE_LEVEL=1` (together with `PUT`/`GET`/`AGET`)
+  A `WAIT` carries the datetime of the exchange it completes (not the step the
+  field's clock has since moved on to, see \ref tracing_events_update_wait).
+  ([merge request 655](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/655))
+- The raw get routines (\ref yac_cget_raw, \ref yac_cget_raw_async and their
+  fractional-mask variants) are now traced as well.
 
 \section version_3_20_2 Version 3.20.2 (Aug 2026)
 

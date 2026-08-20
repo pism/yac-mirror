@@ -349,38 +349,43 @@ static int trace_coupling_start(
   char const *grid = yac_basic_grid_get_name(
     yac_coupling_field_get_basic_grid(cpl_field));
 
-  enum yac_field_exchange_type exchange_type =
-    yac_get_coupling_field_exchange_type(cpl_field);
-
   char const *datetime_str = NULL;
   int action = -1;
-  char datetime_buf[MAX_DATETIME_STR_LEN];
+
+  enum yac_field_exchange_type exchange_type =
+    yac_get_coupling_field_exchange_type(cpl_field);
 
   /* Only access event if field has proper exchange type.
    * TODO: For PUT with multiple targets (num_puts > 1), currently
    *       put_idx=0 is used. Each put_idx has its own event, which may
    *       need per-put tracing in the future.
    */
-  if (exchange_type == TARGET) {
-    struct event *event = yac_get_coupling_field_get_op_event(cpl_field);
-    yac_get_event_current_datetime(event, datetime_buf);
-    datetime_str = datetime_buf;
-    action = (int)yac_event_check(event);
-  } else if (exchange_type == SOURCE) {
-    struct event *event =
-      yac_get_coupling_field_put_op_event(cpl_field, 0);
-    yac_get_event_current_datetime(event, datetime_buf);
-    datetime_str = datetime_buf;
-    action = (int)yac_event_check(event);
+  if ((exchange_type == TARGET) || (exchange_type == SOURCE)) {
+
+    /* The put/get which a wait belongs to has already advanced the event
+     * clock, so the wait has to look one step back. Its action is that of the
+     * exchange it completes, which is no longer available here. */
+    char * (*get_datetime)(struct coupling_field *) =
+      (type == YAC_PAK_EVENT_TYPE_WAIT)?
+        yac_coupling_field_get_prev_datetime:
+        yac_coupling_field_get_datetime;
+
+    datetime_str = get_datetime(cpl_field);
+
+    if (type != YAC_PAK_EVENT_TYPE_WAIT)
+      action = yac_coupling_field_get_action(cpl_field);
   }
 
   int const h_pak_trace =
     yac_pak_trace_start_ex(pak, name, comp, grid, type, put_idx,
                            datetime_str, action, level);
 
-  // Also open a nested-region tracing window for this operation.
-  //   No-op unless YAC_PAK_TRACE_LEVEL is high enough.
-  yac_pak_instrument_begin(pak, YAC_PAK_TRACE_LEVEL_REGIONS, comp, grid);
+  /* Open a nested-region tracing window for this operation.
+   * No-op unless YAC_PAK_TRACE_LEVEL is high enough. An UPDATE only advances
+   * the event clock, so no instrumented core region can occur inside it. A
+   * WAIT can contain one. */
+  if (type != YAC_PAK_EVENT_TYPE_UPDATE)
+    yac_pak_instrument_begin(pak, YAC_PAK_TRACE_LEVEL_REGIONS, comp, grid);
 
   return h_pak_trace;
 }
@@ -2966,6 +2971,10 @@ void yac_cupdate(int field_id) {
     (exchange_type == SOURCE) ||
     (exchange_type == TARGET), "invalid field exchange type")
 
+  int h_pak_trace =
+    trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_UPDATE, -1,
+                         YAC_PAK_TRACE_LEVEL_COUPLING);
+
   switch(exchange_type) {
     default:
     case(NOTHING): {
@@ -2987,6 +2996,8 @@ void yac_cupdate(int field_id) {
       break;
     }
   }
+
+  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -3198,6 +3209,12 @@ void yac_get_raw_frac ( int const field_id,
     field_role != SOURCE, "field \"%s\" is source",
     yac_get_coupling_field_name(cpl_field));
 
+  int h_pak_trace =
+    trace_coupling_start(
+      field_id,
+      is_async ? YAC_PAK_EVENT_TYPE_AGET : YAC_PAK_EVENT_TYPE_GET,
+      -1, YAC_PAK_TRACE_LEVEL_COUPLING);
+
   struct yac_interpolation_exchange * interpolation_exchange =
     yac_cget_pre_processing(field_id, collection_size, info, ierror);
 
@@ -3236,6 +3253,8 @@ void yac_get_raw_frac ( int const field_id,
         interpolation_exchange, src_field_buffer_, "yac_get_raw_frac");
   }
   free(src_field_buffer_);
+
+  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 /* --------------- user interface routines for get operation --------------- */
@@ -3756,6 +3775,10 @@ void yac_cwait(int field_id) {
   struct coupling_field * cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");
 
+  int h_pak_trace =
+    trace_coupling_start(field_id, YAC_PAK_EVENT_TYPE_WAIT, -1,
+                         YAC_PAK_TRACE_LEVEL_COUPLING);
+
   if (yac_get_coupling_field_exchange_type(cpl_field) == SOURCE) {
     for (
       unsigned put_idx = 0;
@@ -3779,6 +3802,8 @@ void yac_cwait(int field_id) {
       yac_interpolation_execute_wait(
         yac_get_coupling_field_get_op_interpolation(cpl_field));
   }
+
+  trace_coupling_stop(field_id, h_pak_trace);
 }
 
 /* ---------------------------------------------------------------------- */

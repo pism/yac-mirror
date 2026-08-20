@@ -72,7 +72,9 @@ Please note that the following optional settings should only be used with `YAC_P
 
 ```sh
 # Enable tracing. YAC_PAK_TRACE_LEVEL selects the coupling detail (default 1):
-#   0 = no coupling events   1 = PUT/GET/AGET   2 = + nested compute regions
+#   0 = no coupling events
+#   1 = PUT/GET/AGET/UPDATE/WAIT
+#   2 = + nested compute regions
 export YAC_PAK_TRACE=1
 export YAC_PAK_TRACE_LEVEL=2   # optional; 1 is the default
 
@@ -98,7 +100,7 @@ flushed automatically at finalisation unless `YAC_PAK_TRACE_AUTOFLUSH=0` is set.
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `YAC_PAK_TRACE` | Enable tracing (0 or 1) | 0 |
-| `YAC_PAK_TRACE_LEVEL` | Coupling trace level: 0 = no coupling events (setup events still recorded with `YAC_PAK_TRACE_SETUP=1`); 1 = PUT/GET/AGET; 2 = additionally nested interpolation/compute regions | 1 |
+| `YAC_PAK_TRACE_LEVEL` | Coupling trace level: 0 = no coupling events (setup events still recorded with `YAC_PAK_TRACE_SETUP=1`); 1 = PUT/GET/AGET/UPDATE/WAIT; 2 = additionally nested interpolation/compute regions | 1 |
 | `YAC_PAK_TRACE_SETUP` | Record setup-phase lifecycle events (0 or 1) | 0 |
 | `YAC_PAK_TRACE_CAPACITY` | Event buffer size per rank. Buffer grows automatically. | 4096 |
 | `YAC_PAK_TRACE_DIR` | Output directory path (see note below) | auto-generated |
@@ -159,7 +161,7 @@ The `#` header lines describe the writing rank:
 - `field`: Field name
 - `component`: Component name
 - `grid`: Grid name
-- `type`: Event type (`PUT`, `GET`, `AGET`, `REGION`, `INIT`, `DEF_COMP`, `SYNC_DEF`, `ENDDEF`, `FINALIZE`). For `REGION` events the `field` column holds the name of the instrumented core region (see \ref tracing_events_nested_regions).
+- `type`: Event type (`PUT`, `GET`, `AGET`, `UPDATE`, `WAIT`, `REGION`, `INIT`, `DEF_COMP`, `SYNC_DEF`, `ENDDEF`, `FINALIZE`). For `REGION` events the `field` column holds the name of the instrumented core region (see \ref tracing_events_nested_regions). For `UPDATE` and `WAIT` see \ref tracing_events_update_wait.
 - `put_idx`: Put index for source operations (currently always -1; will be implemented when multiple puts need to be distinguished)
 - `datetime`: ISO 8601 datetime of the coupling step
 - `action`: Coupling action (0=NONE, 1=REDUCTION, 2=COUPLING, 3=RESTART, -1=unknown/setup phase)
@@ -189,6 +191,24 @@ Written by rank 0 alongside the CSV files:
 - `init_epoch_sec`: Unix epoch timestamp (seconds since 1970-01-01) at trace initialization
 - `wtime_ref_rank0`: `MPI_Wtime()` on rank 0 at trace initialization
 - `flush_duration_s_rank0`: Time in seconds rank 0 spent writing the CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
+
+\subsection tracing_events_update_wait UPDATE and WAIT Events
+
+- `UPDATE` (\ref yac_cupdate) is called instead of a PUT/GET on steps whose
+  action is `NONE` and only advances the field's internal clock. It moves no
+  data and its duration is negligible, but shows that the step happened.
+  Its `action` is the one the field had before the clock was advanced.
+- `WAIT` (\ref yac_cwait) is where an asynchronous exchange completes.
+  \ref yac_cget_async returns before the data has arrived, so without the
+  `WAIT` the receiving component appears to spend no time waiting at all. The
+  `WAIT` duration is the blocking time.
+
+`yac_cwait` completes both directions:
+
+- on a target, the `WAIT` is where the data has actually arrived
+- on a source it means that YAC's internal send buffers are free to
+  be reused again. This does not imply that the target has received the
+  data.
 
 \subsection tracing_events_nested_regions Nested Region Tracing (Level 2 and Setup)
 

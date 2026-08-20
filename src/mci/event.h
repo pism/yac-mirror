@@ -109,6 +109,23 @@ char * yac_get_event_current_datetime(
   struct event * event, char * datetime_str);
 
 /**
+ * Get the datetime one model timestep before the current one
+ *
+ * \ref yac_event_update advances the clock by one model timestep, so after a
+ * put/get the current datetime is that of the next step. This routine returns
+ * the step the last exchange was started with.
+ *
+ * @param[in] event        event
+ * @param[in] datetime_str string memory
+ * @retval datetime_str on success
+ * @retval NULL otherwise
+ * @remark the buffer associated to datetime_str has to have at least a
+ *         size of MAX_DATETIME_STR_LEN
+ */
+char * yac_get_event_previous_datetime(
+  struct event * event, char * datetime_str);
+
+/**
  * Converts time string to ISO 8601 time string
  * @param[in] time      time string
  * @param[in] time_unit unit of time string
