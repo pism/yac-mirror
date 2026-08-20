@@ -26,6 +26,9 @@ workflow:
     on_job_failure: none
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
+      when: always
+    - if: $CI_COMMIT_BRANCH =~ /^release-\d+\.\d+$/    # run on release branches
+      when: always
     - if: $CI_PROJECT_ID != "413"
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -813,7 +816,7 @@ pypi:
         export TWINE_PASSWORD="${TEST_PYPI_YAC_API_TOKEN}"
       fi
     - |
-      if [ "${CI_PIPELINE_SOURCE}" = "push" ] && [ "${CI_COMMIT_BRANCH}" = "master" ]; then
+      if [ "${CI_PIPELINE_SOURCE}" = "push" ]; then
         uvx twine upload --skip-existing wheelhouse/* --verbose
       else
         echo "Not a push to master: skipping upload; wheels are in the job artifacts."
