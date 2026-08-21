@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+An example that demonstrates the usage of the Fortran interface for the
+YAC-core. It reads a source ("icos") and a target ("ssea") grid from
+SCRIP formatted files, generates a distributed grid pair, builds an
+interpolation stack using the generic interpolation method definition
+routines, computes the interpolation weights and writes them to file.
+
+The example requires the "grids.nc" and "masks_no_atm.nc" input files.
+These were generated with the toy_scrip and generate_OASIS_mask_file
+tools and can be downloaded from:
+  https://doi.org/10.5281/zenodo.5342778
+
+The example can be launched with any number of processes.
