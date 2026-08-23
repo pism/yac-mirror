@@ -94,13 +94,33 @@ typedef struct {
   int running;
 } yac_pak_timer_t;
 
+/* Upper bounds for the strings of an event. The name limit is the one YAC
+ * itself enforces (YAC_MAX_CHARLEN in yac.h, checked for component, grid and
+ * field names), the datetime limit the one of mtime (MAX_DATETIME_STR_LEN).
+ * Neither header may be included here: yac_pak sits below both. */
+enum {
+  YAC_PAK_MAX_NAME_LEN     = 132,
+  YAC_PAK_MAX_DATETIME_LEN = 32,
+};
+
+/* The strings are stored inline rather than as pointers, so that an event is
+ * a self-contained value: the event buffer needs no per-event allocation and
+ * can be passed to MPI as it is.
+ * TODO: the name fields take up 399 of the 464 bytes of an event, because
+ * they are sized for the longest name YAC accepts while real names are much
+ * shorter. Interning them in a per-rank table and storing an index instead
+ * would shrink an event to about 40 bytes, should the volume of a trace ever
+ * require it. */
 typedef struct {
-  char * field;
-  char * component;
-  yac_pak_event_type_t type;
-  char * grid;
+  char field[YAC_PAK_MAX_NAME_LEN + 1];
+  char component[YAC_PAK_MAX_NAME_LEN + 1];
+  char grid[YAC_PAK_MAX_NAME_LEN + 1];
+  char datetime[YAC_PAK_MAX_DATETIME_LEN + 1];
+  /** rank that recorded the event; a trace file may hold several */
+  int rank;
+  /** yac_pak_event_type_t, as int for a stable MPI datatype */
+  int type;
   int put_idx;
-  char * datetime;
   int action;
 } yac_pak_event_info_t;
 
@@ -122,11 +142,12 @@ typedef struct {
   size_t capacity;
 } yac_pak_str_t;
 
-/* Completed (finished) event record */
+/* Completed (finished) event record.
+ * The timestamps come first so that the struct has no interior padding. */
 typedef struct {
-  yac_pak_event_info_t info;
   double tstart;
   double tend;
+  yac_pak_event_info_t info;
 } yac_pak_trace_entry_t;
 
 /** Internal state: allocated by yac_pak_new, freed by yac_pak_delete. */
@@ -256,6 +277,59 @@ static char const * get_component_name(struct yac_pak const * pak) {
   return pak->component_name ? pak->component_name : "yac_pak_unknown";
 }
 
+/**
+ * Store a string in one of the fixed-size fields of an event.
+ *
+ * \param[out] dst      Destination field
+ * \param[in]  dst_size Size of the destination field, including the null byte
+ * \param[in]  string   String to store (NULL is stored as an empty string)
+ * \param[in]  name     Name of the field, for the error message
+ */
+static void set_event_string(
+  char * dst, size_t dst_size, char const * string, char const * name) {
+
+  if (string == NULL) {
+    dst[0] = '\0';
+    return;
+  }
+
+  size_t const len = strlen(string);
+  YAC_ASSERT_F(
+    len < dst_size, "%s \"%s\" is too long (maximum is %zu characters)",
+    name, string, dst_size - 1);
+  memcpy(dst, string, len + 1);
+}
+
+/**
+ * Fill an event with the metadata of a trace call.
+ *
+ * \param[out] info      Event to fill
+ * \param[in]  rank      Rank recording the event
+ * \param[in]  field     Field name (may be NULL)
+ * \param[in]  component Component name (may be NULL)
+ * \param[in]  grid      Grid name (may be NULL)
+ * \param[in]  type      Event type
+ * \param[in]  put_idx   Per-put index
+ * \param[in]  datetime  Datetime of the coupling step (may be NULL)
+ * \param[in]  action    Coupling action
+ */
+static void set_event_info(
+  yac_pak_event_info_t * info, int rank,
+  char const * field, char const * component, char const * grid,
+  yac_pak_event_type_t type, int put_idx, char const * datetime, int action) {
+
+  set_event_string(info->field, sizeof(info->field), field, "field name");
+  set_event_string(
+    info->component, sizeof(info->component), component, "component name");
+  set_event_string(info->grid, sizeof(info->grid), grid, "grid name");
+  set_event_string(
+    info->datetime, sizeof(info->datetime), datetime, "datetime");
+  info->rank    = rank;
+  info->type    = (int)type;
+  info->put_idx = put_idx;
+  info->action  = action;
+}
+
 /* within the component once it is known, in the communicator before that */
 static int compute_is_writer(struct yac_pak const * pak) {
   int const rank = (pak->comp_rank >= 0) ? pak->comp_rank : pak->rank;
@@ -350,48 +424,44 @@ static void append_trace_header(
 /**
  * Append one event row.
  *
- * Single definition of the row format, so that the buffered and the instant
- * write path cannot drift apart.
+ * Single definition of the row format, so that the buffered, the instant and
+ * the collective write path cannot drift apart. The rank is taken from the
+ * event, because a collective trace file holds the events of several ranks.
  *
  * \param[in,out] str         Growing string
- * \param[in]     pak         YAC PAK object
  * \param[in]     entry       Event to render
  * \param[in]     in_progress Event has started but not ended: the tend and
  *                            duration columns are left empty
  */
 static void append_trace_row(
-  yac_pak_str_t * str, struct yac_pak const * pak,
-  yac_pak_trace_entry_t const * entry, int in_progress) {
+  yac_pak_str_t * str, yac_pak_trace_entry_t const * entry, int in_progress) {
 
-  char const * f  = entry->info.field     ? entry->info.field     : "";
-  char const * c  = entry->info.component ? entry->info.component : "";
-  char const * g  = entry->info.grid      ? entry->info.grid      : "";
-  char const * t  = yac_pak_event_type_to_str(entry->info.type);
-  char const * dt = entry->info.datetime  ? entry->info.datetime  : "";
+  char const * t =
+    yac_pak_event_type_to_str((yac_pak_event_type_t)entry->info.type);
 
   str_appendf(
     str,
     in_progress?
       "%d\t%s\t%s\t%s\t%s\t%d\t%s\t%d\t%.9f\t\t\n":
       "%d\t%s\t%s\t%s\t%s\t%d\t%s\t%d\t%.9f\t%.9f\t%.9f\n",
-    pak->rank, f, c, g, t, entry->info.put_idx, dt, entry->info.action,
-    entry->tstart, entry->tend, entry->tend - entry->tstart);
+    entry->info.rank, entry->info.field, entry->info.component,
+    entry->info.grid, t, entry->info.put_idx, entry->info.datetime,
+    entry->info.action, entry->tstart, entry->tend,
+    entry->tend - entry->tstart);
 }
 
 /**
  * Write one event row to a stream.
  *
  * \param[in] out         Output stream
- * \param[in] pak         YAC PAK object
  * \param[in] entry       Event to write
  * \param[in] in_progress Event has started but not ended
  */
 static void write_trace_row(
-  FILE * out, struct yac_pak const * pak,
-  yac_pak_trace_entry_t const * entry, int in_progress) {
+  FILE * out, yac_pak_trace_entry_t const * entry, int in_progress) {
 
   yac_pak_str_t row = {0};
-  append_trace_row(&row, pak, entry, in_progress);
+  append_trace_row(&row, entry, in_progress);
   fwrite(row.buf, 1, row.len, out);
   free(row.buf);
 }
@@ -510,13 +580,9 @@ static size_t get_finished_event_idx(struct yac_pak * pak) {
     size_t const old_cap = pak->finished_capacity;
     ENSURE_ARRAY_SIZE(pak->finished_events, pak->finished_capacity,
                       pak->finished_count + 1);
-    for (size_t i = old_cap; i < pak->finished_capacity; ++i) {
-      pak->finished_events[i].info.field     = NULL;
-      pak->finished_events[i].info.component = NULL;
-      pak->finished_events[i].info.grid      = NULL;
-      pak->finished_events[i].info.datetime  = NULL;
-      pak->finished_events[i].tstart = pak->finished_events[i].tend = 0.0;
-    }
+    memset(
+      pak->finished_events + old_cap, 0,
+      (pak->finished_capacity - old_cap) * sizeof(*pak->finished_events));
   }
   return pak->finished_count++;
 }
@@ -533,17 +599,14 @@ static size_t get_open_event_idx(struct yac_pak * pak) {
     size_t const old_cap = pak->pending_capacity;
     ENSURE_ARRAY_SIZE(pak->pending_events, pak->pending_capacity,
                       old_cap + 1);
+    memset(
+      pak->pending_events + old_cap, 0,
+      (pak->pending_capacity - old_cap) * sizeof(*pak->pending_events));
     for (size_t i = old_cap; i < pak->pending_capacity; ++i) {
-      pak->pending_events[i].info.field     = NULL;
-      pak->pending_events[i].info.component = NULL;
-      pak->pending_events[i].info.type      = YAC_PAK_EVENT_TYPE_INIT;
-      pak->pending_events[i].info.grid      = NULL;
-      pak->pending_events[i].info.datetime  = NULL;
-      pak->pending_events[i].info.put_idx   = -1;
-      pak->pending_events[i].info.action    = -1;
-      pak->pending_events[i].level          = YAC_PAK_TRACE_LEVEL_OFF;
-      pak->pending_events[i].tstart         = 0.0;
-      pak->pending_events[i].in_use         = 0;
+      pak->pending_events[i].info.type    = (int)YAC_PAK_EVENT_TYPE_INIT;
+      pak->pending_events[i].info.put_idx = -1;
+      pak->pending_events[i].info.action  = -1;
+      pak->pending_events[i].level        = YAC_PAK_TRACE_LEVEL_OFF;
     }
     open_event_idx = old_cap;
   }
@@ -572,10 +635,10 @@ static void rewrite_open_file(struct yac_pak * pak) {
   for (size_t i = 0; i < pak->pending_capacity; ++i) {
     if (!pak->pending_events[i].in_use) continue;
     yac_pak_trace_entry_t const entry =
-      {.info   = pak->pending_events[i].info,
-       .tstart = pak->pending_events[i].tstart,
-       .tend   = 0.0};
-    append_trace_row(&content, pak, &entry, 1);
+      {.tstart = pak->pending_events[i].tstart,
+       .tend   = 0.0,
+       .info   = pak->pending_events[i].info};
+    append_trace_row(&content, &entry, 1);
   }
 
   rewind(pak->open_file);
@@ -601,7 +664,7 @@ static void write_trace_row_instant(
   YAC_ASSERT(
     pak->trace_file,
     "no open trace file (only write mode \"instant\" has one)");
-  write_trace_row(pak->trace_file, pak, entry, 0);
+  write_trace_row(pak->trace_file, entry, 0);
   fflush(pak->trace_file);
 }
 
@@ -879,16 +942,7 @@ void yac_pak_delete(struct yac_pak * pak) {
   free(pak->timers);
 
   free(pak->pending_events);
-
-  if (pak->finished_events) {
-    for (size_t i = 0; i < pak->finished_count; ++i) {
-      free(pak->finished_events[i].info.field);
-      free(pak->finished_events[i].info.component);
-      free(pak->finished_events[i].info.grid);
-      free(pak->finished_events[i].info.datetime);
-    }
-    free(pak->finished_events);
-  }
+  free(pak->finished_events);
 
   free(pak->component_name);
   free(pak->output_dir);
@@ -986,29 +1040,18 @@ int yac_pak_trace_record(struct yac_pak * pak,
 
   if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) {
     if (pak->trace_is_writer) {
-      yac_pak_trace_entry_t const entry =
-        {.info = {.field     = (char *)field,
-                  .component = (char *)component,
-                  .type      = type,
-                  .grid      = (char *)grid,
-                  .put_idx   = -1,
-                  .datetime  = NULL,
-                  .action    = -1},
-         .tstart = tstart,
-         .tend   = tend};
+      yac_pak_trace_entry_t entry = {.tstart = tstart, .tend = tend};
+      set_event_info(
+        &entry.info, pak->rank, field, component, grid, type, -1, NULL, -1);
       write_trace_row_instant(pak, &entry);
     }
   } else {
     size_t const idx = get_finished_event_idx(pak);
-    pak->finished_events[idx].info.field     = yac_string_dup(field);
-    pak->finished_events[idx].info.component = yac_string_dup(component);
-    pak->finished_events[idx].info.type      = type;
-    pak->finished_events[idx].info.grid      = yac_string_dup(grid);
-    pak->finished_events[idx].info.put_idx   = -1;
-    pak->finished_events[idx].info.datetime  = NULL;
-    pak->finished_events[idx].info.action    = -1;
-    pak->finished_events[idx].tstart         = tstart;
-    pak->finished_events[idx].tend           = tend;
+    set_event_info(
+      &pak->finished_events[idx].info, pak->rank,
+      field, component, grid, type, -1, NULL, -1);
+    pak->finished_events[idx].tstart = tstart;
+    pak->finished_events[idx].tend   = tend;
   }
 
   return 0;
@@ -1035,16 +1078,12 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
       !pak->trace_is_writer) return -1;
 
   size_t const event_idx = get_open_event_idx(pak);
-  pak->pending_events[event_idx].info.field     = yac_string_dup(field);
-  pak->pending_events[event_idx].info.component = yac_string_dup(component);
-  pak->pending_events[event_idx].info.type      = type;
-  pak->pending_events[event_idx].info.grid      = yac_string_dup(grid);
-  pak->pending_events[event_idx].info.put_idx   = put_idx;
-  pak->pending_events[event_idx].info.datetime  = yac_string_dup(datetime);
-  pak->pending_events[event_idx].info.action    = action;
-  pak->pending_events[event_idx].level          = level;
-  pak->pending_events[event_idx].tstart         = MPI_Wtime();
-  pak->pending_events[event_idx].in_use         = 1;
+  set_event_info(
+    &pak->pending_events[event_idx].info, pak->rank,
+    field, component, grid, type, put_idx, datetime, action);
+  pak->pending_events[event_idx].level  = level;
+  pak->pending_events[event_idx].tstart = MPI_Wtime();
+  pak->pending_events[event_idx].in_use = 1;
 
   if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT)
     rewrite_open_file(pak);
@@ -1063,20 +1102,16 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
     /* DEF_COMP is open across yac_pak_set_component, which may close it */
     if (pak->trace_file) {
       yac_pak_trace_entry_t const entry =
-        {.info   = pak->pending_events[handle].info,
-         .tstart = pak->pending_events[handle].tstart,
-         .tend   = tend};
+        {.tstart = pak->pending_events[handle].tstart,
+         .tend   = tend,
+         .info   = pak->pending_events[handle].info};
       write_trace_row_instant(pak, &entry);
     }
-    free(pak->pending_events[handle].info.field);
-    free(pak->pending_events[handle].info.component);
-    free(pak->pending_events[handle].info.grid);
-    free(pak->pending_events[handle].info.datetime);
   } else {
     size_t const idx = get_finished_event_idx(pak);
-    pak->finished_events[idx].info   = pak->pending_events[handle].info;
     pak->finished_events[idx].tstart = pak->pending_events[handle].tstart;
     pak->finished_events[idx].tend   = tend;
+    pak->finished_events[idx].info   = pak->pending_events[handle].info;
   }
 
   pak->pending_events[handle].info = (yac_pak_event_info_t){0};
@@ -1102,7 +1137,7 @@ int yac_pak_flush_trace(struct yac_pak * pak) {
       double const t_flush_start = MPI_Wtime();
       yac_pak_str_t rows = {0};
       for (size_t i = 0; i < pak->finished_count; ++i)
-        append_trace_row(&rows, pak, &pak->finished_events[i], 0);
+        append_trace_row(&rows, &pak->finished_events[i], 0);
       double const flush_dur = MPI_Wtime() - t_flush_start;
       if (pak->rank == 0) rank0_flush_dur = flush_dur;
 
@@ -1132,12 +1167,6 @@ int yac_pak_flush_trace(struct yac_pak * pak) {
       write_metadata_json_file(pak, rank0_flush_dur);
   }
 
-  for (size_t i = 0; i < pak->finished_count; ++i) {
-    free(pak->finished_events[i].info.field);
-    free(pak->finished_events[i].info.component);
-    free(pak->finished_events[i].info.grid);
-    free(pak->finished_events[i].info.datetime);
-  }
   pak->finished_count = 0;
   return 0;
 }
