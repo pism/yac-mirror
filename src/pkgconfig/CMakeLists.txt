@@ -157,12 +157,12 @@ if(YAC_ENABLE_MCI)
       mtime::mtime_c YAC_MTIME_PKGCONF_CFLAGS YAC_MTIME_PKGCONF_CLIBS "mtime"
     )
   else()
-    set(MTIME_CLIBS "-L\${libdir} -lyac_mtime")
-    set(MTIME_CFLAGS "")
+    set(YAC_MTIME_PKGCONF_CLIBS "-L\${libdir} -lyac_mtime")
+    set(YAC_MTIME_PKGCONF_CFLAGS "")
   endif()
 else()
-  set(MTIME_CLIBS "")
-  set(MTIME_CFLAGS "")
+  set(YAC_MTIME_PKGCONF_CLIBS "")
+  set(YAC_MTIME_PKGCONF_CFLAGS "")
 endif()
 
 # Additional linker flags and libraries
