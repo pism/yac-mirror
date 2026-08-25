@@ -25,6 +25,7 @@ RUN DEBIAN_FRONTEND=noninteractive \
     libnetcdf-dev \
     libopenmpi-dev \
     make \
+    pkg-config \
     python3-dev \
     python3-venv \
     ninja-build \
