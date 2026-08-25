@@ -86,6 +86,7 @@ Copy-paste sections below if needed.
   individual interpolation method has its own region
   (`YAC_INSTR_INTERP_SEARCH_AVG`, `YAC_INSTR_INTERP_SEARCH_CONSERV_1ST`,
   ...).
+  ([merge request 670](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/670))
 - Adds support for writing all grids to a single file. In the
   \ref yaml_file_desc_output_grids "configuration file" the key `output_grids`
   now also accepts a mapping, whose only supported key is `file_name`, and
@@ -139,6 +140,7 @@ Copy-paste sections below if needed.
   of point pairs (`YAC_INSTR_DIST_GRID_PAIR_RELOCATE_POINTS`) and the
   conversion of global to local ids
   (`YAC_INSTR_DIST_GRID_GLOBAL_TO_LOCAL`).
+  ([merge request 670](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/670))
 
 \subsection develop_pak PAK Version Develop
 
