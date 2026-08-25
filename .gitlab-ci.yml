@@ -21,7 +21,7 @@ include:
       verbose-logs: "$[[ inputs.verbose-logs ]]"
 
 variables:
-  YAC_UPSTREAM_PROJECT_ID: "413"
+  YAC_DEV_PROJECT_ID: "413"
 
 workflow:
   auto_cancel:
@@ -32,7 +32,7 @@ workflow:
       when: always
     - if: $CI_COMMIT_BRANCH =~ /^release-\d+\.\d+$/    # run on release branches
       when: always
-    - if: $CI_PROJECT_ID != $YAC_UPSTREAM_PROJECT_ID
+    - if: $CI_PROJECT_ID != $YAC_DEV_PROJECT_ID
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       auto_cancel:
@@ -51,14 +51,14 @@ stages:
 default:
   interruptible: true
 
-.rules_upstream_only:
+.rules_yac_dev_only:
   rules:
-    - if: $CI_PROJECT_ID != $YAC_UPSTREAM_PROJECT_ID
+    - if: $CI_PROJECT_ID != $YAC_DEV_PROJECT_ID
       when: never
 
 .rules_rebuild_images:
   rules:
-    - if: $CI_PROJECT_ID == $YAC_UPSTREAM_PROJECT_ID && "$[[ inputs.rebuild-images ]]" == "true"
+    - if: $CI_PROJECT_ID == $YAC_DEV_PROJECT_ID && "$[[ inputs.rebuild-images ]]" == "true"
 
 # A job to check license compliance.
 #
@@ -500,7 +500,7 @@ debian_gcc_openmpi_cmake:
   tags:
     - docker-any-image-long, dkrz
   rules:
-    - !reference [.rules_upstream_only, rules]
+    - !reference [.rules_yac_dev_only, rules]
     - if: $CI_COMMIT_BRANCH == "master"
     - if: $ENABLE_MCI == "DEFAULT"
     - when: manual
@@ -574,7 +574,7 @@ cmake_downstream_test:
   tags:
     - docker-any-image-long, dkrz
   rules:
-    - !reference [.rules_upstream_only, rules]
+    - !reference [.rules_yac_dev_only, rules]
     - when: on_success
   timeout: 1h
   needs:
@@ -822,7 +822,7 @@ pypi:
     - auditwheel repair --exclude="libmpi.so*" dist/*.whl
     # TODO: publish on test.pypi.org on the YAC-dev repo (currently fails; needs fix)
     - |
-      if [ "${CI_PROJECT_ID}" = "${YAC_UPSTREAM_PROJECT_ID}" ]; then
+      if [ "${CI_PROJECT_ID}" = "${YAC_DEV_PROJECT_ID}" ]; then
         export TWINE_REPOSITORY_URL="https://test.pypi.org/legacy/"
         export TWINE_PASSWORD="${TEST_PYPI_YAC_API_TOKEN}"
       fi
