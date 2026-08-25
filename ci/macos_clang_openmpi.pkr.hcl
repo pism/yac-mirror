@@ -83,7 +83,7 @@ build {
 	mkdir yaxt
 	(
 	  cd yaxt
-	  curl -fsSL \
+	  curl -fsSL --retry 5 --retry-delay 10 --retry-connrefused \
 	    https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/${var.yaxt_tag}/yaxt-${var.yaxt_tag}.tar.gz | \
 	    tar xz --strip-components=1
 	  ./configure \

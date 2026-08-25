@@ -57,7 +57,8 @@ ENV OMPI_MCA_mpi_yield_when_idle=1
 
 ARG YAXT_TAG
 RUN mkdir -p yaxt-src && cd yaxt-src \
- && curl -sL https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$YAXT_TAG/yaxt-$YAXT_TAG.tar.gz | tar xz --strip-components=1 \
+ && curl -sSfL --retry 5 --retry-delay 10 --retry-connrefused -o archive.tar.gz https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/$YAXT_TAG/yaxt-$YAXT_TAG.tar.gz \
+ && tar xz --strip-components=1 -f archive.tar.gz && rm -f archive.tar.gz \
  && ./configure \
     --disable-maintainer-mode \
     --disable-static \

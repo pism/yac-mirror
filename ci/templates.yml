@@ -282,7 +282,10 @@ include:
             mkdir -p "${build_dir}"
             cd "${build_dir}"
 
-            curl -L "${url}" | tar xz --strip-components=1
+            curl --location --fail --retry 5 --retry-delay 10 \
+              --retry-connrefused -o archive.tar.gz "${url}"
+            tar xz --strip-components=1 -f archive.tar.gz
+            rm -f archive.tar.gz
 
             ./configure \
               --disable-maintainer-mode \
