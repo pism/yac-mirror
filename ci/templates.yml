@@ -282,8 +282,11 @@ include:
             mkdir -p "${build_dir}"
             cd "${build_dir}"
 
+            # Authenticate with the CI job token: anonymous requests to the
+            # GitLab archive endpoint are quickly blocked by the rate limit.
             curl --location --fail --retry 5 --retry-delay 10 \
-              --retry-connrefused -o archive.tar.gz "${url}"
+              --retry-connrefused --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+              -o archive.tar.gz "${url}"
             tar xz --strip-components=1 -f archive.tar.gz
             rm -f archive.tar.gz
 
