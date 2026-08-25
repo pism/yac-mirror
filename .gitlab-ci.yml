@@ -20,6 +20,9 @@ include:
     inputs:
       verbose-logs: "$[[ inputs.verbose-logs ]]"
 
+variables:
+  YAC_UPSTREAM_PROJECT_ID: "413"
+
 workflow:
   auto_cancel:
     on_new_commit: none
@@ -29,7 +32,7 @@ workflow:
       when: always
     - if: $CI_COMMIT_BRANCH =~ /^release-\d+\.\d+$/    # run on release branches
       when: always
-    - if: $CI_PROJECT_ID != "413"
+    - if: $CI_PROJECT_ID != $YAC_UPSTREAM_PROJECT_ID
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       auto_cancel:
@@ -47,6 +50,15 @@ stages:
 
 default:
   interruptible: true
+
+.rules_upstream_only:
+  rules:
+    - if: $CI_PROJECT_ID != $YAC_UPSTREAM_PROJECT_ID
+      when: never
+
+.rules_rebuild_images:
+  rules:
+    - if: $CI_PROJECT_ID == $YAC_UPSTREAM_PROJECT_ID && "$[[ inputs.rebuild-images ]]" == "true"
 
 # A job to check license compliance.
 #
@@ -76,7 +88,7 @@ build_image_debian_gcc_openmpi:
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:4  # increase version if you change Dockerfile
     YAXT_TAG: release-0.10.0
   rules:
-    - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
+    - !reference [.rules_rebuild_images, rules]
   script:
     - >
       /kaniko/executor
@@ -97,7 +109,7 @@ build_image_macos_gcc_mpich:
     PKR_TEMPLATE: ${CI_PROJECT_DIR}/ci/macos_gcc_mpich.pkr.hcl
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos-gcc-mpich:1  # increase version if you change Packer template
   rules:
-    - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
+    - !reference [.rules_rebuild_images, rules]
 
 # A job to build a macOS-based Tart image for the respective jobs that build
 # YAC with Apple Clang and OpenMPI.
@@ -108,7 +120,7 @@ build_image_macos_clang_openmpi:
     PKR_TEMPLATE: ${CI_PROJECT_DIR}/ci/macos_clang_openmpi.pkr.hcl
     IMAGE_NAME: ${CI_REGISTRY_IMAGE}/macos-clang-openmpi:1  # increase version if you change Packer template
   rules:
-    - if: $CI_PROJECT_ID == "413" && "$[[ inputs.rebuild-images ]]" == "true"
+    - !reference [.rules_rebuild_images, rules]
 
 # A job to build YAC dependencies on Levante with GCC.
 #
@@ -488,8 +500,7 @@ debian_gcc_openmpi_cmake:
   tags:
     - docker-any-image-long, dkrz
   rules:
-    - if: $CI_PROJECT_ID != "413"
-      when: never
+    - !reference [.rules_upstream_only, rules]
     - if: $CI_COMMIT_BRANCH == "master"
     - if: $ENABLE_MCI == "DEFAULT"
     - when: manual
@@ -563,8 +574,7 @@ cmake_downstream_test:
   tags:
     - docker-any-image-long, dkrz
   rules:
-    - if: $CI_PROJECT_ID != "413"
-      when: never
+    - !reference [.rules_upstream_only, rules]
     - when: on_success
   timeout: 1h
   needs:
@@ -812,7 +822,7 @@ pypi:
     - auditwheel repair --exclude="libmpi.so*" dist/*.whl
     # TODO: publish on test.pypi.org on the YAC-dev repo (currently fails; needs fix)
     - |
-      if [ "${CI_PROJECT_ID}" = "413" ]; then
+      if [ "${CI_PROJECT_ID}" = "${YAC_UPSTREAM_PROJECT_ID}" ]; then
         export TWINE_REPOSITORY_URL="https://test.pypi.org/legacy/"
         export TWINE_PASSWORD="${TEST_PYPI_YAC_API_TOKEN}"
       fi

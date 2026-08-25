@@ -90,7 +90,7 @@ include:
         )
       }
   rules:
-    - if: $CI_PROJECT_ID == "413"
+    - if: $CI_PROJECT_ID == $YAC_UPSTREAM_PROJECT_ID
 
 # Specialization of .init_build for jobs that run on Levante.
 #
