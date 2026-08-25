@@ -565,6 +565,7 @@ cmake_downstream_test:
   rules:
     - if: $CI_PROJECT_ID != "413"
       when: never
+    - when: on_success
   timeout: 1h
   needs:
     - job: check_license
