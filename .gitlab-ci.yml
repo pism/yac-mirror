@@ -742,7 +742,7 @@ gen_cov_rep:
         coverage_format: cobertura
         path: coverage.xml
       annotations: annotation.json
-    expire_in: 1 week
+    expire_in: 6 hrs
 
 # A job to publish the HTML documentation and converage reports.
 #
