@@ -568,7 +568,7 @@ debian_gcc_openmpi_cmake:
     reports:
       junit: build/ctest-results.xml
 
-cmake_downstream_test:
+.cmake_downstream_test:
   stage: test
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
   tags:
@@ -589,16 +589,35 @@ cmake_downstream_test:
     OMPI_MCA_mpi_yield_when_idle: true
     yaxt_ROOT: /opt/ci/yaxt
   script:
-    - cmake -B build -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/install" .
+    - cmake -B build -DBUILD_SHARED_LIBS=${BUILD_SHARED_LIBS}
+      -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/install" .
     - make -C build
     - make -C build install
     - cd ci/downstream_test_project
+    # Build with cmake's find_package(YAC)
     - YAC_ROOT="${CI_PROJECT_DIR}/build" cmake -B build_using_yac_build .
     - make -C build_using_yac_build
     - make -C build_using_yac_build test
     - YAC_ROOT="${CI_PROJECT_DIR}/install" cmake -B build_using_yac_install .
     - make -C build_using_yac_install
     - make -C build_using_yac_install test
+    # Build with pkg-config, which unlike the CMake package has to name the
+    # transitive dependencies itself. Only linking is tested here.
+    - export PKG_CONFIG_PATH="${CI_PROJECT_DIR}/install/lib/pkgconfig"
+    - $(pkg-config yac-mci --variable=cc) $(pkg-config yac-mci --cflags)
+      yac_mci_test.c $(pkg-config yac-mci --libs) -o yac_mci_test_pkgconfig_c.x
+    - $(pkg-config yac-mci --variable=fc) $(pkg-config yac-mci --variable=fcflags)
+      yac_mci_test.F90 $(pkg-config yac-mci --libs) -o yac_mci_test_pkgconfig_f.x
+
+cmake_downstream_test_dynamic:
+  extends: .cmake_downstream_test
+  variables:
+    BUILD_SHARED_LIBS: "ON"
+
+cmake_downstream_test_static:
+  extends: .cmake_downstream_test
+  variables:
+    BUILD_SHARED_LIBS: "OFF"
 
 # A job to test YAC on macOS with GCC, MPICH and the full set of required Python
 # packages.
