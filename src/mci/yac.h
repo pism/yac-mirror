@@ -1445,8 +1445,19 @@ typedef YAC_INT yac_int;
 
 /** Returns the current datetime of the field
 
+     This is the model time the next \ref yac_cput or \ref yac_cget of the
+     field belongs to, which is the natural label for the data that call
+     exchanges.
+
      @param[in] field_id
      @return current datetime of the field
+     @remark Every \ref yac_cput, \ref yac_cget and \ref yac_cupdate
+             advances the internal clock of the field by its timestep. To
+             label exchanged data, this routine has to be called *before*
+             the respective put or get, not after it.
+     @remark The returned string is a buffer that belongs to the field and
+             that the next call for the same field overwrites. It must not be
+             modified or freed; copy it if it has to outlive the next call.
 */
      const char * yac_cget_field_datetime(int field_id);
 
