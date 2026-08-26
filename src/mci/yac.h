@@ -2832,8 +2832,9 @@ typedef YAC_INT yac_int;
 
      @param[in]  comp_names     component names
      @param[in]  num_comp_names number of entries in comp_names
-     @remark This call is collective of all processes that defined of the
-             defined processes.
+     @remark This call is collective for all processes of the instance that
+             defined at least one of the components in @p comp_names. The
+             calling process should be one of them.
      @remark All processes involved in this call have to provide the same list
              of component names.
      @remark In contrast to \ref yac_csync_def, this routine can be called an
@@ -2847,8 +2848,9 @@ typedef YAC_INT yac_int;
      @param[in]  yac_instance_id id of the YAC instance
      @param[in]  comp_names      component names
      @param[in]  num_comp_names  number of entries in comp_names
-     @remark This call is collective of all processes that defined of the
-             defined processes.
+     @remark This call is collective for all processes of the instance that
+             defined at least one of the components in @p comp_names. The
+             calling process should be one of them.
      @remark All processes involved in this call have to provide the same list
              of component names.
      @remark In contrast to \ref yac_csync_def_instance, this routine can be
