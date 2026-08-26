@@ -3523,8 +3523,13 @@ typedef YAC_INT yac_int;
                            \ref YAC_EXCHANGE_TYPE_SOURCE,
                            \ref YAC_EXCHANGE_TYPE_TARGET, or
                            \ref YAC_EXCHANGE_TYPE_INVALID)
-     @remark the role is set by the call to \ref yac_cenddef or
-                           \ref yac_cenddef_instance
+     @remark The role is derived from the couples that are known locally.
+             Before \ref phase_sync_def "the synchronisation of definitions"
+             those are only the couples defined by the calling process;
+             afterwards they include the ones defined by all other processes,
+             and \ref yac_cenddef adds the couples defined after the
+             synchronisation. A field that is not part of any known couple
+             has the role \ref YAC_EXCHANGE_TYPE_NONE.
 
 */
 
@@ -3543,8 +3548,13 @@ typedef YAC_INT yac_int;
                            \ref YAC_EXCHANGE_TYPE_SOURCE,
                            \ref YAC_EXCHANGE_TYPE_TARGET, or
                            \ref YAC_EXCHANGE_TYPE_INVALID)
-     @remark the role is set by the call to \ref yac_cenddef or
-                           \ref yac_cenddef_instance
+     @remark The role is derived from the couples that are known locally.
+             Before \ref phase_sync_def "the synchronisation of definitions"
+             those are only the couples defined by the calling process;
+             afterwards they include the ones defined by all other processes,
+             and \ref yac_cenddef adds the couples defined after the
+             synchronisation. A field that is not part of any known couple
+             has the role \ref YAC_EXCHANGE_TYPE_NONE.
 
 */
 
