@@ -63,10 +63,10 @@ PROGRAM atmosphere
   ! Constants of the toy physics below. The fields start from a zonal
   ! profile that is warm at the equator and cold at the poles, and are
   ! pushed by a wave travelling eastwards.
-  DOUBLE PRECISION, PARAMETER :: T_FREEZING = 273.15d0  ! K
-  DOUBLE PRECISION, PARAMETER :: SST_RANGE = 27.0d0     ! K
-  DOUBLE PRECISION, PARAMETER :: AIR_RANGE = 25.0d0     ! K
-  DOUBLE PRECISION, PARAMETER :: FORCING_AMPLITUDE = 2.0d0     ! K per step
+  DOUBLE PRECISION, PARAMETER :: T_FREEZING = 273.15d0          ! K
+  DOUBLE PRECISION, PARAMETER :: SST_RANGE = 27.0d0             ! K
+  DOUBLE PRECISION, PARAMETER :: AIR_RANGE = 25.0d0             ! K
+  DOUBLE PRECISION, PARAMETER :: FORCING_AMPLITUDE = 2.0d0      ! K per step
   DOUBLE PRECISION, PARAMETER :: FORCING_SPEED = 0.1570796327d0 ! rad per step
 
   ! Components normally compute first and exchange at the end of the time

@@ -31,12 +31,12 @@ deliberately written in three different languages, to show that the interface
 is the same everywhere and that a couple does not care which language its
 source and target components are written in.
 
-| component | source            | language | role                                      |
-| :-------- | :---------------- | :------- | :---------------------------------------- |
-| `atmosphere` | `atmosphere.F90` | Fortran | model, source of `temperature`/`precipitation`, target of `sea_surface_temperature` |
-| `ocean`      | `ocean.c`        | C       | model, target of `temperature`/`precipitation`, source of `sea_surface_temperature` |
-| `viz`        | `output_component.py` | Python | diagnostic, discovers and receives |
-| `output`     | `output_component.py` | Python | diagnostic, discovers and receives |
+| component    | source                | language | role                                                                                |
+| ------------ | --------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `atmosphere` | `atmosphere.F90`      | Fortran  | model, source of `temperature`/`precipitation`, target of `sea_surface_temperature` |
+| `ocean`      | `ocean.c`             | C        | model, target of `temperature`/`precipitation`, source of `sea_surface_temperature` |
+| `viz`        | `output_component.py` | Python   | diagnostic, discovers and receives                                                  |
+| `output`     | `output_component.py` | Python   | diagnostic, discovers and receives                                                  |
 
 `viz` and `output` are the *same* program, launched twice under different
 names. A diagnostic component that has to be told what to receive is not
@@ -56,13 +56,13 @@ The two model components run on global regular longitude-latitude grids,
 cyclic in longitude and deliberately of different resolution, so that the
 couples between them actually have something to interpolate:
 
-| component | grid | resolution |
-| :-------- | :--- | :--------- |
-| `atmosphere` | global | 5°, 72 × 37 points |
-| `ocean` | global | 4°, 90 × 46 points |
-| `viz`, `output` | −40°…40° × −20°…20° | 0.5°, 161 × 81 points |
+| component       | grid                    | resolution            |
+| --------------- | ----------------------- | --------------------- |
+| `atmosphere`    | global                  | 5°, 72 x 37 points    |
+| `ocean`         | global                  | 4°, 90 x 46 points    |
+| `viz`, `output` | −40°...40° x −20°...20° | 0.5°, 161 x 81 points |
 
-The diagnostic components use a *regional* grid that is much finer than
+The diagnostic components (`out` and `viz`) use a *regional* grid that is much finer than
 either model grid. What they receive is therefore a high-resolution extract
 of a global field, which is what their plots show. Nothing about their grid
 has to match a source; YAC interpolates.
@@ -98,7 +98,7 @@ whole instance, which likewise only has to be done once.
 **`ocean` (C)** is otherwise passive: grid, fields, `yac_cenddef`, put and
 get. Like the atmosphere it never calls `yac_csync_def`. The synchronisation
 is collective for the whole instance, but a process is not required to reach
-it via `yac_csync_def` — `yac_cenddef` performs it for any process that did
+it via `yac_csync_def` - `yac_cenddef` performs it for any process that did
 not. A process that does call `yac_csync_def` therefore returns once every
 other process has reached either `yac_csync_def` or `yac_cenddef`.
 
@@ -139,7 +139,7 @@ temperature, and the sea surface relaxes towards the air temperature and is
 cooled by the precipitation — but it makes the received fields actually feed
 back into what is sent, so the coupling is visible in the output.
 
-Because the exchange happens at the *end* of a step, the data a put provides
+Because the exchange happens at the *end* of a step, the data a `put` provides
 belongs to the beginning of the next one. Every couple therefore uses a lag
 of one time step on both sides (`src_lag` and `tgt_lag`), which advances the
 coupling clock of source and target accordingly. That is also why the
@@ -183,11 +183,11 @@ in the Python bindings is for.
 Receiving the data is the coupling; what happens to it afterwards is
 configuration. `output_component.py` takes two optional arguments:
 
-| option | effect | requires |
-| :----- | :----- | :------- |
-| *(none)* | report the received values only | — |
-| `--plot DIR` | save a PNG per field and time step into `DIR` | `matplotlib` |
-| `--write FILE.nc` | append every field to a NetCDF file | `netCDF4` |
+| option            | effect                                        | requires     |
+| ----------------- | --------------------------------------------- | ------------ |
+| *(none)*          | report the received values only via stdout    | -            |
+| `--plot DIR`      | save a PNG per field and time step into `DIR` | `matplotlib` |
+| `--write FILE.nc` | append every field to a NetCDF file           | `netCDF4`    |
 
 The runscript uses one of each, which is what makes the two component names
 mean something: `viz` plots, `output` writes. Every process writes its own
@@ -205,11 +205,11 @@ corresponding option is given.
 
 ## Running
 
-A shell script to launch the example is provided with `dynamic_config.sh`.
-It launches the four components with `mpirun ... :` and requires YAC to be
-configured with the MCI, the Fortran bindings and the Python bindings, and
-`matplotlib` and `netCDF4` to be installed; the script exits with 77
-(skipped) otherwise.
+The shell script `dynamic_config.sh` launches the four components with
+`mpirun ... :`. This requires YAC to be configured with the MCI, the
+Fortran bindings and the Python bindings must be built and installed, and
+the Python packages `matplotlib` and `netCDF4` must be present;
+the script exits with 77 (skipped) if any of these conditions is not fulfilled.
 
 The script deletes the plots and the NetCDF file it produced when the run is
 over, so that the example leaves nothing behind. Comment out the `rm` line at
