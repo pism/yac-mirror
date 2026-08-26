@@ -113,19 +113,110 @@ to match. What has to hold for each of them separately is:
 A side whose field time step is finer than the coupling period simply calls
 `put`/`get` more often, and the calls in between report that nothing is due.
 For a source with a one second time step, a target with a two second time
-step and a coupling period of two seconds:
+step, a coupling period of two seconds and a lag of one on both sides (the
+usual compute-then-exchange case, see \ref time_handling_lag):
 
 | call | source date | source action | target date | target action |
 | :--- | :---------- | :------------ | :---------- | :------------ |
-| 1 | `00:00:00` | `COUPLING` | `00:00:00` | `COUPLING` |
-| 2 | `00:00:01` | `NONE` or `REDUCTION` | `00:00:02` | `COUPLING` |
-| 3 | `00:00:02` | `COUPLING` | `00:00:04` | `GET_FOR_RESTART` |
-| 4 | `00:00:03` | `NONE` or `REDUCTION` | | |
-| 5 | `00:00:04` | `PUT_FOR_RESTART` | | |
+| 1 | `00:00:01` | `NONE` or `REDUCTION` | `00:00:02` | `COUPLING` |
+| 2 | `00:00:02` | `COUPLING` | `00:00:04` | `COUPLING` |
+| 3 | `00:00:03` | `NONE` or `REDUCTION` | `00:00:06` | `GET_FOR_RESTART` |
+| 4 | `00:00:04` | `COUPLING` | | |
+| 5 | `00:00:05` | `NONE` or `REDUCTION` | | |
+| 6 | `00:00:06` | `PUT_FOR_RESTART` | | |
 
-Both sides exchange three times, but the source needs five calls to get
+Both sides exchange three times, but the source needs six calls to get
 there and the target three. Each component has to call `put`/`get` as often
 as *its own* field time step requires.
+
+The same run drawn as two timelines makes the difference visible. On each
+timeline a step alternates between a dedicated compute box (orange) and the
+`put`/`get` box that follows it; with the lag of one, what is computed in
+step `n` is exchanged for the clock value at the end of that step. Both
+timelines start at the same point on the left. Because the target steps
+twice as coarsely, each of its compute boxes spans two source compute boxes
+and the intermediate source `put` that only advances the clock. Each
+`put`/`get` box carries the clock value it reports and the resulting action.
+An arrow marks an actual data exchange and connects both timelines from
+source to target; the intermediate source calls that only advance the clock
+(\ref YAC_ACTION_NONE or \ref YAC_ACTION_REDUCTION) carry no such arrow and
+are drawn dashed.
+
+\dot
+digraph time_handling_exchange {
+  rankdir=TB;
+  splines=line;
+  nodesep=0.30;
+  ranksep=1.1;
+  fontname="arial";
+  node [fontname="arial", fontsize=10, fixedsize=true, width=1.5, height=0.6];
+  edge [fontname="arial", fontsize=9, dir=none];
+
+  // component labels (left of each timeline, aligned)
+  src_lbl [shape=plaintext, fixedsize=false, label="source\n(1 s step)", fontname="arial bold"];
+  tgt_lbl [shape=plaintext, fixedsize=false, label="target\n(2 s step)", fontname="arial bold"];
+
+  // source compute boxes (one per source time step)
+  node [shape=box, style=filled, fillcolor="#fff4e6", color="#e8a33d"];
+  c0 [label="compute\nstep 0"];
+  c1 [label="compute\nstep 1"];
+  c2 [label="compute\nstep 2"];
+  c3 [label="compute\nstep 3"];
+  c4 [label="compute\nstep 4"];
+  c5 [label="compute\nstep 5"];
+
+  // target compute boxes (one per target time step, each spanning two
+  // source compute boxes and the intermediate NONE/REDUCTION put)
+  ct0 [label="compute\nstep 0", width=5.1];
+  ct1 [label="compute\nstep 1", width=5.1];
+  ct2 [label="compute\nstep 2", width=5.1];
+
+  // source put calls that exchange data
+  node [shape=box, style="rounded,filled", fillcolor="#e8f0fe", color="#4a76d4"];
+  p2 [label="put @ 00:00:02\nCOUPLING"];
+  p4 [label="put @ 00:00:04\nCOUPLING"];
+  p6 [label="put @ 00:00:06\nPUT_FOR_RESTART"];
+
+  // source put calls that only advance the clock
+  node [shape=box, style="rounded,dashed,filled", fillcolor="#f5f5f5", color="#999999"];
+  p1 [label="put @ 00:00:01\nNONE / REDUCTION"];
+  p3 [label="put @ 00:00:03\nNONE / REDUCTION"];
+  p5 [label="put @ 00:00:05\nNONE / REDUCTION"];
+
+  // target get calls (all exchange data)
+  node [shape=box, style="rounded,filled", fillcolor="#e6f4ea", color="#3aa757"];
+  g2 [label="get @ 00:00:02\nCOUPLING"];
+  g4 [label="get @ 00:00:04\nCOUPLING"];
+  g6 [label="get @ 00:00:06\nGET_FOR_RESTART"];
+
+  // source timeline (rank keeps the component on one line)
+  { rank=same;
+    src_lbl -> c0 [style=invis];
+    c0 -> p1 -> c1 -> p2 -> c2 -> p3 -> c3 -> p4 -> c4 -> p5 -> c5 -> p6
+      [color="#4a76d4", penwidth=2];
+  }
+  // target timeline
+  { rank=same;
+    tgt_lbl -> ct0 [style=invis];
+    ct0 -> g2 -> ct1 -> g4 -> ct2 -> g6
+      [color="#3aa757", penwidth=2];
+  }
+
+  // align the labels and centre each target compute box under the
+  // intermediate source put it spans (which left-aligns the two timelines)
+  edge [style=invis, weight=100];
+  src_lbl -> tgt_lbl;
+  p1 -> ct0;
+  p3 -> ct1;
+  p5 -> ct2;
+
+  // actual exchanges connect both timelines (arrows point to the target)
+  edge [style=solid, dir=forward, color="#333333", weight=100];
+  p2 -> g2 [penwidth=1.5];
+  p4 -> g4 [penwidth=1.5];
+  p6 -> g6 [penwidth=1.5];
+}
+\enddot
 
 \section time_handling_reduction Time reduction
 
