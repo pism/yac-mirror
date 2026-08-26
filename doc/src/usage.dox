@@ -1162,6 +1162,28 @@ synchronised to all other processes at
 multiple processes and/or in a configuration file, the definition
 must be consistent.
 
+\anchor phase_def_couple_lag
+The `src_lag` and `tgt_lag` arguments shift the internal event clock of the
+source and of the target of the couple forward by that many of their own
+time steps. They exist because a component usually computes a time step
+first and exchanges at the end of it, so that the data a `put` provides
+belongs to the beginning of the *next* time step. Giving both sides a lag of
+`1` expresses exactly that, and it is the common case.
+
+Two consequences are worth knowing:
+
+- The lag shifts the **start** of the event clock, not its end. A couple with
+  a lag therefore triggers fewer exchanges over a given simulated period
+  (see \ref yac_cdef_datetime) than one without, and a component that keeps
+  calling `put`/`get` for as many time steps as before runs past the end of
+  the run. Extending the period by the lag keeps the number of exchanges the
+  same.
+- Source and target should be given the same lag unless they really do
+  exchange at different points of their time step. If the two clocks are
+  shifted differently, the number of times the source triggers an exchange
+  differs from the number of times the target does, and the side that
+  expects more data waits for data that is never sent.
+
 <div class="tabbed">
 
 - <b class="tab-title">C</b>

@@ -221,7 +221,12 @@ respective components are being ignored.
 
   - **tgt_lag** (optional; default value: *0*)
 
-    Used to adjust the internal event trigger clock for the target
+    Used to adjust the internal event trigger clock for the target, in
+    multiples of the target time step, in the same way `src_lag` does for
+    the source.
+
+    See \ref phase_def_couple_lag "the definition of couples" for what the
+    two are for and why they usually carry the same value.
 
   - **coupling_period**
 
