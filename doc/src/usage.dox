@@ -1789,6 +1789,23 @@ reuse the `send_field` buffer for a next message. However, a `put` will
 always wait until the previous `put` for the same field has been
 completed.
 
+\anchor phase_exchange_put_blocking
+That last point has a consequence worth knowing. Depending on the message
+size and the MPI implementation, completing the send of the previous `put`
+can require the target processes to have posted the matching receive, that
+is to have reached their `get`. A source can therefore end up waiting for a
+slow target, one `put` ahead.
+
+A target that receives several fields must keep that in mind if the fields
+have different time steps. Receiving them in lockstep - one blocking `get`
+per field per iteration - can deadlock: the target blocks on the `get` of
+the field with the coarser time step, while its source is blocked in the
+`put` of a finer-stepped field, waiting for the `get` that the target would
+only issue in its next iteration. Receiving the fields independently of
+each other avoids this; the
+\ref python_async "coroutines of the Python bindings" exist for exactly
+this case, and \ref yac_cget_async_ is the corresponding C interface.
+
 Depending on the coupling configuration, the data provided through
 the `put` operation may be received by one or more `get` operations. In case
 no couple is defined for the field, the `put` can even return without

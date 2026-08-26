@@ -213,7 +213,17 @@ and pointer.
 The Python interface provides the coroutines \ref yac.Field.get_coro
 and \ref yac.Field.put_coro that can be used to write asynchronous
 code. This is in particular useful if multiple fields with different
-timesteps need to be handled.  The following example shows how to use
+timesteps need to be handled.
+
+For those, it is not merely convenient but necessary: receiving such fields
+in lockstep, with one blocking `get` per field per iteration, can deadlock,
+because a `put` waits for the previous `put` of the same field to complete
+and that can require the target to have issued the matching `get`
+(see \ref phase_exchange_put_blocking "the data exchange"). Coroutines let
+every field advance as soon as its own data is there, independently of the
+others.
+
+The following example shows how to use
 the coroutines assuming a source field `field_source` and
 target field `field_target` are defined.
 
