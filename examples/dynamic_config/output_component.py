@@ -49,6 +49,13 @@ import yac
 NUM_VERTICES = 3  # per direction
 VERTICES = np.deg2rad(np.arange(NUM_VERTICES, dtype=np.double))
 
+# Components normally compute first and exchange at the end of the time step,
+# so the data a put provides belongs to the beginning of the next one. A lag
+# of one time step on both sides of a couple tells YAC about that. This is a
+# convention of the coupled system rather than something that can be
+# discovered, so the diagnostic components follow the model components in it.
+COUPLING_LAG = 1
+
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -197,7 +204,7 @@ async def receive_field(field_name, field, log, sinks):
     while True:
         step += 1
         data, action = await field.get_coro()
-        value = "none" if data is None else f"{data[0][0]:g}"
+        value = "none" if data is None else f"{data[0][0]:12.6f}"
         log(f"step {step} got {field_name:<32} "
             f"action={action.name} data[0]={value}")
         if data is not None:
@@ -286,7 +293,8 @@ def main():
             src_comp_name, src_grid_name, src_field_name,  # source
             comp_name, grid_name, field_name,              # target
             timestep, yac.TimeUnit.ISO_FORMAT,
-            yac.Reduction.TIME_AVERAGE, interp_stack)
+            yac.Reduction.TIME_AVERAGE, interp_stack,
+            COUPLING_LAG, COUPLING_LAG)
 
     # End of the definition phase.
     #   This synchronises the definitions once more, so that the couples

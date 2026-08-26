@@ -91,11 +91,10 @@ are.
 
 ## Time stepping
 
-The simulated period is five seconds long and every couple exchanges once
-per second, so the run consists of five time steps. The last one falls
-exactly on the end date, which is how YAC signals the end of a run: the put
-and get of that step report `PUT_FOR_RESTART` and `GET_FOR_RESTART` instead
-of `COUPLING`.
+Every couple exchanges once per second and the run consists of five time
+steps. The last one falls exactly on the end date, which is how YAC signals
+the end of a run: the put and get of that step report `PUT_FOR_RESTART` and
+`GET_FOR_RESTART` instead of `COUPLING`.
 
 The two model components know their own schedule, so they simply run a loop
 over their five time steps. The diagnostic components do not know it and are
@@ -103,8 +102,33 @@ never told: each of their fields is received until it reports
 `GET_FOR_RESTART`. An action of `NONE` does *not* end the loop — it only
 means no exchange is due for that field in this step.
 
-The exchanged values increase by one per time step, so the loop is visible
-in the output.
+### Computation first, coupling at the end of the time step
+
+Both model components do what a real one does: they compute the time step
+first and exchange at the end of it. The computation is a stand-in with no
+physical ambition — the air relaxes towards the sea surface temperature and
+evaporates from it, the sea surface relaxes towards the air temperature and
+is cooled by the precipitation — but it makes the received fields actually
+feed back into what is sent, so the coupling is visible in the output.
+
+Because the exchange happens at the *end* of a step, the data a put provides
+belongs to the beginning of the next one. Every couple therefore uses a lag
+of one time step on both sides (`src_lag` and `tgt_lag`), which advances the
+coupling clock of source and target accordingly. That is also why the
+simulated period is one second longer than the loop: the clock starts one
+step in, so five exchanges span six seconds of model time.
+
+The diagnostic components use the same lag. When it is due to exchange is a
+convention of the coupled system, not something that can be discovered, so
+they follow the model components in it.
+
+### The first time step
+
+During the first time step nothing has been received yet — the first
+exchange only happens at its end. The fields a component receives are
+therefore initialised before the time loop, and both components carry a
+comment saying so. A real component would read them from its restart file
+instead, or add an exchange before the loop.
 
 ### Why the diagnostic components receive asynchronously
 

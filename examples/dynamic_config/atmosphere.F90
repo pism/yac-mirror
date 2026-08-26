@@ -49,12 +49,20 @@ PROGRAM atmosphere
   CHARACTER(LEN=*), PARAMETER :: COUPLING_TIMESTEP = "1"
 
   ! The simulated period, and the number of time steps this component runs.
-  ! The last step falls exactly on the end date, so YAC reports it as
-  ! YAC_ACTION_PUT_FOR_RESTART / YAC_ACTION_GET_FOR_RESTART - the last
-  ! exchange of the run.
+  ! A lag of one time step (see define_couples) starts the coupling clock
+  ! one step after the start date, so the period covers NUM_TIMESTEPS
+  ! exchanges when it is one step longer than the loop. The last step falls
+  ! exactly on the end date, so YAC reports it as YAC_ACTION_PUT_FOR_RESTART
+  ! / YAC_ACTION_GET_FOR_RESTART - the last exchange of the run.
   CHARACTER(LEN=*), PARAMETER :: START_DATETIME = "2022-11-11T13:18:00"
-  CHARACTER(LEN=*), PARAMETER :: END_DATETIME = "2022-11-11T13:18:04"
+  CHARACTER(LEN=*), PARAMETER :: END_DATETIME = "2022-11-11T13:18:05"
   INTEGER, PARAMETER :: NUM_TIMESTEPS = 5
+
+  ! Components normally compute first and exchange at the end of the time
+  ! step, so the data a put provides belongs to the beginning of the next
+  ! one. A lag of one time step on both sides of a couple tells YAC about
+  ! that, by advancing the coupling clock of both accordingly.
+  INTEGER, PARAMETER :: COUPLING_LAG = 1
 
   ! All components write to the same terminal, so every message is prefixed
   ! with the name of the component that emits it.
@@ -66,6 +74,12 @@ PROGRAM atmosphere
   INTEGER :: temperature_id, precipitation_id, sst_id
   INTEGER :: nbr_vertices(2), cyclic(2), i, step
   DOUBLE PRECISION :: vertices(NUM_VERTICES)
+
+  ! State of this component. temperature and precipitation are computed
+  ! here and sent to the ocean, sea_surface_temperature is received from it.
+  DOUBLE PRECISION :: temperature(NUM_POINTS)
+  DOUBLE PRECISION :: precipitation(NUM_POINTS)
+  DOUBLE PRECISION :: sea_surface_temperature(NUM_POINTS)
 
   CALL mpi_init(ierror)
 
@@ -117,14 +131,34 @@ PROGRAM atmosphere
   !   components, so it lets yac_fenddef do the synchronisation.
   CALL yac_fenddef()
 
+  ! Initial state.
+  !   sea_surface_temperature is provided by the ocean, but the first
+  !   exchange only happens at the end of the first time step, so there is
+  !   nothing to receive before the loop. It is initialised here so that the
+  !   first computation has something to work with. A real component would
+  !   read this field from its restart file instead, or add an exchange
+  !   before the time loop.
+  sea_surface_temperature(:) = 290.0d0    ! K
+  temperature(:) = 285.0d0                ! K, own prognostic state
+  precipitation(:) = 0.0d0                ! m/s
+
   ! Exchange phase.
   !   A model component knows its own schedule, so it simply runs its time
   !   loop. The generic output components of this example do not know it and
   !   iterate until YAC reports the last valid get instead.
   DO step = 1, NUM_TIMESTEPS
-    CALL put_field("temperature", temperature_id, 42.0d0 + DBLE(step))
-    CALL put_field("precipitation", precipitation_id, -42.0d0 - DBLE(step))
-    CALL get_field("sea_surface_temperature", sst_id)
+
+    ! Computation of the time step, using the data received at the end of
+    ! the previous one.
+    CALL compute()
+
+    ! Coupling at the end of the time step. What is sent here belongs to the
+    ! beginning of the next time step, which is what COUPLING_LAG expresses.
+    CALL put_field("temperature", temperature_id, temperature)
+    CALL put_field("precipitation", precipitation_id, precipitation)
+    CALL get_field("sea_surface_temperature", sst_id, &
+      sea_surface_temperature)
+
   END DO
 
   CALL yac_ffinalize()
@@ -167,25 +201,42 @@ CONTAINS
       OCN_COMP_NAME, OCN_GRID_NAME, INPUT_FIELD, & ! source
       COMP_NAME, GRID_NAME, INPUT_FIELD, &         ! target
       COUPLING_TIMESTEP, YAC_TIME_UNIT_SECOND, YAC_REDUCTION_TIME_AVERAGE, &
-      interp_stack_config_id)
+      interp_stack_config_id, COUPLING_LAG, COUPLING_LAG)
 
     CALL yac_ffree_interp_stack_config(interp_stack_config_id)
 
   END SUBROUTINE define_couples
 
-  !> Sends a field whose values are derived from offset.
-  SUBROUTINE put_field(field_name, field_id, offset)
+  !> Stand-in for what a real atmosphere would do in a time step.
+  !!
+  !! The air temperature relaxes towards the sea surface temperature the
+  !! ocean provided, and the evaporation grows with it. This has no physical
+  !! ambition whatsoever; it exists so that the received field is actually
+  !! used and the effect of the coupling is visible in the output.
+  SUBROUTINE compute()
+
+    DOUBLE PRECISION, PARAMETER :: RELAXATION = 0.5d0
+    DOUBLE PRECISION, PARAMETER :: EVAPORATION = 1.0d-4
+
+    temperature(:) = &
+      temperature(:) + &
+      RELAXATION * (sea_surface_temperature(:) - temperature(:))
+    precipitation(:) = &
+      EVAPORATION * MAX(sea_surface_temperature(:) - 273.15d0, 0.0d0)
+
+  END SUBROUTINE compute
+
+  !> Sends one field of this component.
+  SUBROUTINE put_field(field_name, field_id, values)
 
     CHARACTER(LEN=*), INTENT(IN) :: field_name
     INTEGER, INTENT(IN) :: field_id
-    DOUBLE PRECISION, INTENT(IN) :: offset
+    DOUBLE PRECISION, INTENT(IN) :: values(NUM_POINTS)
 
     DOUBLE PRECISION :: buffer(NUM_POINTS, 1)
-    INTEGER :: j, info, ierr
+    INTEGER :: info, ierr
 
-    DO j = 1, NUM_POINTS
-      buffer(j, 1) = offset + DBLE(j - 1)
-    END DO
+    buffer(:, 1) = values(:)
 
     CALL yac_fput(field_id, NUM_POINTS, 1, buffer, info, ierr)
 
@@ -193,19 +244,22 @@ CONTAINS
 
   END SUBROUTINE put_field
 
-  !> Receives a field. An action of NONE means that no exchange is due, in
-  !! which case the buffer is left untouched.
-  SUBROUTINE get_field(field_name, field_id)
+  !> Receives one field of this component. An action of NONE means that no
+  !! exchange is due, in which case values keeps what it held before.
+  SUBROUTINE get_field(field_name, field_id, values)
 
     CHARACTER(LEN=*), INTENT(IN) :: field_name
     INTEGER, INTENT(IN) :: field_id
+    DOUBLE PRECISION, INTENT(INOUT) :: values(NUM_POINTS)
 
     DOUBLE PRECISION :: buffer(NUM_POINTS, 1)
     INTEGER :: info, ierr
 
-    buffer = -1.0d0
+    buffer(:, 1) = values(:)
 
     CALL yac_fget(field_id, NUM_POINTS, 1, buffer, info, ierr)
+
+    values(:) = buffer(:, 1)
 
     CALL report("got", field_name, info, ierr, buffer(1, 1))
 
@@ -250,7 +304,7 @@ CONTAINS
 
     padded_field_name = field_name
 
-    WRITE (*, '(A,1X,A,I0,1X,A,1X,A,1X,A,A,1X,A,I0,1X,A,F0.6)') &
+    WRITE (*, '(A,1X,A,I0,1X,A,1X,A,1X,A,A,1X,A,I0,1X,A,F12.6)') &
       LOG_PREFIX, "step ", step, action, padded_field_name, &
       "action=", action_name(info), "ierr=", ierr, "data(1)=", value
 

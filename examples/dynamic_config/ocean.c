@@ -60,6 +60,12 @@
  * YAC_ACTION_GET_FOR_RESTART. */
 enum {NUM_TIMESTEPS = 5};
 
+/* Components normally compute first and exchange at the end of the time
+ * step, so the data a put provides belongs to the beginning of the next one.
+ * A lag of one time step on both sides of a couple tells YAC about that, by
+ * advancing the coupling clock of both accordingly. */
+enum {COUPLING_LAG = 1};
+
 /* A trivial square regular longitude-latitude grid with the field data
  * located at its corners. A real component would register its own grid. */
 enum {
@@ -81,9 +87,12 @@ static void define_field(
 static void define_input_couple(
   char const * field_name, int interp_stack_config_id);
 static void define_couples(void);
+static void compute(
+  double * sst, double const * temperature, double const * precipitation);
 static void put_field(
-  int step, char const * field_name, int field_id, double offset);
-static void get_field(int step, char const * field_name, int field_id);
+  int step, char const * field_name, int field_id, double const * values);
+static void get_field(
+  int step, char const * field_name, int field_id, double * values);
 
 int main(void) {
 
@@ -120,21 +129,45 @@ int main(void) {
   define_field("precipitation", comp_id, point_id, &precipitation_id);
 
   /* Definition of the couples this component is the target of. */
-  if (comp_rank == 0) define_couples();
+  define_couples();
 
   /* End of the definition phase.
    *   yac_csync_def is not called; see the description at the top of this
    *   file. */
   yac_cenddef();
 
+  /* Initial state.
+   *   temperature and precipitation are provided by the atmosphere, but the
+   *   first exchange only happens at the end of the first time step, so
+   *   there is nothing to receive before the loop. They are initialised here
+   *   so that the first computation has something to work with. A real
+   *   component would read these fields from its restart file instead, or
+   *   add an exchange before the time loop. */
+  double sst[NUM_POINTS];
+  double temperature[NUM_POINTS];
+  double precipitation[NUM_POINTS];
+  for (int i = 0; i < NUM_POINTS; ++i) {
+    sst[i] = 290.0;          // K, own prognostic state
+    temperature[i] = 285.0;  // K
+    precipitation[i] = 0.0;  // m/s
+  }
+
   /* Exchange phase.
    *   A model component knows its own schedule, so it simply runs its time
    *   loop. The generic output components of this example do not know it and
    *   iterate until YAC reports the last valid get instead. */
   for (int step = 1; step <= NUM_TIMESTEPS; ++step) {
-    put_field(step, "sea_surface_temperature", sst_id, 100.0 + (double)step);
-    get_field(step, "temperature", temperature_id);
-    get_field(step, "precipitation", precipitation_id);
+
+    /* Computation of the time step, using the data received at the end of
+     * the previous one. */
+    compute(sst, temperature, precipitation);
+
+    /* Coupling at the end of the time step. What is sent here belongs to the
+     * beginning of the next time step, which is what COUPLING_LAG
+     * expresses. */
+    put_field(step, "sea_surface_temperature", sst_id, sst);
+    get_field(step, "temperature", temperature_id, temperature);
+    get_field(step, "precipitation", precipitation_id, precipitation);
   }
 
   yac_cfinalize();
@@ -211,7 +244,7 @@ static void define_input_couple(
     ATM_COMP_NAME, ATM_GRID_NAME, field_name, // source
     COMP_NAME, GRID_NAME, field_name,         // target
     COUPLING_TIMESTEP, COUPLING_TIME_UNIT, YAC_REDUCTION_TIME_AVERAGE,
-    interp_stack_config_id, 0, 0);
+    interp_stack_config_id, COUPLING_LAG, COUPLING_LAG);
 }
 
 /* Defines the couples this component is the target of.
@@ -234,12 +267,29 @@ static void define_couples(void) {
   yac_cfree_interp_stack_config(interp_stack_config_id);
 }
 
-/* Sends a field whose values are derived from @p offset. */
+/* Stand-in for what a real ocean would do in a time step.
+ *
+ * The sea surface relaxes towards the air temperature the atmosphere
+ * provided and is cooled by its precipitation. This has no physical ambition
+ * whatsoever; it exists so that the received fields are actually used and
+ * the effect of the coupling is visible in the output. */
+static void compute(
+  double * sst, double const * temperature, double const * precipitation) {
+
+  double const relaxation = 0.1;
+  double const freshening = 100.0;
+
+  for (int i = 0; i < NUM_POINTS; ++i)
+    sst[i] +=
+      relaxation * (temperature[i] - sst[i]) - freshening * precipitation[i];
+}
+
+/* Sends one field of this component. */
 static void put_field(
-  int step, char const * field_name, int field_id, double offset) {
+  int step, char const * field_name, int field_id, double const * values) {
 
   double data[NUM_POINTS];
-  for (int i = 0; i < NUM_POINTS; ++i) data[i] = offset + (double)i;
+  for (int i = 0; i < NUM_POINTS; ++i) data[i] = values[i];
 
   double * point_set[1] = {data};
   double ** collection[1] = {point_set};
@@ -247,22 +297,20 @@ static void put_field(
   yac_cput(field_id, 1, collection, &info, &ierr);
 
   log_msg(
-    "step %d put %-26s action=%-15s ierr=%d data[0]=%g\n",
+    "step %d put %-26s action=%-15s ierr=%d data[0]=%12.6f\n",
     step, field_name, action_name(info), ierr, data[0]);
 }
 
-/* Receives a field. An action of NONE means that no exchange is due, in
- * which case the buffer is left untouched. */
-static void get_field(int step, char const * field_name, int field_id) {
+/* Receives one field of this component. An action of NONE means that no
+ * exchange is due, in which case values keeps what it held before. */
+static void get_field(
+  int step, char const * field_name, int field_id, double * values) {
 
-  double data[NUM_POINTS];
-  for (int i = 0; i < NUM_POINTS; ++i) data[i] = -1.0;
-
-  double * collection[1] = {data};
+  double * collection[1] = {values};
   int info, ierr;
   yac_cget(field_id, 1, collection, &info, &ierr);
 
   log_msg(
-    "step %d got %-26s action=%-15s ierr=%d data[0]=%g\n",
-    step, field_name, action_name(info), ierr, data[0]);
+    "step %d got %-26s action=%-15s ierr=%d data[0]=%12.6f\n",
+    step, field_name, action_name(info), ierr, values[0]);
 }
