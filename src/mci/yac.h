@@ -2819,10 +2819,31 @@ typedef YAC_INT yac_int;
 /* -------------------------------------------------------------------------------- */
 
 /** synchronize grids and fields of the default instance
+
+     Afterwards the local coupling configuration also contains the grids,
+     fields and couples that all other processes defined before their own
+     synchronisation or before ending the definition phase. This is what
+     makes the query routines (\ref yac_cget_comp_names,
+     \ref yac_cget_field_names, ...) report more than the local definitions.
+
+     @remark This call is collective for all processes of the instance.
+             However, a process is not required to reach it through this
+             routine: \ref yac_cenddef synchronizes the definitions of any
+             process that did not. A process calling this routine therefore
+             returns once every other process of the instance has reached
+             either \ref yac_csync_def or \ref yac_cenddef.
+     @remark Calling this routine is optional, and it can be called at most
+             once. Use \ref yac_csync_def_comps to synchronize repeatedly
+             or for a subset of the components.
+     @remark It has to be called after the definition of the components.
+     @remark Grids, fields and couples can still be defined afterwards; they
+             are synchronized by \ref yac_cenddef.
  */
      void yac_csync_def ( void );
 
 /** synchronize grids and fields
+
+     See \ref yac_csync_def for the semantics of this routine.
 
      @param[in]  yac_instance_id id of the YAC instance
  */
