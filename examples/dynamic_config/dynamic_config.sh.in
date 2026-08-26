@@ -6,5 +6,18 @@
 
 @ENABLE_MCI_FALSE@exit 77
 @TEST_MPI_FALSE@exit 77
+@ENABLE_FORTRAN_BINDINGS_FALSE@exit 77
+@ENABLE_PYTHON_BINDINGS_FALSE@exit 77
 
-@TEST_MPI_TRUE@@MPI_LAUNCH@ -n 3 ./dynamic_config.x
+set -e
+
+PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
+export PYTHONPATH
+
+# The same output component is launched twice under two different names, to
+# show that each diagnostic component discovers the coupled system on its own.
+@MPI_LAUNCH@ \
+  -n 1 ./atmosphere.x : \
+  -n 1 ./ocean.x : \
+  -n 1 @PYTHON@ '@srcdir@/output_component.py' viz : \
+  -n 1 @PYTHON@ '@srcdir@/output_component.py' output

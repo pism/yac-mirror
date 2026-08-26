@@ -1,0 +1,145 @@
+<!--
+Copyright (c) 2024 The YAC Authors
+
+SPDX-License-Identifier: CC-BY-4.0
+-->
+
+# Dynamic Coupling Configuration
+
+This example demonstrates how to define a coupling configuration through the
+YAC interface at run time instead of reading it from a configuration file.
+Everything that can be put into a coupling configuration file can also be
+defined by a call to `yac_cdef_couple`.
+
+The example illustrates the three properties of that interface that make it
+useful:
+
+1. `yac_cdef_couple` defines a couple at run time. No configuration file is
+   involved; the YAC instance starts out with an empty configuration.
+2. It is sufficient that a **single process** defines a couple, and that
+   process may belong to either side of it. The definition is distributed to
+   all other processes by the next synchronisation.
+3. A couple may still be defined **after** the synchronisation of
+   definitions. Since a process can query what all other processes have
+   defined at that point, it can derive its couples from the definitions it
+   finds instead of hard-coding them.
+
+## Components
+
+Four components are run as an MPMD job, one process each. They are
+deliberately written in three different languages, to show that the interface
+is the same everywhere and that a couple does not care which language its
+source and target components are written in.
+
+| component | source            | language | role                                      |
+| :-------- | :---------------- | :------- | :---------------------------------------- |
+| `atmosphere` | `atmosphere.F90` | Fortran | model, source of `temperature`/`precipitation`, target of `sea_surface_temperature` |
+| `ocean`      | `ocean.c`        | C       | model, target of `temperature`/`precipitation`, source of `sea_surface_temperature` |
+| `viz`        | `output_component.py` | Python | diagnostic, discovers and receives |
+| `output`     | `output_component.py` | Python | diagnostic, discovers and receives |
+
+`viz` and `output` are the *same* program, launched twice under different
+names. A diagnostic component that has to be told what to receive is not
+generic; this one is, so one implementation covers both.
+
+The resulting couples are:
+
+    atmosphere ---- temperature, precipitation ----> ocean
+    ocean      ------ sea_surface_temperature -----> atmosphere
+
+    atmosphere ---- temperature, precipitation ----> viz, output
+    ocean      ------ sea_surface_temperature -----> viz, output
+
+## What each component demonstrates
+
+**Both model components** declare the couples of which they are the
+*target*: each one knows which inputs it requires and where they come from,
+so it names them itself. The atmosphere defines the one couple that brings
+it `sea_surface_temperature`; the ocean defines the two that bring it
+`temperature` and `precipitation`. Neither ever mentions the fields it
+*sends* — the providing component does not have to know about the couple at
+all.
+
+A single process of each component does this. And note that the couples name
+a component, a grid and fields that live in a different executable, written
+in a different language: a couple is a property of the coupled system, not of
+the process that happens to define it.
+
+**`atmosphere` (Fortran)** additionally defines the simulated period for the
+whole instance, which likewise only has to be done once.
+
+**`ocean` (C)** is otherwise passive: grid, fields, `yac_cenddef`, put and
+get. Like the atmosphere it never calls `yac_csync_def`. The synchronisation
+is collective for the whole instance, but a process is not required to reach
+it via `yac_csync_def` — `yac_cenddef` performs it for any process that did
+not. A process that does call `yac_csync_def` therefore returns once every
+other process has reached either `yac_csync_def` or `yac_cenddef`.
+
+**`viz` / `output` (Python)** know nothing in advance, including how long
+the run is. Before the
+synchronisation they register only a grid. Afterwards they walk the
+synchronised configuration (`component_names`, `get_comp_grid_names`,
+`get_field_names`, `get_field_role`, `get_field_timestep`,
+`get_field_collection_size`), pick every field that can serve as the source
+of a new couple, and then define one target field plus one couple per
+discovered field. Their local field names are qualified with the name of the
+source component (`atmosphere::temperature`), because unrelated components
+may well provide fields of the same name. No component, grid or field name is
+hard-coded anywhere in that script — note in particular that the grids are
+*not* named after their components, and the discovery does not assume they
+are.
+
+## Time stepping
+
+The simulated period is five seconds long and every couple exchanges once
+per second, so the run consists of five time steps. The last one falls
+exactly on the end date, which is how YAC signals the end of a run: the put
+and get of that step report `PUT_FOR_RESTART` and `GET_FOR_RESTART` instead
+of `COUPLING`.
+
+The two model components know their own schedule, so they simply run a loop
+over their five time steps. The diagnostic components do not know it and are
+never told: each of their fields is received until it reports
+`GET_FOR_RESTART`. An action of `NONE` does *not* end the loop — it only
+means no exchange is due for that field in this step.
+
+The exchanged values increase by one per time step, so the loop is visible
+in the output.
+
+### Why the diagnostic components receive asynchronously
+
+All fields happen to share a one-second time step here, but a component that
+*discovers* its fields cannot count on that: it adopts whatever time step
+each source chose, and those may differ. Receiving such fields in lockstep —
+one blocking `get` per field per iteration — can deadlock.
+
+A `put` returns without waiting for the receiver, but it does wait for the
+*previous* `put` of the same field to complete, and for a message above the
+MPI eager threshold that completion requires the receiver to have posted its
+matching receive. So a source can end up blocked on a fast field, waiting for
+a receive that the diagnostic component will only post once a slower field
+has arrived — a field that same blocked source is responsible for producing.
+Both sides wait forever.
+
+`output_component.py` therefore gives each field its own coroutine and awaits
+them together (`yac.Field.get_coro`, `asyncio.gather`), so every field
+advances as soon as its own data is there. This is what the coroutine support
+in the Python bindings is for.
+
+## Running
+
+A shell script to launch the example is provided with `dynamic_config.sh`.
+It launches the four components with `mpirun ... :` and requires YAC to be
+configured with the MCI, the Fortran bindings and the Python bindings; the
+script exits with 77 (skipped) otherwise.
+
+Each component can be launched with any number of processes.
+
+## Output
+
+Every process reports, prefixed with its component name, the couples it
+defines, the fields it discovers and the result of each put and get. The
+reported action is the value `yac_cput`/`yac_cget` return in their `info`
+argument, printed by name: `COUPLING` for an ordinary exchange,
+`PUT_FOR_RESTART`/`GET_FOR_RESTART` for the last exchange of the run, and
+`NONE` when no exchange is due.

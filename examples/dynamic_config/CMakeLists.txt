@@ -3,9 +3,16 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 if(YAC_ENABLE_MCI)
-  add_executable(dynamic_config.x dynamic_config.c)
-  target_link_libraries(dynamic_config.x yac_mci)
+  add_executable(ocean.x ocean.c)
+  target_link_libraries(ocean.x yac_mci)
+  if(YAC_ENABLE_FORTRAN)
+    add_executable(atmosphere.x atmosphere.F90)
+    target_link_libraries(atmosphere.x yac_mci MPI::MPI_Fortran)
+  endif()
 endif()
+
+set(srcdir ${CMAKE_CURRENT_SOURCE_DIR})
+
 configure_file(
   dynamic_config.sh.in
   dynamic_config.sh
@@ -26,7 +33,7 @@ set_tests_properties(
   PROPERTIES LABELS
              examples
              PROCESSORS
-             3
+             4
              SKIP_RETURN_CODE
              77
              ENVIRONMENT

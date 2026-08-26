@@ -320,6 +320,9 @@ The framework contains the following example components:
 - \ref ml_train.py and \ref ml_predict.py
   (the whole example can be found
   [here](https://gitlab.dkrz.de/dkrz-sw/yac/-/tree/master/examples/toy_ml_coupling))
+- \ref output_component.py
+  (the whole example can be found
+  [here](https://gitlab.dkrz.de/dkrz-sw/yac/-/tree/master/examples/dynamic_config))
 
 \example driver.py
 The driver to use the different component classes
@@ -357,6 +360,17 @@ without access to the ground truth. It demonstrates how a trained ML
 model can be deployed for inference within a coupled simulation.
 (the whole example can be found
 [here](https://gitlab.dkrz.de/dkrz-sw/yac/-/tree/master/examples/toy_ml_coupling))
+
+\example output_component.py
+A generic diagnostic component that is not told what to receive: it
+synchronises the definitions and then asks YAC which fields the other
+components have defined, defining a target field and a couple for each of
+them on the spot. Nothing in it names a component, a grid or a field, so the
+same script can be launched several times as different components. It is the
+Python part of the dynamic_config example, alongside \ref atmosphere.F90 and
+\ref ocean.c.
+(the whole example can be found
+[here](https://gitlab.dkrz.de/dkrz-sw/yac/-/tree/master/examples/dynamic_config))
 
 \example polynomial_regressor.py
 A simple polynomial regression model implemented using only NumPy, with an

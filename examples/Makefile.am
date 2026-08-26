@@ -45,7 +45,7 @@ endif ENABLE_MCI
 
 if ENABLE_MCI
 noinst_PROGRAMS += \
-    dynamic_config/dynamic_config.x \
+    dynamic_config/ocean.x \
     toy_dummy/dummy_atmosphere_c.x \
     toy_dummy/dummy_io_c.x \
     toy_dummy/dummy_ocean_c.x
@@ -54,6 +54,7 @@ endif ENABLE_MCI
 if ENABLE_MCI
 if ENABLE_FORTRAN_BINDINGS
 noinst_PROGRAMS += \
+    dynamic_config/atmosphere.x \
     toy_dummy/dummy_atmosphere.x \
     toy_dummy/dummy_io.x \
     toy_dummy/dummy_ocean.x
@@ -129,10 +130,15 @@ LDADD = $(LDADD_COMMON) $(MPI_CLIBS) $(RPATH_CFLAGS)
 FCLDADD = $(LDADD_COMMON) $(OPENMP_FCLIBS) $(MPI_FCLIBS) $(RPATH_FCFLAGS)
 
 AM_DEFAULT_SOURCE_EXT = .c
-EXTRA_DIST = toy_atm_ocn/toy_common.h
+EXTRA_DIST = \
+    dynamic_config/output_component.py \
+    toy_atm_ocn/toy_common.h
 
 access_core_access_core_x_LDADD = $(FCLDADD)
 access_core_access_core_x_SOURCES = access_core/access_core.F90
+
+dynamic_config_atmosphere_x_LDADD = $(FCLDADD)
+dynamic_config_atmosphere_x_SOURCES = dynamic_config/atmosphere.F90
 
 toy_dummy_dummy_atmosphere_x_LDADD = $(FCLDADD)
 toy_dummy_dummy_atmosphere_x_SOURCES = toy_dummy/dummy_atmosphere.f90
