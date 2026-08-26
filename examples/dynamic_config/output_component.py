@@ -4,7 +4,11 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Generic diagnostic component of the dynamic_config example.
+r"""\example output_component.py
+Generic diagnostic component of the dynamic_config example, which shows how
+a coupling configuration can be defined through the interface at run time
+instead of being read from a configuration file. The other components of that
+example are \ref atmosphere.F90 and \ref ocean.c.
 
 This component knows nothing about the coupled system it is plugged into.
 It registers a grid, synchronises the definitions, and then asks YAC what
@@ -23,10 +27,17 @@ Since the fields are discovered rather than configured, their time steps are
 whatever the source components chose and may differ from one another. The
 fields are therefore received asynchronously, one coroutine per field; see
 receive_field for why that matters.
+
+What the component does with the received data is selected on the command
+line: by default it only reports it, --plot saves a picture per field and
+time step, and --write appends everything to a NetCDF file. Both of those
+need an optional YAC dependency (matplotlib and netCDF4 respectively), which
+is why they are imported only when the corresponding option is given.
 """
 
 import argparse
 import asyncio
+import pathlib
 import sys
 
 import numpy as np
@@ -44,7 +55,98 @@ def parse_args():
     parser.add_argument(
         "component_name",
         help="name this component registers itself under, e.g. 'viz'")
+    parser.add_argument(
+        "--plot", metavar="DIR",
+        help="save a PNG per received field and time step into DIR "
+             "(requires matplotlib)")
+    parser.add_argument(
+        "--write", metavar="FILE.nc",
+        help="append every received field to a NetCDF file "
+             "(requires netCDF4)")
     return parser.parse_args()
+
+
+def qualified_name_to_identifier(field_name):
+    """Discovered fields are named "<component>::<field>", which is valid as
+    a YAC field name but not as a file name or a NetCDF variable name."""
+    return field_name.replace("::", "_")
+
+
+def rank_suffixed(path, rank):
+    """Every process of the component writes its own file, so that the
+    component also works when it runs on more than one process."""
+    path = pathlib.Path(path)
+    return path.with_name(f"{path.stem}_rank{rank}{path.suffix}")
+
+
+class PlotSink:
+    """Saves one picture per received field and time step.
+
+    Only the first entry of a field collection is plotted; this is a quick
+    look at the data, not an archive of it.
+    """
+
+    def __init__(self, directory, comp_name, rank, log):
+        import matplotlib
+        matplotlib.use("Agg")       # no display in a batch job
+        import matplotlib.pyplot as plt
+
+        self._plt = plt
+        self._directory = pathlib.Path(directory)
+        self._directory.mkdir(parents=True, exist_ok=True)
+        self._prefix = f"{comp_name}_rank{rank}"
+        log(f"plotting into {self._directory}/{self._prefix}_*.png")
+
+    def write(self, field_name, step, data):
+        figure, axes = self._plt.subplots()
+        image = axes.pcolormesh(data[0].reshape(NUM_VERTICES, NUM_VERTICES))
+        axes.set_title(f"{field_name}, step {step}")
+        figure.colorbar(image, ax=axes)
+        figure.savefig(
+            self._directory /
+            f"{self._prefix}_{qualified_name_to_identifier(field_name)}"
+            f"_step{step:03d}.png")
+        self._plt.close(figure)
+
+    def close(self):
+        pass
+
+
+class NetcdfSink:
+    """Appends every received field to a NetCDF file, one record per time
+    step and one variable per field."""
+
+    def __init__(self, path, rank, fields, log):
+        from netCDF4 import Dataset
+
+        self._path = rank_suffixed(path, rank)
+        self._dataset = Dataset(self._path, "w")
+        self._dataset.createDimension("time", None)   # unlimited
+        self._dataset.createDimension("y", NUM_VERTICES)
+        self._dataset.createDimension("x", NUM_VERTICES)
+
+        self._variables = {}
+        for field_name, field in fields.items():
+            # a field collection is stored as an extra dimension, so that
+            # nothing of what was received is lost
+            level_dim = f"level{field.collection_size}"
+            if level_dim not in self._dataset.dimensions:
+                self._dataset.createDimension(level_dim, field.collection_size)
+            variable = self._dataset.createVariable(
+                qualified_name_to_identifier(field_name), "f8",
+                ("time", level_dim, "y", "x"))
+            variable.yac_field_name = field_name
+            self._variables[field_name] = variable
+
+        log(f"writing {self._path}")
+
+    def write(self, field_name, step, data):
+        variable = self._variables[field_name]
+        variable[step - 1, :, :, :] = data.reshape(
+            data.shape[0], NUM_VERTICES, NUM_VERTICES)
+
+    def close(self):
+        self._dataset.close()
 
 
 def discover_source_fields(instance, own_comp_name):
@@ -72,7 +174,7 @@ def discover_source_fields(instance, own_comp_name):
     ]
 
 
-async def receive_field(field_name, field, log):
+async def receive_field(field_name, field, log, sinks):
     """Receive one field until YAC reports the last valid get for it.
 
     This component is never told how long the run is. YAC reports the last
@@ -98,21 +200,25 @@ async def receive_field(field_name, field, log):
         value = "none" if data is None else f"{data[0][0]:g}"
         log(f"step {step} got {field_name:<32} "
             f"action={action.name} data[0]={value}")
+        if data is not None:
+            for sink in sinks:
+                sink.write(field_name, step, data)
         if action in (yac.Action.GET_FOR_RESTART, yac.Action.OUT_OF_BOUND):
             return step
 
 
-async def receive_all(fields, log):
+async def receive_all(fields, log, sinks):
     """Receive all discovered fields concurrently until each one is done."""
     steps = await asyncio.gather(
-        *(receive_field(field_name, field, log)
+        *(receive_field(field_name, field, log, sinks)
           for field_name, field in fields.items()))
     log("all fields received their last data, stopping after "
         f"{max(steps, default=0)} step(s)")
 
 
 def main():
-    comp_name = parse_args().component_name
+    args = parse_args()
+    comp_name = args.component_name
     grid_name = f"{comp_name}_grid"
 
     # All components write to the same terminal, so every message is
@@ -188,10 +294,23 @@ def main():
     #   the interpolation weights.
     instance.enddef()
 
+    # What to do with the received data is a matter of configuration, not of
+    # the coupling. The sinks are built once the fields are known, because
+    # the NetCDF one needs a variable per field.
+    sinks = []
+    if args.plot:
+        sinks.append(PlotSink(args.plot, comp_name, comp.rank, log))
+    if args.write:
+        sinks.append(NetcdfSink(args.write, comp.rank, fields, log))
+
     # Exchange phase.
     #   Every field is received by its own coroutine, so that fields with
     #   different time steps cannot block each other. See receive_field.
-    asyncio.run(receive_all(fields, log))
+    try:
+        asyncio.run(receive_all(fields, log, sinks))
+    finally:
+        for sink in sinks:
+            sink.close()
 
     return 0
 

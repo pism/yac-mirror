@@ -126,12 +126,35 @@ them together (`yac.Field.get_coro`, `asyncio.gather`), so every field
 advances as soon as its own data is there. This is what the coroutine support
 in the Python bindings is for.
 
+## What the diagnostic components do with the data
+
+Receiving the data is the coupling; what happens to it afterwards is
+configuration. `output_component.py` takes two optional arguments:
+
+| option | effect | requires |
+| :----- | :----- | :------- |
+| *(none)* | report the received values only | — |
+| `--plot DIR` | save a PNG per field and time step into `DIR` | `matplotlib` |
+| `--write FILE.nc` | append every field to a NetCDF file | `netCDF4` |
+
+The runscript uses one of each, which is what makes the two component names
+mean something: `viz` plots, `output` writes. Every process writes its own
+files, so the component also works when it runs on more than one process.
+
+Both libraries are optional YAC dependencies and are imported only when the
+corresponding option is given.
+
 ## Running
 
 A shell script to launch the example is provided with `dynamic_config.sh`.
 It launches the four components with `mpirun ... :` and requires YAC to be
-configured with the MCI, the Fortran bindings and the Python bindings; the
-script exits with 77 (skipped) otherwise.
+configured with the MCI, the Fortran bindings and the Python bindings, and
+`matplotlib` and `netCDF4` to be installed; the script exits with 77
+(skipped) otherwise.
+
+The script deletes the plots and the NetCDF file it produced when the run is
+over, so that the example leaves nothing behind. Comment out the `rm` line at
+the end of the script to keep them.
 
 Each component can be launched with any number of processes.
 
@@ -143,3 +166,5 @@ reported action is the value `yac_cput`/`yac_cget` return in their `info`
 argument, printed by name: `COUPLING` for an ordinary exchange,
 `PUT_FOR_RESTART`/`GET_FOR_RESTART` for the last exchange of the run, and
 `NONE` when no exchange is due.
+
+The diagnostic components additionally report the files they write.

@@ -14,10 +14,27 @@ set -e
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
 export PYTHONPATH
 
+# The output components write their data with matplotlib and netCDF4. Both
+# are optional YAC dependencies, so skip the example if they are missing.
+@PYTHON@ -c 'import matplotlib, netCDF4' || exit 77
+
+PLOT_DIR=dynamic_config_plots
+NETCDF_FILE=dynamic_config_output.nc
+
+# Start from a clean state, so that files of an earlier run are not mistaken
+# for the results of this one.
+rm -rf "$PLOT_DIR" "${NETCDF_FILE%.nc}"_rank*.nc
+
 # The same output component is launched twice under two different names, to
-# show that each diagnostic component discovers the coupled system on its own.
+# show that each diagnostic component discovers the coupled system on its
+# own. What each one does with the received data is configuration: "viz"
+# plots it, "output" writes it to a NetCDF file.
 @MPI_LAUNCH@ \
   -n 1 ./atmosphere.x : \
   -n 1 ./ocean.x : \
-  -n 1 @PYTHON@ '@srcdir@/output_component.py' viz : \
-  -n 1 @PYTHON@ '@srcdir@/output_component.py' output
+  -n 1 @PYTHON@ '@srcdir@/output_component.py' viz --plot "$PLOT_DIR" : \
+  -n 1 @PYTHON@ '@srcdir@/output_component.py' output --write "$NETCDF_FILE"
+
+# Remove the generated data, so that the example leaves nothing behind.
+# Comment out the following line to keep the plots and the NetCDF file.
+rm -rf "$PLOT_DIR" "${NETCDF_FILE%.nc}"_rank*.nc

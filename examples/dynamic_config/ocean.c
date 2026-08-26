@@ -67,11 +67,85 @@ enum {
   NUM_POINTS = NUM_VERTICES * NUM_VERTICES
 };
 
+/* Forward declarations; the definitions follow main. */
+
+static void log_msg(char const * format, ...)
+#ifdef __GNUC__
+  __attribute__((format(printf, 1, 2)))
+#endif
+  ;
+static char const * action_name(int action);
+static int define_points(void);
+static void define_field(
+  char const * field_name, int comp_id, int point_id, int * field_id);
+static void define_input_couple(
+  char const * field_name, int interp_stack_config_id);
+static void define_couples(void);
+static void put_field(
+  int step, char const * field_name, int field_id, double offset);
+static void get_field(int step, char const * field_name, int field_id);
+
+int main(void) {
+
+  MPI_Init(NULL, NULL);
+
+  /* Initialisation of the definition phase.
+   *   No configuration file is read, so the instance starts out with an empty
+   *   coupling configuration. The simulated period is defined by the
+   *   atmosphere on behalf of the whole instance; it is sufficient that a
+   *   single process defines it. */
+  yac_cinit();
+  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
+
+  /* Definition of the component. */
+  int comp_id;
+  yac_cdef_comp(COMP_NAME, &comp_id);
+
+  MPI_Comm comp_comm;
+  yac_cget_comp_comm(comp_id, &comp_comm);
+  int comp_size, comp_rank;
+  MPI_Comm_size(comp_comm, &comp_size);
+  MPI_Comm_rank(comp_comm, &comp_rank);
+  MPI_Comm_free(&comp_comm);
+
+  log_msg("component runs on %d process(es)\n", comp_size);
+
+  /* Definition of the grid and the point set. */
+  int point_id = define_points();
+
+  /* Definition of the fields provided and required by this component. */
+  int sst_id, temperature_id, precipitation_id;
+  define_field("sea_surface_temperature", comp_id, point_id, &sst_id);
+  define_field("temperature", comp_id, point_id, &temperature_id);
+  define_field("precipitation", comp_id, point_id, &precipitation_id);
+
+  /* Definition of the couples this component is the target of. */
+  if (comp_rank == 0) define_couples();
+
+  /* End of the definition phase.
+   *   yac_csync_def is not called; see the description at the top of this
+   *   file. */
+  yac_cenddef();
+
+  /* Exchange phase.
+   *   A model component knows its own schedule, so it simply runs its time
+   *   loop. The generic output components of this example do not know it and
+   *   iterate until YAC reports the last valid get instead. */
+  for (int step = 1; step <= NUM_TIMESTEPS; ++step) {
+    put_field(step, "sea_surface_temperature", sst_id, 100.0 + (double)step);
+    get_field(step, "temperature", temperature_id);
+    get_field(step, "precipitation", precipitation_id);
+  }
+
+  yac_cfinalize();
+
+  MPI_Finalize();
+
+  return EXIT_SUCCESS;
+}
+
 /* Prefixes every message with the component name, because all components
  * write to the same terminal. */
-#ifdef __GNUC__
-__attribute__((format(printf, 1, 2)))
-#endif
 static void log_msg(char const * format, ...) {
 
   va_list ap;
@@ -191,63 +265,4 @@ static void get_field(int step, char const * field_name, int field_id) {
   log_msg(
     "step %d got %-26s action=%-15s ierr=%d data[0]=%g\n",
     step, field_name, action_name(info), ierr, data[0]);
-}
-
-int main(void) {
-
-  MPI_Init(NULL, NULL);
-
-  /* Initialisation of the definition phase.
-   *   No configuration file is read, so the instance starts out with an empty
-   *   coupling configuration. The simulated period is defined by the
-   *   atmosphere on behalf of the whole instance; it is sufficient that a
-   *   single process defines it. */
-  yac_cinit();
-  yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
-
-  /* Definition of the component. */
-  int comp_id;
-  yac_cdef_comp(COMP_NAME, &comp_id);
-
-  MPI_Comm comp_comm;
-  yac_cget_comp_comm(comp_id, &comp_comm);
-  int comp_size, comp_rank;
-  MPI_Comm_size(comp_comm, &comp_size);
-  MPI_Comm_rank(comp_comm, &comp_rank);
-  MPI_Comm_free(&comp_comm);
-
-  log_msg("component runs on %d process(es)\n", comp_size);
-
-  /* Definition of the grid and the point set. */
-  int point_id = define_points();
-
-  /* Definition of the fields provided and required by this component. */
-  int sst_id, temperature_id, precipitation_id;
-  define_field("sea_surface_temperature", comp_id, point_id, &sst_id);
-  define_field("temperature", comp_id, point_id, &temperature_id);
-  define_field("precipitation", comp_id, point_id, &precipitation_id);
-
-  /* Definition of the couples this component is the target of. */
-  if (comp_rank == 0) define_couples();
-
-  /* End of the definition phase.
-   *   yac_csync_def is not called; see the description at the top of this
-   *   file. */
-  yac_cenddef();
-
-  /* Exchange phase.
-   *   A model component knows its own schedule, so it simply runs its time
-   *   loop. The generic output components of this example do not know it and
-   *   iterate until YAC reports the last valid get instead. */
-  for (int step = 1; step <= NUM_TIMESTEPS; ++step) {
-    put_field(step, "sea_surface_temperature", sst_id, 100.0 + (double)step);
-    get_field(step, "temperature", temperature_id);
-    get_field(step, "precipitation", precipitation_id);
-  }
-
-  yac_cfinalize();
-
-  MPI_Finalize();
-
-  return EXIT_SUCCESS;
 }
