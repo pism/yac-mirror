@@ -1,0 +1,202 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page time_handling Time Handling
+
+   \tableofcontents
+
+Every coupling field in YAC carries its own clock. This page collects what
+that clock is made of, how it is initialised, what advances it, and which
+\ref phase_data_exchange_info "action" a `put` or `get` reports at a given
+point in time.
+
+\section time_handling_quantities The quantities involved
+
+Four values determine when data is exchanged:
+
+| quantity | defined by | meaning |
+| :------- | :--------- | :------ |
+| start and end datetime | \ref yac_cdef_datetime | the simulated period of the run |
+| field time step | \ref yac_cdef_field | how far one `put` or `get` of that field advances its clock |
+| coupling period | \ref yac_cdef_couple | how often data is actually exchanged |
+| lag | \ref yac_cdef_couple | shifts the clock of one side of a couple |
+
+The field time step and the coupling period are properties of *different*
+objects: the first belongs to the field, the second to the couple. They are
+often equal, but they do not have to be.
+
+\section time_handling_period Start and end datetime
+
+The simulated period is defined with \ref yac_cdef_datetime. It has to be
+defined by at least one process of the instance and is distributed to all
+others by the \ref phase_sync_def "synchronisation of definitions", so a
+single component can define it on behalf of the whole coupled system.
+
+Both dates follow ISO 8601 and are interpreted with UTC semantics; see
+\ref phase_init for the details on the accepted formats.
+
+The end date is what makes a run end: it is the last point in time at which
+data is exchanged, and reaching it is how YAC tells a component that it has
+seen the last data of the run (see \ref time_handling_actions).
+
+\section time_handling_clock The clock of a field
+
+Each field has an internal clock. Its initial value is
+
+    initial date = start datetime + lag * field time step
+
+and every \ref yac_cput, \ref yac_cget and \ref yac_cupdate advances it by
+one field time step - regardless of whether that call exchanged data or not.
+\ref yac_cget_field_datetime reports the current value, which is the model
+time the *next* `put` or `get` belongs to. It therefore has to be read
+before the call it labels, not after it.
+
+A field that is the source of one couple and, at the same time, the target
+of another has two clocks, one per role, because the two couples may use
+different coupling periods and lags.
+
+\section time_handling_lag Lag
+
+`src_lag` and `tgt_lag` shift the initial date of the source and of the
+target clock by that many of their own field time steps.
+
+They exist because of how a component is normally written: it computes a
+time step first and exchanges at the *end* of it. What a `put` provides at
+the end of step `n` therefore belongs to the beginning of step `n+1`, and a
+lag of `1` on both sides says exactly that.
+
+\subsection time_handling_lag_effect What a lag changes
+
+The lag shifts the **start** of the clock, not the end date. Since the run
+ends at a fixed date, a lag changes how many exchanges fit into it. For a
+run from `2020-01-01T00:00:00` to `2020-01-01T00:00:04` with a field time
+step and coupling period of one second:
+
+| lag | first exchange | last exchange | number of exchanges |
+| :-- | :------------- | :------------ | :------------------ |
+| `-1` | `2019-12-31T23:59:59` | `2020-01-01T00:00:04` | 6 |
+| `0` | `2020-01-01T00:00:00` | `2020-01-01T00:00:04` | 5 |
+| `1` | `2020-01-01T00:00:01` | `2020-01-01T00:00:04` | 4 |
+
+A component that keeps calling `put`/`get` as often as it did with `lag = 0`
+therefore runs past the end of the run once a positive lag is used; see
+\ref time_handling_pitfalls. Extending the simulated period by the lag keeps
+the number of exchanges unchanged.
+
+\subsection time_handling_lag_negative Negative lags
+
+A negative lag is allowed and shifts the initial date *backwards*, so that
+the first exchanges happen before the start datetime, as the table above
+shows. Only the initial date is moved; the clock still advances forwards
+afterwards.
+
+\subsection time_handling_lag_consistency Source and target lag
+
+Source and target should carry the same lag unless the two components really
+do exchange at different points of their time step. The two clocks are
+independent, so different lags mean a different number of triggered
+exchanges on the two sides, and the side that expects more data waits for
+data that is never sent.
+
+\section time_handling_timesteps Field time step and coupling period
+
+The field time step of the source and the one of the target do **not** have
+to match. What has to hold for each of them separately is:
+
+- the field time step must not be larger than the coupling period - YAC
+  aborts otherwise, with `model timestep is bigger than coupling timestep`;
+- the field time step should divide the coupling period, so that the clock
+  of the field actually lands on the coupling times.
+
+A side whose field time step is finer than the coupling period simply calls
+`put`/`get` more often, and the calls in between report that nothing is due.
+For a source with a one second time step, a target with a two second time
+step and a coupling period of two seconds:
+
+| call | source date | source action | target date | target action |
+| :--- | :---------- | :------------ | :---------- | :------------ |
+| 1 | `00:00:00` | `COUPLING` | `00:00:00` | `COUPLING` |
+| 2 | `00:00:01` | `NONE` or `REDUCTION` | `00:00:02` | `COUPLING` |
+| 3 | `00:00:02` | `COUPLING` | `00:00:04` | `GET_FOR_RESTART` |
+| 4 | `00:00:03` | `NONE` or `REDUCTION` | | |
+| 5 | `00:00:04` | `PUT_FOR_RESTART` | | |
+
+Both sides exchange three times, but the source needs five calls to get
+there and the target three. Each component has to call `put`/`get` as often
+as *its own* field time step requires.
+
+\section time_handling_reduction Time reduction
+
+The `time_reduction` of a couple (\ref YAC_REDUCTION_TIME_AVERAGE and
+friends) applies to the source only, and only where there is something to
+reduce: when the source field time step is finer than the coupling period,
+the puts in between are accumulated and the reduced value is exchanged at
+the coupling time. Those intermediate calls report
+\ref YAC_ACTION_REDUCTION instead of \ref YAC_ACTION_NONE, which is the only
+observable difference between the two.
+
+If the source field time step equals the coupling period there is nothing to
+reduce, and YAC ignores the configured time reduction.
+
+\section time_handling_actions Actions over time
+
+Given the clock value `t` of a field, the end date `t_end` and the coupling
+times of the couple, a `put` or `get` reports:
+
+| condition | action |
+| :-------- | :----- |
+| `t > t_end` | \ref YAC_ACTION_OUT_OF_BOUND |
+| `t == t_end` and `t` is a coupling time | \ref YAC_ACTION_PUT_FOR_RESTART / \ref YAC_ACTION_GET_FOR_RESTART |
+| `t < t_end` and `t` is a coupling time | \ref YAC_ACTION_COUPLING |
+| `t` is not a coupling time, time reduction configured | \ref YAC_ACTION_REDUCTION |
+| `t` is not a coupling time, no time reduction | \ref YAC_ACTION_NONE |
+
+Two of these deserve attention:
+
+- `PUT_FOR_RESTART` and `GET_FOR_RESTART` mark the **last** exchange of the
+  run. A component that does not know the length of the run - a generic
+  output component, for instance - can use them as its stopping criterion.
+  \ref YAC_ACTION_NONE must not be used for that: it only means that nothing
+  is due in this step.
+- \ref YAC_ACTION_OUT_OF_BOUND means the clock has passed the end date. No
+  data is exchanged and YAC writes a warning to `stdout` and `stderr`.
+
+\section time_handling_no_exchange Advancing the clock without exchanging
+
+If the action of a field is \ref YAC_ACTION_NONE, the buffers do not have to
+be passed to YAC at all: \ref yac_cget_action reports the action without
+advancing the clock, and \ref yac_cupdate advances the clock without
+exchanging data. See
+\ref phase_data_exchange_advance_with_exchange "advancing the internal clock"
+for how to use the two together.
+
+\section time_handling_pitfalls Pitfalls
+
+- **Calling `put`/`get` too often.** The number of calls a component needs
+  is `(end - start) / field time step + 1 - lag`. Looping more often than
+  that produces \ref YAC_ACTION_OUT_OF_BOUND and a warning per call, rather
+  than an error. Deriving the end of the loop from
+  `PUT_FOR_RESTART`/`GET_FOR_RESTART` avoids having to compute it.
+- **A field time step that does not divide the coupling period.** The clock
+  of that field never lands on most coupling times, so the side reports
+  \ref YAC_ACTION_NONE where the other side expects data. Nothing is
+  reported as an error; the other side simply waits forever.
+- **Different lags on the two sides of a couple.** Same symptom: the two
+  sides disagree on how many exchanges the run contains.
+- **Reading the field datetime after the exchange.** \ref yac_cput and
+  \ref yac_cget advance the clock, so a datetime read afterwards labels the
+  *next* exchange, not the one that just happened.
+
+\section time_handling_example Example
+
+\ref atmosphere.F90, \ref ocean.c and \ref output_component.py of the
+`dynamic_config` example show the common case: both model components compute
+first and exchange at the end of their time step, all couples use a lag of
+one, and the simulated period is one time step longer than the loop so that
+the number of exchanges is not reduced by the lag. The diagnostic components
+do not know the length of the run and stop on
+\ref YAC_ACTION_GET_FOR_RESTART.
+
+*/

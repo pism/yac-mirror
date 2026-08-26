@@ -29,6 +29,7 @@
 
 \subpage overview "Overivew"
 \subpage usage "User Guide"
+\subpage time_handling "Time handling"
 \subpage reference "Reference"
 \subpage pythonbindings "Python bindings"
 \subpage yaml_file "Configuration Files"

@@ -1170,19 +1170,9 @@ first and exchanges at the end of it, so that the data a `put` provides
 belongs to the beginning of the *next* time step. Giving both sides a lag of
 `1` expresses exactly that, and it is the common case.
 
-Two consequences are worth knowing:
-
-- The lag shifts the **start** of the event clock, not its end. A couple with
-  a lag therefore triggers fewer exchanges over a given simulated period
-  (see \ref yac_cdef_datetime) than one without, and a component that keeps
-  calling `put`/`get` for as many time steps as before runs past the end of
-  the run. Extending the period by the lag keeps the number of exchanges the
-  same.
-- Source and target should be given the same lag unless they really do
-  exchange at different points of their time step. If the two clocks are
-  shifted differently, the number of times the source triggers an exchange
-  differs from the number of times the target does, and the side that
-  expects more data waits for data that is never sent.
+\ref time_handling_lag "Time handling" covers what a lag changes about the
+number of exchanges of a run, why source and target should normally carry
+the same value, and what a negative lag does.
 
 <div class="tabbed">
 
@@ -2134,7 +2124,9 @@ not occur.)
 
 All exchange routines return an \c info argument, which can be used
 by the user to determine which action was performed by the respective
-exchange call. The possible values are as follows:
+exchange call. \ref time_handling_actions "Time handling" lists which of
+them is reported at which point of the run. The possible values are as
+follows:
 
 <div class="tabbed">
 
