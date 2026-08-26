@@ -29,10 +29,12 @@ PROGRAM atmosphere
 
   IMPLICIT NONE
 
-  ! A trivial square regular longitude-latitude grid with the field data
-  ! located at its corners. A real component would register its own grid.
-  INTEGER, PARAMETER :: NUM_VERTICES = 3 ! per direction
-  INTEGER, PARAMETER :: NUM_POINTS = NUM_VERTICES * NUM_VERTICES
+  ! A global regular longitude-latitude grid at 5 degree resolution, with
+  ! the field data located at its corners. It is cyclic in longitude, so the
+  ! duplicate of the first meridian is not part of it.
+  INTEGER, PARAMETER :: NUM_LON = 72
+  INTEGER, PARAMETER :: NUM_LAT = 37
+  INTEGER, PARAMETER :: NUM_POINTS = NUM_LON * NUM_LAT
 
   DOUBLE PRECISION, PARAMETER :: YAC_RAD = 0.017453292519943295769d0
 
@@ -58,6 +60,15 @@ PROGRAM atmosphere
   CHARACTER(LEN=*), PARAMETER :: END_DATETIME = "2022-11-11T13:18:05"
   INTEGER, PARAMETER :: NUM_TIMESTEPS = 5
 
+  ! Constants of the toy physics below. The fields start from a zonal
+  ! profile that is warm at the equator and cold at the poles, and are
+  ! pushed by a wave travelling eastwards.
+  DOUBLE PRECISION, PARAMETER :: T_FREEZING = 273.15d0  ! K
+  DOUBLE PRECISION, PARAMETER :: SST_RANGE = 27.0d0     ! K
+  DOUBLE PRECISION, PARAMETER :: AIR_RANGE = 25.0d0     ! K
+  DOUBLE PRECISION, PARAMETER :: FORCING_AMPLITUDE = 2.0d0     ! K per step
+  DOUBLE PRECISION, PARAMETER :: FORCING_SPEED = 0.1570796327d0 ! rad per step
+
   ! Components normally compute first and exchange at the end of the time
   ! step, so the data a put provides belongs to the beginning of the next
   ! one. A lag of one time step on both sides of a couple tells YAC about
@@ -72,8 +83,12 @@ PROGRAM atmosphere
   INTEGER :: comp_id, comp_comm, comp_rank, comp_size
   INTEGER :: grid_id, point_id
   INTEGER :: temperature_id, precipitation_id, sst_id
-  INTEGER :: nbr_vertices(2), cyclic(2), i, step
-  DOUBLE PRECISION :: vertices(NUM_VERTICES)
+  INTEGER :: step
+
+  ! Coordinates of every point of the grid, in the order in which YAC
+  ! expects the field data: longitude varies fastest.
+  DOUBLE PRECISION :: point_lon(NUM_POINTS)
+  DOUBLE PRECISION :: point_lat(NUM_POINTS)
 
   ! State of this component. temperature and precipitation are computed
   ! here and sent to the ocean, sea_surface_temperature is received from it.
@@ -104,15 +119,7 @@ PROGRAM atmosphere
     LOG_PREFIX, "component runs on ", comp_size, " process(es)"
 
   ! Definition of the grid and the point set the field data is located at.
-  DO i = 1, NUM_VERTICES
-    vertices(i) = DBLE(i - 1) * YAC_RAD
-  END DO
-  nbr_vertices = (/NUM_VERTICES, NUM_VERTICES/)
-  cyclic = (/0, 0/)
-  CALL yac_fdef_grid( &
-    GRID_NAME, nbr_vertices, cyclic, vertices, vertices, grid_id)
-  CALL yac_fdef_points( &
-    grid_id, nbr_vertices, YAC_LOCATION_CORNER, vertices, vertices, point_id)
+  CALL define_points(grid_id, point_id, point_lon, point_lat)
 
   ! Definition of the fields provided and required by this component.
   CALL def_field("temperature", temperature_id)
@@ -138,9 +145,11 @@ PROGRAM atmosphere
   !   first computation has something to work with. A real component would
   !   read this field from its restart file instead, or add an exchange
   !   before the time loop.
-  sea_surface_temperature(:) = 290.0d0    ! K
-  temperature(:) = 285.0d0                ! K, own prognostic state
-  precipitation(:) = 0.0d0                ! m/s
+  sea_surface_temperature(:) = &
+    T_FREEZING + SST_RANGE * COS(point_lat(:))**2
+  temperature(:) = &
+    T_FREEZING + AIR_RANGE * COS(point_lat(:))**2   ! own prognostic state
+  precipitation(:) = 0.0d0                          ! m/s
 
   ! Exchange phase.
   !   A model component knows its own schedule, so it simply runs its time
@@ -150,7 +159,7 @@ PROGRAM atmosphere
 
     ! Computation of the time step, using the data received at the end of
     ! the previous one.
-    CALL compute()
+    CALL compute(step)
 
     ! Coupling at the end of the time step. What is sent here belongs to the
     ! beginning of the next time step, which is what COUPLING_LAG expresses.
@@ -166,6 +175,44 @@ PROGRAM atmosphere
   CALL mpi_finalize(ierror)
 
 CONTAINS
+
+  !> Registers the global grid of this component together with the point set
+  !! the field data is located at, and reports the coordinates of every
+  !! point in the order in which YAC expects the field data.
+  SUBROUTINE define_points(grid_id, point_id, point_lon, point_lat)
+
+    INTEGER, INTENT(OUT) :: grid_id, point_id
+    DOUBLE PRECISION, INTENT(OUT) :: point_lon(NUM_POINTS)
+    DOUBLE PRECISION, INTENT(OUT) :: point_lat(NUM_POINTS)
+
+    DOUBLE PRECISION :: lon(NUM_LON), lat(NUM_LAT)
+    INTEGER :: nbr_vertices(2), cyclic(2)
+    INTEGER :: i, j, k
+
+    ! cyclic in longitude, so the last meridian is not repeated
+    DO i = 1, NUM_LON
+      lon(i) = (-180.0d0 + 360.0d0 * DBLE(i - 1) / DBLE(NUM_LON)) * YAC_RAD
+    END DO
+    DO j = 1, NUM_LAT
+      lat(j) = (-90.0d0 + 180.0d0 * DBLE(j - 1) / DBLE(NUM_LAT - 1)) * YAC_RAD
+    END DO
+
+    nbr_vertices = (/NUM_LON, NUM_LAT/)
+    cyclic = (/1, 0/)
+    CALL yac_fdef_grid(GRID_NAME, nbr_vertices, cyclic, lon, lat, grid_id)
+    CALL yac_fdef_points( &
+      grid_id, nbr_vertices, YAC_LOCATION_CORNER, lon, lat, point_id)
+
+    k = 0
+    DO j = 1, NUM_LAT
+      DO i = 1, NUM_LON
+        k = k + 1
+        point_lon(k) = lon(i)
+        point_lat(k) = lat(j)
+      END DO
+    END DO
+
+  END SUBROUTINE define_points
 
   !> Registers one field of this component on the point set defined above.
   SUBROUTINE def_field(field_name, field_id)
@@ -210,19 +257,24 @@ CONTAINS
   !> Stand-in for what a real atmosphere would do in a time step.
   !!
   !! The air temperature relaxes towards the sea surface temperature the
-  !! ocean provided, and the evaporation grows with it. This has no physical
+  !! ocean provided and is pushed by a wave travelling eastwards, and the
+  !! evaporation grows with the sea surface temperature. This has no physical
   !! ambition whatsoever; it exists so that the received field is actually
-  !! used and the effect of the coupling is visible in the output.
-  SUBROUTINE compute()
+  !! used, and so that the fields carry a pattern that is worth looking at.
+  SUBROUTINE compute(step)
+
+    INTEGER, INTENT(IN) :: step
 
     DOUBLE PRECISION, PARAMETER :: RELAXATION = 0.5d0
     DOUBLE PRECISION, PARAMETER :: EVAPORATION = 1.0d-4
 
     temperature(:) = &
       temperature(:) + &
-      RELAXATION * (sea_surface_temperature(:) - temperature(:))
+      RELAXATION * (sea_surface_temperature(:) - temperature(:)) + &
+      FORCING_AMPLITUDE * COS(point_lat(:)) * &
+        COS(point_lon(:) - FORCING_SPEED * DBLE(step))
     precipitation(:) = &
-      EVAPORATION * MAX(sea_surface_temperature(:) - 273.15d0, 0.0d0)
+      EVAPORATION * MAX(sea_surface_temperature(:) - T_FREEZING, 0.0d0)
 
   END SUBROUTINE compute
 

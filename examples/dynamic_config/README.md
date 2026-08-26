@@ -50,6 +50,33 @@ The resulting couples are:
     atmosphere ---- temperature, precipitation ----> viz, output
     ocean      ------ sea_surface_temperature -----> viz, output
 
+## Grids and fields
+
+The two model components run on global regular longitude-latitude grids,
+cyclic in longitude and deliberately of different resolution, so that the
+couples between them actually have something to interpolate:
+
+| component | grid | resolution |
+| :-------- | :--- | :--------- |
+| `atmosphere` | global | 5°, 72 × 37 points |
+| `ocean` | global | 4°, 90 × 46 points |
+| `viz`, `output` | −40°…40° × −20°…20° | 0.5°, 161 × 81 points |
+
+The diagnostic components use a *regional* grid that is much finer than
+either model grid. What they receive is therefore a high-resolution extract
+of a global field, which is what their plots show. Nothing about their grid
+has to match a source; YAC interpolates.
+
+The fields carry a zonal profile that is warm at the equator and cold at the
+poles, plus a wave in longitude that travels eastwards over the run. They are
+not meant to be physical, but they make the plots worth looking at, and they
+show that the coupling really transports a pattern rather than a constant.
+
+Because the target grid is finer than the source grids, the diagnostic
+components interpolate with a distance-weighted average of the surrounding
+source points rather than nearest neighbour, which would show the source
+cells instead of the field.
+
 ## What each component demonstrates
 
 **Both model components** declare the couples of which they are the
@@ -107,9 +134,10 @@ means no exchange is due for that field in this step.
 Both model components do what a real one does: they compute the time step
 first and exchange at the end of it. The computation is a stand-in with no
 physical ambition — the air relaxes towards the sea surface temperature and
-evaporates from it, the sea surface relaxes towards the air temperature and
-is cooled by the precipitation — but it makes the received fields actually
-feed back into what is sent, so the coupling is visible in the output.
+is pushed by a travelling wave, evaporation grows with the sea surface
+temperature, and the sea surface relaxes towards the air temperature and is
+cooled by the precipitation — but it makes the received fields actually feed
+back into what is sent, so the coupling is visible in the output.
 
 Because the exchange happens at the *end* of a step, the data a put provides
 belongs to the beginning of the next one. Every couple therefore uses a lag
@@ -164,6 +192,13 @@ configuration. `output_component.py` takes two optional arguments:
 The runscript uses one of each, which is what makes the two component names
 mean something: `viz` plots, `output` writes. Every process writes its own
 files, so the component also works when it runs on more than one process.
+
+The files are named after the model time of the data rather than after a
+loop counter, which YAC reports per field through `yac_cget_field_datetime`
+(`yac.Field.datetime` in Python). It has to be read *before* the get,
+because the get advances the clock of the field. The NetCDF file stores the
+same time as a coordinate variable, next to the longitudes and latitudes of
+the grid.
 
 Both libraries are optional YAC dependencies and are imported only when the
 corresponding option is given.

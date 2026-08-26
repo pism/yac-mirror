@@ -44,10 +44,17 @@ import numpy as np
 
 import yac
 
-# A trivial square regular longitude-latitude grid with the field data
-# located at its corners. A real component would register its own grid.
-NUM_VERTICES = 3  # per direction
-VERTICES = np.deg2rad(np.arange(NUM_VERTICES, dtype=np.double))
+# A regional regular longitude-latitude grid at 0.5 degree resolution, with
+# the field data located at its corners. The model components of this example
+# run on coarser global grids, so what this component receives is a
+# high-resolution extract of a global field. A real component would register
+# whatever grid it needs; nothing here has to match the sources.
+LON_MIN, LON_MAX, NUM_LON = -40.0, 40.0, 161
+LAT_MIN, LAT_MAX, NUM_LAT = -20.0, 20.0, 81
+LON_DEGREES = np.linspace(LON_MIN, LON_MAX, NUM_LON)
+LAT_DEGREES = np.linspace(LAT_MIN, LAT_MAX, NUM_LAT)
+LON = np.deg2rad(LON_DEGREES)
+LAT = np.deg2rad(LAT_DEGREES)
 
 # Components normally compute first and exchange at the end of the time step,
 # so the data a put provides belongs to the beginning of the next one. A lag
@@ -79,6 +86,12 @@ def qualified_name_to_identifier(field_name):
     return field_name.replace("::", "_")
 
 
+def datetime_to_identifier(datetime):
+    """YAC reports the time of a field as an ISO 8601 string, which contains
+    characters that are awkward in a file name."""
+    return datetime.replace("-", "").replace(":", "")
+
+
 def rank_suffixed(path, rank):
     """Every process of the component writes its own file, so that the
     component also works when it runs on more than one process."""
@@ -87,7 +100,8 @@ def rank_suffixed(path, rank):
 
 
 class PlotSink:
-    """Saves one picture per received field and time step.
+    """Saves one picture per received field and time step, named after the
+    time YAC reports for the data.
 
     Only the first entry of a field collection is plotted; this is a quick
     look at the data, not an archive of it.
@@ -104,15 +118,19 @@ class PlotSink:
         self._prefix = f"{comp_name}_rank{rank}"
         log(f"plotting into {self._directory}/{self._prefix}_*.png")
 
-    def write(self, field_name, step, data):
+    def write(self, field_name, datetime, data):
         figure, axes = self._plt.subplots()
-        image = axes.pcolormesh(data[0].reshape(NUM_VERTICES, NUM_VERTICES))
-        axes.set_title(f"{field_name}, step {step}")
+        image = axes.pcolormesh(
+            LON_DEGREES, LAT_DEGREES, data[0].reshape(NUM_LAT, NUM_LON),
+            shading="auto")
+        axes.set_xlabel("longitude [degree]")
+        axes.set_ylabel("latitude [degree]")
+        axes.set_title(f"{field_name}\n{datetime}")
         figure.colorbar(image, ax=axes)
         figure.savefig(
             self._directory /
             f"{self._prefix}_{qualified_name_to_identifier(field_name)}"
-            f"_step{step:03d}.png")
+            f"_{datetime_to_identifier(datetime)}.png")
         self._plt.close(figure)
 
     def close(self):
@@ -129,9 +147,19 @@ class NetcdfSink:
         self._path = rank_suffixed(path, rank)
         self._dataset = Dataset(self._path, "w")
         self._dataset.createDimension("time", None)   # unlimited
-        self._dataset.createDimension("y", NUM_VERTICES)
-        self._dataset.createDimension("x", NUM_VERTICES)
+        self._dataset.createDimension("lat", NUM_LAT)
+        self._dataset.createDimension("lon", NUM_LON)
 
+        # the time YAC reports for a field, and the coordinates of the grid
+        self._time = self._dataset.createVariable("time", str, ("time",))
+        longitude = self._dataset.createVariable("lon", "f8", ("lon",))
+        longitude.units = "degrees_east"
+        longitude[:] = LON_DEGREES
+        latitude = self._dataset.createVariable("lat", "f8", ("lat",))
+        latitude.units = "degrees_north"
+        latitude[:] = LAT_DEGREES
+
+        self._time_index = {}
         self._variables = {}
         for field_name, field in fields.items():
             # a field collection is stored as an extra dimension, so that
@@ -141,16 +169,20 @@ class NetcdfSink:
                 self._dataset.createDimension(level_dim, field.collection_size)
             variable = self._dataset.createVariable(
                 qualified_name_to_identifier(field_name), "f8",
-                ("time", level_dim, "y", "x"))
+                ("time", level_dim, "lat", "lon"))
             variable.yac_field_name = field_name
             self._variables[field_name] = variable
 
         log(f"writing {self._path}")
 
-    def write(self, field_name, step, data):
+    def write(self, field_name, datetime, data):
+        # every field of this example shares one time axis; a component whose
+        # fields have different time steps would need one axis per time step
+        index = self._time_index.setdefault(datetime, len(self._time_index))
+        self._time[index] = datetime
         variable = self._variables[field_name]
-        variable[step - 1, :, :, :] = data.reshape(
-            data.shape[0], NUM_VERTICES, NUM_VERTICES)
+        variable[index, :, :, :] = data.reshape(
+            data.shape[0], NUM_LAT, NUM_LON)
 
     def close(self):
         self._dataset.close()
@@ -203,13 +235,16 @@ async def receive_field(field_name, field, log, sinks):
     step = 0
     while True:
         step += 1
+        # the get advances the clock of the field, so the time the data
+        # belongs to has to be read before it
+        datetime = field.datetime
         data, action = await field.get_coro()
         value = "none" if data is None else f"{data[0][0]:12.6f}"
-        log(f"step {step} got {field_name:<32} "
+        log(f"{datetime} got {field_name:<32} "
             f"action={action.name} data[0]={value}")
         if data is not None:
             for sink in sinks:
-                sink.write(field_name, step, data)
+                sink.write(field_name, datetime, data)
         if action in (yac.Action.GET_FOR_RESTART, yac.Action.OUT_OF_BOUND):
             return step
 
@@ -244,8 +279,8 @@ def main():
     #   No field is defined yet: this component cannot know which fields it
     #   will receive until it has seen what the other components provide.
     comp = instance.def_comp(comp_name)
-    grid = yac.Reg2dGrid(grid_name, VERTICES, VERTICES)
-    points = grid.def_points(yac.Location.CORNER, VERTICES, VERTICES)
+    grid = yac.Reg2dGrid(grid_name, LON, LAT)
+    points = grid.def_points(yac.Location.CORNER, LON, LAT)
 
     log(f"component runs on {comp.size} process(es)")
 
@@ -263,9 +298,14 @@ def main():
     #   and become known to the other processes at the end of the
     #   definition phase.
     #
-    #   Nearest neighbour is sufficient as interpolation here, because all
-    #   components in this example use identical grids.
+    #   This component looks at the data, and its grid is finer than the
+    #   ones of the model components, so it interpolates by a distance
+    #   weighted average of the surrounding source points. Nearest
+    #   neighbour would show the source cells rather than the field. The
+    #   nearest neighbour behind it catches the target points that no
+    #   source cell contains.
     interp_stack = yac.InterpolationStack()
+    interp_stack.add_average(yac.AverageReductionType.AVG_DIST)
     interp_stack.add_nnn(yac.NNNReductionType.AVG, 1, 0.0, 1.0)
 
     fields = {}

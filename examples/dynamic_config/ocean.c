@@ -4,6 +4,7 @@
 
 #include <mpi.h>
 
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -66,12 +67,22 @@ enum {NUM_TIMESTEPS = 5};
  * advancing the coupling clock of both accordingly. */
 enum {COUPLING_LAG = 1};
 
-/* A trivial square regular longitude-latitude grid with the field data
- * located at its corners. A real component would register its own grid. */
+/* A global regular longitude-latitude grid at 4 degree resolution, with the
+ * field data located at its corners. It is cyclic in longitude, so the
+ * duplicate of the first meridian is not part of it. The resolution differs
+ * from the one of the atmosphere on purpose, so that the couples actually
+ * have something to interpolate. */
 enum {
-  NUM_VERTICES = 3, // per direction
-  NUM_POINTS = NUM_VERTICES * NUM_VERTICES
+  NUM_LON = 90,
+  NUM_LAT = 46,
+  NUM_POINTS = NUM_LON * NUM_LAT
 };
+
+/* Constants of the toy physics below. The sea surface starts from a zonal
+ * profile that is warm at the equator and cold at the poles. */
+#define T_FREEZING (273.15)  // K
+#define SST_RANGE (27.0)     // K
+#define AIR_RANGE (25.0)     // K
 
 /* Forward declarations; the definitions follow main. */
 
@@ -81,7 +92,7 @@ static void log_msg(char const * format, ...)
 #endif
   ;
 static char const * action_name(int action);
-static int define_points(void);
+static int define_points(double * point_lat);
 static void define_field(
   char const * field_name, int comp_id, int point_id, int * field_id);
 static void define_input_couple(
@@ -90,7 +101,7 @@ static void define_couples(void);
 static void compute(
   double * sst, double const * temperature, double const * precipitation);
 static void put_field(
-  int step, char const * field_name, int field_id, double const * values);
+  int step, char const * field_name, int field_id, double * values);
 static void get_field(
   int step, char const * field_name, int field_id, double * values);
 
@@ -120,7 +131,8 @@ int main(void) {
   log_msg("component runs on %d process(es)\n", comp_size);
 
   /* Definition of the grid and the point set. */
-  int point_id = define_points();
+  double point_lat[NUM_POINTS];
+  int point_id = define_points(point_lat);
 
   /* Definition of the fields provided and required by this component. */
   int sst_id, temperature_id, precipitation_id;
@@ -147,9 +159,11 @@ int main(void) {
   double temperature[NUM_POINTS];
   double precipitation[NUM_POINTS];
   for (int i = 0; i < NUM_POINTS; ++i) {
-    sst[i] = 290.0;          // K, own prognostic state
-    temperature[i] = 285.0;  // K
-    precipitation[i] = 0.0;  // m/s
+    double cos_lat = cos(point_lat[i]);
+    sst[i] =                                    // own prognostic state
+      T_FREEZING + SST_RANGE * cos_lat * cos_lat;
+    temperature[i] = T_FREEZING + AIR_RANGE * cos_lat * cos_lat;
+    precipitation[i] = 0.0;                     // m/s
   }
 
   /* Exchange phase.
@@ -203,21 +217,31 @@ static char const * action_name(int action) {
   return "UNKNOWN";
 }
 
-/* Registers the grid of this component together with the point set the field
- * data is located at. Only the point id is returned, because the grid id is
- * not needed any further in this example. */
-static int define_points(void) {
+/* Registers the global grid of this component together with the point set the
+ * field data is located at, and reports the latitude of every point in the
+ * order in which YAC expects the field data: longitude varies fastest. Only
+ * the point id is returned, because the grid id is not needed any further in
+ * this example. */
+static int define_points(double * point_lat) {
 
-  int num_vertices[2] = {NUM_VERTICES, NUM_VERTICES};
-  int cyclic[2] = {0, 0};
-  double vertices[NUM_VERTICES] =
-    {0.0 * YAC_RAD, 1.0 * YAC_RAD, 2.0 * YAC_RAD};
+  double lon[NUM_LON], lat[NUM_LAT];
+  for (int i = 0; i < NUM_LON; ++i)
+    lon[i] = (-180.0 + 360.0 * (double)i / (double)NUM_LON) * YAC_RAD;
+  for (int j = 0; j < NUM_LAT; ++j)
+    lat[j] = (-90.0 + 180.0 * (double)j / (double)(NUM_LAT - 1)) * YAC_RAD;
+
+  int num_vertices[2] = {NUM_LON, NUM_LAT};
+  int cyclic[2] = {1, 0};   // cyclic in longitude
 
   int grid_id, point_id;
   yac_cdef_grid_reg2d(
-    GRID_NAME, num_vertices, cyclic, vertices, vertices, &grid_id);
+    GRID_NAME, num_vertices, cyclic, lon, lat, &grid_id);
   yac_cdef_points_reg2d(
-    grid_id, num_vertices, YAC_LOCATION_CORNER, vertices, vertices, &point_id);
+    grid_id, num_vertices, YAC_LOCATION_CORNER, lon, lat, &point_id);
+
+  for (int j = 0; j < NUM_LAT; ++j)
+    for (int i = 0; i < NUM_LON; ++i)
+      point_lat[j * NUM_LON + i] = lat[j];
 
   return point_id;
 }
@@ -286,19 +310,16 @@ static void compute(
 
 /* Sends one field of this component. */
 static void put_field(
-  int step, char const * field_name, int field_id, double const * values) {
+  int step, char const * field_name, int field_id, double * values) {
 
-  double data[NUM_POINTS];
-  for (int i = 0; i < NUM_POINTS; ++i) data[i] = values[i];
-
-  double * point_set[1] = {data};
+  double * point_set[1] = {values};
   double ** collection[1] = {point_set};
   int info, ierr;
   yac_cput(field_id, 1, collection, &info, &ierr);
 
   log_msg(
     "step %d put %-26s action=%-15s ierr=%d data[0]=%12.6f\n",
-    step, field_name, action_name(info), ierr, data[0]);
+    step, field_name, action_name(info), ierr, values[0]);
 }
 
 /* Receives one field of this component. An action of NONE means that no
