@@ -1433,6 +1433,20 @@ others.
 
 YAC provides a number of routines for this task.
 
+Not every query routine reports the synchronised configuration, though.
+Those that identify a field by its component, grid and field name - such as
+\ref yac_cget_comp_names, \ref yac_cget_field_names,
+\ref yac_cget_field_role or \ref yac_cget_field_timestep - read the
+coupling configuration and therefore see the definitions of all processes
+once they have been synchronised. Those that work with a field ID or ask
+about the local process - \ref yac_cget_field_is_defined,
+\ref yac_cget_field_id and the `..._from_field_id` family such as
+\ref yac_cget_role_from_field_id - only ever see what the calling process
+defined itself, whether the definitions have been synchronised or not.
+\ref yac_cget_field_id aborts for a field that the calling process has not
+defined; \ref yac_cget_field_is_defined is the way to ask without risking
+that.
+
 <div class="tabbed">
 
 - <b class="tab-title">C</b>
