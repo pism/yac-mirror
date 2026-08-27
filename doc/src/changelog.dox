@@ -29,6 +29,8 @@ Copy-paste sections below if needed.
   loop with a coupling lag of one time step and can plot the data it
   receives or write it to a NetCDF file.
   ([merge request 671](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/671))
+- New dedicated documentation page on \ref time_handling
+  ([merge request 673](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/673))
 
 \section version_3_21_0 Version 3.21.0 (Aug 2026)
 
