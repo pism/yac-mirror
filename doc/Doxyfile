@@ -999,7 +999,6 @@ FILE_PATTERNS          = *.c \
                          *.h \
                          *.dox \
                          *.idox \
-                         *.pyx \
                          *.py
 
 # The RECURSIVE tag can be used to specify whether or not subdirectories should

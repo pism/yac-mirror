@@ -7,6 +7,10 @@
 # plain Python -- every declaration below resolves against the C declarations in
 # the accompanying core.pxd.
 
+# Keeps ruff from flagging the forward references to cdef classes below (F821).
+# Cython ignores PEP 563, so this does not affect the generated C.
+from __future__ import annotations
+
 import cython
 import numpy as _np
 from cython.cimports.libc.stdint import SIZE_MAX
@@ -44,7 +48,10 @@ def _decode(c_str: cython.p_const_char) -> object:
 
 @cython.cfunc
 @cython.exceptval(-1)
-def get_c_comm(comm, c_comm: cython.pointer[MPI_Comm]) -> cython.int:
+def get_c_comm(
+  comm,
+  c_comm: cython.pointer[MPI_Comm]
+) -> cython.int:
     """
     Convert comm into an MPI_Comm.
     Comm can be given as an fortran comm (int) or as an mpi4py.Comm
@@ -119,7 +126,9 @@ class BasicGrid:
 
     @staticmethod
     @cython.cfunc
-    def from_ptr(basic_grid_ptr: cython.pointer[yac_basic_grid]) -> BasicGrid:
+    def from_ptr(
+        basic_grid_ptr: cython.pointer[yac_basic_grid]
+    ) -> BasicGrid:
         basic_grid: BasicGrid = BasicGrid.__new__(BasicGrid)
         basic_grid._ptr = basic_grid_ptr
         return basic_grid
@@ -131,14 +140,11 @@ class BasicGrid:
         get_c_comm(comm, cython.address(c_comm))
         logger.info("calling yac_basic_grid_to_file_parallel")
         with cython.nogil:
-            yac_basic_grid_to_file_parallel(self._ptr,
-                                            _filename,
-                                            c_comm)
+            yac_basic_grid_to_file_parallel(self._ptr, _filename, c_comm)
 
     @property
     def name(self):
-        _name: cython.p_const_char = yac_basic_grid_get_name(self._ptr)
-        return _decode(_name)
+        return _decode(yac_basic_grid_get_name(self._ptr))
 
     def __str__(self):
         return f"yac_basic_grid(name={self.name})"
@@ -209,8 +215,8 @@ class BasicGrid:
         if lon is not None:
             coords_xyz = _np.stack(lonlat2xyz(lon, lat), axis=-1)
             coords_view = _np.ascontiguousarray(coords_xyz, dtype=_np.double)
-            coords_ptr = cython.cast(yac_coordinate_pointer,
-                                     cython.address(coords_view[0, 0]))
+            coords_ptr = cython.cast(
+                yac_coordinate_pointer, cython.address(coords_view[0, 0]))
             coords_len = len(coords_view)
             logger.info("calling yac_basic_grid_add_coordinates")
             idx = yac_basic_grid_add_coordinates(
@@ -255,9 +261,9 @@ class BasicGrid:
         _gridname: cython.p_const_char = gridname_bytes
         c_comm: MPI_Comm = MPI_COMM_NULL
         get_c_comm(comm, cython.address(c_comm))
-        _yac_basic_grid: cython.pointer[yac_basic_grid]
-        cell_coordinate_idx: cython.size_t
-        cell_mask: cython.p_int
+        _yac_basic_grid = cython.declare(cython.pointer[yac_basic_grid])
+        cell_coordinate_idx = cython.declare(cython.size_t)
+        cell_mask = cython.declare(cython.p_int)
 
         logger.info("calling yac_read_icon_basic_grid_parallel_2")
         yac_read_icon_basic_grid_parallel_2(
@@ -291,10 +297,10 @@ class BasicGrid:
                    valid_mask_value=1,
                    use_ll_edges=False,
                    ):
-        cell_coord_idx: cython.size_t
-        duplicated_cell_idx: cython.pointer[cython.size_t]
-        orig_cell_global_ids: cython.pointer[yac_int]
-        nbr_duplicated_cells: cython.size_t
+        cell_coord_idx = cython.declare(cython.size_t)
+        duplicated_cell_idx = cython.declare(cython.pointer[cython.size_t])
+        orig_cell_global_ids = cython.declare(cython.pointer[yac_int])
+        nbr_duplicated_cells = cython.declare(cython.size_t)
         ptr: cython.pointer[yac_basic_grid]
         grid_filename_bytes = grid_filename.encode()
         _grid_filename: cython.p_const_char = grid_filename_bytes
@@ -441,7 +447,8 @@ class BasicGrid:
     @classmethod
     def empty(cls, name: str):
         logger.info("calling yac_basic_grid_empty_new")
-        ptr: cython.pointer[yac_basic_grid] = yac_basic_grid_empty_new(name.encode())
+        ptr: cython.pointer[yac_basic_grid] = yac_basic_grid_empty_new(
+                                                name.encode())
         return BasicGrid.from_ptr(ptr)
 
     @classmethod
@@ -474,12 +481,9 @@ class BasicGrid:
                 _np.deg2rad(uxgrid.node_lat),
                 cell_to_vertex,
                 lonlat_edges=lonlat_edges)
-        grid.set_global_index(YAC_LOC_CELL,
-                              range(uxgrid.n_face))
-        grid.set_global_index(YAC_LOC_EDGE,
-                              range(uxgrid.n_edge))
-        grid.set_global_index(YAC_LOC_CORNER,
-                              range(uxgrid.n_node))
+        grid.set_global_index(YAC_LOC_CELL, range(uxgrid.n_face))
+        grid.set_global_index(YAC_LOC_EDGE, range(uxgrid.n_edge))
+        grid.set_global_index(YAC_LOC_CORNER, range(uxgrid.n_node))
         return grid
 
 
@@ -524,9 +528,7 @@ class DistGridPair:
         c_comm: MPI_Comm = MPI_COMM_NULL
         get_c_comm(comm, cython.address(c_comm))
         logger.info("calling yac_dist_grid_pair_new")
-        self._ptr = yac_dist_grid_pair_new(
-            grid_a._ptr, grid_b._ptr,
-            c_comm)
+        self._ptr = yac_dist_grid_pair_new(grid_a._ptr, grid_b._ptr, c_comm)
         self._str = f"yac_dist_grid_pair(grid_a={grid_a}, grid_b={grid_b}"
 
     def __str__(self):
@@ -613,7 +615,8 @@ class InterpolationStack:
         if isinstance(weight_type, str):
             weight_type = getattr(yac_interp_ncc_weight_type, weight_type)
         logger.info("calling yac_interp_stack_config_add_ncc")
-        yac_interp_stack_config_add_ncc(self._ptr, weight_type, partial_coverage)
+        yac_interp_stack_config_add_ncc(
+          self._ptr, weight_type, partial_coverage)
 
     @register_interpolation("dnn")
     def add_dnn(self,
@@ -701,8 +704,7 @@ class InterpolationStack:
     @register_interpolation("fixed")
     def add_fixed(self, value: float):
         logger.info("calling yac_interp_stack_config_add_fixed")
-        yac_interp_stack_config_add_fixed(
-            self._ptr, value)
+        yac_interp_stack_config_add_fixed(self._ptr, value)
 
     @register_interpolation("user_file")
     def add_user_file(self,
@@ -742,7 +744,8 @@ class InterpolationStack:
                 rbf_kernel: int = YAC_INTERP_RBF_KERNEL_DEFAULT
                 ):
         logger.info("calling yac_interp_stack_config_add_rbf")
-        yac_interp_stack_config_add_rbf(self._ptr, n, max_search_distance, scale)
+        yac_interp_stack_config_add_rbf(
+          self._ptr, n, max_search_distance, scale)
 
     @register_interpolation("creep")
     def add_creep(self,
@@ -750,7 +753,8 @@ class InterpolationStack:
         logger.info("calling yac_interp_stack_config_add_creep")
         yac_interp_stack_config_add_creep(self._ptr, creep_distance)
 
-    def add_from_config(self, config: InterpMethodConfig):
+    def add_from_config(self,
+                        config: InterpMethodConfig):
         """Add a method config object to this interpolation stack.
 
         The stack takes ownership of the config; it must not be used
@@ -803,14 +807,12 @@ class InterpMethodConfig:
     def set_param_int(self, path: str, value: int):
         """Set a scalar integer parameter by dot-separated path."""
         logger.info("calling yac_interp_method_config_set_param_int")
-        yac_interp_method_config_set_param_int(
-            self._ptr, path.encode(), value)
+        yac_interp_method_config_set_param_int(self._ptr, path.encode(), value)
 
     def set_param_dble(self, path: str, value: float):
         """Set a scalar double parameter by dot-separated path."""
         logger.info("calling yac_interp_method_config_set_param_dble")
-        yac_interp_method_config_set_param_dble(
-            self._ptr, path.encode(), value)
+        yac_interp_method_config_set_param_dble(self._ptr, path.encode(), value)
 
     def set_param(self, path: str, value: str | int | float | dict | list):
         """Set a parameter by dot-separated path, dispatching on type."""
@@ -833,21 +835,18 @@ class InterpMethodConfig:
     def get_param_int(self, path: str) -> int:
         """Get the integer value of a parameter by dot-separated path."""
         logger.info("calling yac_interp_method_config_get_param_int")
-        return yac_interp_method_config_get_param_int(
-            self._ptr, path.encode())
+        return yac_interp_method_config_get_param_int(self._ptr, path.encode())
 
     def get_param_dble(self, path: str) -> float:
         """Get the double value of a parameter by dot-separated path."""
         logger.info("calling yac_interp_method_config_get_param_dble")
-        return yac_interp_method_config_get_param_dble(
-            self._ptr, path.encode())
+        return yac_interp_method_config_get_param_dble(self._ptr, path.encode())
 
     def get_param_str(self, path: str) -> str:
         """Get the string value of a parameter by dot-separated path."""
         raw: cython.p_char
         logger.info("calling yac_interp_method_config_get_param_str")
-        raw = yac_interp_method_config_get_param_str(
-            self._ptr, path.encode())
+        raw = yac_interp_method_config_get_param_str(self._ptr, path.encode())
         result = raw.decode()
         free(raw)
         return result
@@ -855,8 +854,7 @@ class InterpMethodConfig:
     def get_list_size(self, path: str) -> int:
         """Return the number of elements in the list parameter at *path*."""
         logger.info("calling yac_interp_method_config_get_list_size")
-        return yac_interp_method_config_get_list_size(
-            self._ptr, path.encode())
+        return yac_interp_method_config_get_list_size(self._ptr, path.encode())
 
     def append_list_element(self, path: str) -> int:
         """Append a default element to the list parameter at *path*.
@@ -880,9 +878,10 @@ class InterpWeights:
 
     @staticmethod
     @cython.cfunc
-    def from_ptr(interp_weights_ptr: cython.pointer[yac_interp_weights],
-                 num_src_points: int,
-                 num_tgt_points: int) -> InterpWeights:
+    def from_ptr(
+        interp_weights_ptr: cython.pointer[yac_interp_weights],
+        num_src_points: int, num_tgt_points: int
+    ) -> InterpWeights:
         interp_weights: InterpWeights = InterpWeights.__new__(InterpWeights)
         interp_weights._ptr = interp_weights_ptr
         interp_weights._num_src_points = num_src_points
@@ -946,11 +945,14 @@ class InterpWeights:
         yac_collection_selection_delete(coll_sel)
 
         if frac_mask_fallback_value is not None:
-            yac_interpolation_gen_config_set_frac_mask_fallback_value(config, frac_mask_fallback_value)
+            yac_interpolation_gen_config_set_frac_mask_fallback_value(
+              config, frac_mask_fallback_value)
         yac_interpolation_gen_config_set_scaling_factor(config, scaling_factor)
-        yac_interpolation_gen_config_set_scaling_summand(config, scaling_summand)
+        yac_interpolation_gen_config_set_scaling_summand(
+          config, scaling_summand)
         if yaxt_exchanger_name is not None:
-            yac_interpolation_gen_config_set_yaxt_exchanger_name(config, yaxt_exchanger_name.encode())
+            yac_interpolation_gen_config_set_yaxt_exchanger_name(
+              config, yaxt_exchanger_name.encode())
 
         logger.info("calling yac_interp_weights_get_interpolation_ext")
         interp_ptr: cython.pointer[yac_interpolation] = yac_interp_weights_get_interpolation_ext(
@@ -969,8 +971,7 @@ def do_search(interpolation_stack: InterpolationStack, interp_grid: InterpGrid):
         yac_interp_stack_config_generate(interpolation_stack._ptr)
     w: cython.pointer[yac_interp_weights]
     with cython.nogil:
-        w = yac_interp_method_do_search(
-            interpstack, interp_grid._ptr)
+        w = yac_interp_method_do_search(interpstack, interp_grid._ptr)
     logger.info("calling yac_interp_method_delete")
     yac_interp_method_delete(interpstack)
     free(interpstack)
@@ -989,11 +990,8 @@ def compute_weights(interpolation_stack: InterpolationStack,
                     tgt_field: InterpField | None,
                     comm=None):
     dgp = DistGridPair(src_field.basic_grid, tgt_field.basic_grid)
-    ig = InterpGrid(dgp,
-                    src_field,
-                    tgt_field)
-    return do_search(interpolation_stack,
-                     ig)
+    ig = InterpGrid(dgp, src_field, tgt_field)
+    return do_search(interpolation_stack, ig)
 
 
 @cython.cfunc
@@ -1035,9 +1033,10 @@ class Interpolation:
 
     @staticmethod
     @cython.cfunc
-    def from_ptr(interpolation_ptr: cython.pointer[yac_interpolation],
-                 num_src_points, num_tgt_points,
-                 collection_size) -> Interpolation:
+    def from_ptr(
+        interpolation_ptr: cython.pointer[yac_interpolation],
+        num_src_points, num_tgt_points, collection_size
+    ) -> Interpolation:
         interp: Interpolation = Interpolation.__new__(Interpolation)
         interp._ptr = interpolation_ptr
         interp._num_src_points = num_src_points
@@ -1065,8 +1064,7 @@ class Interpolation:
 
         logger.info("calling yac_interpolation_execute_frac")
         with cython.nogil:
-            yac_interpolation_execute_frac(
-                self._ptr, _src, _frac_masks, _tgt)
+            yac_interpolation_execute_frac(self._ptr, _src, _frac_masks, _tgt)
         if src is not None:
             free_pointer_array(_src, src.shape)
         if frac_mask is not None:
@@ -1121,14 +1119,14 @@ def get_io_ranks(comm=None):
     """
     c_comm: MPI_Comm = MPI_COMM_NULL
     get_c_comm(comm, cython.address(c_comm))
-    local_is_io: cython.int
-    io_ranks_ptr: cython.p_int
-    num_io_ranks: cython.int
+    local_is_io = cython.declare(cython.int)
+    io_ranks_ptr = cython.declare(cython.p_int)
+    num_io_ranks = cython.declare(cython.int)
     logger.info("calling yac_get_io_ranks")
     with cython.nogil:
-        yac_get_io_ranks(c_comm, cython.address(local_is_io),
-                         cython.address(io_ranks_ptr),
-                         cython.address(num_io_ranks))
+        yac_get_io_ranks(
+            c_comm, cython.address(local_is_io), cython.address(io_ranks_ptr),
+            cython.address(num_io_ranks))
     io_ranks = [io_ranks_ptr[i] for i in range(num_io_ranks)]
     free(io_ranks_ptr)
     return bool(local_is_io), io_ranks

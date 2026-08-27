@@ -46,8 +46,8 @@ def _copy_c_buffer(ptr: cython.p_char, count: cython.Py_ssize_t, dtype) -> objec
     if count <= 0:
         return _np.empty(shape=[0], dtype=dtype)
     itemsize: cython.Py_ssize_t = _np.dtype(dtype).itemsize
-    return _np.array(_np.frombuffer(
-        PyMemoryView_FromMemory(ptr, count * itemsize, PyBUF_READ), dtype=dtype))
+    mem = PyMemoryView_FromMemory(ptr, count * itemsize, PyBUF_READ)
+    return _np.array(_np.frombuffer(mem, dtype=dtype))
 
 
 class Location(Enum):
@@ -235,8 +235,10 @@ class UserFileOnSuccess(Enum):
     """
     Refers to @ref YAC_FILE_SUCCESS_STOP, @ref YAC_FILE_SUCCESS_CONT
     """
-    STOP = _FILE_SUCCESS_STOP # prevents following interpolation method from computating further weights
-    CONT = _FILE_SUCCESS_CONT # continue weight computation with following interpolation methods
+    # prevents following interpolation method from computating further weights
+    STOP = _FILE_SUCCESS_STOP
+    # continue weight computation with following interpolation methods
+    CONT = _FILE_SUCCESS_CONT
 
 
 class ConfigOutputFormat(Enum):
@@ -245,9 +247,12 @@ class ConfigOutputFormat(Enum):
 
 
 class ConfigOutputSyncLoc(Enum):
-    DEF_COMP = _CONFIG_OUTPUT_SYNC_LOC_DEF_COMP # after component definition
-    SYNC_DEF = _CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF # after synchronization of definition
-    ENDDEF   = _CONFIG_OUTPUT_SYNC_LOC_ENDDEF # after end of definitions
+    # after component definition
+    DEF_COMP = _CONFIG_OUTPUT_SYNC_LOC_DEF_COMP
+    # after synchronization of definition
+    SYNC_DEF = _CONFIG_OUTPUT_SYNC_LOC_SYNC_DEF
+    # after end of definitions
+    ENDDEF   = _CONFIG_OUTPUT_SYNC_LOC_ENDDEF
 
 
 class WeightFileOnExisting(Enum):
@@ -257,10 +262,12 @@ class WeightFileOnExisting(Enum):
     Refers to @ref YAC_WGT_ON_EXISTING_ERROR, @ref YAC_WGT_ON_EXISTING_KEEP and
     @ref YAC_WGT_ON_EXISTING_OVERWRITE
     """
-    ERROR     = _WGT_ON_EXISTING_ERROR # generate error and abort if file with
+    # generate error and abort if file with
+    ERROR     = _WGT_ON_EXISTING_ERROR
                                        # same name already exists
     KEEP      = _WGT_ON_EXISTING_KEEP # keep existing file
-    OVERWRITE = _WGT_ON_EXISTING_OVERWRITE # overwrite existing file
+    # overwrite existing file
+    OVERWRITE = _WGT_ON_EXISTING_OVERWRITE
 
 
 # replaces @classmethod @property (removed in Python 3.13)
@@ -301,7 +308,8 @@ class YAC:
                 instance_id = yac_cget_default_instance_id()
             else:
                 _logger.debug("init_comm_instance")
-                yac_cinit_comm_instance(MPI_Comm_f2c(comm), cython.address(instance_id))
+                yac_cinit_comm_instance(
+                  MPI_Comm_f2c(comm), cython.address(instance_id))
         _logger.debug(f"instance_id={instance_id}")
         self.instance_id = instance_id
         self.owned_instance = True
@@ -321,7 +329,8 @@ class YAC:
         @return Default instance if exists, None if no default instance exists
         """
         if cls.default_instance_id_defined:
-            return cls.from_id(yac_cget_default_instance_id())
+            default_instance_id = yac_cget_default_instance_id()
+            return cls.from_id(default_instance_id)
         else:
             return None  # cannot raise Exception here because this would break auto-completion
 
@@ -350,7 +359,7 @@ class YAC:
         """
         number of processes in this instance
         """
-        size: cython.int
+        size = cython.declare(cython.int)
         yac_cget_instance_size_c2py(self.instance_id, cython.address(size))
         return size
 
@@ -359,7 +368,7 @@ class YAC:
         """
         process index in this instance
         """
-        rank: cython.int
+        rank = cython.declare(cython.int)
         yac_cget_instance_rank_c2py(self.instance_id, cython.address(rank))
         return rank
 
@@ -367,10 +376,10 @@ class YAC:
         """
         @see yac_cdef_comp_instance
         """
-        comp_id: cython.int
+        comp_id = cython.declare(cython.int)
         _logger.debug(f"def_comp: comp_name={comp_name}")
-        yac_cdef_comp_instance(self.instance_id, comp_name.encode(),
-                               cython.address(comp_id))
+        yac_cdef_comp_instance(
+            self.instance_id, comp_name.encode(), cython.address(comp_id))
         _logger.debug(f"comp_id={comp_id}")
         return Component(comp_id)
 
@@ -388,7 +397,8 @@ class YAC:
         byte_comp_names = [c.encode() for c in comp_names]
         for i in range(comp_len):
             c_comp_names[i] = byte_comp_names[i]
-        yac_cdef_comps_instance(self.instance_id, c_comp_names, comp_len, c_comp_ids)
+        yac_cdef_comps_instance(
+          self.instance_id, c_comp_names, comp_len, c_comp_ids)
         comp_list = [Component(c_comp_ids[i]) for i in range(comp_len)]
         free(c_comp_names)
         free(c_comp_ids)
@@ -399,10 +409,10 @@ class YAC:
         """
         @see yac_cpredef_comp_instance
         """
-        comp_id: cython.int
+        comp_id = cython.declare(cython.int)
         _logger.debug(f"predef_comp: comp_name={comp_name}")
-        yac_cpredef_comp_instance(self.instance_id, comp_name.encode(),
-                                  cython.address(comp_id))
+        yac_cpredef_comp_instance(
+            self.instance_id, comp_name.encode(), cython.address(comp_id))
         _logger.debug("comp_id={comp_id}")
         return Component(comp_id)
 
@@ -426,9 +436,8 @@ class YAC:
             pass
         if start_datetime is not None:
             _logger.debug(f"def_datetime start: {start_datetime}")
-            yac_cdef_datetime_instance(self.instance_id,
-                                       start_datetime.encode(),
-                                       cython.NULL)
+            yac_cdef_datetime_instance(
+                self.instance_id, start_datetime.encode(), cython.NULL)
 
         try:
             if(type(end_datetime) is datetime.datetime):
@@ -437,16 +446,16 @@ class YAC:
             pass
         if end_datetime is not None:
             _logger.debug(f"def_datetime end: {end_datetime}")
-            yac_cdef_datetime_instance(self.instance_id,
-                                       cython.NULL,
-                                       end_datetime.encode())
+            yac_cdef_datetime_instance(
+                self.instance_id, cython.NULL, end_datetime.encode())
 
     @property
     def start_datetime(self):
         """
         @see yac_cget_start_datetime_instance (`datetime.datetime`, read-only).
         """
-        start: cython.p_const_char = yac_cget_start_datetime_instance(self.instance_id)
+        start: cython.p_const_char = yac_cget_start_datetime_instance(
+                                       self.instance_id)
         return bytes(start).decode('UTF-8')
 
     @property
@@ -454,7 +463,8 @@ class YAC:
         """
         @see yac_cget_end_datetime_instance (`datetime.datetime`, read-only).
         """
-        end: cython.p_const_char = yac_cget_end_datetime_instance(self.instance_id)
+        end: cython.p_const_char = yac_cget_end_datetime_instance(
+                                     self.instance_id)
         return bytes(end).decode('UTF-8')
 
     def sync_def(self):
@@ -475,7 +485,8 @@ class YAC:
             malloc(len(comp_names) * cython.sizeof(cython.p_const_char)))
         for i in range(len(comp_names)):
             comp_names_c_ptr[i] = cptr[i]
-        yac_csync_def_comps_instance(self.instance_id, comp_names_c_ptr, len(comp_names))
+        yac_csync_def_comps_instance(
+          self.instance_id, comp_names_c_ptr, len(comp_names))
         free(comp_names_c_ptr)
 
     def def_couple(self,
@@ -503,20 +514,19 @@ class YAC:
             weight_file_bytes = weight_file.encode()
             weight_file_ptr = weight_file_bytes
         src_mask_names_ptr: cython.pointer[cython.p_const_char] = cython.NULL
-        couple_config_id: cython.int
+        couple_config_id = cython.declare(cython.int)
         collection_selection_view: cython.const[cython.int][::1]
         yac_cget_ext_couple_config(cython.address(couple_config_id))
-        yac_cset_ext_couple_config_weight_file(couple_config_id,
-                                               weight_file_ptr)
+        yac_cset_ext_couple_config_weight_file(
+            couple_config_id, weight_file_ptr)
         yac_cset_ext_couple_config_weight_file_on_existing(
             couple_config_id,
             WeightFileOnExisting(weight_file_on_existing).value)
-        yac_cset_ext_couple_config_mapping_side(couple_config_id,
-                                                mapping_on_source)
-        yac_cset_ext_couple_config_scale_factor(couple_config_id,
-                                                scale_factor)
-        yac_cset_ext_couple_config_scale_summand(couple_config_id,
-                                                 scale_summand)
+        yac_cset_ext_couple_config_mapping_side(
+            couple_config_id, mapping_on_source)
+        yac_cset_ext_couple_config_scale_factor(couple_config_id, scale_factor)
+        yac_cset_ext_couple_config_scale_summand(
+            couple_config_id, scale_summand)
         if src_masks_names is not None:
             if type(src_masks_names) is str:
                 src_masks_names = [src_masks_names]
@@ -526,29 +536,30 @@ class YAC:
                 malloc(len(src_masks_enc) * cython.sizeof(cython.p_char)))
             for i in range(len(src_masks_enc)):
                 src_mask_names_ptr[i] = src_masks_enc[i]
-            yac_cset_ext_couple_config_src_mask_names(couple_config_id,
-                                                      len(src_masks_enc),
-                                                      src_mask_names_ptr)
+            yac_cset_ext_couple_config_src_mask_names(
+                couple_config_id, len(src_masks_enc), src_mask_names_ptr)
             free(src_mask_names_ptr)
         if tgt_mask_name is not None:
-            yac_cset_ext_couple_config_tgt_mask_name(couple_config_id, tgt_mask_name.encode())
+            yac_cset_ext_couple_config_tgt_mask_name(
+              couple_config_id, tgt_mask_name.encode())
         if yaxt_exchanger_name is not None:
-            yac_cset_ext_couple_config_yaxt_exchanger_name(couple_config_id, yaxt_exchanger_name.encode())
+            yac_cset_ext_couple_config_yaxt_exchanger_name(
+              couple_config_id, yaxt_exchanger_name.encode())
         if collection_selection is not None:
             collection_selection_view = _np.ascontiguousarray(collection_selection, dtype=_np.intc)
             yac_cset_ext_couple_config_collection_selection(
                 couple_config_id,
                 len(collection_selection),
                 cython.address(collection_selection_view[0]))
-        yac_cset_ext_couple_config_use_raw_exchange(couple_config_id, 1 if use_raw_exchange else 0)
+        yac_cset_ext_couple_config_use_raw_exchange(
+          couple_config_id, 1 if use_raw_exchange else 0)
         _logger.debug(f"def_couple {(src_comp.encode(), src_grid.encode(), src_field.encode())}, {(tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode())}")
-        yac_cdef_couple_custom_instance(self.instance_id,
-                                        src_comp.encode(), src_grid.encode(), src_field.encode(),
-                                        tgt_comp.encode(), tgt_grid.encode(), tgt_field.encode(),
-                                        coupling_timestep.encode(), TimeUnit(timeunit).value,
-                                        Reduction(time_reduction).value,
-                                        interp_stack.interp_stack_id, src_lag, tgt_lag,
-                                        couple_config_id)
+        yac_cdef_couple_custom_instance(
+            self.instance_id, src_comp.encode(), src_grid.encode(),
+            src_field.encode(), tgt_comp.encode(), tgt_grid.encode(),
+            tgt_field.encode(), coupling_timestep.encode(),
+            TimeUnit(timeunit).value, Reduction(time_reduction).value,
+            interp_stack.interp_stack_id, src_lag, tgt_lag, couple_config_id)
         yac_cfree_ext_couple_config(couple_config_id)
 
     def enddef(self):
@@ -562,7 +573,9 @@ class YAC:
         """
         @see yac_cget_comp_id_instance
         """
-        return Component(yac_cget_comp_id_instance(self.instance_id, comp_name.encode()))
+        comp_id = yac_cget_comp_id_instance(
+            self.instance_id, comp_name.encode())
+        return Component(comp_id)
 
     def get_grid(self, grid_name: str):
         """
@@ -575,7 +588,8 @@ class YAC:
         """
         @see yac_cget_comp_names
         """
-        nbr_components: cython.int = yac_cget_nbr_comps_instance(self.instance_id)
+        nbr_components: cython.int = yac_cget_nbr_comps_instance(
+                                       self.instance_id)
         ret: cython.pointer[cython.p_const_char] = cython.cast(
             cython.pointer[cython.p_const_char],
             malloc(nbr_components * cython.sizeof(cython.p_const_char)))
@@ -602,11 +616,13 @@ class YAC:
         """
         @see yac_cget_comp_grid_names
         """
-        nbr_grids: cython.int = yac_cget_comp_nbr_grids_instance(self.instance_id, comp_name.encode())
+        nbr_grids: cython.int = yac_cget_comp_nbr_grids_instance(
+                                  self.instance_id, comp_name.encode())
         ret: cython.pointer[cython.p_const_char] = cython.cast(
             cython.pointer[cython.p_const_char],
             malloc(nbr_grids * cython.sizeof(cython.p_const_char)))
-        yac_cget_comp_grid_names_instance(self.instance_id, comp_name.encode(), nbr_grids, ret)
+        yac_cget_comp_grid_names_instance(
+          self.instance_id, comp_name.encode(), nbr_grids, ret)
         grid_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_grids)]
         free(ret)
         return grid_list
@@ -615,14 +631,14 @@ class YAC:
         """
         @see yac_cget_field_names
         """
-        nbr_fields: cython.int = yac_cget_nbr_fields_instance(self.instance_id,
-                                                              comp_name.encode(),
-                                                              grid_name.encode())
+        nbr_fields: cython.int = yac_cget_nbr_fields_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode())
         ret: cython.pointer[cython.p_const_char] = cython.cast(
             cython.pointer[cython.p_const_char],
             malloc(nbr_fields * cython.sizeof(cython.p_const_char)))
-        yac_cget_field_names_instance(self.instance_id, comp_name.encode(),
-                                      grid_name.encode(), nbr_fields, ret)
+        yac_cget_field_names_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode(),
+            nbr_fields, ret)
         field_list = [bytes(ret[i]).decode('UTF-8') for i in range(nbr_fields)]
         free(ret)
         return field_list
@@ -631,60 +647,54 @@ class YAC:
         """
         @see yac_cget_field_is_defined
         """
-        return yac_cget_field_is_defined_instance(self.instance_id,
-                                                  comp_name.encode(),
-                                                  grid_name.encode(),
-                                                  field_name.encode()) != 0
+        return yac_cget_field_is_defined_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode(),
+            field_name.encode()) != 0
 
     def get_field_id(self, comp_name: str, grid_name: str, field_name: str):
         """
         @see yac_cget_field_id
         """
-        return yac_cget_field_id_instance(self.instance_id,
-                                          comp_name.encode(),
-                                          grid_name.encode(),
-                                          field_name.encode())
+        return yac_cget_field_id_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode(),
+            field_name.encode())
 
     def get_field(self, comp_name: str, grid_name: str, field_name: str):
         """
         @see yac_cget_field_id
         """
-        return Field(yac_cget_field_id_instance(self.instance_id,
-                                                comp_name.encode(),
-                                                grid_name.encode(),
-                                                field_name.encode()))
+        field_id = yac_cget_field_id_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode(),
+            field_name.encode())
+        return Field(field_id)
 
     def get_field_timestep(self, comp_name: str, grid_name: str, field_name: str):
         """
         @see yac_cget_field_timestep
         """
-        timestep: cython.p_const_char = yac_cget_field_timestep_instance(self.instance_id,
-                                                                        comp_name.encode(),
-                                                                        grid_name.encode(),
-                                                                        field_name.encode())
+        timestep: cython.p_const_char = yac_cget_field_timestep_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode(),
+            field_name.encode())
         return bytes(timestep).decode('UTF-8') if timestep != cython.NULL else None
 
     def get_field_role(self, comp_name: str, grid_name: str, field_name: str):
         """
         @see yac_cget_field_role
         """
-        return ExchangeType(yac_cget_field_role_instance(self.instance_id,
-                                                         comp_name.encode(),
-                                                         grid_name.encode(),
-                                                         field_name.encode()))
+        role = yac_cget_field_role_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode(),
+            field_name.encode())
+        return ExchangeType(role)
 
     def get_field_source(self, comp_name: str, grid_name: str,
                          field_name: str):
-        src_comp: cython.p_const_char
-        src_grid: cython.p_const_char
-        src_field: cython.p_const_char
-        yac_cget_field_source_instance(self.instance_id,
-                                       comp_name.encode(),
-                                       grid_name.encode(),
-                                       field_name.encode(),
-                                       cython.address(src_comp),
-                                       cython.address(src_grid),
-                                       cython.address(src_field))
+        src_comp = cython.declare(cython.p_const_char)
+        src_grid = cython.declare(cython.p_const_char)
+        src_field = cython.declare(cython.p_const_char)
+        yac_cget_field_source_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode(),
+            field_name.encode(), cython.address(src_comp),
+            cython.address(src_grid), cython.address(src_field))
         return (bytes(src_comp).decode("UTF-8"),
                 bytes(src_grid).decode("UTF-8"),
                 bytes(src_field).decode("UTF-8"))
@@ -707,10 +717,9 @@ class YAC:
         """
         @see yac_cget_field_frac_mask_fallback_value
         """
-        return yac_cget_field_frac_mask_fallback_value_instance(self.instance_id,
-                                                                comp_name.encode(),
-                                                                grid_name.encode(),
-                                                                field_name.encode())
+        return yac_cget_field_frac_mask_fallback_value_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode(),
+            field_name.encode())
 
     def enable_field_frac_mask(self, comp_name: str, grid_name: str, field_name: str,
                                frac_mask_fallback_value: _np.float64):
@@ -718,27 +727,25 @@ class YAC:
         @see yac_cenable_field_frac_mask
         """
         _logger.debug(f"enable_field_frac_mask {(comp_name, grid_name, field_name)})")
-        yac_cenable_field_frac_mask_instance(self.instance_id,
-                                             comp_name.encode(),
-                                             grid_name.encode(),
-                                             field_name.encode(),
-                                             frac_mask_fallback_value)
+        yac_cenable_field_frac_mask_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode(),
+            field_name.encode(), frac_mask_fallback_value)
 
     def def_component_metadata(self, comp_name: str, metadata: bytes):
         """
         @see yac_cdef_component_metadata
         """
         _logger.debug(f"def_component_metadata comp_name={comp_name}")
-        yac_cdef_component_metadata_instance(self.instance_id,
-                                             comp_name.encode(), metadata)
+        yac_cdef_component_metadata_instance(
+            self.instance_id, comp_name.encode(), metadata)
 
     def def_grid_metadata(self, grid_name: str, metadata: bytes):
         """
         @see yac_cdef_grid_metadata
         """
         _logger.debug(f"def_grid_metadata grid_name={grid_name}")
-        yac_cdef_grid_metadata_instance(self.instance_id,
-                                        grid_name.encode(), metadata)
+        yac_cdef_grid_metadata_instance(
+            self.instance_id, grid_name.encode(), metadata)
 
     def def_field_metadata(self, comp_name: str, grid_name: str,
                            field_name: str, metadata: bytes):
@@ -747,34 +754,33 @@ class YAC:
         """
         _logger.debug("def_field_metadata (comp_name, grid_name, field_name)="
                       f"{(comp_name, grid_name, field_name)}")
-        yac_cdef_field_metadata_instance(self.instance_id, comp_name.encode(),
-                                         grid_name.encode(), field_name.encode(),
-                                         metadata)
+        yac_cdef_field_metadata_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode(),
+            field_name.encode(), metadata)
 
     def get_component_metadata(self, comp_name: str):
         """
         @see yac_cget_component_metadata
         """
-        metadata: cython.p_const_char = yac_cget_component_metadata_instance(self.instance_id,
-                                                                            comp_name.encode())
+        metadata: cython.p_const_char = yac_cget_component_metadata_instance(
+            self.instance_id, comp_name.encode())
         return bytes(metadata).decode('UTF-8') if metadata != cython.NULL else None
 
     def get_grid_metadata(self, grid_name: str):
         """
         @see yac_cget_grid_metadata
         """
-        metadata: cython.p_const_char = yac_cget_grid_metadata_instance(self.instance_id,
-                                                                       grid_name.encode())
+        metadata: cython.p_const_char = yac_cget_grid_metadata_instance(
+            self.instance_id, grid_name.encode())
         return bytes(metadata).decode('UTF-8') if metadata != cython.NULL else None
 
     def get_field_metadata(self, comp_name: str, grid_name: str, field_name: str):
         """
         @see yac_cget_field_metadata
         """
-        metadata: cython.p_const_char = yac_cget_field_metadata_instance(self.instance_id,
-                                                                         comp_name.encode(),
-                                                                         grid_name.encode(),
-                                                                         field_name.encode())
+        metadata: cython.p_const_char = yac_cget_field_metadata_instance(
+            self.instance_id, comp_name.encode(), grid_name.encode(),
+            field_name.encode())
         return bytes(metadata).decode('UTF-8') if metadata != cython.NULL else None
 
     def get_comps_comm(self, comp_names):
@@ -782,15 +788,16 @@ class YAC:
         @see yac_cget_comps_comm
         """
         from mpi4py import MPI
-        comm: MPI_Comm
+        comm = cython.declare(MPI_Comm)
         cptr = [c.encode() for c in comp_names]
         comp_names_c_ptr: cython.pointer[cython.p_const_char] = cython.cast(
             cython.pointer[cython.p_const_char],
             malloc(len(comp_names) * cython.sizeof(cython.p_const_char)))
         for i in range(len(comp_names)):
             comp_names_c_ptr[i] = cptr[i]
-        yac_cget_comps_comm_instance(self.instance_id, comp_names_c_ptr,
-                                     len(comp_names), cython.address(comm))
+        yac_cget_comps_comm_instance(
+            self.instance_id, comp_names_c_ptr, len(comp_names),
+            cython.address(comm))
         free(comp_names_c_ptr)
         # convert to mpi4py communicator
         return MPI.Comm.f2py(MPI_Comm_c2f(comm))
@@ -809,40 +816,36 @@ class YAC:
         """
         @see yac_cset_config_output_file_instance
         """
-        yac_cset_config_output_file_instance(self.instance_id,
-                                             filename.encode(),
-                                             fileformat.value,
-                                             sync_location.value,
-                                             1 if include_definitions else 0)
+        yac_cset_config_output_file_instance(
+            self.instance_id, filename.encode(), fileformat.value,
+            sync_location.value, 1 if include_definitions else 0)
 
     def set_grid_output_file(self, gridname: str, filename: str):
         """
         @see yac_cset_grid_output_file_instance
         """
-        yac_cset_grid_output_file_instance(self.instance_id,
-                                           gridname.encode(),
-                                           filename.encode())
+        yac_cset_grid_output_file_instance(
+            self.instance_id, gridname.encode(), filename.encode())
 
     def set_grids_output_file(self, filename: str):
         """
         @see yac_cset_grids_output_file_instance
         """
-        yac_cset_grids_output_file_instance(self.instance_id,
-                                            filename.encode())
+        yac_cset_grids_output_file_instance(self.instance_id, filename.encode())
 
     def set_coordinates_check(self, check_coordinates: bool):
         """
         @see yac_cset_coordinates_check_instance
         """
-        yac_cset_coordinates_check_instance(self.instance_id,
-                                            1 if check_coordinates else 0)
+        yac_cset_coordinates_check_instance(
+            self.instance_id, 1 if check_coordinates else 0)
 
     def set_coordinates_mismatch_is_fatal(self, mismatch_is_fatal: bool):
         """
         @see yac_cset_coordinates_mismatch_is_fatal_instance
         """
-        yac_cset_coordinates_mismatch_is_fatal_instance(self.instance_id,
-                                                        1 if mismatch_is_fatal else 0)
+        yac_cset_coordinates_mismatch_is_fatal_instance(
+            self.instance_id, 1 if mismatch_is_fatal else 0)
 
 
 class Component:
@@ -858,7 +861,7 @@ class Component:
         @see yac_cget_comp_comm (`MPI.Comm`, read-only)
         """
         from mpi4py import MPI
-        comm: MPI_Comm
+        comm = cython.declare(MPI_Comm)
         yac_cget_comp_comm(self.comp_id, cython.address(comm))
         # convert to mpi4py communicator
         return MPI.Comm.f2py(MPI_Comm_c2f(comm))
@@ -868,7 +871,7 @@ class Component:
         """
         number of processes in this component
         """
-        size: cython.int
+        size = cython.declare(cython.int)
         yac_cget_comp_size_c2py(self.comp_id, cython.address(size))
         return size
 
@@ -877,7 +880,7 @@ class Component:
         """
         process index in the component
         """
-        rank: cython.int
+        rank = cython.declare(cython.int)
         yac_cget_comp_rank_c2py(self.comp_id, cython.address(rank))
         return rank
 
@@ -931,8 +934,9 @@ class Grid:
                 global_index_arr, dtype=_np.int32)
             _logger.debug(f"set_global_index grid_id={self.grid_id} (yac_int: 32-bit)")
             yac_cset_global_index_yac_int(
-                cython.cast(cython.pointer[yac_int],
-                            cython.address(global_index_view32[0])),
+                cython.cast(
+                    cython.pointer[yac_int],
+                    cython.address(global_index_view32[0])),
                 location.value, self.grid_id)
         elif yac_int_size == 8:
             # yac_int is 64-bit
@@ -940,8 +944,9 @@ class Grid:
                 global_index_arr, dtype=_np.int64)
             _logger.debug(f"set_global_index grid_id={self.grid_id} (yac_int: 64-bit)")
             yac_cset_global_index_yac_int(
-                cython.cast(cython.pointer[yac_int],
-                            cython.address(global_index_view64[0])),
+                cython.cast(
+                    cython.pointer[yac_int],
+                    cython.address(global_index_view64[0])),
                 location.value, self.grid_id)
         else:
             raise RuntimeError(f"Unsupported yac_int size: {yac_int_size} bytes")
@@ -952,9 +957,9 @@ class Grid:
         """
         @see yac_cget_points_id
         """
-        return Points(yac_cget_points_id(self.grid_id,
-                                         location.value,
-                                         point_name.encode()))
+        points_id = yac_cget_points_id(
+            self.grid_id, location.value, point_name.encode())
+        return Points(points_id)
 
     def get_mask(self,
                  location: Location,
@@ -962,9 +967,9 @@ class Grid:
         """
         @see yac_cget_mask_id
         """
-        return Mask(yac_cget_mask_id(self.grid_id,
-                                     location.value,
-                                     mask_name.encode()))
+        mask_id = yac_cget_mask_id(
+            self.grid_id, location.value, mask_name.encode())
+        return Mask(mask_id)
 
     @property
     def nbr_cells(self):
@@ -995,24 +1000,22 @@ class Grid:
         assert(len_is_core == yac_cget_grid_size(location.value, self.grid_id))
         np_mask: cython.const[cython.int][::1] = _np.ascontiguousarray(is_core, dtype=_np.intc)
         _logger.debug(f"set_core_mask grid_id={self.grid_id}")
-        yac_cset_core_mask(cython.address(np_mask[0]), location.value, self.grid_id)
+        yac_cset_core_mask(
+          cython.address(np_mask[0]), location.value, self.grid_id)
 
     def def_mask(self, location: Location,
                  is_valid, name=None):
         len_is_valid: cython.int = len(is_valid)
         np_mask: cython.const[cython.int][::1] = _np.ascontiguousarray(is_valid, dtype=_np.int32)
-        mask_id: cython.int
+        mask_id = cython.declare(cython.int)
         c_name: cython.p_char = cython.NULL
         if name is not None:
             name_enc = name.encode()
             c_name = name_enc
         _logger.debug(f"def_mask_named grid_id={self.grid_id}, name={name}")
-        yac_cdef_mask_named(self.grid_id,
-                            len_is_valid,
-                            location.value,
-                            cython.address(np_mask[0]),
-                            c_name,
-                            cython.address(mask_id))
+        yac_cdef_mask_named(
+            self.grid_id, len_is_valid, location.value,
+            cython.address(np_mask[0]), c_name, cython.address(mask_id))
         return Mask(mask_id)
 
     def compute_grid_cell_areas(self, cell_areas=None):
@@ -1022,7 +1025,8 @@ class Grid:
         if cell_areas is None:
             cell_areas = _np.empty(self.nbr_cells)
         np_cell_areas: cython.double[::1] = _np.ascontiguousarray(cell_areas, dtype=_np.double)
-        yac_ccompute_grid_cell_areas(self.grid_id, cython.address(np_cell_areas[0]))
+        yac_ccompute_grid_cell_areas(
+          self.grid_id, cython.address(np_cell_areas[0]))
         return cell_areas
 
 
@@ -1048,8 +1052,7 @@ class Points:
         assert len_is_valid == self.size
         np_mask: cython.const[cython.int][::1] = _np.ascontiguousarray(is_valid, dtype=_np.intc)
         _logger.debug(f"set_mask points_id={self.points_id}")
-        yac_cset_mask(cython.address(np_mask[0]),
-                      self.points_id)
+        yac_cset_mask(cython.address(np_mask[0]), self.points_id)
 
 
 class Reg2dGrid(Grid):
@@ -1061,7 +1064,7 @@ class Reg2dGrid(Grid):
         """
         @see yac_cdef_grid_reg2d
         """
-        grid_id: cython.int
+        grid_id = cython.declare(cython.int)
         x: cython.const[cython.double][::1] = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         y: cython.const[cython.double][::1] = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         cyclic_view: cython.int[2] = cyclic
@@ -1069,19 +1072,19 @@ class Reg2dGrid(Grid):
         self.north_pole = north_pole
         if north_pole is None:
             _logger.debug(f"def_grid_reg2d grid_name={grid_name}")
-            yac_cdef_grid_reg2d(grid_name.encode(), [len(x), len(y)],
-                                cyclic_view,
-                                cython.cast(cython.p_double, cython.address(x[0])),
-                                cython.cast(cython.p_double, cython.address(y[0])),
-                                cython.address(grid_id))
+            yac_cdef_grid_reg2d(
+                grid_name.encode(), [len(x), len(y)], cyclic_view,
+                cython.cast(cython.p_double, cython.address(x[0])),
+                cython.cast(cython.p_double, cython.address(y[0])),
+                cython.address(grid_id))
         else:
             n_p = _np.ascontiguousarray(north_pole, dtype=_np.double)
             _logger.debug(f"def_grid_reg2d_rot grid_name={grid_name}")
-            yac_cdef_grid_reg2d_rot(grid_name.encode(), [len(x), len(y)],
-                                    cyclic_view,
-                                    cython.cast(cython.p_double, cython.address(x[0])),
-                                    cython.cast(cython.p_double, cython.address(y[0])),
-                                    n_p[0], n_p[1], cython.address(grid_id))
+            yac_cdef_grid_reg2d_rot(
+                grid_name.encode(), [len(x), len(y)], cyclic_view,
+                cython.cast(cython.p_double, cython.address(x[0])),
+                cython.cast(cython.p_double, cython.address(y[0])), n_p[0],
+                n_p[1], cython.address(grid_id))
         super().__init__(grid_id)
 
     def def_points(self, location: Location,
@@ -1089,7 +1092,7 @@ class Reg2dGrid(Grid):
         """
         @see yac_cdef_points_reg2d_named
         """
-        points_id: cython.int
+        points_id = cython.declare(cython.int)
         x: cython.const[cython.double][::1] = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         y: cython.const[cython.double][::1] = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         n_p: cython.const[cython.double][::1]
@@ -1099,18 +1102,17 @@ class Reg2dGrid(Grid):
             c_name = name_enc
         if self.north_pole is None:
             _logger.debug(f"def_points_reg2d_named grid_id={self.grid_id}, name={name}")
-            yac_cdef_points_reg2d_named(self.grid_id, [len(x), len(y)],
-                                        location.value,
-                                        cython.address(x[0]), cython.address(y[0]),
-                                        c_name, cython.address(points_id))
+            yac_cdef_points_reg2d_named(
+                self.grid_id, [len(x), len(y)], location.value,
+                cython.address(x[0]), cython.address(y[0]), c_name,
+                cython.address(points_id))
         else:
             n_p = _np.ascontiguousarray(self.north_pole, dtype=_np.double)
             _logger.debug(f"def_points_reg2d_rot_named grid_id={self.grid_id}, name={name}")
-            yac_cdef_points_reg2d_rot_named(self.grid_id, [len(x), len(y)],
-                                            location.value,
-                                            cython.address(x[0]), cython.address(y[0]),
-                                            n_p[0], n_p[1], c_name,
-                                            cython.address(points_id))
+            yac_cdef_points_reg2d_rot_named(
+                self.grid_id, [len(x), len(y)], location.value,
+                cython.address(x[0]), cython.address(y[0]), n_p[0], n_p[1],
+                c_name, cython.address(points_id))
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
@@ -1120,7 +1122,7 @@ class Reg2dGrid(Grid):
         @see yac_cdef_points_unstruct_named
         """
         assert len(x_vertices) == len(y_vertices)
-        points_id: cython.int
+        points_id = cython.declare(cython.int)
         x: cython.const[cython.double][::1] = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         y: cython.const[cython.double][::1] = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         c_name: cython.p_char = cython.NULL
@@ -1128,10 +1130,9 @@ class Reg2dGrid(Grid):
             name_enc = name.encode()
             c_name = name_enc
         _logger.debug(f"def_points_unstruct_named grid_id={self.grid_id}, name={name}")
-        yac_cdef_points_unstruct_named(self.grid_id, len(x),
-                                       location.value,
-                                       cython.address(x[0]), cython.address(y[0]),
-                                       c_name, cython.address(points_id))
+        yac_cdef_points_unstruct_named(
+            self.grid_id, len(x), location.value, cython.address(x[0]),
+            cython.address(y[0]), c_name, cython.address(points_id))
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
@@ -1145,17 +1146,17 @@ class Curve2dGrid(Grid):
         """
         @see yac_cdef_grid_curve2d
         """
-        grid_id: cython.int
+        grid_id = cython.declare(cython.int)
         x: cython.const[cython.double][::1] = _np.ascontiguousarray(x_vertices.flatten(), dtype=_np.double)
         y: cython.const[cython.double][::1] = _np.ascontiguousarray(y_vertices.flatten(), dtype=_np.double)
         cyclic_view: cython.int[2] = cyclic
         _logger.debug(f"def_grid_curve2d grid_name={grid_name}")
-        yac_cdef_grid_curve2d(grid_name.encode(),
-                              [_np.shape(x_vertices)[1], _np.shape(y_vertices)[0]],
-                              cyclic_view,
-                              cython.cast(cython.p_double, cython.address(x[0])),
-                              cython.cast(cython.p_double, cython.address(y[0])),
-                              cython.address(grid_id))
+        yac_cdef_grid_curve2d(
+            grid_name.encode(),
+            [_np.shape(x_vertices)[1], _np.shape(y_vertices)[0]], cyclic_view,
+            cython.cast(cython.p_double, cython.address(x[0])),
+            cython.cast(cython.p_double, cython.address(y[0])),
+            cython.address(grid_id))
         super().__init__(grid_id)
 
     def def_points(self, location: Location,
@@ -1164,7 +1165,7 @@ class Curve2dGrid(Grid):
         @see yac_cdef_points_curve2d_named
         """
         assert x_vertices.shape == y_vertices.shape
-        points_id: cython.int
+        points_id = cython.declare(cython.int)
         x: cython.const[cython.double][::1] = _np.ascontiguousarray(x_vertices.flatten(), dtype=_np.double)
         y: cython.const[cython.double][::1] = _np.ascontiguousarray(y_vertices.flatten(), dtype=_np.double)
         c_name: cython.p_char = cython.NULL
@@ -1186,7 +1187,7 @@ class Curve2dGrid(Grid):
         @see yac_cdef_points_unstruct_named
         """
         assert len(x_vertices) == len(y_vertices)
-        points_id: cython.int
+        points_id = cython.declare(cython.int)
         x: cython.const[cython.double][::1] = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         y: cython.const[cython.double][::1] = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         c_name: cython.p_char = cython.NULL
@@ -1194,10 +1195,9 @@ class Curve2dGrid(Grid):
             name_enc = name.encode()
             c_name = name_enc
         _logger.debug(f"def_points_unstruct_named grid_id={self.grid_id}, name={name}")
-        yac_cdef_points_unstruct_named(self.grid_id, len(x),
-                                       location.value,
-                                       cython.address(x[0]), cython.address(y[0]),
-                                       c_name, cython.address(points_id))
+        yac_cdef_points_unstruct_named(
+            self.grid_id, len(x), location.value, cython.address(x[0]),
+            cython.address(y[0]), c_name, cython.address(points_id))
         _logger.debug(f"points_id={points_id}")
         return Points(points_id)
 
@@ -1211,7 +1211,7 @@ class _UnstructuredGridBase(Grid):
         """
         @see yac_cdef_points_unstruct_named
         """
-        points_id: cython.int
+        points_id = cython.declare(cython.int)
         x_points_view: cython.const[cython.double][::1] = _np.ascontiguousarray(x_points, dtype=_np.double)
         y_points_view: cython.const[cython.double][::1] = _np.ascontiguousarray(y_points, dtype=_np.double)
         c_name: cython.p_char = cython.NULL
@@ -1236,7 +1236,7 @@ class UnstructuredGrid(_UnstructuredGridBase):
         """
         @see yac_cdef_grid_unstruct and @see yac_cdef_grid_unstruct_ll
         """
-        grid_id: cython.int
+        grid_id = cython.declare(cython.int)
         num_vertices_per_cell_view: cython.const[cython.int][::1] = _np.ascontiguousarray(num_vertices_per_cell, dtype=_np.intc)
         x_vertices_view: cython.const[cython.double][::1] = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         y_vertices_view: cython.const[cython.double][::1] = _np.ascontiguousarray(y_vertices, dtype=_np.double)
@@ -1245,22 +1245,24 @@ class UnstructuredGrid(_UnstructuredGridBase):
             "UnstrucuredGrid needs at least one cell. Use CloudGrid if you dont need to define cells."
         if not use_ll_edges:
             _logger.debug(f"def_grid_unstruct grid_name={grid_name}")
-            yac_cdef_grid_unstruct(grid_name.encode(), len(x_vertices_view),
-                                   len(num_vertices_per_cell_view),
-                                   cython.cast(cython.p_int, cython.address(num_vertices_per_cell_view[0])),
-                                   cython.cast(cython.p_double, cython.address(x_vertices_view[0])),
-                                   cython.cast(cython.p_double, cython.address(y_vertices_view[0])),
-                                   cython.cast(cython.p_int, cython.address(cell_to_vertex_view[0])),
-                                   cython.address(grid_id))
+            yac_cdef_grid_unstruct(
+                grid_name.encode(), len(x_vertices_view),
+                len(num_vertices_per_cell_view),
+                cython.cast(cython.p_int, cython.address(num_vertices_per_cell_view[0])),
+                cython.cast(cython.p_double, cython.address(x_vertices_view[0])),
+                cython.cast(cython.p_double, cython.address(y_vertices_view[0])),
+                cython.cast(cython.p_int, cython.address(cell_to_vertex_view[0])),
+                cython.address(grid_id))
         else:
             _logger.debug(f"def_grid_unstruct_ll grid_name={grid_name}")
-            yac_cdef_grid_unstruct_ll(grid_name.encode(), len(x_vertices_view),
-                                      len(num_vertices_per_cell_view),
-                                      cython.cast(cython.p_int, cython.address(num_vertices_per_cell_view[0])),
-                                      cython.cast(cython.p_double, cython.address(x_vertices_view[0])),
-                                      cython.cast(cython.p_double, cython.address(y_vertices_view[0])),
-                                      cython.cast(cython.p_int, cython.address(cell_to_vertex_view[0])),
-                                      cython.address(grid_id))
+            yac_cdef_grid_unstruct_ll(
+                grid_name.encode(), len(x_vertices_view),
+                len(num_vertices_per_cell_view),
+                cython.cast(cython.p_int, cython.address(num_vertices_per_cell_view[0])),
+                cython.cast(cython.p_double, cython.address(x_vertices_view[0])),
+                cython.cast(cython.p_double, cython.address(y_vertices_view[0])),
+                cython.cast(cython.p_int, cython.address(cell_to_vertex_view[0])),
+                cython.address(grid_id))
         super().__init__(grid_id)
 
 
@@ -1269,15 +1271,15 @@ class CloudGrid(_UnstructuredGridBase):
     @see yac_cdef_grid_cloud
     """
     def __init__(self, grid_name: str, x_vertices, y_vertices):
-        grid_id: cython.int
+        grid_id = cython.declare(cython.int)
         x_vertices_view: cython.const[cython.double][::1] = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         y_vertices_view: cython.const[cython.double][::1] = _np.ascontiguousarray(y_vertices, dtype=_np.double)
         _logger.debug(f"def_grid_cloud grid_name={grid_name}")
-        yac_cdef_grid_cloud(grid_name.encode(),
-                            len(x_vertices_view),
-                            cython.cast(cython.p_double, cython.address(x_vertices_view[0])),
-                            cython.cast(cython.p_double, cython.address(y_vertices_view[0])),
-                            cython.address(grid_id))
+        yac_cdef_grid_cloud(
+            grid_name.encode(), len(x_vertices_view),
+            cython.cast(cython.p_double, cython.address(x_vertices_view[0])),
+            cython.cast(cython.p_double, cython.address(y_vertices_view[0])),
+            cython.address(grid_id))
         super().__init__(grid_id)
 
     def def_points(self, x_points, y_points, name=None):
@@ -1288,7 +1290,7 @@ class UnstructuredGridEdge(_UnstructuredGridBase):
     def __init__(self, grid_name: str, num_edges_per_cell,
                  x_vertices, y_vertices, cell_to_edge, edge_to_vertex,
                  use_ll_edges=False):
-        grid_id: cython.int
+        grid_id = cython.declare(cython.int)
         num_edges_per_cell_view: cython.const[cython.int][::1] = _np.ascontiguousarray(num_edges_per_cell, dtype=_np.intc)
         x_vertices_view: cython.const[cython.double][::1] = _np.ascontiguousarray(x_vertices, dtype=_np.double)
         y_vertices_view: cython.const[cython.double][::1] = _np.ascontiguousarray(y_vertices, dtype=_np.double)
@@ -1300,26 +1302,26 @@ class UnstructuredGridEdge(_UnstructuredGridBase):
             "UnstrucuredGridEdge needs at least one cell. Use CloudGrid if you dont need to define cells."
         if not use_ll_edges:
             _logger.debug(f"def_grid_unstruct_edge grid_name={grid_name}")
-            yac_cdef_grid_unstruct_edge(grid_name.encode(), len(x_vertices_view),
-                                        len(num_edges_per_cell_view),
-                                        edge_to_vertex_view.shape[0],
-                                        cython.cast(cython.p_int, cython.address(num_edges_per_cell_view[0])),
-                                        cython.cast(cython.p_double, cython.address(x_vertices_view[0])),
-                                        cython.cast(cython.p_double, cython.address(y_vertices_view[0])),
-                                        cython.cast(cython.p_int, cython.address(cell_to_edge_view[0])),
-                                        cython.cast(cython.p_int, cython.address(edge_to_vertex_view[0, 0])),
-                                        cython.address(grid_id))
+            yac_cdef_grid_unstruct_edge(
+                grid_name.encode(), len(x_vertices_view),
+                len(num_edges_per_cell_view), edge_to_vertex_view.shape[0],
+                cython.cast(cython.p_int, cython.address(num_edges_per_cell_view[0])),
+                cython.cast(cython.p_double, cython.address(x_vertices_view[0])),
+                cython.cast(cython.p_double, cython.address(y_vertices_view[0])),
+                cython.cast(cython.p_int, cython.address(cell_to_edge_view[0])),
+                cython.cast(cython.p_int, cython.address(edge_to_vertex_view[0, 0])),
+                cython.address(grid_id))
         else:
             _logger.debug(f"def_grid_unstruct_edge_ll grid_name={grid_name}")
-            yac_cdef_grid_unstruct_edge_ll(grid_name.encode(), len(x_vertices_view),
-                                           len(num_edges_per_cell_view),
-                                           edge_to_vertex_view.shape[0],
-                                           cython.cast(cython.p_int, cython.address(num_edges_per_cell_view[0])),
-                                           cython.cast(cython.p_double, cython.address(x_vertices_view[0])),
-                                           cython.cast(cython.p_double, cython.address(y_vertices_view[0])),
-                                           cython.cast(cython.p_int, cython.address(cell_to_edge_view[0])),
-                                           cython.cast(cython.p_int, cython.address(edge_to_vertex_view[0, 0])),
-                                           cython.address(grid_id))
+            yac_cdef_grid_unstruct_edge_ll(
+                grid_name.encode(), len(x_vertices_view),
+                len(num_edges_per_cell_view), edge_to_vertex_view.shape[0],
+                cython.cast(cython.p_int, cython.address(num_edges_per_cell_view[0])),
+                cython.cast(cython.p_double, cython.address(x_vertices_view[0])),
+                cython.cast(cython.p_double, cython.address(y_vertices_view[0])),
+                cython.cast(cython.p_int, cython.address(cell_to_edge_view[0])),
+                cython.cast(cython.p_int, cython.address(edge_to_vertex_view[0, 0])),
+                cython.address(grid_id))
         super().__init__(grid_id)
 
 
@@ -1338,7 +1340,7 @@ class Field:
         @see yac_cdef_field
         """
         from collections.abc import Iterable
-        field_id: cython.int
+        field_id = cython.declare(cython.int)
         if not isinstance(points, Iterable):
             points = [points]
         point_ids_array: cython.const[cython.int][:] = _np.array([p.points_id for p in points], dtype=_np.intc)
@@ -1346,21 +1348,22 @@ class Field:
         mask_ids_array: cython.const[cython.int][:]
         if masks is None:
             _logger.debug(f"def_field field_name={field_name}, comp_id={comp.comp_id}, point_ids={[p.points_id for p in points]}")
-            yac_cdef_field(field_name.encode(), comp.comp_id,
-                           cython.address(point_ids_array[0]), len(point_ids_array),
-                           collection_size, timestep.encode(), TimeUnit(timeunit).value,
-                           cython.address(field_id))
+            yac_cdef_field(
+                field_name.encode(), comp.comp_id,
+                cython.address(point_ids_array[0]), len(point_ids_array),
+                collection_size, timestep.encode(), TimeUnit(timeunit).value,
+                cython.address(field_id))
         else:
             if not isinstance(masks, Iterable):
                 masks = [masks]
             mask_ids_array = _np.array([m.mask_id for m in masks], dtype=_np.intc)
             _logger.debug(f"def_field_mask field_name={field_name}, comp_id={comp.comp_id}, point_ids={[p.points_id for p in points]}")
-            yac_cdef_field_mask(field_name.encode(), comp.comp_id,
-                                cython.address(point_ids_array[0]),
-                                cython.address(mask_ids_array[0]),
-                                len(point_ids_array),
-                                collection_size, timestep.encode(), TimeUnit(timeunit).value,
-                                cython.address(field_id))
+            yac_cdef_field_mask(
+                field_name.encode(), comp.comp_id,
+                cython.address(point_ids_array[0]),
+                cython.address(mask_ids_array[0]), len(point_ids_array),
+                collection_size, timestep.encode(), TimeUnit(timeunit).value,
+                cython.address(field_id))
         _logger.debug(f"field_id={field_id}")
         return Field(field_id, size)
 
@@ -1369,7 +1372,7 @@ class Field:
         @see yac_ctest
 
         """
-        flag: cython.int
+        flag = cython.declare(cython.int)
         _logger.debug(f"test field_id={self.field_id}")
         yac_ctest(self.field_id, cython.address(flag))
         _logger.debug(f"flag={flag}")
@@ -1406,8 +1409,8 @@ class Field:
                 (i.e. `action` is `Action.NONE` or `Action.OUT_OF_BOUND`),
                 `update` is called instead and `data` is `None`.
         """
-        info: cython.int
-        ierror: cython.int
+        info = cython.declare(cython.int)
+        ierror = cython.declare(cython.int)
         action = self.action
         if action in (Action.NONE, Action.OUT_OF_BOUND):
             self.update()
@@ -1422,15 +1425,15 @@ class Field:
         collection_size: cython.int = self.collection_size
         if asyn:
             _logger.debug(f"get_async_ field_id={self.field_id}")
-            yac_cget_async_(field_id, collection_size,
-                            cython.address(buf_view[0, 0]),
-                            cython.address(info), cython.address(ierror))
+            yac_cget_async_(
+                field_id, collection_size, cython.address(buf_view[0, 0]),
+                cython.address(info), cython.address(ierror))
         else:
             _logger.debug(f"get_ field_id={self.field_id}")
             with cython.nogil:
-                yac_cget_(field_id, collection_size,
-                          cython.address(buf_view[0, 0]),
-                          cython.address(info), cython.address(ierror))
+                yac_cget_(
+                    field_id, collection_size, cython.address(buf_view[0, 0]),
+                    cython.address(info), cython.address(ierror))
         if ierror != 0:
             raise RuntimeError("yac_cget returned error number " + str(ierror))
         _logger.debug(f"info={info}")
@@ -1463,8 +1466,8 @@ class Field:
                 `Action.OUT_OF_BOUND`), `update` is called instead and
                 `data` and `frac_mask` are `None`.
         """
-        info: cython.int
-        ierror: cython.int
+        info = cython.declare(cython.int)
+        ierror = cython.declare(cython.int)
         action = self.action
         if action in (Action.NONE, Action.OUT_OF_BOUND):
             self.update()
@@ -1483,29 +1486,31 @@ class Field:
         if asyn:
             if frac_mask is not None:
                 _logger.debug(f"get_raw_frac_async_ field_id={self.field_id}")
-                yac_cget_raw_frac_async_(field_id, collection_size,
-                                         cython.address(buf_view[0, 0]),
-                                         cython.address(frac_mask_view[0, 0]),
-                                         cython.address(info), cython.address(ierror))
+                yac_cget_raw_frac_async_(
+                    field_id, collection_size, cython.address(buf_view[0, 0]),
+                    cython.address(frac_mask_view[0, 0]), cython.address(info),
+                    cython.address(ierror))
             else:
                 _logger.debug(f"get_raw_async_ field_id={self.field_id}")
-                yac_cget_raw_async_(field_id, collection_size,
-                                    cython.address(buf_view[0, 0]),
-                                    cython.address(info), cython.address(ierror))
+                yac_cget_raw_async_(
+                    field_id, collection_size, cython.address(buf_view[0, 0]),
+                    cython.address(info), cython.address(ierror))
         else:
             if frac_mask is not None:
                 _logger.debug(f"get_raw_frac_ field_id={self.field_id}")
                 with cython.nogil:
-                    yac_cget_raw_frac_(field_id, collection_size,
-                                       cython.address(buf_view[0, 0]),
-                                       cython.address(frac_mask_view[0, 0]),
-                                       cython.address(info), cython.address(ierror))
+                    yac_cget_raw_frac_(
+                        field_id, collection_size,
+                        cython.address(buf_view[0, 0]),
+                        cython.address(frac_mask_view[0, 0]),
+                        cython.address(info), cython.address(ierror))
             else:
                 _logger.debug(f"get_raw_ field_id={self.field_id}")
                 with cython.nogil:
-                    yac_cget_raw_(field_id, collection_size,
-                                  cython.address(buf_view[0, 0]),
-                                  cython.address(info), cython.address(ierror))
+                    yac_cget_raw_(
+                        field_id, collection_size,
+                        cython.address(buf_view[0, 0]), cython.address(info),
+                        cython.address(ierror))
         if ierror != 0:
             raise RuntimeError("yac_cget returned error number " + str(ierror))
         _logger.debug(f"info={info}")
@@ -1516,8 +1521,8 @@ class Field:
         """
         @see yac_cput_
         """
-        info: cython.int
-        ierror: cython.int
+        info = cython.declare(cython.int)
+        ierror = cython.declare(cython.int)
         buf_view: cython.const[cython.double][:, :, ::1] = _np.ascontiguousarray(buf.reshape(-1, self.collection_size, self.size), dtype=_np.double)
         frac_mask_view: cython.const[cython.double][:, :, ::1]
         field_id: cython.int = self.field_id
@@ -1527,16 +1532,18 @@ class Field:
                 frac_mask.reshape(-1, self.collection_size, self.size), dtype=_np.double)
             _logger.debug(f"put_frac_ field_id={self.field_id}")
             with cython.nogil:
-                yac_cput_frac_(field_id, collection_size,
-                               cython.cast(cython.p_double, cython.address(buf_view[0, 0, 0])),
-                               cython.cast(cython.p_double, cython.address(frac_mask_view[0, 0, 0])),
-                               cython.address(info), cython.address(ierror))
+                yac_cput_frac_(
+                    field_id, collection_size,
+                    cython.cast(cython.p_double, cython.address(buf_view[0, 0, 0])),
+                    cython.cast(cython.p_double, cython.address(frac_mask_view[0, 0, 0])),
+                    cython.address(info), cython.address(ierror))
         else:
             _logger.debug(f"put_ field_id={self.field_id}")
             with cython.nogil:
-                yac_cput_(field_id, collection_size,
-                          cython.cast(cython.p_double, cython.address(buf_view[0, 0, 0])),
-                          cython.address(info), cython.address(ierror))
+                yac_cput_(
+                    field_id, collection_size,
+                    cython.cast(cython.p_double, cython.address(buf_view[0, 0, 0])),
+                    cython.address(info), cython.address(ierror))
         if ierror != 0:
             raise RuntimeError("yac_cput returned error number " + str(ierror))
         _logger.debug(f"info={info}")
@@ -1572,9 +1579,9 @@ class Field:
         """
         assert send_field.collection_size == recv_field.collection_size, "exchange can only be used with fields of the same collection_size"
         collection_size: cython.int = send_field.collection_size
-        send_info: cython.int
-        recv_info: cython.int
-        ierror: cython.int
+        send_info = cython.declare(cython.int)
+        recv_info = cython.declare(cython.int)
+        ierror = cython.declare(cython.int)
         recv_action = recv_field.action
         if recv_action in (Action.NONE, Action.OUT_OF_BOUND):
             recv_field.update()
@@ -1591,22 +1598,24 @@ class Field:
         if send_frac_mask is None:
             _logger.debug(f"exchange_ with send_field.field_id={send_field.field_id} and recv_field.field_id={recv_field.field_id}")
             with cython.nogil:
-                yac_cexchange_(send_field_id, recv_field_id, collection_size,
-                               cython.cast(cython.p_double, cython.address(send_buf_view[0, 0, 0])),
-                               cython.cast(cython.p_double, cython.address(recv_buf_view[0, 0])),
-                               cython.address(send_info), cython.address(recv_info),
-                               cython.address(ierror))
+                yac_cexchange_(
+                    send_field_id, recv_field_id, collection_size,
+                    cython.cast(cython.p_double, cython.address(send_buf_view[0, 0, 0])),
+                    cython.cast(cython.p_double, cython.address(recv_buf_view[0, 0])),
+                    cython.address(send_info), cython.address(recv_info),
+                    cython.address(ierror))
         else:
             _logger.debug(f"exchange_frac_ with send_field.field_id={send_field.field_id} and recv_field.field_id={recv_field.field_id}")
             frac_mask_view = _np.ascontiguousarray(
                 send_frac_mask.reshape(-1, collection_size, send_field.size), dtype=_np.double)
             with cython.nogil:
-                yac_cexchange_frac_(send_field_id, recv_field_id, collection_size,
-                                    cython.cast(cython.p_double, cython.address(send_buf_view[0, 0, 0])),
-                                    cython.cast(cython.p_double, cython.address(frac_mask_view[0, 0, 0])),
-                                    cython.cast(cython.p_double, cython.address(recv_buf_view[0, 0])),
-                                    cython.address(send_info), cython.address(recv_info),
-                                    cython.address(ierror))
+                yac_cexchange_frac_(
+                    send_field_id, recv_field_id, collection_size,
+                    cython.cast(cython.p_double, cython.address(send_buf_view[0, 0, 0])),
+                    cython.cast(cython.p_double, cython.address(frac_mask_view[0, 0, 0])),
+                    cython.cast(cython.p_double, cython.address(recv_buf_view[0, 0])),
+                    cython.address(send_info), cython.address(recv_info),
+                    cython.address(ierror))
         if ierror != 0:
             raise RuntimeError("yac_cexchange_frac_ returned error number " + str(ierror))
 
@@ -1617,7 +1626,8 @@ class Field:
         """
         @see yac_cget_field_name_from_field_id
         """
-        field_name: cython.p_const_char = yac_cget_field_name_from_field_id(self.field_id)
+        field_name: cython.p_const_char = yac_cget_field_name_from_field_id(
+                                            self.field_id)
         return bytes(field_name).decode('UTF-8')
 
     @property
@@ -1625,7 +1635,8 @@ class Field:
         """
         @see yac_cget_grid_name_from_field_id
         """
-        grid_name: cython.p_const_char = yac_cget_grid_name_from_field_id(self.field_id)
+        grid_name: cython.p_const_char = yac_cget_grid_name_from_field_id(
+                                           self.field_id)
         return bytes(grid_name).decode('UTF-8')
 
     @property
@@ -1633,7 +1644,8 @@ class Field:
         """
         @see yac_cget_component_name_from_field_id
         """
-        component_name: cython.p_const_char = yac_cget_component_name_from_field_id(self.field_id)
+        component_name: cython.p_const_char = yac_cget_component_name_from_field_id(
+                                                self.field_id)
         return bytes(component_name).decode('UTF-8')
 
     @property
@@ -1648,7 +1660,8 @@ class Field:
         """
         @see yac_cget_timestep_from_field_id
         """
-        timestep: cython.p_const_char = yac_cget_timestep_from_field_id(self.field_id)
+        timestep: cython.p_const_char = yac_cget_timestep_from_field_id(
+                                          self.field_id)
         return bytes(timestep).decode('UTF-8') if timestep != cython.NULL else None
 
     @property
@@ -1689,7 +1702,7 @@ class Field:
         `Action.OUT_OF_BOUND`, `get`/`get_raw` will return `None` instead of
         data and `update` can be called instead.
         """
-        action: cython.int
+        action = cython.declare(cython.int)
         yac_cget_action(self.field_id, cython.address(action))
         return Action(action)
 
@@ -1699,37 +1712,31 @@ class Field:
 
         Returns a dictionary with the corresponding values
         """
-        frac_mask_fallback_value: cython.double
-        scaling_factor: cython.double
-        scaling_summand: cython.double
-        num_fixed_values: cython.size_t
-        fixed_values: cython.p_double
-        num_tgt_per_fixed_value: cython.p_size_t
-        tgt_idx_fixed: cython.p_size_t
-        num_wgt_tgt: cython.size_t
-        wgt_tgt_idx: cython.p_size_t
-        num_src_per_tgt: cython.p_size_t
-        weights: cython.p_double
-        src_field_idx: cython.p_size_t
-        src_idx: cython.p_size_t
-        num_src_fields: cython.size_t
-        src_field_buffer_sizes: cython.p_size_t
-        yac_cget_raw_interp_weights_data(self.field_id,
-                                         cython.address(frac_mask_fallback_value),
-                                         cython.address(scaling_factor),
-                                         cython.address(scaling_summand),
-                                         cython.address(num_fixed_values),
-                                         cython.address(fixed_values),
-                                         cython.address(num_tgt_per_fixed_value),
-                                         cython.address(tgt_idx_fixed),
-                                         cython.address(num_wgt_tgt),
-                                         cython.address(wgt_tgt_idx),
-                                         cython.address(num_src_per_tgt),
-                                         cython.address(weights),
-                                         cython.address(src_field_idx),
-                                         cython.address(src_idx),
-                                         cython.address(num_src_fields),
-                                         cython.address(src_field_buffer_sizes))
+        frac_mask_fallback_value = cython.declare(cython.double)
+        scaling_factor = cython.declare(cython.double)
+        scaling_summand = cython.declare(cython.double)
+        num_fixed_values = cython.declare(cython.size_t)
+        fixed_values = cython.declare(cython.p_double)
+        num_tgt_per_fixed_value = cython.declare(cython.p_size_t)
+        tgt_idx_fixed = cython.declare(cython.p_size_t)
+        num_wgt_tgt = cython.declare(cython.size_t)
+        wgt_tgt_idx = cython.declare(cython.p_size_t)
+        num_src_per_tgt = cython.declare(cython.p_size_t)
+        weights = cython.declare(cython.p_double)
+        src_field_idx = cython.declare(cython.p_size_t)
+        src_idx = cython.declare(cython.p_size_t)
+        num_src_fields = cython.declare(cython.size_t)
+        src_field_buffer_sizes = cython.declare(cython.p_size_t)
+        yac_cget_raw_interp_weights_data(
+            self.field_id, cython.address(frac_mask_fallback_value),
+            cython.address(scaling_factor), cython.address(scaling_summand),
+            cython.address(num_fixed_values), cython.address(fixed_values),
+            cython.address(num_tgt_per_fixed_value),
+            cython.address(tgt_idx_fixed), cython.address(num_wgt_tgt),
+            cython.address(wgt_tgt_idx), cython.address(num_src_per_tgt),
+            cython.address(weights), cython.address(src_field_idx),
+            cython.address(src_idx), cython.address(num_src_fields),
+            cython.address(src_field_buffer_sizes))
 
         result = RawInterpWeights(
             frac_mask_fallback_value=frac_mask_fallback_value,
@@ -1781,33 +1788,28 @@ class Field:
 
         Returns a dictionary with the corresponding values
         """
-        frac_mask_fallback_value: cython.double
-        scaling_factor: cython.double
-        scaling_summand: cython.double
-        num_fixed_values: cython.size_t
-        fixed_values: cython.p_double
-        num_tgt_per_fixed_value: cython.p_size_t
-        tgt_idx_fixed: cython.p_size_t
-        src_indptr: cython.p_size_t
-        weights: cython.p_double
-        src_field_idx: cython.p_size_t
-        src_idx: cython.p_size_t
-        num_src_fields: cython.size_t
-        src_field_buffer_sizes: cython.p_size_t
-        yac_cget_raw_interp_weights_data_csr(self.field_id,
-                                             cython.address(frac_mask_fallback_value),
-                                             cython.address(scaling_factor),
-                                             cython.address(scaling_summand),
-                                             cython.address(num_fixed_values),
-                                             cython.address(fixed_values),
-                                             cython.address(num_tgt_per_fixed_value),
-                                             cython.address(tgt_idx_fixed),
-                                             cython.address(src_indptr),
-                                             cython.address(weights),
-                                             cython.address(src_field_idx),
-                                             cython.address(src_idx),
-                                             cython.address(num_src_fields),
-                                             cython.address(src_field_buffer_sizes))
+        frac_mask_fallback_value = cython.declare(cython.double)
+        scaling_factor = cython.declare(cython.double)
+        scaling_summand = cython.declare(cython.double)
+        num_fixed_values = cython.declare(cython.size_t)
+        fixed_values = cython.declare(cython.p_double)
+        num_tgt_per_fixed_value = cython.declare(cython.p_size_t)
+        tgt_idx_fixed = cython.declare(cython.p_size_t)
+        src_indptr = cython.declare(cython.p_size_t)
+        weights = cython.declare(cython.p_double)
+        src_field_idx = cython.declare(cython.p_size_t)
+        src_idx = cython.declare(cython.p_size_t)
+        num_src_fields = cython.declare(cython.size_t)
+        src_field_buffer_sizes = cython.declare(cython.p_size_t)
+        yac_cget_raw_interp_weights_data_csr(
+            self.field_id, cython.address(frac_mask_fallback_value),
+            cython.address(scaling_factor), cython.address(scaling_summand),
+            cython.address(num_fixed_values), cython.address(fixed_values),
+            cython.address(num_tgt_per_fixed_value),
+            cython.address(tgt_idx_fixed), cython.address(src_indptr),
+            cython.address(weights), cython.address(src_field_idx),
+            cython.address(src_idx), cython.address(num_src_fields),
+            cython.address(src_field_buffer_sizes))
 
         result = RawInterpWeightsCSR(
             frac_mask_fallback_value=frac_mask_fallback_value,
@@ -1886,7 +1888,7 @@ class InterpolationStack:
         """
         @see yac_cget_interp_stack_config
         """
-        interp_stack_config_id: cython.int
+        interp_stack_config_id = cython.declare(cython.int)
         _logger.debug("get_interp_stack_config")
         yac_cget_interp_stack_config(cython.address(interp_stack_config_id))
         _logger.debug(f"interp_stack_config_id={interp_stack_config_id}")
@@ -1895,10 +1897,11 @@ class InterpolationStack:
     @classmethod
     def from_string_yaml(cls, interp_stack_string: str):
         interp_stack = cls.__new__(cls)
-        interp_stack_config_id: cython.int
+        interp_stack_config_id = cython.declare(cython.int)
         _logger.debug(f"get_interp_stack_config_from_string_yaml: interp_stack_string={interp_stack_string}")
-        yac_cget_interp_stack_config_from_string_yaml(interp_stack_string.encode(),
-                                                      cython.address(interp_stack_config_id))
+        yac_cget_interp_stack_config_from_string_yaml(
+            interp_stack_string.encode(),
+            cython.address(interp_stack_config_id))
         _logger.debug(f"interp_stack_config_id_from_string_yaml={interp_stack_config_id}")
         interp_stack.interp_stack_id = interp_stack_config_id
         return interp_stack
@@ -1906,10 +1909,11 @@ class InterpolationStack:
     @classmethod
     def from_string_json(cls, interp_stack_string: str):
         interp_stack = cls.__new__(cls)
-        interp_stack_config_id: cython.int
+        interp_stack_config_id = cython.declare(cython.int)
         _logger.debug(f"get_interp_stack_config_from_string_json: interp_stack_string={interp_stack_string}")
-        yac_cget_interp_stack_config_from_string_json(interp_stack_string.encode(),
-                                                      cython.address(interp_stack_config_id))
+        yac_cget_interp_stack_config_from_string_json(
+            interp_stack_string.encode(),
+            cython.address(interp_stack_config_id))
         _logger.debug(f"interp_stack_config_id_from_string_json={interp_stack_config_id}")
         interp_stack.interp_stack_id = interp_stack_config_id
         return interp_stack
@@ -1921,9 +1925,9 @@ class InterpolationStack:
         @see yac_cadd_interp_stack_config_average
         """
         _logger.debug(f"add_interp_stack_config_average interp_stack_id={self.interp_stack_id}")
-        yac_cadd_interp_stack_config_average(self.interp_stack_id,
-                                             AverageReductionType(reduction_type).value,
-                                             partial_coverage)
+        yac_cadd_interp_stack_config_average(
+            self.interp_stack_id, AverageReductionType(reduction_type).value,
+            partial_coverage)
 
     def add_ncc(self,
                 reduction_type: NCCReductionType = NCCReductionType.AVG,
@@ -1932,9 +1936,9 @@ class InterpolationStack:
         @see yac_cadd_interp_stack_config_ncc
         """
         _logger.debug(f"add_interp_stack_config_ncc interp_stack_id={self.interp_stack_id}")
-        yac_cadd_interp_stack_config_ncc(self.interp_stack_id,
-                                         NCCReductionType(reduction_type).value,
-                                         partial_coverage)
+        yac_cadd_interp_stack_config_ncc(
+            self.interp_stack_id, NCCReductionType(reduction_type).value,
+            partial_coverage)
 
     def add_nnn(self,
                 reduction_type: NNNReductionType = NNNReductionType.AVG,
@@ -1945,9 +1949,9 @@ class InterpolationStack:
         @see yac_cadd_interp_stack_config_nnn
         """
         _logger.debug(f"add_interp_stack_config_nnn interp_stack_id={self.interp_stack_id}")
-        yac_cadd_interp_stack_config_nnn(self.interp_stack_id,
-                                         NNNReductionType(reduction_type).value,
-                                         n, max_search_distance, scale)
+        yac_cadd_interp_stack_config_nnn(
+            self.interp_stack_id, NNNReductionType(reduction_type).value, n,
+            max_search_distance, scale)
 
     def add_dnn(self,
                 reduction_type: DNNReductionType = DNNReductionType.DIST,
@@ -1958,10 +1962,10 @@ class InterpolationStack:
         @see yac_cadd_interp_stack_config_dnn
         """
         _logger.debug(f"add_interp_stack_config_dnn interp_stack_id={self.interp_stack_id}")
-        yac_cadd_interp_stack_config_dnn(self.interp_stack_id,
-                                         DNNReductionType(reduction_type).value,
-                                         DNNSearchDistanceType(search_distance_type).value,
-                                         search_distance, scale)
+        yac_cadd_interp_stack_config_dnn(
+            self.interp_stack_id, DNNReductionType(reduction_type).value,
+            DNNSearchDistanceType(search_distance_type).value, search_distance,
+            scale)
 
     def add_rbf(self,
                 n: int = 9,
@@ -1971,8 +1975,8 @@ class InterpolationStack:
         @see yac_cadd_interp_stack_config_rbf
         """
         _logger.debug(f"add_interp_stack_config_rbf interp_stack_id={self.interp_stack_id}")
-        yac_cadd_interp_stack_config_rbf(self.interp_stack_id,
-                                         n, max_search_distance, scale)
+        yac_cadd_interp_stack_config_rbf(
+            self.interp_stack_id, n, max_search_distance, scale)
 
     def add_conservative(self,
                          order: int = 1,
@@ -1983,10 +1987,9 @@ class InterpolationStack:
         @see yac_cadd_interp_stack_config_conservative
         """
         _logger.debug(f"add_interp_stack_config_conservative interp_stack_id={self.interp_stack_id}")
-        yac_cadd_interp_stack_config_conservative(self.interp_stack_id,
-                                                  order, enforced_conserv,
-                                                  partial_coverage,
-                                                  ConservNormalizationType(normalisation).value)
+        yac_cadd_interp_stack_config_conservative(
+            self.interp_stack_id, order, enforced_conserv, partial_coverage,
+            ConservNormalizationType(normalisation).value)
 
     def add_spmap(self,
                   spread_distance: _np.float64 = 0.0,
@@ -2029,14 +2032,13 @@ class InterpolationStack:
         else:
             tgt_varname_bytes = tgt_varname.encode()
             tgt_varname_ptr = tgt_varname_bytes
-        yac_cadd_interp_stack_config_spmap(self.interp_stack_id,
-                                           spread_distance, max_search_distance,
-                                           SPMAPWeightType(weight_type).value,
-                                           SPMAPScaleType(scale_type).value,
-                                           src_sphere_radius, src_filename_ptr,
-                                           src_varname_ptr, src_min_global_id,
-                                           tgt_sphere_radius, tgt_filename_ptr,
-                                           tgt_varname_ptr, tgt_min_global_id)
+        yac_cadd_interp_stack_config_spmap(
+            self.interp_stack_id, spread_distance, max_search_distance,
+            SPMAPWeightType(weight_type).value,
+            SPMAPScaleType(scale_type).value, src_sphere_radius,
+            src_filename_ptr, src_varname_ptr, src_min_global_id,
+            tgt_sphere_radius, tgt_filename_ptr, tgt_varname_ptr,
+            tgt_min_global_id)
 
     def add_hcsbb(self):
         """
@@ -2073,8 +2075,9 @@ class InterpolationStack:
         @see yac_cadd_interp_stack_config_check
         """
         _logger.debug(f"add_interp_stack_config_check interp_stack_id={self.interp_stack_id}")
-        yac_cadd_interp_stack_config_check(self.interp_stack_id,
-                                           constructor_key.encode(), do_search_key.encode())
+        yac_cadd_interp_stack_config_check(
+            self.interp_stack_id, constructor_key.encode(),
+            do_search_key.encode())
 
     def add_creep(self,
                   creep_distance: int = -1):
@@ -2082,8 +2085,7 @@ class InterpolationStack:
         @see yac_cadd_interp_stack_config_creep
         """
         _logger.debug(f"add_interp_stack_config_creep interp_stack_id={self.interp_stack_id}")
-        yac_cadd_interp_stack_config_creep(self.interp_stack_id,
-                                           creep_distance)
+        yac_cadd_interp_stack_config_creep(self.interp_stack_id, creep_distance)
 
     def __del__(self):
         """
@@ -2097,16 +2099,14 @@ def version():
     """
     @see yac_cget_version
     """
-    version_str: cython.p_const_char = yac_cget_version()
-    return bytes(version_str).decode('UTF-8')
+    return bytes(yac_cget_version()).decode('UTF-8')
 
 
 def mpi_handshake_group_name():
     """
     @see yac_cget_mpi_handshake_group_name
     """
-    group_name: cython.p_const_char = yac_cget_mpi_handshake_group_name()
-    return bytes(group_name).decode('UTF-8')
+    return bytes(yac_cget_mpi_handshake_group_name()).decode('UTF-8')
 
 
 if Py_AtExit(yac_cfinalize) < 0:
@@ -2115,14 +2115,17 @@ if Py_AtExit(yac_cfinalize) < 0:
         b"could not register yac_cfinalize with Py_AtExit()",
     )
 
-_prev_abort_func = cython.declare(yac_abort_func, yac_get_abort_handler())
+_prev_abort_func = cython.declare(yac_abort_func)
+_prev_abort_func = yac_get_abort_handler()
 
 
 @cython.cfunc
 @cython.with_gil
 @cython.exceptval(check=False)
-def yac_python_abort(comm: MPI_Comm, msg: cython.p_const_char,
-                    source: cython.p_const_char, line: cython.int) -> cython.void:
+def yac_python_abort(
+    comm: MPI_Comm,
+    msg: cython.p_const_char, source: cython.p_const_char,
+    line: cython.int) -> cython.void:
     traceback.print_stack()
     _prev_abort_func(comm, msg, source, line)
 
@@ -2132,10 +2135,9 @@ yac_set_abort_handler(yac_python_abort)
 
 def _yac_excepthook(typ, value, tb):
     traceback.print_tb(tb)
-    _prev_abort_func(MPI_COMM_WORLD,
-                     str(value).encode(),
-                     tb.tb_frame.f_code.co_filename.encode(),
-                     tb.tb_frame.f_lineno)
+    _prev_abort_func(
+        MPI_COMM_WORLD, str(value).encode(),
+        tb.tb_frame.f_code.co_filename.encode(), tb.tb_frame.f_lineno)
 
 
 sys.excepthook = _yac_excepthook
