@@ -1429,11 +1429,16 @@ static void flush_trace_collective(struct yac_pak * pak) {
   free(rank_refs);
   free(events);
 
-  if (pak->trace_verbose && (pak->rank == 0))
-    fprintf(stderr,
-      "YAC PAK: %zu event(s) written to %s/trace_io*.csv by %d io rank(s)\n",
-      global_count, pak->output_dir ? pak->output_dir : ".",
-      pak->num_io_ranks);
+  if (pak->trace_verbose && (pak->rank == 0)) {
+    char const * dir = pak->output_dir ? pak->output_dir : ".";
+    if (global_count > 0)
+      fprintf(stderr,
+        "YAC PAK: %zu event(s) written to %s/trace_io*.csv by %d io rank(s)\n",
+        global_count, dir, pak->num_io_ranks);
+    else
+      fprintf(stderr,
+        "YAC PAK: no events recorded, %s/ left unchanged\n", dir);
+  }
 
   /* nothing was recorded anywhere: the metadata of an earlier flush would
    * only be replaced by one describing a flush that wrote no file, so it is
