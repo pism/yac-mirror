@@ -174,16 +174,6 @@ configuration. `output_component.py` takes two optional arguments:
 The runscript uses one of each, which is what makes the two component names
 mean something: `viz` plots, `output` writes.
 
-The files are named after the model time of the data rather than after a
-loop counter, which YAC reports per field through `yac_cget_field_datetime`
-(`yac.Field.datetime` in Python). It has to be read *before* the get,
-because the get advances the clock of the field. The NetCDF file stores the
-same time as a coordinate variable, next to the longitudes and latitudes of
-the grid.
-
-Both libraries are optional YAC dependencies and are imported only when the
-corresponding option is given.
-
 ## Running
 
 The shell script `dynamic_config.sh` launches the four components with
