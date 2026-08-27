@@ -23,10 +23,11 @@
  *  data does not have to know about the couple at all - the atmosphere never
  *  mentions the two fields it sends here.
  *
- *  A single process of the component is enough to do this. And note that the
- *  couples name a component, a grid and fields that live in a different
- *  executable, written in a different language. A couple is a property of the
- *  coupled system, not of the process that happens to define it.
+ *  Defining these couples involves another component: they name a component,
+ *  a grid and fields that live in a different executable, written in a
+ *  different language. Only one component has to define a couple, and a
+ *  couple is a property of the coupled system, not of the component that
+ *  happens to define it.
  *
  *  Apart from that the ocean is passive: it reads no configuration file and
  *  it never calls \ref yac_csync_def, because it has nothing to look up in
@@ -112,8 +113,8 @@ int main(void) {
   /* Initialisation of the definition phase.
    *   No configuration file is read, so the instance starts out with an empty
    *   coupling configuration. The simulated period is defined by the
-   *   atmosphere on behalf of the whole instance; it is sufficient that a
-   *   single process defines it. */
+   *   atmosphere on behalf of the whole instance; it only has to be defined
+   *   once. */
   yac_cinit();
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
@@ -121,14 +122,19 @@ int main(void) {
   int comp_id;
   yac_cdef_comp(COMP_NAME, &comp_id);
 
+  /* No domain decomposition is applied: every process would define the whole
+   * grid, so this component must run on a single process. A parallel version
+   * would instead split the grid across the processes of comp_comm and define
+   * only its local part below. */
   MPI_Comm comp_comm;
   yac_cget_comp_comm(comp_id, &comp_comm);
-  int comp_size, comp_rank;
+  int comp_size;
   MPI_Comm_size(comp_comm, &comp_size);
-  MPI_Comm_rank(comp_comm, &comp_rank);
   MPI_Comm_free(&comp_comm);
-
-  log_msg("component runs on %d process(es)\n", comp_size);
+  if (comp_size != 1) {
+    log_msg("error: this component must run on a single process\n");
+    MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
+  }
 
   /* Definition of the grid and the point set. */
   double point_lat[NUM_POINTS];
@@ -273,9 +279,10 @@ static void define_input_couple(
 
 /* Defines the couples this component is the target of.
  *
- * It is sufficient that a single process defines a couple; the definition is
- * distributed to all other processes of the instance by the next
- * synchronisation. */
+ * A couple involves two components, but only one of them has to define it;
+ * the definition is distributed to the whole instance by the next
+ * synchronisation. The source component (the atmosphere) never mentions
+ * these couples. */
 static void define_couples(void) {
 
   /* Nearest neighbour is sufficient here, because all components in this

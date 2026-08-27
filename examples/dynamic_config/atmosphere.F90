@@ -14,10 +14,11 @@
 !! the data does not have to know about the couple at all - the ocean never
 !! mentions the field it sends here.
 !!
-!! A single process of the component is enough to do this. And note that the
-!! couple names a component, a grid and a field that live in a different
-!! executable, written in a different language. A couple is a property of the
-!! coupled system, not of the process that happens to define it.
+!! Defining this couple involves another component: it names a component, a
+!! grid and a field that live in a different executable, written in a
+!! different language. Only one component has to define it, and a couple is a
+!! property of the coupled system, not of the component that happens to
+!! define it.
 !!
 !! The atmosphere never reads a configuration file and never looks at what
 !! the other components have defined.
@@ -80,7 +81,7 @@ PROGRAM atmosphere
   CHARACTER(LEN=16), PARAMETER :: LOG_PREFIX = COMP_NAME
 
   INTEGER :: ierror
-  INTEGER :: comp_id, comp_comm, comp_rank, comp_size
+  INTEGER :: comp_id, comp_comm, comp_size
   INTEGER :: grid_id, point_id
   INTEGER :: temperature_id, precipitation_id, sst_id
   INTEGER :: step
@@ -104,19 +105,25 @@ PROGRAM atmosphere
   CALL yac_finit()
   CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
 
-  ! The simulated period only has to be defined by a single process of the
-  ! instance, so the atmosphere defines it on behalf of everybody.
+  ! The simulated period only has to be defined once for the whole instance,
+  ! so the atmosphere defines it on behalf of everybody.
   CALL yac_fdef_datetime(START_DATETIME, END_DATETIME)
 
   ! Definition of the component.
   CALL yac_fdef_comp(COMP_NAME, comp_id)
+
+  ! No domain decomposition is applied: every process would define the whole
+  ! grid, so this component only runs on a single process. A parallel version
+  ! would instead split the grid across the processes of comp_comm and define
+  ! only its local part below.
   CALL yac_fget_comp_comm(comp_id, comp_comm)
-  CALL mpi_comm_rank(comp_comm, comp_rank, ierror)
   CALL mpi_comm_size(comp_comm, comp_size, ierror)
   CALL mpi_comm_free(comp_comm, ierror)
-
-  WRITE (*, '(A,1X,A,I0,A)') &
-    LOG_PREFIX, "component runs on ", comp_size, " process(es)"
+  IF (comp_size /= 1) THEN
+    WRITE (*, '(A,1X,A)') &
+      LOG_PREFIX, "error: this component must run on a single process"
+    CALL mpi_abort(mpi_comm_world, 1, ierror)
+  END IF
 
   ! Definition of the grid and the point set the field data is located at.
   CALL define_points(grid_id, point_id, point_lon, point_lat)
@@ -126,11 +133,12 @@ PROGRAM atmosphere
   CALL def_field("precipitation", precipitation_id)
   CALL def_field("sea_surface_temperature", sst_id)
 
-  ! Definition of the couples this component is the target of.
-  !   It is sufficient that a single process defines a couple; the definition
-  !   is distributed to all other processes of the instance by the next
-  !   synchronisation.
-  IF (comp_rank == 0) CALL define_couples()
+  ! Definition of the couple this component is the target of.
+  !   A couple involves two components, but only one of them has to define
+  !   it; the definition is distributed to the whole instance by the next
+  !   synchronisation. Here the target defines it, and the source (the ocean)
+  !   never mentions it.
+  CALL define_couples()
 
   ! End of the definition phase.
   !   The atmosphere does not call yac_fsync_def. It knows its coupling

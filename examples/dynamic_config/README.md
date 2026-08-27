@@ -16,11 +16,11 @@ useful:
 
 1. `yac_cdef_couple` defines a couple at run time. No configuration file is
    involved; the YAC instance starts out with an empty configuration.
-2. It is sufficient that a **single process** defines a couple, and that
-   process may belong to either side of it. The definition is distributed to
-   all other processes by the next synchronisation.
+2. A couple involves two components, but only **one of them** has to define
+   it, and that may be either side of it. The definition is distributed to
+   the whole instance by the next synchronisation.
 3. A couple may still be defined **after** the synchronisation of
-   definitions. Since a process can query what all other processes have
+   definitions. Since a component can query what all other components have
    defined at that point, it can derive its couples from the definitions it
    finds instead of hard-coding them.
 
@@ -84,13 +84,13 @@ cells instead of the field.
 so it names them itself. The atmosphere defines the one couple that brings
 it `sea_surface_temperature`; the ocean defines the two that bring it
 `temperature` and `precipitation`. Neither ever mentions the fields it
-*sends* — the providing component does not have to know about the couple at
+*sends* - the providing component does not have to know about the couple at
 all.
 
-A single process of each component does this. And note that the couples name
-a component, a grid and fields that live in a different executable, written
-in a different language: a couple is a property of the coupled system, not of
-the process that happens to define it.
+Only one component declares each couple, even though a couple always involves
+two. And note that the couples name a component, a grid and fields that live in
+a different executable, written in a different language: a couple is a property
+of the coupled system, not of the component that happens to define it.
 
 **`atmosphere` (Fortran)** additionally defines the simulated period for the
 whole instance, which likewise only has to be done once.
@@ -190,8 +190,7 @@ configuration. `output_component.py` takes two optional arguments:
 | `--write FILE.nc` | append every field to a NetCDF file           | `netCDF4`    |
 
 The runscript uses one of each, which is what makes the two component names
-mean something: `viz` plots, `output` writes. Every process writes its own
-files, so the component also works when it runs on more than one process.
+mean something: `viz` plots, `output` writes.
 
 The files are named after the model time of the data rather than after a
 loop counter, which YAC reports per field through `yac_cget_field_datetime`
@@ -214,8 +213,6 @@ the script exits with 77 (skipped) if any of these conditions is not fulfilled.
 The script deletes the plots and the NetCDF file it produced when the run is
 over, so that the example leaves nothing behind. Comment out the `rm` line at
 the end of the script to keep them.
-
-Each component can be launched with any number of processes.
 
 ## Output
 

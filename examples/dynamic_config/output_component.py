@@ -92,13 +92,6 @@ def datetime_to_identifier(datetime):
     return datetime.replace("-", "").replace(":", "")
 
 
-def rank_suffixed(path, rank):
-    """Every process of the component writes its own file, so that the
-    component also works when it runs on more than one process."""
-    path = pathlib.Path(path)
-    return path.with_name(f"{path.stem}_rank{rank}{path.suffix}")
-
-
 class PlotSink:
     """Saves one picture per received field and time step, named after the
     time YAC reports for the data.
@@ -107,7 +100,7 @@ class PlotSink:
     look at the data, not an archive of it.
     """
 
-    def __init__(self, directory, comp_name, rank, log):
+    def __init__(self, directory, comp_name, log):
         import matplotlib
         matplotlib.use("Agg")       # no display in a batch job
         import matplotlib.pyplot as plt
@@ -115,7 +108,7 @@ class PlotSink:
         self._plt = plt
         self._directory = pathlib.Path(directory)
         self._directory.mkdir(parents=True, exist_ok=True)
-        self._prefix = f"{comp_name}_rank{rank}"
+        self._prefix = comp_name
         log(f"plotting into {self._directory}/{self._prefix}_*.png")
 
     def write(self, field_name, datetime, data):
@@ -141,10 +134,10 @@ class NetcdfSink:
     """Appends every received field to a NetCDF file, one record per time
     step and one variable per field."""
 
-    def __init__(self, path, rank, fields, log):
+    def __init__(self, path, fields, log):
         from netCDF4 import Dataset
 
-        self._path = rank_suffixed(path, rank)
+        self._path = pathlib.Path(path)
         self._dataset = Dataset(self._path, "w")
         self._dataset.createDimension("time", None)   # unlimited
         self._dataset.createDimension("lat", NUM_LAT)
@@ -270,8 +263,8 @@ def main():
 
     # Initialisation of the definition phase.
     #   No configuration file is read. The simulated period is defined by
-    #   the atmosphere on behalf of the whole instance; it is sufficient
-    #   that a single process defines it.
+    #   the atmosphere on behalf of the whole instance; it only has to be
+    #   defined once.
     instance = yac.YAC()
     yac.def_calendar(yac.Calendar.PROLEPTIC_GREGORIAN)
 
@@ -282,7 +275,12 @@ def main():
     grid = yac.Reg2dGrid(grid_name, LON, LAT)
     points = grid.def_points(yac.Location.CORNER, LON, LAT)
 
-    log(f"component runs on {comp.size} process(es)")
+    # No domain decomposition is applied: every process would define the
+    # whole grid, so this component must run on a single process. A parallel
+    # version would instead split the grid across comp.size processes and
+    # define only its local part below.
+    if comp.size != 1:
+        sys.exit(f"{comp_name}: this component must run on a single process")
 
     # Synchronisation of definitions.
     #   Afterwards the local configuration also contains the grids, fields
@@ -347,9 +345,9 @@ def main():
     # the NetCDF one needs a variable per field.
     sinks = []
     if args.plot:
-        sinks.append(PlotSink(args.plot, comp_name, comp.rank, log))
+        sinks.append(PlotSink(args.plot, comp_name, log))
     if args.write:
-        sinks.append(NetcdfSink(args.write, comp.rank, fields, log))
+        sinks.append(NetcdfSink(args.write, fields, log))
 
     # Exchange phase.
     #   Every field is received by its own coroutine, so that fields with

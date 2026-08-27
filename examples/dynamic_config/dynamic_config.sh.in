@@ -23,7 +23,7 @@ NETCDF_FILE=dynamic_config_output.nc
 
 # Start from a clean state, so that files of an earlier run are not mistaken
 # for the results of this one.
-rm -rf "$PLOT_DIR" "${NETCDF_FILE%.nc}"_rank*.nc
+rm -rf "$PLOT_DIR" "$NETCDF_FILE"
 
 # The same output component is launched twice under two different names, to
 # show that each diagnostic component discovers the coupled system on its
@@ -37,4 +37,4 @@ rm -rf "$PLOT_DIR" "${NETCDF_FILE%.nc}"_rank*.nc
 
 # Remove the generated data, so that the example leaves nothing behind.
 # Comment out the following line to keep the plots and the NetCDF file.
-rm -rf "$PLOT_DIR" "${NETCDF_FILE%.nc}"_rank*.nc
+rm -rf "$PLOT_DIR" "$NETCDF_FILE"
