@@ -54,7 +54,12 @@ The resulting couples are:
 
 The two model components run on global regular longitude-latitude grids,
 cyclic in longitude and deliberately of different resolution, so that the
-couples between them actually have something to interpolate:
+couples between them actually have something to interpolate.
+
+The diagnostic components (`out` and `viz`) use a *regional* grid that is much
+finer than either model grid. What they receive is therefore a high-resolution
+extract of a global field, which is what their plots show. Nothing about their
+grid has to match a source; YAC interpolates.
 
 | component       | grid                    | resolution            |
 | --------------- | ----------------------- | --------------------- |
@@ -62,20 +67,10 @@ couples between them actually have something to interpolate:
 | `ocean`         | global                  | 4°, 90 x 46 points    |
 | `viz`, `output` | −40°...40° x −20°...20° | 0.5°, 161 x 81 points |
 
-The diagnostic components (`out` and `viz`) use a *regional* grid that is much finer than
-either model grid. What they receive is therefore a high-resolution extract
-of a global field, which is what their plots show. Nothing about their grid
-has to match a source; YAC interpolates.
-
 The fields carry a zonal profile that is warm at the equator and cold at the
 poles, plus a wave in longitude that travels eastwards over the run. They are
 not meant to be physical, but they make the plots worth looking at, and they
 show that the coupling really transports a pattern rather than a constant.
-
-Because the target grid is finer than the source grids, the diagnostic
-components interpolate with a distance-weighted average of the surrounding
-source points rather than nearest neighbour, which would show the source
-cells instead of the field.
 
 ## What each component demonstrates
 
