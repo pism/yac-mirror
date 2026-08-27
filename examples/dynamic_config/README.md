@@ -83,33 +83,23 @@ it `sea_surface_temperature`; the ocean defines the two that bring it
 all.
 
 Only one component declares each couple, even though a couple always involves
-two. And note that the couples name a component, a grid and fields that live in
-a different executable, written in a different language: a couple is a property
-of the coupled system, not of the component that happens to define it.
+two. And note that in order to be able to define a couple, a component has to
+name the respective counterpart (by component, grid, and field). However, its
+implementation details like the grid type/resolution, programming language, or
+decomposition are irrelevant.
 
 **`atmosphere` (Fortran)** additionally defines the simulated period for the
-whole coupled system, which likewise only has to be done once.
+whole coupled system, which likewise only has to be done once. Should other
+components also define it, it has to be consistent.
 
-**`ocean` (C)** is otherwise passive: grid, fields, `yac_cenddef`, put and
-get. Like the atmosphere it never calls `yac_csync_def`. The synchronisation
-is collective for the whole coupled system, but a process is not required to
-reach it via `yac_csync_def` - `yac_cenddef` performs it for any process that
-did not. A process that does call `yac_csync_def` therefore returns once every
-other process has reached either `yac_csync_def` or `yac_cenddef`.
+**`ocean` (C)** does nothing beyond the standard sequence: grid, fields,
+couples, end of definition, put and get. Like the atmosphere it never
+explicitly synchronises the definitions.
 
-**`viz` / `output` (Python)** know nothing in advance, including how long
-the run is. Before the
-synchronisation they register only a grid. Afterwards they walk the
-synchronised configuration (`component_names`, `get_comp_grid_names`,
-`get_field_names`, `get_field_role`, `get_field_timestep`,
-`get_field_collection_size`), pick every field that can serve as the source
-of a new couple, and then define one target field plus one couple per
-discovered field. Their local field names are qualified with the name of the
-source component (`atmosphere::temperature`), because unrelated components
-may well provide fields of the same name. No component, grid or field name is
-hard-coded anywhere in that script — note in particular that the grids are
-*not* named after their components, and the discovery does not assume they
-are.
+**`viz` / `output` (Python)** know nothing about the coupling configuration
+before the synchronisation, not even how long the run is. Initially they only
+register a component and a grid. All further configuration is derived from the
+information available after the synchronisation of definitions.
 
 ## Time stepping
 
