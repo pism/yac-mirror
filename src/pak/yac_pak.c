@@ -407,6 +407,21 @@ static char * build_output_path_per_rank(
   return path;
 }
 
+/* write mode "collective": one file per io rank, holding the events of many
+   ranks, so it carries no component name */
+static char * build_output_path_io_rank(
+    struct yac_pak const * pak, int io_rank_idx) {
+  char const * dir = pak->output_dir ? pak->output_dir : ".";
+  size_t const len =
+    strlen(dir) + 1 + strlen("trace_io") + 16 + strlen(".csv") + 1;
+  char * path = xmalloc(len);
+  int const n =
+    snprintf(path, len, "%s/trace_io%d.csv", dir, io_rank_idx);
+  YAC_ASSERT_F(
+    n >= 0 && (size_t)n < len, "snprintf failed or truncated (n=%d)", n);
+  return path;
+}
+
 /* ------------------------------------------------------------------ */
 /* Trace file format                                                  */
 /* Single definition of the header and of a row.                      */
@@ -1318,13 +1333,7 @@ static void write_collective_trace_file(
   yac_pak_trace_entry_t const * events, size_t num_events,
   double const * rank_refs, double render_dur) {
 
-  char const * dir = pak->output_dir ? pak->output_dir : ".";
-  size_t const len = strlen(dir) + 32;
-  char * filepath = xmalloc(len);
-  int const n =
-    snprintf(filepath, len, "%s/trace_io%d.csv", dir, pak->io_rank_idx);
-  YAC_ASSERT_F(
-    n >= 0 && (size_t)n < len, "snprintf failed or truncated (n=%d)", n);
+  char * filepath = build_output_path_io_rank(pak, pak->io_rank_idx);
 
   FILE * file_out = fopen(filepath, "w");
   YAC_ASSERT_F(
