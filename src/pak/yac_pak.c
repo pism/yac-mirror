@@ -1359,10 +1359,21 @@ static void write_collective_trace_file(
  */
 static void flush_trace_collective(struct yac_pak * pak) {
 
-  // the ranks reach the flush at very different times; keeping that wait out
-  // of the exchange is what makes the reported exchange time meaningful
-  double const t_sync = MPI_Wtime();
-  yac_mpi_call(MPI_Barrier(pak->comm), pak->comm);
+  /* the "flush" block of trace_metadata.json is the only consumer of the
+   * timings below, so with YAC_PAK_TRACE_FLUSH_TIME=0 the barrier and the
+   * reduction that produce them are pure overhead; the flush itself needs
+   * no synchronisation beyond the exchange
+   * (the setting is read collectively, so this is uniform) */
+  int const measure = pak->trace_flush_time;
+
+  double t_sync = 0.0;
+  if (measure) {
+    // the ranks reach the flush at very different times; keeping that wait
+    // out of the exchange is what makes the reported exchange time
+    // meaningful
+    t_sync = MPI_Wtime();
+    yac_mpi_call(MPI_Barrier(pak->comm), pak->comm);
+  }
 
   double const t_exchange = MPI_Wtime();
 
@@ -1377,7 +1388,7 @@ static void flush_trace_collective(struct yac_pak * pak) {
     (void **)&events, &num_events, &global_count);
 
   yac_pak_flush_stats_t stats =
-    {.sync          = t_exchange - t_sync,
+    {.sync          = measure ? (t_exchange - t_sync) : 0.0,
      .exchange      = MPI_Wtime() - t_exchange,
      .render        = 0.0,
      .write         = 0.0,
@@ -1432,25 +1443,30 @@ static void flush_trace_collective(struct yac_pak * pak) {
   if (global_count == 0) return;
 
   // report the maximum of every phase, so that the slowest rank is visible
-  double reduce_buffer[5] =
-    {stats.sync, stats.exchange, stats.render, stats.write,
-     (double)stats.max_io_events};
-  if (pak->rank == 0) {
-    yac_mpi_call(
-      MPI_Reduce(
-        MPI_IN_PLACE, reduce_buffer, 5, MPI_DOUBLE, MPI_MAX, 0, pak->comm),
-      pak->comm);
-    stats.sync          = reduce_buffer[0];
-    stats.exchange      = reduce_buffer[1];
-    stats.render        = reduce_buffer[2];
-    stats.write         = reduce_buffer[3];
-    stats.max_io_events = (size_t)reduce_buffer[4];
-    if (pak->output_dir) write_metadata_json_file(pak, &stats);
-  } else {
-    yac_mpi_call(
-      MPI_Reduce(
-        reduce_buffer, NULL, 5, MPI_DOUBLE, MPI_MAX, 0, pak->comm), pak->comm);
+  if (measure) {
+    double reduce_buffer[5] =
+      {stats.sync, stats.exchange, stats.render, stats.write,
+       (double)stats.max_io_events};
+    if (pak->rank == 0) {
+      yac_mpi_call(
+        MPI_Reduce(
+          MPI_IN_PLACE, reduce_buffer, 5, MPI_DOUBLE, MPI_MAX, 0, pak->comm),
+        pak->comm);
+      stats.sync          = reduce_buffer[0];
+      stats.exchange      = reduce_buffer[1];
+      stats.render        = reduce_buffer[2];
+      stats.write         = reduce_buffer[3];
+      stats.max_io_events = (size_t)reduce_buffer[4];
+    } else {
+      yac_mpi_call(
+        MPI_Reduce(
+          reduce_buffer, NULL, 5, MPI_DOUBLE, MPI_MAX, 0, pak->comm),
+        pak->comm);
+    }
   }
+
+  if ((pak->rank == 0) && pak->output_dir)
+    write_metadata_json_file(pak, &stats);
 }
 
 int yac_pak_flush_trace(struct yac_pak * pak) {

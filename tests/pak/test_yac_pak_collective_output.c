@@ -31,6 +31,7 @@
  * 5. YAC_PAK_TRACE_STRIDE: only the selected ranks contribute.
  * 6. A second flush without new events keeps the file and the metadata
  *    of the first one.
+ * 7. YAC_PAK_TRACE_FLUSH_TIME=0 drops the timings but not the trace.
  */
 
 #define NUM_RANKS (4)
@@ -315,6 +316,43 @@ static void utest_collective_repeated_flush(int rank) {
   utest_cleanup(dir, rank);
 }
 
+/* Test 7: YAC_PAK_TRACE_FLUSH_TIME=0 skips the timings, not the trace */
+static void utest_collective_no_flush_time(int rank) {
+  char const * dir = "collective_notime_traces";
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_FLUSH_TIME", "0", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  utest_set_io_ranks("0");
+
+  struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  utest_record_events(pak, 2);
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    int ranks[32];
+    int const n =
+      utest_read_ranks("collective_notime_traces/trace_io0.csv", ranks, 32);
+    if (n != 2 * NUM_RANKS)
+      PUT_ERR_F(
+        "  FAIL: collective: %d of %d row(s) written without flush timing",
+        n, 2 * NUM_RANKS);
+    if (yac_file_contains(
+          "collective_notime_traces/trace_io0.csv", "# flush_duration_s"))
+      PUT_ERR("  FAIL: collective: flush duration in the header");
+
+    char const * path = "collective_notime_traces/trace_metadata.json";
+    /* the sizes do not come from the reduction and are still reported */
+    if (!yac_file_contains(path, "\"num_events\": 8"))
+      PUT_ERR("  FAIL: collective: num_events missing from the metadata");
+    if (yac_file_contains(path, "\"flush\""))
+      PUT_ERR("  FAIL: collective: flush block in the metadata");
+  }
+
+  utest_cleanup(dir, rank);
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -337,6 +375,7 @@ int main(void) {
   utest_collective_empty(rank);
   utest_collective_stride(rank);
   utest_collective_repeated_flush(rank);
+  utest_collective_no_flush_time(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;
