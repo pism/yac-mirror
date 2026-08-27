@@ -390,6 +390,8 @@ static void utest_flush_time_off(int rank) {
       PUT_ERR("  FAIL: flush_time=0 but flush_duration_s= found in header");
     if (utest_file_has_line_prefix(path, "# yac_pak_version=") != 1)
       PUT_ERR("  FAIL: yac_pak_version= header missing");
+    if (utest_file_has_line_prefix(path, "# write_mode=at_finalize") != 1)
+      PUT_ERR("  FAIL: write_mode= header missing");
     if (utest_file_has_line_prefix(path, "# wtime_ref=") != 1)
       PUT_ERR("  FAIL: wtime_ref= header missing");
     if (utest_file_has_line_prefix(path, "# epoch_ref=") != 1)

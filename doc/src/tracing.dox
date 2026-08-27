@@ -136,6 +136,7 @@ traces_20260529_143022_N128_v0.1.1/
 
 ```
 # yac_pak_version=v0.1.2
+# write_mode=at_finalize
 # wtime_ref=2.345678901
 # epoch_ref=1776695412.345678901
 # flush_duration_s=0.012345
@@ -149,6 +150,7 @@ rank  field  component  grid  type  put_idx        datetime     action     tstar
 
 The `#` header lines describe the writing rank:
 
+- `write_mode`: Value of `YAC_PAK_TRACE_WRITE_MODE` this file was written with (see \ref tracing_write_mode). Every trace file carries it, so a reader can tell a per-rank file from the `trace_io<i>.csv` of \ref tracing_collective by its header alone
 - `wtime_ref`: `MPI_Wtime()` on this rank at trace initialization. `tstart`/`tend` are relative to this clock
 - `epoch_ref`: Unix epoch time (seconds) at the same instant, to place the timestamps on a wall clock
 - `flush_duration_s`: Time in seconds this rank spent formatting its rows (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`). The file write is not included: the value stands in the header of the very file it would measure. `trace_metadata.json` reports the write time of rank 0

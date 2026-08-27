@@ -261,6 +261,22 @@ DEF_NAME_TYPE_PAIRS(
   DEF_NAME_TYPE_PAIR(instant,     YAC_PAK_TRACE_WRITE_INSTANT),
   DEF_NAME_TYPE_PAIR(collective,  YAC_PAK_TRACE_WRITE_COLLECTIVE))
 
+/**
+ * Name of a write mode, as YAC_PAK_TRACE_WRITE_MODE spells it.
+ *
+ * \param[in] mode Write mode
+ * \return Name of \p mode, "unknown" if it has none
+ */
+static char const * get_trace_write_mode_name(
+  yac_pak_trace_write_mode_t mode) {
+
+  char const * name =
+    yac_name_type_pair_get_name(
+      yac_pak_trace_write_mode_pairs,
+      (size_t)yac_pak_trace_write_mode_pairs_size, (int)mode);
+  return name ? name : "unknown";
+}
+
 static yac_pak_trace_write_mode_t get_trace_write_mode(MPI_Comm comm) {
 
   char * str_value =
@@ -483,8 +499,10 @@ static void append_trace_header(
   str_appendf(
     str,
     "# yac_pak_version=v" YAC_PAK_VERSION_STRING "\n"
+    "# write_mode=%s\n"
     "# wtime_ref=%.9f\n"
     "# epoch_ref=%.9f\n",
+    get_trace_write_mode_name(pak->trace_write_mode),
     pak->trace_init_wtime, pak->trace_init_epoch);
   if (pak->trace_flush_time && (flush_dur >= 0.0))
     str_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
@@ -519,10 +537,11 @@ static void append_trace_header_collective(
   str_appendf(
     str,
     "# yac_pak_version=v" YAC_PAK_VERSION_STRING "\n"
-    "# write_mode=collective\n"
+    "# write_mode=%s\n"
     "# io_rank_idx=%d\n"
     "# num_io_ranks=%d\n"
     "# trace_stride=%d\n",
+    get_trace_write_mode_name(pak->trace_write_mode),
     pak->io_rank_idx, pak->num_io_ranks, pak->trace_stride);
   if (pak->trace_flush_time && (flush_dur >= 0.0))
     str_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
@@ -621,11 +640,7 @@ static void write_metadata_json_file(
     trace_metadata_file, "could not open '%s': %s",
     trace_metadata_path, strerror(errno));
 
-  char const * write_mode =
-    yac_name_type_pair_get_name(
-      yac_pak_trace_write_mode_pairs,
-      (size_t)yac_pak_trace_write_mode_pairs_size,
-      (int)pak->trace_write_mode);
+  char const * write_mode = get_trace_write_mode_name(pak->trace_write_mode);
 
   yac_pak_str_t meta = {0};
   str_appendf(
@@ -638,7 +653,7 @@ static void write_metadata_json_file(
     "  \"trace_stride\": %d,\n"
     "  \"init_epoch_sec\": %.9f,\n"
     "  \"wtime_ref_rank0\": %.9f",
-    pak->size, write_mode ? write_mode : "unknown", pak->trace_stride,
+    pak->size, write_mode, pak->trace_stride,
     pak->trace_init_epoch, pak->trace_init_wtime);
   if (stats == NULL) {
     // nothing to report
