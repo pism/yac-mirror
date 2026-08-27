@@ -105,8 +105,8 @@ information available after the synchronisation of definitions.
 
 Every couple exchanges once per second and the run consists of five time
 steps. The last one falls exactly on the end date, which is how YAC signals
-the end of a run: the put and get of that step report `PUT_FOR_RESTART` and
-`GET_FOR_RESTART` instead of `COUPLING`.
+the end of a run: the put and get of that step report the action status
+`PUT_FOR_RESTART` and `GET_FOR_RESTART` instead of `COUPLING`.
 
 The two model components know their own schedule, so they simply run a loop
 over their five time steps. The diagnostic components do not know it and are
