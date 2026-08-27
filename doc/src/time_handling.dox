@@ -16,12 +16,12 @@ point in time.
 
 Four values determine when data is exchanged:
 
-| quantity | defined by | meaning |
-| :------- | :--------- | :------ |
-| start and end datetime | \ref yac_cdef_datetime | the simulated period of the run |
-| field time step | \ref yac_cdef_field | how far one `put` or `get` of that field advances its clock |
-| coupling period | \ref yac_cdef_couple | how often data is actually exchanged |
-| lag | \ref yac_cdef_couple | shifts the clock of one side of a couple |
+| quantity               | defined by             | meaning                                                     |
+| -----------------------| ---------------------- | ------------------------------------------------------------|
+| start and end datetime | \ref yac_cdef_datetime | the simulated period of the run                             |
+| field time step        | \ref yac_cdef_field    | how far one `put` or `get` of that field advances its clock |
+| coupling period        | \ref yac_cdef_couple   | how often data is actually exchanged                        |
+| lag                    | \ref yac_cdef_couple   | shifts the clock of one side of a couple                    |
 
 The field time step and the coupling period are properties of *different*
 objects: the first belongs to the field, the second to the couple. They are
@@ -74,11 +74,11 @@ ends at a fixed date, a lag changes how many exchanges fit into it. For a
 run from `2020-01-01T00:00:00` to `2020-01-01T00:00:04` with a field time
 step and coupling period of one second:
 
-| lag | first exchange | last exchange | number of exchanges |
-| :-- | :------------- | :------------ | :------------------ |
-| `-1` | `2019-12-31T23:59:59` | `2020-01-01T00:00:04` | 6 |
-| `0` | `2020-01-01T00:00:00` | `2020-01-01T00:00:04` | 5 |
-| `1` | `2020-01-01T00:00:01` | `2020-01-01T00:00:04` | 4 |
+| lag  | first exchange        | last exchange         | number of exchanges |
+| ---- | --------------------- | --------------------- | ------------------- |
+| `-1` | `2019-12-31T23:59:59` | `2020-01-01T00:00:04` | 6                   |
+| `0`  | `2020-01-01T00:00:00` | `2020-01-01T00:00:04` | 5                   |
+| `1`  | `2020-01-01T00:00:01` | `2020-01-01T00:00:04` | 4                   |
 
 A component that keeps calling `put`/`get` as often as it did with `lag = 0`
 therefore runs past the end of the run once a positive lag is used; see
@@ -116,14 +116,14 @@ For a source with a one second time step, a target with a two second time
 step, a coupling period of two seconds and a lag of one on both sides (the
 usual compute-then-exchange case, see \ref time_handling_lag):
 
-| call | source date | source action | target date | target action |
-| :--- | :---------- | :------------ | :---------- | :------------ |
-| 1 | `00:00:01` | `NONE` or `REDUCTION` | `00:00:02` | `COUPLING` |
-| 2 | `00:00:02` | `COUPLING` | `00:00:04` | `COUPLING` |
-| 3 | `00:00:03` | `NONE` or `REDUCTION` | `00:00:06` | `GET_FOR_RESTART` |
-| 4 | `00:00:04` | `COUPLING` | | |
-| 5 | `00:00:05` | `NONE` or `REDUCTION` | | |
-| 6 | `00:00:06` | `PUT_FOR_RESTART` | | |
+| call | source date | source action         | target date | target action     |
+| .--- | ----------- | --------------------- | ----------- | ----------------- |
+| 1    | `00:00:01`  | `NONE` or `REDUCTION` | `00:00:02`  | `COUPLING`        |
+| 2    | `00:00:02`  | `COUPLING`            | `00:00:04`  | `COUPLING`        |
+| 3    | `00:00:03`  | `NONE` or `REDUCTION` | `00:00:06`  | `GET_FOR_RESTART` |
+| 4    | `00:00:04`  | `COUPLING`            |             |                   |
+| 5    | `00:00:05`  | `NONE` or `REDUCTION` |             |                   |
+| 6    | `00:00:06`  | `PUT_FOR_RESTART`     |             |                   |
 
 Both sides exchange three times, but the source needs six calls to get
 there and the target three. Each component has to call `put`/`get` as often
@@ -236,13 +236,13 @@ reduce, and YAC ignores the configured time reduction.
 Given the clock value `t` of a field, the end date `t_end` and the coupling
 times of the couple, a `put` or `get` reports:
 
-| condition | action |
-| :-------- | :----- |
-| `t > t_end` | \ref YAC_ACTION_OUT_OF_BOUND |
-| `t == t_end` and `t` is a coupling time | \ref YAC_ACTION_PUT_FOR_RESTART / \ref YAC_ACTION_GET_FOR_RESTART |
-| `t < t_end` and `t` is a coupling time | \ref YAC_ACTION_COUPLING |
-| `t` is not a coupling time, time reduction configured | \ref YAC_ACTION_REDUCTION |
-| `t` is not a coupling time, no time reduction | \ref YAC_ACTION_NONE |
+| condition                                             | action                                                            |
+| ----------------------------------------------------- | ----------------------------------------------------------------- |
+| `t > t_end`                                           | \ref YAC_ACTION_OUT_OF_BOUND                                      |
+| `t == t_end` and `t` is a coupling time               | \ref YAC_ACTION_PUT_FOR_RESTART / \ref YAC_ACTION_GET_FOR_RESTART |
+| `t < t_end` and `t` is a coupling time                | \ref YAC_ACTION_COUPLING                                          |
+| `t` is not a coupling time, time reduction configured | \ref YAC_ACTION_REDUCTION                                         |
+| `t` is not a coupling time, no time reduction         | \ref YAC_ACTION_NONE                                              |
 
 Two of these deserve attention:
 
