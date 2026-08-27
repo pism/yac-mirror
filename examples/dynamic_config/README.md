@@ -162,16 +162,15 @@ instead, or add an exchange before the loop.
 
 All fields happen to share a one-second time step here, but a component that
 *discovers* its fields cannot count on that: it adopts whatever time step
-each source chose, and those may differ. Receiving such fields in lockstep —
-one blocking `get` per field per iteration — can deadlock.
+each source chose, and those may differ. Receiving such fields in lockstep -
+one blocking `get` per field per iteration - can deadlock.
 
-A `put` returns without waiting for the receiver, but it does wait for the
-*previous* `put` of the same field to complete, and for a message above the
-MPI eager threshold that completion requires the receiver to have posted its
-matching receive. So a source can end up blocked on a fast field, waiting for
-a receive that the diagnostic component will only post once a slower field
-has arrived — a field that same blocked source is responsible for producing.
-Both sides wait forever.
+A `put` is non-blocking, but a second `put` of the same field waits until the
+first one has been received. So if the diagnostic component receives its
+fields one at a time in a fixed order, a source can get stuck: it blocks
+sending a fast field while the receiver is still waiting for a slower one it
+has not reached yet. When that slower field comes from the very source that is
+now blocked, both sides wait forever resulting in a deadlock.
 
 `output_component.py` therefore gives each field its own coroutine and awaits
 them together (`yac.Field.get_coro`, `asyncio.gather`), so every field
