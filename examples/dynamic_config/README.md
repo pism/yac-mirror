@@ -116,13 +116,11 @@ means no exchange is due for that field in this step.
 
 ### Computation first, coupling at the end of the time step
 
-Both model components do what a real one does: they compute the time step
-first and exchange at the end of it. The computation is a stand-in with no
-physical ambition — the air relaxes towards the sea surface temperature and
-is pushed by a travelling wave, evaporation grows with the sea surface
-temperature, and the sea surface relaxes towards the air temperature and is
-cooled by the precipitation — but it makes the received fields actually feed
-back into what is sent, so the coupling is visible in the output.
+Both model components are designed to behave similarly to real-world
+Earth-system models (ESM), which first compute the result of a time step for
+given initial conditions and then exchange data at the end of each time step.
+The models in our example are a simplified stand-in for real ESMs with little
+physical meaning.
 
 Because the exchange happens at the *end* of a step, the data a `put` provides
 belongs to the beginning of the next one. Every couple therefore uses a lag
@@ -137,11 +135,11 @@ they follow the model components in it.
 
 ### The first time step
 
-During the first time step nothing has been received yet — the first
+During the first time step nothing has been received yet - the first
 exchange only happens at its end. The fields a component receives are
 therefore initialised before the time loop, and both components carry a
-comment saying so. A real component would read them from its restart file
-instead, or add an exchange before the loop.
+comment saying so. A real component would read initial values for its fields
+from its restart file instead, or add an exchange before the loop.
 
 ### Why the diagnostic components receive asynchronously
 
