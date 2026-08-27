@@ -181,7 +181,7 @@ class NetcdfSink:
         self._dataset.close()
 
 
-def discover_source_fields(instance, own_comp_name):
+def discover_source_fields(yac_instance, own_comp_name):
     """Collect every field of every other component that can serve as the
     source of a new couple.
 
@@ -197,11 +197,11 @@ def discover_source_fields(instance, own_comp_name):
     """
     return [
         (comp_name, grid_name, field_name)
-        for comp_name in instance.component_names
+        for comp_name in yac_instance.component_names
         if comp_name != own_comp_name
-        for grid_name in instance.get_comp_grid_names(comp_name)
-        for field_name in instance.get_field_names(comp_name, grid_name)
-        if instance.get_field_role(comp_name, grid_name, field_name)
+        for grid_name in yac_instance.get_comp_grid_names(comp_name)
+        for field_name in yac_instance.get_field_names(comp_name, grid_name)
+        if yac_instance.get_field_role(comp_name, grid_name, field_name)
         is not yac.ExchangeType.TARGET
     ]
 
@@ -263,15 +263,15 @@ def main():
 
     # Initialisation of the definition phase.
     #   No configuration file is read. The simulated period is defined by
-    #   the atmosphere on behalf of the whole instance; it only has to be
-    #   defined once.
-    instance = yac.YAC()
+    #   the atmosphere on behalf of the whole coupled system; it only has to
+    #   be defined once.
+    yac_instance = yac.YAC()
     yac.def_calendar(yac.Calendar.PROLEPTIC_GREGORIAN)
 
     # Definition of the component, the grid and the point set.
     #   No field is defined yet: this component cannot know which fields it
     #   will receive until it has seen what the other components provide.
-    comp = instance.def_comp(comp_name)
+    comp = yac_instance.def_comp(comp_name)
     grid = yac.Reg2dGrid(grid_name, LON, LAT)
     points = grid.def_points(yac.Location.CORNER, LON, LAT)
 
@@ -287,7 +287,7 @@ def main():
     #   and couples defined by all other processes. Only the components
     #   that want to look at those definitions have to call this; the two
     #   model components of this example do not.
-    instance.sync_def()
+    yac_instance.sync_def()
     log("definitions synchronised")
 
     # Additional definitions.
@@ -307,7 +307,7 @@ def main():
     interp_stack.add_nnn(yac.NNNReductionType.AVG, 1, 0.0, 1.0)
 
     fields = {}
-    for source in discover_source_fields(instance, comp_name):
+    for source in discover_source_fields(yac_instance, comp_name):
         src_comp_name, src_grid_name, src_field_name = source
 
         # The local field name is qualified with the name of the source
@@ -317,8 +317,8 @@ def main():
 
         # The time step and the collection size are taken from the source
         # field, so that the local field matches what the source provides.
-        timestep = instance.get_field_timestep(*source)
-        collection_size = instance.get_field_collection_size(*source)
+        timestep = yac_instance.get_field_timestep(*source)
+        collection_size = yac_instance.get_field_collection_size(*source)
 
         log(f'found {src_comp_name}::{src_field_name} '
             f'(timestep "{timestep}"), receiving it as "{field_name}"')
@@ -327,7 +327,7 @@ def main():
             field_name, comp, points, collection_size,
             timestep, yac.TimeUnit.ISO_FORMAT)
 
-        instance.def_couple(
+        yac_instance.def_couple(
             src_comp_name, src_grid_name, src_field_name,  # source
             comp_name, grid_name, field_name,              # target
             timestep, yac.TimeUnit.ISO_FORMAT,
@@ -338,7 +338,7 @@ def main():
     #   This synchronises the definitions once more, so that the couples
     #   defined just above become known to their sources, and then computes
     #   the interpolation weights.
-    instance.enddef()
+    yac_instance.enddef()
 
     # What to do with the received data is a matter of configuration, not of
     # the coupling. The sinks are built once the fields are known, because

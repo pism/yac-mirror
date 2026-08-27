@@ -15,10 +15,10 @@ The example illustrates the three properties of that interface that make it
 useful:
 
 1. `yac_cdef_couple` defines a couple at run time. No configuration file is
-   involved; the YAC instance starts out with an empty configuration.
+   involved; the coupled system starts out with an empty configuration.
 2. A couple involves two components, but only **one of them** has to define
    it, and that may be either side of it. The definition is distributed to
-   the whole instance by the next synchronisation.
+   the whole coupled system by the next synchronisation.
 3. A couple may still be defined **after** the synchronisation of
    definitions. Since a component can query what all other components have
    defined at that point, it can derive its couples from the definitions it
@@ -93,13 +93,13 @@ a different executable, written in a different language: a couple is a property
 of the coupled system, not of the component that happens to define it.
 
 **`atmosphere` (Fortran)** additionally defines the simulated period for the
-whole instance, which likewise only has to be done once.
+whole coupled system, which likewise only has to be done once.
 
 **`ocean` (C)** is otherwise passive: grid, fields, `yac_cenddef`, put and
 get. Like the atmosphere it never calls `yac_csync_def`. The synchronisation
-is collective for the whole instance, but a process is not required to reach
-it via `yac_csync_def` - `yac_cenddef` performs it for any process that did
-not. A process that does call `yac_csync_def` therefore returns once every
+is collective for the whole coupled system, but a process is not required to
+reach it via `yac_csync_def` - `yac_cenddef` performs it for any process that
+did not. A process that does call `yac_csync_def` therefore returns once every
 other process has reached either `yac_csync_def` or `yac_cenddef`.
 
 **`viz` / `output` (Python)** know nothing in advance, including how long

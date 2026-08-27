@@ -34,7 +34,7 @@
  *  the definitions of the other components.
  *
  *  Not calling \ref yac_csync_def is legal. The synchronisation is collective
- *  for the whole YAC instance, but a process is not required to reach it via
+ *  for the whole coupled system, but a process is not required to reach it via
  *  \ref yac_csync_def, because \ref yac_cenddef performs it for any process
  *  that did not. A process that does call \ref yac_csync_def returns once
  *  every other process has reached either \ref yac_csync_def or
@@ -111,10 +111,10 @@ int main(void) {
   MPI_Init(NULL, NULL);
 
   /* Initialisation of the definition phase.
-   *   No configuration file is read, so the instance starts out with an empty
-   *   coupling configuration. The simulated period is defined by the
-   *   atmosphere on behalf of the whole instance; it only has to be defined
-   *   once. */
+   *   No configuration file is read, so the coupled system starts out with an
+   *   empty coupling configuration. The simulated period is defined by the
+   *   atmosphere on behalf of the whole coupled system; it only has to be
+   *   defined once. */
   yac_cinit();
   yac_cdef_calendar(YAC_PROLEPTIC_GREGORIAN);
 
@@ -280,7 +280,7 @@ static void define_input_couple(
 /* Defines the couples this component is the target of.
  *
  * A couple involves two components, but only one of them has to define it;
- * the definition is distributed to the whole instance by the next
+ * the definition is distributed to the whole coupled system by the next
  * synchronisation. The source component (the atmosphere) never mentions
  * these couples. */
 static void define_couples(void) {

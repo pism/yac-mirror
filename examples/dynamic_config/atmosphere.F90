@@ -100,13 +100,13 @@ PROGRAM atmosphere
   CALL mpi_init(ierror)
 
   ! Initialisation of the definition phase.
-  !   No configuration file is read, so the instance starts out with an empty
-  !   coupling configuration.
+  !   No configuration file is read, so the coupled system starts out with an
+  !   empty coupling configuration.
   CALL yac_finit()
   CALL yac_fdef_calendar(YAC_PROLEPTIC_GREGORIAN)
 
-  ! The simulated period only has to be defined once for the whole instance,
-  ! so the atmosphere defines it on behalf of everybody.
+  ! The simulated period only has to be defined once for the whole coupled
+  ! system, so the atmosphere defines it on behalf of everybody.
   CALL yac_fdef_datetime(START_DATETIME, END_DATETIME)
 
   ! Definition of the component.
@@ -135,9 +135,9 @@ PROGRAM atmosphere
 
   ! Definition of the couple this component is the target of.
   !   A couple involves two components, but only one of them has to define
-  !   it; the definition is distributed to the whole instance by the next
-  !   synchronisation. Here the target defines it, and the source (the ocean)
-  !   never mentions it.
+  !   it; the definition is distributed to the whole coupled system by the
+  !   next synchronisation. Here the target defines it, and the source (the
+  !   ocean) never mentions it.
   CALL define_couples()
 
   ! End of the definition phase.
