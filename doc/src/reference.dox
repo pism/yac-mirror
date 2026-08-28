@@ -232,6 +232,7 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac.def_calendar
   <tr>
     <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_def_datetime
       <ul style="margin:0px">
         <li> \ref yac_cdef_datetime
         <li> \ref yac_cdef_datetime_instance
@@ -350,6 +351,7 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac.Grid.def_mask
   <tr>
     <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_def_field
       <ul style="margin:0px">
         <li> \ref yac_cdef_field
         <li> \ref yac_cdef_field_mask
@@ -609,20 +611,36 @@ The API functions can be accessed through `yac.h`, `yac_global.F90`, and
         <li> \ref yac::yac_fexchange_raw "yac_fexchange_raw (*)"
   <tr>
     <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_exchange_update
+      <ul style="margin:0px">
+        <li> \ref yac_cupdate
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fupdate "yac_fupdate"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.Field.update
+  <tr>
+    <td style="vertical-align:top;width:33%">
       \anchor routine_ref_exchange_get_action
       <ul style="margin:0px">
         <li> \ref yac_cget_action
-        <li> \ref yac_cupdate
-        <li> \ref yac_cget_field_datetime
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac::yac_fget_action "yac_fget_action"
-        <li> \ref yac::yac_fupdate "yac_fupdate"
-        <li> \ref yac::yac_fget_field_datetime "yac_fget_field_datetime"
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac.Field.action
-        <li> \ref yac.Field.update
+  <tr>
+    <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_exchange_get_field_datetime
+      <ul style="margin:0px">
+        <li> \ref yac_cget_field_datetime
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fget_field_datetime "yac_fget_field_datetime"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
         <li> \ref yac.Field.datetime
   <tr>
     <td style="vertical-align:top;width:33%">
