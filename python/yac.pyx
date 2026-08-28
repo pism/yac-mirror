@@ -632,7 +632,14 @@ def get_calendar():
 
 class TimeUnit(Enum):
     """
-    Refers to @ref YAC_TIME_UNIT_MILLISECOND, @ref YAC_TIME_UNIT_SECOND etc.
+    @ingroup yac_time_units
+    How a time interval string is read.
+
+    The members mirror the C constants @ref YAC_TIME_UNIT_MILLISECOND,
+    @ref YAC_TIME_UNIT_SECOND, @ref YAC_TIME_UNIT_MINUTE,
+    @ref YAC_TIME_UNIT_HOUR and @ref YAC_TIME_UNIT_ISO_FORMAT. `DAY`, `MONTH`
+    and `YEAR` exist, but are not supported by YAC; use `ISO_FORMAT` with
+    "P1D", "P1M" or "P1Y" instead.
     """
     MILLISECOND = _TIME_UNIT_MILLISECOND
     SECOND = _TIME_UNIT_SECOND

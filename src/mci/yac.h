@@ -86,14 +86,50 @@ extern int const YAC_REDUCTION_TIME_MAXIMUM;
 
 /** @} */  /* end of group yac_time_reductions */
 
+/**
+ * \defgroup yac_time_units Time Units
+ * @brief How YAC reads a time interval string.
+ *
+ * Time intervals -- the field time step of \ref yac_cdef_field and the
+ * coupling period of \ref yac_cdef_couple -- are passed to YAC as strings.
+ * The time unit that accompanies such a string says how to read it: as a
+ * plain integer count of that unit, or, with
+ * \ref YAC_TIME_UNIT_ISO_FORMAT, as an ISO 8601 duration.
+ *
+ * The unit only fixes what the number counts, it does not limit how long
+ * the interval may be. YAC converts every interval to an ISO 8601 duration
+ * and normalises it while doing so, so `"90"` minutes becomes `PT01H30M`
+ * and `"90"` hours becomes `P03DT18H`.
+ *
+ * See \ref time_handling for how the intervals themselves are used.
+ *
+ * \attention \ref YAC_TIME_UNIT_DAY, \ref YAC_TIME_UNIT_MONTH and
+ * \ref YAC_TIME_UNIT_YEAR are accepted by the interface, but YAC aborts
+ * with `unsupported time unit` as soon as an interval is converted with
+ * them. Use \ref YAC_TIME_UNIT_ISO_FORMAT for these intervals.
+ *
+ * @{
+ */
+
+/** @brief the string is an integer number of milliseconds */
 extern int const YAC_TIME_UNIT_MILLISECOND;
+/** @brief the string is an integer number of seconds */
 extern int const YAC_TIME_UNIT_SECOND;
+/** @brief the string is an integer number of minutes */
 extern int const YAC_TIME_UNIT_MINUTE;
+/** @brief the string is an integer number of hours */
 extern int const YAC_TIME_UNIT_HOUR;
+/** @brief not supported; use \ref YAC_TIME_UNIT_ISO_FORMAT with `"P1D"` */
 extern int const YAC_TIME_UNIT_DAY;
+/** @brief not supported; use \ref YAC_TIME_UNIT_ISO_FORMAT with `"P1M"` */
 extern int const YAC_TIME_UNIT_MONTH;
+/** @brief not supported; use \ref YAC_TIME_UNIT_ISO_FORMAT with `"P1Y"` */
 extern int const YAC_TIME_UNIT_YEAR;
+/** @brief the string is an ISO 8601 duration, such as `"PT30M"` or `"P1D"`,
+ *         and is taken as it is */
 extern int const YAC_TIME_UNIT_ISO_FORMAT;
+
+/** @} */  /* end of group yac_time_units */
 
 extern int const YAC_CALENDAR_NOT_SET;
 extern int const YAC_PROLEPTIC_GREGORIAN;

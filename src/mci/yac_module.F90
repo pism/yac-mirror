@@ -48,9 +48,9 @@ module yac
   end enum
 
   !----------------------------------------------------------------------
-  !>
-  !!   Action types (see also event.h)
-  !!
+  !
+  !    Action types (see also event.h)
+  !
   !----------------------------------------------------------------------
 
   !> \addtogroup yac_actions
@@ -75,25 +75,38 @@ module yac
   !> @}
 
   !----------------------------------------------------------------------
-  !>
-  !!   Time units
-  !!
+  !
+  !    Time units
+  !
   !----------------------------------------------------------------------
+
+  !> \addtogroup yac_time_units
+  !> @{
   enum, bind(c)
+   !> the string is an integer number of milliseconds
    enumerator :: YAC_TIME_UNIT_MILLISECOND = 0
+   !> the string is an integer number of seconds
    enumerator :: YAC_TIME_UNIT_SECOND = 1
+   !> the string is an integer number of minutes
    enumerator :: YAC_TIME_UNIT_MINUTE = 2
+   !> the string is an integer number of hours
    enumerator :: YAC_TIME_UNIT_HOUR = 3
+   !> not supported; use YAC_TIME_UNIT_ISO_FORMAT with "P1D"
    enumerator :: YAC_TIME_UNIT_DAY = 4
+   !> not supported; use YAC_TIME_UNIT_ISO_FORMAT with "P1M"
    enumerator :: YAC_TIME_UNIT_MONTH = 5
+   !> not supported; use YAC_TIME_UNIT_ISO_FORMAT with "P1Y"
    enumerator :: YAC_TIME_UNIT_YEAR = 6
+   !> the string is an ISO 8601 duration, such as "PT30M" or "P1D", and is
+   !! taken as it is
    enumerator :: YAC_TIME_UNIT_ISO_FORMAT = 7
   end enum
+  !> @}
 
   !----------------------------------------------------------------------
-  !>
-  !!   Reduction types (see also event.h)
-  !!
+  !
+  !    Reduction types (see also event.h)
+  !
   !----------------------------------------------------------------------
 
   !> \addtogroup yac_time_reductions
