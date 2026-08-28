@@ -142,16 +142,9 @@ finer than the coupling period. When the two are equal, YAC ignores the
 configured reduction; see \ref time_handling_reduction_effect.
 
 The window that is condensed consists of every `put` since the previous
-exchange, *including* the one that triggers the current exchange. The
-operations available are:
-
-| operation                          | value that is exchanged                                                              |
-| ---------------------------------- | ------------------------------------------------------------------------------------ |
-| \ref YAC_REDUCTION_TIME_NONE       | the value of the `put` that lands on the coupling time; the ones in between are dropped |
-| \ref YAC_REDUCTION_TIME_ACCUMULATE | the sum of all values of the window                                                  |
-| \ref YAC_REDUCTION_TIME_AVERAGE    | that sum divided by the number of `put`s in the window                               |
-| \ref YAC_REDUCTION_TIME_MINIMUM    | the smallest value of the window, per point                                          |
-| \ref YAC_REDUCTION_TIME_MAXIMUM    | the largest value of the window, per point                                           |
+exchange, *including* the one that triggers the current exchange.
+\ref yac_time_reductions lists the available operations and what each of
+them exchanges.
 
 For a source with a one second field time step that puts the values 1, 2, 3,
 4 and 5 into a couple with a coupling period of two seconds, the target
@@ -171,26 +164,12 @@ following exchanges hold `{2, 3}` and `{4, 5}`.
 
 \section time_handling_action_types Actions
 
-Every `put` and `get` reports through its `info` argument what it did. The
-possible actions are:
+Every `put` and `get` reports through its `info` argument what it did.
+\ref yac_actions lists the possible actions and what each of them means;
+\ref time_handling_actions covers which one is reported at which point of a
+run.
 
-| action                             | value | meaning                                                                                      |
-| ---------------------------------- | ----- | -------------------------------------------------------------------------------------------- |
-| \ref YAC_ACTION_NONE               | 0     | nothing was due; no data was exchanged and none was collected for a later exchange           |
-| \ref YAC_ACTION_REDUCTION          | 1     | no data was exchanged, but the data of this `put` entered the time reduction of the couple   |
-| \ref YAC_ACTION_COUPLING           | 2     | data was exchanged                                                                           |
-| \ref YAC_ACTION_GET_FOR_RESTART    | 4     | data was exchanged, and this was the last `get` of the run                                   |
-| \ref YAC_ACTION_PUT_FOR_RESTART    | 5     | data was exchanged, and this was the last `put` of the run                                   |
-| \ref YAC_ACTION_OUT_OF_BOUND       | 8     | the clock has passed the end date; no data was exchanged and YAC wrote a warning             |
-
-Whatever the action, the call advances the
-\ref time_handling_clock "clock of the field" by one field time step.
-
-Some of them are restricted to one side of a couple: \ref YAC_ACTION_REDUCTION
-and \ref YAC_ACTION_PUT_FOR_RESTART can only be reported by a `put`, and
-\ref YAC_ACTION_GET_FOR_RESTART only by a `get`.
-
-Two of them are easy to confuse:
+Two pairs of them are easy to confuse:
 
 - \ref YAC_ACTION_NONE and \ref YAC_ACTION_REDUCTION both mean that no data
   was exchanged. They differ in what happened to the data that was passed:
@@ -201,9 +180,6 @@ Two of them are easy to confuse:
   nothing happened, but the first is a normal step of the run and the second
   means the component has called `put`/`get` more often than the run
   contains.
-
-\ref time_handling_actions covers which of these is reported at which point
-of a run.
 
 \section time_handling_interaction How the Parameters Interact
 

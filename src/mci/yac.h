@@ -20,18 +20,71 @@ extern int const YAC_EXCHANGE_TYPE_NONE;
 extern int const YAC_EXCHANGE_TYPE_SOURCE;
 extern int const YAC_EXCHANGE_TYPE_TARGET;
 
-extern int const YAC_ACTION_NONE;            //!< no data exchanges
-extern int const YAC_ACTION_REDUCTION;       //!< data reduction, but no data exchange
-extern int const YAC_ACTION_COUPLING;        //!< data exchange
-extern int const YAC_ACTION_GET_FOR_RESTART; //!< last valid get
-extern int const YAC_ACTION_PUT_FOR_RESTART; //!< last valid put
-extern int const YAC_ACTION_OUT_OF_BOUND;    //!< put/get is outside of the valid range
+/**
+ * \defgroup yac_actions Actions
+ * @brief What a \ref yac_cput or \ref yac_cget did.
+ *
+ * Every exchange routine reports one of these through its `info` argument.
+ * Whichever it is, the call advances the internal clock of the field by one
+ * field time step. \ref time_handling_actions describes which action is
+ * reported at which point of a run.
+ *
+ * \ref YAC_ACTION_REDUCTION and \ref YAC_ACTION_PUT_FOR_RESTART can only be
+ * reported by a `put`, \ref YAC_ACTION_GET_FOR_RESTART only by a `get`.
+ *
+ * @{
+ */
 
+/** @brief nothing was due: no data was exchanged, and none was collected
+ *         for a later exchange either */
+extern int const YAC_ACTION_NONE;
+/** @brief no data was exchanged, but the data of this `put` entered the
+ *         \ref yac_time_reductions "time reduction" of the couple */
+extern int const YAC_ACTION_REDUCTION;
+/** @brief data was exchanged */
+extern int const YAC_ACTION_COUPLING;
+/** @brief data was exchanged, and this was the last `get` of the run */
+extern int const YAC_ACTION_GET_FOR_RESTART;
+/** @brief data was exchanged, and this was the last `put` of the run */
+extern int const YAC_ACTION_PUT_FOR_RESTART;
+/** @brief the clock of the field has passed the end date of the run; no
+ *         data was exchanged and YAC wrote a warning */
+extern int const YAC_ACTION_OUT_OF_BOUND;
+
+/** @} */  /* end of group yac_actions */
+
+/**
+ * \defgroup yac_time_reductions Time Reductions
+ * @brief How source data between two exchanges is condensed into one value.
+ *
+ * A couple exchanges data once per coupling period. If the source field time
+ * step is finer than that, the source produces several values per exchange,
+ * and the time reduction of the couple says which single value is sent.
+ *
+ * The window that is condensed consists of every `put` since the previous
+ * exchange, *including* the one that triggers the current exchange. The
+ * reduction concerns the source side only; a `get` never reports
+ * \ref YAC_ACTION_REDUCTION. If the source field time step equals the
+ * coupling period there is nothing to condense and the configured reduction
+ * is ignored. See \ref time_handling_reduction for the whole picture.
+ *
+ * @{
+ */
+
+/** @brief the value of the `put` that lands on the coupling time; the
+ *         values of the `put`s in between are dropped */
 extern int const YAC_REDUCTION_TIME_NONE;
+/** @brief the sum of all values of the window */
 extern int const YAC_REDUCTION_TIME_ACCUMULATE;
+/** @brief the sum of all values of the window, divided by the number of
+ *         `put`s in it */
 extern int const YAC_REDUCTION_TIME_AVERAGE;
+/** @brief the smallest value of the window, per point */
 extern int const YAC_REDUCTION_TIME_MINIMUM;
+/** @brief the largest value of the window, per point */
 extern int const YAC_REDUCTION_TIME_MAXIMUM;
+
+/** @} */  /* end of group yac_time_reductions */
 
 extern int const YAC_TIME_UNIT_MILLISECOND;
 extern int const YAC_TIME_UNIT_SECOND;
