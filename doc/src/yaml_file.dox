@@ -41,7 +41,9 @@ respective components are being ignored.
 
   The time period between couplings is defined by multiples of this
   time step unit\n
-  (available options: *millisecond*, *second*, *minute*, *hour*, *day*, *month*, *year*, and *ISO_format*)
+  (available options: *millisecond*, *second*, *minute*, *hour*, and *ISO_format*; see \ref yac_time_units)\n
+  The options *day*, *month*, and *year* are accepted by the parser, but YAC aborts with `unsupported time unit`
+  when it converts a time step given in them; use *ISO_format* with `P1D`, `P1M`, or `P1Y` instead
 
 - **debug**
 
