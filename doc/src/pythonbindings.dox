@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 /**
- * \page pythonbindings The Python bindings (_yac.py)
+ * \page pythonbindings The Python bindings (yac)
    \tableofcontents
 
 For a module reference see @ref yac.

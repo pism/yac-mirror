@@ -3,7 +3,7 @@ on top of the \ref yac_lib_core "YAC core library" and provides additional
 capabilities that improve usability for Earth system model components.
 
 It has a high-level \ref yac.h "C", \ref yac_module.F90 "Fortran", and
-\ref _yac.py "Python" interface.
+\ref yac "Python" interface.
 
 \section interface User interface
 
