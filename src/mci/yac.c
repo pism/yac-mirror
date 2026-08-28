@@ -2948,7 +2948,7 @@ static inline void yac_cupdate_(
   YAC_ASSERT_F(
     (action == NONE) || (action == OUT_OF_BOUND),
     "current action of %s field \"%s\" of "
-    "componente \"%s\" is not YAC_ACTION_NONE or YAC_ACTION_OUT_OF_BOUND",
+    "component \"%s\" is not YAC_ACTION_NONE or YAC_ACTION_OUT_OF_BOUND",
     ((is_source)?"source":"target"), yac_get_coupling_field_name(cpl_field),
     yac_get_coupling_field_comp_name(cpl_field))
   yac_event_update(event);
