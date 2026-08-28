@@ -12,62 +12,53 @@ that clock is made of, how it is initialised, what advances it, and which
 \ref phase_data_exchange_info "action" a `put` or `get` reports at a given
 point in time.
 
-\section time_handling_quantities The quantities involved
+\section time_handling_quantities Time-related Coupling Parameters
 
 Four values determine when data is exchanged:
 
-| quantity               | defined by             | meaning                                                     |
-| -----------------------| ---------------------- | ------------------------------------------------------------|
-| start and end datetime | \ref yac_cdef_datetime | the simulated period of the run                             |
-| field time step        | \ref yac_cdef_field    | how far one `put` or `get` of that field advances its clock |
-| coupling period        | \ref yac_cdef_couple   | how often data is actually exchanged                        |
-| lag                    | \ref yac_cdef_couple   | shifts the clock of one side of a couple                    |
+| parameter              | defined by             | meaning                                                      |
+| -----------------------| ---------------------- | ------------------------------------------------------------ |
+| start and end datetime | \ref yac_cdef_datetime | the simulated time interval of the run                       |
+| field time step        | \ref yac_cdef_field    | how far one `put` or `get` of that field advances its clock  |
+| coupling period        | \ref yac_cdef_couple   | how often data is actually exchanged                         |
+| source and target lag  | \ref yac_cdef_couple   | shifts the initial date of the source and target of a couple |
 
 The field time step and the coupling period are properties of *different*
 objects: the first belongs to the field, the second to the couple. They are
 often equal, but they do not have to be.
 
-\section time_handling_period Start and end datetime
+\subsection time_handling_sim_time_interval Start and End Datetime
 
-The simulated period is defined with \ref yac_cdef_datetime. It has to be
-defined by at least one process of the instance and is distributed to all
-others by the \ref phase_sync_def "synchronisation of definitions", so a
-single component can define it on behalf of the whole coupled system.
+The simulated time interval (start and end date) have to be defined every
+\ref yinstance. It can either be provided by
+\ref phase_init_read_config "reading a configuration file" or
+\ref phase_init_def_datetime "set it explicitly through the API call".
+It has to be defined by at least one process and is distributed
+to all others by the \ref phase_sync_def "synchronisation of definitions".
 
-Both dates follow ISO 8601 and are interpreted with UTC semantics; see
-\ref phase_init for the details on the accepted formats.
+Should more than one process provide the start and end date, it has to be
+consistent and will generate an error if it is not.
 
-The end date is what makes a run end: it is the last point in time at which
-data is exchanged, and reaching it is how YAC tells a component that it has
-seen the last data of the run (see \ref time_handling_actions).
+Both dates follow the ISO8601 standard and are interpreted with UTC semantics;
+see for the \ref phase_init_def_datetime "details on the accepted formats".
 
-\section time_handling_clock The clock of a field
+The end date defines the end of the simulation time interval: it is the last
+point in time at which data is exchanged. Reaching this point indicates that
+no further data exchange is expected for the run
+(see \ref time_handling_actions).
 
-Each field has an internal clock. Its initial value is
+\subsection time_handling_lag Lag
 
-    initial date = start datetime + lag * field time step
-
-and every \ref yac_cput, \ref yac_cget and \ref yac_cupdate advances it by
-one field time step - regardless of whether that call exchanged data or not.
-\ref yac_cget_field_datetime reports the current value, which is the model
-time the *next* `put` or `get` belongs to. It therefore has to be read
-before the call it labels, not after it.
-
-A field that is the source of one couple and, at the same time, the target
-of another has two clocks, one per role, because the two couples may use
-different coupling periods and lags.
-
-\section time_handling_lag Lag
-
-`src_lag` and `tgt_lag` shift the initial date of the source and of the
-target clock by that many of their own field time steps.
+`src_lag` and `tgt_lag` are integer values that shift the initial date of
+the source and of the target clock by that many of their own field time
+steps.
 
 They exist because of how a component is normally written: it computes a
 time step first and exchanges at the *end* of it. What a `put` provides at
 the end of step `n` therefore belongs to the beginning of step `n+1`, and a
 lag of `1` on both sides says exactly that.
 
-\subsection time_handling_lag_effect What a lag changes
+\subsubsection time_handling_lag_effect What a lag changes
 
 The lag shifts the **start** of the clock, not the end date. Since the run
 ends at a fixed date, a lag changes how many exchanges fit into it. For a
@@ -85,14 +76,14 @@ therefore runs past the end of the run once a positive lag is used; see
 \ref time_handling_pitfalls. Extending the simulated period by the lag keeps
 the number of exchanges unchanged.
 
-\subsection time_handling_lag_negative Negative lags
+\subsubsection time_handling_lag_negative Negative lags
 
 A negative lag is allowed and shifts the initial date *backwards*, so that
 the first exchanges happen before the start datetime, as the table above
 shows. Only the initial date is moved; the clock still advances forwards
 afterwards.
 
-\subsection time_handling_lag_consistency Source and target lag
+\subsubsection time_handling_lag_consistency Source and target lag
 
 Source and target should carry the same lag unless the two components really
 do exchange at different points of their time step. The two clocks are
@@ -100,7 +91,7 @@ independent, so different lags mean a different number of triggered
 exchanges on the two sides, and the side that expects more data waits for
 data that is never sent.
 
-\section time_handling_timesteps Field time step and coupling period
+\subsection time_handling_timesteps Field time step and coupling period
 
 The field time step of the source and the one of the target do **not** have
 to match. What has to hold for each of them separately is:
@@ -117,7 +108,7 @@ step, a coupling period of two seconds and a lag of one on both sides (the
 usual compute-then-exchange case, see \ref time_handling_lag):
 
 | call | source date | source action         | target date | target action     |
-| .--- | ----------- | --------------------- | ----------- | ----------------- |
+| ---- | ----------- | --------------------- | ----------- | ----------------- |
 | 1    | `00:00:01`  | `NONE` or `REDUCTION` | `00:00:02`  | `COUPLING`        |
 | 2    | `00:00:02`  | `COUPLING`            | `00:00:04`  | `COUPLING`        |
 | 3    | `00:00:03`  | `NONE` or `REDUCTION` | `00:00:06`  | `GET_FOR_RESTART` |
@@ -217,6 +208,22 @@ digraph time_handling_exchange {
   p6 -> g6 [penwidth=1.5];
 }
 \enddot
+
+\section time_handling_clock The Clock of a Field
+
+Each field has an internal clock. Its initial value is
+
+    initial date = start datetime + lag * field time step
+
+and every \ref yac_cput, \ref yac_cget and \ref yac_cupdate advances it by
+one field time step - regardless of whether that call exchanged data or not.
+\ref yac_cget_field_datetime reports the current value, which is the model
+time the *next* `put` or `get` belongs to. It therefore has to be read
+before the call it labels, not after it.
+
+A field that is the source of one couple and, at the same time, the target
+of another has two clocks, one per role, because the two couples may use
+different coupling periods and lags.
 
 \section time_handling_reduction Time reduction
 

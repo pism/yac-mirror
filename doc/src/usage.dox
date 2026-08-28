@@ -65,6 +65,7 @@ previously generated MPI communicator (using for example
 
 </div>
 
+\anchor phase_init_read_config
 After the initialisation we have the possibility to read in
 a coupling configuration file.
 
@@ -114,6 +115,7 @@ a coupling configuration file.
 
 </div>
 
+\anchor phase_init_def_datetime
 The start- and end date needs to be defined by at least
 one process in the YAC instance. The provided dates must follow the ISO8601
 standard. Datetimes are interpreted by YAC with UTC semantics and are stored
