@@ -123,9 +123,22 @@ The \ref routine_ref_exchange_get_field_datetime "get_field_datetime" routine
 reports the current value of the clock, which is the model time the *next*
 \ref routine_ref_exchange "exchange routine" call belongs to.
 
+\remark Because the lag is a property of the couple, the clocks of a field
+        that is the source in more than one couple do not have to agree.
+        \ref routine_ref_exchange_get_field_datetime "get_field_datetime"
+        reports the clock of the first of those couples.
+
 \subsection time_handling_actions_take Which Action is Taken When
 
-The \ref yac_actions "action" to be taken during an
+Whether the clock of a field is on a coupling time of its couple is
+determined as follows:
+
+```
+is_coupling_time = ((field_datetime - start_datetime) % coupling_period) == 0
+```
+(where `%` is the modulo operator).
+
+With that, the \ref yac_actions "action" to be taken during an
 \ref routine_ref_exchange "exchange routine" call is determined as follows:
 
 | field datetime | is_coupling_time | further condition                          | action                          |
@@ -145,13 +158,6 @@ In case of \ref YAC_ACTION_OUT_OF_BOUND, the field's clock has exceeded the end
 of the run, YAC will produce an error message and no reduction operation or
 exchange will be performed.
 
-Whether an exchange is to be performed or not is determined as follows:
-
-```
-is_coupling_time = ((field_datetime - start_datetime) % coupling_period) == 0
-```
-(where `%` is the modulo operator).
-
 The \ref routine_ref_exchange_get_action "get_action" routine reports the
 action that YAC will take during the next
 \ref routine_ref_exchange "exchange routine" call without advancing the clock.
@@ -167,18 +173,33 @@ action that YAC will take during the next
 
 \subsection time_handling_num_exchanges How Many Exchanges a Run Contains
 
-Based on the time-related coupling parameters, the number of exchanges
-performed for a field and the associated couple during a run can be determined
-as follows:
+An *exchange* is an actual transfer of data between the source and the
+target. A component is free to call an \ref routine_ref_exchange
+"exchange routine" as often as it likes -- also beyond the end date of the
+run, where the call reports \ref YAC_ACTION_OUT_OF_BOUND, which may well be
+intentional. The number of exchanges, on the other hand, follows from the
+time-related coupling parameters:
 
 ```
-number_of_calls = (end_date - start_datetime) / field_time_step + 1 - lag
+number_of_exchanges = (end_datetime - start_datetime) / coupling_period + 1
+                      - ceil(lag * field_time_step / coupling_period)
 ```
+
+The number of \ref routine_ref_exchange "exchange routine" calls whose clock
+value still lies within the run is a different quantity:
+
+```
+number_of_calls = (end_datetime - start_datetime) / field_time_step + 1 - lag
+```
+
+The two coincide only if the field time step equals the coupling period. The
+example in \ref time_handling_timesteps has a source that needs six calls to
+perform three exchanges.
 
 Because the lag moves the start of the clock but not the end date, it
-changes that number. For a run from `2020-01-01T00:00:00` to
+changes both numbers. For a run from `2020-01-01T00:00:00` to
 `2020-01-01T00:00:04` with a field time step and coupling period of one
-second:
+second (so that the two numbers coincide):
 
 | lag  | first exchange        | last exchange         | number of exchanges |
 | ---- | --------------------- | --------------------- | ------------------- |
@@ -190,8 +211,12 @@ A component that keeps its loop unchanged when a positive lag is introduced
 therefore runs past the end of the run; extending the simulated time
 interval by the lag keeps the number of exchanges the same.
 
-Usually, the source and target lag are the same, so that both sides of a
-couple agree on the number of exchanges.
+Usually, the source and target lag are the same. Note that this alone does
+not guarantee that the two sides of a couple agree on the number of
+exchanges: a lag shifts a clock by `lag * field_time_step`, and the two sides
+need not have the same field time step. For the lags `0` and `1` both sides
+always agree; for any other lag they can disagree, and the side that expects
+more exchanges then waits forever for data the other one never sends.
 
 \subsection time_handling_timesteps Different Field Time Steps on the Two Sides
 
@@ -314,9 +339,23 @@ digraph time_handling_exchange {
 If the action returned by \ref routine_ref_exchange_get_action "get_action"
 of a field is \ref YAC_ACTION_NONE, the buffers do not have to
 be passed to YAC at all. In this case \ref routine_ref_exchange_update "update"
-can be called instead `put`/`get` to advance the clock without exchanging data.
-This can help to avoid unnecessary data preparation, buffer allocations, and/or
-copies.
+can be called instead of `put`/`get` to advance the clock without exchanging
+data. This can help to avoid unnecessary data preparation, buffer allocations,
+and/or copies.
+
+\ref YAC_ACTION_NONE and \ref YAC_ACTION_OUT_OF_BOUND are the only two
+actions for which nothing is due. Every other action needs the data of the
+call: \ref YAC_ACTION_COUPLING, \ref YAC_ACTION_PUT_FOR_RESTART, and
+\ref YAC_ACTION_GET_FOR_RESTART exchange it, and
+\ref YAC_ACTION_REDUCTION collects it for a later exchange. Accordingly,
+\ref routine_ref_exchange_update "update" accepts these two actions and
+raises an error for all others.
+
+A source field of a couple that uses a \ref yac_time_reductions
+"time reduction" other than `NONE` reports \ref YAC_ACTION_REDUCTION
+wherever a field without one would report \ref YAC_ACTION_NONE. For such a
+field \ref routine_ref_exchange_update "update" can never be called within
+the run.
 
 \subsection time_handling_negative_lag Negative Lag
 
