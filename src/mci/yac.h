@@ -26,7 +26,7 @@ extern int const YAC_EXCHANGE_TYPE_TARGET;
  *
  * Every exchange routine reports one of these through its `info` argument.
  * Whichever it is, the call advances the internal clock of the field by one
- * field time step. \ref time_handling_actions describes which action is
+ * field time step. \ref time_handling_actions_take describes which action is
  * reported at which point of a run.
  *
  * \ref YAC_ACTION_REDUCTION and \ref YAC_ACTION_PUT_FOR_RESTART can only be

@@ -2126,7 +2126,7 @@ not occur.)
 
 All exchange routines return an \c info argument, which can be used
 by the user to determine which action was performed by the respective
-exchange call. \ref time_handling_actions "Time handling" lists which of
+exchange call. \ref time_handling_actions_take "Time handling" lists which of
 them is reported at which point of the run. The possible values are as
 follows:
 
