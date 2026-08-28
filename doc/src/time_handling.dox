@@ -76,7 +76,8 @@ exchange at the end of it. In that case, the data associated with the first
 exchange belongs to `start_data + field_time_step`. The lag parameter allows
 to accommodate for that. It is an integer value given to
 \ref routine_ref_def_couple "def_couple" for both the source and target side
-of a couple.
+of a couple. It may also be negative, which is an
+\ref time_handling_negative_lag "advanced use case".
 
 \subsection time_handling_reduction Time Reduction
 
@@ -332,7 +333,9 @@ digraph time_handling_exchange {
 }
 \enddot
 
-\section time_handling_further_topics Further Topics
+\section time_handling_advanced Advanced Topics
+
+Neither of the following two topics is needed for a standard coupling setup.
 
 \subsection time_handling_no_exchange Advancing the Clock without Exchanging
 
