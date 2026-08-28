@@ -53,14 +53,26 @@ module yac
   !!
   !----------------------------------------------------------------------
 
+  !> \addtogroup yac_actions
+  !> @{
   enum, bind(c)
-   enumerator :: YAC_ACTION_NONE               = 0 !< no data exchanges
-   enumerator :: YAC_ACTION_REDUCTION          = 1 !< data reduction, but no data exchange
-   enumerator :: YAC_ACTION_COUPLING           = 2 !< data exchange
-   enumerator :: YAC_ACTION_GET_FOR_RESTART    = 4 !< last valid get
-   enumerator :: YAC_ACTION_PUT_FOR_RESTART    = 5 !< last valid put
-   enumerator :: YAC_ACTION_OUT_OF_BOUND       = 8 !< put/get is outside of the valid range
+   !> nothing was due: no data was exchanged, and none was collected for a
+   !! later exchange either
+   enumerator :: YAC_ACTION_NONE               = 0
+   !> no data was exchanged, but the data of this put entered the
+   !! \ref yac_time_reductions "time reduction" of the couple
+   enumerator :: YAC_ACTION_REDUCTION          = 1
+   !> data was exchanged
+   enumerator :: YAC_ACTION_COUPLING           = 2
+   !> data was exchanged, and this was the last get of the run
+   enumerator :: YAC_ACTION_GET_FOR_RESTART    = 4
+   !> data was exchanged, and this was the last put of the run
+   enumerator :: YAC_ACTION_PUT_FOR_RESTART    = 5
+   !> the clock of the field has passed the end date of the run; no data was
+   !! exchanged and YAC wrote a warning
+   enumerator :: YAC_ACTION_OUT_OF_BOUND       = 8
   end enum
+  !> @}
 
   !----------------------------------------------------------------------
   !>
@@ -84,13 +96,22 @@ module yac
   !!
   !----------------------------------------------------------------------
 
+  !> \addtogroup yac_time_reductions
+  !> @{
   enum, bind(c)
+   !> the value of the put that lands on the coupling time; the values of
+   !! the puts in between are dropped
    enumerator :: YAC_REDUCTION_TIME_NONE       = 0
+   !> the sum of all values of the window
    enumerator :: YAC_REDUCTION_TIME_ACCUMULATE = 1
+   !> the sum of all values of the window, divided by the number of puts in it
    enumerator :: YAC_REDUCTION_TIME_AVERAGE    = 2
+   !> the smallest value of the window, per point
    enumerator :: YAC_REDUCTION_TIME_MINIMUM    = 3
+   !> the largest value of the window, per point
    enumerator :: YAC_REDUCTION_TIME_MAXIMUM    = 4
   end enum
+  !> @}
 
   !----------------------------------------------------------------------
   !>
