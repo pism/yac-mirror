@@ -11,22 +11,18 @@ When YAC exchanges data is not decided by the order in which components
 call `put` and `get`, but by a set of time-related coupling parameters and
 by an internal clock that YAC keeps per field.
 
-This page describes the clock first, because the parameters are defined in
-terms of it, then each parameter on its own, and then what the parameters
-do in combination.
-
 \section time_handling_clock The Clock of a Field
 
-Every coupling field carries an internal clock. It is what YAC compares
-against the coupling parameters in order to decide what a `put` or `get` of
-that field has to do.
+Every coupling field carries an internal clock. It is used by YAC to determine
+for each `put` and `get` what action is supposed to be taken.
 
 Its initial value is
 
-    initial date = start datetime + lag * field time step
+    initial_date = start_datetime + lag * field_time_step
 
-and every \ref yac_cput, \ref yac_cget and \ref yac_cupdate advances it by
-one field time step - regardless of whether that call exchanged data or not.
+and every \ref phase_exchange "put, get", and
+\ref phase_data_exchange_advance_with_exchange "update" advances it by
+one `field_time_step` - regardless of whether that call exchanged data or not.
 A component therefore does not tell YAC which point in time it is at; it
 advances through the run by calling `put` and `get`.
 
