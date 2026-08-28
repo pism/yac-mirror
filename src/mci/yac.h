@@ -21,7 +21,7 @@ extern int const YAC_EXCHANGE_TYPE_SOURCE;
 extern int const YAC_EXCHANGE_TYPE_TARGET;
 
 extern int const YAC_ACTION_NONE;            //!< no data exchanges
-extern int const YAC_ACTION_REDUCTION;       //!< data reduction, but data exchange
+extern int const YAC_ACTION_REDUCTION;       //!< data reduction, but no data exchange
 extern int const YAC_ACTION_COUPLING;        //!< data exchange
 extern int const YAC_ACTION_GET_FOR_RESTART; //!< last valid get
 extern int const YAC_ACTION_PUT_FOR_RESTART; //!< last valid put
