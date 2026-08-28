@@ -132,15 +132,78 @@ where it is, it also changes how many exchanges a run contains; see
 
 The time reduction is given to \ref yac_cdef_couple and says how the source
 data produced between two exchanges is condensed into the one value that is
-exchanged. The available operations are \ref YAC_REDUCTION_TIME_NONE,
-\ref YAC_REDUCTION_TIME_ACCUMULATE, \ref YAC_REDUCTION_TIME_AVERAGE,
-\ref YAC_REDUCTION_TIME_MINIMUM and \ref YAC_REDUCTION_TIME_MAXIMUM.
+exchanged.
 
 It concerns the source side only; the target receives whatever the couple
-delivers. And it only has something to condense when the source produces
-data more often than the couple exchanges it, that is when the source field
-time step is finer than the coupling period. When the two are equal, YAC
-ignores the configured reduction; see \ref time_handling_reduction_effect.
+delivers, and a `get` therefore never reports \ref YAC_ACTION_REDUCTION. And
+it only has something to condense when the source produces data more often
+than the couple exchanges it, that is when the source field time step is
+finer than the coupling period. When the two are equal, YAC ignores the
+configured reduction; see \ref time_handling_reduction_effect.
+
+The window that is condensed consists of every `put` since the previous
+exchange, *including* the one that triggers the current exchange. The
+operations available are:
+
+| operation                          | value that is exchanged                                                              |
+| ---------------------------------- | ------------------------------------------------------------------------------------ |
+| \ref YAC_REDUCTION_TIME_NONE       | the value of the `put` that lands on the coupling time; the ones in between are dropped |
+| \ref YAC_REDUCTION_TIME_ACCUMULATE | the sum of all values of the window                                                  |
+| \ref YAC_REDUCTION_TIME_AVERAGE    | that sum divided by the number of `put`s in the window                               |
+| \ref YAC_REDUCTION_TIME_MINIMUM    | the smallest value of the window, per point                                          |
+| \ref YAC_REDUCTION_TIME_MAXIMUM    | the largest value of the window, per point                                           |
+
+For a source with a one second field time step that puts the values 1, 2, 3,
+4 and 5 into a couple with a coupling period of two seconds, the target
+receives:
+
+| operation                          | at `00:00:00` | at `00:00:02` | at `00:00:04` |
+| ---------------------------------- | ------------- | ------------- | ------------- |
+| \ref YAC_REDUCTION_TIME_NONE       | 1             | 3             | 5             |
+| \ref YAC_REDUCTION_TIME_ACCUMULATE | 1             | 5             | 9             |
+| \ref YAC_REDUCTION_TIME_AVERAGE    | 1             | 2.5           | 4.5           |
+| \ref YAC_REDUCTION_TIME_MINIMUM    | 1             | 2             | 4             |
+| \ref YAC_REDUCTION_TIME_MAXIMUM    | 1             | 3             | 5             |
+
+The first exchange happens at the start of the run, so its window holds the
+single value 1 and all operations agree on it. The windows of the two
+following exchanges hold `{2, 3}` and `{4, 5}`.
+
+\section time_handling_action_types Actions
+
+Every `put` and `get` reports through its `info` argument what it did. The
+possible actions are:
+
+| action                             | value | meaning                                                                                      |
+| ---------------------------------- | ----- | -------------------------------------------------------------------------------------------- |
+| \ref YAC_ACTION_NONE               | 0     | nothing was due; no data was exchanged and none was collected for a later exchange           |
+| \ref YAC_ACTION_REDUCTION          | 1     | no data was exchanged, but the data of this `put` entered the time reduction of the couple   |
+| \ref YAC_ACTION_COUPLING           | 2     | data was exchanged                                                                           |
+| \ref YAC_ACTION_GET_FOR_RESTART    | 4     | data was exchanged, and this was the last `get` of the run                                   |
+| \ref YAC_ACTION_PUT_FOR_RESTART    | 5     | data was exchanged, and this was the last `put` of the run                                   |
+| \ref YAC_ACTION_OUT_OF_BOUND       | 8     | the clock has passed the end date; no data was exchanged and YAC wrote a warning             |
+
+Whatever the action, the call advances the
+\ref time_handling_clock "clock of the field" by one field time step.
+
+Some of them are restricted to one side of a couple: \ref YAC_ACTION_REDUCTION
+and \ref YAC_ACTION_PUT_FOR_RESTART can only be reported by a `put`, and
+\ref YAC_ACTION_GET_FOR_RESTART only by a `get`.
+
+Two of them are easy to confuse:
+
+- \ref YAC_ACTION_NONE and \ref YAC_ACTION_REDUCTION both mean that no data
+  was exchanged. They differ in what happened to the data that was passed:
+  with \ref YAC_ACTION_REDUCTION it was collected for the next exchange, with
+  \ref YAC_ACTION_NONE it was dropped. A `get` leaves its buffer untouched in
+  both cases.
+- \ref YAC_ACTION_NONE and \ref YAC_ACTION_OUT_OF_BOUND both report that
+  nothing happened, but the first is a normal step of the run and the second
+  means the component has called `put`/`get` more often than the run
+  contains.
+
+\ref time_handling_actions covers which of these is reported at which point
+of a run.
 
 \section time_handling_interaction How the Parameters Interact
 
@@ -299,8 +362,9 @@ that is never sent, and the run stalls without an error message.
 
 \subsection time_handling_actions Which Action is Reported When
 
-Given the clock value `t` of a field, the end date `t_end` and the coupling
-times of the couple, a `put` or `get` reports:
+\ref time_handling_action_types "The actions" describes what each of them
+means. Which one a `put` or `get` reports follows from the clock value `t`
+of the field, the end date `t_end` and the coupling times of the couple:
 
 | condition                                             | action                                                            |
 | ----------------------------------------------------- | ----------------------------------------------------------------- |
@@ -310,15 +374,12 @@ times of the couple, a `put` or `get` reports:
 | `t` is not a coupling time, time reduction configured | \ref YAC_ACTION_REDUCTION                                         |
 | `t` is not a coupling time, no time reduction         | \ref YAC_ACTION_NONE                                              |
 
-Two of these deserve attention:
-
-- `PUT_FOR_RESTART` and `GET_FOR_RESTART` mark the **last** exchange of the
-  run. A component that does not know the length of the run - a generic
-  output component, for instance - can use them as its stopping criterion.
-  \ref YAC_ACTION_NONE must not be used for that: it only means that nothing
-  is due in this step.
-- \ref YAC_ACTION_OUT_OF_BOUND means the clock has passed the end date. No
-  data is exchanged and YAC writes a warning to `stdout` and `stderr`.
+Only the second row depends on the end date, which makes
+`PUT_FOR_RESTART`/`GET_FOR_RESTART` a reliable end-of-run signal: a
+component that does not know the length of the run - a generic output
+component, for instance - can loop until it sees one of them.
+\ref YAC_ACTION_NONE must not be used for that, since it says nothing about
+the position in the run.
 
 \subsection time_handling_reduction_effect When a Time Reduction Applies
 
@@ -326,8 +387,7 @@ A configured time reduction becomes effective only where the source field
 time step is finer than the coupling period. The source calls in between
 two coupling times then accumulate into the value that is exchanged at the
 next coupling time, and they report \ref YAC_ACTION_REDUCTION instead of
-\ref YAC_ACTION_NONE - which is the only externally observable difference
-between the two actions.
+\ref YAC_ACTION_NONE.
 
 If the source field time step equals the coupling period, every source call
 lands on a coupling time and there is nothing to condense. YAC then ignores
