@@ -12,9 +12,12 @@ execute_process(
 
 if(CYTHON_NOT_FOUND)
   message(
-    FATAL_ERROR "Cython not found. Please install it with: pip install cython"
+    FATAL_ERROR "Cython not found. Please install it with:
+    pip install cython>=3.1"
   )
 endif()
+
+# TODO: Also check Cython version; cython>=3.1 required!
 
 message(STATUS "Found Cython version: ${CYTHON_VERSION}")
 

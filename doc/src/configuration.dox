@@ -241,10 +241,10 @@ python3 -m venv <venv_path>
 source <venv_path>/bin/activate
 pip install --upgrade pip                     # --only-deps requires pip >= 26.2
 pip install --only-deps <yac_repo_dir>[full]  # dependencies of yac, incl. numpy
-pip install cython setuptools                 # build tools, not runtime dependencies
+pip install cython>=3.1 setuptools            # a build tool, not a runtime one
 
 # fallback if pip --version is still < 26.2:
-# pip install cython numpy setuptools
+# pip install cython>=3.1 numpy setuptools
 # pip install mpi4py netCDF4 scipy matplotlib isodate uxarray  # optional
 ```
 
@@ -256,8 +256,9 @@ only need the required ones.
 The packages above can also be installed system-wide with `apt`, e.g.
 `apt install python3-setuptools python3-numpy cython3` and, for the optional
 ones, `apt install python3-mpi4py python3-netcdf4 python3-matplotlib
-python3-isodate`. This is not recommended: `apt` packages may be too old or
-unavailable, depending on your Ubuntu release.
+python3-isodate`. This is not recommended: `apt` packages may be too old
+(e.g. Ubuntu 24.04's cython3 is 3.0.8, but pure Python mode requires
+>= 3.1) or unavailable, depending on your Ubuntu release.
 
 If you want to build the documentation you also need:
 
