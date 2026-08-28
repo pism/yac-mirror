@@ -31,7 +31,7 @@ the coupling period are independent of each other.
 
 \subsection time_handling_sim_time_interval Start and End Datetime
 
-The simulated time interval (start and end date) have to be defined for every
+The simulated time interval (start and end date) has to be defined for every
 \ref yinstance. It can either be provided by
 \ref phase_init_read_config "reading a configuration file" or
 \ref phase_init_def_datetime "setting it explicitly through the API call".
@@ -42,13 +42,14 @@ Should more than one process provide the start and end date, it has to be
 consistent and will generate an error if it is not.
 
 Both dates follow the ISO8601 standard and are interpreted with UTC semantics;
-see for the \ref phase_init_def_datetime "details on the accepted formats".
+see \ref phase_init_def_datetime "the details on the accepted formats".
 
 \subsection time_handling_field_timestep Field Time Step
 
-YAC expects the \ref routine_ref_exchange "exchange calls" for a field occur
-at fixed simulation intervals. This fixed interval is the field time step,
-which is defined by the \ref routine_ref_def_field "def_field" routine. Each
+YAC expects the \ref routine_ref_exchange "exchange calls" for a field to
+occur at fixed simulation intervals. This fixed interval is the field time
+step, which is defined by the \ref routine_ref_def_field "def_field" routine.
+Each
 field has its own time step, which is independent of the time steps of other
 fields.
 
@@ -73,7 +74,7 @@ A component does not necessarily call an
 \ref routine_ref_exchange "exchange routine" for the first time during a run
 exactly at the start date of the run. Instead, it may compute first and then
 exchange at the end of it. In that case, the data associated with the first
-exchange belongs to `start_data + field_time_step`. The lag parameter allows
+exchange belongs to `start_datetime + field_time_step`. The lag parameter allows
 to accommodate for that. It is an integer value given to
 \ref routine_ref_def_couple "def_couple" for both the source and target side
 of a couple. It may also be negative, which is an
@@ -100,8 +101,8 @@ taken.
 
 \subsection time_handling_clock The Clock of a Field
 
-Every coupling field carries for each couple it is associated to an
-internal clock.
+Every coupling field carries an internal clock for each couple it is
+associated with.
 
 It is initialised during \ref phase_enddef to:
 
@@ -112,7 +113,7 @@ field_datetime = start_datetime + lag * field_time_step
 (depending on the role of the field in the couple, either the source or
 target lag is used).
 
-YAC will advance it by one field time step at end of each
+YAC will advance it by one field time step at the end of each
 \ref routine_ref_exchange "exchange routine" call. A component therefore does
 not tell YAC explicitly which point in time it is at.
 
@@ -363,7 +364,7 @@ the run.
 \subsection time_handling_negative_lag Negative Lag
 
 Lags are integer values that shift the initial date of the clock of a field.
-Since the field clock values is only compared to the end of the run, it is not
+Since the field clock value is only compared to the end of the run, it is not
 required that the first exchange of a field occurs at or after the start date
 of the run. Hence, the lag can be negative, which means that the first exchange
 of a field occurs before the start date of the run (for example during a
