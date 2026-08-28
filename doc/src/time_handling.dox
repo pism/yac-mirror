@@ -52,10 +52,11 @@ which is defined by the \ref routine_ref_def_field "def_field" routine. Each
 field has its own time step, which is independent of the time steps of other
 fields.
 
-The unit of the field time step is given by the \ref yac_time_units "time unit"
-argument of \ref routine_ref_def_field "def_field". It can be an ISO8601
-duration, or a number of seconds, minutes, hours, days, or years (depending
-on the provided unit).
+The field time step is passed as a string. The
+\ref yac_time_units "time unit" argument of
+\ref routine_ref_def_field "def_field" says how that string is read: as an
+ISO8601 duration, or as a plain number of milliseconds, seconds, minutes, or
+hours.
 
 \subsection time_handling_coupling_period Coupling Period
 
@@ -84,10 +85,6 @@ the time reduction parameter provided to
 \ref routine_ref_def_couple "def_couple" determines how the data produced
 between two exchanges is supposed to be condensed into the one value that is
 exchanged.
-
-The time reduction is given to \ref routine_ref_def_couple "def_couple" and
-says how the source data produced between two exchanges is condensed into the
-one value that is exchanged.
 
 The window that is condensed consists of every `put` since the previous
 exchange, *including* the one that triggers the current exchange.
@@ -131,15 +128,18 @@ reports the current value of the clock, which is the model time the *next*
 The \ref yac_actions "action" to be taken during an
 \ref routine_ref_exchange "exchange routine" call is determined as follows:
 
-| field role | field datetime | is_coupling_time | reduction             | action                          |
-|------------|----------------|------------------|-----------------------|---------------------------------|
-| any        | `t > t_end`    | yes/no           | any                   | \ref YAC_ACTION_OUT_OF_BOUND    |
-| any        | `t < t_end`    | yes              | any                   | \ref YAC_ACTION_COUPLING        |
-| any        | `t < t_end`    | no               | `NONE`                | \ref YAC_ACTION_NONE            |
-| source     | `t <= t_end`   | no               | any other than `NONE` | \ref YAC_ACTION_REDUCTION       |
-| target     | `t <= t_end`   | no               | any                   | \ref YAC_ACTION_NONE            |
-| source     | `t == t_end`   | yes              | any                   | \ref YAC_ACTION_PUT_FOR_RESTART |
-| target     | `t == t_end`   | yes              | any                   | \ref YAC_ACTION_GET_FOR_RESTART |
+| field datetime | is_coupling_time | further condition                          | action                          |
+|----------------|------------------|--------------------------------------------|---------------------------------|
+| `t > t_end`    | yes/no           | --                                         | \ref YAC_ACTION_OUT_OF_BOUND    |
+| `t < t_end`    | yes              | --                                         | \ref YAC_ACTION_COUPLING        |
+| `t == t_end`   | yes              | field is the source of the couple          | \ref YAC_ACTION_PUT_FOR_RESTART |
+| `t == t_end`   | yes              | field is the target of the couple          | \ref YAC_ACTION_GET_FOR_RESTART |
+| `t <= t_end`   | no               | source with a reduction other than `NONE`  | \ref YAC_ACTION_REDUCTION       |
+| `t <= t_end`   | no               | otherwise                                  | \ref YAC_ACTION_NONE            |
+
+The last two rows do not need a field role of their own: the time reduction of
+a target is always `NONE`, no matter what the couple was configured with,
+which is why a target never reports \ref YAC_ACTION_REDUCTION.
 
 In case of \ref YAC_ACTION_OUT_OF_BOUND, the field's clock has exceeded the end
 of the run, YAC will produce an error message and no reduction operation or
@@ -156,9 +156,14 @@ The \ref routine_ref_exchange_get_action "get_action" routine reports the
 action that YAC will take during the next
 \ref routine_ref_exchange "exchange routine" call without advancing the clock.
 
-\remark If a field is the source in more than couple, it has a separate clock
-        for each of them. The reported action is the maximum of all of them
-        with `YAC_ACTION_OUT_OF_BOUND` > `YAC_ACTION_PUT_FOR_RESTART`/`YAC_ACTION_GET_FOR_RESTART` > `YAC_ACTION_COUPLING` > `YAC_ACTION_REDUCTION` > `YAC_ACTION_NONE`.
+\remark If a field is the source in more than one couple, it has a separate
+        clock for each of them, and `put` or
+        \ref routine_ref_exchange_get_action "get_action"
+        report the maximum of their actions, with
+        `YAC_ACTION_OUT_OF_BOUND` > `YAC_ACTION_PUT_FOR_RESTART` >
+        `YAC_ACTION_COUPLING` > `YAC_ACTION_REDUCTION` > `YAC_ACTION_NONE`.
+        A field can be the target of at most one couple, so on the target
+        side there is always exactly one clock.
 
 \subsection time_handling_num_exchanges How Many Exchanges a Run Contains
 
@@ -327,14 +332,16 @@ spin-up phase).
 - **Calling `put`/`get` too often.** Looping more often than
   \ref time_handling_num_exchanges "the number of calls a run contains"
   produces \ref YAC_ACTION_OUT_OF_BOUND and a warning per call, rather than
-  an error. Deriving the end of the loop from
-  `PUT_FOR_RESTART`/`GET_FOR_RESTART` avoids having to compute it.
-- **A field time step that does not divide the coupling period.** The clock
-  of that field never lands on most coupling times, so the side reports
-  \ref YAC_ACTION_NONE where the other side expects data. Nothing is
-  reported as an error; the other side simply waits forever, a deadlock.
-- **Different lags on the two sides of a couple.** Same symptom: the two
-  sides disagree on how many exchanges the run contains.
+  an error. Ending the loop as soon as
+  \ref routine_ref_exchange_get_action "get_action" reports
+  \ref YAC_ACTION_OUT_OF_BOUND avoids having to compute that number.
+- **Ending the loop on the restart action instead.**
+  \ref YAC_ACTION_PUT_FOR_RESTART and \ref YAC_ACTION_GET_FOR_RESTART are
+  only reported if the end date of the run is a coupling time of the couple.
+  If it is not, the last call of the run reports an ordinary
+  \ref YAC_ACTION_COUPLING, \ref YAC_ACTION_REDUCTION, or
+  \ref YAC_ACTION_NONE, and a loop that waits for the restart action never
+  terminates. \ref YAC_ACTION_OUT_OF_BOUND is reported in either case.
 - **Reading the field datetime after the exchange.** \ref yac_cput and
   \ref yac_cget advance the clock, so a datetime read afterwards labels the
   *next* exchange, not the one that just happened.
