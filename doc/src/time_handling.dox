@@ -209,16 +209,35 @@ second (so that the two numbers coincide):
 | `0`  | `2020-01-01T00:00:00` | `2020-01-01T00:00:04` | 5                   |
 | `1`  | `2020-01-01T00:00:01` | `2020-01-01T00:00:04` | 4                   |
 
-A component that keeps its loop unchanged when a positive lag is introduced
-therefore runs past the end of the run; extending the simulated time
-interval by the lag keeps the number of exchanges the same.
+The most common lag values are `0` and `1`, which correspond to the two
+common coupling patterns:
+- **Compute-then-exchange**: The component computes first and exchanges at
+  the end of each of its time steps. Its first exchange therefore belongs to
+  `start_datetime + field_time_step`, which is a lag of `1`.
+- **Exchange-then-compute**: The component exchanges at the beginning of each
+  of its time steps. Its first exchange therefore belongs to the start date
+  itself, which is a lag of `0`. Over the same simulated time interval this
+  is exactly one exchange more than compute-then-exchange.
 
-Usually, the source and target lag are the same. Note that this alone does
-not guarantee that the two sides of a couple agree on the number of
-exchanges: a lag shifts a clock by `lag * field_time_step`, and the two sides
-need not have the same field time step. For the lags `0` and `1` both sides
-always agree; for any other lag they can disagree, and the side that expects
-more exchanges then waits forever for data the other one never sends.
+Usually, the source and target lag are the same. If this is the case and the
+lag value is either `0` or `1`, the two sides of a couple always agree on the
+number of exchanges. For any other lag or different lag values between the two
+sides they can disagree. Should both sides perform different numbers of
+exchanges, this can result in a deadlock or undefined behaviour. To avoid
+this, the user must ensure that the number of iterations of the time loops on
+both sides is adjusted such that the number of exchanges is the same.
+
+The number given by the formula above is the number of exchanges of a field
+whose time loop covers the whole run. It is not a requirement that both sides
+arrive at the same number: YAC pairs the exchanges of the two sides in the
+order in which they occur, not by the clock values they carry, so what has to
+match is the number of exchanges the two sides actually perform. A
+configuration in which the two numbers differ can therefore still be correct,
+as long as the time loops make up for the difference. If, for example,
+component A exchanges before it computes but not after its last computation
+(a lag of `0`), and component B computes before it exchanges (a lag of `1`),
+the two numbers differ by one, yet both components perform the same number of
+exchanges and the run is correct.
 
 \subsection time_handling_timesteps Different Field Time Steps on the Two Sides
 
