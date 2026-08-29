@@ -249,16 +249,18 @@ a coupling time report that nothing is due.
 
 For a source with a one second time step, a target with a two second time
 step, a coupling period of two seconds and a lag of one on both sides (the
-usual compute-then-exchange case, see \ref time_handling_lag):
+usual compute-then-exchange case, see \ref time_handling_lag). Each row of
+the table is one point in simulated time; where the target half of a row is
+empty, the target does not call at that time at all.
 
-| call | source date | source action         | target date | target action     |
-| ---- | ----------- | --------------------- | ----------- | ----------------- |
-| 1    | `00:00:01`  | `NONE` or `REDUCTION` | `00:00:02`  | `COUPLING`        |
-| 2    | `00:00:02`  | `COUPLING`            | `00:00:04`  | `COUPLING`        |
-| 3    | `00:00:03`  | `NONE` or `REDUCTION` | `00:00:06`  | `GET_FOR_RESTART` |
-| 4    | `00:00:04`  | `COUPLING`            |             |                   |
-| 5    | `00:00:05`  | `NONE` or `REDUCTION` |             |                   |
-| 6    | `00:00:06`  | `PUT_FOR_RESTART`     |             |                   |
+| put   | source date | source action         | get   | target date | target action     |
+| ----- | ----------- | --------------------- | ----- | ----------- | ----------------- |
+| `1st` | `00:00:01`  | `NONE` or `REDUCTION` |       |             |                   |
+| `2nd` | `00:00:02`  | `COUPLING`            | `1st` | `00:00:02`  | `COUPLING`        |
+| `3rd` | `00:00:03`  | `NONE` or `REDUCTION` |       |             |                   |
+| `4th` | `00:00:04`  | `COUPLING`            | `2nd` | `00:00:04`  | `COUPLING`        |
+| `5th` | `00:00:05`  | `NONE` or `REDUCTION` |       |             |                   |
+| `6th` | `00:00:06`  | `PUT_FOR_RESTART`     | `3rd` | `00:00:06`  | `GET_FOR_RESTART` |
 
 Both sides exchange three times, but the source needs six calls to get
 there and the target three. Each component has to call `put`/`get` as often
