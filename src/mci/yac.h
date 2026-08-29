@@ -2927,7 +2927,8 @@ typedef YAC_INT yac_int;
      @remark Calling this routine is optional, and it can be called at most
              once. Use \ref yac_csync_def_comps to synchronize repeatedly
              or for a subset of the components.
-     @remark It has to be called after the definition of the components.
+     @remark It has to be called after the
+             \ref phase_def_comp "definition of the components".
      @remark Grids, fields and couples can still be defined afterwards; they
              are synchronized by \ref yac_cenddef.
  */
