@@ -405,6 +405,16 @@ spin-up phase).
   an error. Ending the loop as soon as
   \ref routine_ref_exchange_get_action "get_action" reports
   \ref YAC_ACTION_OUT_OF_BOUND avoids having to compute that number.
+- **Relying on the warning for an out-of-bound action.**
+  A `put` or `get` whose clock has passed the end date of the run reports
+  \ref YAC_ACTION_OUT_OF_BOUND, exchanges no data, and writes a line such as
+  `WARNING: YAC put action is beyond end of run date!` to `stdout` and to
+  `stderr`, once per call. Among the output of a coupled run such warnings
+  are easily overlooked, and nothing else distinguishes the run from a
+  correct one. Since every \ref routine_ref_exchange "exchange routine"
+  reports the action it performed, a component can instead assert that the
+  reported action is never \ref YAC_ACTION_OUT_OF_BOUND. This turns a
+  warning that scrolls past into an error at the call that caused it.
 - **Ending the loop on the restart action instead.**
   \ref YAC_ACTION_PUT_FOR_RESTART and \ref YAC_ACTION_GET_FOR_RESTART are
   only reported if the end date of the run is a coupling time of the couple.
