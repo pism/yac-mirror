@@ -2046,7 +2046,7 @@ module yac
                                                    nbr_pointsets,  &
                                                    collection_size)
                                                         !< [IN] send field
-       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fput_real
@@ -2065,7 +2065,7 @@ module yac
        integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
        type(yac_real_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
                                                    !< [IN] send field
-       integer, intent (out)    :: info            !< [OUT] returned info
+       integer, intent (out)    :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out)    :: ierror          !< [OUT] returned error
 
      end subroutine yac_fput_real_ptr
@@ -2082,7 +2082,7 @@ module yac
        integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
        real, intent (in)             :: send_field(nbr_hor_points, collection_size)
                                                         !< [IN] send field
-       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fput_single_pointset_real
@@ -2101,7 +2101,7 @@ module yac
        integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
        double precision, intent (in) :: send_field(nbr_hor_points, nbr_pointsets, collection_size)
                                                         !< [IN] send field
-       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fput_dble
@@ -2120,7 +2120,7 @@ module yac
          integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
          type(yac_dble_ptr), intent (in) :: send_field(nbr_pointsets, collection_size)
                                                      !< [IN] send field
-         integer, intent (out)    :: info            !< [OUT] returned info
+         integer, intent (out)    :: info            !< [OUT] \ref yac_actions "action" performed by this call
          integer, intent (out)    :: ierror          !< [OUT] returned error
 
      end subroutine yac_fput_dble_ptr
@@ -2137,7 +2137,7 @@ module yac
        integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
        double precision, intent (in) :: send_field(nbr_hor_points, collection_size)
                                                         !< [IN] send field
-       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fput_single_pointset_dble
@@ -2163,7 +2163,7 @@ module yac
                                                        nbr_pointsets,  &
                                                        collection_size)
                                                         !< [IN] fractional mask
-       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fput_frac_real
@@ -2185,7 +2185,7 @@ module yac
                                                    !< [IN] send field
        type(yac_real_ptr), intent (in) :: send_frac_mask(nbr_pointsets, collection_size)
                                                    !< [IN] fractional mask
-       integer, intent (out)    :: info            !< [OUT] returned info
+       integer, intent (out)    :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out)    :: ierror          !< [OUT] returned error
 
      end subroutine yac_fput_frac_real_ptr
@@ -2205,7 +2205,7 @@ module yac
                                                         !< [IN] send field
        real, intent (in)             :: send_frac_mask(nbr_hor_points, collection_size)
                                                         !< [IN] fractional mask
-       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fput_frac_single_pointset_real
@@ -2227,7 +2227,7 @@ module yac
                                                         !< [IN] send field
        double precision, intent (in) :: send_frac_mask(nbr_hor_points, nbr_pointsets, collection_size)
                                                         !< [IN] fractional mask
-       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fput_frac_dble
@@ -2249,7 +2249,7 @@ module yac
                                                      !< [IN] send field
          type(yac_dble_ptr), intent (in) :: send_frac_mask(nbr_pointsets, collection_size)
                                                      !< [IN] fractional mask
-         integer, intent (out)    :: info            !< [OUT] returned info
+         integer, intent (out)    :: info            !< [OUT] \ref yac_actions "action" performed by this call
          integer, intent (out)    :: ierror          !< [OUT] returned error
 
      end subroutine yac_fput_frac_dble_ptr
@@ -2269,7 +2269,7 @@ module yac
                                                         !< [IN] send field
        double precision, intent (in) :: send_frac_mask(nbr_hor_points, collection_size)
                                                         !< [IN] fractional mask
-       integer, intent (out)         :: info            !< [OUT] returned info argument
+       integer, intent (out)         :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fput_frac_single_pointset_dble
@@ -2295,7 +2295,7 @@ module yac
        integer, intent (in)  :: nbr_hor_points  !< [IN] number of horizontal points
        integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
        real, intent (inout)  :: recv_field(nbr_hor_points, collection_size) !< [INOUT] returned field
-       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_real
@@ -2311,7 +2311,7 @@ module yac
        integer, intent (in)  :: field_id        !< [IN] field identifier
        integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
        type(yac_real_ptr)      :: recv_field(collection_size) !< [OUT] returned field
-       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_real_ptr
@@ -2328,7 +2328,7 @@ module yac
        integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
        double precision, intent (inout) :: &
           recv_field(nbr_hor_points, collection_size) !< [INOUT] returned field
-       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_dble
@@ -2344,7 +2344,7 @@ module yac
        integer, intent (in)  :: field_id        !< [IN] field identifier
        integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
        type(yac_dble_ptr)    :: recv_field(collection_size) !< [OUT] returned field
-       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_dble_ptr
@@ -2373,7 +2373,7 @@ module yac
        real, intent (out)    :: &
          src_field_buffer(src_field_buffer_size, collection_size)
                                                       !< [OUT] returned source field buffer
-       integer, intent (out) :: info                  !< [OUT] returned info
+       integer, intent (out) :: info                  !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror                !< [OUT] returned error handler
 
      end subroutine yac_fget_raw_real
@@ -2393,7 +2393,7 @@ module yac
        type(yac_real_ptr), intent(inout) :: &
          src_field_buffer(num_src_fields, collection_size)
                                                 !< [INOUT] returned source field buffer
-       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_raw_real_ptr
@@ -2412,7 +2412,7 @@ module yac
        double precision, intent (out) :: &
          src_field_buffer(src_field_buffer_size, collection_size)
                                                       !< [OUT] returned source field buffer
-       integer, intent (out) :: info                  !< [OUT] returned info
+       integer, intent (out) :: info                  !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror                !< [OUT] returned error handler
 
      end subroutine yac_fget_raw_dble
@@ -2432,7 +2432,7 @@ module yac
        type(yac_dble_ptr), intent(inout) :: &
          src_field_buffer(num_src_fields, collection_size)
                                                 !< [INOUT] returned source field buffer
-       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_raw_dble_ptr
@@ -2455,7 +2455,7 @@ module yac
        real, intent (out)    :: &
          src_frac_mask_buffer(src_field_buffer_size, collection_size)
                                                       !< [OUT] returned source fractional mask buffer
-       integer, intent (out) :: info                  !< [OUT] returned info
+       integer, intent (out) :: info                  !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror                !< [OUT] returned error handler
 
      end subroutine yac_fget_raw_frac_real
@@ -2479,7 +2479,7 @@ module yac
        type(yac_real_ptr), intent(inout) :: &
          src_frac_mask_buffer(num_src_fields, collection_size)
                                                 !< [INOUT] returned source fractional mask buffer
-       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_raw_frac_real_ptr
@@ -2502,7 +2502,7 @@ module yac
        double precision, intent (out) :: &
          src_frac_mask_buffer(src_field_buffer_size, collection_size)
                                                       !< [OUT] returned source fractional mask buffer
-       integer, intent (out) :: info                  !< [OUT] returned info
+       integer, intent (out) :: info                  !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror                !< [OUT] returned error handler
 
      end subroutine yac_fget_raw_frac_dble
@@ -2526,7 +2526,7 @@ module yac
        type(yac_dble_ptr), intent(inout) :: &
          src_frac_mask_buffer(num_src_fields, collection_size)
                                                 !< [INOUT] returned source fractional mask buffer
-       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_raw_frac_dble_ptr
@@ -2552,7 +2552,7 @@ module yac
        integer, intent (in)  :: field_id        !< [IN] field identifier
        integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
        type(yac_dble_ptr)    :: recv_field(collection_size) !< [OUT] returned field
-       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_async_dble_ptr
@@ -2583,7 +2583,7 @@ module yac
        type(yac_dble_ptr), intent(inout) :: &
          src_field_buffer(num_src_fields, collection_size)
                                                 !< [INOUT] returned source field buffer
-       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_raw_async_dble_ptr
@@ -2607,7 +2607,7 @@ module yac
        type(yac_dble_ptr), intent(inout) :: &
          src_frac_mask_buffer(num_src_fields, collection_size)
                                                 !< [INOUT] returned source fractional mask buffer
-       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: info            !< [OUT] \ref yac_actions "action" performed by this call
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_raw_frac_async_dble_ptr
@@ -2647,8 +2647,8 @@ module yac
        real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
                                            collection_size)
                                                     !< [INOUT] returned recv field
-       integer, intent (out) :: send_info           !< [OUT] returned send info
-       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: send_info           !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info           !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror              !< [OUT] returned error
 
      end subroutine yac_fexchange_real
@@ -2675,8 +2675,8 @@ module yac
                                                     !< [IN] send field
        type(yac_real_ptr)      :: recv_field(collection_size)
                                                     !< [INOUT] returned recv field
-       integer, intent (out) :: send_info           !< [OUT] returned send info
-       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: send_info           !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info           !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror              !< [OUT] returned error
 
      end subroutine yac_fexchange_real_ptr
@@ -2703,8 +2703,8 @@ module yac
        real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
                                            collection_size)
                                                      !< [INOUT] returned recv field
-       integer, intent (out) :: send_info            !< [OUT] returned send info
-       integer, intent (out) :: recv_info            !< [OUT] returned recv info
+       integer, intent (out) :: send_info            !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info            !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror               !< [OUT] returned error
 
      end subroutine yac_fexchange_single_pointset_real
@@ -2736,8 +2736,8 @@ module yac
                                 recv_field(recv_nbr_hor_points, &
                                            collection_size)
                                                     !< [INOUT] returned recv field
-       integer, intent (out) :: send_info           !< [OUT] returned send info
-       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: send_info           !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info           !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror              !< [OUT] returned error
 
      end subroutine yac_fexchange_dble
@@ -2764,8 +2764,8 @@ module yac
                                                    !< [IN] send field
        type(yac_dble_ptr)      :: recv_field(collection_size)
                                                    !< [OUT] returned recv field
-       integer, intent (out) :: send_info          !< [OUT] returned send info
-       integer, intent (out) :: recv_info          !< [OUT] returned recv info
+       integer, intent (out) :: send_info          !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info          !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror             !< [OUT] returned error
 
      end subroutine yac_fexchange_dble_ptr
@@ -2794,8 +2794,8 @@ module yac
                                 recv_field(recv_nbr_hor_points, &
                                            collection_size)
                                                     !< [INOUT] returned recv field
-       integer, intent (out) :: send_info           !< [OUT] returned send info
-       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: send_info           !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info           !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror              !< [OUT] returned error
 
      end subroutine yac_fexchange_single_pointset_dble
@@ -2830,8 +2830,8 @@ module yac
        real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
                                            collection_size)
                                                     !< [INOUT] returned recv field
-       integer, intent (out) :: send_info           !< [OUT] returned send info
-       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: send_info           !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info           !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror              !< [OUT] returned error
 
      end subroutine yac_fexchange_frac_real
@@ -2863,8 +2863,8 @@ module yac
                                                     !< [IN] fractional mask
        type(yac_real_ptr)    :: recv_field(collection_size)
                                                     !< [INOUT] returned recv field
-       integer, intent (out) :: send_info           !< [OUT] returned send info
-       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: send_info           !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info           !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror              !< [OUT] returned error
 
      end subroutine yac_fexchange_frac_real_ptr
@@ -2895,8 +2895,8 @@ module yac
        real, intent (inout)  :: recv_field(recv_nbr_hor_points, &
                                            collection_size)
                                                      !< [INOUT] returned recv field
-       integer, intent (out) :: send_info            !< [OUT] returned send info
-       integer, intent (out) :: recv_info            !< [OUT] returned recv info
+       integer, intent (out) :: send_info            !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info            !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror               !< [OUT] returned error
 
      end subroutine yac_fexchange_frac_single_pointset_real
@@ -2934,8 +2934,8 @@ module yac
                                 recv_field(recv_nbr_hor_points, &
                                            collection_size)
                                                     !< [INOUT] returned recv field
-       integer, intent (out) :: send_info           !< [OUT] returned send info
-       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: send_info           !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info           !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror              !< [OUT] returned error
 
      end subroutine yac_fexchange_frac_dble
@@ -2967,8 +2967,8 @@ module yac
                                                    !< [IN] fractional mask
        type(yac_dble_ptr)      :: recv_field(collection_size)
                                                    !< [OUT] returned recv field
-       integer, intent (out) :: send_info          !< [OUT] returned send info
-       integer, intent (out) :: recv_info          !< [OUT] returned recv info
+       integer, intent (out) :: send_info          !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info          !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror             !< [OUT] returned error
 
      end subroutine yac_fexchange_frac_dble_ptr
@@ -3002,8 +3002,8 @@ module yac
                                 recv_field(recv_nbr_hor_points, &
                                            collection_size)
                                                     !< [INOUT] returned recv field
-       integer, intent (out) :: send_info           !< [OUT] returned send info
-       integer, intent (out) :: recv_info           !< [OUT] returned recv info
+       integer, intent (out) :: send_info           !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info           !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror              !< [OUT] returned error
 
      end subroutine yac_fexchange_frac_single_pointset_dble
@@ -3044,8 +3044,8 @@ module yac
        real, intent (out)    :: &
          src_field_buffer(src_field_buffer_size, collection_size)
                                                       !< [OUT] returned source field buffer
-       integer, intent (out) :: send_info             !< [OUT] returned send info
-       integer, intent (out) :: recv_info             !< [OUT] returned recv info
+       integer, intent (out) :: send_info             !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info             !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror                !< [OUT] returned error
 
      end subroutine yac_fexchange_raw_real
@@ -3070,8 +3070,8 @@ module yac
          send_field(send_nbr_pointsets, collection_size)        !< [IN] send field
        type(yac_real_ptr), intent (inout) :: &
          src_field_buffer(send_nbr_pointsets, collection_size)  !< [INOUT] returned source field buffer
-       integer, intent (out)              :: send_info          !< [OUT] returned send info
-       integer, intent (out)              :: recv_info          !< [OUT] returned recv info
+       integer, intent (out)              :: send_info          !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out)              :: recv_info          !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out)              :: ierror             !< [OUT] returned error
 
      end subroutine yac_fexchange_raw_real_ptr
@@ -3098,8 +3098,8 @@ module yac
        real, intent (out) :: &
          src_field_buffer(src_field_buffer_size, collection_size)
                                                       !< [OUT] source field buffer
-       integer, intent (out) :: send_info             !< [OUT] returned send info
-       integer, intent (out) :: recv_info             !< [OUT] returned recv info
+       integer, intent (out) :: send_info             !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info             !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror                !< [OUT] returned error
 
      end subroutine yac_fexchange_raw_single_pointset_real
@@ -3131,8 +3131,8 @@ module yac
        double precision, intent (out) :: &
         src_field_buffer(src_field_buffer_size, collection_size)
                                                       !< [OUT] source field buffer
-       integer, intent (out) :: send_info             !< [OUT] returned send info
-       integer, intent (out) :: recv_info             !< [OUT] returned recv info
+       integer, intent (out) :: send_info             !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info             !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror                !< [OUT] returned error
 
      end subroutine yac_fexchange_raw_dble
@@ -3157,8 +3157,8 @@ module yac
          send_field(send_nbr_pointsets, collection_size)        !< [IN] send field
        type(yac_dble_ptr), intent (inout) :: &
          src_field_buffer(send_nbr_pointsets, collection_size)  !< [INOUT] source field buffer
-       integer, intent (out)              :: send_info          !< [OUT] returned send info
-       integer, intent (out)              :: recv_info          !< [OUT] returned recv info
+       integer, intent (out)              :: send_info          !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out)              :: recv_info          !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out)              :: ierror             !< [OUT] returned error
 
      end subroutine yac_fexchange_raw_dble_ptr
@@ -3184,8 +3184,8 @@ module yac
        double precision, intent (out) :: &
          src_field_buffer(src_field_buffer_size, collection_size)
                                                               !< [OUT] returned source field buffer
-       integer, intent (out) :: send_info                     !< [OUT] returned send info
-       integer, intent (out) :: recv_info                     !< [OUT] returned recv info
+       integer, intent (out) :: send_info                     !< [OUT] \ref yac_actions "action" performed by the put
+       integer, intent (out) :: recv_info                     !< [OUT] \ref yac_actions "action" performed by the get
        integer, intent (out) :: ierror                        !< [OUT] returned error
 
      end subroutine yac_fexchange_raw_single_pointset_dble
@@ -3223,8 +3223,8 @@ module yac
       real, intent (out)    :: &
         src_frac_mask_buffer(src_field_buffer_size, collection_size)
                                                      !< [OUT] returned source fractional mask buffer
-      integer, intent (out) :: send_info             !< [OUT] returned send info
-      integer, intent (out) :: recv_info             !< [OUT] returned recv info
+      integer, intent (out) :: send_info             !< [OUT] \ref yac_actions "action" performed by the put
+      integer, intent (out) :: recv_info             !< [OUT] \ref yac_actions "action" performed by the get
       integer, intent (out) :: ierror                !< [OUT] returned error
 
     end subroutine yac_fexchange_raw_frac_real
@@ -3256,8 +3256,8 @@ module yac
       type(yac_real_ptr), intent(inout) :: &
         src_frac_mask_buffer(send_nbr_pointsets, collection_size)
                                                                !< [INOUT] returned source fractional mask buffer
-      integer, intent (out)              :: send_info          !< [OUT] returned send info
-      integer, intent (out)              :: recv_info          !< [OUT] returned recv info
+      integer, intent (out)              :: send_info          !< [OUT] \ref yac_actions "action" performed by the put
+      integer, intent (out)              :: recv_info          !< [OUT] \ref yac_actions "action" performed by the get
       integer, intent (out)              :: ierror             !< [OUT] returned error
 
     end subroutine yac_fexchange_raw_frac_real_ptr
@@ -3293,8 +3293,8 @@ module yac
       real, intent (out)    :: &
         src_frac_mask_buffer(src_field_buffer_size, collection_size)
                                                      !< [OUT] returned source fractional mask buffer
-      integer, intent (out) :: send_info             !< [OUT] returned send info
-      integer, intent (out) :: recv_info             !< [OUT] returned recv info
+      integer, intent (out) :: send_info             !< [OUT] \ref yac_actions "action" performed by the put
+      integer, intent (out) :: recv_info             !< [OUT] \ref yac_actions "action" performed by the get
       integer, intent (out) :: ierror                !< [OUT] returned error
 
     end subroutine yac_fexchange_raw_frac_single_pointset_real
@@ -3332,8 +3332,8 @@ module yac
       double precision, intent (out):: &
          src_frac_mask_buffer(src_field_buffer_size, collection_size)
                                                      !< [OUT] returned source field buffer
-      integer, intent (out) :: send_info             !< [OUT] returned send info
-      integer, intent (out) :: recv_info             !< [OUT] returned recv info
+      integer, intent (out) :: send_info             !< [OUT] \ref yac_actions "action" performed by the put
+      integer, intent (out) :: recv_info             !< [OUT] \ref yac_actions "action" performed by the get
       integer, intent (out) :: ierror                !< [OUT] returned error
 
     end subroutine yac_fexchange_raw_frac_dble
@@ -3365,8 +3365,8 @@ module yac
       type(yac_dble_ptr), intent(inout) :: &
         src_frac_mask_buffer(send_nbr_pointsets, collection_size)
                                                               !< [INOUT] returned source fractional mask buffer
-      integer, intent (out)             :: send_info          !< [OUT] returned send info
-      integer, intent (out)             :: recv_info          !< [OUT] returned recv info
+      integer, intent (out)             :: send_info          !< [OUT] \ref yac_actions "action" performed by the put
+      integer, intent (out)             :: recv_info          !< [OUT] \ref yac_actions "action" performed by the get
       integer, intent (out)             :: ierror             !< [OUT] returned error
 
     end subroutine yac_fexchange_raw_frac_dble_ptr
@@ -3400,8 +3400,8 @@ module yac
       double precision, intent (out) :: &
         src_frac_mask_buffer(src_field_buffer_size, collection_size)
                                                               !< [OUT] returned source fractional mask buffer
-      integer, intent (out)          :: send_info             !< [OUT] returned send info
-      integer, intent (out)          :: recv_info             !< [OUT] returned recv info
+      integer, intent (out)          :: send_info             !< [OUT] \ref yac_actions "action" performed by the put
+      integer, intent (out)          :: recv_info             !< [OUT] \ref yac_actions "action" performed by the get
       integer, intent (out)          :: ierror                !< [OUT] returned error
 
     end subroutine yac_fexchange_raw_frac_single_pointset_dble

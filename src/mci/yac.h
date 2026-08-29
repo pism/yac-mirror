@@ -2039,7 +2039,7 @@ typedef YAC_INT yac_int;
      @param[in]  recv_field         - receive buffer (all data is stored in one
                                                       contiguous part of the memory)
                                       dimensions: recv_field[collection_size][nbr_points]
-     @param[in]  info               - returned info argument indicating the action performed
+     @param[out] info               - \ref yac_actions "action" performed by this call
      @param[out] ierror             - returned error
 */
      void yac_cget_ ( int const field_id,
@@ -2054,7 +2054,7 @@ typedef YAC_INT yac_int;
      @param[in]  collection_size    -
      @param[in]  recv_field         - receive buffer
                                       dimensions: recv_field[collection_size][nbr_points]
-     @param[out] info               - returned info argument indicating the action performed
+     @param[out] info               - \ref yac_actions "action" performed by this call
      @param[out] ierror             - returned error
 */
      void yac_cget ( int const field_id,
@@ -2070,7 +2070,7 @@ typedef YAC_INT yac_int;
      @param[in]  recv_field         - receive buffer (all data is stored in one
                                                       contiguous part of the memory)
                                       dimensions: recv_field[collection_size][nbr_points]
-     @param[in]  info               - returned info argument indicating the action performed
+     @param[out] info               - \ref yac_actions "action" performed by this call
      @param[out] ierror             - returned error
      @remark This routine returns immediately without waiting for the receive
              operation to be completed. The user should not access the memory
@@ -2089,7 +2089,7 @@ typedef YAC_INT yac_int;
      @param[in]  collection_size    -
      @param[in]  recv_field         - receive buffer
                                       dimensions: recv_field[collection_size][nbr_points]
-     @param[out] info               - returned info argument indicating the action performed
+     @param[out] info               - \ref yac_actions "action" performed by this call
      @param[out] ierror             - returned error
      @remark This routine returns immediately without waiting for the receive
              operation to be completed. The user should not access the memory
@@ -2115,8 +2115,7 @@ typedef YAC_INT yac_int;
                                        [collection_size]
                                        [nbr_src_pointsets]
                                        [src_field_buffer_sizes[pointset_idx]])
-     @param[out] info             returned info argument indicating the
-                                  action performed
+     @param[out] info             \ref yac_actions "action" performed by this call
      @param[out] ierror           returned error
 */
      void yac_cget_raw_ ( int const field_id,
@@ -2136,8 +2135,7 @@ typedef YAC_INT yac_int;
                                        [collection_size]
                                        [nnr_src_pointsets]
                                        [src_field_buffer_sizes[pointset_idx]])
-     @param[out] info             returned info argument indicating the
-                                  action performed
+     @param[out] info             \ref yac_actions "action" performed by this call
      @param[out] ierror           returned error
 */
      void yac_cget_raw ( int const field_id,
@@ -2159,8 +2157,7 @@ typedef YAC_INT yac_int;
                                        [collection_size *
                                         nbr_src_pointsets *
                                         SUM(src_field_buffer_sizes(:))])
-     @param[out] info             returned info argument indicating the
-                                  action performed
+     @param[out] info             \ref yac_actions "action" performed by this call
      @param[out] ierror           returned error
      @remark This routine returns immediately without waiting for the receive
              operation to be completed. The user should not access the memory
@@ -2184,8 +2181,7 @@ typedef YAC_INT yac_int;
                                        [collection_size]
                                        [nbr_src_pointsets]
                                        [src_field_buffer_sizes[pointset_idx]])
-     @param[out] info             returned info argument indicating the
-                                  action performed
+     @param[out] info             \ref yac_actions "action" performed by this call
      @param[out] ierror           returned error
      @remark This routine returns immediately without waiting for the receive
              operation to be completed. The user should not access the memory
@@ -2219,8 +2215,7 @@ typedef YAC_INT yac_int;
                                            [collection_size]
                                            [nbr_src_pointsets]
                                            [src_field_buffer_sizes[pointset_idx]])
-     @param[out] info             returned info argument indicating the
-                                  action performed
+     @param[out] info             \ref yac_actions "action" performed by this call
      @param[out] ierror           returned error
      @remark source field values in the src_field_buffer have already been
              weighted, by the fractional mask
@@ -2249,8 +2244,7 @@ typedef YAC_INT yac_int;
                                            [collection_size]
                                            [nbr_src_pointsets]
                                            [src_field_buffer_sizes[pointset_idx]])
-     @param[out] info             returned info argument indicating the
-                                  action performed
+     @param[out] info             \ref yac_actions "action" performed by this call
      @param[out] ierror           returned error
      @remark source field values in the src_field_buffer have already been
              weighted, by the fractional mask
@@ -2283,8 +2277,7 @@ typedef YAC_INT yac_int;
                                            [collection_size]
                                            [nbr_src_pointsets]
                                            [src_field_buffer_sizes[pointset_idx]])
-     @param[out] info             returned info argument indicating the
-                                  action performed
+     @param[out] info             \ref yac_actions "action" performed by this call
      @param[out] ierror           returned error
      @remark source field values in the src_field_buffer have already been
              weighted, by the fractional mask
@@ -2317,8 +2310,7 @@ typedef YAC_INT yac_int;
                                            [collection_size]
                                            [nbr_src_pointsets]
                                            [src_field_buffer_sizes[pointset_idx]])
-     @param[out] info             returned info argument indicating the
-                                  action performed
+     @param[out] info             \ref yac_actions "action" performed by this call
      @param[out] ierror           returned error
      @remark source field values in the src_field_buffer have already been
              weighted, by the fractional mask
@@ -2345,7 +2337,7 @@ typedef YAC_INT yac_int;
                                       dimensions send_field[collection_size]
                                                            [nbr_pointsets]
                                                            [nbr_points]
-     @param[out] info               - returned info
+     @param[out] info               - \ref yac_actions "action" performed by this call
      @param[out] ierror             - returned error
      @remark This operation does not wait until the data has been received.
      @remark Once this routine returns that user can access @p send_field.
@@ -2365,7 +2357,7 @@ typedef YAC_INT yac_int;
                                       dimensions send_field[collection_size]
                                                            [nbr_pointsets]
                                                            [nbr_points]
-     @param[out] info               - returned info
+     @param[out] info               - \ref yac_actions "action" performed by this call
      @param[out] ierror             - returned error
      @remark This operation does not wait until the data has been received.
      @remark Once this routine returns that user can access @p send_field.
@@ -2393,7 +2385,7 @@ typedef YAC_INT yac_int;
                                       dimensions send_frac_mask[collection_size]
                                                                [nbr_pointsets]
                                                                [nbr_points]
-     @param[out] info               - returned info
+     @param[out] info               - \ref yac_actions "action" performed by this call
      @param[out] ierror             - returned error
      @remark This operation does not wait until the data has been received.
      @remark Once this routine returns that user can access @p send_field and
@@ -2419,7 +2411,7 @@ typedef YAC_INT yac_int;
                                       dimensions send_frac_mask[collection_size]
                                                                [nbr_pointsets]
                                                                [nbr_points]
-     @param[out] info               - returned info
+     @param[out] info               - \ref yac_actions "action" performed by this call
      @param[out] ierror             - returned error
      @remark This operation does not wait until the data has been received.
      @remark Once this routine returns that user can access @p send_field and
@@ -2442,7 +2434,7 @@ typedef YAC_INT yac_int;
      @param[in]  send_field         - send buffer
                                       dimensions send_field[collection_size * nbr_pointsets]
                                                            [nbr_points]
-     @param[out] info               - returned info
+     @param[out] info               - \ref yac_actions "action" performed by this call
      @param[out] ierror             - returned error
      @remark This operation does not wait until the data has been received.
      @remark Once this routine returns that user can access @p send_field.
@@ -2466,7 +2458,7 @@ typedef YAC_INT yac_int;
      @param[in]  send_frac_mask     - send fractional mask
                                       dimensions send_frac_mask[collection_size * nbr_pointsets]
                                                                [nbr_points]
-     @param[out] info               - returned info
+     @param[out] info               - \ref yac_actions "action" performed by this call
      @param[out] ierror             - returned error
      @remark This operation does not wait until the data has been received.
      @remark Once this routine returns that user can access @p send_field and
@@ -2495,8 +2487,8 @@ typedef YAC_INT yac_int;
      @param[in]  recv_field         - receive buffer (all data is stored in one
                                                       contiguous part of the memory)
                                       dimensions: recv_field[collection_size][nbr_points]
-     @param[out] send_info          - returned send info
-     @param[out] recv_info          - returned recv info
+     @param[out] send_info          - \ref yac_actions "action" performed by the put
+     @param[out] recv_info          - \ref yac_actions "action" performed by the get
      @param[out] ierror             - returned error
 */
 
@@ -2521,8 +2513,8 @@ typedef YAC_INT yac_int;
                                                            [nbr_points]
      @param[in]  recv_field         - receive buffer
                                       dimensions: recv_field[collection_size][nbr_points]
-     @param[out] send_info          - returned send info
-     @param[out] recv_info          - returned recv info
+     @param[out] send_info          - \ref yac_actions "action" performed by the put
+     @param[out] recv_info          - \ref yac_actions "action" performed by the get
      @param[out] ierror             - returned error
 */
 
@@ -2552,8 +2544,8 @@ typedef YAC_INT yac_int;
                                        [collection_size]
                                        [nbr_pointsets]
                                        [src_field_buffer_sizes[pointset_idx]])
-     @param[out] send_info        returned send info
-     @param[out] recv_info        returned recv info
+     @param[out] send_info        \ref yac_actions "action" performed by the put
+     @param[out] recv_info        \ref yac_actions "action" performed by the get
      @param[out] ierror           returned error
 */
 
@@ -2583,8 +2575,8 @@ typedef YAC_INT yac_int;
                                        [collection_size]
                                        [nbr_pointsets]
                                        [src_field_buffer_sizes[pointset_idx]])
-     @param[out] send_info        returned send info
-     @param[out] recv_info        returned recv info
+     @param[out] send_info        \ref yac_actions "action" performed by the put
+     @param[out] recv_info        \ref yac_actions "action" performed by the get
      @param[out] ierror           returned error
 */
 
@@ -2625,8 +2617,8 @@ typedef YAC_INT yac_int;
                                            [collection_size]
                                            [nbr_pointsets]
                                            [src_field_buffer_sizes[pointset_idx]])
-     @param[out] send_info        returned send info
-     @param[out] recv_info        returned recv info
+     @param[out] send_info        \ref yac_actions "action" performed by the put
+     @param[out] recv_info        \ref yac_actions "action" performed by the get
      @param[out] ierror           returned error
      @remark source field values in the src_field_buffer have already been
              weighted, by the fractional mask
@@ -2675,8 +2667,8 @@ typedef YAC_INT yac_int;
                                            [collection_size]
                                            [nbr_pointsets]
                                            [src_field_buffer_sizes[pointset_idx]])
-     @param[out] send_info        returned send info
-     @param[out] recv_info        returned recv info
+     @param[out] send_info        \ref yac_actions "action" performed by the put
+     @param[out] recv_info        \ref yac_actions "action" performed by the get
      @param[out] ierror           returned error
      @remark source field values in the src_field_buffer have already been
              weighted, by the fractional mask
@@ -2713,8 +2705,8 @@ typedef YAC_INT yac_int;
      @param[in]  recv_field         - receive buffer (all data is stored in one
                                                       contiguous part of the memory)
                                       dimensions: recv_field[collection_size][nbr_points]
-     @param[out] send_info          - returned send info
-     @param[out] recv_info          - returned recv info
+     @param[out] send_info          - \ref yac_actions "action" performed by the put
+     @param[out] recv_info          - \ref yac_actions "action" performed by the get
      @param[out] ierror             - returned error
 */
 
@@ -2744,8 +2736,8 @@ typedef YAC_INT yac_int;
                                                                [nbr_points]
      @param[in]  recv_field         - receive buffer
                                       dimensions: recv_field[collection_size][nbr_points]
-     @param[out] send_info          - returned send info
-     @param[out] recv_info          - returned recv info
+     @param[out] send_info          - \ref yac_actions "action" performed by the put
+     @param[out] recv_info          - \ref yac_actions "action" performed by the get
      @param[out] ierror             - returned error
 */
 
@@ -2773,8 +2765,8 @@ typedef YAC_INT yac_int;
      @param[in]  recv_field         - receive buffer
                                       dimensions: recv_field[collection_size]
                                                             [nbr_points]
-     @param[out] send_info          - returned send info
-     @param[out] recv_info          - returned recv info
+     @param[out] send_info          - \ref yac_actions "action" performed by the put
+     @param[out] recv_info          - \ref yac_actions "action" performed by the get
      @param[out] ierror             - returned error
 */
 
@@ -2803,8 +2795,8 @@ typedef YAC_INT yac_int;
                                      src_field_buffer
                                        [collection_size * nbr_pointsets]
                                        [src_field_buffer_sizes[pointset_idx]])
-     @param[out] send_info        returned send info
-     @param[out] recv_info        returned recv info
+     @param[out] send_info        \ref yac_actions "action" performed by the put
+     @param[out] recv_info        \ref yac_actions "action" performed by the get
      @param[out] ierror           returned error
 */
 
@@ -2835,8 +2827,8 @@ typedef YAC_INT yac_int;
      @param[in]  recv_field      receive buffer
                                  dimensions: recv_field[collection_size]
                                                        [nbr_points]
-     @param[out] send_info       returned send info
-     @param[out] recv_info       returned recv info
+     @param[out] send_info       \ref yac_actions "action" performed by the put
+     @param[out] recv_info       \ref yac_actions "action" performed by the get
      @param[out] ierror          returned error
 */
 
@@ -2877,8 +2869,8 @@ typedef YAC_INT yac_int;
                                          src_field_buffer
                                            [collection_size * nbr_pointsets]
                                            [src_field_buffer_sizes[pointset_idx]])
-     @param[out] send_info       returned send info
-     @param[out] recv_info       returned recv info
+     @param[out] send_info       \ref yac_actions "action" performed by the put
+     @param[out] recv_info       \ref yac_actions "action" performed by the get
      @param[out] ierror          returned error
 */
 

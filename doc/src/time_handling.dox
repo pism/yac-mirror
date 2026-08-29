@@ -160,6 +160,12 @@ In case of \ref YAC_ACTION_OUT_OF_BOUND, the field's clock has exceeded the end
 of the run, YAC will produce an error message and no reduction operation or
 exchange will be performed.
 
+Every \ref routine_ref_exchange "exchange routine" reports the action it
+performed through its `info` argument, so a component does not have to derive
+the action from the table above. See
+\ref phase_data_exchange_info "the exchange info argument" for how each
+language binding returns it.
+
 The \ref routine_ref_exchange_get_action "get_action" routine reports the
 action that YAC will take during the next
 \ref routine_ref_exchange "exchange routine" call without advancing the clock.
