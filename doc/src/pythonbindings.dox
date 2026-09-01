@@ -211,9 +211,9 @@ and pointer.
 \section python_async Coroutines
 
 In contrast to C and Fortran, the Python interface offers the coroutines
-\ref yac.Field.get_coro and \ref yac.Field.put_coro for writing asynchronous
+`yac.Field.get_coro` and `yac.Field.put_coro` for writing asynchronous
 code. They are particularly useful if multiple fields with different
-timesteps need to be handled: every field advances as soon as its own data is
+time steps need to be handled: every field advances as soon as its own data is
 there, so a component does not have to interleave the exchanges of its fields
 by hand.
 
