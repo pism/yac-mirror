@@ -1,0 +1,10 @@
+/* Project overrides, loaded after doxygen-awesome. */
+
+/* doxygen-awesome gives inline <code> its own colour, which beats the colour
+   inherited from a surrounding <a>. Markdown links whose text is code, e.g.
+   [`matplotlib`](https://matplotlib.org/), would otherwise not look like links
+   at all. Only <code> nested inside a link is affected; links nested inside
+   code (code a) and code fragments (a.code) keep their own colours. */
+a code {
+    color: inherit;
+}
