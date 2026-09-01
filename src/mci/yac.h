@@ -61,7 +61,7 @@ extern int const YAC_ACTION_OUT_OF_BOUND;
  * step is finer than that, the source produces several values per exchange,
  * and the time reduction of the couple says which single value is sent.
  *
- * The window that is condensed consists of every `put` since the previous
+ * The period that is condensed consists of every `put` since the previous
  * exchange, *including* the one that triggers the current exchange. The
  * reduction concerns the source side only; a `get` never reports
  * \ref YAC_ACTION_REDUCTION. If the source field time step equals the
@@ -88,7 +88,7 @@ extern int const YAC_REDUCTION_TIME_MAXIMUM;
 
 /**
  * \defgroup yac_time_units Time Units
- * @brief How YAC reads a time interval string.
+ * @brief How YAC reads a time duration string.
  *
  * Time intervals -- the field time step of \ref yac_cdef_field and the
  * coupling period of \ref yac_cdef_couple -- are passed to YAC as strings.
@@ -97,7 +97,7 @@ extern int const YAC_REDUCTION_TIME_MAXIMUM;
  * \ref YAC_TIME_UNIT_ISO_FORMAT, as an ISO 8601 duration.
  *
  * The unit only fixes what the number counts, it does not limit how long
- * the interval may be. YAC converts every interval to an ISO 8601 duration
+ * the interval may be. YAC internally converts every interval to an ISO 8601 duration
  * and normalises it while doing so, so `"90"` minutes becomes `PT01H30M`
  * and `"90"` hours becomes `P03DT18H`.
  *
@@ -1541,7 +1541,7 @@ typedef YAC_INT yac_int;
      @param[in] field_id
      @return current datetime of the field
      @remark Every \ref yac_cput, \ref yac_cget and \ref yac_cupdate
-             advances the internal clock of the field by its timestep. To
+             advances the internal clock of the field by its time step. To
              label exchanged data, this routine has to be called *before*
              the respective put or get, not after it.
      @remark The returned string is a buffer that belongs to the field and

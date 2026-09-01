@@ -7,9 +7,10 @@
 
    \tableofcontents
 
-When YAC exchanges data is not decided by the order in which components
-call `put` and `get`, but by a set of time-related coupling parameters and
-by an internal clock that YAC keeps per field.
+The timing of data exchanges in YAC is determined not by the order in
+which components call `put` and `get`, but by a set of time-related
+coupling parameters and an internal clock that YAC maintains for each
+field.
 
 \section time_handling_quantities Time-related Coupling Parameters
 
@@ -22,7 +23,7 @@ own below; \ref time_handling_interaction covers what they do together.
 | field time step           | \ref routine_ref_def_field "def_field"       | how far one `put` or `get` of that field advances its clock            |
 | coupling period           | \ref routine_ref_def_couple "def_couple"     | the interval at which data is exchanged                                |
 | source and target lag     | \ref routine_ref_def_couple "def_couple"     | shifts the initial date of the clock of one side of a couple           |
-| time reduction            | \ref routine_ref_def_couple "def_couple"     | how source data between two exchanges is condensed into one exchange   |
+| temporal reduction        | \ref routine_ref_def_couple "def_couple"     | how source data between two exchanges is condensed into one exchange   |
 
 Note that these belong to *different* objects: the simulated time interval
 is a property of the \ref yinstance, the field time step of the field, and
@@ -39,7 +40,7 @@ It has to be defined by at least one process and is distributed
 to all others by the \ref phase_sync_def "synchronisation of definitions".
 
 Should more than one process provide the start and end date, it has to be
-consistent and will generate an error if it is not.
+consistent or YAC will raise an error.
 
 Both dates follow the ISO8601 standard and are interpreted with UTC semantics;
 see \ref phase_init_def_datetime "the details on the accepted formats".
@@ -49,9 +50,8 @@ see \ref phase_init_def_datetime "the details on the accepted formats".
 YAC expects the \ref routine_ref_exchange "exchange calls" for a field to
 occur at fixed simulation intervals. This fixed interval is the field time
 step, which is defined by the \ref routine_ref_def_field "def_field" routine.
-Each
-field has its own time step, which is independent of the time steps of other
-fields.
+Each field has its own time step, which is independent of the time steps of
+other fields.
 
 The field time step is passed as a string. The
 \ref yac_time_units "time unit" argument of
@@ -65,8 +65,8 @@ The coupling period is defined by the \ref routine_ref_def_couple "def_couple"
 routine and is associated with the couple. It is the simulation interval at
 which data is actually exchanged between the source and target.
 
-It has to be bigger than or equal to the field time steps of the associated
-source and target fields, and it has to be divisible by both of them.
+It must be equal to or a multiple of the time steps of the associated
+source and target fields.
 
 \subsection time_handling_lag Lag
 
@@ -82,22 +82,24 @@ of a couple. It may also be negative, which is an
 
 \subsection time_handling_reduction Time Reduction
 
-In case the field time step of the source is finer than the coupling period,
+In case the field time step of the source is smaller than the coupling period,
 the time reduction parameter provided to
-\ref routine_ref_def_couple "def_couple" determines how the data produced
-between two exchanges is supposed to be condensed into the one value that is
-exchanged.
+\ref routine_ref_def_couple "def_couple" determines how the multiple pieces of
+data produced between two exchanges are supposed to be condensed into the one
+value that is exchanged.
 
-The window that is condensed consists of every `put` since the previous
+The period that is condensed consists of every `put` since the previous
 exchange, *including* the one that triggers the current exchange.
 \ref yac_time_reductions lists the available operations and what each of
 them exchanges.
 
 \section time_handling_interaction How the Parameters Interact
 
-Using the five parameters described above, YAC determines for each
-\ref routine_ref_exchange "exchange routine" what action is supposed to be
-taken.
+Using
+\ref time_handling_quantities "the five time-related coupling parameters",
+YAC determines for each
+\ref routine_ref_exchange "exchange routine" what action is supposed
+to be taken.
 
 \subsection time_handling_clock The Clock of a Field
 
@@ -113,7 +115,7 @@ field_datetime = start_datetime + lag * field_time_step
 (depending on the role of the field in the couple, either the source or
 target lag is used).
 
-YAC will advance it by one field time step at the end of each
+YAC will advance the clock by one field time step at the end of each
 \ref routine_ref_exchange "exchange routine" call. A component therefore does
 not tell YAC explicitly which point in time it is at.
 
@@ -132,7 +134,7 @@ reports the current value of the clock, which is the model time the *next*
 
 \subsection time_handling_actions_take Which Action is Taken When
 
-Whether the clock of a field is on a coupling time of its couple is
+Whether the clock of a field is at a coupling time of its couple is
 determined as follows:
 
 ```
@@ -157,7 +159,7 @@ a target is always `NONE`, no matter what the couple was configured with,
 which is why a target never reports \ref YAC_ACTION_REDUCTION.
 
 In case of \ref YAC_ACTION_OUT_OF_BOUND, the field's clock has exceeded the end
-of the run, YAC will produce an error message and no reduction operation or
+of the run, YAC will produce a warning message and no reduction operation or
 exchange will be performed.
 
 Every \ref routine_ref_exchange "exchange routine" reports the action it
@@ -201,7 +203,7 @@ number_of_calls = (end_datetime - start_datetime) / field_time_step + 1 - lag
 ```
 
 The two coincide only if the field time step equals the coupling period. The
-example in \ref time_handling_timesteps has a source that needs six calls to
+example in \ref time_handling_time_steps has a source that needs six calls to
 perform three exchanges.
 
 Because the lag moves the start of the clock but not the end date, it
@@ -245,28 +247,28 @@ component A exchanges before it computes but not after its last computation
 the two numbers differ by one, yet both components perform the same number of
 exchanges and the run is correct.
 
-\subsection time_handling_timesteps Different Field Time Steps on the Two Sides
+\subsection time_handling_time_steps Different Field Time Steps on the Two Sides
 
 Source and target do not have to agree on a field time step. What each of
 them has to satisfy is its own relation to the coupling period
-(see \ref time_handling_coupling_period). The side with the finer field time
+(see \ref time_handling_coupling_period). The side with the smaller field time
 step simply calls `put`/`get` more often, and the calls that do not land on
 a coupling time report that nothing is due.
 
-For a source with a one second time step, a target with a two second time
-step, a coupling period of two seconds and a lag of one on both sides (the
+For a source with a one hour time step, a target with a two hour time
+step, a coupling period of two hours and a lag of one on both sides (the
 usual compute-then-exchange case, see \ref time_handling_lag). Each row of
 the table is one point in simulated time; where the target half of a row is
 empty, the target does not call at that time at all.
 
 | put   | source date | source action         | get   | target date | target action     |
 | ----- | ----------- | --------------------- | ----- | ----------- | ----------------- |
-| `1st` | `00:00:01`  | `NONE` or `REDUCTION` |       |             |                   |
-| `2nd` | `00:00:02`  | `COUPLING`            | `1st` | `00:00:02`  | `COUPLING`        |
-| `3rd` | `00:00:03`  | `NONE` or `REDUCTION` |       |             |                   |
-| `4th` | `00:00:04`  | `COUPLING`            | `2nd` | `00:00:04`  | `COUPLING`        |
-| `5th` | `00:00:05`  | `NONE` or `REDUCTION` |       |             |                   |
-| `6th` | `00:00:06`  | `PUT_FOR_RESTART`     | `3rd` | `00:00:06`  | `GET_FOR_RESTART` |
+| `1st` | `01:00:00`  | `NONE` or `REDUCTION` |       |             |                   |
+| `2nd` | `02:00:00`  | `COUPLING`            | `1st` | `02:00:00`  | `COUPLING`        |
+| `3rd` | `03:00:00`  | `NONE` or `REDUCTION` |       |             |                   |
+| `4th` | `04:00:00`  | `COUPLING`            | `2nd` | `04:00:00`  | `COUPLING`        |
+| `5th` | `05:00:00`  | `NONE` or `REDUCTION` |       |             |                   |
+| `6th` | `06:00:00`  | `PUT_FOR_RESTART`     | `3rd` | `06:00:00`  | `GET_FOR_RESTART` |
 
 Both sides exchange three times, but the source needs six calls to get
 there and the target three. Each component has to call `put`/`get` as often
@@ -296,8 +298,8 @@ digraph time_handling_exchange {
   edge [fontname="arial", fontsize=9, dir=none];
 
   // component labels (left of each timeline, aligned)
-  src_lbl [shape=plaintext, fixedsize=false, label="source\n(1 s step)", fontname="arial bold"];
-  tgt_lbl [shape=plaintext, fixedsize=false, label="target\n(2 s step)", fontname="arial bold"];
+  src_lbl [shape=plaintext, fixedsize=false, label="source\n(1 h step)", fontname="arial bold"];
+  tgt_lbl [shape=plaintext, fixedsize=false, label="target\n(2 h step)", fontname="arial bold"];
 
   // source compute boxes (one per source time step)
   node [shape=box, style=filled, fillcolor="#fff4e6", color="#e8a33d"];
