@@ -34,9 +34,9 @@
 
 /** YAC PAK version; independent of the YAC library version. */
 #define YAC_PAK_VERSION_MAJOR  0
-#define YAC_PAK_VERSION_MINOR  1
-#define YAC_PAK_VERSION_PATCH  3
-#define YAC_PAK_VERSION_STRING "0.1.3"
+#define YAC_PAK_VERSION_MINOR  2
+#define YAC_PAK_VERSION_PATCH  0
+#define YAC_PAK_VERSION_STRING "0.2.0"
 
 /** Opaque handle for a YAC PAK instance. */
 struct yac_pak;
