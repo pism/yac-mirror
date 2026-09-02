@@ -787,9 +787,6 @@ void yac_basic_grid_to_file_parallel(
       yac_field_data_get_coordinates_data(cell_field, 0):NULL;
   struct yac_basic_grid_data * grid_data = yac_basic_grid_get_data(grid);
 
-  uint64_t local_cell_count = (uint64_t)grid->data.num_cells;
-  uint64_t * global_cell_counts =
-    xmalloc((size_t)comm_size * sizeof(*global_cell_counts));
   int max_num_vertices_per_cell = 0;
   int cell_center_coords_avaiable =
     (grid_data->num_cells == 0) || (cell_center_coords != NULL);
@@ -810,10 +807,6 @@ void yac_basic_grid_to_file_parallel(
     if (grid->data.num_vertices_per_cell[i] > max_num_vertices_per_cell)
       max_num_vertices_per_cell = grid->data.num_vertices_per_cell[i];
 
-  yac_mpi_call(
-    MPI_Allgather(
-      &local_cell_count, 1, MPI_UINT64_T,
-      global_cell_counts, 1, MPI_UINT64_T, comm), comm);
   yac_mpi_call(
     MPI_Allreduce(
       MPI_IN_PLACE, &max_num_vertices_per_cell, 1, MPI_INT, MPI_MAX, comm),
@@ -837,9 +830,28 @@ void yac_basic_grid_to_file_parallel(
   edge_global_ids_available = ints[5];
   core_edge_mask_available = ints[6];
 
-  size_t global_cell_count = 0;
-  for (int i = 0; i < comm_size; ++i)
-    global_cell_count += (size_t)(global_cell_counts[i]);
+  // determine processes that will do output
+  int io_flag;
+  int * io_ranks;
+  int num_io_ranks;
+  yac_get_io_ranks(comm, &io_flag, &io_ranks, &num_io_ranks);
+
+  int io_rank_idx = -1;
+  if (io_flag)
+    for (int i = 0; i < num_io_ranks; ++i)
+      if (io_ranks[i] == comm_rank) io_rank_idx = i;
+
+  /* the cells of all processes form one global array, ordered by rank, which
+   * is cut into one block per io process (the number of cells of all
+   * processes is a result of this, hence it precedes the creation of the
+   * file, which needs it as a dimension) */
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+  yac_get_comm_buffers(1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+
+  size_t global_cell_count;
+  yac_generate_block_redist_args(
+    comm, io_ranks, num_io_ranks, io_rank_idx, grid->data.num_cells,
+    sendcounts, sdispls, recvcounts, rdispls, &global_cell_count);
 
   YAC_ASSERT_F(global_cell_count > 0, "grid \"%s\" has no cells", grid->name);
 
@@ -853,21 +865,10 @@ void yac_basic_grid_to_file_parallel(
       edge_global_ids_available, core_edge_mask_available);
   yac_mpi_call(MPI_Barrier(comm), comm);
 
-  // determine processes that will do output
-  int io_flag;
-  int * io_ranks;
-  int num_io_ranks;
-  yac_get_io_ranks(comm, &io_flag, &io_ranks, &num_io_ranks);
-
   size_t recv_count = 0;
   size_t io_start_idx = SIZE_MAX;
 
   if (io_flag) {
-
-    int io_rank_idx;
-    for (io_rank_idx = 0; io_rank_idx < num_io_ranks; ++io_rank_idx)
-      if (io_ranks[io_rank_idx] == comm_rank) break;
-
     yac_block_partition_range(
       global_cell_count, num_io_ranks, io_rank_idx,
       &io_start_idx, &recv_count);
@@ -926,77 +927,62 @@ void yac_basic_grid_to_file_parallel(
       vertex_recv_pos[k] = k;
   }
 
-  size_t io_end_idx = 0;
-  size_t global_count_accu = 0;
-  for (int io_rank_idx = 0, curr_rank = 0; io_rank_idx < num_io_ranks;
-       ++io_rank_idx) {
+  /* one message per process that contributes to the block of an io process.
+   * The cells of a process are ordered by their destination, because the
+   * index of the receiving block grows with the global cell index, hence a
+   * message is a range of the positions above. The vertices and the edges
+   * of a cell follow it, so their messages are the same ranges scaled by
+   * the number of vertices per cell. */
+  for (int i = 0; i < comm_size; ++i) {
 
-    int curr_io_rank = io_ranks[io_rank_idx];
-    size_t io_start_idx = io_end_idx;
-    io_end_idx =
-      yac_block_partition_start(
-        global_cell_count, num_io_ranks, io_rank_idx + 1);
-    size_t io_size = io_end_idx - io_start_idx;
-    size_t curr_recv_size = 0;
+    if (sendcounts[i] > 0) {
 
-    while(global_count_accu < io_end_idx) {
+      size_t const count = sendcounts[i];
+      size_t const displ = sdispls[i];
+      size_t const displ_per_cell =
+        displ * (size_t)max_num_vertices_per_cell;
+      int const count_per_cell =
+        (int)count * max_num_vertices_per_cell;
 
-      size_t count =
-        MIN(
-          (global_count_accu + global_cell_counts[curr_rank]) -
-          (io_start_idx + curr_recv_size), io_size - curr_recv_size);
+      cell_src_com[num_src_msg].transfer_pos = cell_send_pos + displ;
+      cell_src_com[num_src_msg].num_transfer_pos = (int)count;
+      cell_src_com[num_src_msg].rank = i;
 
-      if (curr_rank == comm_rank) {
-        cell_src_com[num_src_msg].transfer_pos = cell_send_pos;
-        cell_src_com[num_src_msg].num_transfer_pos = (int)count;
-        cell_src_com[num_src_msg].rank = curr_io_rank;
-        cell_send_pos += count;
+      vertex_src_com[num_src_msg].transfer_pos =
+        vertex_send_pos + displ_per_cell;
+      vertex_src_com[num_src_msg].num_transfer_pos = count_per_cell;
+      vertex_src_com[num_src_msg].rank = i;
 
-        vertex_src_com[num_src_msg].transfer_pos = vertex_send_pos;
-        vertex_src_com[num_src_msg].num_transfer_pos =
-          (int)count * max_num_vertices_per_cell;
-        vertex_src_com[num_src_msg].rank = curr_io_rank;
-        vertex_send_pos +=
-          count * (size_t)max_num_vertices_per_cell;
+      edge_src_com[num_src_msg].transfer_pos =
+        edge_send_pos + displ_per_cell;
+      edge_src_com[num_src_msg].num_transfer_pos = count_per_cell;
+      edge_src_com[num_src_msg].rank = i;
 
-        edge_src_com[num_src_msg].transfer_pos = edge_send_pos;
-        edge_src_com[num_src_msg].num_transfer_pos =
-          (int)count * max_num_vertices_per_cell;
-        edge_src_com[num_src_msg].rank = curr_io_rank;
-        edge_send_pos +=
-          count * (size_t)max_num_vertices_per_cell;
+      num_src_msg++;
+    }
 
-        num_src_msg++;
-      }
+    // the edges share the receive messages of the vertices, because they
+    // have the same number of entries per cell
+    if (recvcounts[i] > 0) {
 
-      if (curr_io_rank == comm_rank) {
-        cell_dst_com[num_dst_msg].transfer_pos = cell_recv_pos;
-        cell_dst_com[num_dst_msg].num_transfer_pos = (int)count;
-        cell_dst_com[num_dst_msg].rank = curr_rank;
-        cell_recv_pos += count;
+      size_t const count = recvcounts[i];
+      size_t const displ = rdispls[i];
 
-        vertex_dst_com[num_dst_msg].transfer_pos = vertex_recv_pos;
-        vertex_dst_com[num_dst_msg].num_transfer_pos =
-          (int)count * max_num_vertices_per_cell;
-        vertex_dst_com[num_dst_msg].rank = curr_rank;
-        vertex_recv_pos += count * (size_t)max_num_vertices_per_cell;
+      cell_dst_com[num_dst_msg].transfer_pos = cell_recv_pos + displ;
+      cell_dst_com[num_dst_msg].num_transfer_pos = (int)count;
+      cell_dst_com[num_dst_msg].rank = i;
 
-        num_dst_msg++;
-      }
+      vertex_dst_com[num_dst_msg].transfer_pos =
+        vertex_recv_pos + displ * (size_t)max_num_vertices_per_cell;
+      vertex_dst_com[num_dst_msg].num_transfer_pos =
+        (int)count * max_num_vertices_per_cell;
+      vertex_dst_com[num_dst_msg].rank = i;
 
-      if ((global_count_accu + global_cell_counts[curr_rank]) <=
-          io_end_idx) {
-        global_count_accu += global_cell_counts[curr_rank];
-        curr_rank++;
-      }
-
-      curr_recv_size += count;
-
-      if (curr_recv_size >= io_size) break;
+      num_dst_msg++;
     }
   }
 
-  free(global_cell_counts);
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
   // open grid file
   int ncid;
