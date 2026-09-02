@@ -206,6 +206,15 @@ void yac_alltoallv_p2p(
     int_recvcounts[i] = (int)(recvcounts[i]);
     int_rdispls[i] = (int)(rdispls[i]);
   }
+  /* some MPI implementations reject a NULL buffer, even one that they never
+   * touch because no element is exchanged through it. The two addresses are
+   * distinct, because a collective must not alias its buffers.
+   * (the p2p branch above needs no such substitution, as it skips the
+   * messages of size zero altogether) */
+  char dummy[2];
+  if (send_buffer == NULL) send_buffer = dummy + 0;
+  if (recv_buffer == NULL) recv_buffer = dummy + 1;
+
   yac_mpi_call(
     MPI_Alltoallv(send_buffer, int_sendcounts, int_sdispls, dt,
                   recv_buffer, int_recvcounts, int_rdispls, dt, comm), comm);
