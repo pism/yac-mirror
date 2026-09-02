@@ -37,17 +37,6 @@ static size_t * generate_offsets(size_t N, int * counts) {
   return offsets;
 }
 
-// taken from scales-ppm library
-// https://www.dkrz.de/redmine/projects/scales-ppm
-static inline int
-partition_idx_from_element_idx(size_t element_idx, size_t num_elements,
-                               int num_partitions) {
-
-  return (int)((((unsigned long)element_idx) * ((unsigned long)num_partitions) +
-                (unsigned long)num_partitions - 1) /
-               ((unsigned long)num_elements));
-}
-
 void yac_read_exodus_grid_information_parallel(
   const char * filename, MPI_Comm comm, yac_coordinate_pointer * node_coords,
   yac_int ** elem_ids, yac_int ** node_ids,
@@ -318,8 +307,8 @@ void yac_read_exodus_grid_information_parallel(
 
     for (size_t i = 0; i < num_core_nodes; ++i)
       send_count[
-        partition_idx_from_element_idx(
-          (*node_ids)[i], num_global_nodes, comm_size)]++;
+        yac_block_partition_owner(
+          num_global_nodes, comm_size, (size_t)((*node_ids)[i]))]++;
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 

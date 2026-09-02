@@ -561,9 +561,9 @@ void yac_read_icon_grid_information_parallel(
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (size_t i = 0; i < num_core_vertices; ++i)
-      send_count[((unsigned long)(core_vertices[i]) *
-                  (unsigned long)comm_size + (unsigned long)comm_size - 1) /
-                 (unsigned long)nvertices]++;
+      send_count[
+        yac_block_partition_owner(
+          nvertices, comm_size, (size_t)(core_vertices[i]))]++;
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
@@ -671,9 +671,9 @@ void yac_read_icon_grid_information_parallel(
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (size_t i = 0; i < num_halo_cells; ++i)
-      send_count[((unsigned long)(halo_cells[i]) *
-                  (unsigned long)comm_size + (unsigned long)comm_size - 1) /
-                 (unsigned long)ncells]++;
+      send_count[
+        yac_block_partition_owner(
+          ncells, comm_size, (size_t)(halo_cells[i]))]++;
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
@@ -795,9 +795,9 @@ void yac_read_icon_grid_information_parallel(
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (size_t i = 0; i < num_all_local_vertices; ++i)
-      send_count[((unsigned long)(all_local_vertices[i]) *
-                  (unsigned long)comm_size + (unsigned long)comm_size - 1) /
-                 (unsigned long)nvertices]++;
+      send_count[
+        yac_block_partition_owner(
+          nvertices, comm_size, (size_t)(all_local_vertices[i]))]++;
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
@@ -899,8 +899,8 @@ void yac_read_icon_grid_information_parallel(
     (*cell_owner)[i] = -1;
   for (size_t i = 0; i < num_halo_cells; ++i)
     (*cell_owner)[num_local_cells + i] =
-      ((unsigned long)(halo_cells[i]) * (unsigned long)comm_size +
-      (unsigned long)comm_size - 1) / (unsigned long)ncells;
+      yac_block_partition_owner(
+        ncells, comm_size, (size_t)(halo_cells[i]));
   free(halo_cells);
 
   for (size_t i = 0; i < num_all_local_vertices; ++i)
@@ -1381,9 +1381,9 @@ void yac_read_icon_grid_information_parallel_2(
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (size_t i = 0; i < num_core_vertices; ++i)
-      send_count[((unsigned long)((*vertex_ids)[i]) *
-                  (unsigned long)comm_size + (unsigned long)comm_size - 1) /
-                 (unsigned long)nvertices]++;
+      send_count[
+        yac_block_partition_owner(
+          nvertices, comm_size, (size_t)((*vertex_ids)[i]))]++;
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
@@ -1448,9 +1448,9 @@ void yac_read_icon_grid_information_parallel_2(
     int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
 
     for (size_t i = 0; i < num_core_edges; ++i)
-      send_count[((unsigned long)((*edge_ids)[i]) *
-                  (unsigned long)comm_size + (unsigned long)comm_size - 1) /
-                 (unsigned long)nedges]++;
+      send_count[
+        yac_block_partition_owner(
+          nedges, comm_size, (size_t)((*edge_ids)[i]))]++;
 
     MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
 
