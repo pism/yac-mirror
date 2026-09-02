@@ -18,6 +18,7 @@
 #include "geometry.h"
 #include "utils_common.h"
 #include "io_utils.h"
+#include "block_partition.h"
 #include "yac_mpi_internal.h"
 
 #ifdef YAC_NETCDF_ENABLED
@@ -460,14 +461,9 @@ static void yac_read_part_scrip_basic_grid_information(
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
 
     // decompose x dimension among io ranks
-    size_t x_start_local =
-      (size_t)
-        (((unsigned long)x_dim_len * (unsigned long)io_rank_idx) /
-        (unsigned long)num_io_ranks);
-    size_t x_count_local =
-      (size_t)
-        (((unsigned long)x_dim_len * (io_rank_idx + 1)) /
-        (unsigned long)num_io_ranks) - x_start_local;
+    size_t x_start_local, x_count_local;
+    yac_block_partition_range(
+      x_dim_len, num_io_ranks, io_rank_idx, &x_start_local, &x_count_local);
 
     num_cells = x_count_local * y_dim_len;
 
@@ -742,14 +738,9 @@ static void yac_read_part_scrip_mask_information(
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, y_dim_id, &y_dim_len));
 
     // decompose x dimension among io ranks
-    size_t x_start_local =
-      (size_t)
-        (((unsigned long)x_dim_len * (unsigned long)io_rank_idx) /
-        (unsigned long)num_io_ranks);
-    size_t x_count_local =
-      (size_t)
-        (((unsigned long)x_dim_len * (io_rank_idx+1)) /
-        (unsigned long)num_io_ranks) - x_start_local;
+    size_t x_start_local, x_count_local;
+    yac_block_partition_range(
+      x_dim_len, num_io_ranks, io_rank_idx, &x_start_local, &x_count_local);
 
     size_t num_cells = x_count_local * y_dim_len;
 

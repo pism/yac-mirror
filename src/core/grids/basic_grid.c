@@ -12,6 +12,7 @@
 #include "grids/grid_cell.h"
 #include "field_data_set.h"
 #include "io_utils.h"
+#include "block_partition.h"
 #include "yac_mpi_internal.h"
 #include "time.h"
 #include "yac_config.h"
@@ -867,14 +868,9 @@ void yac_basic_grid_to_file_parallel(
     for (io_rank_idx = 0; io_rank_idx < num_io_ranks; ++io_rank_idx)
       if (io_ranks[io_rank_idx] == comm_rank) break;
 
-    io_start_idx =
-      (size_t)(
-        ((long long)(io_rank_idx) * (long long)global_cell_count)/
-        (long long)num_io_ranks);
-    recv_count =
-      (size_t)(
-        ((long long)(io_rank_idx + 1) * (long long)global_cell_count)/
-        (long long)num_io_ranks - (long long)io_start_idx);
+    yac_block_partition_range(
+      global_cell_count, num_io_ranks, io_rank_idx,
+      &io_start_idx, &recv_count);
   }
 
   // generate transfer positions
@@ -938,9 +934,8 @@ void yac_basic_grid_to_file_parallel(
     int curr_io_rank = io_ranks[io_rank_idx];
     size_t io_start_idx = io_end_idx;
     io_end_idx =
-      (size_t)(
-        ((long long)(io_rank_idx + 1) * (long long)global_cell_count)/
-        (long long)num_io_ranks);
+      yac_block_partition_start(
+        global_cell_count, num_io_ranks, io_rank_idx + 1);
     size_t io_size = io_end_idx - io_start_idx;
     size_t curr_recv_size = 0;
 
@@ -1007,10 +1002,6 @@ void yac_basic_grid_to_file_parallel(
   int ncid;
   size_t start[2], count[2];
   if (io_flag) {
-
-    int io_rank_idx;
-    for (io_rank_idx = 0; io_rank_idx < num_io_ranks; ++io_rank_idx)
-      if (io_ranks[io_rank_idx] == comm_rank) break;
 
     start[0] = io_start_idx;
     start[1] = 0;

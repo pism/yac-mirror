@@ -18,6 +18,7 @@
 #include "interpolation/interp_weights_internal.h"
 #include "ensure_array_size.h"
 #include "io_utils.h"
+#include "block_partition.h"
 #include "utils_core.h"
 #include "interpolation/methods/interp_method_file.h"
 #include "interpolation/interpolation_exchange.h"
@@ -5790,16 +5791,20 @@ static void stencil_determine_tgt_global_id_range(
 static void determine_stencils_io_owner(
   struct interp_weight_stencil * stencils, size_t stencils_size,
   yac_int min_tgt_global_id, yac_int max_tgt_global_id,
-  int num_io_procs_int, int * io_owner) {
+  int num_io_procs, int * io_owner) {
 
-  long long num_io_procs = (long long)num_io_procs_int;
-  long long id_range =
-    MAX((long long)(max_tgt_global_id - min_tgt_global_id),1);
+  /* the stencils are distributed by the global id of their target; the
+   * range of ids is empty if no process has a stencil at all, in which case
+   * the partition below is never evaluated */
+  size_t const num_tgt_global_ids =
+    (max_tgt_global_id >= min_tgt_global_id)?
+      ((size_t)(max_tgt_global_id - min_tgt_global_id) + 1):1;
 
   for (size_t i = 0; i < stencils_size; ++i)
     io_owner[i] =
-      ((int)(MIN(((long long)(stencils[i].tgt.global_id - min_tgt_global_id) *
-                 num_io_procs) / id_range, num_io_procs - 1)));
+      yac_block_partition_owner(
+        num_tgt_global_ids, num_io_procs,
+        (size_t)(stencils[i].tgt.global_id - min_tgt_global_id));
 }
 
 static void stencil_get_fixed_values(

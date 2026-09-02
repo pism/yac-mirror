@@ -26,6 +26,7 @@
 #include "ensure_array_size.h"
 #include "area.h"
 #include "io_utils.h"
+#include "block_partition.h"
 #include "point_selection.h"
 #include "instrument_internal.h"
 #include "yac_mpi_internal.h"
@@ -483,14 +484,10 @@ static void dist_read_cell_areas(
     // (in 2D case we have to round a little bit and then adjust the
     //  data afterwards)
     size_t start[2], count[2], offset, read_size;
-    size_t local_start =
-      (size_t)(
-        ((long long)*dist_cell_areas_global_size * (long long)io_rank_idx) /
-        (long long)num_io_ranks);
-    size_t local_count =
-      (size_t)(
-        ((long long)*dist_cell_areas_global_size *
-          (long long)(io_rank_idx+1)) / (long long)num_io_ranks) - local_start;
+    size_t local_start, local_count;
+    yac_block_partition_range(
+      *dist_cell_areas_global_size, num_io_ranks, io_rank_idx,
+      &local_start, &local_count);
     if (ndims == 1) {
       start[0] = local_start;
       count[0] = local_count;
@@ -597,8 +594,8 @@ static void read_cell_areas(
       global_idx[j] = idx;
       reorder_idx[j] = i;
       int dist_rank_idx =
-        ((long long)idx * (long long)num_io_ranks +
-         (long long)num_io_ranks - 1) / (long long)dist_cell_areas_global_size;
+        yac_block_partition_owner(
+          dist_cell_areas_global_size, num_io_ranks, idx);
       sendcounts[io_ranks[dist_rank_idx]]++;
       ++j;
     }
@@ -626,8 +623,8 @@ static void read_cell_areas(
   double * requested_cell_areas =
     xmalloc(request_count * sizeof(*requested_cell_areas));
   size_t global_idx_offset =
-    ((long long)io_rank_idx * (long long)dist_cell_areas_global_size) /
-    (long long)num_io_ranks;
+    yac_block_partition_start(
+      dist_cell_areas_global_size, num_io_ranks, io_rank_idx);
   for (size_t i = 0; i < request_count; ++i)
     requested_cell_areas[i] =
       dist_cell_areas[request_global_idx[i] - global_idx_offset];

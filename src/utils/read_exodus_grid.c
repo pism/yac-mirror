@@ -18,6 +18,7 @@
 #include "read_exodus_grid.h"
 #include "utils_common.h"
 #include "io_utils.h"
+#include "block_partition.h"
 #include "geometry.h"
 #include "read_grid.h"
 #include "yac_mpi_internal.h"
@@ -73,10 +74,9 @@ void yac_read_exodus_grid_information_parallel(
 
   if (local_is_io) {
 
-    unsigned long io_proc_idx = ULONG_MAX;
-    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == ULONG_MAX); ++i)
-      if (io_ranks[i] == comm_rank)
-        io_proc_idx = (unsigned long)i;
+    int io_proc_idx = INT_MAX;
+    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == INT_MAX); ++i)
+      if (io_ranks[i] == comm_rank) io_proc_idx = i;
 
     // open file
     int ncid;
@@ -105,16 +105,12 @@ void yac_read_exodus_grid_information_parallel(
       "of elements do not match");
 
     // determine local range for element and node data
-    read_local_start_elem =
-      ((unsigned long)num_global_elem * io_proc_idx) / (unsigned long)num_io_ranks;
-    read_num_local_elems =
-      ((unsigned long)num_global_elem * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
-      (unsigned long)read_local_start_elem;
-    read_local_start_node =
-      ((unsigned long)num_global_nodes * io_proc_idx) / (unsigned long)num_io_ranks;
-    read_num_local_nodes =
-      ((unsigned long)num_global_nodes * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
-      (unsigned long)read_local_start_node;
+    yac_block_partition_range(
+      num_global_elem, num_io_ranks, io_proc_idx,
+      &read_local_start_elem, &read_num_local_elems);
+    yac_block_partition_range(
+      num_global_nodes, num_io_ranks, io_proc_idx,
+      &read_local_start_node, &read_num_local_nodes);
 
     // read basic grid data (each process its individual part)
     double * read_node_coord_x =

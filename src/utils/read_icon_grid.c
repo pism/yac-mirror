@@ -18,6 +18,7 @@
 #include "read_icon_grid.h"
 #include "utils_common.h"
 #include "io_utils.h"
+#include "block_partition.h"
 #include "geometry.h"
 #include "read_grid.h"
 
@@ -288,10 +289,9 @@ void yac_read_icon_grid_information_parallel(
 
   if (local_is_io) {
 
-    unsigned long io_proc_idx = ULONG_MAX;
-    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == ULONG_MAX); ++i)
-      if (io_ranks[i] == comm_rank)
-        io_proc_idx = (unsigned long)i;
+    int io_proc_idx = INT_MAX;
+    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == INT_MAX); ++i)
+      if (io_ranks[i] == comm_rank) io_proc_idx = i;
 
     // open file
     int ncid;
@@ -309,16 +309,12 @@ void yac_read_icon_grid_information_parallel(
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &ne));
 
     // determine local range for cell and vertex data
-    read_local_start_cell =
-      ((unsigned long)ncells * io_proc_idx) / (unsigned long)num_io_ranks;
-    read_num_local_cells =
-      ((unsigned long)ncells * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
-      (unsigned long)read_local_start_cell;
-    read_local_start_vertex =
-      ((unsigned long)nvertices * io_proc_idx) / (unsigned long)num_io_ranks;
-    read_num_local_vertices =
-      ((unsigned long)nvertices * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
-      (unsigned long)read_local_start_vertex;
+    yac_block_partition_range(
+      ncells, num_io_ranks, io_proc_idx,
+      &read_local_start_cell, &read_num_local_cells);
+    yac_block_partition_range(
+      nvertices, num_io_ranks, io_proc_idx,
+      &read_local_start_vertex, &read_num_local_vertices);
 
     // read basic grid data (each process its individual part)
     read_cell_lon =
@@ -1003,10 +999,9 @@ void yac_read_icon_grid_information_parallel_2(
 
   if (local_is_io) {
 
-    unsigned long io_proc_idx = ULONG_MAX;
-    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == ULONG_MAX); ++i)
-      if (io_ranks[i] == comm_rank)
-        io_proc_idx = (unsigned long)i;
+    int io_proc_idx = INT_MAX;
+    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == INT_MAX); ++i)
+      if (io_ranks[i] == comm_rank) io_proc_idx = i;
 
     // open file
     int ncid;
@@ -1025,22 +1020,16 @@ void yac_read_icon_grid_information_parallel_2(
     yac_nc_inq_dimid(ncid, "ne", &dim_id);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dim_id, &ne));
 
-    // determine local range for cell and vertex data
-    read_local_start_cell =
-      ((unsigned long)ncells * io_proc_idx) / (unsigned long)num_io_ranks;
-    read_num_local_cells =
-      ((unsigned long)ncells * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
-      (unsigned long)read_local_start_cell;
-    read_local_start_vertex =
-      ((unsigned long)nvertices * io_proc_idx) / (unsigned long)num_io_ranks;
-    read_num_local_vertices =
-      ((unsigned long)nvertices * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
-      (unsigned long)read_local_start_vertex;
-    read_local_start_edge =
-      ((unsigned long)nedges * io_proc_idx) / (unsigned long)num_io_ranks;
-    read_num_local_edges =
-      ((unsigned long)nedges * (io_proc_idx+1)) / (unsigned long)num_io_ranks -
-      (unsigned long)read_local_start_edge;
+    // determine local range for cell, vertex and edge data
+    yac_block_partition_range(
+      ncells, num_io_ranks, io_proc_idx,
+      &read_local_start_cell, &read_num_local_cells);
+    yac_block_partition_range(
+      nvertices, num_io_ranks, io_proc_idx,
+      &read_local_start_vertex, &read_num_local_vertices);
+    yac_block_partition_range(
+      nedges, num_io_ranks, io_proc_idx,
+      &read_local_start_edge, &read_num_local_edges);
 
     // read basic grid data (each process its individual part)
     read_vertex_lon = xmalloc(read_num_local_vertices * sizeof(*read_vertex_lon));

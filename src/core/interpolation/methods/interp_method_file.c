@@ -15,6 +15,7 @@
 #include "instrument_internal.h"
 #include "yac_mpi_internal.h"
 #include "io_utils.h"
+#include "block_partition.h"
 #include "yac_mpi_common.h"
 
 #ifdef YAC_NETCDF_ENABLED
@@ -292,12 +293,9 @@ static void read_weight_file(
     yac_nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
     YAC_HANDLE_ERROR(nc_get_var_uint(ncid, var_id, num_links_per_src_field));
 
-    size_t offset =
-      (size_t)(((long long)io_idx * (long long)num_links_in_file) /
-               (long long)num_io_ranks);
-    size_t count =
-      (size_t)((((long long)io_idx + 1) * (long long)num_links_in_file) /
-               (long long)num_io_ranks) - offset;
+    size_t offset, count;
+    yac_block_partition_range(
+      num_links_in_file, num_io_ranks, io_idx, &offset, &count);
 
     *num_links = count;
 
@@ -389,12 +387,9 @@ static void read_weight_file(
     yac_nc_inq_dimid(ncid, "num_fixed_dst", &dimid);
     YAC_HANDLE_ERROR(nc_inq_dimlen(ncid, dimid, &num_fixed_tgt));
 
-    size_t offset =
-      (size_t)(((long long)io_idx * (long long)num_fixed_tgt) /
-               (long long)num_io_ranks);
-    size_t count =
-      (size_t)((((long long)io_idx + 1) * (long long)num_fixed_tgt) /
-               (long long)num_io_ranks) - offset;
+    size_t offset, count;
+    yac_block_partition_range(
+      num_fixed_tgt, num_io_ranks, io_idx, &offset, &count);
 
     *fixed = xmalloc(num_fixed_values * sizeof(**fixed));
     *num_fixed = num_fixed_values;
