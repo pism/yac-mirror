@@ -750,6 +750,44 @@ cmake -Dyaxt_ROOT=<yaxt_inst_dir> \
 
 or by defining the respective environment variables before executing `cmake ..`.
 
+\section cmake_levante Building on HPC System at DKRZ (gcc 11.2.0, OpenMPI 4.1.2)
+
+Load the same toolchain as for the
+\ref building_yac_levante "Autotools build on Levante". `cmake` is already
+available, no additional module is needed.
+
+If you need Python bindings (see `-DYAC_ENABLE_PYTHON` below), make sure to
+set up your Python virtual environment correctly by following the first steps
+`#setup venv` \ref pythonbindings "here".
+
+Configure build directory
+
+```sh
+cd <yac_build_dir>
+CC=mpicc FC=mpif90 cmake \
+      -DCMAKE_INSTALL_PREFIX=<yac_inst_dir> \
+      -DBUILD_SHARED_LIBS=OFF \
+      -DYAC_ENABLE_PYTHON=OFF \
+      -Dlibfyaml_ROOT=/sw/spack-levante/libfyaml-0.7.12-fvbhgo \
+      -DNetCDF_ROOT=/sw/spack-levante/netcdf-c-4.8.1-6qheqr \
+      -Dyaxt_ROOT=<yaxt_inst_dir> \
+      ..
+```
+
+Build
+
+```sh
+cd <yac_build_dir>
+cmake --build . --parallel 8
+```
+
+Install
+
+```sh
+cd <yac_build_dir>
+cmake --install .
+```
+
 \section cmake_downstream Using YAC in Downstream CMake Projects
 
 YAC provides a CMake configuration file that can be used with `find_package`:
