@@ -38,6 +38,24 @@
 #define YAC_PAK_VERSION_PATCH  0
 #define YAC_PAK_VERSION_STRING "0.2.0"
 
+/**
+ * \brief Upper bounds for the strings an event carries.
+ *
+ * An event stores its strings in fixed-size fields, so a string passed to
+ * \ref yac_pak_trace_start_ex or \ref yac_pak_trace_record has to fit into
+ * one. Both limits are the ones the layers above enforce anyway: the name
+ * limit is \c YAC_MAX_CHARLEN of yac.h, which is checked there for field,
+ * component and grid names, the datetime limit is \c MAX_DATETIME_STR_LEN of
+ * mtime. Neither of those headers can be included here, because YAC PAK sits
+ * below both, so the values are repeated.
+ */
+enum {
+  //! longest field, component or grid name, excluding the null byte
+  YAC_PAK_MAX_NAME_LEN     = 132,
+  //! longest datetime string, excluding the null byte
+  YAC_PAK_MAX_DATETIME_LEN = 32,
+};
+
 /** Opaque handle for a YAC PAK instance. */
 struct yac_pak;
 
@@ -254,17 +272,22 @@ int yac_pak_flush_trace(struct yac_pak * pak);
  * Returns a handle for later use with yac_pak_trace_stop().
  *
  * \param[in] pak       YAC PAK object (returns -1 if NULL)
- * \param[in] field     Name of the field being communicated (may be NULL)
- * \param[in] component Component name (may be NULL)
- * \param[in] grid      Grid name (may be NULL)
+ * \param[in] field     Name of the field being communicated (may be NULL,
+ *                      at most \ref YAC_PAK_MAX_NAME_LEN characters)
+ * \param[in] component Component name (may be NULL, at most
+ *                      \ref YAC_PAK_MAX_NAME_LEN characters)
+ * \param[in] grid      Grid name (may be NULL, at most
+ *                      \ref YAC_PAK_MAX_NAME_LEN characters)
  * \param[in] type      Event type ("PUT", "GET", "AGET", "UPDATE", "WAIT",
  *                      "REGION", "INIT", "DEF_COMP", "SYNC_DEF", "ENDDEF",
  *                      "FINALIZE")
  * \param[in] put_idx   Per-put index for source operations (-1 for GET or
  *                      aggregated PUT; TODO: implement when needed)
  * \param[in] datetime  ISO 8601 datetime string of the coupling step
- *                      (may be NULL). For WAIT this is the step of the
- *                      exchange being completed, not the current one.
+ *                      (may be NULL, at most
+ *                      \ref YAC_PAK_MAX_DATETIME_LEN characters). For WAIT
+ *                      this is the step of the exchange being completed,
+ *                      not the current one.
  * \param[in] action    Coupling action as integer (0=NONE, 1=REDUCTION,
  *                      2=COUPLING, 3=RESTART, -1=unknown)
  * \param[in] level     Coupling level of the event (see \ref
@@ -274,6 +297,9 @@ int yac_pak_flush_trace(struct yac_pak * pak);
  *                      ENDDEF, FINALIZE; gated by YAC_PAK_TRACE_SETUP).
  * \return Event handle (>= 0) on success, -1 if disabled or on error
  *
+ * \note A string longer than its limit aborts the run. The MCI checks the
+ *       same limits before it gets here, so this can only be reached by
+ *       calling YAC PAK directly.
  * \note Setup traces require YAC_PAK_TRACE=1 and YAC_PAK_TRACE_SETUP=1
  * \note Coupling traces require YAC_PAK_TRACE=1 and
  *       \p level <= YAC_PAK_TRACE_LEVEL; setting YAC_PAK_TRACE_LEVEL=2
@@ -326,7 +352,8 @@ int yac_pak_region_trace_is_enabled(
  * NULL/\c -1 defaults so callers need not repeat them.
  *
  * \param[in] pak   YAC PAK object (returns -1 if NULL)
- * \param[in] name  Operation name (e.g. \c "yac_enddef")
+ * \param[in] name  Operation name (e.g. \c "yac_enddef"), at most
+ *                   \ref YAC_PAK_MAX_NAME_LEN characters
  * \param[in] type  Event type (e.g. \c YAC_PAK_EVENT_TYPE_ENDDEF)
  * \return Event handle (>=0) on success, -1 if disabled or on error
  *
@@ -344,15 +371,19 @@ int yac_pak_trace_start_setup(struct yac_pak * pak,
  * YAC PAK object's trace buffers are fully set up (INIT event).
  *
  * \param[in] pak       YAC PAK object (no-op if NULL)
- * \param[in] field     Name of the field or operation (may be NULL)
- * \param[in] component Component name (may be NULL)
- * \param[in] grid      Grid name (may be NULL)
+ * \param[in] field     Name of the field or operation (may be NULL, at most
+ *                      \ref YAC_PAK_MAX_NAME_LEN characters)
+ * \param[in] component Component name (may be NULL, at most
+ *                      \ref YAC_PAK_MAX_NAME_LEN characters)
+ * \param[in] grid      Grid name (may be NULL, at most
+ *                      \ref YAC_PAK_MAX_NAME_LEN characters)
  * \param[in] type      Event type (e.g. \c YAC_PAK_EVENT_TYPE_INIT)
  * \param[in] tstart    Start timestamp (MPI_Wtime())
  * \param[in] tend      End timestamp (MPI_Wtime())
  * \return 0 on success, -1 if tracing is not enabled or on error
  *
  * \note No-op if tracing (setup or coupling) is not enabled
+ * \note A string longer than its limit aborts the run
  */
 int yac_pak_trace_record(struct yac_pak * pak,
                          char const * field, char const * component,

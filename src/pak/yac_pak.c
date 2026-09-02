@@ -99,15 +99,6 @@ typedef struct {
   int running;
 } yac_pak_timer_t;
 
-/* Upper bounds for the strings of an event. The name limit is the one YAC
- * itself enforces (YAC_MAX_CHARLEN in yac.h, checked for component, grid and
- * field names), the datetime limit the one of mtime (MAX_DATETIME_STR_LEN).
- * Neither header may be included here: yac_pak sits below both. */
-enum {
-  YAC_PAK_MAX_NAME_LEN     = 132,
-  YAC_PAK_MAX_DATETIME_LEN = 32,
-};
-
 /* The strings are stored inline rather than as pointers, so that an event is
  * a self-contained value: the event buffer needs no per-event allocation and
  * can be passed to MPI as it is.
