@@ -18,6 +18,7 @@
 #include "read_exodus_grid.h"
 #include "utils_common.h"
 #include "io_utils.h"
+#include "yac_mpi_internal.h"
 #include "block_partition.h"
 #include "geometry.h"
 #include "read_grid.h"
@@ -196,38 +197,44 @@ void yac_read_exodus_grid_information_parallel(
     ((unsigned long)num_global_nodes * ((unsigned long)comm_rank+1)) /
     (unsigned long)comm_size - (unsigned long)local_start_node;
 
+  /* the data of the io processes is redistributed onto the processes of the
+   * communicator, one block of the global range for each of them */
+  int * all_ranks = xmalloc((size_t)comm_size * sizeof(*all_ranks));
+  for (int i = 0; i < comm_size; ++i) all_ranks[i] = i;
+
   // redistribute basic element data (from io decomposition)
   int * dist_elem_to_node =
     xmalloc(num_local_elems * num_nod_per_elem * sizeof(*dist_elem_to_node));
   {
-    int * send_count = xcalloc(comm_size, sizeof(*send_count));
-    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+    size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+    yac_get_comm_buffers(
+      1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
-    for (size_t i = 0; i < read_num_local_elems; ++i)
-      send_count[
-        partition_idx_from_element_idx(
-          read_local_start_elem + i, num_global_elem, comm_size)] +=
-            num_nod_per_elem;
+    size_t global_count;
+    yac_generate_block_redist_args(
+      comm, all_ranks, comm_size, comm_rank, read_num_local_elems,
+      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    YAC_ASSERT(
+      global_count == num_global_elem,
+      "ERROR(yac_read_exodus_grid_information_parallel): "
+      "the io processes do not cover all elements");
 
-    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+    /* the nodes of an element follow it, which the datatype of the exchange
+     * covers, so that the messages stay the ones of the elements */
+    MPI_Datatype elem_to_node_dt;
+    yac_mpi_call(
+      MPI_Type_contiguous(
+        (int)num_nod_per_elem, MPI_INT, &elem_to_node_dt), comm);
+    yac_mpi_call(MPI_Type_commit(&elem_to_node_dt), comm);
 
-    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
-    int send_accum = 0, recv_accum = 0;
-    for (int i = 0; i < comm_size; ++i) {
-      send_displ[i] = send_accum;
-      recv_displ[i] = recv_accum;
-      send_accum += send_count[i];
-      recv_accum += recv_count[i];
-    }
+    yac_alltoallv_p2p(
+      read_dist_elem_to_node, sendcounts, sdispls,
+      dist_elem_to_node, recvcounts, rdispls,
+      num_nod_per_elem * sizeof(*read_dist_elem_to_node), elem_to_node_dt,
+      comm, __func__, __LINE__);
 
-    MPI_Alltoallv(read_dist_elem_to_node, send_count, send_displ, MPI_INT,
-                  dist_elem_to_node, recv_count, recv_displ, MPI_INT, comm);
-
-    free(recv_displ);
-    free(send_displ);
-    free(recv_count);
-    free(send_count);
+    yac_mpi_call(MPI_Type_free(&elem_to_node_dt), comm);
+    yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
     free(read_dist_elem_to_node);
   }
 
@@ -235,35 +242,36 @@ void yac_read_exodus_grid_information_parallel(
   yac_coordinate_pointer dist_node_coords =
     xmalloc(num_local_nodes * sizeof(*dist_node_coords));
   {
-    int * send_count = xcalloc(comm_size, sizeof(*send_count));
-    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+    size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+    yac_get_comm_buffers(
+      1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
-    for (size_t i = 0; i < read_num_local_nodes; ++i)
-      send_count[
-        partition_idx_from_element_idx(
-          read_local_start_node + i, num_global_nodes, comm_size)] += 3;
+    size_t global_count;
+    yac_generate_block_redist_args(
+      comm, all_ranks, comm_size, comm_rank, read_num_local_nodes,
+      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    YAC_ASSERT(
+      global_count == num_global_nodes,
+      "ERROR(yac_read_exodus_grid_information_parallel): "
+      "the io processes do not cover all nodes");
 
-    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+    // the three coordinates of a node
+    MPI_Datatype node_coord_dt;
+    yac_mpi_call(
+      MPI_Type_contiguous(3, MPI_DOUBLE, &node_coord_dt), comm);
+    yac_mpi_call(MPI_Type_commit(&node_coord_dt), comm);
 
-    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
-    int send_accum = 0, recv_accum = 0;
-    for (int i = 0; i < comm_size; ++i) {
-      send_displ[i] = send_accum;
-      recv_displ[i] = recv_accum;
-      send_accum += send_count[i];
-      recv_accum += recv_count[i];
-    }
+    yac_alltoallv_p2p(
+      read_node_coords, sendcounts, sdispls,
+      dist_node_coords, recvcounts, rdispls,
+      sizeof(*dist_node_coords), node_coord_dt, comm, __func__, __LINE__);
 
-    MPI_Alltoallv(read_node_coords, send_count, send_displ, MPI_DOUBLE,
-                  dist_node_coords, recv_count, recv_displ, MPI_DOUBLE, comm);
-
-    free(recv_displ);
-    free(send_displ);
-    free(recv_count);
-    free(send_count);
+    yac_mpi_call(MPI_Type_free(&node_coord_dt), comm);
+    yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
     free(read_node_coords);
   }
+
+  free(all_ranks);
 
   // determine required nodes for core elements
   // in additional compute elem_to_node, node_to_elem, and num_elem_per_node
