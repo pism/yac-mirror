@@ -17,6 +17,7 @@
 #include <mpi.h>
 #include <yaxt.h>
 #include "yac_mpi_internal.h"
+#include "block_partition.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
 #include "ppm/core.h"
@@ -655,6 +656,244 @@ void yac_free_comm_buffers(
 
   if (sendcounts != comm_buffer) free(sendcounts);
   else comm_buffer_in_use = 0;
+}
+
+/**
+ * Determine which block rank receives which of the local elements.
+ *
+ * The local elements are the global range `[global_offset,local_end)`,
+ * which is intersected with every block of the partition.
+ *
+ * \param[in]  comm_size     Size of the communicator
+ * \param[in]  part_ranks    Rank that receives each of the blocks
+ * \param[in]  num_parts     Number of entries in `part_ranks`
+ * \param[in]  global_offset Index of the first local element in the global
+ *                           array
+ * \param[in]  count         Number of local elements (has to be > 0)
+ * \param[in]  global_count  Number of elements of all ranks
+ * \param[out] sendcounts    Number of elements sent to every rank
+ * \param[out] sdispls       Index of the first element sent to a rank
+ */
+static void compute_block_send_args(
+  int comm_size, int const * part_ranks, int num_parts, size_t global_offset,
+  size_t count, size_t global_count, size_t * sendcounts, size_t * sdispls) {
+
+  size_t const local_end = global_offset + count;
+  size_t block_end = 0;
+
+  for (int i = 0; i < num_parts; ++i) {
+
+    size_t const block_begin = block_end;
+    block_end = yac_block_partition_start(global_count, num_parts, i + 1);
+
+    // the blocks are ordered, hence none of the remaining ones can overlap
+    if (block_begin >= local_end) break;
+
+    size_t const overlap_begin = MAX(block_begin, global_offset);
+    size_t const overlap_end = MIN(block_end, local_end);
+
+    if (overlap_begin >= overlap_end) continue;
+
+    int const part_rank = part_ranks[i];
+
+    // the rank is what the caller claims about the partition; it is checked
+    // because it is the index of the write below
+    YAC_ASSERT_F(
+      (part_rank >= 0) && (part_rank < comm_size),
+      "invalid rank %d for block %d of %d block(s)",
+      part_rank, i, num_parts);
+
+    sendcounts[part_rank] = overlap_end - overlap_begin;
+    sdispls[part_rank] = overlap_begin - global_offset;
+  }
+}
+
+/**
+ * Determine how much of the block of the local rank comes from which rank.
+ *
+ * The block is the global range `[block_begin,block_end)`, which is
+ * intersected with the range that each rank contributes to the global array.
+ * Its bounds come from the same partition that
+ * \ref compute_block_send_args assigns the elements with, hence the two
+ * sides agree by construction.
+ *
+ * \param[in]  comm_size    Size of the communicator
+ * \param[in]  num_parts    Number of blocks
+ * \param[in]  part_idx     Index of the block of the local rank
+ * \param[in]  all_counts   Number of elements of every rank
+ * \param[in]  global_count Number of elements of all ranks
+ * \param[out] recvcounts   Number of elements received from every rank
+ * \param[out] rdispls      Index of the first element received from a rank
+ */
+static void compute_block_recv_args(
+  int comm_size, int num_parts, int part_idx, size_t const * all_counts,
+  size_t global_count, size_t * recvcounts, size_t * rdispls) {
+
+  size_t block_begin, block_count;
+  yac_block_partition_range(
+    global_count, num_parts, part_idx, &block_begin, &block_count);
+  size_t const block_end = block_begin + block_count;
+
+  // rank_end is an index into the global array, which may well exceed
+  // INT_MAX, so it must not be an int
+  size_t rank_end = 0;
+
+  for (int i = 0; i < comm_size; ++i) {
+
+    size_t const rank_begin = rank_end;
+    rank_end = rank_begin + all_counts[i];
+
+    // the ranks are ordered, hence none of the remaining ones can overlap
+    if (rank_begin >= block_end) break;
+
+    size_t const overlap_begin = MAX(block_begin, rank_begin);
+    size_t const overlap_end = MIN(block_end, rank_end);
+
+    if (overlap_begin >= overlap_end) continue;
+
+    recvcounts[i] = overlap_end - overlap_begin;
+    rdispls[i] = overlap_begin - block_begin;
+  }
+}
+
+void yac_generate_block_redist_args(
+  MPI_Comm comm, int const * part_ranks, int num_parts, int part_idx,
+  size_t count, size_t * sendcounts, size_t * sdispls, size_t * recvcounts,
+  size_t * rdispls, size_t * global_count) {
+
+  YAC_ASSERT(part_ranks != NULL, "no block ranks provided");
+  YAC_ASSERT(sendcounts != NULL, "no sendcounts provided");
+  YAC_ASSERT(sdispls != NULL, "no sdispls provided");
+  YAC_ASSERT(recvcounts != NULL, "no recvcounts provided");
+  YAC_ASSERT(rdispls != NULL, "no rdispls provided");
+  YAC_ASSERT(global_count != NULL, "no global count provided");
+  YAC_ASSERT_F(num_parts > 0, "invalid number of blocks (%d)", num_parts);
+  YAC_ASSERT_F(
+    (part_idx >= -1) && (part_idx < num_parts),
+    "invalid block index (%d of %d block(s))", part_idx, num_parts);
+
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  // the index is what the caller claims about the local rank; checking it
+  // costs one comparison, while a wrong one would silently misroute the data
+  YAC_ASSERT_F(
+    (part_idx < 0) || (part_ranks[part_idx] == comm_rank),
+    "block %d belongs to rank %d, not to the local rank %d",
+    part_idx, part_ranks[part_idx], comm_rank);
+
+  // number of elements of every rank; the global array is their
+  // concatenation in the order of the ranks
+  size_t * all_counts = xmalloc((size_t)comm_size * sizeof(*all_counts));
+  yac_mpi_call(
+    MPI_Allgather(
+      &count, 1, YAC_MPI_SIZE_T, all_counts, 1, YAC_MPI_SIZE_T, comm), comm);
+
+  size_t global_offset = 0, global_count_ = 0;
+  for (int i = 0; i < comm_size; ++i) {
+
+    if (i == comm_rank) global_offset = global_count_;
+
+    /* an unrepresentable global array would wrap around silently, which
+     * leaves both directions of the exchange with a partition of a global
+     * range that is not the one the elements form */
+    YAC_ASSERT_F(
+      all_counts[i] <= SIZE_MAX - global_count_,
+      "the elements of all ranks exceed the range of size_t "
+      "(%zu element(s) on rank %d, %zu on the ranks before it)",
+      all_counts[i], i, global_count_);
+
+    global_count_ += all_counts[i];
+  }
+
+  memset(sendcounts, 0, (size_t)comm_size * sizeof(*sendcounts));
+  memset(sdispls, 0, (size_t)comm_size * sizeof(*sdispls));
+  memset(recvcounts, 0, (size_t)comm_size * sizeof(*recvcounts));
+  memset(rdispls, 0, (size_t)comm_size * sizeof(*rdispls));
+
+  // an empty global array leaves all counts at zero
+  if (global_count_ > 0) {
+
+    // if the local rank has data
+    if (count > 0) {
+      compute_block_send_args(
+        comm_size, part_ranks, num_parts, global_offset, count, global_count_,
+        sendcounts, sdispls);
+    }
+
+    // if the local rank has a block
+    if (part_idx >= 0) {
+      compute_block_recv_args(
+        comm_size, num_parts, part_idx, all_counts, global_count_,
+        recvcounts, rdispls);
+    }
+  }
+
+  free(all_counts);
+
+  *global_count = global_count_;
+}
+
+void yac_block_redist(
+  MPI_Comm comm, int const * part_ranks, int num_parts, int part_idx,
+  void const * send_buffer, size_t count, MPI_Datatype dt,
+  void ** recv_buffer, size_t * recv_count, size_t * global_count) {
+
+  YAC_ASSERT_F(
+    (count == 0) || (send_buffer != NULL),
+    "no send buffer provided for %zu element(s)", count);
+  YAC_ASSERT(recv_buffer != NULL, "no recv buffer provided");
+  YAC_ASSERT(recv_count != NULL, "no recv count provided");
+  YAC_ASSERT(global_count != NULL, "no global count provided");
+
+  /* the extent of the datatype is the distance between two elements in the
+   * buffer, which is what an element costs here: it is the stride of the
+   * displacements of the exchange and of the receive buffer below. YAC
+   * resizes every datatype it builds for a struct to the size of that
+   * struct, see yac_create_resized, so the extent is the size of an element
+   * of the buffer of the caller */
+  MPI_Aint lb, extent;
+  yac_mpi_call(MPI_Type_get_extent(dt, &lb, &extent), comm);
+  YAC_ASSERT_F(
+    extent > 0, "invalid extent of the datatype (%lld byte(s))",
+    (long long)extent);
+  // the receive buffer is allocated here, hence the elements have to start
+  // at its beginning
+  YAC_ASSERT_F(
+    lb == 0, "invalid lower bound of the datatype (%lld byte(s))",
+    (long long)lb);
+
+  size_t const dt_size = (size_t)extent;
+
+  size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+  yac_get_comm_buffers(1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
+
+  size_t global_count_;
+  yac_generate_block_redist_args(
+    comm, part_ranks, num_parts, part_idx, count,
+    sendcounts, sdispls, recvcounts, rdispls, &global_count_);
+
+  /* the block of the local rank, which is empty if it holds none. It is
+   * taken from the arguments that the exchange below is given, rather than
+   * from the partition again, so that the buffer holds whatever the
+   * exchange writes into it */
+  int comm_size;
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+  size_t recv_count_ = 0;
+  for (int i = 0; i < comm_size; ++i) recv_count_ += recvcounts[i];
+
+  void * buffer = (recv_count_ > 0)?xmalloc(recv_count_ * dt_size):NULL;
+
+  yac_alltoallv_p2p(
+    send_buffer, sendcounts, sdispls, buffer, recvcounts, rdispls,
+    dt_size, dt, comm, __func__, __LINE__);
+
+  yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
+
+  *recv_buffer = buffer;
+  *recv_count = recv_count_;
+  *global_count = global_count_;
 }
 
 size_t yac_string_get_pack_size(

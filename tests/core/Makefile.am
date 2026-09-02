@@ -39,6 +39,7 @@ test_PROGRAMS_ = \
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
+    test_block_redist.sh \
     test_collection_selection.sh \
     test_core_version.sh \
     test_expect_abort.sh \
@@ -69,6 +70,7 @@ endif ENABLE_FORTRAN_BINDINGS
 if TEST_MPI
 
 check_PROGRAMS += \
+    test_block_redist.x \
     test_collection_selection.x \
     test_expect_abort.x \
     test_group_comm.x \
@@ -118,6 +120,7 @@ test_io_config.log: test_group_comm.log
 test_group_comm.log: test_fortran_api.log
 test_fortran_api.log: test_expect_abort.log
 test_expect_abort.log: test_collection_selection.log
+test_collection_selection.log: test_block_redist.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 

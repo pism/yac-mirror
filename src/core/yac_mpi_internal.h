@@ -98,6 +98,90 @@ void yac_free_comm_buffers(
   size_t * sdispls, size_t * rdispls);
 
 /**
+ * \brief Arguments of an alltoallv that redistributes a distributed array
+ *        onto a block partition.
+ *
+ * The elements of all ranks form one global array, which is their
+ * concatenation in the order of the ranks. It is cut into \p num_parts
+ * blocks (see \ref yac_block_partition_start), and the block with the index
+ * \c i is received by <tt>part_ranks[i]</tt>. Every one of those ranks
+ * therefore receives about the same number of elements, no matter how
+ * unevenly they are spread over the ranks, while a rank that holds no block
+ * receives nothing.
+ *
+ * The elements of a rank are already ordered by their destination, because
+ * the index of the receiving block grows with the global element index. A
+ * message is therefore a range of the local elements and needs no packing,
+ * hence \p sdispls are plain displacements into the local array. This is
+ * unlike \ref yac_generate_alltoallv_args, whose \p sdispls are offset by
+ * one position in order to serve as packing cursors.
+ *
+ * The number of elements that the local rank receives is the sum of
+ * \p recvcounts, which is the size of its block, see
+ * \ref yac_block_partition_size.
+ *
+ * \param[in]  comm         Communicator
+ * \param[in]  part_ranks   Rank that receives each of the blocks. The ranks
+ *                          have to be distinct, but they need not be sorted.
+ * \param[in]  num_parts    Number of entries in \p part_ranks
+ *                          (has to be > 0)
+ * \param[in]  part_idx     Index of the block of the local rank, or -1 if
+ *                          the local rank holds none
+ *                          (has to be >= -1 and < \p num_parts)
+ * \param[in]  count        Number of elements of the local rank
+ * \param[out] sendcounts   Number of elements sent to every rank
+ * \param[out] sdispls      Index of the first element sent to a rank
+ * \param[out] recvcounts   Number of elements received from every rank
+ * \param[out] rdispls      Index of the first element received from a rank
+ * \param[out] global_count Number of elements of all ranks
+ *
+ * \remark The four argument arrays have to hold one entry per rank of
+ *         \p comm. All of them are written completely, so the caller does
+ *         not have to initialise them.
+ * \remark The global array has to be representable, that is the number of
+ *         elements of all ranks must not exceed the range of \c size_t.
+ * \remark Collective on \p comm.
+ */
+void yac_generate_block_redist_args(
+  MPI_Comm comm, int const * part_ranks, int num_parts, int part_idx,
+  size_t count, size_t * sendcounts, size_t * sdispls, size_t * recvcounts,
+  size_t * rdispls, size_t * global_count);
+
+/**
+ * \brief Redistribute a distributed array onto a block partition.
+ *
+ * Exchanges the elements as described by
+ * \ref yac_generate_block_redist_args and returns the block of the local
+ * rank.
+ *
+ * \param[in]  comm         Communicator
+ * \param[in]  part_ranks   Rank that receives each of the blocks. The ranks
+ *                          have to be distinct, but they need not be sorted.
+ * \param[in]  num_parts    Number of entries in \p part_ranks
+ *                          (has to be > 0)
+ * \param[in]  part_idx     Index of the block of the local rank, or -1 if
+ *                          the local rank holds none
+ * \param[in]  send_buffer  Elements of the local rank
+ *                          (may be NULL if \p count is zero)
+ * \param[in]  count        Number of elements of the local rank
+ * \param[in]  dt           MPI datatype of an element. Its extent is the
+ *                          size of an element of the buffers, so a datatype
+ *                          that describes a struct has to be resized to the
+ *                          size of that struct, see \ref yac_create_resized.
+ * \param[out] recv_buffer  Received elements, ordered by sending rank.
+ *                          Caller owns the returned memory and must free it.
+ * \param[out] recv_count   Number of received elements
+ * \param[out] global_count Number of elements of all ranks
+ *
+ * \remark Collective on \p comm.
+ * \remark \p recv_buffer is set to NULL if nothing was received.
+ */
+void yac_block_redist(
+  MPI_Comm comm, int const * part_ranks, int num_parts, int part_idx,
+  void const * send_buffer, size_t count, MPI_Datatype dt,
+  void ** recv_buffer, size_t * recv_count, size_t * global_count);
+
+/**
  * @brief Compute number of bytes required to pack a string for MPI transport.
  *
  * This function returns the number of bytes that will be required to pack
