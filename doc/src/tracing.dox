@@ -326,10 +326,12 @@ the index of a file is the index of the IO rank that wrote it and is never
 renumbered, because reading the files in index order is what puts the events
 back in rank order.
 
-An IO rank holds its share of the trace in memory while writing it, which is
-about `num_events * bytes_per_event / num_io_ranks`; both values are reported
-in `trace_metadata.json`. Use more IO ranks or a `YAC_PAK_TRACE_STRIDE` if
-that becomes too much.
+An IO rank holds its share of the trace in memory while writing it, twice
+over: the records it received, `num_events * bytes_per_event / num_io_ranks`
+with both values reported in `trace_metadata.json`, and the rows rendered
+from them, which are built up in full before the file is written and take
+another 120 bytes or so per event. Use more IO ranks or a
+`YAC_PAK_TRACE_STRIDE` if that becomes too much.
 
 `trace_metadata.json` additionally reports what the flush itself cost:
 
