@@ -290,8 +290,11 @@ void yac_read_icon_grid_information_parallel(
   if (local_is_io) {
 
     int io_proc_idx = INT_MAX;
-    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == INT_MAX); ++i)
-      if (io_ranks[i] == comm_rank) io_proc_idx = i;
+    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == INT_MAX); ++i) {
+      if (io_ranks[i] == comm_rank) {
+        io_proc_idx = i;
+      }
+    }
 
     // open file
     int ncid;
@@ -1000,8 +1003,11 @@ void yac_read_icon_grid_information_parallel_2(
   if (local_is_io) {
 
     int io_proc_idx = INT_MAX;
-    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == INT_MAX); ++i)
-      if (io_ranks[i] == comm_rank) io_proc_idx = i;
+    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == INT_MAX); ++i) {
+      if (io_ranks[i] == comm_rank) {
+        io_proc_idx = i;
+      }
+    }
 
     // open file
     int ncid;

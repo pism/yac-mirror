@@ -10,17 +10,17 @@
 /** \file block_partition.h
  *  \brief Distribution of a global element count over contiguous blocks.
  *
- * A block partition cuts the global range <tt>[0,global_count)</tt> into
- * \c num_parts contiguous blocks. The block with the index \c i covers the
- * range <tt>[start(i),start(i+1))</tt> with
+ * A block partition cuts the global range `[0,global_count)` into
+ * `num_parts` contiguous blocks. The block with the index `i` covers the
+ * range `[start(i),start(i+1))` with
  *
- * \code
- * start(i) = (i * global_count) / num_parts   // rounded down
- * \endcode
+ * ```
+ * start(i) = (i * global_count) / num_parts  // rounded down
+ * ```
  *
  * so no block is more than one element larger than any other one, and
- * <tt>start(0)</tt> and <tt>start(num_parts)</tt> are the bounds of the
- * global range. An empty global range yields \c num_parts empty blocks, and
+ * `start(0)` and `start(num_parts)` are the bounds of the
+ * global range. An empty global range yields `num_parts` empty blocks, and
  * more blocks than elements leave the surplus blocks empty.
  *
  * This is the distribution that YAC uses whenever a global range is spread
@@ -34,7 +34,7 @@
  * \param[in] global_count Number of elements of the global range
  * \param[in] num_parts    Number of blocks (has to be > 0)
  * \param[in] part_idx     Index of the block. The number of blocks itself is
- *                         a valid index; it yields \p global_count, which is
+ *                         a valid index; it yields `global_count`, which is
  *                         the end of the last block.
  *
  * \return Index of the first element of the block within the global range
@@ -47,7 +47,7 @@ size_t yac_block_partition_start(
  *
  * \param[in] global_count Number of elements of the global range
  * \param[in] num_parts    Number of blocks (has to be > 0)
- * \param[in] part_idx     Index of the block (has to be < \p num_parts)
+ * \param[in] part_idx     Index of the block (has to be < `num_parts`)
  *
  * \return Number of elements of the block
  */
@@ -62,7 +62,7 @@ size_t yac_block_partition_size(
  *
  * \param[in]  global_count Number of elements of the global range
  * \param[in]  num_parts    Number of blocks (has to be > 0)
- * \param[in]  part_idx     Index of the block (has to be < \p num_parts)
+ * \param[in]  part_idx     Index of the block (has to be < `num_parts`)
  * \param[out] start        Index of the first element of the block within
  *                          the global range
  * \param[out] count        Number of elements of the block
@@ -74,16 +74,16 @@ void yac_block_partition_range(
 /**
  * \brief Index of the block that contains a global element.
  *
- * The inverse of \ref yac_block_partition_start: the returned block \c i is
- * the one whose range <tt>[start(i),start(i+1))</tt> contains
- * \p global_idx. Empty blocks are never returned.
+ * The inverse of \ref yac_block_partition_start, the returned block `i` is
+ * the one whose range `[start(i),start(i+1))` contains
+ * `global_idx`. Empty blocks are never returned.
  *
  * \param[in] global_count Number of elements of the global range. The
  *                         product with \p num_parts has to fit into a
- *                         \c size_t.
+ *                         `size_t`.
  * \param[in] num_parts    Number of blocks (has to be > 0)
  * \param[in] global_idx   Index of an element within the global range
- *                         (has to be < \p global_count)
+ *                         (has to be < `global_count`)
  *
  * \return Index of the block that contains the element
  */
