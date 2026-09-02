@@ -348,8 +348,9 @@ last rank reaches the flush and is measured separately, so that it is not
 counted as communication: `exchange_max_s` is then the redistribution alone,
 `render_max_s` the formatting of the rows and `write_max_s` the file write.
 
-\note There is no communication before the flush, so tracing costs nothing
-extra while the run is going.
+\note Determining the IO ranks is collective and happens once, when tracing
+is initialised. After that nothing is exchanged until the flush, so a traced
+time step costs no communication.
 
 \note `collective` and `instant` are mutually exclusive by construction, as
 both are values of the same variable. `instant` exists to find a rank that
