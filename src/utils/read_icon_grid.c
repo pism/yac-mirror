@@ -19,6 +19,7 @@
 #include "utils_common.h"
 #include "io_utils.h"
 #include "block_partition.h"
+#include "yac_mpi_internal.h"
 #include "geometry.h"
 #include "read_grid.h"
 
@@ -232,17 +233,6 @@ void yac_read_icon_grid_information(const char * filename, int * nbr_vertices,
    free(vertex_of_cell);
 }
 
-// taken from scales-ppm library
-// https://www.dkrz.de/redmine/projects/scales-ppm
-static inline int
-partition_idx_from_element_idx(unsigned element_idx, unsigned num_elements,
-                               int num_partitions) {
-
-  return (int)((((unsigned long)element_idx) * ((unsigned long)num_partitions) +
-                (unsigned long)num_partitions - 1) /
-               ((unsigned long)num_elements));
-}
-
 static void convert_to_rad(int ncid, int varid, double * array, size_t count) {
 
   if (yac_check_coord_units(ncid, varid))
@@ -437,6 +427,11 @@ void yac_read_icon_grid_information_parallel(
     ((unsigned long)nvertices * ((unsigned long)comm_rank+1)) /
     (unsigned long)comm_size - (unsigned long)local_start_vertex;
 
+
+  /* the data of the io processes is redistributed onto the processes of
+   * the communicator, one block of the global range for each of them */
+  int * all_ranks = xmalloc((size_t)comm_size * sizeof(*all_ranks));
+  for (int i = 0; i < comm_size; ++i) all_ranks[i] = i;
   // redistribute basic cell data (from io decomposition)
   double * cell_lon =
     with_cell_coords?xmalloc(num_local_cells * sizeof(*cell_lon)):NULL;
@@ -447,51 +442,49 @@ void yac_read_icon_grid_information_parallel(
   int * dist_vertex_of_cell =
     xmalloc(num_local_cells * nv * sizeof(*dist_vertex_of_cell));
   {
-    int * send_count = xcalloc(comm_size, sizeof(*send_count));
-    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+    size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+    yac_get_comm_buffers(
+      1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
-    for (size_t i = 0; i < read_num_local_cells; ++i)
-      send_count[
-        partition_idx_from_element_idx(
-          read_local_start_cell + i, ncells, comm_size)]++;
-
-    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
-
-    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
-    int send_accum = 0, recv_accum = 0;
-    for (int i = 0; i < comm_size; ++i) {
-      send_displ[i] = send_accum;
-      recv_displ[i] = recv_accum;
-      send_accum += send_count[i];
-      recv_accum += recv_count[i];
-    }
+    size_t global_count;
+    yac_generate_block_redist_args(
+      comm, all_ranks, comm_size, comm_rank, read_num_local_cells,
+      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    YAC_ASSERT(
+      global_count == ncells,
+      "ERROR(yac_read_icon_grid_information_parallel): "
+      "the io processes do not cover all cells");
 
     if (with_cell_coords) {
-      MPI_Alltoallv(read_cell_lon, send_count, send_displ, MPI_DOUBLE,
-                    cell_lon, recv_count, recv_displ, MPI_DOUBLE, comm);
-      MPI_Alltoallv(read_cell_lat, send_count, send_displ, MPI_DOUBLE,
-                    cell_lat, recv_count, recv_displ, MPI_DOUBLE, comm);
+      yac_alltoallv_p2p(
+        read_cell_lon, sendcounts, sdispls, cell_lon, recvcounts, rdispls,
+        sizeof(*read_cell_lon), MPI_DOUBLE, comm, __func__, __LINE__);
+      yac_alltoallv_p2p(
+        read_cell_lat, sendcounts, sdispls, cell_lat, recvcounts, rdispls,
+        sizeof(*read_cell_lat), MPI_DOUBLE, comm, __func__, __LINE__);
     }
     if (with_cell_mask) {
-      MPI_Alltoallv(read_cell_mask, send_count, send_displ, MPI_INT,
-                    cell_mask, recv_count, recv_displ, MPI_INT, comm);
+      yac_alltoallv_p2p(
+        read_cell_mask, sendcounts, sdispls, cell_mask, recvcounts, rdispls,
+        sizeof(*read_cell_mask), MPI_INT, comm, __func__, __LINE__);
     }
 
-    for (int i = 0; i < comm_size; ++i) {
-      send_count[i] *= nv;
-      send_displ[i] *= nv;
-      recv_count[i] *= nv;
-      recv_displ[i] *= nv;
-    }
+    /* the vertices of a cell follow it, which the datatype of the exchange
+     * covers, so that the messages stay the ones of the cells */
+    MPI_Datatype vertex_of_cell_dt;
+    yac_mpi_call(
+      MPI_Type_contiguous((int)nv, MPI_INT, &vertex_of_cell_dt), comm);
+    yac_mpi_call(MPI_Type_commit(&vertex_of_cell_dt), comm);
 
-    MPI_Alltoallv(read_dist_vertex_of_cell, send_count, send_displ, MPI_INT,
-                  dist_vertex_of_cell, recv_count, recv_displ, MPI_INT, comm);
+    yac_alltoallv_p2p(
+      read_dist_vertex_of_cell, sendcounts, sdispls,
+      dist_vertex_of_cell, recvcounts, rdispls,
+      nv * sizeof(*read_dist_vertex_of_cell), vertex_of_cell_dt, comm,
+      __func__, __LINE__);
 
-    free(recv_displ);
-    free(send_displ);
-    free(recv_count);
-    free(send_count);
+    yac_mpi_call(MPI_Type_free(&vertex_of_cell_dt), comm);
+
+    yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
     free(read_cell_lon);
     free(read_cell_lat);
     free(read_cell_mask);
@@ -504,49 +497,47 @@ void yac_read_icon_grid_information_parallel(
   int * dist_cells_of_vertex =
     xmalloc(num_local_vertices * ne * sizeof(*dist_cells_of_vertex));
   {
-    int * send_count = xcalloc(comm_size, sizeof(*send_count));
-    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+    size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+    yac_get_comm_buffers(
+      1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
-    for (size_t i = 0; i < read_num_local_vertices; ++i)
-      send_count[
-        partition_idx_from_element_idx(
-          read_local_start_vertex + i, nvertices, comm_size)]++;
+    size_t global_count;
+    yac_generate_block_redist_args(
+      comm, all_ranks, comm_size, comm_rank, read_num_local_vertices,
+      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    YAC_ASSERT(
+      global_count == nvertices,
+      "ERROR(yac_read_icon_grid_information_parallel): "
+      "the io processes do not cover all vertices");
 
-    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+    yac_alltoallv_p2p(
+      read_vertex_lon, sendcounts, sdispls, vertex_lon, recvcounts, rdispls,
+      sizeof(*read_vertex_lon), MPI_DOUBLE, comm, __func__, __LINE__);
+    yac_alltoallv_p2p(
+      read_vertex_lat, sendcounts, sdispls, vertex_lat, recvcounts, rdispls,
+      sizeof(*read_vertex_lat), MPI_DOUBLE, comm, __func__, __LINE__);
 
-    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
-    int send_accum = 0, recv_accum = 0;
-    for (int i = 0; i < comm_size; ++i) {
-      send_displ[i] = send_accum;
-      recv_displ[i] = recv_accum;
-      send_accum += send_count[i];
-      recv_accum += recv_count[i];
-    }
+    // the cells of a vertex follow it
+    MPI_Datatype cells_of_vertex_dt;
+    yac_mpi_call(
+      MPI_Type_contiguous((int)ne, MPI_INT, &cells_of_vertex_dt), comm);
+    yac_mpi_call(MPI_Type_commit(&cells_of_vertex_dt), comm);
 
-    MPI_Alltoallv(read_vertex_lon, send_count, send_displ, MPI_DOUBLE,
-                  vertex_lon, recv_count, recv_displ, MPI_DOUBLE, comm);
-    MPI_Alltoallv(read_vertex_lat, send_count, send_displ, MPI_DOUBLE,
-                  vertex_lat, recv_count, recv_displ, MPI_DOUBLE, comm);
+    yac_alltoallv_p2p(
+      read_dist_cells_of_vertex, sendcounts, sdispls,
+      dist_cells_of_vertex, recvcounts, rdispls,
+      ne * sizeof(*read_dist_cells_of_vertex), cells_of_vertex_dt, comm,
+      __func__, __LINE__);
 
-    for (int i = 0; i < comm_size; ++i) {
-      send_count[i] *= ne;
-      send_displ[i] *= ne;
-      recv_count[i] *= ne;
-      recv_displ[i] *= ne;
-    }
+    yac_mpi_call(MPI_Type_free(&cells_of_vertex_dt), comm);
 
-    MPI_Alltoallv(read_dist_cells_of_vertex, send_count, send_displ, MPI_INT,
-                  dist_cells_of_vertex, recv_count, recv_displ, MPI_INT, comm);
-
-    free(recv_displ);
-    free(send_displ);
-    free(recv_count);
-    free(send_count);
+    yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
     free(read_vertex_lon);
     free(read_vertex_lat);
     free(read_dist_cells_of_vertex);
   }
+
+  free(all_ranks);
 
   // determine required vertices for core cells
   size_t num_core_vertices = num_local_cells * nv;
@@ -1180,6 +1171,11 @@ void yac_read_icon_grid_information_parallel_2(
     ((unsigned long)nedges * ((unsigned long)comm_rank+1)) /
     (unsigned long)comm_size - (unsigned long)local_start_edge;
 
+
+  /* the data of the io processes is redistributed onto the processes of
+   * the communicator, one block of the global range for each of them */
+  int * all_ranks = xmalloc((size_t)comm_size * sizeof(*all_ranks));
+  for (int i = 0; i < comm_size; ++i) all_ranks[i] = i;
   // redistribute basic cell data (from io decomposition)
   if (with_cell_coords) {
     *x_cells = xmalloc(num_local_cells * sizeof(**x_cells));
@@ -1193,53 +1189,52 @@ void yac_read_icon_grid_information_parallel_2(
   int * dist_edge_of_cell =
     xmalloc(num_local_cells * nv * sizeof(*dist_edge_of_cell));
   {
-    int * send_count = xcalloc(comm_size, sizeof(*send_count));
-    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+    size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+    yac_get_comm_buffers(
+      1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
-    for (unsigned i = 0; i < read_num_local_cells; ++i)
-      send_count[
-        partition_idx_from_element_idx(
-          read_local_start_cell + i, ncells, comm_size)]++;
-
-    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
-
-    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
-    int send_accum = 0, recv_accum = 0;
-    for (int i = 0; i < comm_size; ++i) {
-      send_displ[i] = send_accum;
-      recv_displ[i] = recv_accum;
-      send_accum += send_count[i];
-      recv_accum += recv_count[i];
-    }
+    size_t global_count;
+    yac_generate_block_redist_args(
+      comm, all_ranks, comm_size, comm_rank, read_num_local_cells,
+      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    YAC_ASSERT(
+      global_count == ncells,
+      "ERROR(yac_read_icon_grid_information_parallel_2): "
+      "the io processes do not cover all cells");
 
     if (with_cell_coords) {
-      MPI_Alltoallv(read_cell_lon, send_count, send_displ, MPI_DOUBLE,
-                    *x_cells, recv_count, recv_displ, MPI_DOUBLE, comm);
-      MPI_Alltoallv(read_cell_lat, send_count, send_displ, MPI_DOUBLE,
-                    *y_cells, recv_count, recv_displ, MPI_DOUBLE, comm);
+      yac_alltoallv_p2p(
+        read_cell_lon, sendcounts, sdispls, *x_cells, recvcounts, rdispls,
+        sizeof(*read_cell_lon), MPI_DOUBLE, comm, __func__, __LINE__);
+      yac_alltoallv_p2p(
+        read_cell_lat, sendcounts, sdispls, *y_cells, recvcounts, rdispls,
+        sizeof(*read_cell_lat), MPI_DOUBLE, comm, __func__, __LINE__);
     }
     if (with_cell_mask) {
-      MPI_Alltoallv(read_cell_mask, send_count, send_displ, MPI_INT,
-                    *cell_msk, recv_count, recv_displ, MPI_INT, comm);
+      yac_alltoallv_p2p(
+        read_cell_mask, sendcounts, sdispls, *cell_msk, recvcounts, rdispls,
+        sizeof(*read_cell_mask), MPI_INT, comm, __func__, __LINE__);
     }
 
-    for (int i = 0; i < comm_size; ++i) {
-      send_count[i] *= nv;
-      send_displ[i] *= nv;
-      recv_count[i] *= nv;
-      recv_displ[i] *= nv;
-    }
+    // the vertices and the edges of a cell follow it
+    MPI_Datatype per_cell_dt;
+    yac_mpi_call(MPI_Type_contiguous((int)nv, MPI_INT, &per_cell_dt), comm);
+    yac_mpi_call(MPI_Type_commit(&per_cell_dt), comm);
 
-    MPI_Alltoallv(read_dist_vertex_of_cell, send_count, send_displ, MPI_INT,
-                  dist_vertex_of_cell, recv_count, recv_displ, MPI_INT, comm);
-    MPI_Alltoallv(read_dist_edge_of_cell, send_count, send_displ, MPI_INT,
-                  dist_edge_of_cell, recv_count, recv_displ, MPI_INT, comm);
+    yac_alltoallv_p2p(
+      read_dist_vertex_of_cell, sendcounts, sdispls,
+      dist_vertex_of_cell, recvcounts, rdispls,
+      nv * sizeof(*read_dist_vertex_of_cell), per_cell_dt, comm,
+      __func__, __LINE__);
+    yac_alltoallv_p2p(
+      read_dist_edge_of_cell, sendcounts, sdispls,
+      dist_edge_of_cell, recvcounts, rdispls,
+      nv * sizeof(*read_dist_edge_of_cell), per_cell_dt, comm,
+      __func__, __LINE__);
 
-    free(recv_displ);
-    free(send_displ);
-    free(recv_count);
-    free(send_count);
+    yac_mpi_call(MPI_Type_free(&per_cell_dt), comm);
+
+    yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
     free(read_dist_vertex_of_cell);
     free(read_dist_edge_of_cell);
     free(read_cell_mask);
@@ -1251,35 +1246,27 @@ void yac_read_icon_grid_information_parallel_2(
   double * vertex_lon = xmalloc(num_local_vertices * sizeof(*vertex_lon));
   double * vertex_lat = xmalloc(num_local_vertices * sizeof(*vertex_lat));
   {
-    int * send_count = xcalloc(comm_size, sizeof(*send_count));
-    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+    size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+    yac_get_comm_buffers(
+      1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
-    for (unsigned i = 0; i < read_num_local_vertices; ++i)
-      send_count[
-        partition_idx_from_element_idx(
-          read_local_start_vertex + i, nvertices, comm_size)]++;
+    size_t global_count;
+    yac_generate_block_redist_args(
+      comm, all_ranks, comm_size, comm_rank, read_num_local_vertices,
+      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    YAC_ASSERT(
+      global_count == nvertices,
+      "ERROR(yac_read_icon_grid_information_parallel_2): "
+      "the io processes do not cover all vertices");
 
-    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+    yac_alltoallv_p2p(
+      read_vertex_lon, sendcounts, sdispls, vertex_lon, recvcounts, rdispls,
+      sizeof(*read_vertex_lon), MPI_DOUBLE, comm, __func__, __LINE__);
+    yac_alltoallv_p2p(
+      read_vertex_lat, sendcounts, sdispls, vertex_lat, recvcounts, rdispls,
+      sizeof(*read_vertex_lat), MPI_DOUBLE, comm, __func__, __LINE__);
 
-    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
-    int send_accum = 0, recv_accum = 0;
-    for (int i = 0; i < comm_size; ++i) {
-      send_displ[i] = send_accum;
-      recv_displ[i] = recv_accum;
-      send_accum += send_count[i];
-      recv_accum += recv_count[i];
-    }
-
-    MPI_Alltoallv(read_vertex_lon, send_count, send_displ, MPI_DOUBLE,
-                  vertex_lon, recv_count, recv_displ, MPI_DOUBLE, comm);
-    MPI_Alltoallv(read_vertex_lat, send_count, send_displ, MPI_DOUBLE,
-                  vertex_lat, recv_count, recv_displ, MPI_DOUBLE, comm);
-
-    free(recv_displ);
-    free(send_displ);
-    free(recv_count);
-    free(send_count);
+    yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
     free(read_vertex_lon);
     free(read_vertex_lat);
   }
@@ -1288,35 +1275,37 @@ void yac_read_icon_grid_information_parallel_2(
   int * dist_edge_vertices =
     xmalloc(num_local_edges * 2 * sizeof(*dist_edge_vertices));
   {
-    int * send_count = xcalloc(comm_size, sizeof(*send_count));
-    int * recv_count = xcalloc(comm_size, sizeof(*recv_count));
+    size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
+    yac_get_comm_buffers(
+      1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
-    for (unsigned i = 0; i < read_num_local_edges; ++i)
-      send_count[
-        partition_idx_from_element_idx(
-          read_local_start_edge + i, nedges, comm_size)] += 2;
+    size_t global_count;
+    yac_generate_block_redist_args(
+      comm, all_ranks, comm_size, comm_rank, read_num_local_edges,
+      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    YAC_ASSERT(
+      global_count == nedges,
+      "ERROR(yac_read_icon_grid_information_parallel_2): "
+      "the io processes do not cover all edges");
 
-    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+    // the two vertices of an edge follow it
+    MPI_Datatype edge_vertices_dt;
+    yac_mpi_call(MPI_Type_contiguous(2, MPI_INT, &edge_vertices_dt), comm);
+    yac_mpi_call(MPI_Type_commit(&edge_vertices_dt), comm);
 
-    int * send_displ = xmalloc(comm_size * sizeof(*send_displ));
-    int * recv_displ = xmalloc(comm_size * sizeof(*recv_displ));
-    int send_accum = 0, recv_accum = 0;
-    for (int i = 0; i < comm_size; ++i) {
-      send_displ[i] = send_accum;
-      recv_displ[i] = recv_accum;
-      send_accum += send_count[i];
-      recv_accum += recv_count[i];
-    }
+    yac_alltoallv_p2p(
+      read_dist_edge_vertices, sendcounts, sdispls,
+      dist_edge_vertices, recvcounts, rdispls,
+      2 * sizeof(*read_dist_edge_vertices), edge_vertices_dt, comm,
+      __func__, __LINE__);
 
-    MPI_Alltoallv(read_dist_edge_vertices, send_count, send_displ, MPI_INT,
-                  dist_edge_vertices, recv_count, recv_displ, MPI_INT, comm);
+    yac_mpi_call(MPI_Type_free(&edge_vertices_dt), comm);
 
-    free(recv_displ);
-    free(send_displ);
-    free(recv_count);
-    free(send_count);
+    yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
     free(read_dist_edge_vertices);
   }
+
+  free(all_ranks);
 
   // determine required vertices for core cells
   // in additional compute num_cells_per_vertex, vertex_to_cell,
