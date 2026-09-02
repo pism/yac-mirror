@@ -34,6 +34,8 @@
  * 7. YAC_PAK_TRACE_FLUSH_TIME=0 drops the timings but not the trace.
  * 8. More io ranks than events: every io rank writes, the surplus files
  *    hold nothing but their header.
+ * 9. YAC_PAK_TRACE_AUTOFLUSH=0: yac_pak_delete writes nothing and does not
+ *    hang, an explicit flush still writes.
  */
 
 #define NUM_RANKS (4)
@@ -393,6 +395,61 @@ static void utest_collective_empty_slices(int rank) {
   utest_cleanup(dir, rank);
 }
 
+/* Test 9: YAC_PAK_TRACE_AUTOFLUSH=0 leaves the writing to the caller.
+   The two halves need their own directory each, because yac_pak_new gives
+   an existing YAC_PAK_TRACE_DIR a numeric suffix rather than reusing it. */
+static void utest_collective_no_autoflush(int rank) {
+  char const * dir_auto = "collective_noflush_traces";
+  char const * dir_explicit = "collective_reflush2_traces";
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_AUTOFLUSH", "0", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir_auto, 1);
+  utest_set_io_ranks("0");
+
+  /* without a flush of its own, yac_pak_delete must write nothing and,
+     because it does not enter the collective flush, must not hang either */
+  struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  utest_record_events(pak, 2);
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    /* the directory is there either way, so the two checks below are about
+       the files in it and not about a directory that was never created */
+    if (!yac_file_exists(dir_auto))
+      PUT_ERR("  FAIL: collective: no trace directory was created");
+    if (yac_file_exists("collective_noflush_traces/trace_io0.csv"))
+      PUT_ERR("  FAIL: collective: autoflush=0 but a trace file was written");
+    if (yac_file_exists("collective_noflush_traces/trace_metadata.json"))
+      PUT_ERR("  FAIL: collective: autoflush=0 but metadata was written");
+    if (yac_file_exists(dir_auto)) yac_remove_directory(dir_auto);
+  }
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  /* an explicit flush still writes, and the delete that follows does not
+     undo it */
+  setenv("YAC_PAK_TRACE_DIR", dir_explicit, 1);
+  pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  utest_record_events(pak, 2);
+  if (yac_pak_flush_trace(pak) != 0) INC_ERR;
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    int ranks[32];
+    int const n =
+      utest_read_ranks("collective_reflush2_traces/trace_io0.csv", ranks, 32);
+    if (n != 2 * NUM_RANKS)
+      PUT_ERR_F(
+        "  FAIL: collective: explicit flush wrote %d of %d row(s)",
+        n, 2 * NUM_RANKS);
+  }
+
+  utest_cleanup(dir_explicit, rank);
+}
+
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -417,6 +474,7 @@ int main(void) {
   utest_collective_repeated_flush(rank);
   utest_collective_no_flush_time(rank);
   utest_collective_empty_slices(rank);
+  utest_collective_no_autoflush(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;
