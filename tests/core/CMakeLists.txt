@@ -10,6 +10,7 @@ target_link_libraries(test_cxc tests_common yac_core)
 
 yac_add_test(NAME "test_angle")
 yac_add_test(NAME "test_area")
+yac_add_test(NAME "test_block_partition")
 yac_add_test(NAME "test_bnd_sphere_part")
 yac_add_test(NAME "test_cell_bnd_circle")
 yac_add_test(NAME "test_circle")

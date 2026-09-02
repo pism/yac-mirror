@@ -67,6 +67,7 @@ add_custom_target(yac_core_h ALL DEPENDS ${YAC_CORE_H})
 add_library(
   yac_core
   area.c
+  block_partition.c
   bnd_circle.c
   bnd_triangle.c
   check_overlap.c

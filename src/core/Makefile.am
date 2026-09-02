@@ -21,6 +21,8 @@ endif ENABLE_FORTRAN_BINDINGS
 libyac_core_a_SOURCES = \
     area.c \
     area.h \
+    block_partition.c \
+    block_partition.h \
     bnd_circle.c \
     bnd_triangle.c \
     check_overlap.c \
