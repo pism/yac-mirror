@@ -610,11 +610,9 @@ int yac_pak_region_trace_is_enabled(
   // region events are coupling events: gated by the coupling-level
   // threshold (`level` is the event category, not the nesting depth).
   if (!pak || !pak->trace_enabled) return 0;
-  // in the unbuffered write mode a rank that does not write records
-  // nothing, so instrumenting it would be pointless (matches
-  // yac_pak_trace_start_ex)
-  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
-      !pak->trace_rank_sampled) return 0;
+  // a rank whose events would reach no file is not worth instrumenting
+  // (matches yac_pak_trace_start_ex)
+  if (!pak->writer->vtable->is_recording(pak->writer)) return 0;
   return (int)level <= pak->trace_level;
 }
 
@@ -716,8 +714,8 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   }
   set_component_name(pak, component);
 
-  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
-      !pak->trace_rank_sampled) return -1;
+  /* after set_component_name, which is where a writer may gain its files */
+  if (!pak->writer->vtable->is_recording(pak->writer)) return -1;
 
   size_t const event_idx = get_open_event_idx(pak);
   set_event_info(

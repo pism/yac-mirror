@@ -14,9 +14,10 @@
 #include "yac_pak_writer.h"
 #include "utils_common.h"
 
+/* A rank the stride does not sample has no files, so nothing it records
+   could go anywhere. */
 static int unbuffered_is_recording(struct yac_pak_writer * writer) {
-  (void)writer;
-  return 1;
+  return writer->pak->trace_rank_sampled;
 }
 
 static void unbuffered_open(struct yac_pak_writer * writer) {

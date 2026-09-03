@@ -14,6 +14,8 @@
 #include "yac_pak_writer.h"
 #include "utils_common.h"
 
+/* Buffering happens on every rank; the stride decides at flush time whose
+   events reach a file. */
 static int io_rank_is_recording(struct yac_pak_writer * writer) {
   (void)writer;
   return 1;
