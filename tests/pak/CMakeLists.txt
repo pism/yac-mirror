@@ -17,6 +17,15 @@ if(TARGET "test_yac_pak_tracing.x")
   target_sources("test_yac_pak_tracing.x" PRIVATE test_yac_pak_common.c)
 endif()
 yac_add_test(
+  NAME "test_yac_pak_collective_output"
+  MPI_PROCS 4
+)
+if(TARGET "test_yac_pak_collective_output.x")
+  target_sources(
+    "test_yac_pak_collective_output.x" PRIVATE test_yac_pak_common.c
+  )
+endif()
+yac_add_test(
   NAME "test_yac_pak_mci"
   LINK tests_common yac_pak yac_mci
   MPI_PROCS 2

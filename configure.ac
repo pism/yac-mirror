@@ -1206,6 +1206,7 @@ AC_CONFIG_FILES([
 
 AC_CONFIG_FILES([
   tests/pak/test_yac_pak_basic.sh
+  tests/pak/test_yac_pak_collective_output.sh
   tests/pak/test_yac_pak_tracing.sh
   tests/pak/test_yac_pak_mci.sh
   tests/pak/test_yac_pak_mci_component.sh

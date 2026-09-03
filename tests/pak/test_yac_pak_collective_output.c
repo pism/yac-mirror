@@ -1,0 +1,328 @@
+// Copyright (c) 2026 The YAC Authors
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <mpi.h>
+
+#include "io_utils.h"
+
+#include "tests.h"
+#include "test_common.h"
+#include "yac_pak.h"
+#include "test_yac_pak_common.h"
+
+/** \file test_yac_pak_collective_output.c
+ *  \test
+ * Tests for the collective trace output of YAC PAK
+ * (YAC_PAK_TRACE_WRITE_MODE=collective). Must be run with 4 MPI ranks.
+ *
+ * The redistribution that the write mode is built on is tested in
+ * test_block_redist.c, hence the tests below start at the trace files.
+ *
+ * Tests:
+ * 1. All events end up in the files of the io ranks, in rank order, and no
+ *    per-rank file is written.
+ * 2. Two io ranks: the events are split as the block partition predicts.
+ * 3. trace_metadata.json reports the collective write mode and its timings.
+ * 4. A trace without any event writes no file and does not deadlock.
+ * 5. YAC_PAK_TRACE_STRIDE: only the selected ranks contribute.
+ * 6. A second flush without new events keeps the file of the first one.
+ */
+
+#define NUM_RANKS (4)
+
+/* By default only one rank per node does io, which on a single node would
+   reduce any rank list to its first entry. Lifting that limit to the size of
+   the run pins the io ranks to the given list. */
+static void utest_set_io_ranks(char const * rank_list) {
+  setenv("YAC_IO_RANK_LIST", rank_list, 1);
+  setenv("YAC_IO_MAX_NUM_RANKS_PER_NODE", "4", 1);
+}
+
+/* Bounds of the slice of an io rank. The convention of the block partition
+   is spelled out here rather than taken from block_partition.h, so that the
+   expectation stays independent of what the redistribution uses. */
+static size_t utest_expected_io_start(
+  size_t global_count, int io_rank_idx, int num_io_ranks) {
+  return (global_count * (size_t)io_rank_idx) / (size_t)num_io_ranks;
+}
+
+/** Number of events the io rank with the given index receives. */
+static size_t utest_expected_io_count(
+  size_t global_count, int io_rank_idx, int num_io_ranks) {
+  return
+    utest_expected_io_start(global_count, io_rank_idx + 1, num_io_ranks) -
+    utest_expected_io_start(global_count, io_rank_idx, num_io_ranks);
+}
+
+/** Read the rank column of every data row of a trace file. */
+static int utest_read_ranks(char const * path, int * ranks, int max_ranks) {
+  FILE * f = fopen(path, "r");
+  if (!f) return -1;
+  int header_seen = 0, count = 0;
+  char line[2048];
+  while (fgets(line, sizeof(line), f)) {
+    if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') continue;
+    if (!header_seen) { header_seen = 1; continue; }
+    if (count >= max_ranks) { count = -1; break; }
+    ranks[count++] = atoi(line);
+  }
+  fclose(f);
+  return count;
+}
+
+/** Number of "# rank_meta" lines of a trace file. */
+static int utest_count_rank_meta(char const * path) {
+  FILE * f = fopen(path, "r");
+  if (!f) return -1;
+  int count = 0;
+  char line[2048];
+  while (fgets(line, sizeof(line), f)) {
+    if (line[0] != '#') break;
+    if (strncmp(line, "# rank_meta ", 12) == 0) count++;
+  }
+  fclose(f);
+  return count;
+}
+
+/** Record n events on the local rank. */
+static void utest_record_events(struct yac_pak * pak, int n) {
+  for (int i = 0; i < n; ++i) {
+    int const h =
+      yac_pak_trace_start_ex(
+        pak, "field_a", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1,
+        "2026-04-20T14:30:22", 2, YAC_PAK_TRACE_LEVEL_COUPLING);
+    if (h < 0) { INC_ERR; continue; }
+    if (yac_pak_trace_stop(pak, h) != 0) INC_ERR;
+  }
+}
+
+static void utest_cleanup(char const * dir, int rank) {
+  utest_clear_trace_env();
+  utest_clear_yac_io_env();
+  if ((rank == 0) && yac_file_exists(dir)) yac_remove_directory(dir);
+  MPI_Barrier(MPI_COMM_WORLD);
+}
+
+/* Test 1: one io rank collects the events of all ranks */
+static void utest_collective_basic(int rank) {
+  char const * dir = "collective_basic_traces";
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  utest_set_io_ranks("0");
+
+  struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  utest_record_events(pak, rank + 1);
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    int const total = NUM_RANKS * (NUM_RANKS + 1) / 2;
+    int ranks[NUM_RANKS * (NUM_RANKS + 1) / 2];
+    int const n =
+      utest_read_ranks("collective_basic_traces/trace_io0.csv", ranks, total);
+
+    if (n != total) {
+      PUT_ERR_F("  FAIL: collective: %d of %d row(s) written", n, total);
+    } else {
+      /* the global array is ordered by rank */
+      for (int i = 0, expected_rank = 0, left = 1; i < total; ++i, --left) {
+        while (left == 0) { ++expected_rank; left = expected_rank + 1; }
+        if (ranks[i] != expected_rank)
+          PUT_ERR("  FAIL: collective: rows are not ordered by rank");
+      }
+    }
+
+    if (utest_count_rank_meta("collective_basic_traces/trace_io0.csv") !=
+        NUM_RANKS)
+      PUT_ERR("  FAIL: collective: missing rank_meta line(s)");
+    if (!yac_file_contains(
+          "collective_basic_traces/trace_io0.csv", "# write_mode=collective"))
+      PUT_ERR("  FAIL: collective: write mode missing from the header");
+    if (!yac_file_contains(
+          "collective_basic_traces/trace_io0.csv", "# num_io_ranks=1"))
+      PUT_ERR("  FAIL: collective: number of io ranks missing");
+    if (yac_file_exists("collective_basic_traces/tcomp_r0.csv"))
+      PUT_ERR("  FAIL: collective: a per-rank file was written");
+  }
+
+  utest_cleanup(dir, rank);
+}
+
+/* Test 2: two io ranks split the events as the assignment formula predicts */
+static void utest_collective_multi_io(int rank) {
+  char const * dir = "collective_multi_traces";
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  utest_set_io_ranks("1,3");
+
+  struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  utest_record_events(pak, rank + 1);
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    size_t const total = NUM_RANKS * (NUM_RANKS + 1) / 2;
+    /* counts 1,2,3,4 over two io ranks: rows 0-4 and rows 5-9 */
+    int const ref_ranks[2][5] = {{0, 1, 1, 2, 2}, {2, 3, 3, 3, 3}};
+    int const ref_num_rank_meta[2] = {3, 2};
+
+    for (int k = 0; k < 2; ++k) {
+      char path[128];
+      snprintf(path, sizeof(path), "%s/trace_io%d.csv", dir, k);
+      int ranks[16];
+      int const n = utest_read_ranks(path, ranks, 16);
+      int const expected = (int)utest_expected_io_count(total, k, 2);
+      if (n != expected) {
+        PUT_ERR_F(
+          "  FAIL: collective: io rank %d wrote %d of %d row(s)",
+          k, n, expected);
+        continue;
+      }
+      for (int i = 0; i < n; ++i)
+        if (ranks[i] != ref_ranks[k][i])
+          PUT_ERR("  FAIL: collective: wrong rank in a slice");
+      if (utest_count_rank_meta(path) != ref_num_rank_meta[k])
+        PUT_ERR("  FAIL: collective: wrong number of rank_meta lines");
+    }
+  }
+
+  utest_cleanup(dir, rank);
+}
+
+/* Test 3: trace_metadata.json describes the collective flush */
+static void utest_collective_metadata(int rank) {
+  char const * dir = "collective_meta_traces";
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  utest_set_io_ranks("0,2");
+
+  struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  utest_record_events(pak, 2);
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const * path = "collective_meta_traces/trace_metadata.json";
+    char const * keys[] = {
+      "\"write_mode\": \"collective\"", "\"num_io_ranks\": 2",
+      "\"num_events\": 8", "\"bytes_per_event\"", "\"sync_max_s\"",
+      "\"exchange_max_s\"", "\"render_max_s\"", "\"write_max_s\"",
+      "\"max_events_per_io_rank\""};
+    for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i)
+      if (!yac_file_contains(path, keys[i]))
+        PUT_ERR_F("  FAIL: collective: %s missing from the metadata", keys[i]);
+  }
+
+  utest_cleanup(dir, rank);
+}
+
+/* Test 4: a trace without any event writes no file */
+static void utest_collective_empty(int rank) {
+  char const * dir = "collective_empty_traces";
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  utest_set_io_ranks("0");
+
+  struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if ((rank == 0) && yac_file_exists("collective_empty_traces/trace_io0.csv"))
+    PUT_ERR("  FAIL: collective: a file was written for an empty trace");
+
+  utest_cleanup(dir, rank);
+}
+
+/* Test 5: the stride selects the contributing ranks */
+static void utest_collective_stride(int rank) {
+  char const * dir = "collective_stride_traces";
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_STRIDE", "2", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  utest_set_io_ranks("0");
+
+  struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  utest_record_events(pak, 3);
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    int ranks[32];
+    int const n =
+      utest_read_ranks("collective_stride_traces/trace_io0.csv", ranks, 32);
+    /* ranks 0 and 2 pass the stride, three events each */
+    if (n != 6) {
+      PUT_ERR_F("  FAIL: collective: stride yielded %d of 6 row(s)", n);
+    } else {
+      for (int i = 0; i < n; ++i)
+        if (ranks[i] != ((i < 3) ? 0 : 2))
+          PUT_ERR("  FAIL: collective: a skipped rank contributed events");
+    }
+  }
+
+  utest_cleanup(dir, rank);
+}
+
+/* Test 6: the flush at finalisation must not discard an explicit one */
+static void utest_collective_repeated_flush(int rank) {
+  char const * dir = "collective_reflush_traces";
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  utest_set_io_ranks("0");
+
+  struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  utest_record_events(pak, 2);
+  if (yac_pak_flush_trace(pak) != 0) INC_ERR;
+  /* no further events: the flush in yac_pak_delete has nothing to write */
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    int ranks[32];
+    int const n =
+      utest_read_ranks("collective_reflush_traces/trace_io0.csv", ranks, 32);
+    if (n != 2 * NUM_RANKS)
+      PUT_ERR_F(
+        "  FAIL: collective: %d of %d row(s) survived the second flush",
+        n, 2 * NUM_RANKS);
+  }
+
+  utest_cleanup(dir, rank);
+}
+
+int main(void) {
+  MPI_Init(NULL, NULL);
+
+  int rank, size;
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &size);
+
+  if (size != NUM_RANKS) {
+    fputs("Wrong number of processes (must be 4)\n", stderr);
+    MPI_Finalize();
+    return EXIT_FAILURE;
+  }
+
+  utest_clear_trace_env();
+  utest_clear_yac_io_env();
+
+  utest_collective_basic(rank);
+  utest_collective_multi_io(rank);
+  utest_collective_metadata(rank);
+  utest_collective_empty(rank);
+  utest_collective_stride(rank);
+  utest_collective_repeated_flush(rank);
+
+  MPI_Finalize();
+  return TEST_EXIT_CODE;
+}

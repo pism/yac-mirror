@@ -108,7 +108,7 @@ flushed automatically at finalisation unless `YAC_PAK_TRACE_AUTOFLUSH=0` is set.
 | `YAC_PAK_TRACE_FLUSH_TIME` | Include flush duration in metadata (0 or 1) | 1 |
 | `YAC_PAK_TRACE_AUTOFLUSH` | Flush traces automatically at finalize (0 or 1) | 1 |
 | `YAC_PAK_TRACE_CONFIG` | Store coupling configuration in defined output directory (0 or 1) | 0 |
-| `YAC_PAK_TRACE_WRITE_MODE` | `at_finalize` or `instant` (see \ref tracing_write_mode) | `at_finalize` |
+| `YAC_PAK_TRACE_WRITE_MODE` | `at_finalize`, `instant` (see \ref tracing_write_mode) or `collective` (see \ref tracing_collective) | `at_finalize` |
 | `YAC_PAK_TRACE_VERBOSE` | Print progress messages to stderr (0 or 1) | 0 |
 
 \par Note on YAC_PAK_TRACE_DIR
@@ -151,7 +151,7 @@ The `#` header lines describe the writing rank:
 
 - `wtime_ref`: `MPI_Wtime()` on this rank at trace initialization. `tstart`/`tend` are relative to this clock
 - `epoch_ref`: Unix epoch time (seconds) at the same instant, to place the timestamps on a wall clock
-- `flush_duration_s`: Time in seconds this rank spent writing the CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
+- `flush_duration_s`: Time in seconds this rank spent formatting its rows (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`). The file write is not included: the value stands in the header of the very file it would measure. `trace_metadata.json` reports the write time of rank 0
 - `trace_stride`: Stride requested via `YAC_PAK_TRACE_STRIDE`. Together with `component_size` it gives the number of ranks this file stands for (see \ref tracing_events_stride)
 - `component_rank`, `component_size`: Rank of this process within its component and the size of that component
 
@@ -190,7 +190,9 @@ Written by rank 0 alongside the CSV files:
 - `trace_stride`: Stride requested via `YAC_PAK_TRACE_STRIDE` (see \ref tracing_events_stride)
 - `init_epoch_sec`: Unix epoch timestamp (seconds since 1970-01-01) at trace initialization
 - `wtime_ref_rank0`: `MPI_Wtime()` on rank 0 at trace initialization
-- `flush_duration_s_rank0`: Time in seconds rank 0 spent writing the CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
+- `write_mode`: Value of `YAC_PAK_TRACE_WRITE_MODE` this trace was written with
+- `flush_duration_s_rank0`: Time in seconds rank 0 spent formatting its rows (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
+- `flush_write_s_rank0`: Time in seconds rank 0 spent writing its CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
 
 \subsection tracing_events_update_wait UPDATE and WAIT Events
 
@@ -289,6 +291,60 @@ rank field component grid type put_idx datetime            action tstart
 the write and flush per event distort the durations it records. Use `at_finalize`
 for performance analysis and consider `YAC_PAK_TRACE_STRIDE` to limit the
 number of writing ranks.
+
+\subsection tracing_collective One File per IO Rank Instead of per Rank
+
+One file per rank becomes a problem long before the data does: a run on
+100000 ranks writes 100000 files. `YAC_PAK_TRACE_WRITE_MODE=collective`
+buffers the events exactly like `at_finalize`, but at finalisation
+redistributes them onto the ranks that YAC uses for
+\ref io_config_detail "parallel IO" and lets only those write:
+
+```sh
+export YAC_PAK_TRACE=1
+export YAC_PAK_TRACE_WRITE_MODE=collective
+```
+
+Each of them writes one `trace_io<i>.csv`, so the number of files is the
+number of IO ranks, which defaults to one per node and is configured with the
+`YAC_IO_*` variables. `YAC_IO_MAX_NUM_RANKS=1` yields a single file for the
+whole run.
+
+The events are distributed by count, not by rank, so every IO rank receives
+about the same number of them however unevenly the ranks recorded. Reading
+the files in the order of their index gives the events of all ranks in rank
+order, which is the layout of a merged trace file: the per-rank clock
+references are in the header as `# rank_meta` lines instead of the
+`# wtime_ref`/`# epoch_ref` of a per-rank file.
+
+An IO rank holds its share of the trace in memory while writing it, which is
+about `num_events * bytes_per_event / num_io_ranks`; both values are reported
+in `trace_metadata.json`. Use more IO ranks or a `YAC_PAK_TRACE_STRIDE` if
+that becomes too much.
+
+`trace_metadata.json` additionally reports what the flush itself cost:
+
+```json
+"flush": {
+  "sync_max_s": 4.213000,
+  "exchange_max_s": 0.312000,
+  "render_max_s": 0.580000,
+  "write_max_s": 0.090000,
+  "max_events_per_io_rank": 331141
+}
+```
+
+Each value is the maximum over all ranks. `sync_max_s` is the wait until the
+last rank reaches the flush and is measured separately, so that it is not
+counted as communication: `exchange_max_s` is then the redistribution alone,
+`render_max_s` the formatting of the rows and `write_max_s` the file write.
+
+\note There is no communication before the flush, so tracing costs nothing
+extra while the run is going.
+
+\note `collective` and `instant` are mutually exclusive by construction, as
+both are values of the same variable. `instant` exists to find a rank that
+hangs, and a collective flush would hang with it.
 
 \subsection key_functions Key Functions (Low-Level API)
 

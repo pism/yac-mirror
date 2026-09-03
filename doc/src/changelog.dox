@@ -46,6 +46,19 @@ Copy-paste sections below if needed.
     - associated Python interfaces: \n
       \ref src.core.get_io_ranks
 
+\subsection develop_pak PAK Version Develop
+
+- Adds `YAC_PAK_TRACE_WRITE_MODE=collective` to \ref yac_pak, which
+  redistributes the buffered events onto the \ref io_config_detail "IO ranks"
+  at finalisation, so that a run writes one `trace_io<i>.csv` per IO rank
+  (by default one per node) instead of one file per rank. See
+  \ref tracing_collective.
+- Trace events are stored as fixed-size records instead of heap strings,
+  which removes the per-event allocations.
+- `trace_metadata.json` now reports the `write_mode`, and the time rank 0
+  spent writing its file as `flush_write_s_rank0`. The `flush_duration_s`
+  of a trace file covers the formatting of the rows only, which is now
+  documented.
 
 \section version_3_21_0 Version 3.21.0 (Aug 2026)
 
