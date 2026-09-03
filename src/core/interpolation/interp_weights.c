@@ -6271,11 +6271,12 @@ void yac_interp_weights_write_to_file(
 
   MPI_Comm io_comm;
   yac_mpi_call(
-    MPI_Comm_split(comm, io_rank_idx >= 0, comm_rank, &io_comm), comm);
+    MPI_Comm_split(
+      comm, YAC_IS_IO_RANK(io_rank_idx), comm_rank, &io_comm), comm);
 
   // all non-io processes exit here, the remaining ones work using their own
   // communicator
-  if (io_rank_idx < 0) {
+  if (!YAC_IS_IO_RANK(io_rank_idx)) {
     yac_mpi_call(MPI_Comm_free(&io_comm), comm);
     free(io_stencils);
     // ensure that the writing of the weight file is complete

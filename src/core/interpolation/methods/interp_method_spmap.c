@@ -445,7 +445,7 @@ static void dist_read_cell_areas(
     "YAC is built without the NetCDF support");
 #else
 
-  if (io_rank_idx >= 0) {
+  if (YAC_IS_IO_RANK(io_rank_idx)) {
 
     // open file
     int ncid;
@@ -615,7 +615,7 @@ static void read_cell_areas(
     xmalloc(request_count * sizeof(*requested_cell_areas));
   // only the io processes hold data and can therefore receive a request
   size_t global_idx_offset =
-    (io_rank_idx >= 0) ?
+    YAC_IS_IO_RANK(io_rank_idx) ?
       yac_block_partition_start(
         dist_cell_areas_global_size, num_io_ranks, io_rank_idx) : 0;
   for (size_t i = 0; i < request_count; ++i)

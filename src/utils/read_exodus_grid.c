@@ -62,7 +62,7 @@ void yac_read_exodus_grid_information_parallel(
   yac_coordinate_pointer read_node_coords = NULL;
   int * read_dist_elem_to_node = NULL;
 
-  if (io_rank_idx >= 0) {
+  if (YAC_IS_IO_RANK(io_rank_idx)) {
 
     // open file
     int ncid;

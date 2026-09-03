@@ -400,7 +400,7 @@ static void yac_read_part_scrip_basic_grid_information(
   double * y_cells = NULL;
   yac_int * cell_ids = NULL;
 
-  if (io_rank_idx >= 0) {
+  if (YAC_IS_IO_RANK(io_rank_idx)) {
 
     size_t grid_name_len = strlen(grid_name) + 1;
     char cla_var_name[4 + grid_name_len];
@@ -705,7 +705,7 @@ static void yac_read_part_scrip_mask_information(
   const char * filename, const char * grid_name, size_t * num_cells_,
   int ** cell_mask, int io_rank_idx, int num_io_ranks) {
 
-  if (io_rank_idx >= 0) {
+  if (YAC_IS_IO_RANK(io_rank_idx)) {
 
     size_t grid_name_len = strlen(grid_name) + 1;
     char msk_var_name[4 + grid_name_len];

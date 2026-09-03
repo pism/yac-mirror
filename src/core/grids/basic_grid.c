@@ -863,7 +863,7 @@ void yac_basic_grid_to_file_parallel(
   size_t recv_count = 0;
   size_t io_start_idx = SIZE_MAX;
 
-  if (io_rank_idx >= 0) {
+  if (YAC_IS_IO_RANK(io_rank_idx)) {
     yac_block_partition_range(
       global_cell_count, num_io_ranks, io_rank_idx,
       &io_start_idx, &recv_count);
@@ -982,7 +982,7 @@ void yac_basic_grid_to_file_parallel(
   // open grid file
   int ncid;
   size_t start[2], count[2];
-  if (io_rank_idx >= 0) {
+  if (YAC_IS_IO_RANK(io_rank_idx)) {
 
     start[0] = io_start_idx;
     start[1] = 0;
@@ -1219,7 +1219,7 @@ void yac_basic_grid_to_file_parallel(
   }
 
   // close file
-  if (io_rank_idx >= 0) YAC_HANDLE_ERROR(nc_close(ncid));
+  if (YAC_IS_IO_RANK(io_rank_idx)) YAC_HANDLE_ERROR(nc_close(ncid));
 
   free(num_vertices_per_cell);
   free(recv_buffer);

@@ -275,7 +275,7 @@ void yac_read_icon_grid_information_parallel(
   int * read_dist_vertex_of_cell = NULL;
   int * read_dist_cells_of_vertex = NULL;
 
-  if (io_rank_idx >= 0) {
+  if (YAC_IS_IO_RANK(io_rank_idx)) {
 
     // open file
     int ncid;
@@ -971,7 +971,7 @@ void yac_read_icon_grid_information_parallel_2(
   int * read_dist_edge_of_cell = NULL;
   int * read_dist_edge_vertices = NULL;
 
-  if (io_rank_idx >= 0) {
+  if (YAC_IS_IO_RANK(io_rank_idx)) {
 
     // open file
     int ncid;

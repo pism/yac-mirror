@@ -80,6 +80,16 @@ void yac_remove_directory(char const *path);
 void yac_get_io_ranks(
   MPI_Comm comm, int * io_rank_idx, int ** io_ranks, int * num_io_ranks);
 
+/**
+ * @brief Check whether a rank does the file io.
+ *
+ * @param[in] io_rank_idx Position of a rank in the `io_ranks` returned by
+ *                        \ref yac_get_io_ranks
+ * @retval Nonzero if the rank does io
+ * @retval Zero otherwise.
+ */
+#define YAC_IS_IO_RANK(io_rank_idx) ((io_rank_idx) >= 0)
+
 void yac_nc_open(const char * path, int omode, int * ncidp);
 void yac_nc_create(const char * path, int cmode, int * ncidp);
 void yac_nc_inq_dimid(int ncid, char const * name, int * dimidp);

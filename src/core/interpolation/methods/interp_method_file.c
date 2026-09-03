@@ -127,7 +127,7 @@ static void read_weight_file(
   free(io_ranks);
 
   // if the local process does not have to read anything from the file
-  if (io_rank_idx < 0) return;
+  if (!YAC_IS_IO_RANK(io_rank_idx)) return;
 
   // open weight file on io processes
   int ncid;
