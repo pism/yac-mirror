@@ -319,6 +319,13 @@ order, which is the layout of a merged trace file: the per-rank clock
 references are in the header as `# rank_meta` lines instead of the
 `# wtime_ref`/`# epoch_ref` of a per-rank file.
 
+There are always `num_io_ranks` files, one per IO rank, whether or not
+events reached it. With fewer events than IO ranks some of them are
+therefore header-only, namely those whose slice the distribution left empty:
+the index of a file is the index of the IO rank that wrote it and is never
+renumbered, because reading the files in index order is what puts the events
+back in rank order.
+
 An IO rank holds its share of the trace in memory while writing it, which is
 about `num_events * bytes_per_event / num_io_ranks`; both values are reported
 in `trace_metadata.json`. Use more IO ranks or a `YAC_PAK_TRACE_STRIDE` if
