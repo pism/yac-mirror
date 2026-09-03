@@ -24,6 +24,27 @@
 #include "utils_common.h"
 #include "io_utils.h"
 
+/**
+ * Timings and sizes of a flush, reported in trace_metadata.json.
+ *
+ * All values are the maximum over the ranks, and \c sync is measured
+ * separately from \c exchange, because at finalisation the ranks reach the
+ * flush at very different times and that wait would otherwise be counted as
+ * communication.
+ */
+typedef struct {
+  double sync;     //!< waiting for all ranks to reach the flush
+  double exchange; //!< redistributing the events onto the io ranks
+  double render;   //!< building the rows on an io rank
+  double write;    //!< writing them to disk on an io rank
+  //! events received by the io rank that received the most
+  size_t max_io_events;
+  //! events of all ranks
+  size_t num_events;
+  //! how many ranks wrote them
+  int num_io_ranks;
+} yac_pak_flush_stats_t;
+
 /* The io ranks are the same for the whole run, so they are determined once
    in the constructor, together with the datatype the events travel in. */
 struct io_rank_writer {
@@ -225,8 +246,30 @@ static void io_rank_flush(struct yac_pak_writer * writer) {
     }
   }
 
-  if ((pak->rank == 0) && pak->output_dir)
-    yac_pak_format_write_metadata(pak, &stats);
+  if ((pak->rank == 0) && pak->output_dir) {
+    yac_pak_strbuf_t meta = {0};
+    yac_pak_format_metadata_begin(&meta, pak);
+    yac_pak_strbuf_appendf(
+      &meta,
+      ",\n  \"num_io_ranks\": %d,\n"
+      "  \"num_events\": %zu,\n"
+      "  \"bytes_per_event\": %zu",
+      stats.num_io_ranks, stats.num_events,
+      sizeof(yac_pak_trace_entry_t));
+    if (pak->trace_flush_time)
+      yac_pak_strbuf_appendf(
+        &meta,
+        ",\n  \"flush\": {\n"
+        "    \"sync_max_s\": %.6f,\n"
+        "    \"exchange_max_s\": %.6f,\n"
+        "    \"render_max_s\": %.6f,\n"
+        "    \"write_max_s\": %.6f,\n"
+        "    \"max_events_per_io_rank\": %zu\n"
+        "  }",
+        stats.sync, stats.exchange, stats.render, stats.write,
+        stats.max_io_events);
+    yac_pak_format_metadata_write(pak, &meta);
+  }
 
   yac_pak_event_buffer_clear(&self->events);
 }

@@ -11,30 +11,6 @@
 #include "yac_pak_strbuf.h"
 
 /**
- * Timings and sizes of a flush, reported in trace_metadata.json.
- *
- * In write mode "buffered_per_io_rank" all values are the maximum over the
- * ranks, and \c sync is measured separately from \c exchange, because at
- * finalisation the ranks reach the flush at very different times and that
- * wait would
- * otherwise be counted as communication. In the other write modes only
- * \c render and \c write are set and they are the values of rank 0; a
- * negative value is omitted from the file.
- */
-typedef struct {
-  double sync;     //!< waiting for all ranks to reach the flush
-  double exchange; //!< redistributing the events onto the io ranks
-  double render;   //!< building the rows on an io rank
-  double write;    //!< writing them to disk on an io rank
-  //! events received by the io rank that received the most
-  size_t max_io_events;
-  //! events of all ranks
-  size_t num_events;
-  //! how many ranks wrote them
-  int num_io_ranks;
-} yac_pak_flush_stats_t;
-
-/**
  * Append the comment header and the column names of a per-rank trace file.
  *
  * \param[in,out] str       Growing string
@@ -86,12 +62,25 @@ void yac_pak_format_write_row(
   FILE * out, yac_pak_trace_entry_t const * entry, int in_progress);
 
 /**
- * Write trace_metadata.json (rank 0 only).
+ * Begin trace_metadata.json with the members every write mode reports.
  *
- * \param[in] pak   YAC PAK object
- * \param[in] stats Timings of the flush, NULL if none were taken
+ * Leaves the object open and without a trailing comma: a writer appends its
+ * own members, each starting with ",\n  ", before closing it below.
+ *
+ * \param[in,out] meta Growing string
+ * \param[in]     pak  YAC PAK object
  */
-void yac_pak_format_write_metadata(
-  struct yac_pak const * pak, yac_pak_flush_stats_t const * stats);
+void yac_pak_format_metadata_begin(
+  yac_pak_strbuf_t * meta, struct yac_pak const * pak);
+
+/**
+ * Close the object and write trace_metadata.json (rank 0 only).
+ *
+ * \param[in] pak  YAC PAK object
+ * \param[in] meta Members built since yac_pak_format_metadata_begin;
+ *                 released here
+ */
+void yac_pak_format_metadata_write(
+  struct yac_pak const * pak, yac_pak_strbuf_t * meta);
 
 #endif // YAC_PAK_FORMAT_H

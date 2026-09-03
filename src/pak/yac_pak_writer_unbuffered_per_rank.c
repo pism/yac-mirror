@@ -196,7 +196,12 @@ static void unbuffered_open(struct yac_pak_writer * writer) {
 
   struct unbuffered_writer * self = (struct unbuffered_writer *)writer;
   if (writer->pak->trace_rank_sampled) open_files(self);
-  if (writer->pak->rank == 0) yac_pak_format_write_metadata(writer->pak, NULL);
+  /* this mode has no flush of its own to report */
+  if (writer->pak->rank == 0) {
+    yac_pak_strbuf_t meta = {0};
+    yac_pak_format_metadata_begin(&meta, writer->pak);
+    yac_pak_format_metadata_write(writer->pak, &meta);
+  }
 }
 
 /* Appends the row and makes it visible at once: a trace that ends in a hang

@@ -68,7 +68,8 @@ static void buffered_flush(struct yac_pak_writer * writer) {
 
   if (self->events.count == 0) return;
 
-  yac_pak_flush_stats_t rank0_stats = {.render = -1.0, .write = -1.0};
+  /* rank 0 reports what its own flush cost; negative means "omit" */
+  double render_s = -1.0, write_s = -1.0;
 
   if (pak->trace_rank_sampled) {
     double const t_flush_start = MPI_Wtime();
@@ -76,7 +77,7 @@ static void buffered_flush(struct yac_pak_writer * writer) {
     for (size_t i = 0; i < self->events.count; ++i)
       yac_pak_format_row(&rows, &self->events.events[i], 0);
     double const flush_dur = MPI_Wtime() - t_flush_start;
-    if (pak->rank == 0) rank0_stats.render = flush_dur;
+    if (pak->rank == 0) render_s = flush_dur;
 
     double const t_write_start = MPI_Wtime();
     char * filepath =
@@ -97,15 +98,24 @@ static void buffered_flush(struct yac_pak_writer * writer) {
     fwrite(header.buf, 1, header.len, file_out);
     if (rows.len > 0) fwrite(rows.buf, 1, rows.len, file_out);
     fclose(file_out);
-    if (pak->rank == 0) rank0_stats.write = MPI_Wtime() - t_write_start;
+    if (pak->rank == 0) write_s = MPI_Wtime() - t_write_start;
     free(header.buf);
     free(rows.buf);
     free(filepath);
   }
 
   /* metadata JSON by rank 0 */
-  if ((pak->rank == 0) && pak->output_dir)
-    yac_pak_format_write_metadata(pak, &rank0_stats);
+  if ((pak->rank == 0) && pak->output_dir) {
+    yac_pak_strbuf_t meta = {0};
+    yac_pak_format_metadata_begin(&meta, pak);
+    if (pak->trace_flush_time && (render_s >= 0.0))
+      yac_pak_strbuf_appendf(
+        &meta, ",\n  \"flush_duration_s_rank0\": %.6f", render_s);
+    if (pak->trace_flush_time && (write_s >= 0.0))
+      yac_pak_strbuf_appendf(
+        &meta, ",\n  \"flush_write_s_rank0\": %.6f", write_s);
+    yac_pak_format_metadata_write(pak, &meta);
+  }
 
   yac_pak_event_buffer_clear(&self->events);
 }

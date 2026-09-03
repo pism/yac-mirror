@@ -179,27 +179,19 @@ void yac_pak_format_write_row(
 }
 
 /**
- * Write trace_metadata.json (rank 0 only).
+ * Begin trace_metadata.json with the members every write mode reports.
  *
- * \param[in] pak   YAC PAK object
- * \param[in] stats Timings of the flush, NULL if none were taken
+ * Leaves the object open and without a trailing comma, so that a writer can
+ * append its own members before yac_pak_format_metadata_write closes it.
+ *
+ * \param[in,out] meta Growing string
+ * \param[in]     pak  YAC PAK object
  */
-void yac_pak_format_write_metadata(
-  struct yac_pak const * pak, yac_pak_flush_stats_t const * stats) {
+void yac_pak_format_metadata_begin(
+  yac_pak_strbuf_t * meta, struct yac_pak const * pak) {
 
-  char * trace_metadata_path =
-    yac_file_path_join(pak->output_dir, "trace_metadata.json", NULL);
-  FILE * trace_metadata_file = fopen(trace_metadata_path, "w");
-  YAC_ASSERT_F(
-    trace_metadata_file, "could not open '%s': %s",
-    trace_metadata_path, strerror(errno));
-
-  char const * write_mode =
-    yac_pak_trace_write_mode_name(pak->trace_write_mode);
-
-  yac_pak_strbuf_t meta = {0};
   yac_pak_strbuf_appendf(
-    &meta,
+    meta,
     "{\n"
     "  \"yac_pak_version\": \"v" YAC_PAK_VERSION_STRING "\",\n"
     "  \"yac_version\": \"v" YAC_VERSION "\",\n"
@@ -208,43 +200,31 @@ void yac_pak_format_write_metadata(
     "  \"trace_stride\": %d,\n"
     "  \"init_epoch_sec\": %.9f,\n"
     "  \"wtime_ref_rank0\": %.9f",
-    pak->size, write_mode, pak->trace_stride,
-    pak->trace_init_epoch, pak->trace_init_wtime);
-  if (stats == NULL) {
-    // nothing to report
-  } else if (
-    pak->trace_write_mode != YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK) {
-    if (pak->trace_flush_time && (stats->render >= 0.0))
-      yac_pak_strbuf_appendf(
-        &meta, ",\n  \"flush_duration_s_rank0\": %.6f", stats->render);
-    if (pak->trace_flush_time && (stats->write >= 0.0))
-      yac_pak_strbuf_appendf(
-        &meta, ",\n  \"flush_write_s_rank0\": %.6f", stats->write);
-  } else {
-    yac_pak_strbuf_appendf(
-      &meta,
-      ",\n  \"num_io_ranks\": %d,\n"
-      "  \"num_events\": %zu,\n"
-      "  \"bytes_per_event\": %zu",
-      stats->num_io_ranks, stats->num_events, sizeof(yac_pak_trace_entry_t));
-    if (pak->trace_flush_time)
-      yac_pak_strbuf_appendf(
-        &meta,
-        ",\n  \"flush\": {\n"
-        "    \"sync_max_s\": %.6f,\n"
-        "    \"exchange_max_s\": %.6f,\n"
-        "    \"render_max_s\": %.6f,\n"
-        "    \"write_max_s\": %.6f,\n"
-        "    \"max_events_per_io_rank\": %zu\n"
-        "  }",
-        stats->sync, stats->exchange, stats->render, stats->write,
-        stats->max_io_events);
-  }
-  yac_pak_strbuf_appendf(&meta, "\n}\n");
+    pak->size, yac_pak_trace_write_mode_name(pak->trace_write_mode),
+    pak->trace_stride, pak->trace_init_epoch, pak->trace_init_wtime);
+}
 
-  fwrite(meta.buf, 1, meta.len, trace_metadata_file);
+/**
+ * Close the object and write trace_metadata.json (rank 0 only).
+ *
+ * \param[in] pak  YAC PAK object
+ * \param[in] meta Members built since yac_pak_format_metadata_begin
+ */
+void yac_pak_format_metadata_write(
+  struct yac_pak const * pak, yac_pak_strbuf_t * meta) {
+
+  yac_pak_strbuf_appendf(meta, "\n}\n");
+
+  char * trace_metadata_path =
+    yac_file_path_join(pak->output_dir, "trace_metadata.json", NULL);
+  FILE * trace_metadata_file = fopen(trace_metadata_path, "w");
+  YAC_ASSERT_F(
+    trace_metadata_file, "could not open '%s': %s",
+    trace_metadata_path, strerror(errno));
+
+  fwrite(meta->buf, 1, meta->len, trace_metadata_file);
   fclose(trace_metadata_file);
-  free(meta.buf);
+  free(meta->buf);
   free(trace_metadata_path);
 }
 
