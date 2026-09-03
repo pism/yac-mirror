@@ -1771,8 +1771,8 @@ contains
     integer, intent(in)  :: comm         !< [IN]  communicator
     integer, intent(out) :: io_rank_idx  !< [OUT] position of the local rank
                                          !!       in `io_ranks`, or -1 if the
-                                         !!       local rank does no io
-    integer, allocatable, intent(out) :: io_ranks(:) !< [OUT] ranks that do io,
+                                         !!       local rank performs no io
+    integer, allocatable, intent(out) :: io_ranks(:) !< [OUT] ranks that perform io,
                                                      !!       in ascending
                                                      !!       order
 
