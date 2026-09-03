@@ -59,13 +59,6 @@ static void append_trace_columns(yac_pak_strbuf_t * str) {
     "\ttstart\ttend\tduration\n");
 }
 
-/**
- * Append the comment header and the column names of a per-rank trace file.
- *
- * \param[in,out] str       Growing string
- * \param[in]     pak       YAC PAK object
- * \param[in]     flush_dur Flush duration to report, negative to omit it
- */
 void yac_pak_format_header(
   yac_pak_strbuf_t * str, struct yac_pak const * pak, double flush_dur) {
 
@@ -87,21 +80,6 @@ void yac_pak_format_header(
   append_trace_columns(str);
 }
 
-/**
- * Append the comment header and the column names of an io rank trace file.
- *
- * Such a file holds the events of many ranks, so the clock reference of a
- * single rank cannot go into the header. Instead every contributing rank
- * gets a "# rank_meta" line, which is the layout that a merged trace file
- * uses as well.
- *
- * \param[in,out] str        Growing string
- * \param[in]     pak        YAC PAK object
- * \param[in]     flush_dur  Time spent rendering the rows, negative to omit
- * \param[in]     rank_refs  wtime_ref/epoch_ref pair of every rank
- * \param[in]     events     Events of this file, ordered by rank
- * \param[in]     num_events Number of entries in \p events
- */
 void yac_pak_format_header_io_rank(
   yac_pak_strbuf_t * str, struct yac_pak const * pak, double flush_dur,
   int io_rank_idx, int num_io_ranks,
@@ -132,18 +110,6 @@ void yac_pak_format_header_io_rank(
   append_trace_columns(str);
 }
 
-/**
- * Append one event row.
- *
- * Single definition of the row format, so that the per-rank, the unbuffered
- * and the per-io-rank write path cannot drift apart. The rank is taken from
- * the event, because an io rank file holds the events of several ranks.
- *
- * \param[in,out] str         Growing string
- * \param[in]     entry       Event to render
- * \param[in]     in_progress Event has started but not ended: the tend and
- *                            duration columns are left empty
- */
 void yac_pak_format_row(
   yac_pak_strbuf_t * str, yac_pak_trace_entry_t const * entry,
   int in_progress) {
@@ -162,13 +128,6 @@ void yac_pak_format_row(
     entry->tend - entry->tstart);
 }
 
-/**
- * Write one event row to a stream.
- *
- * \param[in] out         Output stream
- * \param[in] entry       Event to write
- * \param[in] in_progress Event has started but not ended
- */
 void yac_pak_format_write_row(
   FILE * out, yac_pak_trace_entry_t const * entry, int in_progress) {
 
@@ -178,15 +137,6 @@ void yac_pak_format_write_row(
   free(row.buf);
 }
 
-/**
- * Begin trace_metadata.json with the members every write mode reports.
- *
- * Leaves the object open and without a trailing comma, so that a writer can
- * append its own members before yac_pak_format_metadata_write closes it.
- *
- * \param[in,out] meta Growing string
- * \param[in]     pak  YAC PAK object
- */
 void yac_pak_format_metadata_begin(
   yac_pak_strbuf_t * meta, struct yac_pak const * pak) {
 
@@ -204,12 +154,6 @@ void yac_pak_format_metadata_begin(
     pak->trace_stride, pak->trace_init_epoch, pak->trace_init_wtime);
 }
 
-/**
- * Close the object and write trace_metadata.json (rank 0 only).
- *
- * \param[in] pak  YAC PAK object
- * \param[in] meta Members built since yac_pak_format_metadata_begin
- */
 void yac_pak_format_metadata_write(
   struct yac_pak const * pak, yac_pak_strbuf_t * meta) {
 

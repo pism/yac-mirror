@@ -94,6 +94,20 @@ static MPI_Datatype get_trace_entry_mpi_datatype(MPI_Comm comm) {
   return yac_create_resized(entry_dt, sizeof(dummy), comm);
 }
 
+/**
+ * Write the trace file of one io rank.
+ *
+ * \param[in] self       This writer
+ * \param[in] pak        YAC PAK object
+ * \param[in] rows       Rendered rows of the received events
+ * \param[in] events     Received events, ordered by rank
+ * \param[in] num_events Number of entries in \p events
+ * \param[in] rank_refs  wtime_ref/epoch_ref pair of every rank
+ * \param[in] render_dur Time spent rendering \p rows
+ *
+ * \remark As in the other write modes, a flush replaces the file of an
+ *         earlier one; a flush without any event keeps it.
+ */
 static void write_io_rank_trace_file(
   struct io_rank_writer const * self, struct yac_pak const * pak,
   yac_pak_strbuf_t const * rows,

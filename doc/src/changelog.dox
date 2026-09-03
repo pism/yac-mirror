@@ -48,6 +48,13 @@ Copy-paste sections below if needed.
 
 \subsection develop_pak PAK Version Develop
 
+- Splits the implementation of \ref yac_pak into one file per write mode
+  behind a common writer interface, plus separate files for the environment
+  variables, the trace file format and the event buffer. The write mode was
+  branched on in fifteen places spread over a single 1646-line file, so
+  reading what one mode does meant reading all of it; it is now named in the
+  factory alone, and each mode holds the state that only it uses. No
+  behaviour, no environment variable and no output file changes.
 - Renames the write modes of \ref yac_pak to `buffered_per_rank` (default),
   `unbuffered_per_rank` and `buffered_per_io_rank`. A mode fixes when the
   event rows are written and whether every rank or only an IO rank writes a

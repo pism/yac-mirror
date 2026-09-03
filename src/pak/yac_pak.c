@@ -438,19 +438,6 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
   return 0;
 }
 
-/**
- * Write the trace file of one io rank.
- *
- * \param[in] pak        YAC PAK object
- * \param[in] rows       Rendered rows of the received events
- * \param[in] events     Received events, ordered by rank
- * \param[in] num_events Number of entries in \p events
- * \param[in] rank_refs  wtime_ref/epoch_ref pair of every rank
- * \param[in] render_dur Time spent rendering \p rows
- *
- * \remark As in the other write modes, a flush replaces the file of an
- *         earlier one; a flush without any event keeps it.
- */
 int yac_pak_flush_trace(struct yac_pak * pak) {
   if (!pak) return -1;
   pak->writer->vtable->flush(pak->writer);

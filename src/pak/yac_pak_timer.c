@@ -87,11 +87,6 @@ int yac_pak_report(struct yac_pak * pak, FILE * out) {
   return 0;
 }
 
-/**
- * Release the timers of \p pak.
- *
- * \param[in,out] pak YAC PAK object
- */
 void yac_pak_timers_free(struct yac_pak * pak) {
   for (size_t i = 0; i < pak->num_timers; ++i)
     free(pak->timers[i].name);
