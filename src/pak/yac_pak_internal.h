@@ -10,27 +10,10 @@
 #include <stdlib.h>
 
 #include "yac_pak.h"
+#include "yac_pak_config.h"
 
 /** Puts the rows of a trace on disk; see yac_pak_writer.h */
 struct yac_pak_writer;
-
-/**
- * When the event rows are written, and by which ranks.
- *
- * Both aspects share one variable instead of getting one each, because they
- * are not independent: the fourth combination their names suggest,
- * "unbuffered_per_io_rank", cannot be built. The redistribution onto the io
- * ranks is collective, so doing it per event would hang on exactly the rank
- * that the unbuffered mode exists to find. That leaves the three below.
- */
-typedef enum {
-  //! buffered until finalisation, one file per rank
-  YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK,
-  //! as the events end, one file per rank
-  YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK,
-  //! buffered until finalisation, one file per io rank
-  YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK,
-} yac_pak_trace_write_mode_t;
 
 typedef struct {
   char * name;

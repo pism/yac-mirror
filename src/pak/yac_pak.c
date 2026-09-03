@@ -11,10 +11,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <unistd.h>
 #include <errno.h>
-#include <limits.h>
+#include <stdint.h>
 #include <time.h>
 
 #ifdef HAVE_CONFIG_H
@@ -23,6 +22,7 @@
 
 #include "yac_config.h"
 #include "yac_pak.h"
+#include "yac_pak_config.h"
 #include "yac_pak_strbuf.h"
 #include "yac_pak_internal.h"
 #include "yac_assert.h"
@@ -32,61 +32,6 @@
 #include "utils_core.h"
 #include "utils_common.h"
 #include "io_utils.h"
-
-/* Environment variables:
- *   YAC_PAK_TRACE=0|1            enable tracing (default: 0)
- *   YAC_PAK_TRACE_LEVEL=0|1|2    coupling trace level (default: 1);
- *                                 level 0: no coupling events (setup events
- *                                          still recorded if TRACE_SETUP=1)
- *                                 level 1: PUT/GET/AGET exchange events
- *                                 level 2: additionally the nested
- *                                          interpolation/compute regions
- *   YAC_PAK_TRACE_SETUP=0|1      also record setup-phase events (default: 0)
- *   YAC_PAK_TRACE_CAPACITY=<n>   event buffer size per rank (default: 4096)
- *                                 buffer grows automatically; aborts on OOM
- *   YAC_PAK_TRACE_DIR=<path>     output directory (default: auto-generated)
- *   YAC_PAK_TRACE_STRIDE=<n>     write only every n-th rank of each component
- *                                 (default: 1) the first rank of a component
- *                                 always writes
- *   YAC_PAK_TRACE_FLUSH_TIME=0|1 include flush_duration_s in header
- *                                 (default: 1)
- *   YAC_PAK_TRACE_CONFIG=0|1     store coupling configuration in trace
- *                                 directory at enddef (default: 0)
- *                                 (only for YAC_PAK_TRACE=1)
- *   YAC_PAK_TRACE_WRITE_MODE=buffered_per_rank|unbuffered_per_rank|
- *                            buffered_per_io_rank
- *                                when and by whom event rows are written
- *                                 (default: buffered_per_rank).
- *                                 "unbuffered_per_rank" writes each row as it
- *                                 occurs and keeps a {..}.open file with the
- *                                 events currently in progress.
- *                                 "buffered_per_io_rank" buffers like
- *                                 buffered_per_rank, but redistributes the
- *                                 events onto the io ranks at the end, so
- *                                 that only those write.
- *                                 The names "at_finalize", "instant" and
- *                                 "collective" of YAC PAK 0.2.0 remain valid
- *                                 aliases of the three modes.
- *
- * Output: each rank writes {dir}/{component}_r{rank}.csv, in write mode
- *         "buffered_per_io_rank" each io rank writes {dir}/trace_io{i}.csv
- */
-
-#define YAC_PAK_TRACE_ENV            "YAC_PAK_TRACE"
-#define YAC_PAK_TRACE_LEVEL_ENV      "YAC_PAK_TRACE_LEVEL"
-#define YAC_PAK_TRACE_SETUP_ENV      "YAC_PAK_TRACE_SETUP"
-#define YAC_PAK_TRACE_CAPACITY_ENV   "YAC_PAK_TRACE_CAPACITY"
-#define YAC_PAK_TRACE_DIR_ENV        "YAC_PAK_TRACE_DIR"
-#define YAC_PAK_TRACE_STRIDE_ENV     "YAC_PAK_TRACE_STRIDE"
-#define YAC_PAK_TRACE_FLUSH_TIME_ENV "YAC_PAK_TRACE_FLUSH_TIME"
-#define YAC_PAK_TRACE_CONFIG_ENV     "YAC_PAK_TRACE_CONFIG"
-#define YAC_PAK_TRACE_WRITE_MODE_ENV "YAC_PAK_TRACE_WRITE_MODE"
-#define YAC_PAK_TRACE_VERBOSE_ENV    "YAC_PAK_TRACE_VERBOSE"
-
-enum {
-  YAC_PAK_TRACE_CAPACITY_DEFAULT = 4096,
-  YAC_PAK_TRACE_CAPACITY_MIN     = 1,
-};
 
 /* ------------------------------------------------------------------ */
 /* Static helpers                                                     */
@@ -125,64 +70,6 @@ static int yac_pak_event_type_is_setup(yac_pak_event_type_t type) {
          (type == YAC_PAK_EVENT_TYPE_FINALIZE);
 }
 
-/* The names "at_finalize", "instant" and "collective" of the modes are the
- * ones YAC PAK 0.2.0 introduced them under; they stay valid. They sit behind
- * the current names, because get_trace_write_mode_name returns the first name
- * of a mode and every trace is to be labelled with the current one. */
-DEF_NAME_TYPE_PAIRS(
-  yac_pak_trace_write_mode_pairs,
-  DEF_NAME_TYPE_PAIR(
-    buffered_per_rank,    YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK),
-  DEF_NAME_TYPE_PAIR(
-    unbuffered_per_rank,  YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK),
-  DEF_NAME_TYPE_PAIR(
-    buffered_per_io_rank, YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK),
-  DEF_NAME_TYPE_PAIR(
-    at_finalize,          YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK),
-  DEF_NAME_TYPE_PAIR(
-    instant,              YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK),
-  DEF_NAME_TYPE_PAIR(
-    collective,           YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK))
-
-/**
- * Name of a write mode, as YAC_PAK_TRACE_WRITE_MODE spells it.
- *
- * \param[in] mode Write mode
- * \return Current name of `mode`, never one of its deprecated aliases;
- *         "unknown" if `mode` has no name at all
- */
-static char const * get_trace_write_mode_name(
-  yac_pak_trace_write_mode_t mode) {
-
-  char const * name =
-    yac_name_type_pair_get_name(
-      yac_pak_trace_write_mode_pairs,
-      (size_t)yac_pak_trace_write_mode_pairs_size, (int)mode);
-  return name ? name : "unknown";
-}
-
-static yac_pak_trace_write_mode_t get_trace_write_mode(MPI_Comm comm) {
-
-  char * str_value =
-    yac_getenv_str(YAC_PAK_TRACE_WRITE_MODE_ENV, "buffered_per_rank", comm);
-
-  int const mode =
-    yac_name_type_pair_get_type(
-      yac_pak_trace_write_mode_pairs,
-      (size_t)yac_pak_trace_write_mode_pairs_size, str_value);
-
-  YAC_ASSERT_F(
-    mode != INT_MAX,
-    "\"%s\" is not a valid value for environment variable %s "
-    "(expected \"buffered_per_rank\", \"unbuffered_per_rank\" or "
-    "\"buffered_per_io_rank\")",
-    str_value, YAC_PAK_TRACE_WRITE_MODE_ENV);
-
-  free(str_value);
-
-  return (yac_pak_trace_write_mode_t)mode;
-}
-
 /**
  * Build the MPI datatype of a completed event.
  *
@@ -217,11 +104,6 @@ static MPI_Datatype get_trace_entry_mpi_datatype(MPI_Comm comm) {
       NUM_MEMBERS, array_of_blocklengths, array_of_displacements,
       array_of_types, &entry_dt), comm);
   return yac_create_resized(entry_dt, sizeof(dummy), comm);
-}
-
-static int directory_exists(char const * path) {
-  struct stat st;
-  return (stat(path, &st) == 0 && S_ISDIR(st.st_mode));
 }
 
 static char const * get_component_name(struct yac_pak const * pak) {
@@ -288,40 +170,21 @@ static int compute_rank_sampled(struct yac_pak const * pak) {
   return (rank % pak->trace_stride) == 0;
 }
 
-static void pak_make_trace_dir(char const * path, int verbose) {
-  YAC_ASSERT_F(
-    !mkdir(path, 0755), "could not create trace directory '%s': %s",
-    path,  strerror(errno));
-  if (verbose) fprintf(stderr, "YAC PAK trace: writing to %s/\n", path);
-}
-
+/* the trace directory and the component name are what a path is built
+   from; both are only known to yac_pak.c, so it holds the adapters */
 static char * build_output_path_per_rank(
     struct yac_pak const * pak, char const * suffix, int rank) {
-  char const * comp = get_component_name(pak);
-  char const * dir = pak->output_dir ? pak->output_dir : ".";
-  size_t const len =
-    strlen(dir) + 1 + strlen(comp) + 16 + strlen(suffix) + 1;
-  char * path = xmalloc(len);
-  int const n =
-    snprintf(path, len, "%s/%s_r%d%s", dir, comp, rank, suffix);
-  YAC_ASSERT_F(
-    n >= 0 && (size_t)n < len, "snprintf failed or truncated (n=%d)", n);
-  return path;
+  return
+    yac_pak_output_path_per_rank(
+      pak->output_dir ? pak->output_dir : ".", get_component_name(pak),
+      rank, suffix);
 }
 
-/* write mode "buffered_per_io_rank": one file per io rank, holding the
-   events of many ranks, so it carries no component name */
 static char * build_output_path_io_rank(
     struct yac_pak const * pak, int io_rank_idx) {
-  char const * dir = pak->output_dir ? pak->output_dir : ".";
-  size_t const len =
-    strlen(dir) + 1 + strlen("trace_io") + 16 + strlen(".csv") + 1;
-  char * path = xmalloc(len);
-  int const n =
-    snprintf(path, len, "%s/trace_io%d.csv", dir, io_rank_idx);
-  YAC_ASSERT_F(
-    n >= 0 && (size_t)n < len, "snprintf failed or truncated (n=%d)", n);
-  return path;
+  return
+    yac_pak_output_path_io_rank(
+      pak->output_dir ? pak->output_dir : ".", io_rank_idx);
 }
 
 /* ------------------------------------------------------------------ */
@@ -359,7 +222,7 @@ static void append_trace_header(
     "# write_mode=%s\n"
     "# wtime_ref=%.9f\n"
     "# epoch_ref=%.9f\n",
-    get_trace_write_mode_name(pak->trace_write_mode),
+    yac_pak_trace_write_mode_name(pak->trace_write_mode),
     pak->trace_init_wtime, pak->trace_init_epoch);
   if (pak->trace_flush_time && (flush_dur >= 0.0))
     yac_pak_strbuf_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
@@ -398,7 +261,7 @@ static void append_trace_header_io_rank(
     "# io_rank_idx=%d\n"
     "# num_io_ranks=%d\n"
     "# trace_stride=%d\n",
-    get_trace_write_mode_name(pak->trace_write_mode),
+    yac_pak_trace_write_mode_name(pak->trace_write_mode),
     pak->io_rank_idx, pak->num_io_ranks, pak->trace_stride);
   if (pak->trace_flush_time && (flush_dur >= 0.0))
     yac_pak_strbuf_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
@@ -499,7 +362,8 @@ static void write_metadata_json_file(
     trace_metadata_file, "could not open '%s': %s",
     trace_metadata_path, strerror(errno));
 
-  char const * write_mode = get_trace_write_mode_name(pak->trace_write_mode);
+  char const * write_mode =
+    yac_pak_trace_write_mode_name(pak->trace_write_mode);
 
   yac_pak_strbuf_t meta = {0};
   yac_pak_strbuf_appendf(
@@ -550,76 +414,6 @@ static void write_metadata_json_file(
   fclose(trace_metadata_file);
   free(meta.buf);
   free(trace_metadata_path);
-}
-
-static void yac_pak_setup_trace_dir(struct yac_pak * pak) {
-  /* one size for the directory path and for any candidate derived from it,
-   * so that the truncation checks below guard the copy back */
-  enum {TRACE_DIR_BUF_SIZE = 512};
-  char path[TRACE_DIR_BUF_SIZE];
-  path[0] = '\0';
-
-  if (pak->rank == 0) {
-    char const * dir_env = getenv(YAC_PAK_TRACE_DIR_ENV);
-    if (dir_env && strlen(dir_env) > 0) {
-      YAC_ASSERT_F(
-        strlen(dir_env) < sizeof(path),
-        "YAC_PAK_TRACE_DIR path \"%s\" exceeds maximum length of %zu",
-        dir_env, sizeof(path) - 1);
-      strncpy(path, dir_env, sizeof(path) - 1);
-      path[sizeof(path) - 1] = '\0';
-      if (directory_exists(path)) {
-        fprintf(stderr,
-          "WARNING: YAC trace: " YAC_PAK_TRACE_DIR_ENV "='%s' already"
-          " exists; appending a numeric suffix to avoid overwriting"
-          " previous traces.\n",
-          path);
-        int found = 0;
-        for (int s = 1; s <= 99; ++s) {
-          char candidate[TRACE_DIR_BUF_SIZE];
-          int const n =
-            snprintf(candidate, sizeof(candidate), "%s_%d", path, s);
-          YAC_ASSERT_F(
-            n >= 0 && (size_t)n < sizeof(candidate),
-            "candidate path truncated (n=%d)", n);
-          if (!directory_exists(candidate)) {
-            strncpy(path, candidate, sizeof(path) - 1);
-            path[sizeof(path) - 1] = '\0';
-            found = 1;
-            break;
-          }
-        }
-        YAC_ASSERT_F(
-          found, "could not find a unique trace directory (base: '%s')",
-          dir_env);
-        pak_make_trace_dir(path, pak->trace_verbose);
-      } else {
-        pak_make_trace_dir(path, pak->trace_verbose);
-      }
-    } else {
-      /* Auto-generate: traces_YYYYMMDD_HHMMSS_N{size}_v{YAC PAK VER} */
-      time_t now = time(NULL);
-      struct tm const * tm_info = localtime(&now);
-      YAC_ASSERT(tm_info != NULL, "localtime() failed");
-      char base[256];
-      size_t nbase =
-        strftime(base, sizeof(base), "traces_%Y%m%d_%H%M%S", tm_info);
-      YAC_ASSERT(nbase > 0, "strftime() failed");
-      int npath = snprintf(path, sizeof(path), "%s_N%d_v%s",
-                     base, pak->size, YAC_PAK_VERSION_STRING);
-      YAC_ASSERT_F(
-        npath >= 0 && (size_t)npath < sizeof(path),
-        "auto-generated path exceeds maximum length of %zu",
-        sizeof(path) - 1);
-      pak_make_trace_dir(path, pak->trace_verbose);
-    }
-  }
-
-  yac_mpi_call(
-    MPI_Bcast(path, (int)sizeof(path), MPI_CHAR, 0, pak->comm),
-    pak->comm);
-  free(pak->output_dir);
-  pak->output_dir = yac_string_dup(path);
 }
 
 static size_t get_finished_event_idx(struct yac_pak * pak) {
@@ -910,7 +704,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   // before the trace directory, so that an invalid write mode does not
   // leave one behind
-  pak->trace_write_mode = get_trace_write_mode(pak->comm);
+  pak->trace_write_mode = yac_pak_trace_write_mode_from_env(pak->comm);
 
   // write mode "buffered_per_io_rank" lets only the io ranks write; they
   // are the same for the whole run, so they are determined once here
@@ -922,7 +716,9 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
     pak->trace_entry_dt = get_trace_entry_mpi_datatype(pak->comm);
   }
 
-  yac_pak_setup_trace_dir(pak);
+  pak->output_dir =
+    yac_pak_config_make_trace_dir(
+      pak->comm, pak->rank, pak->size, pak->trace_verbose);
 
   pak->config_output_path =
     yac_getenv_bool(YAC_PAK_TRACE_CONFIG_ENV, 0, pak->comm) ?
@@ -977,7 +773,7 @@ void yac_pak_delete(struct yac_pak * pak) {
         if (pak->pending_events[i].in_use)
           yac_pak_trace_stop(pak, (int)i);
     }
-    if (yac_getenv_bool("YAC_PAK_TRACE_AUTOFLUSH", 1, pak->comm)) {
+    if (yac_getenv_bool(YAC_PAK_TRACE_AUTOFLUSH_ENV, 1, pak->comm)) {
       /* the collective flush has to be entered by every rank, also by those
        * that recorded nothing */
       if ((pak->trace_write_mode ==

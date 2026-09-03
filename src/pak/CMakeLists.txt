@@ -7,6 +7,7 @@
 add_library(
   yac_pak
   yac_pak.c
+  yac_pak_config.c
   yac_pak_strbuf.c
   yac_pak_timer.c
   yac_pak_instrument.c
