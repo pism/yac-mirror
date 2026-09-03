@@ -102,9 +102,9 @@ void yac_free_comm_buffers(
  *        onto a block partition.
  *
  * The elements of all ranks form one global array, which is their
- * concatenation in the order of the ranks. It is cut into \p num_parts
+ * concatenation in the order of the ranks. It is cut into `num_parts`
  * blocks (see \ref yac_block_partition_start), and the block with the index
- * \c i is received by <tt>part_ranks[i]</tt>. Every one of those ranks
+ * `i` is received by `part_ranks[i]`. Every one of those ranks
  * therefore receives about the same number of elements, no matter how
  * unevenly they are spread over the ranks, while a rank that holds no block
  * receives nothing.
@@ -112,22 +112,22 @@ void yac_free_comm_buffers(
  * The elements of a rank are already ordered by their destination, because
  * the index of the receiving block grows with the global element index. A
  * message is therefore a range of the local elements and needs no packing,
- * hence \p sdispls are plain displacements into the local array. This is
- * unlike \ref yac_generate_alltoallv_args, whose \p sdispls are offset by
+ * hence `sdispls` are plain displacements into the local array. This is
+ * unlike \ref yac_generate_alltoallv_args, whose `sdispls` are offset by
  * one position in order to serve as packing cursors.
  *
  * The number of elements that the local rank receives is the sum of
- * \p recvcounts, which is the size of its block, see
+ * `recvcounts`, which is the size of its block, see
  * \ref yac_block_partition_size.
  *
  * \param[in]  comm         Communicator
  * \param[in]  part_ranks   Rank that receives each of the blocks. The ranks
  *                          have to be distinct, but they need not be sorted.
- * \param[in]  num_parts    Number of entries in \p part_ranks
+ * \param[in]  num_parts    Number of entries in `part_ranks`
  *                          (has to be > 0)
  * \param[in]  part_idx     Index of the block of the local rank, or -1 if
  *                          the local rank holds none
- *                          (has to be >= -1 and < \p num_parts)
+ *                          (has to be >= -1 and < `num_parts`)
  * \param[in]  count        Number of elements of the local rank
  * \param[out] sendcounts   Number of elements sent to every rank
  * \param[out] sdispls      Index of the first element sent to a rank
@@ -136,11 +136,11 @@ void yac_free_comm_buffers(
  * \param[out] global_count Number of elements of all ranks
  *
  * \remark The four argument arrays have to hold one entry per rank of
- *         \p comm. All of them are written completely, so the caller does
+ *         `comm`. All of them are written completely, so the caller does
  *         not have to initialise them.
  * \remark The global array has to be representable, that is the number of
- *         elements of all ranks must not exceed the range of \c size_t.
- * \remark Collective on \p comm.
+ *         elements of all ranks must not exceed the range of `size_t`.
+ * \remark Collective on `comm`.
  */
 void yac_generate_block_redist_args(
   MPI_Comm comm, int const * part_ranks, int num_parts, int part_idx,
@@ -157,12 +157,12 @@ void yac_generate_block_redist_args(
  * \param[in]  comm         Communicator
  * \param[in]  part_ranks   Rank that receives each of the blocks. The ranks
  *                          have to be distinct, but they need not be sorted.
- * \param[in]  num_parts    Number of entries in \p part_ranks
+ * \param[in]  num_parts    Number of entries in `part_ranks`
  *                          (has to be > 0)
  * \param[in]  part_idx     Index of the block of the local rank, or -1 if
  *                          the local rank holds none
  * \param[in]  send_buffer  Elements of the local rank
- *                          (may be NULL if \p count is zero)
+ *                          (may be NULL if `count` is zero)
  * \param[in]  count        Number of elements of the local rank
  * \param[in]  dt           MPI datatype of an element. Its extent is the
  *                          size of an element of the buffers, so a datatype
@@ -173,8 +173,8 @@ void yac_generate_block_redist_args(
  * \param[out] recv_count   Number of received elements
  * \param[out] global_count Number of elements of all ranks
  *
- * \remark Collective on \p comm.
- * \remark \p recv_buffer is set to NULL if nothing was received.
+ * \remark Collective on `comm`.
+ * \remark `recv_buffer` is set to NULL if nothing was received.
  */
 void yac_block_redist(
   MPI_Comm comm, int const * part_ranks, int num_parts, int part_idx,
@@ -186,7 +186,7 @@ void yac_block_redist(
  *
  * This function returns the number of bytes that will be required to pack
  * the given C string using MPI_Pack semantics on the provided communicator.
- * If @p allow_null is non-zero, a NULL @p string is permitted and the
+ * If `allow_null` is non-zero, a NULL `string` is permitted and the
  * returned size accounts for the representation of a NULL string.
  *
  * @param[in] caller     Name of the calling function (used for diagnostics).
@@ -195,7 +195,7 @@ void yac_block_redist(
  * @param[in] comm       MPI communicator whose datatype sizing semantics are
  *                       used.
  * @param[in] allow_null Non-zero if NULL strings are permitted.
- * @return Number of bytes required to pack @p string (may be zero).
+ * @return Number of bytes required to pack `string` (may be zero).
  */
 size_t yac_string_get_pack_size(
   char const * caller, char const * string, MPI_Comm comm, int allow_null);
@@ -203,11 +203,11 @@ size_t yac_string_get_pack_size(
 /**
  * @brief Pack a C string into a provided buffer using MPI_Pack semantics.
  *
- * Packs the given NULL-terminated @p string (or the representation of NULL if
- * @p allow_null is non-zero) into @p buffer starting at *@p position. The
- * @p position is updated to point immediately after the packed data.
+ * Packs the given NULL-terminated `string` (or the representation of NULL if
+ * `allow_null` is non-zero) into `buffer` starting at `*position`. The
+ * `position` is updated to point immediately after the packed data.
  *
- * The function will use @p buffer_size to ensure no overflow is performed;
+ * The function will use `buffer_size` to ensure no overflow is performed;
  * if there is insufficient space, behavior depends on the MPI implementation
  * (typically MPI_Pack will return an error).
  *
@@ -216,7 +216,7 @@ size_t yac_string_get_pack_size(
  * @param[in]     string      NULL-terminated C string to pack, or NULL if
  *                            allowed.
  * @param[out]    buffer      Destination buffer for packed data.
- * @param[in]     buffer_size Size of @p buffer in bytes.
+ * @param[in]     buffer_size Size of `buffer` in bytes.
  * @param[in,out] position    Pointer to current pack position; updated on
  *                            return.
  * @param[in]     comm        MPI communicator used for packing.
@@ -229,19 +229,19 @@ void yac_string_pack(
 /**
  * @brief Unpack a C string from a buffer packed with yac_string_pack.
  *
- * Unpacks a string from @p buffer at *@p position using MPI_Unpack semantics.
+ * Unpacks a string from `buffer` at `*position` using MPI_Unpack semantics.
  * The returned pointer is a newly allocated NULL-terminated C string which the
  * caller is responsible for freeing with free(). If a NULL-string sentinel
- * was packed (when allow_null was used during packing), this function returns
+ * was packed (when `allow_null` was used during packing), this function returns
  * NULL.
  *
  * @param[in]  buffer       Source buffer containing packed data.
- * @param[in]  buffer_size  Size of @p buffer in bytes.
+ * @param[in]  buffer_size  Size of `buffer` in bytes.
  * @param[in,out] position  Pointer to current unpack position; updated on return.
  * @param[in]  comm         MPI communicator used for unpacking.
- * @retval string freshly allocated and NUL-terminated; caller must free
- *         the returned pointer
- * @retval NULL if a NULL sentinel was unpacked.
+ * @retval `string` freshly allocated and NUL-terminated; caller must free
+ *         the returned pointer.
+ * @retval `NULL` if a NULL sentinel was unpacked.
  */
 char * yac_string_unpack(
   void const * buffer, int buffer_size, int * position, MPI_Comm comm);
