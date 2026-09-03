@@ -9,6 +9,9 @@ add_library(
   yac_pak.c
   yac_pak_config.c
   yac_pak_format.c
+  yac_pak_writer_buffered_per_rank.c
+  yac_pak_writer_unbuffered_per_rank.c
+  yac_pak_writer_buffered_per_io_rank.c
   yac_pak_strbuf.c
   yac_pak_timer.c
   yac_pak_instrument.c

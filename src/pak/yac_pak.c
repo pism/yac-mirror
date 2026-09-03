@@ -24,6 +24,7 @@
 #include "yac_pak.h"
 #include "yac_pak_config.h"
 #include "yac_pak_format.h"
+#include "yac_pak_writer.h"
 #include "yac_pak_strbuf.h"
 #include "yac_pak_internal.h"
 #include "yac_assert.h"
@@ -389,6 +390,20 @@ static void release_open_event(struct yac_pak * pak, size_t handle) {
 /* Public API                                                          */
 /* ------------------------------------------------------------------ */
 
+/* The one place that knows all three write modes; everywhere else the
+   writer answers for its own mode. */
+static struct yac_pak_writer * make_writer(struct yac_pak const * pak) {
+  switch (pak->trace_write_mode) {
+    default:
+    case YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK:
+      return yac_pak_writer_buffered_per_rank_new(pak);
+    case YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK:
+      return yac_pak_writer_unbuffered_per_rank_new(pak);
+    case YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK:
+      return yac_pak_writer_buffered_per_io_rank_new(pak);
+  }
+}
+
 struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   YAC_ASSERT(comm != MPI_COMM_NULL, "comm must not be MPI_COMM_NULL");
 
@@ -412,6 +427,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   pak->trace_verbose = 0;
 
   pak->trace_write_mode = YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK;
+  pak->writer           = NULL;
   pak->io_ranks         = NULL;
   pak->num_io_ranks     = 0;
   pak->io_rank_idx      = -1;
@@ -455,6 +471,10 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   // leave one behind
   pak->trace_write_mode = yac_pak_trace_write_mode_from_env(pak->comm);
 
+  /* before the trace directory as well: a writer may abort while setting
+     itself up, and must not touch the filesystem until "open" */
+  pak->writer = make_writer(pak);
+
   // write mode "buffered_per_io_rank" lets only the io ranks write; they
   // are the same for the whole run, so they are determined once here
   if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK) {
@@ -497,6 +517,10 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
     pak->trace_init_wtime = MPI_Wtime();
     pak->trace_init_epoch = (double)ts.tv_sec + ts.tv_nsec * 1e-9;
   }
+
+  /* the trace directory exists and the stride, the sampling flag and the
+     clock references are final, so the writer may take its files now */
+  pak->writer->vtable->open(pak->writer);
 
   /* The unbuffered write mode writes while the run is going, so its files
    * have to exist from the start. The component name is only known once the
@@ -546,6 +570,11 @@ void yac_pak_delete(struct yac_pak * pak) {
       remove(pak->open_file_path);
     }
   }
+
+  /* after the flush, and ahead of the strings a writer reads while it
+     reports what it wrote */
+  pak->writer->vtable->destroy(pak->writer);
+  pak->writer = NULL;
 
   yac_pak_timers_free(pak);
 

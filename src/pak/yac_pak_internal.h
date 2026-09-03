@@ -83,6 +83,8 @@ struct yac_pak {
   int trace_verbose;
 
   yac_pak_trace_write_mode_t trace_write_mode;
+  /** what puts the rows on disk; one implementation per write mode */
+  struct yac_pak_writer * writer;
 
   /* Only used by write mode "buffered_per_io_rank": the ranks that write,
    * determined once at construction (see yac_get_io_ranks), the position of

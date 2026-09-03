@@ -8,6 +8,10 @@ libyac_pak_a_SOURCES = \
     yac_pak_config.h \
     yac_pak_format.c \
     yac_pak_format.h \
+    yac_pak_writer.h \
+    yac_pak_writer_buffered_per_rank.c \
+    yac_pak_writer_unbuffered_per_rank.c \
+    yac_pak_writer_buffered_per_io_rank.c \
     yac_pak_strbuf.c \
     yac_pak_strbuf.h \
     yac_pak_timer.c \
