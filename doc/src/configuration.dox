@@ -95,8 +95,8 @@ module load \
 spack load python@3.10.10%gcc@=11.2.0/uigoary
 \endcode
 
-If you need Python bindings (see `--enable-python-bindings` below), make sure to set up
-your Python virtual environment correctly by following the first steps `#setup venv` \ref pythonbindings "here".
+If you need Python bindings (see `--enable-python-bindings` below), make sure
+to [set up your Python virtual environment](@ref python_setup_venv) correctly.
 
 \remark Newer versions such as `python@3.12.9%gcc@=11.2.0/2dd4cn4` may still trigger linker issues with some dependencies on Levante.
 
@@ -753,12 +753,11 @@ or by defining the respective environment variables before executing `cmake ..`.
 \section cmake_levante Building on HPC System at DKRZ (gcc 11.2.0, OpenMPI 4.1.2)
 
 Load the same toolchain as for the
-\ref building_yac_levante "Autotools build on Levante". `cmake` is already
+[Autotools build on Levante](@ref building_yac_levante). `cmake` is already
 available, no additional module is needed.
 
-If you need Python bindings (see `-DYAC_ENABLE_PYTHON` below), make sure to
-set up your Python virtual environment correctly by following the first steps
-`#setup venv` \ref pythonbindings "here".
+If you need Python bindings (see `-DYAC_ENABLE_PYTHON` below), make sure
+to [set up your Python virtual environment](@ref python_setup_venv) correctly.
 
 Configure build directory
 
