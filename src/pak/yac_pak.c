@@ -49,43 +49,7 @@ static int event_type_is_setup(yac_pak_event_type_t type) {
          (type == YAC_PAK_EVENT_TYPE_FINALIZE);
 }
 
-/**
- * Build the MPI datatype of a completed event.
- *
- * \param[in] comm Communicator
- * \return Committed datatype; the caller has to free it
- */
-static MPI_Datatype get_trace_entry_mpi_datatype(MPI_Comm comm) {
-
-  yac_pak_trace_entry_t dummy = {0};
-  MPI_Datatype entry_dt;
-  enum {NUM_MEMBERS = 6};
-  int const array_of_blocklengths[NUM_MEMBERS] =
-    {2, (int)sizeof(dummy.info.field), (int)sizeof(dummy.info.component),
-     (int)sizeof(dummy.info.grid), (int)sizeof(dummy.info.datetime), 4};
-  MPI_Aint array_of_displacements[NUM_MEMBERS];
-  {
-    MPI_Aint base_addr;
-    void const * const members[NUM_MEMBERS] =
-      {&(dummy.tstart), &(dummy.info.field), &(dummy.info.component),
-       &(dummy.info.grid), &(dummy.info.datetime), &(dummy.info.rank)};
-    yac_mpi_call(MPI_Get_address(&dummy, &base_addr), comm);
-    for (int i = 0; i < NUM_MEMBERS; ++i) {
-      yac_mpi_call(
-        MPI_Get_address(members[i], &array_of_displacements[i]), comm);
-      array_of_displacements[i] -= base_addr;
-    }
-  }
-  const MPI_Datatype array_of_types[NUM_MEMBERS] =
-    {MPI_DOUBLE, MPI_CHAR, MPI_CHAR, MPI_CHAR, MPI_CHAR, MPI_INT};
-  yac_mpi_call(
-    MPI_Type_create_struct(
-      NUM_MEMBERS, array_of_blocklengths, array_of_displacements,
-      array_of_types, &entry_dt), comm);
-  return yac_create_resized(entry_dt, sizeof(dummy), comm);
-}
-
-static char const * get_component_name(struct yac_pak const * pak) {
+char const * yac_pak_get_component_name(struct yac_pak const * pak) {
   return pak->component_name ? pak->component_name : "yac_pak_unknown";
 }
 
@@ -155,27 +119,8 @@ static char * build_output_path_per_rank(
     struct yac_pak const * pak, char const * suffix, int rank) {
   return
     yac_pak_output_path_per_rank(
-      pak->output_dir ? pak->output_dir : ".", get_component_name(pak),
+      pak->output_dir ? pak->output_dir : ".", yac_pak_get_component_name(pak),
       rank, suffix);
-}
-
-static char * build_output_path_io_rank(
-    struct yac_pak const * pak, int io_rank_idx) {
-  return
-    yac_pak_output_path_io_rank(
-      pak->output_dir ? pak->output_dir : ".", io_rank_idx);
-}
-
-static size_t get_finished_event_idx(struct yac_pak * pak) {
-  if (pak->finished_count >= pak->finished_capacity) {
-    size_t const old_cap = pak->finished_capacity;
-    ENSURE_ARRAY_SIZE(pak->finished_events, pak->finished_capacity,
-                      pak->finished_count + 1);
-    memset(
-      pak->finished_events + old_cap, 0,
-      (pak->finished_capacity - old_cap) * sizeof(*pak->finished_events));
-  }
-  return pak->finished_count++;
 }
 
 static size_t get_open_event_idx(struct yac_pak * pak) {
@@ -247,17 +192,6 @@ static void rewrite_open_file(struct yac_pak * pak) {
   YAC_ASSERT_F(
     rc == 0, "could not truncate '%s': %s",
     pak->open_file_path, strerror(errno));
-}
-
-/** Append a finished event and make it visible. */
-static void write_trace_row_unbuffered(
-  struct yac_pak * pak, yac_pak_trace_entry_t const * entry) {
-
-  YAC_ASSERT(
-    pak->trace_file,
-    "no open trace file (only write mode \"unbuffered_per_rank\" has one)");
-  yac_pak_format_write_row(pak->trace_file, entry, 0);
-  fflush(pak->trace_file);
 }
 
 /**
@@ -392,15 +326,16 @@ static void release_open_event(struct yac_pak * pak, size_t handle) {
 
 /* The one place that knows all three write modes; everywhere else the
    writer answers for its own mode. */
-static struct yac_pak_writer * make_writer(struct yac_pak const * pak) {
+static struct yac_pak_writer * make_writer(
+  struct yac_pak const * pak, int capacity) {
   switch (pak->trace_write_mode) {
     default:
     case YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK:
-      return yac_pak_writer_buffered_per_rank_new(pak);
+      return yac_pak_writer_buffered_per_rank_new(pak, capacity);
     case YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK:
-      return yac_pak_writer_unbuffered_per_rank_new(pak);
+      return yac_pak_writer_unbuffered_per_rank_new(pak, capacity);
     case YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK:
-      return yac_pak_writer_buffered_per_io_rank_new(pak);
+      return yac_pak_writer_buffered_per_io_rank_new(pak, capacity);
   }
 }
 
@@ -428,10 +363,6 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   pak->trace_write_mode = YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK;
   pak->writer           = NULL;
-  pak->io_ranks         = NULL;
-  pak->num_io_ranks     = 0;
-  pak->io_rank_idx      = -1;
-  pak->trace_entry_dt   = MPI_DATATYPE_NULL;
   pak->trace_file       = NULL;
   pak->open_file        = NULL;
   pak->trace_file_path  = NULL;
@@ -439,10 +370,6 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   pak->pending_events   = NULL;
   pak->pending_capacity = 0;
-
-  pak->finished_events   = NULL;
-  pak->finished_count    = 0;
-  pak->finished_capacity = 0;
 
   pak->trace_enabled = 1;
   // default 1: YAC_PAK_TRACE=1 records the PUT/GET/AGET events
@@ -473,17 +400,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   /* before the trace directory as well: a writer may abort while setting
      itself up, and must not touch the filesystem until "open" */
-  pak->writer = make_writer(pak);
-
-  // write mode "buffered_per_io_rank" lets only the io ranks write; they
-  // are the same for the whole run, so they are determined once here
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK) {
-    /* the position in the list is the index that addresses this rank during
-     * the redistribution, and hence the index of the file it writes */
-    yac_get_io_ranks(
-      pak->comm, &pak->io_rank_idx, &pak->io_ranks, &pak->num_io_ranks);
-    pak->trace_entry_dt = get_trace_entry_mpi_datatype(pak->comm);
-  }
+  pak->writer = make_writer(pak, capacity);
 
   pak->output_dir =
     yac_pak_config_make_trace_dir(
@@ -496,20 +413,6 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   pak->trace_stride =
     yac_getenv_int(YAC_PAK_TRACE_STRIDE_ENV, 1, 1, pak->comm);
   pak->trace_rank_sampled = compute_rank_sampled(pak);
-
-  /* the unbuffered write mode does not need an event buffer */
-  pak->finished_capacity =
-    (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK)
-      ? 0
-      : (capacity > 0
-           ? (size_t)capacity
-           : (size_t)yac_getenv_int(
-               YAC_PAK_TRACE_CAPACITY_ENV, YAC_PAK_TRACE_CAPACITY_DEFAULT,
-               YAC_PAK_TRACE_CAPACITY_MIN, pak->comm));
-  pak->finished_events =
-    (pak->finished_capacity > 0)
-      ? xcalloc(pak->finished_capacity, sizeof(*pak->finished_events))
-      : NULL;
 
   {
     struct timespec ts;
@@ -546,14 +449,11 @@ void yac_pak_delete(struct yac_pak * pak) {
         if (pak->pending_events[i].in_use)
           yac_pak_trace_stop(pak, (int)i);
     }
-    if (yac_getenv_bool(YAC_PAK_TRACE_AUTOFLUSH_ENV, 1, pak->comm)) {
-      /* the collective flush has to be entered by every rank, also by those
-       * that recorded nothing */
-      if ((pak->trace_write_mode ==
-             YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK) ||
-          (pak->finished_count > 0))
-        yac_pak_flush_trace(pak);
-    }
+    /* unconditional: the collective flush has to be entered by every rank,
+       also by one that recorded nothing, and a writer with nothing to do
+       returns without writing anything */
+    if (yac_getenv_bool(YAC_PAK_TRACE_AUTOFLUSH_ENV, 1, pak->comm))
+      pak->writer->vtable->flush(pak->writer);
 
     if (pak->trace_file) {
       fclose(pak->trace_file);
@@ -561,7 +461,7 @@ void yac_pak_delete(struct yac_pak * pak) {
       if (pak->trace_verbose && (pak->rank == 0))
         fprintf(stderr,
           "[%s] YAC PAK: per-rank traces written to %s/*.csv\n",
-          get_component_name(pak),
+          yac_pak_get_component_name(pak),
           pak->output_dir ? pak->output_dir : ".");
     }
     if (pak->open_file) {
@@ -579,11 +479,6 @@ void yac_pak_delete(struct yac_pak * pak) {
   yac_pak_timers_free(pak);
 
   free(pak->pending_events);
-  free(pak->finished_events);
-  free(pak->io_ranks);
-
-  if (pak->trace_entry_dt != MPI_DATATYPE_NULL)
-    yac_mpi_call(MPI_Type_free(&pak->trace_entry_dt), pak->comm);
 
   free(pak->component_name);
   free(pak->output_dir);
@@ -678,21 +573,10 @@ int yac_pak_trace_record(struct yac_pak * pak,
   if (!pak->trace_enabled || !pak->setup_trace_enabled) return -1;
   set_component_name(pak, component);
 
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) {
-    if (pak->trace_rank_sampled) {
-      yac_pak_trace_entry_t entry = {.tstart = tstart, .tend = tend};
-      set_event_info(
-        &entry.info, pak->rank, field, component, grid, type, -1, NULL, -1);
-      write_trace_row_unbuffered(pak, &entry);
-    }
-  } else {
-    size_t const idx = get_finished_event_idx(pak);
-    set_event_info(
-      &pak->finished_events[idx].info, pak->rank,
-      field, component, grid, type, -1, NULL, -1);
-    pak->finished_events[idx].tstart = tstart;
-    pak->finished_events[idx].tend   = tend;
-  }
+  yac_pak_trace_entry_t entry = {.tstart = tstart, .tend = tend};
+  set_event_info(
+    &entry.info, pak->rank, field, component, grid, type, -1, NULL, -1);
+  pak->writer->vtable->record(pak->writer, &entry);
 
   return 0;
 }
@@ -738,21 +622,11 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
   if (!pak->pending_events[handle].in_use) return -1;
   double const tend = MPI_Wtime();
 
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) {
-    /* DEF_COMP is open across yac_pak_set_component, which may close it */
-    if (pak->trace_file) {
-      yac_pak_trace_entry_t const entry =
-        {.tstart = pak->pending_events[handle].tstart,
-         .tend   = tend,
-         .info   = pak->pending_events[handle].info};
-      write_trace_row_unbuffered(pak, &entry);
-    }
-  } else {
-    size_t const idx = get_finished_event_idx(pak);
-    pak->finished_events[idx].tstart = pak->pending_events[handle].tstart;
-    pak->finished_events[idx].tend   = tend;
-    pak->finished_events[idx].info   = pak->pending_events[handle].info;
-  }
+  yac_pak_trace_entry_t const entry =
+    {.tstart = pak->pending_events[handle].tstart,
+     .tend   = tend,
+     .info   = pak->pending_events[handle].info};
+  pak->writer->vtable->record(pak->writer, &entry);
 
   pak->pending_events[handle].info = (yac_pak_event_info_t){0};
   release_open_event(pak, (size_t)handle);
@@ -777,204 +651,8 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
  * \remark As in the other write modes, a flush replaces the file of an
  *         earlier one; a flush without any event keeps it.
  */
-static void write_io_rank_trace_file(
-  struct yac_pak const * pak, yac_pak_strbuf_t const * rows,
-  yac_pak_trace_entry_t const * events, size_t num_events,
-  double const * rank_refs, double render_dur) {
-
-  char * filepath = build_output_path_io_rank(pak, pak->io_rank_idx);
-
-  FILE * file_out = fopen(filepath, "w");
-  YAC_ASSERT_F(
-    file_out, "could not open '%s': %s", filepath, strerror(errno));
-
-  yac_pak_strbuf_t header = {0};
-  yac_pak_format_header_io_rank(
-    &header, pak, render_dur, rank_refs, events, num_events);
-  fwrite(header.buf, 1, header.len, file_out);
-  if (rows->len > 0) fwrite(rows->buf, 1, rows->len, file_out);
-  fclose(file_out);
-
-  free(header.buf);
-  free(filepath);
-}
-
-/**
- * Redistribute the buffered events onto the io ranks and let those write.
- *
- * \param[in,out] pak YAC PAK object
- *
- * \remark Collective on the communicator of \p pak.
- */
-static void flush_trace_collective(struct yac_pak * pak) {
-
-  /* the "flush" block of trace_metadata.json is the only consumer of the
-   * timings below, so with YAC_PAK_TRACE_FLUSH_TIME=0 the barrier and the
-   * reduction that produce them are pure overhead; the flush itself needs
-   * no synchronisation beyond the exchange
-   * (the setting is read collectively, so this is uniform) */
-  int const measure = pak->trace_flush_time;
-
-  double t_sync = 0.0;
-  if (measure) {
-    // the ranks reach the flush at very different times; keeping that wait
-    // out of the exchange is what makes the reported exchange time
-    // meaningful
-    t_sync = MPI_Wtime();
-    yac_mpi_call(MPI_Barrier(pak->comm), pak->comm);
-  }
-
-  double const t_exchange = MPI_Wtime();
-
-  // a rank that the stride does not select contributes no events
-  size_t const send_count = pak->trace_rank_sampled ? pak->finished_count : 0;
-
-  yac_pak_trace_entry_t * events = NULL;
-  size_t num_events = 0, global_count = 0;
-  yac_block_redist(
-    pak->comm, pak->io_ranks, pak->num_io_ranks, pak->io_rank_idx,
-    pak->finished_events, send_count, pak->trace_entry_dt,
-    (void **)&events, &num_events, &global_count);
-
-  yac_pak_flush_stats_t stats =
-    {.sync          = measure ? (t_exchange - t_sync) : 0.0,
-     .exchange      = MPI_Wtime() - t_exchange,
-     .render        = 0.0,
-     .write         = 0.0,
-     .max_io_events = num_events,
-     .num_events    = global_count};
-
-  // clock reference of every rank, so that the timestamps of a file holding
-  // several ranks can be placed on a common clock
-  // (the event count is the same on all ranks, so this branch is uniform)
-  double * rank_refs = NULL;
-  if (global_count > 0) {
-    double const local_refs[2] =
-      {pak->trace_init_wtime, pak->trace_init_epoch};
-    rank_refs = xmalloc(2 * (size_t)pak->size * sizeof(*rank_refs));
-    yac_mpi_call(
-      MPI_Allgather(
-        local_refs, 2, MPI_DOUBLE, rank_refs, 2, MPI_DOUBLE, pak->comm),
-      pak->comm);
-  }
-
-  // nothing was recorded anywhere: leave the files of an earlier flush alone
-  if ((global_count > 0) && (pak->io_rank_idx >= 0)) {
-
-    double const t_render = MPI_Wtime();
-    yac_pak_strbuf_t rows = {0};
-    for (size_t i = 0; i < num_events; ++i)
-      yac_pak_format_row(&rows, &events[i], 0);
-    stats.render = MPI_Wtime() - t_render;
-
-    double const t_write = MPI_Wtime();
-    write_io_rank_trace_file(
-      pak, &rows, events, num_events, rank_refs, stats.render);
-    stats.write = MPI_Wtime() - t_write;
-
-    free(rows.buf);
-  }
-
-  free(rank_refs);
-  free(events);
-
-  if (pak->trace_verbose && (pak->rank == 0)) {
-    char const * dir = pak->output_dir ? pak->output_dir : ".";
-    if (global_count > 0)
-      fprintf(stderr,
-        "YAC PAK: %zu event(s) written to %s/trace_io*.csv by %d io rank(s)\n",
-        global_count, dir, pak->num_io_ranks);
-    else
-      fprintf(stderr,
-        "YAC PAK: no events recorded, %s/ left unchanged\n", dir);
-  }
-
-  /* nothing was recorded anywhere: the metadata of an earlier flush would
-   * only be replaced by one describing a flush that wrote no file, so it is
-   * left alone just like the trace files themselves
-   * (global_count is the same on all ranks, so skipping the reduction below
-   *  is uniform) */
-  if (global_count == 0) return;
-
-  // report the maximum of every phase, so that the slowest rank is visible
-  if (measure) {
-    double reduce_buffer[5] =
-      {stats.sync, stats.exchange, stats.render, stats.write,
-       (double)stats.max_io_events};
-    if (pak->rank == 0) {
-      yac_mpi_call(
-        MPI_Reduce(
-          MPI_IN_PLACE, reduce_buffer, 5, MPI_DOUBLE, MPI_MAX, 0, pak->comm),
-        pak->comm);
-      stats.sync          = reduce_buffer[0];
-      stats.exchange      = reduce_buffer[1];
-      stats.render        = reduce_buffer[2];
-      stats.write         = reduce_buffer[3];
-      stats.max_io_events = (size_t)reduce_buffer[4];
-    } else {
-      yac_mpi_call(
-        MPI_Reduce(
-          reduce_buffer, NULL, 5, MPI_DOUBLE, MPI_MAX, 0, pak->comm),
-        pak->comm);
-    }
-  }
-
-  if ((pak->rank == 0) && pak->output_dir)
-    yac_pak_format_write_metadata(pak, &stats);
-}
-
 int yac_pak_flush_trace(struct yac_pak * pak) {
   if (!pak) return -1;
-  if (!pak->finished_events && !pak->trace_enabled) return -1;
-
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK) {
-    flush_trace_collective(pak);
-    pak->finished_count = 0;
-    return 0;
-  }
-
-  if (pak->finished_count == 0) return 0;
-
-  {
-    int const is_sampled = pak->trace_rank_sampled;
-    yac_pak_flush_stats_t rank0_stats = {.render = -1.0, .write = -1.0};
-
-    if (is_sampled) {
-      double const t_flush_start = MPI_Wtime();
-      yac_pak_strbuf_t rows = {0};
-      for (size_t i = 0; i < pak->finished_count; ++i)
-        yac_pak_format_row(&rows, &pak->finished_events[i], 0);
-      double const flush_dur = MPI_Wtime() - t_flush_start;
-      if (pak->rank == 0) rank0_stats.render = flush_dur;
-
-      double const t_write_start = MPI_Wtime();
-      char * filepath =
-        build_output_path_per_rank(pak, ".csv", pak->rank);
-      FILE * file_out = fopen(filepath, "w");
-      YAC_ASSERT_F(
-        file_out, "could not open '%s': %s", filepath,  strerror(errno));
-      if (pak->trace_verbose && (pak->rank == 0))
-        fprintf(stderr,
-          "[%s] YAC PAK: Writing per-rank traces to %s/*.csv\n",
-          get_component_name(pak),
-          pak->output_dir ? pak->output_dir : ".");
-
-      yac_pak_strbuf_t header = {0};
-      yac_pak_format_header(&header, pak, flush_dur);
-      fwrite(header.buf, 1, header.len, file_out);
-      if (rows.len > 0) fwrite(rows.buf, 1, rows.len, file_out);
-      fclose(file_out);
-      if (pak->rank == 0) rank0_stats.write = MPI_Wtime() - t_write_start;
-      free(header.buf);
-      free(rows.buf);
-      free(filepath);
-    }
-
-    /* metadata JSON by rank 0 */
-    if (pak->rank == 0 && pak->output_dir)
-      yac_pak_format_write_metadata(pak, &rank0_stats);
-  }
-
-  pak->finished_count = 0;
+  pak->writer->vtable->flush(pak->writer);
   return 0;
 }

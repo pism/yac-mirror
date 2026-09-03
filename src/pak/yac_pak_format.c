@@ -104,6 +104,7 @@ void yac_pak_format_header(
  */
 void yac_pak_format_header_io_rank(
   yac_pak_strbuf_t * str, struct yac_pak const * pak, double flush_dur,
+  int io_rank_idx, int num_io_ranks,
   double const * rank_refs, yac_pak_trace_entry_t const * events,
   size_t num_events) {
 
@@ -115,7 +116,7 @@ void yac_pak_format_header_io_rank(
     "# num_io_ranks=%d\n"
     "# trace_stride=%d\n",
     yac_pak_trace_write_mode_name(pak->trace_write_mode),
-    pak->io_rank_idx, pak->num_io_ranks, pak->trace_stride);
+    io_rank_idx, num_io_ranks, pak->trace_stride);
   if (pak->trace_flush_time && (flush_dur >= 0.0))
     yac_pak_strbuf_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
 
@@ -225,7 +226,7 @@ void yac_pak_format_write_metadata(
       ",\n  \"num_io_ranks\": %d,\n"
       "  \"num_events\": %zu,\n"
       "  \"bytes_per_event\": %zu",
-      pak->num_io_ranks, stats->num_events, sizeof(yac_pak_trace_entry_t));
+      stats->num_io_ranks, stats->num_events, sizeof(yac_pak_trace_entry_t));
     if (pak->trace_flush_time)
       yac_pak_strbuf_appendf(
         &meta,

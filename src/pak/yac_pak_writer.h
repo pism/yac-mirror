@@ -74,20 +74,22 @@ struct yac_pak_writer {
 /**
  * Build the writer of the write mode of \p pak.
  *
- * \param[in] pak YAC PAK object, with its write mode already read
+ * \param[in] pak      YAC PAK object, with its write mode already read
+ * \param[in] capacity  Events to make room for, if the mode buffers any;
+ *                      not positive lets YAC_PAK_TRACE_CAPACITY decide
  * \return The writer; the caller has to destroy it
  *
  * \remark Collective on the communicator of \p pak.
  */
 struct yac_pak_writer * yac_pak_writer_buffered_per_rank_new(
-  struct yac_pak const * pak);
+  struct yac_pak const * pak, int capacity);
 
 /** \copydoc yac_pak_writer_buffered_per_rank_new */
 struct yac_pak_writer * yac_pak_writer_unbuffered_per_rank_new(
-  struct yac_pak const * pak);
+  struct yac_pak const * pak, int capacity);
 
 /** \copydoc yac_pak_writer_buffered_per_rank_new */
 struct yac_pak_writer * yac_pak_writer_buffered_per_io_rank_new(
-  struct yac_pak const * pak);
+  struct yac_pak const * pak, int capacity);
 
 #endif // YAC_PAK_WRITER_H

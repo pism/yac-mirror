@@ -86,15 +86,6 @@ struct yac_pak {
   /** what puts the rows on disk; one implementation per write mode */
   struct yac_pak_writer * writer;
 
-  /* Only used by write mode "buffered_per_io_rank": the ranks that write,
-   * determined once at construction (see yac_get_io_ranks), the position of
-   * the local rank in that list (-1 if it does not write) and the MPI
-   * datatype the events are redistributed with. */
-  int * io_ranks;
-  int num_io_ranks;
-  int io_rank_idx;
-  MPI_Datatype trace_entry_dt;
-
   /* Only used by write mode "unbuffered_per_rank": the trace file, kept open
    * for the whole run, and a companion file holding the events currently in
    * progress. Both are NULL in the two buffered modes. */
@@ -107,10 +98,6 @@ struct yac_pak {
 
   yac_pak_pending_event_t * pending_events;
   size_t pending_capacity;
-
-  yac_pak_trace_entry_t * finished_events;
-  size_t finished_count;
-  size_t finished_capacity;
 
   int trace_enabled;
   int trace_level;
@@ -131,5 +118,13 @@ struct yac_pak {
  * \param[in,out] pak YAC PAK object
  */
 void yac_pak_timers_free(struct yac_pak * pak);
+
+/**
+ * Component the trace files of this rank are named after.
+ *
+ * \param[in] pak YAC PAK object
+ * \return The component name, or a placeholder until one is known
+ */
+char const * yac_pak_get_component_name(struct yac_pak const * pak);
 
 #endif // YAC_PAK_INTERNAL_H

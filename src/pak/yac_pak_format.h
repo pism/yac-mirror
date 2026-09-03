@@ -30,6 +30,8 @@ typedef struct {
   size_t max_io_events;
   //! events of all ranks
   size_t num_events;
+  //! how many ranks wrote them
+  int num_io_ranks;
 } yac_pak_flush_stats_t;
 
 /**
@@ -47,13 +49,17 @@ void yac_pak_format_header(
  *
  * \param[in,out] str        Growing string
  * \param[in]     pak        YAC PAK object
- * \param[in]     flush_dur  Time spent rendering the rows, negative to omit
- * \param[in]     rank_refs  wtime_ref/epoch_ref pair of every rank
- * \param[in]     events     Events of this file, ordered by rank
- * \param[in]     num_events Number of entries in \p events
+ * \param[in]     flush_dur    Time spent rendering the rows, negative to
+ *                             omit it
+ * \param[in]     io_rank_idx  Position of this io rank in the list of them
+ * \param[in]     num_io_ranks Number of io ranks
+ * \param[in]     rank_refs    wtime_ref/epoch_ref pair of every rank
+ * \param[in]     events       Events of this file, ordered by rank
+ * \param[in]     num_events   Number of entries in \p events
  */
 void yac_pak_format_header_io_rank(
   yac_pak_strbuf_t * str, struct yac_pak const * pak, double flush_dur,
+  int io_rank_idx, int num_io_ranks,
   double const * rank_refs, yac_pak_trace_entry_t const * events,
   size_t num_events);
 

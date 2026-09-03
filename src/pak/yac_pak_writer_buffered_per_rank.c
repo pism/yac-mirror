@@ -5,14 +5,28 @@
 /* Write mode "buffered_per_rank": buffer the events until finalisation,
  * then write one file per sampled rank. */
 
+#include <errno.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
 
 #include "yac_pak_writer.h"
+#include "yac_pak_config.h"
+#include "yac_pak_event_buffer.h"
+#include "yac_pak_format.h"
+#include "yac_assert.h"
+#include "yac_mpi_common.h"
 #include "utils_common.h"
+
+struct buffered_writer {
+  struct yac_pak_writer base;
+  yac_pak_event_buffer_t events;
+};
+
 
 /* Buffering happens on every rank; the stride decides at flush time whose
    events reach a file. */
@@ -27,7 +41,8 @@ static void buffered_open(struct yac_pak_writer * writer) {
 
 static void buffered_record(
   struct yac_pak_writer * writer, yac_pak_trace_entry_t const * entry) {
-  (void)writer; (void)entry;
+  yac_pak_event_buffer_add(
+    &((struct buffered_writer *)writer)->events, entry);
 }
 
 static void buffered_pending_changed(struct yac_pak_writer * writer) {
@@ -38,12 +53,67 @@ static void buffered_component_changed(struct yac_pak_writer * writer) {
   (void)writer;
 }
 
+/**
+ * Write one file per sampled rank, replacing the file of an earlier flush.
+ *
+ * \param[in,out] writer This writer
+ *
+ * \remark Local: a rank with nothing buffered writes nothing at all, not
+ *         even the metadata of an empty flush.
+ */
 static void buffered_flush(struct yac_pak_writer * writer) {
-  (void)writer;
+
+  struct buffered_writer * self = (struct buffered_writer *)writer;
+  struct yac_pak const * pak = writer->pak;
+
+  if (self->events.count == 0) return;
+
+  yac_pak_flush_stats_t rank0_stats = {.render = -1.0, .write = -1.0};
+
+  if (pak->trace_rank_sampled) {
+    double const t_flush_start = MPI_Wtime();
+    yac_pak_strbuf_t rows = {0};
+    for (size_t i = 0; i < self->events.count; ++i)
+      yac_pak_format_row(&rows, &self->events.events[i], 0);
+    double const flush_dur = MPI_Wtime() - t_flush_start;
+    if (pak->rank == 0) rank0_stats.render = flush_dur;
+
+    double const t_write_start = MPI_Wtime();
+    char * filepath =
+      yac_pak_output_path_per_rank(
+        pak->output_dir ? pak->output_dir : ".",
+        yac_pak_get_component_name(pak), pak->rank, ".csv");
+    FILE * file_out = fopen(filepath, "w");
+    YAC_ASSERT_F(
+      file_out, "could not open '%s': %s", filepath,  strerror(errno));
+    if (pak->trace_verbose && (pak->rank == 0))
+      fprintf(stderr,
+        "[%s] YAC PAK: Writing per-rank traces to %s/*.csv\n",
+        yac_pak_get_component_name(pak),
+        pak->output_dir ? pak->output_dir : ".");
+
+    yac_pak_strbuf_t header = {0};
+    yac_pak_format_header(&header, pak, flush_dur);
+    fwrite(header.buf, 1, header.len, file_out);
+    if (rows.len > 0) fwrite(rows.buf, 1, rows.len, file_out);
+    fclose(file_out);
+    if (pak->rank == 0) rank0_stats.write = MPI_Wtime() - t_write_start;
+    free(header.buf);
+    free(rows.buf);
+    free(filepath);
+  }
+
+  /* metadata JSON by rank 0 */
+  if ((pak->rank == 0) && pak->output_dir)
+    yac_pak_format_write_metadata(pak, &rank0_stats);
+
+  yac_pak_event_buffer_clear(&self->events);
 }
 
 static void buffered_destroy(struct yac_pak_writer * writer) {
-  free(writer);
+  struct buffered_writer * self = (struct buffered_writer *)writer;
+  yac_pak_event_buffer_free(&self->events);
+  free(self);
 }
 
 static struct yac_pak_writer_vtable const buffered_vtable = {
@@ -57,10 +127,11 @@ static struct yac_pak_writer_vtable const buffered_vtable = {
 };
 
 struct yac_pak_writer * yac_pak_writer_buffered_per_rank_new(
-  struct yac_pak const * pak) {
+  struct yac_pak const * pak, int capacity) {
 
-  struct yac_pak_writer * writer = xmalloc(1 * sizeof(*writer));
-  writer->vtable = &buffered_vtable;
-  writer->pak    = pak;
-  return writer;
+  struct buffered_writer * self = xmalloc(1 * sizeof(*self));
+  self->base.vtable = &buffered_vtable;
+  self->base.pak    = pak;
+  yac_pak_event_buffer_init(&self->events, pak->comm, capacity);
+  return &self->base;
 }
