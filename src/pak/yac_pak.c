@@ -178,7 +178,7 @@ struct yac_pak {
   char * config_output_path;
   int trace_stride;
   int trace_flush_time;
-  int trace_is_writer;
+  int trace_rank_sampled;
   /** Print progress messages to stderr (YAC_PAK_TRACE_VERBOSE) */
   int trace_verbose;
 
@@ -416,8 +416,9 @@ static void set_event_info(
   info->action  = action;
 }
 
-/* within the component once it is known, in the communicator before that */
-static int compute_is_writer(struct yac_pak const * pak) {
+/* Whether the stride selects this rank: within the component once it is
+   known, in the communicator before that */
+static int compute_rank_sampled(struct yac_pak const * pak) {
   int const rank = (pak->comp_rank >= 0) ? pak->comp_rank : pak->rank;
   return (rank % pak->trace_stride) == 0;
 }
@@ -1027,7 +1028,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   pak->output_dir = NULL;
   pak->trace_stride = 1;
   pak->trace_flush_time = 1;
-  pak->trace_is_writer = 0;
+  pak->trace_rank_sampled = 0;
   pak->trace_verbose = 0;
 
   pak->trace_write_mode = YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK;
@@ -1092,7 +1093,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   pak->trace_stride =
     yac_getenv_int(YAC_PAK_TRACE_STRIDE_ENV, 1, 1, pak->comm);
-  pak->trace_is_writer = compute_is_writer(pak);
+  pak->trace_rank_sampled = compute_rank_sampled(pak);
 
   /* the unbuffered write mode does not need an event buffer */
   pak->finished_capacity =
@@ -1120,7 +1121,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
    * first event carries one, so they start out under the placeholder name
    * and are renamed later (see set_component_name). */
   if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
-      pak->trace_is_writer)
+      pak->trace_rank_sampled)
     open_unbuffered_files(pak);
 
   if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
@@ -1204,7 +1205,7 @@ int yac_pak_region_trace_is_enabled(
   // nothing, so instrumenting it would be pointless (matches
   // yac_pak_trace_start_ex)
   if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
-      !pak->trace_is_writer) return 0;
+      !pak->trace_rank_sampled) return 0;
   return (int)level <= pak->trace_level;
 }
 
@@ -1230,26 +1231,26 @@ void yac_pak_set_component(
   pak->comp_rank = comp_rank;
   pak->comp_size = comp_size;
 
-  /* the stride basis changes here, so the writing ranks can change */
-  int const was_writer = pak->trace_is_writer;
-  int const is_writer = compute_is_writer(pak);
-  pak->trace_is_writer = is_writer;
+  /* the stride basis changes here, so the sampled ranks can change */
+  int const was_sampled = pak->trace_rank_sampled;
+  int const is_sampled = compute_rank_sampled(pak);
+  pak->trace_rank_sampled = is_sampled;
 
   /* only the unbuffered mode already has files, under the placeholder name */
   if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) {
-    if (was_writer) {
-      if (is_writer) {
-        // still a writer: rename the files and correct their header
+    if (was_sampled) {
+      if (is_sampled) {
+        // still sampled: rename the files and correct their header
         rename_open_file(pak, &pak->trace_file_path, ".csv");
         rename_open_file(pak, &pak->open_file_path, ".open");
         rewrite_unbuffered_header(pak);
         rewrite_open_file(pak);
       } else {
-        // no longer a writer: discard what was written so far
+        // no longer sampled: discard what was written so far
         discard_unbuffered_files(pak);
       }
-    } else if (is_writer) {
-      // newly a writer: start its files here
+    } else if (is_sampled) {
+      // newly sampled: start its files here
       open_unbuffered_files(pak);
     }
   }
@@ -1271,7 +1272,7 @@ int yac_pak_trace_record(struct yac_pak * pak,
   set_component_name(pak, component);
 
   if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) {
-    if (pak->trace_is_writer) {
+    if (pak->trace_rank_sampled) {
       yac_pak_trace_entry_t entry = {.tstart = tstart, .tend = tend};
       set_event_info(
         &entry.info, pak->rank, field, component, grid, type, -1, NULL, -1);
@@ -1307,7 +1308,7 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   set_component_name(pak, component);
 
   if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
-      !pak->trace_is_writer) return -1;
+      !pak->trace_rank_sampled) return -1;
 
   size_t const event_idx = get_open_event_idx(pak);
   set_event_info(
@@ -1419,7 +1420,7 @@ static void flush_trace_collective(struct yac_pak * pak) {
   double const t_exchange = MPI_Wtime();
 
   // a rank that the stride does not select contributes no events
-  size_t const send_count = pak->trace_is_writer ? pak->finished_count : 0;
+  size_t const send_count = pak->trace_rank_sampled ? pak->finished_count : 0;
 
   yac_pak_trace_entry_t * events = NULL;
   size_t num_events = 0, global_count = 0;
@@ -1528,10 +1529,10 @@ int yac_pak_flush_trace(struct yac_pak * pak) {
   if (pak->finished_count == 0) return 0;
 
   {
-    int const should_write = pak->trace_is_writer;
+    int const is_sampled = pak->trace_rank_sampled;
     yac_pak_flush_stats_t rank0_stats = {.render = -1.0, .write = -1.0};
 
-    if (should_write) {
+    if (is_sampled) {
       double const t_flush_start = MPI_Wtime();
       yac_pak_str_t rows = {0};
       for (size_t i = 0; i < pak->finished_count; ++i)
