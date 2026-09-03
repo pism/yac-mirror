@@ -35,7 +35,9 @@ Copy-paste sections below if needed.
 \subsection develop_core Core Version Develop
 
 - Changes the first output argument of \ref yac_get_io_ranks in the core library
-  from `local_is_io` to `io_rank_idx`.
+  from `local_is_io` to `io_rank_idx`. Also adds the respective Fortran
+  interface.
+  ([merge request 679](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/679))
   - user interface:
     - associated C interfaces:\n
       \ref yac_get_io_ranks

@@ -308,6 +308,12 @@ void yac_get_io_ranks(
   *num_io_ranks_ = (int)num_io_ranks;
 }
 
+void yac_get_io_ranks_f2c(
+  MPI_Fint comm, int * io_rank_idx, int ** io_ranks, int * num_io_ranks) {
+
+  yac_get_io_ranks(MPI_Comm_f2c(comm), io_rank_idx, io_ranks, num_io_ranks);
+}
+
 void yac_nc_open(const char * path, int omode, int * ncidp) {
 
 #ifndef YAC_NETCDF_ENABLED

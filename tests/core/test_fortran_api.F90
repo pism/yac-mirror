@@ -845,6 +845,50 @@ PROGRAM main
 
   CALL test(instr_ctx%destroy_calls == instr_ctx%create_calls)
 
+  ! --- io configuration ---
+  !
+  ! Which ranks do io depends on the environment and on how the processes are
+  ! spread over the nodes, so only the invariants of the interface are
+  ! checked: a non-empty ascending list of valid ranks, counted from zero
+  ! like its C counterpart, and an index that either addresses the local rank
+  ! within that list or reports that the local rank does no io.
+  BLOCK
+    INTEGER, ALLOCATABLE :: io_ranks(:)
+    INTEGER :: io_rank_idx, num_io_ranks, i
+    INTEGER :: comm_rank, comm_size
+    INTEGER :: local_is_io, num_io_ranks_global
+
+    CALL MPI_Comm_rank(MPI_COMM_WORLD, comm_rank, ierror)
+    CALL MPI_Comm_size(MPI_COMM_WORLD, comm_size, ierror)
+
+    CALL yac_get_io_ranks_c(MPI_COMM_WORLD, io_rank_idx, io_ranks)
+
+    num_io_ranks = SIZE(io_ranks)
+    CALL test(num_io_ranks > 0)
+    CALL test(LBOUND(io_ranks, 1) == 0)
+
+    DO i = 0, num_io_ranks - 1
+      CALL test(io_ranks(i) >= 0 .AND. io_ranks(i) < comm_size)
+      IF (i > 0) CALL test(io_ranks(i) > io_ranks(i-1))
+    END DO
+
+    IF (io_rank_idx >= 0) THEN
+      CALL test(io_rank_idx < num_io_ranks)
+      IF (io_rank_idx < num_io_ranks) &
+        CALL test(io_ranks(io_rank_idx) == comm_rank)
+    END IF
+
+    ! the ranks that report a position are exactly the listed ones
+    local_is_io = 0
+    IF (io_rank_idx >= 0) local_is_io = 1
+    CALL MPI_Allreduce( &
+      local_is_io, num_io_ranks_global, 1, MPI_INTEGER, MPI_SUM, &
+      MPI_COMM_WORLD, ierror)
+    CALL test(num_io_ranks_global == num_io_ranks)
+
+    DEALLOCATE(io_ranks)
+  END BLOCK
+
   CALL yac_mpi_cleanup_c()
   CALL yac_mpi_finalize_c()
 

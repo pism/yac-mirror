@@ -1751,6 +1751,72 @@ contains
 
   end function yac_get_core_version_c
 
+  !----------------------------------
+  ! IO configuration query
+  !----------------------------------
+
+  !> Determines the processes that do the file io
+  !!
+  !! The io processes are configured through the environment; by default all
+  !! processes of `comm` do io.
+  !!
+  !! \remark `io_ranks` has the lower bound 0, because `io_rank_idx` counts
+  !!         the positions within it the way the C interface does
+  subroutine yac_get_io_ranks_c(comm, io_rank_idx, io_ranks)
+
+    use, intrinsic :: iso_c_binding, only : c_int, c_ptr, c_f_pointer
+
+    implicit none
+
+    integer, intent(in)  :: comm         !< [IN]  communicator
+    integer, intent(out) :: io_rank_idx  !< [OUT] position of the local rank
+                                         !!       in `io_ranks`, or -1 if the
+                                         !!       local rank does no io
+    integer, allocatable, intent(out) :: io_ranks(:) !< [OUT] ranks that do io,
+                                                     !!       in ascending
+                                                     !!       order
+
+    interface
+      subroutine yac_get_io_ranks_c_( &
+        comm, io_rank_idx, io_ranks, num_io_ranks) &
+        bind ( c, name='yac_get_io_ranks_f2c' )
+
+        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+        import :: YAC_MPI_FINT_KIND
+
+        integer(kind=YAC_MPI_FINT_KIND), value :: comm
+        integer(kind=c_int), intent(out)       :: io_rank_idx
+        ! int *
+        type(c_ptr), intent(out)               :: io_ranks
+        integer(kind=c_int), intent(out)       :: num_io_ranks
+      end subroutine yac_get_io_ranks_c_
+    end interface
+
+    interface
+      subroutine free_c(ptr) bind ( c, name='free' )
+        use, intrinsic :: iso_c_binding, only : c_ptr
+        type(c_ptr), value :: ptr
+      end subroutine free_c
+    end interface
+
+    integer(kind=c_int)          :: io_rank_idx_c, num_io_ranks_c
+    type(c_ptr)                  :: io_ranks_c_ptr
+    integer(kind=c_int), pointer :: io_ranks_c(:)
+
+    call yac_get_io_ranks_c_( &
+      int(comm, YAC_MPI_FINT_KIND), io_rank_idx_c, io_ranks_c_ptr, &
+      num_io_ranks_c)
+
+    call c_f_pointer(io_ranks_c_ptr, io_ranks_c, [int(num_io_ranks_c)])
+
+    io_rank_idx = int(io_rank_idx_c)
+    allocate(io_ranks(0:int(num_io_ranks_c) - 1))
+    io_ranks = int(io_ranks_c)
+
+    call free_c(io_ranks_c_ptr)
+
+  end subroutine yac_get_io_ranks_c
+
   !----------------------------------------
   ! Instrumentation region name query
   !----------------------------------------
