@@ -29,7 +29,8 @@
  * 3. trace_metadata.json reports the collective write mode and its timings.
  * 4. A trace without any event writes no file and does not deadlock.
  * 5. YAC_PAK_TRACE_STRIDE: only the selected ranks contribute.
- * 6. A second flush without new events keeps the file of the first one.
+ * 6. A second flush without new events keeps the file and the metadata
+ *    of the first one.
  */
 
 #define NUM_RANKS (4)
@@ -295,6 +296,20 @@ static void utest_collective_repeated_flush(int rank) {
       PUT_ERR_F(
         "  FAIL: collective: %d of %d row(s) survived the second flush",
         n, 2 * NUM_RANKS);
+
+    /* the metadata has to describe the flush that wrote the file, not the
+       empty one that followed it */
+    char const * path = "collective_reflush_traces/trace_metadata.json";
+    char key[64];
+    snprintf(key, sizeof(key), "\"num_events\": %d", 2 * NUM_RANKS);
+    if (!yac_file_contains(path, key))
+      PUT_ERR_F(
+        "  FAIL: collective: the second flush overwrote %s", key);
+    snprintf(
+      key, sizeof(key), "\"max_events_per_io_rank\": %d", 2 * NUM_RANKS);
+    if (!yac_file_contains(path, key))
+      PUT_ERR_F(
+        "  FAIL: collective: the second flush overwrote %s", key);
   }
 
   utest_cleanup(dir, rank);

@@ -1415,6 +1415,13 @@ static void flush_trace_collective(struct yac_pak * pak) {
       global_count, pak->output_dir ? pak->output_dir : ".",
       pak->num_io_ranks);
 
+  /* nothing was recorded anywhere: the metadata of an earlier flush would
+   * only be replaced by one describing a flush that wrote no file, so it is
+   * left alone just like the trace files themselves
+   * (global_count is the same on all ranks, so skipping the reduction below
+   *  is uniform) */
+  if (global_count == 0) return;
+
   // report the maximum of every phase, so that the slowest rank is visible
   double reduce_buffer[5] =
     {stats.sync, stats.exchange, stats.render, stats.write,
