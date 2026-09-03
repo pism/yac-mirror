@@ -113,16 +113,6 @@ static int compute_rank_sampled(struct yac_pak const * pak) {
   return (rank % pak->trace_stride) == 0;
 }
 
-/* the trace directory and the component name are what a path is built
-   from; both are only known to yac_pak.c, so it holds the adapters */
-static char * build_output_path_per_rank(
-    struct yac_pak const * pak, char const * suffix, int rank) {
-  return
-    yac_pak_output_path_per_rank(
-      pak->output_dir ? pak->output_dir : ".", yac_pak_get_component_name(pak),
-      rank, suffix);
-}
-
 static size_t get_open_event_idx(struct yac_pak * pak) {
   size_t open_event_idx = SIZE_MAX;
 
@@ -155,66 +145,6 @@ static size_t get_open_event_idx(struct yac_pak * pak) {
 /* ------------------------------------------------------------------ */
 
 /**
- * Rewrite the companion/debug file listing the events in progress.
- *
- * The file is rewritten from scratch on every event start and end, so it
- * always shows what this rank is doing right now. If the run hangs, its
- * contents are the operations it is stuck in, a clean shutdown removes it.
- */
-static void rewrite_open_file(struct yac_pak * pak) {
-
-  YAC_ASSERT(
-    pak->open_file,
-    "no .open file (only write mode \"unbuffered_per_rank\" has one)");
-
-  yac_pak_strbuf_t content = {0};
-  yac_pak_format_header(&content, pak, -1.0);
-  for (size_t i = 0; i < pak->pending_capacity; ++i) {
-    if (!pak->pending_events[i].in_use) continue;
-    yac_pak_trace_entry_t const entry =
-      {.tstart = pak->pending_events[i].tstart,
-       .tend   = 0.0,
-       .info   = pak->pending_events[i].info};
-    yac_pak_format_row(&content, &entry, 1);
-  }
-
-  rewind(pak->open_file);
-  fwrite(content.buf, 1, content.len, pak->open_file);
-  free(content.buf);
-  fflush(pak->open_file);
-
-  /* Stale rows here would look like a rank being stuck in an event */
-  long const len = ftell(pak->open_file);
-  YAC_ASSERT_F(
-    len >= 0, "could not determine the size of '%s': %s",
-    pak->open_file_path, strerror(errno));
-  int const rc = ftruncate(fileno(pak->open_file), (off_t)len);
-  YAC_ASSERT_F(
-    rc == 0, "could not truncate '%s': %s",
-    pak->open_file_path, strerror(errno));
-}
-
-/**
- * Rename an open file to the current component name. The descriptor keeps
- * pointing at the same file.
- *
- * \param[in]     pak    YAC PAK object
- * \param[in,out] path   Path of the file, updated to the new name
- * \param[in]     suffix File name suffix, e.g. ".csv"
- */
-static void rename_open_file(
-  struct yac_pak const * pak, char ** path, char const * suffix) {
-
-  char * new_path = build_output_path_per_rank(pak, suffix, pak->rank);
-
-  YAC_ASSERT_F(
-    rename(*path, new_path) == 0, "could not rename '%s' to '%s': %s",
-    *path, new_path, strerror(errno));
-  free(*path);
-  *path = new_path;
-}
-
-/**
  * Take the component name from the first event that carries one.
  *
  * Later events may name a different component (a rank can serve several);
@@ -235,85 +165,9 @@ static void set_component_name(
 
   pak->component_name = xstrdup(component);
 
-  /* only write mode "unbuffered_per_rank" has files open here and only
-   * those still carry the placeholder name */
-  if (!pak->trace_file) return;
-
-  rename_open_file(pak, &pak->trace_file_path, ".csv");
-  rename_open_file(pak, &pak->open_file_path, ".open");
-}
-
-static void open_unbuffered_files(struct yac_pak * pak) {
-
-  pak->trace_file_path = build_output_path_per_rank(pak, ".csv", pak->rank);
-  /* "w+": rewrite_unbuffered_header reads the rows back */
-  pak->trace_file = fopen(pak->trace_file_path, "w+");
-  YAC_ASSERT_F(
-    pak->trace_file, "could not open '%s': %s",
-    pak->trace_file_path, strerror(errno));
-  yac_pak_strbuf_t header = {0};
-  yac_pak_format_header(&header, pak, -1.0);
-  fwrite(header.buf, 1, header.len, pak->trace_file);
-  pak->trace_file_header_len = header.len;
-  free(header.buf);
-  fflush(pak->trace_file);
-
-  pak->open_file_path = build_output_path_per_rank(pak, ".open", pak->rank);
-  pak->open_file = fopen(pak->open_file_path, "w");
-  YAC_ASSERT_F(
-    pak->open_file, "could not open '%s': %s",
-    pak->open_file_path, strerror(errno));
-  rewrite_open_file(pak);
-}
-
-/* The header was written before the component was known, so it reports the
-   communicator stride and no component. The rows written since are kept. */
-static void rewrite_unbuffered_header(struct yac_pak * pak) {
-
-  YAC_ASSERT(pak->trace_file, "no open trace file");
-
-  long const end = (fflush(pak->trace_file), ftell(pak->trace_file));
-  YAC_ASSERT_F(
-    end >= 0, "could not determine the size of '%s': %s",
-    pak->trace_file_path, strerror(errno));
-
-  size_t const rows_len = (size_t)end - pak->trace_file_header_len;
-  char * rows = NULL;
-  if (rows_len > 0) {
-    rows = xmalloc(rows_len);
-    YAC_ASSERT_F(
-      fseek(pak->trace_file, (long)pak->trace_file_header_len, SEEK_SET) == 0,
-      "could not seek in '%s': %s", pak->trace_file_path, strerror(errno));
-    YAC_ASSERT_F(
-      fread(rows, 1, rows_len, pak->trace_file) == rows_len,
-      "could not read back '%s': %s", pak->trace_file_path, strerror(errno));
-  }
-
-  yac_pak_strbuf_t header = {0};
-  yac_pak_format_header(&header, pak, -1.0);
-  rewind(pak->trace_file);
-  fwrite(header.buf, 1, header.len, pak->trace_file);
-  if (rows_len > 0) fwrite(rows, 1, rows_len, pak->trace_file);
-  pak->trace_file_header_len = header.len;
-  free(header.buf);
-  free(rows);
-  fflush(pak->trace_file);
-
-  YAC_ASSERT_F(
-    ftruncate(
-      fileno(pak->trace_file), (off_t)(pak->trace_file_header_len + rows_len))
-      == 0,
-    "could not truncate '%s': %s", pak->trace_file_path, strerror(errno));
-}
-
-static void discard_unbuffered_files(struct yac_pak * pak) {
-
-  if (pak->trace_file) { fclose(pak->trace_file); pak->trace_file = NULL; }
-  if (pak->open_file) { fclose(pak->open_file); pak->open_file = NULL; }
-  if (pak->trace_file_path) remove(pak->trace_file_path);
-  if (pak->open_file_path) remove(pak->open_file_path);
-  free(pak->trace_file_path); pak->trace_file_path = NULL;
-  free(pak->open_file_path); pak->open_file_path = NULL;
+  /* the files of a write mode that already has some still carry the
+   * placeholder name */
+  pak->writer->vtable->component_changed(pak->writer);
 }
 
 static void release_open_event(struct yac_pak * pak, size_t handle) {
@@ -363,10 +217,6 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   pak->trace_write_mode = YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK;
   pak->writer           = NULL;
-  pak->trace_file       = NULL;
-  pak->open_file        = NULL;
-  pak->trace_file_path  = NULL;
-  pak->open_file_path   = NULL;
 
   pak->pending_events   = NULL;
   pak->pending_capacity = 0;
@@ -425,18 +275,6 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
      clock references are final, so the writer may take its files now */
   pak->writer->vtable->open(pak->writer);
 
-  /* The unbuffered write mode writes while the run is going, so its files
-   * have to exist from the start. The component name is only known once the
-   * first event carries one, so they start out under the placeholder name
-   * and are renamed later (see set_component_name). */
-  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
-      pak->trace_rank_sampled)
-    open_unbuffered_files(pak);
-
-  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
-      (pak->rank == 0))
-    yac_pak_format_write_metadata(pak, NULL);
-
   return pak;
 }
 
@@ -455,20 +293,6 @@ void yac_pak_delete(struct yac_pak * pak) {
     if (yac_getenv_bool(YAC_PAK_TRACE_AUTOFLUSH_ENV, 1, pak->comm))
       pak->writer->vtable->flush(pak->writer);
 
-    if (pak->trace_file) {
-      fclose(pak->trace_file);
-      pak->trace_file = NULL;
-      if (pak->trace_verbose && (pak->rank == 0))
-        fprintf(stderr,
-          "[%s] YAC PAK: per-rank traces written to %s/*.csv\n",
-          yac_pak_get_component_name(pak),
-          pak->output_dir ? pak->output_dir : ".");
-    }
-    if (pak->open_file) {
-      fclose(pak->open_file);
-      pak->open_file = NULL;
-      remove(pak->open_file_path);
-    }
   }
 
   /* after the flush, and ahead of the strings a writer reads while it
@@ -483,8 +307,6 @@ void yac_pak_delete(struct yac_pak * pak) {
   free(pak->component_name);
   free(pak->output_dir);
   free(pak->config_output_path);
-  free(pak->trace_file_path);
-  free(pak->open_file_path);
   free(pak);
 }
 
@@ -534,28 +356,9 @@ void yac_pak_set_component(
   pak->comp_size = comp_size;
 
   /* the stride basis changes here, so the sampled ranks can change */
-  int const was_sampled = pak->trace_rank_sampled;
-  int const is_sampled = compute_rank_sampled(pak);
-  pak->trace_rank_sampled = is_sampled;
+  pak->trace_rank_sampled = compute_rank_sampled(pak);
 
-  /* only the unbuffered mode already has files, under the placeholder name */
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) {
-    if (was_sampled) {
-      if (is_sampled) {
-        // still sampled: rename the files and correct their header
-        rename_open_file(pak, &pak->trace_file_path, ".csv");
-        rename_open_file(pak, &pak->open_file_path, ".open");
-        rewrite_unbuffered_header(pak);
-        rewrite_open_file(pak);
-      } else {
-        // no longer sampled: discard what was written so far
-        discard_unbuffered_files(pak);
-      }
-    } else if (is_sampled) {
-      // newly sampled: start its files here
-      open_unbuffered_files(pak);
-    }
-  }
+  pak->writer->vtable->component_changed(pak->writer);
 }
 
 int yac_pak_trace_start_setup(struct yac_pak * pak,
@@ -609,8 +412,7 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   pak->pending_events[event_idx].tstart = MPI_Wtime();
   pak->pending_events[event_idx].in_use = 1;
 
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK)
-    rewrite_open_file(pak);
+  pak->writer->vtable->pending_changed(pak->writer);
 
   return (int)event_idx;
 }
@@ -631,9 +433,7 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
   pak->pending_events[handle].info = (yac_pak_event_info_t){0};
   release_open_event(pak, (size_t)handle);
 
-  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
-      pak->open_file)
-    rewrite_open_file(pak);
+  pak->writer->vtable->pending_changed(pak->writer);
 
   return 0;
 }

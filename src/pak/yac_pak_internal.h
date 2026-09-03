@@ -86,16 +86,6 @@ struct yac_pak {
   /** what puts the rows on disk; one implementation per write mode */
   struct yac_pak_writer * writer;
 
-  /* Only used by write mode "unbuffered_per_rank": the trace file, kept open
-   * for the whole run, and a companion file holding the events currently in
-   * progress. Both are NULL in the two buffered modes. */
-  FILE * trace_file;
-  FILE * open_file;
-  char * trace_file_path;
-  char * open_file_path;
-  /** so that rewrite_unbuffered_header can find the rows behind it */
-  size_t trace_file_header_len;
-
   yac_pak_pending_event_t * pending_events;
   size_t pending_capacity;
 
