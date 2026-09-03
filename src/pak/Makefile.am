@@ -3,6 +3,8 @@ lib_LIBRARIES = libyac_pak.a
 libyac_pak_a_SOURCES = \
     yac_pak.c \
     yac_pak.h \
+    yac_pak_strbuf.c \
+    yac_pak_strbuf.h \
     yac_pak_instrument.c \
     yac_pak_instrument.h
 
