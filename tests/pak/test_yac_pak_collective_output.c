@@ -148,11 +148,11 @@ static void utest_collective_basic(int rank) {
     if (utest_count_rank_meta("collective_basic_traces/trace_io0.csv") !=
         NUM_RANKS)
       PUT_ERR("  FAIL: collective: missing rank_meta line(s)");
-    if (!yac_file_contains(
+    if (!utest_file_contains(
           "collective_basic_traces/trace_io0.csv",
           "# write_mode=buffered_per_io_rank"))
       PUT_ERR("  FAIL: collective: write mode missing from the header");
-    if (!yac_file_contains(
+    if (!utest_file_contains(
           "collective_basic_traces/trace_io0.csv", "# num_io_ranks=1"))
       PUT_ERR("  FAIL: collective: number of io ranks missing");
     if (yac_file_exists("collective_basic_traces/tcomp_r0.csv"))
@@ -225,7 +225,7 @@ static void utest_collective_metadata(int rank) {
       "\"exchange_max_s\"", "\"render_max_s\"", "\"write_max_s\"",
       "\"max_events_per_io_rank\""};
     for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i)
-      if (!yac_file_contains(path, keys[i]))
+      if (!utest_file_contains(path, keys[i]))
         PUT_ERR_F("  FAIL: collective: %s missing from the metadata", keys[i]);
   }
 
@@ -310,12 +310,12 @@ static void utest_collective_repeated_flush(int rank) {
     char const * path = "collective_reflush_traces/trace_metadata.json";
     char key[64];
     snprintf(key, sizeof(key), "\"num_events\": %d", 2 * NUM_RANKS);
-    if (!yac_file_contains(path, key))
+    if (!utest_file_contains(path, key))
       PUT_ERR_F(
         "  FAIL: collective: the second flush overwrote %s", key);
     snprintf(
       key, sizeof(key), "\"max_events_per_io_rank\": %d", 2 * NUM_RANKS);
-    if (!yac_file_contains(path, key))
+    if (!utest_file_contains(path, key))
       PUT_ERR_F(
         "  FAIL: collective: the second flush overwrote %s", key);
   }
@@ -345,15 +345,15 @@ static void utest_collective_no_flush_time(int rank) {
       PUT_ERR_F(
         "  FAIL: collective: %d of %d row(s) written without flush timing",
         n, 2 * NUM_RANKS);
-    if (yac_file_contains(
+    if (utest_file_contains(
           "collective_notime_traces/trace_io0.csv", "# flush_duration_s"))
       PUT_ERR("  FAIL: collective: flush duration in the header");
 
     char const * path = "collective_notime_traces/trace_metadata.json";
     /* the sizes do not come from the reduction and are still reported */
-    if (!yac_file_contains(path, "\"num_events\": 8"))
+    if (!utest_file_contains(path, "\"num_events\": 8"))
       PUT_ERR("  FAIL: collective: num_events missing from the metadata");
-    if (yac_file_contains(path, "\"flush\""))
+    if (utest_file_contains(path, "\"flush\""))
       PUT_ERR("  FAIL: collective: flush block in the metadata");
   }
 
@@ -470,18 +470,11 @@ static void utest_collective_alias(int rank) {
   if (rank == 0) {
     char const * csv = "collective_alias_traces/trace_io0.csv";
     /* one file holding every rank instead of one file per rank is what the
-     * mode is, so it shows that the alias selected this one and not another.
-     * Its absence is reported before anything reads it, because the readers
-     * abort on a file that is not there and would take the cleanup with
-     * them. */
-    if (!yac_file_exists(csv)) {
-      PUT_ERR("  FAIL: alias: no io rank file written");
-    } else {
-      if (utest_count_rank_meta(csv) != NUM_RANKS)
-        PUT_ERR("  FAIL: alias: io rank file does not hold every rank");
-      if (!yac_file_contains(csv, "# write_mode=buffered_per_io_rank"))
-        PUT_ERR("  FAIL: alias: trace not labelled with the current name");
-    }
+     * mode is, so it shows that the alias selected this one and not another */
+    if (utest_count_rank_meta(csv) != NUM_RANKS)
+      PUT_ERR("  FAIL: alias: no io rank file holding every rank");
+    if (!utest_file_contains(csv, "# write_mode=buffered_per_io_rank"))
+      PUT_ERR("  FAIL: alias: trace not labelled with the current name");
   }
 
   utest_cleanup(dir, rank);

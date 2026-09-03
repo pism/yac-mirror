@@ -422,12 +422,17 @@ static void utest_config_output(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (rank == 0) {
-    if (!yac_file_exists("mci_config_traces/coupling_config.yaml"))
+    char const *config = "mci_config_traces/coupling_config.yaml";
+    if (!yac_file_exists(config)) {
       PUT_ERR("  FAIL: coupling_config.yaml not written");
-    if (!yac_file_contains("mci_config_traces/coupling_config.yaml", "heat_flux"))
-      PUT_ERR("  FAIL: coupling_config.yaml missing field name 'heat_flux'");
-    if (!yac_file_contains("mci_config_traces/coupling_config.yaml", "atm"))
-      PUT_ERR("  FAIL: coupling_config.yaml missing component 'atm'");
+    } else {
+      /* reading a file that is not there aborts, so this only runs once its
+         existence is established */
+      if (!yac_file_contains(config, "heat_flux"))
+        PUT_ERR("  FAIL: coupling_config.yaml missing field name 'heat_flux'");
+      if (!yac_file_contains(config, "atm"))
+        PUT_ERR("  FAIL: coupling_config.yaml missing component 'atm'");
+    }
     yac_remove_directory("mci_config_traces");
   }
 

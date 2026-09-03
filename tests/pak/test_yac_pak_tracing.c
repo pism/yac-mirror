@@ -744,10 +744,10 @@ static void utest_verbose(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (rank == 0) {
-    if (yac_file_contains(
+    if (utest_file_contains(
           "tracing_verbose_stderr.txt", "YAC PAK trace: writing to") != 1)
       PUT_ERR("  FAIL: verbose: trace directory message missing");
-    if (yac_file_contains(
+    if (utest_file_contains(
           "tracing_verbose_stderr.txt", "Writing per-rank traces") != 1)
       PUT_ERR("  FAIL: verbose: flush message missing");
     /* the trace itself is unaffected by the flag */
@@ -791,7 +791,7 @@ static void utest_verbose(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (rank == 0) {
-    if (yac_file_contains(
+    if (utest_file_contains(
           "tracing_verbose_unbuffered_stderr.txt",
           "per-rank traces written") != 1)
       PUT_ERR("  FAIL: verbose: closing message missing in unbuffered mode");

@@ -7,5 +7,6 @@
 
 void utest_clear_trace_env(void);
 int utest_count_data_lines(char const *path);
+int utest_file_contains(char const *path, char const *needle);
 
 #endif /* TEST_YAC_PAK_COMMON_H */
