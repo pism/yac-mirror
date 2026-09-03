@@ -17,7 +17,8 @@
 /** \file test_yac_pak_collective_output.c
  *  \test
  * Tests for the collective trace output of YAC PAK
- * (YAC_PAK_TRACE_WRITE_MODE=collective). Must be run with 4 MPI ranks.
+ * (YAC_PAK_TRACE_WRITE_MODE=buffered_per_io_rank). Must be run with 4 MPI
+ * ranks.
  *
  * The redistribution that the write mode is built on is tested in
  * test_block_redist.c, hence the tests below start at the trace files.
@@ -36,6 +37,7 @@
  *    hold nothing but their header.
  * 9. YAC_PAK_TRACE_AUTOFLUSH=0: yac_pak_delete writes nothing and does not
  *    hang, an explicit flush still writes.
+ * 10. The name "collective" of YAC PAK 0.2.0 still selects the mode.
  */
 
 #define NUM_RANKS (4)
@@ -117,7 +119,7 @@ static void utest_cleanup(char const * dir, int rank) {
 static void utest_collective_basic(int rank) {
   char const * dir = "collective_basic_traces";
   setenv("YAC_PAK_TRACE", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
   setenv("YAC_PAK_TRACE_DIR", dir, 1);
   utest_set_io_ranks("0");
 
@@ -147,7 +149,8 @@ static void utest_collective_basic(int rank) {
         NUM_RANKS)
       PUT_ERR("  FAIL: collective: missing rank_meta line(s)");
     if (!yac_file_contains(
-          "collective_basic_traces/trace_io0.csv", "# write_mode=collective"))
+          "collective_basic_traces/trace_io0.csv",
+          "# write_mode=buffered_per_io_rank"))
       PUT_ERR("  FAIL: collective: write mode missing from the header");
     if (!yac_file_contains(
           "collective_basic_traces/trace_io0.csv", "# num_io_ranks=1"))
@@ -163,7 +166,7 @@ static void utest_collective_basic(int rank) {
 static void utest_collective_multi_io(int rank) {
   char const * dir = "collective_multi_traces";
   setenv("YAC_PAK_TRACE", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
   setenv("YAC_PAK_TRACE_DIR", dir, 1);
   utest_set_io_ranks("1,3");
 
@@ -205,7 +208,7 @@ static void utest_collective_multi_io(int rank) {
 static void utest_collective_metadata(int rank) {
   char const * dir = "collective_meta_traces";
   setenv("YAC_PAK_TRACE", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
   setenv("YAC_PAK_TRACE_DIR", dir, 1);
   utest_set_io_ranks("0,2");
 
@@ -217,7 +220,7 @@ static void utest_collective_metadata(int rank) {
   if (rank == 0) {
     char const * path = "collective_meta_traces/trace_metadata.json";
     char const * keys[] = {
-      "\"write_mode\": \"collective\"", "\"num_io_ranks\": 2",
+      "\"write_mode\": \"buffered_per_io_rank\"", "\"num_io_ranks\": 2",
       "\"num_events\": 8", "\"bytes_per_event\"", "\"sync_max_s\"",
       "\"exchange_max_s\"", "\"render_max_s\"", "\"write_max_s\"",
       "\"max_events_per_io_rank\""};
@@ -233,7 +236,7 @@ static void utest_collective_metadata(int rank) {
 static void utest_collective_empty(int rank) {
   char const * dir = "collective_empty_traces";
   setenv("YAC_PAK_TRACE", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
   setenv("YAC_PAK_TRACE_DIR", dir, 1);
   utest_set_io_ranks("0");
 
@@ -251,7 +254,7 @@ static void utest_collective_empty(int rank) {
 static void utest_collective_stride(int rank) {
   char const * dir = "collective_stride_traces";
   setenv("YAC_PAK_TRACE", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
   setenv("YAC_PAK_TRACE_STRIDE", "2", 1);
   setenv("YAC_PAK_TRACE_DIR", dir, 1);
   utest_set_io_ranks("0");
@@ -282,7 +285,7 @@ static void utest_collective_stride(int rank) {
 static void utest_collective_repeated_flush(int rank) {
   char const * dir = "collective_reflush_traces";
   setenv("YAC_PAK_TRACE", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
   setenv("YAC_PAK_TRACE_DIR", dir, 1);
   utest_set_io_ranks("0");
 
@@ -324,7 +327,7 @@ static void utest_collective_repeated_flush(int rank) {
 static void utest_collective_no_flush_time(int rank) {
   char const * dir = "collective_notime_traces";
   setenv("YAC_PAK_TRACE", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
   setenv("YAC_PAK_TRACE_FLUSH_TIME", "0", 1);
   setenv("YAC_PAK_TRACE_DIR", dir, 1);
   utest_set_io_ranks("0");
@@ -361,7 +364,7 @@ static void utest_collective_no_flush_time(int rank) {
 static void utest_collective_empty_slices(int rank) {
   char const * dir = "collective_slices_traces";
   setenv("YAC_PAK_TRACE", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
   setenv("YAC_PAK_TRACE_DIR", dir, 1);
   utest_set_io_ranks("0,1,2,3");
 
@@ -402,7 +405,7 @@ static void utest_collective_no_autoflush(int rank) {
   char const * dir_auto = "collective_noflush_traces";
   char const * dir_explicit = "collective_reflush2_traces";
   setenv("YAC_PAK_TRACE", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
   setenv("YAC_PAK_TRACE_AUTOFLUSH", "0", 1);
   setenv("YAC_PAK_TRACE_DIR", dir_auto, 1);
   utest_set_io_ranks("0");
@@ -450,6 +453,40 @@ static void utest_collective_no_autoflush(int rank) {
 }
 
 
+/* Test 10: "collective", the name this mode was introduced under, still
+             selects it, and the trace carries the current name */
+static void utest_collective_alias(int rank) {
+  char const * dir = "collective_alias_traces";
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "collective", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  utest_set_io_ranks("0");
+
+  struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  utest_record_events(pak, 1);
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    char const * csv = "collective_alias_traces/trace_io0.csv";
+    /* one file holding every rank instead of one file per rank is what the
+     * mode is, so it shows that the alias selected this one and not another.
+     * Its absence is reported before anything reads it, because the readers
+     * abort on a file that is not there and would take the cleanup with
+     * them. */
+    if (!yac_file_exists(csv)) {
+      PUT_ERR("  FAIL: alias: no io rank file written");
+    } else {
+      if (utest_count_rank_meta(csv) != NUM_RANKS)
+        PUT_ERR("  FAIL: alias: io rank file does not hold every rank");
+      if (!yac_file_contains(csv, "# write_mode=buffered_per_io_rank"))
+        PUT_ERR("  FAIL: alias: trace not labelled with the current name");
+    }
+  }
+
+  utest_cleanup(dir, rank);
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -475,6 +512,7 @@ int main(void) {
   utest_collective_no_flush_time(rank);
   utest_collective_empty_slices(rank);
   utest_collective_no_autoflush(rank);
+  utest_collective_alias(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

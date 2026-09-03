@@ -32,10 +32,12 @@
  * 8. Level-2 tracing: a REGION event nested inside a level-1 PUT event.
  * 9. Level gating (level 1 and level 2 events)
  * 10. Level 0 (coupling off): setup events still recorded, coupling discarded.
- * 11. YAC_PAK_TRACE_WRITE_MODE=instant
- * 12. Write mode instant via yac_pak_trace_record.
+ * 11. YAC_PAK_TRACE_WRITE_MODE=unbuffered_per_rank
+ * 12. Write mode unbuffered_per_rank via yac_pak_trace_record.
  * 13. YAC_PAK_TRACE_VERBOSE=1 prints progress messages to stderr.
- * 14. YAC_PAK_TRACE_WRITE_MODE=instant with YAC_PAK_TRACE_STRIDE.
+ * 14. YAC_PAK_TRACE_WRITE_MODE=unbuffered_per_rank with
+ *     YAC_PAK_TRACE_STRIDE.
+ * 15. The mode names of YAC PAK 0.2.0 still select the same modes.
  */
 
 static int utest_check_csv_rank_column(char const *path, int expected_rank) {
@@ -390,7 +392,8 @@ static void utest_flush_time_off(int rank) {
       PUT_ERR("  FAIL: flush_time=0 but flush_duration_s= found in header");
     if (utest_file_has_line_prefix(path, "# yac_pak_version=") != 1)
       PUT_ERR("  FAIL: yac_pak_version= header missing");
-    if (utest_file_has_line_prefix(path, "# write_mode=at_finalize") != 1)
+    if (utest_file_has_line_prefix(
+          path, "# write_mode=buffered_per_rank") != 1)
       PUT_ERR("  FAIL: write_mode= header missing");
     if (utest_file_has_line_prefix(path, "# wtime_ref=") != 1)
       PUT_ERR("  FAIL: wtime_ref= header missing");
@@ -581,13 +584,13 @@ static void utest_level0_coupling_off(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
-/* Test 11: YAC_PAK_TRACE_WRITE_MODE=instant, keep a
+/* Test 11: YAC_PAK_TRACE_WRITE_MODE=unbuffered_per_rank, keep a
  *          .open file with the events in progress */
-static void utest_write_mode_instant(int rank) {
+static void utest_write_mode_unbuffered(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "instant", 1);
-  setenv("YAC_PAK_TRACE_DIR", "tracing_instant_traces", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "unbuffered_per_rank", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_unbuffered_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
 
@@ -596,13 +599,13 @@ static void utest_write_mode_instant(int rank) {
     for (int r = 0; r < 4; r++) {
       char path[128];
       snprintf(path, sizeof(path),
-        "tracing_instant_traces/yac_pak_unknown_r%d.csv", r);
+        "tracing_unbuffered_traces/yac_pak_unknown_r%d.csv", r);
       if (!yac_file_exists(path))
-        PUT_ERR("  FAIL: instant: trace file not created by yac_pak_new");
+        PUT_ERR("  FAIL: unbuffered: trace file not created by yac_pak_new");
       snprintf(path, sizeof(path),
-        "tracing_instant_traces/yac_pak_unknown_r%d.open", r);
+        "tracing_unbuffered_traces/yac_pak_unknown_r%d.open", r);
       if (!yac_file_exists(path))
-        PUT_ERR("  FAIL: instant: .open file not created by yac_pak_new");
+        PUT_ERR("  FAIL: unbuffered: .open file not created by yac_pak_new");
     }
   }
   MPI_Barrier(MPI_COMM_WORLD);
@@ -617,18 +620,19 @@ static void utest_write_mode_instant(int rank) {
   if (rank == 0) {
     for (int r = 0; r < 4; r++) {
       char csv[128], open[128];
-      snprintf(csv, sizeof(csv), "tracing_instant_traces/tcomp_r%d.csv", r);
-      snprintf(open, sizeof(open), "tracing_instant_traces/tcomp_r%d.open", r);
+      snprintf(csv, sizeof(csv), "tracing_unbuffered_traces/tcomp_r%d.csv", r);
+      snprintf(
+        open, sizeof(open), "tracing_unbuffered_traces/tcomp_r%d.open", r);
       if (!yac_file_exists(csv) || !yac_file_exists(open)) {
-        PUT_ERR("  FAIL: instant: files not renamed to the component name");
+        PUT_ERR("  FAIL: unbuffered: files not renamed to the component name");
         continue;
       }
       if (utest_count_data_lines(csv) != 0)
-        PUT_ERR("  FAIL: instant: unfinished event already in the CSV");
+        PUT_ERR("  FAIL: unbuffered: unfinished event already in the CSV");
       if (utest_count_data_lines(open) != 1)
-        PUT_ERR("  FAIL: instant: event in progress not listed in .open");
+        PUT_ERR("  FAIL: unbuffered: event in progress not listed in .open");
       if (utest_csv_has_type(open, "GET") != 1)
-        PUT_ERR("  FAIL: instant: .open does not name the stuck operation");
+        PUT_ERR("  FAIL: unbuffered: .open does not name the stuck operation");
     }
   }
   MPI_Barrier(MPI_COMM_WORLD);
@@ -638,69 +642,69 @@ static void utest_write_mode_instant(int rank) {
   /* once it ends it is in the CSV, without any flush and gone from .open */
   MPI_Barrier(MPI_COMM_WORLD);
   if (rank == 0) {
-    if (utest_count_data_lines("tracing_instant_traces/tcomp_r0.csv") != 1)
-      PUT_ERR("  FAIL: instant: finished event not written immediately");
-    if (utest_count_data_lines("tracing_instant_traces/tcomp_r0.open") != 0)
-      PUT_ERR("  FAIL: instant: finished event still listed in .open");
+    if (utest_count_data_lines("tracing_unbuffered_traces/tcomp_r0.csv") != 1)
+      PUT_ERR("  FAIL: unbuffered: finished event not written immediately");
+    if (utest_count_data_lines("tracing_unbuffered_traces/tcomp_r0.open") != 0)
+      PUT_ERR("  FAIL: unbuffered: finished event still listed in .open");
   }
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (yac_pak_flush_trace(pak) != 0)
-    PUT_ERR("  FAIL: instant: flush_trace reported an error");
+    PUT_ERR("  FAIL: unbuffered: flush_trace reported an error");
 
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
 
   if (rank == 0) {
-    char const *csv = "tracing_instant_traces/tcomp_r0.csv";
+    char const *csv = "tracing_unbuffered_traces/tcomp_r0.csv";
     if (utest_count_data_lines(csv) != 1)
-      PUT_ERR("  FAIL: instant: event rows changed by flush/delete");
-    if (yac_file_exists("tracing_instant_traces/tcomp_r0.open"))
-      PUT_ERR("  FAIL: instant: .open file not removed on clean shutdown");
-    if (!yac_file_exists("tracing_instant_traces/trace_metadata.json"))
-      PUT_ERR("  FAIL: instant: trace_metadata.json missing");
+      PUT_ERR("  FAIL: unbuffered: event rows changed by flush/delete");
+    if (yac_file_exists("tracing_unbuffered_traces/tcomp_r0.open"))
+      PUT_ERR("  FAIL: unbuffered: .open file not removed on clean shutdown");
+    if (!yac_file_exists("tracing_unbuffered_traces/trace_metadata.json"))
+      PUT_ERR("  FAIL: unbuffered: trace_metadata.json missing");
   }
 
   utest_clear_trace_env();
-  if (rank == 0) yac_remove_directory("tracing_instant_traces");
+  if (rank == 0) yac_remove_directory("tracing_unbuffered_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
-/* Test 12: write mode "instant" also covers yac_pak_trace_record, which
+/* Test 12: the unbuffered write mode also covers yac_pak_trace_record, which
  *          records an already-finished event (used for yac_init) */
-static void utest_write_mode_instant_record(int rank) {
+static void utest_write_mode_unbuffered_record(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_SETUP", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "instant", 1);
-  setenv("YAC_PAK_TRACE_DIR", "tracing_instant_record_traces", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "unbuffered_per_rank", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_unbuffered_record_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
 
   if (yac_pak_trace_record(
         pak, "yac_init", "tcomp", NULL,
         YAC_PAK_EVENT_TYPE_INIT, 1.0, 2.0) != 0)
-    PUT_ERR("  FAIL: instant record: trace_record reported an error");
+    PUT_ERR("  FAIL: unbuffered record: trace_record reported an error");
 
   /* the row is on disk without any flush and the files carry the
    * component name that trace_record supplied */
   MPI_Barrier(MPI_COMM_WORLD);
   if (rank == 0) {
-    char const *csv = "tracing_instant_record_traces/tcomp_r0.csv";
+    char const *csv = "tracing_unbuffered_record_traces/tcomp_r0.csv";
     if (!yac_file_exists(csv)) {
-      PUT_ERR("  FAIL: instant record: files not renamed by trace_record");
+      PUT_ERR("  FAIL: unbuffered record: files not renamed by trace_record");
     } else {
       if (utest_count_data_lines(csv) != 1)
-        PUT_ERR("  FAIL: instant record: event not written immediately");
+        PUT_ERR("  FAIL: unbuffered record: event not written immediately");
       if (utest_csv_has_type(csv, "INIT") != 1)
-        PUT_ERR("  FAIL: instant record: INIT event missing");
+        PUT_ERR("  FAIL: unbuffered record: INIT event missing");
     }
   }
   MPI_Barrier(MPI_COMM_WORLD);
 
   yac_pak_delete(pak);
   utest_clear_trace_env();
-  if (rank == 0) yac_remove_directory("tracing_instant_record_traces");
+  if (rank == 0) yac_remove_directory("tracing_unbuffered_record_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
@@ -756,18 +760,18 @@ static void utest_verbose(int rank) {
   if (rank == 0) yac_remove_directory("tracing_verbose_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 
-  /* The closing message only exists in write mode "instant", where the
+  /* The closing message only exists in the unbuffered write mode, where the
    * trace file is closed at the end instead of being written at flush */
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
   setenv("YAC_PAK_TRACE_VERBOSE", "1", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "instant", 1);
-  setenv("YAC_PAK_TRACE_DIR", "tracing_verbose_instant_traces", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "unbuffered_per_rank", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_verbose_unbuffered_traces", 1);
 
   if (rank == 0) {
     fflush(stderr);
     saved_stderr = dup(fileno(stderr));
-    if (!freopen("tracing_verbose_instant_stderr.txt", "w", stderr))
+    if (!freopen("tracing_verbose_unbuffered_stderr.txt", "w", stderr))
       PUT_ERR("  FAIL: verbose: could not redirect stderr");
   }
 
@@ -788,25 +792,26 @@ static void utest_verbose(int rank) {
 
   if (rank == 0) {
     if (yac_file_contains(
-          "tracing_verbose_instant_stderr.txt",
+          "tracing_verbose_unbuffered_stderr.txt",
           "per-rank traces written") != 1)
-      PUT_ERR("  FAIL: verbose: closing message missing in instant mode");
-    remove("tracing_verbose_instant_stderr.txt");
+      PUT_ERR("  FAIL: verbose: closing message missing in unbuffered mode");
+    remove("tracing_verbose_unbuffered_stderr.txt");
   }
 
   utest_clear_trace_env();
-  if (rank == 0) yac_remove_directory("tracing_verbose_instant_traces");
+  if (rank == 0) yac_remove_directory("tracing_verbose_unbuffered_traces");
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
-/* Test 14: YAC_PAK_TRACE_WRITE_MODE=instant with YAC_PAK_TRACE_STRIDE,
+/* Test 14: YAC_PAK_TRACE_WRITE_MODE=unbuffered_per_rank with
+            YAC_PAK_TRACE_STRIDE,
             a rank that does not write records nothing at all */
-static void utest_write_mode_instant_stride(int rank) {
+static void utest_write_mode_unbuffered_stride(int rank) {
   setenv("YAC_PAK_TRACE", "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "2", 1);
-  setenv("YAC_PAK_TRACE_WRITE_MODE", "instant", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "unbuffered_per_rank", 1);
   setenv("YAC_PAK_TRACE_STRIDE", "2", 1);
-  setenv("YAC_PAK_TRACE_DIR", "tracing_instant_stride_traces", 1);
+  setenv("YAC_PAK_TRACE_DIR", "tracing_unbuffered_stride_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
 
@@ -814,20 +819,22 @@ static void utest_write_mode_instant_stride(int rank) {
 
   if ((yac_pak_region_trace_is_enabled(
          pak, YAC_PAK_TRACE_LEVEL_REGIONS) != 0) != is_writer)
-    PUT_ERR("  FAIL: instant+stride: wrong region tracing state for rank");
+    PUT_ERR("  FAIL: unbuffered+stride: wrong region tracing state for rank");
 
   int h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
     YAC_PAK_TRACE_LEVEL_COUPLING);
   if (is_writer) {
-    if (h < 0) { PUT_ERR("  FAIL: instant+stride: writer refused an event"); }
+    if (h < 0) {
+      PUT_ERR("  FAIL: unbuffered+stride: writer refused an event");
+    }
     else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
   } else {
     if (h >= 0)
-      PUT_ERR("  FAIL: instant+stride: non-writer accepted an event");
+      PUT_ERR("  FAIL: unbuffered+stride: non-writer accepted an event");
     /* stopping a refused event must stay harmless */
     if (yac_pak_trace_stop(pak, h) != -1)
-      PUT_ERR("  FAIL: instant+stride: trace_stop of a refused event");
+      PUT_ERR("  FAIL: unbuffered+stride: trace_stop of a refused event");
   }
 
   MPI_Barrier(MPI_COMM_WORLD);
@@ -836,26 +843,90 @@ static void utest_write_mode_instant_stride(int rank) {
     for (int r = 0; r < 4; r++) {
       char csv[128], open[128];
       snprintf(csv, sizeof(csv),
-        "tracing_instant_stride_traces/tcomp_r%d.csv", r);
+        "tracing_unbuffered_stride_traces/tcomp_r%d.csv", r);
       snprintf(open, sizeof(open),
-        "tracing_instant_stride_traces/tcomp_r%d.open", r);
+        "tracing_unbuffered_stride_traces/tcomp_r%d.open", r);
       if (r % 2 == 0) {
         if (!yac_file_exists(csv)) {
-          PUT_ERR("  FAIL: instant+stride: writer has no trace file");
+          PUT_ERR("  FAIL: unbuffered+stride: writer has no trace file");
         } else if (utest_count_data_lines(csv) != 1) {
-          PUT_ERR("  FAIL: instant+stride: writer row missing");
+          PUT_ERR("  FAIL: unbuffered+stride: writer row missing");
         }
       } else {
         if (yac_file_exists(csv) || yac_file_exists(open))
-          PUT_ERR("  FAIL: instant+stride: non-writer wrote a file");
+          PUT_ERR("  FAIL: unbuffered+stride: non-writer wrote a file");
       }
     }
   }
 
   yac_pak_delete(pak);
   utest_clear_trace_env();
-  if (rank == 0) yac_remove_directory("tracing_instant_stride_traces");
+  if (rank == 0) yac_remove_directory("tracing_unbuffered_stride_traces");
   MPI_Barrier(MPI_COMM_WORLD);
+}
+
+/* Test 15: the mode names of YAC PAK 0.2.0 are aliases of the current ones,
+ *          and a trace is labelled with the current name whichever of the two
+ *          selected the mode. The alias of the third mode is covered by
+ *          test_yac_pak_collective_output. */
+static void utest_write_mode_aliases(int rank) {
+  struct {
+    char const *alias;
+    char const *mode;
+    char const *dir;
+    int has_open_file;
+  } const cases[] =
+    {{.alias = "at_finalize",
+      .mode = "buffered_per_rank",
+      .dir = "tracing_alias_at_finalize_traces",
+      .has_open_file = 0},
+     {.alias = "instant",
+      .mode = "unbuffered_per_rank",
+      .dir = "tracing_alias_instant_traces",
+      .has_open_file = 1}};
+  size_t const num_cases = sizeof(cases) / sizeof(cases[0]);
+
+  for (size_t i = 0; i < num_cases; ++i) {
+    setenv("YAC_PAK_TRACE", "1", 1);
+    setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+    setenv("YAC_PAK_TRACE_WRITE_MODE", cases[i].alias, 1);
+    setenv("YAC_PAK_TRACE_DIR", cases[i].dir, 1);
+
+    struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+
+    int h = yac_pak_trace_start_ex(pak,
+      "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
+      YAC_PAK_TRACE_LEVEL_COUPLING);
+    if (h < 0) { INC_ERR; }
+    else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
+
+    /* the .open file tells the two modes apart, so that a mistake in the
+     * alias table cannot pass by writing the same header from the wrong
+     * mode */
+    char path[256];
+    if (rank == 0) {
+      snprintf(path, sizeof(path), "%s/tcomp_r0.open", cases[i].dir);
+      if (yac_file_exists(path) != cases[i].has_open_file)
+        PUT_ERR("  FAIL: alias: selected the wrong mode");
+    }
+    MPI_Barrier(MPI_COMM_WORLD);
+
+    yac_pak_delete(pak);
+    MPI_Barrier(MPI_COMM_WORLD);
+
+    if (rank == 0) {
+      char header[64];
+      snprintf(header, sizeof(header), "# write_mode=%s", cases[i].mode);
+      snprintf(path, sizeof(path), "%s/tcomp_r0.csv", cases[i].dir);
+      if (utest_file_has_line_prefix(path, header) != 1)
+        PUT_ERR("  FAIL: alias: trace not labelled with the current name");
+    }
+
+    utest_clear_trace_env();
+    if ((rank == 0) && yac_file_exists(cases[i].dir))
+      yac_remove_directory(cases[i].dir);
+    MPI_Barrier(MPI_COMM_WORLD);
+  }
 }
 
 int main(void) {
@@ -881,10 +952,11 @@ int main(void) {
   utest_level2_nested(rank);
   utest_level_filtering(rank);
   utest_level0_coupling_off(rank);
-  utest_write_mode_instant(rank);
-  utest_write_mode_instant_record(rank);
+  utest_write_mode_unbuffered(rank);
+  utest_write_mode_unbuffered_record(rank);
   utest_verbose(rank);
-  utest_write_mode_instant_stride(rank);
+  utest_write_mode_unbuffered_stride(rank);
+  utest_write_mode_aliases(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

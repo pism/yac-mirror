@@ -160,8 +160,8 @@ static void utest_check_writer(char const *dir, utest_writer_t const *w) {
     PUT_ERR("  FAIL: trace file has no events");
 }
 
-/* No file may keep the placeholder name of write mode "instant" and a
- * clean shutdown leaves no .open file behind. */
+/* No file may keep the placeholder name of write mode "unbuffered_per_rank"
+ * and a clean shutdown leaves no .open file behind. */
 static void utest_check_no_leftovers(char const *dir) {
   char path[256];
   for (int r = 0; r < 4; ++r) {
@@ -289,24 +289,24 @@ int main(void) {
 
   /* Test 1: both write modes have to select the same ranks */
   utest_run_case(
-    rank, "1", "2", "at_finalize", "comp_stride_at_finalize",
+    rank, "1", "2", "buffered_per_rank", "comp_stride_buffered",
     utest_check_selection);
   utest_run_case(
-    rank, "1", "2", "instant", "comp_stride_instant",
+    rank, "1", "2", "unbuffered_per_rank", "comp_stride_unbuffered",
     utest_check_selection);
 
   /* Test 2 */
   utest_run_case(
-    rank, "1", "1", "at_finalize", "comp_nostride_at_finalize",
+    rank, "1", "1", "buffered_per_rank", "comp_nostride_buffered",
     utest_check_all_write);
   utest_run_case(
-    rank, "1", "1", "instant", "comp_nostride_instant",
+    rank, "1", "1", "unbuffered_per_rank", "comp_nostride_unbuffered",
     utest_check_all_write);
 
   /* Test 3: no coupling event, so nothing but yac_cdef_comp can supply the
    * component name */
   utest_run_case(
-    rank, "0", "1", "at_finalize", "comp_setup_only",
+    rank, "0", "1", "buffered_per_rank", "comp_setup_only",
     utest_check_all_write);
 
   /* Test 4: "atm" and "ocn" both hold all four ranks, so the sizes tie and

@@ -108,7 +108,7 @@ flushed automatically at finalisation unless `YAC_PAK_TRACE_AUTOFLUSH=0` is set.
 | `YAC_PAK_TRACE_FLUSH_TIME` | Include flush duration in metadata (0 or 1) | 1 |
 | `YAC_PAK_TRACE_AUTOFLUSH` | Flush traces automatically at finalize (0 or 1) | 1 |
 | `YAC_PAK_TRACE_CONFIG` | Store coupling configuration in defined output directory (0 or 1) | 0 |
-| `YAC_PAK_TRACE_WRITE_MODE` | `at_finalize`, `instant` (see \ref tracing_write_mode) or `collective` (see \ref tracing_collective) | `at_finalize` |
+| `YAC_PAK_TRACE_WRITE_MODE` | `buffered_per_rank`, `unbuffered_per_rank` (see \ref tracing_write_mode) or `buffered_per_io_rank` (see \ref tracing_collective); the older names `at_finalize`, `instant` and `collective` still work (see \ref tracing_write_mode_names) | `buffered_per_rank` |
 | `YAC_PAK_TRACE_VERBOSE` | Print progress messages to stderr (0 or 1) | 0 |
 
 \par Note on YAC_PAK_TRACE_DIR
@@ -136,7 +136,7 @@ traces_20260529_143022_N128_v0.1.1/
 
 ```
 # yac_pak_version=v0.1.2
-# write_mode=at_finalize
+# write_mode=buffered_per_rank
 # wtime_ref=2.345678901
 # epoch_ref=1776695412.345678901
 # flush_duration_s=0.012345
@@ -150,7 +150,7 @@ rank  field  component  grid  type  put_idx        datetime     action     tstar
 
 The `#` header lines describe the writing rank:
 
-- `write_mode`: Value of `YAC_PAK_TRACE_WRITE_MODE` this file was written with (see \ref tracing_write_mode). Every trace file carries it, so a reader can tell a per-rank file from the `trace_io<i>.csv` of \ref tracing_collective by its header alone
+- `write_mode`: Mode this file was written in, always under its current name whichever spelling `YAC_PAK_TRACE_WRITE_MODE` used (see \ref tracing_write_mode_names). Every trace file carries it, so a reader can tell a per-rank file from the `trace_io<i>.csv` of \ref tracing_collective by its header alone
 - `wtime_ref`: `MPI_Wtime()` on this rank at trace initialization. `tstart`/`tend` are relative to this clock
 - `epoch_ref`: Unix epoch time (seconds) at the same instant, to place the timestamps on a wall clock
 - `flush_duration_s`: Time in seconds this rank spent formatting its rows (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`). The file write is not included: the value stands in the header of the very file it would measure. `trace_metadata.json` reports the write time of rank 0
@@ -262,21 +262,21 @@ one, for both the file name and the stride. The `component` column still
 identifies the component of each event.
 
 \note The writing ranks are only known at \ref yac_cdef_comp, so in write mode
-`instant` a rank that the stride selects only there starts its file at that
-point and has no rows from the preceding `INIT`. Use the default stride if the
-setup phase itself is under investigation.
+`unbuffered_per_rank` a rank that the stride selects only there starts its
+file at that point and has no rows from the preceding `INIT`. Use the default
+stride if the setup phase itself is under investigation.
 
 \subsection tracing_write_mode Finding a Hanging PUT or GET
 
-By default (`at_finalize`) events are buffered and written at finalisation, so
-a run with a deadlock writes nothing. `instant` writes every event as it
-ends and keeps a `<component>_r<rank>.open` file listing the events currently
-in progress:
+By default (`buffered_per_rank`) events are buffered and written at
+finalisation, so a run with a deadlock writes nothing.
+`unbuffered_per_rank` writes every event as it ends and keeps a
+`<component>_r<rank>.open` file listing the events currently in progress:
 
 ```sh
 export YAC_PAK_TRACE=1
 export YAC_PAK_TRACE_LEVEL=1
-export YAC_PAK_TRACE_WRITE_MODE=instant
+export YAC_PAK_TRACE_WRITE_MODE=unbuffered_per_rank
 ```
 
 While the run hangs, the `.open` files name the operation each rank is stuck
@@ -289,22 +289,23 @@ rank field component grid type put_idx datetime            action tstart
 0    taux ocn       ogrid GET  -1      2026-04-20T14:30:52 2      133.245678901
 ```
 
-\warning `instant` is for locating a deadlock, not for measuring performance:
-the write and flush per event distort the durations it records. Use `at_finalize`
-for performance analysis and consider `YAC_PAK_TRACE_STRIDE` to limit the
-number of writing ranks.
+\warning `unbuffered_per_rank` is for locating a deadlock, not for measuring
+performance: the write and flush per event distort the durations it records.
+Use `buffered_per_rank` for performance analysis and consider
+`YAC_PAK_TRACE_STRIDE` to limit the number of writing ranks.
 
 \subsection tracing_collective One File per IO Rank Instead of per Rank
 
 One file per rank becomes a problem long before the data does: a run on
-100000 ranks writes 100000 files. `YAC_PAK_TRACE_WRITE_MODE=collective`
-buffers the events exactly like `at_finalize`, but at finalisation
-redistributes them onto the ranks that YAC uses for
-\ref io_config_detail "parallel IO" and lets only those write:
+100000 ranks writes 100000 files.
+`YAC_PAK_TRACE_WRITE_MODE=buffered_per_io_rank` buffers the events exactly
+like `buffered_per_rank`, but at finalisation redistributes them onto the
+ranks that YAC uses for \ref io_config_detail "parallel IO" and lets only
+those write:
 
 ```sh
 export YAC_PAK_TRACE=1
-export YAC_PAK_TRACE_WRITE_MODE=collective
+export YAC_PAK_TRACE_WRITE_MODE=buffered_per_io_rank
 ```
 
 Each of them writes one `trace_io<i>.csv`, so the number of files is the
@@ -354,9 +355,31 @@ counted as communication: `exchange_max_s` is then the redistribution alone,
 is initialised. After that nothing is exchanged until the flush, so a traced
 time step costs no communication.
 
-\note `collective` and `instant` are mutually exclusive by construction, as
-both are values of the same variable. `instant` exists to find a rank that
+\note `buffered_per_io_rank` and `unbuffered_per_rank` are mutually exclusive
+by construction, as both are values of the same variable: there is no
+`unbuffered_per_io_rank`. The unbuffered mode exists to find a rank that
 hangs, and a collective flush would hang with it.
+
+\subsection tracing_write_mode_names The Three Write Modes and Their Names
+
+A write mode fixes two things: whether the event rows are buffered until the
+flush or written as the events end, and whether every rank writes its own file
+or only the IO ranks do. The name states both:
+
+| `YAC_PAK_TRACE_WRITE_MODE` | Rows are written | Files |
+| :-- | :-- | :-- |
+| `buffered_per_rank` (default) | at the flush | one per writing rank |
+| `unbuffered_per_rank` | as each event ends | one per writing rank, plus `.open` |
+| `buffered_per_io_rank` | at the flush | one per IO rank |
+
+The fourth combination the names suggest, `unbuffered_per_io_rank`, does not
+exist: see the note at the end of \ref tracing_collective.
+
+The three modes were introduced under the names `at_finalize`, `instant` and
+`collective`, which named only one of the two aspects each. Those names remain
+valid, so no existing job script has to change. A trace is always labelled
+with the current name in its `write_mode` header and in `trace_metadata.json`,
+whichever of the two names selected the mode.
 
 \subsection key_functions Key Functions (Low-Level API)
 

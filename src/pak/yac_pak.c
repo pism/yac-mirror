@@ -52,17 +52,23 @@
  *   YAC_PAK_TRACE_CONFIG=0|1     store coupling configuration in trace
  *                                 directory at enddef (default: 0)
  *                                 (only for YAC_PAK_TRACE=1)
- *   YAC_PAK_TRACE_WRITE_MODE=at_finalize|instant|collective
+ *   YAC_PAK_TRACE_WRITE_MODE=buffered_per_rank|unbuffered_per_rank|
+ *                            buffered_per_io_rank
  *                                when and by whom event rows are written
- *                                 (default: at_finalize). "instant" writes
- *                                 each row as it occurs and keeps a {..}.open
- *                                 file with the events currently in progress.
- *                                 "collective" buffers like at_finalize, but
- *                                 redistributes the events onto the io ranks
- *                                 at the end, so that only those write.
+ *                                 (default: buffered_per_rank).
+ *                                 "unbuffered_per_rank" writes each row as it
+ *                                 occurs and keeps a {..}.open file with the
+ *                                 events currently in progress.
+ *                                 "buffered_per_io_rank" buffers like
+ *                                 buffered_per_rank, but redistributes the
+ *                                 events onto the io ranks at the end, so
+ *                                 that only those write.
+ *                                 The names "at_finalize", "instant" and
+ *                                 "collective" of YAC PAK 0.2.0 remain valid
+ *                                 aliases of the three modes.
  *
- * Output: each rank writes {dir}/{component}_r{rank}.csv,
- *         in write mode "collective" each io rank writes {dir}/trace_io{i}.csv
+ * Output: each rank writes {dir}/{component}_r{rank}.csv, in write mode
+ *         "buffered_per_io_rank" each io rank writes {dir}/trace_io{i}.csv
  */
 
 #define YAC_PAK_TRACE_ENV            "YAC_PAK_TRACE"
@@ -85,18 +91,18 @@ enum {
  * When the event rows are written, and by which ranks.
  *
  * Both aspects share one variable instead of getting one each, because they
- * are not independent: writing as the events end and letting only the io
- * ranks write cannot be combined. The redistribution onto the io ranks is
- * collective, so it would hang on exactly the rank that `instant` exists to
- * find. That leaves the three combinations below.
+ * are not independent: the fourth combination their names suggest,
+ * "unbuffered_per_io_rank", cannot be built. The redistribution onto the io
+ * ranks is collective, so doing it per event would hang on exactly the rank
+ * that the unbuffered mode exists to find. That leaves the three below.
  */
 typedef enum {
   //! buffered until finalisation, one file per rank
-  YAC_PAK_TRACE_WRITE_AT_FINALIZE,
+  YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK,
   //! as the events end, one file per rank
-  YAC_PAK_TRACE_WRITE_INSTANT,
+  YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK,
   //! buffered until finalisation, one file per io rank
-  YAC_PAK_TRACE_WRITE_COLLECTIVE,
+  YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK,
 } yac_pak_trace_write_mode_t;
 
 typedef struct {
@@ -178,23 +184,23 @@ struct yac_pak {
 
   yac_pak_trace_write_mode_t trace_write_mode;
 
-  /* Only used by write mode "collective": the ranks that write, determined
-   * once at construction (see yac_get_io_ranks), the position of the local
-   * rank in that list (-1 if it does not write) and the MPI datatype the
-   * events are redistributed with. */
+  /* Only used by write mode "buffered_per_io_rank": the ranks that write,
+   * determined once at construction (see yac_get_io_ranks), the position of
+   * the local rank in that list (-1 if it does not write) and the MPI
+   * datatype the events are redistributed with. */
   int * io_ranks;
   int num_io_ranks;
   int io_rank_idx;
   MPI_Datatype trace_entry_dt;
 
-  /* Only used by write mode "instant": the trace file, kept open for the
-   * whole run, and a companion file holding the events currently in
-   * progress. Both are NULL in write mode "at_finalize". */
+  /* Only used by write mode "unbuffered_per_rank": the trace file, kept open
+   * for the whole run, and a companion file holding the events currently in
+   * progress. Both are NULL in the two buffered modes. */
   FILE * trace_file;
   FILE * open_file;
   char * trace_file_path;
   char * open_file_path;
-  /** so that rewrite_instant_header can find the rows behind it */
+  /** so that rewrite_unbuffered_header can find the rows behind it */
   size_t trace_file_header_len;
 
   yac_pak_open_event_t * pending_events;
@@ -254,17 +260,31 @@ static int yac_pak_event_type_is_setup(yac_pak_event_type_t type) {
          (type == YAC_PAK_EVENT_TYPE_FINALIZE);
 }
 
+/* The names "at_finalize", "instant" and "collective" of the modes are the
+ * ones YAC PAK 0.2.0 introduced them under; they stay valid. They sit behind
+ * the current names, because get_trace_write_mode_name returns the first name
+ * of a mode and every trace is to be labelled with the current one. */
 DEF_NAME_TYPE_PAIRS(
   yac_pak_trace_write_mode_pairs,
-  DEF_NAME_TYPE_PAIR(at_finalize, YAC_PAK_TRACE_WRITE_AT_FINALIZE),
-  DEF_NAME_TYPE_PAIR(instant,     YAC_PAK_TRACE_WRITE_INSTANT),
-  DEF_NAME_TYPE_PAIR(collective,  YAC_PAK_TRACE_WRITE_COLLECTIVE))
+  DEF_NAME_TYPE_PAIR(
+    buffered_per_rank,    YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK),
+  DEF_NAME_TYPE_PAIR(
+    unbuffered_per_rank,  YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK),
+  DEF_NAME_TYPE_PAIR(
+    buffered_per_io_rank, YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK),
+  DEF_NAME_TYPE_PAIR(
+    at_finalize,          YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK),
+  DEF_NAME_TYPE_PAIR(
+    instant,              YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK),
+  DEF_NAME_TYPE_PAIR(
+    collective,           YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK))
 
 /**
  * Name of a write mode, as YAC_PAK_TRACE_WRITE_MODE spells it.
  *
  * \param[in] mode Write mode
- * \return Name of \p mode, "unknown" if it has none
+ * \return Current name of `mode`, never one of its deprecated aliases;
+ *         "unknown" if `mode` has no name at all
  */
 static char const * get_trace_write_mode_name(
   yac_pak_trace_write_mode_t mode) {
@@ -279,7 +299,7 @@ static char const * get_trace_write_mode_name(
 static yac_pak_trace_write_mode_t get_trace_write_mode(MPI_Comm comm) {
 
   char * str_value =
-    yac_getenv_str(YAC_PAK_TRACE_WRITE_MODE_ENV, "at_finalize", comm);
+    yac_getenv_str(YAC_PAK_TRACE_WRITE_MODE_ENV, "buffered_per_rank", comm);
 
   int const mode =
     yac_name_type_pair_get_type(
@@ -289,7 +309,8 @@ static yac_pak_trace_write_mode_t get_trace_write_mode(MPI_Comm comm) {
   YAC_ASSERT_F(
     mode != INT_MAX,
     "\"%s\" is not a valid value for environment variable %s "
-    "(expected \"at_finalize\", \"instant\" or \"collective\")",
+    "(expected \"buffered_per_rank\", \"unbuffered_per_rank\" or "
+    "\"buffered_per_io_rank\")",
     str_value, YAC_PAK_TRACE_WRITE_MODE_ENV);
 
   free(str_value);
@@ -422,8 +443,8 @@ static char * build_output_path_per_rank(
   return path;
 }
 
-/* write mode "collective": one file per io rank, holding the events of many
-   ranks, so it carries no component name */
+/* write mode "buffered_per_io_rank": one file per io rank, holding the
+   events of many ranks, so it carries no component name */
 static char * build_output_path_io_rank(
     struct yac_pak const * pak, int io_rank_idx) {
   char const * dir = pak->output_dir ? pak->output_dir : ".";
@@ -514,7 +535,7 @@ static void append_trace_header(
 }
 
 /**
- * Append the comment header and the column names of a collective trace file.
+ * Append the comment header and the column names of an io rank trace file.
  *
  * Such a file holds the events of many ranks, so the clock reference of a
  * single rank cannot go into the header. Instead every contributing rank
@@ -528,7 +549,7 @@ static void append_trace_header(
  * \param[in]     events     Events of this file, ordered by rank
  * \param[in]     num_events Number of entries in \p events
  */
-static void append_trace_header_collective(
+static void append_trace_header_io_rank(
   yac_pak_str_t * str, struct yac_pak const * pak, double flush_dur,
   double const * rank_refs, yac_pak_trace_entry_t const * events,
   size_t num_events) {
@@ -560,9 +581,9 @@ static void append_trace_header_collective(
 /**
  * Append one event row.
  *
- * Single definition of the row format, so that the buffered, the instant and
- * the collective write path cannot drift apart. The rank is taken from the
- * event, because a collective trace file holds the events of several ranks.
+ * Single definition of the row format, so that the per-rank, the unbuffered
+ * and the per-io-rank write path cannot drift apart. The rank is taken from
+ * the event, because an io rank file holds the events of several ranks.
  *
  * \param[in,out] str         Growing string
  * \param[in]     entry       Event to render
@@ -605,9 +626,10 @@ static void write_trace_row(
 /**
  * Timings and sizes of a flush, reported in trace_metadata.json.
  *
- * In write mode "collective" all values are the maximum over the ranks, and
- * \c sync is measured separately from \c exchange, because at finalisation
- * the ranks reach the flush at very different times and that wait would
+ * In write mode "buffered_per_io_rank" all values are the maximum over the
+ * ranks, and \c sync is measured separately from \c exchange, because at
+ * finalisation the ranks reach the flush at very different times and that
+ * wait would
  * otherwise be counted as communication. In the other write modes only
  * \c render and \c write are set and they are the values of rank 0; a
  * negative value is omitted from the file.
@@ -656,7 +678,8 @@ static void write_metadata_json_file(
     pak->trace_init_epoch, pak->trace_init_wtime);
   if (stats == NULL) {
     // nothing to report
-  } else if (pak->trace_write_mode != YAC_PAK_TRACE_WRITE_COLLECTIVE) {
+  } else if (
+    pak->trace_write_mode != YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK) {
     if (pak->trace_flush_time && (stats->render >= 0.0))
       str_appendf(
         &meta, ",\n  \"flush_duration_s_rank0\": %.6f", stats->render);
@@ -801,7 +824,7 @@ static size_t get_open_event_idx(struct yac_pak * pak) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Write mode "instant"                                               */
+/* Write mode "unbuffered_per_rank"                                   */
 /* ------------------------------------------------------------------ */
 
 /**
@@ -814,7 +837,8 @@ static size_t get_open_event_idx(struct yac_pak * pak) {
 static void rewrite_open_file(struct yac_pak * pak) {
 
   YAC_ASSERT(
-    pak->open_file, "no .open file (only write mode \"instant\" has one)");
+    pak->open_file,
+    "no .open file (only write mode \"unbuffered_per_rank\" has one)");
 
   yac_pak_str_t content = {0};
   append_trace_header(&content, pak, -1.0);
@@ -844,12 +868,12 @@ static void rewrite_open_file(struct yac_pak * pak) {
 }
 
 /** Append a finished event and make it visible. */
-static void write_trace_row_instant(
+static void write_trace_row_unbuffered(
   struct yac_pak * pak, yac_pak_trace_entry_t const * entry) {
 
   YAC_ASSERT(
     pak->trace_file,
-    "no open trace file (only write mode \"instant\" has one)");
+    "no open trace file (only write mode \"unbuffered_per_rank\" has one)");
   write_trace_row(pak->trace_file, entry, 0);
   fflush(pak->trace_file);
 }
@@ -881,8 +905,9 @@ static void rename_open_file(
  * only the first one names the files. The component of an individual event
  * is always in its own "component" column.
  *
- * In write mode "instant" the files were created before any component was
- * defined, they still carry the placeholder name and are renamed here.
+ * In write mode "unbuffered_per_rank" the files were created before any
+ * component was defined, they still carry the placeholder name and are
+ * renamed here.
  */
 static void set_component_name(
   struct yac_pak * pak, char const * component) {
@@ -894,18 +919,18 @@ static void set_component_name(
 
   pak->component_name = xstrdup(component);
 
-  /* only write mode "instant" has files open here and only those still
-   * carry the placeholder name */
+  /* only write mode "unbuffered_per_rank" has files open here and only
+   * those still carry the placeholder name */
   if (!pak->trace_file) return;
 
   rename_open_file(pak, &pak->trace_file_path, ".csv");
   rename_open_file(pak, &pak->open_file_path, ".open");
 }
 
-static void open_instant_files(struct yac_pak * pak) {
+static void open_unbuffered_files(struct yac_pak * pak) {
 
   pak->trace_file_path = build_output_path_per_rank(pak, ".csv", pak->rank);
-  /* "w+": rewrite_instant_header reads the rows back */
+  /* "w+": rewrite_unbuffered_header reads the rows back */
   pak->trace_file = fopen(pak->trace_file_path, "w+");
   YAC_ASSERT_F(
     pak->trace_file, "could not open '%s': %s",
@@ -927,7 +952,7 @@ static void open_instant_files(struct yac_pak * pak) {
 
 /* The header was written before the component was known, so it reports the
    communicator stride and no component. The rows written since are kept. */
-static void rewrite_instant_header(struct yac_pak * pak) {
+static void rewrite_unbuffered_header(struct yac_pak * pak) {
 
   YAC_ASSERT(pak->trace_file, "no open trace file");
 
@@ -965,7 +990,7 @@ static void rewrite_instant_header(struct yac_pak * pak) {
     "could not truncate '%s': %s", pak->trace_file_path, strerror(errno));
 }
 
-static void discard_instant_files(struct yac_pak * pak) {
+static void discard_unbuffered_files(struct yac_pak * pak) {
 
   if (pak->trace_file) { fclose(pak->trace_file); pak->trace_file = NULL; }
   if (pak->open_file) { fclose(pak->open_file); pak->open_file = NULL; }
@@ -1005,7 +1030,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   pak->trace_is_writer = 0;
   pak->trace_verbose = 0;
 
-  pak->trace_write_mode = YAC_PAK_TRACE_WRITE_AT_FINALIZE;
+  pak->trace_write_mode = YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK;
   pak->io_ranks         = NULL;
   pak->num_io_ranks     = 0;
   pak->io_rank_idx      = -1;
@@ -1049,9 +1074,9 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   // leave one behind
   pak->trace_write_mode = get_trace_write_mode(pak->comm);
 
-  // write mode "collective" lets only the io ranks write; they are the same
-  // for the whole run, so they are determined once here
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_COLLECTIVE) {
+  // write mode "buffered_per_io_rank" lets only the io ranks write; they
+  // are the same for the whole run, so they are determined once here
+  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK) {
     /* the position in the list is the index that addresses this rank during
      * the redistribution, and hence the index of the file it writes */
     yac_get_io_ranks(
@@ -1069,9 +1094,9 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
     yac_getenv_int(YAC_PAK_TRACE_STRIDE_ENV, 1, 1, pak->comm);
   pak->trace_is_writer = compute_is_writer(pak);
 
-  /* write mode "instant" does not need an event buffer */
+  /* the unbuffered write mode does not need an event buffer */
   pak->finished_capacity =
-    (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT)
+    (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK)
       ? 0
       : (capacity > 0
            ? (size_t)capacity
@@ -1090,15 +1115,15 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
     pak->trace_init_epoch = (double)ts.tv_sec + ts.tv_nsec * 1e-9;
   }
 
-  /* Write mode "instant" writes while the run is going, so its files have to
-   * exist from the start. The component name is only known once the first
-   * event carries one, so they start out under the placeholder name and are
-   * renamed later (see set_component_name). */
-  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
+  /* The unbuffered write mode writes while the run is going, so its files
+   * have to exist from the start. The component name is only known once the
+   * first event carries one, so they start out under the placeholder name
+   * and are renamed later (see set_component_name). */
+  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
       pak->trace_is_writer)
-    open_instant_files(pak);
+    open_unbuffered_files(pak);
 
-  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
+  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
       (pak->rank == 0))
     write_metadata_json_file(pak, NULL);
 
@@ -1117,7 +1142,8 @@ void yac_pak_delete(struct yac_pak * pak) {
     if (yac_getenv_bool("YAC_PAK_TRACE_AUTOFLUSH", 1, pak->comm)) {
       /* the collective flush has to be entered by every rank, also by those
        * that recorded nothing */
-      if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_COLLECTIVE) ||
+      if ((pak->trace_write_mode ==
+             YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK) ||
           (pak->finished_count > 0))
         yac_pak_flush_trace(pak);
     }
@@ -1174,9 +1200,10 @@ int yac_pak_region_trace_is_enabled(
   // region events are coupling events: gated by the coupling-level
   // threshold (`level` is the event category, not the nesting depth).
   if (!pak || !pak->trace_enabled) return 0;
-  // in write mode "instant" a rank that does not write records nothing, so
-  // instrumenting it would be pointless (matches yac_pak_trace_start_ex)
-  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
+  // in the unbuffered write mode a rank that does not write records
+  // nothing, so instrumenting it would be pointless (matches
+  // yac_pak_trace_start_ex)
+  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
       !pak->trace_is_writer) return 0;
   return (int)level <= pak->trace_level;
 }
@@ -1208,22 +1235,22 @@ void yac_pak_set_component(
   int const is_writer = compute_is_writer(pak);
   pak->trace_is_writer = is_writer;
 
-  /* only "instant" already has files, under the placeholder name */
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) {
+  /* only the unbuffered mode already has files, under the placeholder name */
+  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) {
     if (was_writer) {
       if (is_writer) {
         // still a writer: rename the files and correct their header
         rename_open_file(pak, &pak->trace_file_path, ".csv");
         rename_open_file(pak, &pak->open_file_path, ".open");
-        rewrite_instant_header(pak);
+        rewrite_unbuffered_header(pak);
         rewrite_open_file(pak);
       } else {
         // no longer a writer: discard what was written so far
-        discard_instant_files(pak);
+        discard_unbuffered_files(pak);
       }
     } else if (is_writer) {
       // newly a writer: start its files here
-      open_instant_files(pak);
+      open_unbuffered_files(pak);
     }
   }
 }
@@ -1243,12 +1270,12 @@ int yac_pak_trace_record(struct yac_pak * pak,
   if (!pak->trace_enabled || !pak->setup_trace_enabled) return -1;
   set_component_name(pak, component);
 
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) {
+  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) {
     if (pak->trace_is_writer) {
       yac_pak_trace_entry_t entry = {.tstart = tstart, .tend = tend};
       set_event_info(
         &entry.info, pak->rank, field, component, grid, type, -1, NULL, -1);
-      write_trace_row_instant(pak, &entry);
+      write_trace_row_unbuffered(pak, &entry);
     }
   } else {
     size_t const idx = get_finished_event_idx(pak);
@@ -1279,7 +1306,7 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   }
   set_component_name(pak, component);
 
-  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
+  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
       !pak->trace_is_writer) return -1;
 
   size_t const event_idx = get_open_event_idx(pak);
@@ -1290,7 +1317,7 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   pak->pending_events[event_idx].tstart = MPI_Wtime();
   pak->pending_events[event_idx].in_use = 1;
 
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT)
+  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK)
     rewrite_open_file(pak);
 
   return (int)event_idx;
@@ -1303,14 +1330,14 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
   if (!pak->pending_events[handle].in_use) return -1;
   double const tend = MPI_Wtime();
 
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) {
+  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) {
     /* DEF_COMP is open across yac_pak_set_component, which may close it */
     if (pak->trace_file) {
       yac_pak_trace_entry_t const entry =
         {.tstart = pak->pending_events[handle].tstart,
          .tend   = tend,
          .info   = pak->pending_events[handle].info};
-      write_trace_row_instant(pak, &entry);
+      write_trace_row_unbuffered(pak, &entry);
     }
   } else {
     size_t const idx = get_finished_event_idx(pak);
@@ -1322,7 +1349,7 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
   pak->pending_events[handle].info = (yac_pak_event_info_t){0};
   release_open_event(pak, (size_t)handle);
 
-  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_INSTANT) &&
+  if ((pak->trace_write_mode == YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK) &&
       pak->open_file)
     rewrite_open_file(pak);
 
@@ -1342,7 +1369,7 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
  * \remark As in the other write modes, a flush replaces the file of an
  *         earlier one; a flush without any event keeps it.
  */
-static void write_collective_trace_file(
+static void write_io_rank_trace_file(
   struct yac_pak const * pak, yac_pak_str_t const * rows,
   yac_pak_trace_entry_t const * events, size_t num_events,
   double const * rank_refs, double render_dur) {
@@ -1354,7 +1381,7 @@ static void write_collective_trace_file(
     file_out, "could not open '%s': %s", filepath, strerror(errno));
 
   yac_pak_str_t header = {0};
-  append_trace_header_collective(
+  append_trace_header_io_rank(
     &header, pak, render_dur, rank_refs, events, num_events);
   fwrite(header.buf, 1, header.len, file_out);
   if (rows->len > 0) fwrite(rows->buf, 1, rows->len, file_out);
@@ -1433,7 +1460,7 @@ static void flush_trace_collective(struct yac_pak * pak) {
     stats.render = MPI_Wtime() - t_render;
 
     double const t_write = MPI_Wtime();
-    write_collective_trace_file(
+    write_io_rank_trace_file(
       pak, &rows, events, num_events, rank_refs, stats.render);
     stats.write = MPI_Wtime() - t_write;
 
@@ -1492,7 +1519,7 @@ int yac_pak_flush_trace(struct yac_pak * pak) {
   if (!pak) return -1;
   if (!pak->finished_events && !pak->trace_enabled) return -1;
 
-  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_COLLECTIVE) {
+  if (pak->trace_write_mode == YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK) {
     flush_trace_collective(pak);
     pak->finished_count = 0;
     return 0;

@@ -192,14 +192,14 @@ int yac_pak_report(struct yac_pak * pak, FILE * out);
  * - \c YAC_PAK_TRACE_FLUSH_TIME=0|1: Include flush_duration_s in trace metadata (default: 1)
  * - \c YAC_PAK_TRACE_AUTOFLUSH=0|1: Automatically flush traces at finalize (default: 1)
  * - \c YAC_PAK_TRACE_CONFIG=0|1: Store coupling configuration in trace (default: 0) (requires \c YAC_PAK_TRACE=1)
- * - \c YAC_PAK_TRACE_WRITE_MODE=at_finalize|instant|collective: When the event rows are written, and by which ranks (default: at_finalize). \c instant writes each event as it ends and lists the events in progress in `<component>_r<rank>.open`. \c collective buffers like \c at_finalize, but redistributes the events onto the IO ranks at the end, so that only those write (one `trace_io<i>.csv` each).
+ * - \c YAC_PAK_TRACE_WRITE_MODE=buffered_per_rank|unbuffered_per_rank|buffered_per_io_rank: When the event rows are written, and by which ranks (default: `buffered_per_rank`). `unbuffered_per_rank` writes each event as it ends and lists the events in progress in `<component>_r<rank>.open`. `buffered_per_io_rank` buffers like `buffered_per_rank`, but redistributes the events onto the IO ranks at the end, so that only those write (one `trace_io<i>.csv` each). The names `at_finalize`, `instant` and `collective` these three modes were introduced under in YAC PAK 0.2.0 remain valid aliases.
  * - \c YAC_PAK_TRACE_VERBOSE=0|1: Print progress messages (trace directory, files written) to stderr (default: 0)
  *
  * \par Output Format
  *
  * Each rank writes a CSV file: `<dir>/<component>_r<rank>.csv`, in write mode
- * \c collective each IO rank writes a `<dir>/trace_io<i>.csv` holding the
- * events of many ranks.
+ * `buffered_per_io_rank` each IO rank writes a `<dir>/trace_io<i>.csv` holding
+ * the events of many ranks.
  *
  * Rank 0 additionally writes `trace_metadata.json` with run-level information.
  */
@@ -250,10 +250,10 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle);
  * independently (not collective).
  * Rank 0 always writes and additionally generates `trace_metadata.json`.
  *
- * In write mode \c collective the events are instead redistributed onto the
- * IO ranks and only those write, which makes this routine collective on the
- * communicator given to \ref yac_pak_new. It then has to be called by every
- * rank, also by those that recorded no event.
+ * In write mode `buffered_per_io_rank` the events are instead redistributed
+ * onto the IO ranks and only those write, which makes this routine collective
+ * on the communicator given to \ref yac_pak_new. It then has to be called by
+ * every rank, also by those that recorded no event.
  *
  * After flushing, the local event buffer is cleared and can be reused.
  *
@@ -261,7 +261,8 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle);
  * \return 0 on success, -1 if tracing was never initialized
  *
  * \note Rank 0 writes additional metadata file
- * \note Collective in write mode \c collective, independent otherwise
+ * \note Collective in write mode `buffered_per_io_rank`, independent
+ *       otherwise
  */
 int yac_pak_flush_trace(struct yac_pak * pak);
 

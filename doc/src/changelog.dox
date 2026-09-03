@@ -48,7 +48,14 @@ Copy-paste sections below if needed.
 
 \subsection develop_pak PAK Version Develop
 
-- Adds `YAC_PAK_TRACE_WRITE_MODE=collective` to \ref yac_pak, which
+- Renames the write modes of \ref yac_pak to `buffered_per_rank` (default),
+  `unbuffered_per_rank` and `buffered_per_io_rank`. A mode fixes when the
+  event rows are written and whether every rank or only an IO rank writes a
+  file, and the new names state both, where `at_finalize`, `instant` and
+  `collective` named one aspect each. The old names remain valid, so no job
+  script has to change; a trace is labelled with the current name either way.
+  See \ref tracing_write_mode_names.
+- Adds `YAC_PAK_TRACE_WRITE_MODE=buffered_per_io_rank` to \ref yac_pak, which
   redistributes the buffered events onto the \ref io_config_detail "IO ranks"
   at finalisation, so that a run writes one `trace_io<i>.csv` per IO rank
   (by default one per node) instead of one file per rank. See
