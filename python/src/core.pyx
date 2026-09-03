@@ -351,7 +351,7 @@ cdef extern from "yac_core.h" nogil:
     void yac_mpi_finalize();
 
     void yac_get_io_ranks(
-        MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);
+        MPI_Comm comm, int * io_rank_idx, int ** io_ranks, int * num_io_ranks);
 
 def version():
     """
@@ -1414,15 +1414,16 @@ def get_io_ranks(comm=None):
     """
     cdef MPI_Comm c_comm = MPI_COMM_NULL
     get_c_comm(comm, &c_comm)
-    cdef int local_is_io
+    cdef int io_rank_idx
     cdef int *io_ranks_ptr
     cdef int num_io_ranks
     logger.info("calling yac_get_io_ranks")
     with nogil:
-        yac_get_io_ranks(c_comm, &local_is_io, &io_ranks_ptr, &num_io_ranks)
+        yac_get_io_ranks(c_comm, &io_rank_idx, &io_ranks_ptr, &num_io_ranks)
     io_ranks = [io_ranks_ptr[i] for i in range(num_io_ranks)]
     free(io_ranks_ptr)
-    return bool(local_is_io), io_ranks
+    # a rank that does no I/O has no position in the list
+    return bool(io_rank_idx >= 0), io_ranks
 
 if Py_AtExit(yac_mpi_finalize) < 0:
     warn("could not register yac_mpi_finalize with Py_AtExit()")

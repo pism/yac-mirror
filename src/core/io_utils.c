@@ -269,7 +269,7 @@ static void check_io_rank_exclude_list(
 }
 
 void yac_get_io_ranks(
-  MPI_Comm comm, int * local_is_io_, int ** io_ranks_, int * num_io_ranks_) {
+  MPI_Comm comm, int * io_rank_idx_, int ** io_ranks_, int * num_io_ranks_) {
 
   int rank, size;
   yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
@@ -299,11 +299,11 @@ void yac_get_io_ranks(
 
   YAC_ASSERT(num_io_ranks > 0, "could not determine io ranks");
 
-  int local_is_io = 0;
-  for (size_t i = 0; (i < num_io_ranks) && !local_is_io; ++i)
-    if (io_ranks[i] == rank) local_is_io = 1;
+  int io_rank_idx = -1;
+  for (size_t i = 0; (i < num_io_ranks) && (io_rank_idx == -1); ++i)
+    if (io_ranks[i] == rank) io_rank_idx = (int)i;
 
-  *local_is_io_ = local_is_io;
+  *io_rank_idx_ = io_rank_idx;
   *io_ranks_ = io_ranks;
   *num_io_ranks_ = (int)num_io_ranks;
 }

@@ -445,7 +445,7 @@ static void dist_read_cell_areas(
     "YAC is built without the NetCDF support");
 #else
 
-  if ((io_rank_idx >= 0) && (io_rank_idx < num_io_ranks)) {
+  if (io_rank_idx >= 0) {
 
     // open file
     int ncid;
@@ -539,20 +539,11 @@ static void read_cell_areas(
   size_t num_cells = basic_grid_data->count[YAC_LOC_CELL];
 
   // get io configuration
-  int local_is_io, * io_ranks, num_io_ranks;
-  yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
+  int io_rank_idx, * io_ranks, num_io_ranks;
+  yac_get_io_ranks(comm, &io_rank_idx, &io_ranks, &num_io_ranks);
 
-  int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-
-  int io_rank_idx = 0;
-  while ((io_rank_idx < num_io_ranks) &&
-          (comm_rank != io_ranks[io_rank_idx]))
-    ++io_rank_idx;
-  YAC_ASSERT(
-    !local_is_io || (io_rank_idx < num_io_ranks),
-    "unable to determine io_rank_idx");
 
   double * dist_cell_areas;
   size_t dist_cell_areas_global_size;
@@ -622,9 +613,11 @@ static void read_cell_areas(
   // pack requested cell areas
   double * requested_cell_areas =
     xmalloc(request_count * sizeof(*requested_cell_areas));
+  // only the io processes hold data and can therefore receive a request
   size_t global_idx_offset =
-    yac_block_partition_start(
-      dist_cell_areas_global_size, num_io_ranks, io_rank_idx);
+    (io_rank_idx >= 0) ?
+      yac_block_partition_start(
+        dist_cell_areas_global_size, num_io_ranks, io_rank_idx) : 0;
   for (size_t i = 0; i < request_count; ++i)
     requested_cell_areas[i] =
       dist_cell_areas[request_global_idx[i] - global_idx_offset];

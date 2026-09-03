@@ -6198,10 +6198,10 @@ void yac_interp_weights_write_to_file(
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
   // determine processes that will do output
-  int io_flag;
+  int io_rank_idx;
   int * io_ranks;
   int num_io_ranks;
-  yac_get_io_ranks(comm, &io_flag, &io_ranks, &num_io_ranks);
+  yac_get_io_ranks(comm, &io_rank_idx, &io_ranks, &num_io_ranks);
 
   int io_root = io_ranks[0];
 
@@ -6270,11 +6270,12 @@ void yac_interp_weights_write_to_file(
   tgt_grid_size = (size_t)(grid_sizes[1]);
 
   MPI_Comm io_comm;
-  yac_mpi_call(MPI_Comm_split(comm, io_flag, comm_rank, &io_comm), comm);
+  yac_mpi_call(
+    MPI_Comm_split(comm, io_rank_idx >= 0, comm_rank, &io_comm), comm);
 
   // all non-io processes exit here, the remaining ones work using their own
   // communicator
-  if (!io_flag) {
+  if (io_rank_idx < 0) {
     yac_mpi_call(MPI_Comm_free(&io_comm), comm);
     free(io_stencils);
     // ensure that the writing of the weight file is complete

@@ -62,8 +62,23 @@ char * yac_file_path_join(
  */
 void yac_remove_directory(char const *path);
 
+/**
+ * @brief Determine the processes that do the file io.
+ *
+ * The io processes are configured through the environment (see
+ * \ref io_config_detail); by default all processes of `comm` do io.
+ *
+ * @param[in]  comm         Communicator
+ * @param[out] io_rank_idx  Position of the local rank in `io_ranks`, or -1
+ *                          if the local rank is not an io rank
+ * @param[out] io_ranks     Ranks that do io, in ascending order.
+ *                          Caller owns the returned memory and must free it.
+ * @param[out] num_io_ranks Number of entries in `io_ranks` (is always > 0)
+ *
+ * @remark Collective on `comm`; all processes get the same `io_ranks`.
+ */
 void yac_get_io_ranks(
-  MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);
+  MPI_Comm comm, int * io_rank_idx, int ** io_ranks, int * num_io_ranks);
 
 void yac_nc_open(const char * path, int omode, int * ncidp);
 void yac_nc_create(const char * path, int cmode, int * ncidp);

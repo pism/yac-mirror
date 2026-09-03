@@ -831,15 +831,10 @@ void yac_basic_grid_to_file_parallel(
   core_edge_mask_available = ints[6];
 
   // determine processes that will do output
-  int io_flag;
+  int io_rank_idx;
   int * io_ranks;
   int num_io_ranks;
-  yac_get_io_ranks(comm, &io_flag, &io_ranks, &num_io_ranks);
-
-  int io_rank_idx = -1;
-  if (io_flag)
-    for (int i = 0; i < num_io_ranks; ++i)
-      if (io_ranks[i] == comm_rank) io_rank_idx = i;
+  yac_get_io_ranks(comm, &io_rank_idx, &io_ranks, &num_io_ranks);
 
   /* the cells of all processes form one global array, ordered by rank, which
    * is cut into one block per io process (the number of cells of all
@@ -868,7 +863,7 @@ void yac_basic_grid_to_file_parallel(
   size_t recv_count = 0;
   size_t io_start_idx = SIZE_MAX;
 
-  if (io_flag) {
+  if (io_rank_idx >= 0) {
     yac_block_partition_range(
       global_cell_count, num_io_ranks, io_rank_idx,
       &io_start_idx, &recv_count);
@@ -987,7 +982,7 @@ void yac_basic_grid_to_file_parallel(
   // open grid file
   int ncid;
   size_t start[2], count[2];
-  if (io_flag) {
+  if (io_rank_idx >= 0) {
 
     start[0] = io_start_idx;
     start[1] = 0;
@@ -1224,7 +1219,7 @@ void yac_basic_grid_to_file_parallel(
   }
 
   // close file
-  if (io_flag) YAC_HANDLE_ERROR(nc_close(ncid));
+  if (io_rank_idx >= 0) YAC_HANDLE_ERROR(nc_close(ncid));
 
   free(num_vertices_per_cell);
   free(recv_buffer);

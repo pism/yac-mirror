@@ -119,23 +119,15 @@ static void read_weight_file(
   *fixed = NULL;
   *num_fixed = 0;
 
-  int rank;
-  yac_mpi_call(MPI_Comm_rank(comm, &rank), comm);
-
   // determine ranks that do input
-  int local_is_io;
+  int io_rank_idx;
   int * io_ranks;
   int num_io_ranks;
-  yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
-
-  int io_idx = INT_MAX;
-  if (local_is_io)
-    for (int i = 0; (i < num_io_ranks) && (io_idx == INT_MAX); ++i)
-      if (io_ranks[i] == rank) io_idx = i;
+  yac_get_io_ranks(comm, &io_rank_idx, &io_ranks, &num_io_ranks);
   free(io_ranks);
 
   // if the local process does not have to read anything from the file
-  if (!local_is_io) return;
+  if (io_rank_idx < 0) return;
 
   // open weight file on io processes
   int ncid;
@@ -295,7 +287,7 @@ static void read_weight_file(
 
     size_t offset, count;
     yac_block_partition_range(
-      num_links_in_file, num_io_ranks, io_idx, &offset, &count);
+      num_links_in_file, num_io_ranks, io_rank_idx, &offset, &count);
 
     *num_links = count;
 
@@ -389,7 +381,7 @@ static void read_weight_file(
 
     size_t offset, count;
     yac_block_partition_range(
-      num_fixed_tgt, num_io_ranks, io_idx, &offset, &count);
+      num_fixed_tgt, num_io_ranks, io_rank_idx, &offset, &count);
 
     *fixed = xmalloc(num_fixed_values * sizeof(**fixed));
     *num_fixed = num_fixed_values;
@@ -1272,10 +1264,10 @@ static size_t do_search_file(struct interp_method * method,
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
 
   // determine root io rank
-  int local_is_io;
+  int io_rank_idx;
   int * io_ranks;
   int num_io_ranks;
-  yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
+  yac_get_io_ranks(comm, &io_rank_idx, &io_ranks, &num_io_ranks);
   int root_io_rank = io_ranks[0];
   free(io_ranks);
 

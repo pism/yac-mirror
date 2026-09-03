@@ -188,20 +188,28 @@ int main(void) {
 static void utest_check_io_config(
   MPI_Comm comm, int ref_local_is_io, int * ref_io_ranks, int ref_num_io_ranks) {
 
-  int local_is_io;
+  int io_rank_idx;
   int * io_ranks;
   int num_io_ranks;
-  yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
+  yac_get_io_ranks(comm, &io_rank_idx, &io_ranks, &num_io_ranks);
 
-  int comm_size;
+  int comm_rank, comm_size;
+  MPI_Comm_rank(comm, &comm_rank);
   MPI_Comm_size(comm, &comm_size);
 
   int * flag = calloc((size_t)comm_size, sizeof(*flag));
 
-  if (ref_local_is_io != local_is_io)
-    PUT_ERR("wrong local_is_io");
+  if (ref_local_is_io != (io_rank_idx >= 0))
+    PUT_ERR("wrong io rank index");
   if (ref_num_io_ranks != num_io_ranks)
     PUT_ERR("wrong num io ranks");
+
+  // an io rank has to be able to find itself at its own index
+  if (io_rank_idx >= num_io_ranks)
+    PUT_ERR("io rank index out of range");
+  if ((io_rank_idx >= 0) && (io_rank_idx < num_io_ranks) &&
+      (io_ranks[io_rank_idx] != comm_rank))
+    PUT_ERR("io rank index does not point to the local rank");
 
   for (int i = 0; i < num_io_ranks; ++i) {
     if (flag[io_ranks[i]])

@@ -49,8 +49,8 @@ void yac_read_exodus_grid_information_parallel(
   MPI_Comm_rank(comm, &comm_rank);
   MPI_Comm_size(comm, &comm_size);
 
-  int local_is_io, * io_ranks, num_io_ranks;
-  yac_get_io_ranks(comm, &local_is_io, &io_ranks, &num_io_ranks);
+  int io_rank_idx, * io_ranks, num_io_ranks;
+  yac_get_io_ranks(comm, &io_rank_idx, &io_ranks, &num_io_ranks);
 
   size_t num_global_nodes, num_global_elem, num_nod_per_elem;
 
@@ -62,14 +62,7 @@ void yac_read_exodus_grid_information_parallel(
   yac_coordinate_pointer read_node_coords = NULL;
   int * read_dist_elem_to_node = NULL;
 
-  if (local_is_io) {
-
-    int io_proc_idx = INT_MAX;
-    for (int i = 0; (i < num_io_ranks) && (io_proc_idx == INT_MAX); ++i) {
-      if (io_ranks[i] == comm_rank) {
-        io_proc_idx = i;
-      }
-    }
+  if (io_rank_idx >= 0) {
 
     // open file
     int ncid;
@@ -99,10 +92,10 @@ void yac_read_exodus_grid_information_parallel(
 
     // determine local range for element and node data
     yac_block_partition_range(
-      num_global_elem, num_io_ranks, io_proc_idx,
+      num_global_elem, num_io_ranks, io_rank_idx,
       &read_local_start_elem, &read_num_local_elems);
     yac_block_partition_range(
-      num_global_nodes, num_io_ranks, io_proc_idx,
+      num_global_nodes, num_io_ranks, io_rank_idx,
       &read_local_start_node, &read_num_local_nodes);
 
     // read basic grid data (each process its individual part)
