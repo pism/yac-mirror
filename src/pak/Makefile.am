@@ -6,6 +6,7 @@ libyac_pak_a_SOURCES = \
     yac_pak_internal.h \
     yac_pak_strbuf.c \
     yac_pak_strbuf.h \
+    yac_pak_timer.c \
     yac_pak_instrument.c \
     yac_pak_instrument.h
 

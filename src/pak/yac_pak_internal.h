@@ -140,4 +140,11 @@ struct yac_pak {
   double trace_init_epoch;
 };
 
+/**
+ * Release the timers of \p pak (see yac_pak_timer.c).
+ *
+ * \param[in,out] pak YAC PAK object
+ */
+void yac_pak_timers_free(struct yac_pak * pak);
+
 #endif // YAC_PAK_INTERNAL_H
