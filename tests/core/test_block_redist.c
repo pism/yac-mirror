@@ -26,9 +26,11 @@
  *    redistributes an array with a constant number of entries per element.
  *    One of them ends in a hole, so that its extent, which is the distance
  *    between two elements, exceeds its size.
- * 3. A global array that fills the range of size_t, which the arithmetic
+ * 3. The entry point for a redistribution over all ranks, which has to
+ *    yield the arguments of the general one with a block per rank.
+ * 4. A global array that fills the range of size_t, which the arithmetic
  *    has to survive without overflowing.
- * 4. Invalid arguments, among them datatypes whose extent is not the size
+ * 5. Invalid arguments, among them datatypes whose extent is not the size
  *    of an element of the buffers.
  */
 
@@ -48,6 +50,7 @@ static void utest_redist(
   struct utest_config const * config, MPI_Comm comm, int comm_rank,
   int comm_size);
 static void utest_element_types(MPI_Comm comm, int comm_rank, int comm_size);
+static void utest_all_ranks(MPI_Comm comm, int comm_rank, int comm_size);
 static void utest_large_counts(MPI_Comm comm, int comm_rank, int comm_size);
 static void utest_invalid_arguments(MPI_Comm comm, int comm_rank);
 
@@ -91,6 +94,7 @@ int main(void) {
     utest_redist(configs + i, MPI_COMM_WORLD, comm_rank, comm_size);
 
   utest_element_types(MPI_COMM_WORLD, comm_rank, comm_size);
+  utest_all_ranks(MPI_COMM_WORLD, comm_rank, comm_size);
   utest_large_counts(MPI_COMM_WORLD, comm_rank, comm_size);
   utest_invalid_arguments(MPI_COMM_WORLD, comm_rank);
 
@@ -387,6 +391,65 @@ static void utest_element_types(
       comm, comm_rank, comm_size);
 
     MPI_Type_free(&dt);
+  }
+}
+
+/**
+ * Check the entry point for a redistribution over all ranks. It has to
+ * yield the arguments of the general one with a block per rank, which the
+ * tests above cover, hence the two are compared rather than checked again.
+ */
+static void utest_all_ranks(MPI_Comm comm, int comm_rank, int comm_size) {
+
+  // the process count is checked in main, hence the ranks are known
+  int const part_ranks[NUM_PROCS] = {0, 1, 2, 3, 4};
+
+  // distributions that do not line up with the blocks, among them an empty
+  // global array and one that leaves the local process without elements
+  static size_t const counts[][NUM_PROCS] =
+    {{0, 1, 2, 3, 4}, {3, 3, 3, 3, 3}, {0, 0, 7, 0, 0}, {0, 0, 0, 0, 0}};
+
+  for (size_t i = 0; i < sizeof(counts) / sizeof(counts[0]); ++i) {
+
+    size_t const count = counts[i][comm_rank];
+
+    size_t sendcounts_ref[NUM_PROCS], sdispls_ref[NUM_PROCS];
+    size_t recvcounts_ref[NUM_PROCS], rdispls_ref[NUM_PROCS];
+    size_t global_count_ref;
+    yac_generate_block_redist_args(
+      comm, part_ranks, comm_size, comm_rank, count,
+      sendcounts_ref, sdispls_ref, recvcounts_ref, rdispls_ref,
+      &global_count_ref);
+
+    size_t sendcounts[NUM_PROCS], sdispls[NUM_PROCS];
+    size_t recvcounts[NUM_PROCS], rdispls[NUM_PROCS];
+    size_t global_count;
+    yac_generate_block_redist_args_all(
+      comm, count, sendcounts, sdispls, recvcounts, rdispls, &global_count);
+
+    if (global_count != global_count_ref)
+      PUT_ERR_F(
+        "ERROR(all ranks): global count %zu instead of %zu",
+        global_count, global_count_ref);
+
+    for (int j = 0; j < comm_size; ++j) {
+      if (sendcounts[j] != sendcounts_ref[j])
+        PUT_ERR_F(
+          "ERROR(all ranks): sendcount %zu for rank %d instead of %zu",
+          sendcounts[j], j, sendcounts_ref[j]);
+      if (sdispls[j] != sdispls_ref[j])
+        PUT_ERR_F(
+          "ERROR(all ranks): sdispl %zu for rank %d instead of %zu",
+          sdispls[j], j, sdispls_ref[j]);
+      if (recvcounts[j] != recvcounts_ref[j])
+        PUT_ERR_F(
+          "ERROR(all ranks): recvcount %zu for rank %d instead of %zu",
+          recvcounts[j], j, recvcounts_ref[j]);
+      if (rdispls[j] != rdispls_ref[j])
+        PUT_ERR_F(
+          "ERROR(all ranks): rdispl %zu for rank %d instead of %zu",
+          rdispls[j], j, rdispls_ref[j]);
+    }
   }
 }
 

@@ -44,23 +44,21 @@ void yac_read_part_icon_grid_information(
     x_vertices, y_vertices, x_cells, y_cells, cell_mask);
 
   // determine local range
-  int local_start =
-    ((unsigned long)(*nbr_cells) * (unsigned long)rank) /
-    (unsigned long)size;
-  int num_local_cells =
-    ((unsigned long)(*nbr_cells) * ((unsigned long)rank+1)) /
-    (unsigned long)size - (unsigned long)local_start;
+  size_t local_start, num_local_cells;
+  yac_block_partition_range(
+    (size_t)*nbr_cells, size, rank, &local_start, &num_local_cells);
 
   // mask for required vertices and cells
   int * required_vertices = xcalloc(*nbr_vertices, sizeof(*required_vertices));
   int * required_cells = xcalloc(*nbr_cells, sizeof(*required_cells));
 
   int offset = 0;
-  for (int i = 0; i < local_start; ++i)
+  for (size_t i = 0; i < local_start; ++i)
     offset += (*num_vertices_per_cell)[i];
 
   // mark all local cells and their vertices as required
-  for (int i = local_start; i < local_start + num_local_cells; ++i) {
+  size_t const local_end = local_start + num_local_cells;
+  for (size_t i = local_start; i < local_end; ++i) {
 
     required_cells[i] = 2;
     for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j)
@@ -413,25 +411,16 @@ void yac_read_icon_grid_information_parallel(
     ne = (size_t)tmp;
   }
 
-  // determine local range for cell and vertex data
-  size_t local_start_cell =
-    ((unsigned long)ncells * (unsigned long)comm_rank) /
-    (unsigned long)comm_size;
-  size_t num_local_cells =
-    ((unsigned long)ncells * ((unsigned long)comm_rank+1)) /
-    (unsigned long)comm_size - (unsigned long)local_start_cell;
-  size_t local_start_vertex =
-    ((unsigned long)nvertices * (unsigned long)comm_rank) /
-    (unsigned long)comm_size;
-  size_t num_local_vertices =
-    ((unsigned long)nvertices * ((unsigned long)comm_rank+1)) /
-    (unsigned long)comm_size - (unsigned long)local_start_vertex;
-
-
   /* the data of the io processes is redistributed onto the processes of
-   * the communicator, one block of the global range for each of them */
-  int * all_ranks = xmalloc((size_t)comm_size * sizeof(*all_ranks));
-  for (int i = 0; i < comm_size; ++i) all_ranks[i] = i;
+   * the communicator, one block of the global range for each of them; the
+   * local range of the cell and vertex data is that block */
+  size_t local_start_cell, num_local_cells;
+  yac_block_partition_range(
+    ncells, comm_size, comm_rank, &local_start_cell, &num_local_cells);
+  size_t local_start_vertex, num_local_vertices;
+  yac_block_partition_range(
+    nvertices, comm_size, comm_rank, &local_start_vertex, &num_local_vertices);
+
   // redistribute basic cell data (from io decomposition)
   double * cell_lon =
     with_cell_coords?xmalloc(num_local_cells * sizeof(*cell_lon)):NULL;
@@ -447,9 +436,9 @@ void yac_read_icon_grid_information_parallel(
       1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
     size_t global_count;
-    yac_generate_block_redist_args(
-      comm, all_ranks, comm_size, comm_rank, read_num_local_cells,
-      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    yac_generate_block_redist_args_all(
+      comm, read_num_local_cells, sendcounts, sdispls, recvcounts, rdispls,
+      &global_count);
     YAC_ASSERT(
       global_count == ncells,
       "ERROR(yac_read_icon_grid_information_parallel): "
@@ -502,9 +491,9 @@ void yac_read_icon_grid_information_parallel(
       1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
     size_t global_count;
-    yac_generate_block_redist_args(
-      comm, all_ranks, comm_size, comm_rank, read_num_local_vertices,
-      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    yac_generate_block_redist_args_all(
+      comm, read_num_local_vertices, sendcounts, sdispls, recvcounts, rdispls,
+      &global_count);
     YAC_ASSERT(
       global_count == nvertices,
       "ERROR(yac_read_icon_grid_information_parallel): "
@@ -536,8 +525,6 @@ void yac_read_icon_grid_information_parallel(
     free(read_vertex_lat);
     free(read_dist_cells_of_vertex);
   }
-
-  free(all_ranks);
 
   // determine required vertices for core cells
   size_t num_core_vertices = num_local_cells * nv;
@@ -1151,31 +1138,19 @@ void yac_read_icon_grid_information_parallel_2(
     ne = (size_t)tmp;
   }
 
-  // determine local range for cell and vertex data
-  size_t local_start_cell =
-    ((unsigned long)ncells * (unsigned long)comm_rank) /
-    (unsigned long)comm_size;
-  size_t num_local_cells =
-    ((unsigned long)ncells * ((unsigned long)comm_rank+1)) /
-    (unsigned long)comm_size - (unsigned long)local_start_cell;
-  size_t local_start_vertex =
-    ((unsigned long)nvertices * (unsigned long)comm_rank) /
-    (unsigned long)comm_size;
-  size_t num_local_vertices =
-    ((unsigned long)nvertices * ((unsigned long)comm_rank+1)) /
-    (unsigned long)comm_size - (unsigned long)local_start_vertex;
-  size_t local_start_edge =
-    ((unsigned long)nedges * (unsigned long)comm_rank) /
-    (unsigned long)comm_size;
-  size_t num_local_edges =
-    ((unsigned long)nedges * ((unsigned long)comm_rank+1)) /
-    (unsigned long)comm_size - (unsigned long)local_start_edge;
-
-
   /* the data of the io processes is redistributed onto the processes of
-   * the communicator, one block of the global range for each of them */
-  int * all_ranks = xmalloc((size_t)comm_size * sizeof(*all_ranks));
-  for (int i = 0; i < comm_size; ++i) all_ranks[i] = i;
+   * the communicator, one block of the global range for each of them; the
+   * local range of the cell, vertex, and edge data is that block */
+  size_t local_start_cell, num_local_cells;
+  yac_block_partition_range(
+    ncells, comm_size, comm_rank, &local_start_cell, &num_local_cells);
+  size_t local_start_vertex, num_local_vertices;
+  yac_block_partition_range(
+    nvertices, comm_size, comm_rank, &local_start_vertex, &num_local_vertices);
+  size_t local_start_edge, num_local_edges;
+  yac_block_partition_range(
+    nedges, comm_size, comm_rank, &local_start_edge, &num_local_edges);
+
   // redistribute basic cell data (from io decomposition)
   if (with_cell_coords) {
     *x_cells = xmalloc(num_local_cells * sizeof(**x_cells));
@@ -1194,9 +1169,9 @@ void yac_read_icon_grid_information_parallel_2(
       1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
     size_t global_count;
-    yac_generate_block_redist_args(
-      comm, all_ranks, comm_size, comm_rank, read_num_local_cells,
-      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    yac_generate_block_redist_args_all(
+      comm, read_num_local_cells, sendcounts, sdispls, recvcounts, rdispls,
+      &global_count);
     YAC_ASSERT(
       global_count == ncells,
       "ERROR(yac_read_icon_grid_information_parallel_2): "
@@ -1251,9 +1226,9 @@ void yac_read_icon_grid_information_parallel_2(
       1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
     size_t global_count;
-    yac_generate_block_redist_args(
-      comm, all_ranks, comm_size, comm_rank, read_num_local_vertices,
-      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    yac_generate_block_redist_args_all(
+      comm, read_num_local_vertices, sendcounts, sdispls, recvcounts, rdispls,
+      &global_count);
     YAC_ASSERT(
       global_count == nvertices,
       "ERROR(yac_read_icon_grid_information_parallel_2): "
@@ -1280,9 +1255,9 @@ void yac_read_icon_grid_information_parallel_2(
       1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
     size_t global_count;
-    yac_generate_block_redist_args(
-      comm, all_ranks, comm_size, comm_rank, read_num_local_edges,
-      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    yac_generate_block_redist_args_all(
+      comm, read_num_local_edges, sendcounts, sdispls, recvcounts, rdispls,
+      &global_count);
     YAC_ASSERT(
       global_count == nedges,
       "ERROR(yac_read_icon_grid_information_parallel_2): "
@@ -1304,8 +1279,6 @@ void yac_read_icon_grid_information_parallel_2(
     yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
     free(read_dist_edge_vertices);
   }
-
-  free(all_ranks);
 
   // determine required vertices for core cells
   // in additional compute num_cells_per_vertex, vertex_to_cell,

@@ -665,7 +665,8 @@ void yac_free_comm_buffers(
  * which is intersected with every block of the partition.
  *
  * \param[in]  comm_size     Size of the communicator
- * \param[in]  part_ranks    Rank that receives each of the blocks
+ * \param[in]  part_ranks    Rank that receives each of the blocks, or NULL
+ *                           if the blocks are the ranks of the communicator
  * \param[in]  num_parts     Number of entries in `part_ranks`
  * \param[in]  global_offset Index of the first local element in the global
  *                           array
@@ -694,12 +695,14 @@ static void compute_block_send_args(
 
     if (overlap_begin >= overlap_end) continue;
 
-    int const part_rank = part_ranks[i];
+    int const part_rank = (part_ranks != NULL)?part_ranks[i]:i;
 
-    // the rank is what the caller claims about the partition; it is checked
-    // because it is the index of the write below
+    /* the rank is what the caller claims about the partition; it is checked
+     * because it is the index of the write below (a block of every rank is
+     * in range by construction, since there is one per rank) */
     YAC_ASSERT_F(
-      (part_rank >= 0) && (part_rank < comm_size),
+      (part_ranks == NULL) ||
+      ((part_rank >= 0) && (part_rank < comm_size)),
       "invalid rank %d for block %d of %d block(s)",
       part_rank, i, num_parts);
 
@@ -756,12 +759,27 @@ static void compute_block_recv_args(
   }
 }
 
-void yac_generate_block_redist_args(
+/**
+ * Determine the arguments of a redistribution onto a block partition.
+ *
+ * \param[in]  comm         Communicator
+ * \param[in]  part_ranks   Rank that receives each of the blocks, or NULL
+ *                          if the blocks are the ranks of `comm`
+ * \param[in]  num_parts    Number of blocks (has to be > 0)
+ * \param[in]  part_idx     Index of the block of the local rank, or -1 if
+ *                          the local rank holds none
+ * \param[in]  count        Number of elements of the local rank
+ * \param[out] sendcounts   Number of elements sent to every rank
+ * \param[out] sdispls      Index of the first element sent to a rank
+ * \param[out] recvcounts   Number of elements received from every rank
+ * \param[out] rdispls      Index of the first element received from a rank
+ * \param[out] global_count Number of elements of all ranks
+ */
+static void generate_block_redist_args(
   MPI_Comm comm, int const * part_ranks, int num_parts, int part_idx,
   size_t count, size_t * sendcounts, size_t * sdispls, size_t * recvcounts,
   size_t * rdispls, size_t * global_count) {
 
-  YAC_ASSERT(part_ranks != NULL, "no block ranks provided");
   YAC_ASSERT(sendcounts != NULL, "no sendcounts provided");
   YAC_ASSERT(sdispls != NULL, "no sdispls provided");
   YAC_ASSERT(recvcounts != NULL, "no recvcounts provided");
@@ -776,12 +794,15 @@ void yac_generate_block_redist_args(
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
-  // the index is what the caller claims about the local rank; checking it
-  // costs one comparison, while a wrong one would silently misroute the data
+  /* the index is what the caller claims about the local rank; checking it
+   * costs one comparison, while a wrong one would silently misroute the data
+   * (the block of a rank is its own by construction, if there is one per
+   * rank) */
   YAC_ASSERT_F(
-    (part_idx < 0) || (part_ranks[part_idx] == comm_rank),
+    (part_ranks == NULL) || (part_idx < 0) ||
+    (part_ranks[part_idx] == comm_rank),
     "block %d belongs to rank %d, not to the local rank %d",
-    part_idx, part_ranks[part_idx], comm_rank);
+    part_idx, (part_ranks != NULL)?part_ranks[part_idx]:part_idx, comm_rank);
 
   // number of elements of every rank; the global array is their
   // concatenation in the order of the ranks
@@ -833,6 +854,33 @@ void yac_generate_block_redist_args(
   free(all_counts);
 
   *global_count = global_count_;
+}
+
+void yac_generate_block_redist_args(
+  MPI_Comm comm, int const * part_ranks, int num_parts, int part_idx,
+  size_t count, size_t * sendcounts, size_t * sdispls, size_t * recvcounts,
+  size_t * rdispls, size_t * global_count) {
+
+  YAC_ASSERT(part_ranks != NULL, "no block ranks provided");
+
+  generate_block_redist_args(
+    comm, part_ranks, num_parts, part_idx, count,
+    sendcounts, sdispls, recvcounts, rdispls, global_count);
+}
+
+void yac_generate_block_redist_args_all(
+  MPI_Comm comm, size_t count, size_t * sendcounts, size_t * sdispls,
+  size_t * recvcounts, size_t * rdispls, size_t * global_count) {
+
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  /* the blocks are the ranks of the communicator, hence NULL instead of the
+   * identity permutation that the caller would have to build */
+  generate_block_redist_args(
+    comm, NULL, comm_size, comm_rank, count,
+    sendcounts, sdispls, recvcounts, rdispls, global_count);
 }
 
 void yac_block_redist(

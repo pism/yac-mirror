@@ -148,6 +148,34 @@ void yac_generate_block_redist_args(
   size_t * rdispls, size_t * global_count);
 
 /**
+ * \brief Arguments of an alltoallv that redistributes a distributed array
+ *        evenly over all ranks.
+ *
+ * Special case of \ref yac_generate_block_redist_args in which the blocks
+ * are the ranks of `comm`: rank `i` receives the block with the index `i`,
+ * which is \ref yac_block_partition_range of `global_count` over the size
+ * of the communicator. Every rank therefore ends up with about the same
+ * number of elements, no matter how unevenly they were spread over the
+ * ranks before.
+ *
+ * \param[in]  comm         Communicator
+ * \param[in]  count        Number of elements of the local rank
+ * \param[out] sendcounts   Number of elements sent to every rank
+ * \param[out] sdispls      Index of the first element sent to a rank
+ * \param[out] recvcounts   Number of elements received from every rank
+ * \param[out] rdispls      Index of the first element received from a rank
+ * \param[out] global_count Number of elements of all ranks
+ *
+ * \remark The four argument arrays have to hold one entry per rank of
+ *         `comm`. All of them are written completely, so the caller does
+ *         not have to initialise them.
+ * \remark Collective on `comm`.
+ */
+void yac_generate_block_redist_args_all(
+  MPI_Comm comm, size_t count, size_t * sendcounts, size_t * sdispls,
+  size_t * recvcounts, size_t * rdispls, size_t * global_count);
+
+/**
  * \brief Redistribute a distributed array onto a block partition.
  *
  * Exchanges the elements as described by

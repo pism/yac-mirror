@@ -172,24 +172,17 @@ void yac_read_exodus_grid_information_parallel(
     num_nod_per_elem = tmp;
   }
 
-  // determine local range for element and node data
-  size_t local_start_elem =
-    ((unsigned long)num_global_elem * (unsigned long)comm_rank) /
-    (unsigned long)comm_size;
-  size_t num_local_elems =
-    ((unsigned long)num_global_elem * ((unsigned long)comm_rank+1)) /
-    (unsigned long)comm_size - (unsigned long)local_start_elem;
-  size_t local_start_node =
-    ((unsigned long)num_global_nodes * (unsigned long)comm_rank) /
-    (unsigned long)comm_size;
-  size_t num_local_nodes =
-    ((unsigned long)num_global_nodes * ((unsigned long)comm_rank+1)) /
-    (unsigned long)comm_size - (unsigned long)local_start_node;
-
-  /* the data of the io processes is redistributed onto the processes of the
-   * communicator, one block of the global range for each of them */
-  int * all_ranks = xmalloc((size_t)comm_size * sizeof(*all_ranks));
-  for (int i = 0; i < comm_size; ++i) all_ranks[i] = i;
+  /* the data of the io processes is redistributed onto the processes of
+   * the communicator, one block of the global range for each of them; the
+   * local range of the element and node data is that block */
+  size_t local_start_elem, num_local_elems;
+  yac_block_partition_range(
+    num_global_elem, comm_size, comm_rank,
+    &local_start_elem, &num_local_elems);
+  size_t local_start_node, num_local_nodes;
+  yac_block_partition_range(
+    num_global_nodes, comm_size, comm_rank,
+    &local_start_node, &num_local_nodes);
 
   // redistribute basic element data (from io decomposition)
   int * dist_elem_to_node =
@@ -200,9 +193,9 @@ void yac_read_exodus_grid_information_parallel(
       1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
     size_t global_count;
-    yac_generate_block_redist_args(
-      comm, all_ranks, comm_size, comm_rank, read_num_local_elems,
-      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    yac_generate_block_redist_args_all(
+      comm, read_num_local_elems, sendcounts, sdispls, recvcounts, rdispls,
+      &global_count);
     YAC_ASSERT(
       global_count == num_global_elem,
       "ERROR(yac_read_exodus_grid_information_parallel): "
@@ -236,9 +229,9 @@ void yac_read_exodus_grid_information_parallel(
       1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
     size_t global_count;
-    yac_generate_block_redist_args(
-      comm, all_ranks, comm_size, comm_rank, read_num_local_nodes,
-      sendcounts, sdispls, recvcounts, rdispls, &global_count);
+    yac_generate_block_redist_args_all(
+      comm, read_num_local_nodes, sendcounts, sdispls, recvcounts, rdispls,
+      &global_count);
     YAC_ASSERT(
       global_count == num_global_nodes,
       "ERROR(yac_read_exodus_grid_information_parallel): "
@@ -259,8 +252,6 @@ void yac_read_exodus_grid_information_parallel(
     yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
     free(read_node_coords);
   }
-
-  free(all_ranks);
 
   // determine required nodes for core elements
   // in additional compute elem_to_node, node_to_elem, and num_elem_per_node
