@@ -81,7 +81,15 @@ enum {
   YAC_PAK_TRACE_CAPACITY_MIN     = 1,
 };
 
-/** When the event rows are written, and by which ranks. */
+/**
+ * When the event rows are written, and by which ranks.
+ *
+ * Both aspects share one variable instead of getting one each, because they
+ * are not independent: writing as the events end and letting only the io
+ * ranks write cannot be combined. The redistribution onto the io ranks is
+ * collective, so it would hang on exactly the rank that `instant` exists to
+ * find. That leaves the three combinations below.
+ */
 typedef enum {
   //! buffered until finalisation, one file per rank
   YAC_PAK_TRACE_WRITE_AT_FINALIZE,
