@@ -175,36 +175,6 @@ int yac_pak_stop(struct yac_pak * pak, int idx);
 int yac_pak_report(struct yac_pak * pak, FILE * out);
 
 /**
- * \brief Event tracing support
- *
- * YAC PAK can record detailed per-rank event timelines for coupling operations.
- * Traces include field name, component, grid, event type, timestamps, and
- * coupling metadata.
- *
- * \par Environment Variables (all optional)
- *
- * - \c YAC_PAK_TRACE=0|1: Enable tracing (default: 0)
- * - \c YAC_PAK_TRACE_LEVEL=0|1|2: Coupling trace level (default: 1). Level 0 records no coupling events (setup-phase events are still recorded if \c YAC_PAK_TRACE_SETUP=1); level 1 records PUT/GET/AGET/UPDATE/WAIT; level 2 additionally records nested interpolation/compute regions (and any deeper nesting).
- * - \c YAC_PAK_TRACE_SETUP=0|1: Additionally record lifecycle events (INIT, DEF_COMP, SYNC_DEF, ENDDEF, FINALIZE) together with the setup-phase regions (distributed grid pair generation, process sphere part generation) (default: 0)
- * - \c YAC_PAK_TRACE_CAPACITY=\<n\>: In-memory event buffer size per rank (default: 4096). Buffer grows automatically; aborts on OOM.
- * - \c YAC_PAK_TRACE_DIR=\<path\>: Output directory (default: auto-generated as traces_YYYYMMDD_HHMMSS_N\<number_of_processes\>_v\<YAC_PAK_VERSION\>/)
- * - \c YAC_PAK_TRACE_STRIDE=\<n\>: Write only every n-th rank of each component, counted within the component (default: 1, the first rank of every component always writes)
- * - \c YAC_PAK_TRACE_FLUSH_TIME=0|1: Include flush_duration_s in trace metadata (default: 1)
- * - \c YAC_PAK_TRACE_AUTOFLUSH=0|1: Automatically flush traces at finalize (default: 1)
- * - \c YAC_PAK_TRACE_CONFIG=0|1: Store coupling configuration in trace (default: 0) (requires \c YAC_PAK_TRACE=1)
- * - \c YAC_PAK_TRACE_WRITE_MODE=buffered_per_rank|unbuffered_per_rank|buffered_per_io_rank: When the event rows are written, and by which ranks (default: `buffered_per_rank`). `unbuffered_per_rank` writes each event as it ends and lists the events in progress in `<component>_r<rank>.open`. `buffered_per_io_rank` buffers like `buffered_per_rank`, but redistributes the events onto the IO ranks at the end, so that only those write (one `trace_io<i>.csv` each). The names `at_finalize`, `instant` and `collective` these three modes were introduced under in YAC PAK 0.2.0 remain valid aliases.
- * - \c YAC_PAK_TRACE_VERBOSE=0|1: Print progress messages (trace directory, files written) to stderr (default: 0)
- *
- * \par Output Format
- *
- * Each rank writes a CSV file: `<dir>/<component>_r<rank>.csv`, in write mode
- * `buffered_per_io_rank` each IO rank writes a `<dir>/trace_io<i>.csv` holding
- * the events of many ranks.
- *
- * Rank 0 additionally writes `trace_metadata.json` with run-level information.
- */
-
-/**
  * \brief Query tracing status
  *
  * Checks whether event tracing is currently enabled.
@@ -330,19 +300,6 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
  */
 int yac_pak_region_trace_is_enabled(
   struct yac_pak const * pak, yac_pak_trace_level_t level);
-
-/**
- * \brief Setup-phase event tracing
- *
- * Setup-phase tracing records YAC lifecycle events: INIT, DEF_COMP,
- * SYNC_DEF, ENDDEF, FINALIZE. Controlled by the YAC_PAK_TRACE_SETUP
- * environment variable.
- *
- * Setup traces:
- * - Require YAC_PAK_TRACE=1
- * - Are activated when YAC_PAK_TRACE_SETUP=1
- * - Use level=0 in yac_pak_trace_start_ex()
- */
 
 /**
  * \brief Start a setup-phase trace event

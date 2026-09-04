@@ -7,49 +7,13 @@
 
 #include <mpi.h>
 
-/* Environment variables:
- *   YAC_PAK_TRACE=0|1            enable tracing (default: 0)
- *   YAC_PAK_TRACE_LEVEL=0|1|2    coupling trace level (default: 1);
- *                                 level 0: no coupling events (setup events
- *                                          still recorded if TRACE_SETUP=1)
- *                                 level 1: PUT/GET/AGET exchange events
- *                                 level 2: additionally the nested
- *                                          interpolation/compute regions
- *   YAC_PAK_TRACE_SETUP=0|1      also record setup-phase events (default: 0)
- *   YAC_PAK_TRACE_CAPACITY=<n>   event buffer size per rank (default: 4096)
- *                                 buffer grows automatically; aborts on OOM
- *   YAC_PAK_TRACE_DIR=<path>     output directory (default: auto-generated)
- *   YAC_PAK_TRACE_STRIDE=<n>     write only every n-th rank of each component
- *                                 (default: 1) the first rank of a component
- *                                 always writes
- *   YAC_PAK_TRACE_FLUSH_TIME=0|1 include flush_duration_s in header
- *                                 (default: 1)
- *   YAC_PAK_TRACE_CONFIG=0|1     store coupling configuration in trace
- *                                 directory at enddef (default: 0)
- *                                 (only for YAC_PAK_TRACE=1)
- *   YAC_PAK_TRACE_AUTOFLUSH=0|1  flush the trace in yac_pak_delete
- *                                 (default: 1); with 0 the caller decides
- *                                 when to call yac_pak_flush_trace
- *   YAC_PAK_TRACE_VERBOSE=0|1    print progress messages to stderr
- *                                 (default: 0)
- *   YAC_PAK_TRACE_WRITE_MODE=buffered_per_rank|unbuffered_per_rank|
- *                            buffered_per_io_rank
- *                                when and by whom event rows are written
- *                                 (default: buffered_per_rank).
- *                                 "unbuffered_per_rank" writes each row as it
- *                                 occurs and keeps a {..}.open file with the
- *                                 events currently in progress.
- *                                 "buffered_per_io_rank" buffers like
- *                                 buffered_per_rank, but redistributes the
- *                                 events onto the io ranks at the end, so
- *                                 that only those write.
- *                                 The names "at_finalize", "instant" and
- *                                 "collective" of YAC PAK 0.2.0 remain valid
- *                                 aliases of the three modes.
+/* The names of every environment variable YAC PAK reads. What each one means
+ * and what it defaults to is documented for users in doc/src/tracing.dox
+ * ("YAC PAK Tracing Guide"); the defaults themselves sit at the calls that
+ * read them, or in the enum below, so that they cannot drift from the code.
  *
- * Output: each rank writes {dir}/{component}_r{rank}.csv, in write mode
- *         "buffered_per_io_rank" each io rank writes {dir}/trace_io{i}.csv
- */
+ * All of them are read collectively, so every rank sees the same value. That
+ * is what lets a writer do collectives in its constructor. */
 
 #define YAC_PAK_TRACE_ENV            "YAC_PAK_TRACE"
 #define YAC_PAK_TRACE_LEVEL_ENV      "YAC_PAK_TRACE_LEVEL"
