@@ -10,6 +10,16 @@
 #include "yac_pak_internal.h"
 #include "yac_pak_strbuf.h"
 
+/* The single definition of the trace file format: the comment header, one
+ * event row and trace_metadata.json. Every write mode renders through this
+ * file, so that their output cannot drift apart. What the layout looks like
+ * is documented for users in doc/src/tracing.dox ("YAC PAK Tracing Guide").
+ *
+ * Included only by the writers, which are the only callers of everything
+ * below. It stays a module of its own rather than moving into them, because
+ * the format is what a tool reading a trace has to agree with, not an
+ * implementation detail of any one write mode. */
+
 /**
  * Clock reference and component identity of one rank of a trace file.
  *
