@@ -165,7 +165,9 @@ static size_t get_open_event_idx(struct yac_pak * pak) {
 static void set_component_name(
   struct yac_pak * pak, char const * component) {
 
+  // If the component name is already set, do nothing.
   if (pak->component_name) return;
+
   /* setup events (yac_init, yac_enddef, ...) carry no component name */
   if (!component) return;
   YAC_ASSERT(component[0] != '\0', "empty component name is not supported");
