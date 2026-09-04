@@ -254,7 +254,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
     yac_getenv_int(YAC_PAK_TRACE_STRIDE_ENV, 1, 1, pak->comm);
   pak->trace_rank_sampled = compute_rank_sampled(pak);
 
-  {
+  { // initialize trace clock references
     struct timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
     pak->trace_init_wtime = MPI_Wtime();
