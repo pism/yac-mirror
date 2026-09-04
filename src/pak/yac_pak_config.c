@@ -176,33 +176,39 @@ static int index_width(int count) {
   return width;
 }
 
-char * yac_pak_output_path_per_rank(
-  char const * dir, char const * comp, int rank, int size,
-  char const * suffix) {
+/**
+ * Build {dir}/{name}{tag}{index}{suffix}, with `index` zero-padded to the
+ * width of the highest one of `count` indices.
+ *
+ * The length is exact for an `index` below `count`; a higher one is out of
+ * range and runs into the truncation check.
+ */
+static char * output_path(
+  char const * dir, char const * name, char const * tag,
+  int index, int count, char const * suffix) {
 
+  int const width = index_width(count);
   size_t const len =
-    strlen(dir) + 1 + strlen(comp) + 16 + strlen(suffix) + 1;
+    strlen(dir) + 1 + strlen(name) + strlen(tag) + (size_t)width +
+    strlen(suffix) + 1;
   char * path = xmalloc(len);
   int const n =
     snprintf(
-      path, len, "%s/%s_r%0*d%s",
-      dir, comp, index_width(size), rank, suffix);
+      path, len, "%s/%s%s%0*d%s", dir, name, tag, width, index, suffix);
   YAC_ASSERT_F(
     n >= 0 && (size_t)n < len, "snprintf failed or truncated (n=%d)", n);
   return path;
 }
 
+char * yac_pak_output_path_per_rank(
+  char const * dir, char const * comp, int rank, int size,
+  char const * suffix) {
+
+  return output_path(dir, comp, "_r", rank, size, suffix);
+}
+
 char * yac_pak_output_path_io_rank(
   char const * dir, int io_rank_idx, int num_io_ranks) {
 
-  size_t const len =
-    strlen(dir) + 1 + strlen("trace_io") + 16 + strlen(".csv") + 1;
-  char * path = xmalloc(len);
-  int const n =
-    snprintf(
-      path, len, "%s/trace_io%0*d.csv",
-      dir, index_width(num_io_ranks), io_rank_idx);
-  YAC_ASSERT_F(
-    n >= 0 && (size_t)n < len, "snprintf failed or truncated (n=%d)", n);
-  return path;
+  return output_path(dir, "trace", "_io", io_rank_idx, num_io_ranks, ".csv");
 }
