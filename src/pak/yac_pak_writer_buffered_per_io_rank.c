@@ -408,16 +408,27 @@ static int io_rank_is_recording(struct yac_pak_writer * writer) {
 
 static void io_rank_record(
   struct yac_pak_writer * writer, yac_pak_trace_entry_t const * entry) {
-  yac_pak_event_buffer_add(
-    &((struct io_rank_writer *)writer)->events, entry);
+  struct io_rank_writer * self = (struct io_rank_writer *)writer;
+  /* An event open across yac_pak_set_component, as the DEF_COMP one is,
+     ends up here even on a rank the stride has just dropped. The flush
+     would discard it, and adding it would allocate the buffer again. */
+  if (!io_rank_is_recording(writer)) return;
+  yac_pak_event_buffer_add(&self->events, entry);
 }
 
 static void io_rank_pending_changed(struct yac_pak_writer * writer) {
   (void)writer;
 }
 
+/* The component settles the stride, and yac_pak_set_component is the only
+   caller, so a rank it does not select is now known never to write. What it
+   buffered while the answer was still open cannot reach a file, and neither
+   can anything it would record from here on, so the buffer goes rather than
+   being carried to the flush that would discard it. */
 static void io_rank_set_component(struct yac_pak_writer * writer) {
-  (void)writer;
+  struct io_rank_writer * self = (struct io_rank_writer *)writer;
+  if (!writer->pak->trace_rank_sampled)
+    yac_pak_event_buffer_free(&self->events);
 }
 
 static void io_rank_destroy(struct yac_pak_writer * writer) {

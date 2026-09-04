@@ -43,6 +43,8 @@
  * 17. buffered_per_rank: trace_metadata.json is written by rank 0 whether or
  *     not the stride selects it, and a flush that recorded nothing leaves
  *     the metadata of an earlier one alone.
+ * 18. An event open across yac_pak_set_component on a rank the stride drops,
+ *     which is where a buffered writer has just released its buffer.
  */
 
 static int utest_check_csv_rank_column(char const *path, int expected_rank) {
@@ -1153,6 +1155,87 @@ static void utest_metadata_independence(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 }
 
+/* Test 18: an event that is open across yac_pak_set_component on a rank the
+   stride drops.
+
+   A buffered writer releases its buffer there, having learnt that this rank
+   never writes. The DEF_COMP event of yac_cdef_comp is open across that
+   call, so its stop reaches a writer that has just let go of everything and
+   has to drop the event rather than allocate the buffer again. The ranks
+   the stride keeps must see none of this: their event is recorded at the
+   stop like any other. */
+static void utest_open_event_across_component(
+  int rank, char const *write_mode, char const *dir, int check_files) {
+
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_SETUP", "1", 1);
+  setenv("YAC_PAK_TRACE_STRIDE", "2", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", write_mode, 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+
+  /* opened before the component is known, as yac_cdef_comp does it */
+  int h = yac_pak_trace_start_setup(
+    pak, "yac_def_comp", YAC_PAK_EVENT_TYPE_DEF_COMP);
+  if (h < 0)
+    PUT_ERR_F("  FAIL: %s: setup event refused before the component",
+              write_mode);
+
+  int const comp_rank = (rank + 1) % 4;
+  yac_pak_set_component(pak, "cacross", comp_rank, 4);
+
+  /* the stop has to succeed on every rank, whether or not the writer just
+     dropped what it held */
+  if (h >= 0 && yac_pak_trace_stop(pak, h) != 0)
+    PUT_ERR_F("  FAIL: %s: rank %d could not stop the event it opened"
+              " before the component", write_mode, rank);
+
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    /* rank 0 is dropped here, so this also says that releasing the buffer
+       leaves the metadata of the run alone */
+    char path[256];
+    snprintf(path, sizeof(path), "%s/trace_metadata.json", dir);
+    if (!yac_file_exists(path))
+      PUT_ERR_F("  FAIL: %s: no metadata although the run recorded events",
+                write_mode);
+
+    if (check_files) {
+      for (int r = 0; r < 4; ++r) {
+        int const r_selected = ((((r + 1) % 4) % 2) == 0);
+        snprintf(path, sizeof(path), "%s/cacross_r%d.csv", dir, r);
+        if (!r_selected) {
+          if (yac_file_exists(path))
+            PUT_ERR_F("  FAIL: %s: dropped rank %d wrote a file",
+                      write_mode, r);
+        } else if (!yac_file_exists(path)) {
+          PUT_ERR_F("  FAIL: %s: selected rank %d wrote no file",
+                    write_mode, r);
+        } else if (utest_count_data_lines(path) != 1) {
+          PUT_ERR_F(
+            "  FAIL: %s: selected rank %d has %d rows, expected the event"
+            " it opened before the component", write_mode, r,
+            utest_count_data_lines(path));
+        }
+      }
+    }
+  }
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory(dir);
+  MPI_Barrier(MPI_COMM_WORLD);
+}
+
+static void utest_open_event_across_component_modes(int rank) {
+  utest_open_event_across_component(
+    rank, "buffered_per_rank", "tracing_across_buffered", 1);
+  utest_open_event_across_component(
+    rank, "buffered_per_io_rank", "tracing_across_io", 0);
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -1183,6 +1266,7 @@ int main(void) {
   utest_write_mode_aliases(rank);
   utest_stride_gating(rank);
   utest_metadata_independence(rank);
+  utest_open_event_across_component_modes(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

@@ -47,6 +47,9 @@ void yac_pak_event_buffer_add(
 }
 
 void yac_pak_event_buffer_clear(yac_pak_event_buffer_t * buffer) {
-  memset(buffer->events, 0, buffer->count * sizeof(*buffer->events));
+  /* a released buffer has no events to clear, and memset does not take a
+     null pointer even for a length of zero */
+  if (buffer->count > 0)
+    memset(buffer->events, 0, buffer->count * sizeof(*buffer->events));
   buffer->count = 0;
 }

@@ -116,7 +116,11 @@ Copy-paste sections below if needed.
   a later flush without rows leaves the timings an earlier one reported in
   place. A rank the stride selects only at \ref yac_cdef_comp
   still has the events it recorded before then, which is what buffering them
-  is for. See \ref tracing_events_stride.
+  is for. A rank it drops releases its event buffer at that point instead of
+  carrying what it recorded while the answer was open to the flush that
+  discards it, which gives back the whole buffer for the rest of the run:
+  1.8 MiB at the default \c YAC_PAK_TRACE_CAPACITY of 4096 events.
+  See \ref tracing_events_stride.
 - `yac_pak_set_component` has to be called before a traced event names a
   component; \ref yac_pak used to take the component name from the first
   event that carried one instead, and an event that names one without the
