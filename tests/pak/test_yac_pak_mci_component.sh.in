@@ -9,4 +9,13 @@ set -e
 @TEST_MPI_FALSE@exit 77
 @ENABLE_MCI_FALSE@exit 77
 
+# A case that aborts skips its own cleanup, and yac_pak_new then hands the
+# next run of it a numerically suffixed directory instead of the one it
+# looks for, so it fails on a file that is there under another name. Clear
+# what an earlier run may have left before starting. Directories only, and
+# only the ones this program asks yac_pak for.
+for dir in comp_*; do
+  if [ -d "$dir" ]; then rm -rf "$dir"; fi
+done
+
 @MPI_LAUNCH@ -n 4 ./test_yac_pak_mci_component.x
