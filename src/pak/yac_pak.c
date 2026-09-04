@@ -192,8 +192,8 @@ static void release_open_event(struct yac_pak * pak, size_t handle) {
 /* The one place that knows all three write modes; everywhere else the
    writer answers for its own mode. */
 static struct yac_pak_writer * make_writer(
-  struct yac_pak const * pak, int capacity) {
-  switch (pak->trace_write_mode) {
+  struct yac_pak const * pak, yac_pak_trace_write_mode_t mode, int capacity) {
+  switch (mode) {
     default:
     case YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK:
       return yac_pak_writer_buffered_per_rank_new(pak, capacity);
@@ -226,9 +226,6 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   pak->trace_rank_sampled = 0;
   pak->trace_verbose = 0;
 
-  pak->trace_write_mode = YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK;
-  pak->writer           = NULL;
-
   pak->pending_events   = NULL;
   pak->pending_capacity = 0;
 
@@ -255,13 +252,12 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
     YAC_PAK_TRACE_LEVEL_ENV "=%d was specified",
     YAC_PAK_TRACE_LEVEL_MAX, pak->trace_level);
 
-  // before the trace directory, so that an invalid write mode does not
-  // leave one behind
-  pak->trace_write_mode = yac_pak_trace_write_mode_from_env(pak->comm);
-
-  /* before the trace directory as well: a writer may abort while setting
-     itself up, and must not touch the filesystem until "open" */
-  pak->writer = make_writer(pak, capacity);
+  /* before the trace directory, so that neither an invalid write mode nor a
+     writer aborting while it sets itself up leaves one behind; a writer must
+     not touch the filesystem until "open" */
+  pak->writer =
+    make_writer(
+      pak, yac_pak_trace_write_mode_from_env(pak->comm), capacity);
 
   pak->output_dir =
     yac_pak_config_make_trace_dir(

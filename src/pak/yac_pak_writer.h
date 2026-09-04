@@ -39,6 +39,9 @@
  */
 struct yac_pak_writer_vtable {
 
+  //! the mode this writer implements, as YAC_PAK_TRACE_WRITE_MODE spells it
+  yac_pak_trace_write_mode_t mode;
+
   //! whether events recorded on this rank reach a file at all
   int  (*is_recording)     (struct yac_pak_writer * writer);
 

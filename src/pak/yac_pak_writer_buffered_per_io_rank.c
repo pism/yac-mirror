@@ -324,6 +324,7 @@ static void io_rank_destroy(struct yac_pak_writer * writer) {
 }
 
 static struct yac_pak_writer_vtable const io_rank_vtable = {
+  .mode              = YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK,
   .is_recording      = io_rank_is_recording,
   .open              = io_rank_open,
   .record            = io_rank_record,

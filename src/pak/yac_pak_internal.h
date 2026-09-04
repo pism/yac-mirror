@@ -94,8 +94,8 @@ struct yac_pak {
   /** Print progress messages to stderr (YAC_PAK_TRACE_VERBOSE) */
   int trace_verbose;
 
-  yac_pak_trace_write_mode_t trace_write_mode;
-  /** what puts the rows on disk; one implementation per write mode */
+  /** what puts the rows on disk; one implementation per write mode, and
+      the only thing that still knows which mode is in force */
   struct yac_pak_writer * writer;
 
   yac_pak_pending_event_t * pending_events;

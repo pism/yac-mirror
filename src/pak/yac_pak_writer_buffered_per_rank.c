@@ -127,6 +127,7 @@ static void buffered_destroy(struct yac_pak_writer * writer) {
 }
 
 static struct yac_pak_writer_vtable const buffered_vtable = {
+  .mode              = YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK,
   .is_recording      = buffered_is_recording,
   .open              = buffered_open,
   .record            = buffered_record,

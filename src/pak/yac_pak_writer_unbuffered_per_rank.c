@@ -282,6 +282,7 @@ static void unbuffered_destroy(struct yac_pak_writer * writer) {
 }
 
 static struct yac_pak_writer_vtable const unbuffered_vtable = {
+  .mode              = YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK,
   .is_recording      = unbuffered_is_recording,
   .open              = unbuffered_open,
   .record            = unbuffered_record,
