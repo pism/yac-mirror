@@ -69,16 +69,6 @@ void yac_pak_format_row(
   int in_progress);
 
 /**
- * Write one event row to a stream.
- *
- * \param[in] out         Output stream
- * \param[in] entry       Event to write
- * \param[in] in_progress Event has started but not ended
- */
-void yac_pak_format_write_row(
-  FILE * out, yac_pak_trace_entry_t const * entry, int in_progress);
-
-/**
  * Begin trace_metadata.json with the members every write mode reports.
  *
  * Leaves the object open and without a trailing comma: a writer appends its

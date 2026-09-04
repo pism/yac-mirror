@@ -32,6 +32,12 @@ struct unbuffered_writer {
   char * pending_file_path;
   /** so that rewrite_trace_header can find the rows behind it */
   size_t trace_file_header_len;
+  /** the row of the event that just ended; reused, so that recording an
+      event allocates nothing */
+  yac_pak_strbuf_t row;
+  /** the whole content of the companion file; reused for the same reason,
+      it being rewritten on every event start and end */
+  yac_pak_strbuf_t pending_content;
 };
 
 static char * build_path(
@@ -59,20 +65,20 @@ static void rewrite_pending_file(struct unbuffered_writer * self) {
     "no .open file (only write mode \"unbuffered_per_rank\" has one)");
 
   yac_pak_rank_ref_t const rank_ref = yac_pak_rank_ref_local(pak);
-  yac_pak_strbuf_t content = {0};
-  yac_pak_format_header(&content, pak, -1.0, &rank_ref, 1);
+  yac_pak_strbuf_t * content = &self->pending_content;
+  yac_pak_strbuf_reset(content);
+  yac_pak_format_header(content, pak, -1.0, &rank_ref, 1);
   for (size_t i = 0; i < pak->pending_capacity; ++i) {
     if (!pak->pending_events[i].in_use) continue;
     yac_pak_trace_entry_t const entry =
       {.tstart = pak->pending_events[i].tstart,
        .tend   = 0.0,
        .info   = pak->pending_events[i].info};
-    yac_pak_format_row(&content, &entry, 1);
+    yac_pak_format_row(content, &entry, 1);
   }
 
   rewind(self->pending_file);
-  fwrite(content.buf, 1, content.len, self->pending_file);
-  free(content.buf);
+  fwrite(content->buf, 1, content->len, self->pending_file);
   fflush(self->pending_file);
 
   /* Stale rows here would look like a rank being stuck in an event */
@@ -213,10 +219,12 @@ static void unbuffered_open(struct yac_pak_writer * writer) {
    yac_pak_set_component, which may close it. */
 static void unbuffered_record(
   struct yac_pak_writer * writer, yac_pak_trace_entry_t const * entry) {
-  FILE * out = ((struct unbuffered_writer *)writer)->trace_file;
-  if (!out) return;
-  yac_pak_format_write_row(out, entry, 0);
-  fflush(out);
+  struct unbuffered_writer * self = (struct unbuffered_writer *)writer;
+  if (!self->trace_file) return;
+  yac_pak_strbuf_reset(&self->row);
+  yac_pak_format_row(&self->row, entry, 0);
+  fwrite(self->row.buf, 1, self->row.len, self->trace_file);
+  fflush(self->trace_file);
 }
 
 static void unbuffered_pending_changed(struct yac_pak_writer * writer) {
@@ -280,6 +288,8 @@ static void unbuffered_destroy(struct yac_pak_writer * writer) {
   }
   free(self->trace_file_path);
   free(self->pending_file_path);
+  free(self->row.buf);
+  free(self->pending_content.buf);
   free(self);
 }
 
@@ -313,5 +323,7 @@ struct yac_pak_writer * yac_pak_writer_unbuffered_per_rank_new(
   self->trace_file_path       = NULL;
   self->pending_file_path     = NULL;
   self->trace_file_header_len = 0;
+  self->row                   = (yac_pak_strbuf_t){0};
+  self->pending_content       = (yac_pak_strbuf_t){0};
   return &self->base;
 }

@@ -118,15 +118,6 @@ void yac_pak_format_row(
     entry->tend - entry->tstart);
 }
 
-void yac_pak_format_write_row(
-  FILE * out, yac_pak_trace_entry_t const * entry, int in_progress) {
-
-  yac_pak_strbuf_t row = {0};
-  yac_pak_format_row(&row, entry, in_progress);
-  fwrite(row.buf, 1, row.len, out);
-  free(row.buf);
-}
-
 void yac_pak_format_metadata_begin(
   yac_pak_strbuf_t * meta, struct yac_pak const * pak) {
 

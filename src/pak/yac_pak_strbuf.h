@@ -35,4 +35,17 @@ void yac_pak_strbuf_appendf(
   yac_pak_strbuf_t * strbuf, char const * fmt, ...)
   __attribute__((format(printf, 2, 3)));
 
+/**
+ * Drop the content of a buffer but keep the memory it holds.
+ *
+ * A buffer that is built over and over, such as one row per event, thereby
+ * grows to the size it needs once and costs no allocation afterwards. It
+ * still has to be released with free(strbuf->buf).
+ *
+ * \param[in,out] strbuf Growing buffer
+ */
+static inline void yac_pak_strbuf_reset(yac_pak_strbuf_t * strbuf) {
+  strbuf->len = 0;
+}
+
 #endif // YAC_PAK_STRBUF_H
