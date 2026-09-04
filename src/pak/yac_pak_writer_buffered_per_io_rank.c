@@ -116,7 +116,7 @@ static void write_io_rank_trace_file(
 
   char * filepath =
     yac_pak_output_path_io_rank(
-      pak->output_dir ? pak->output_dir : ".", self->io_rank_idx);
+      pak->output_dir, self->io_rank_idx);
 
   FILE * file_out = fopen(filepath, "w");
   YAC_ASSERT_F(
@@ -220,14 +220,14 @@ static void io_rank_flush(struct yac_pak_writer * writer) {
   free(events);
 
   if (pak->trace_verbose && (pak->rank == 0)) {
-    char const * dir = pak->output_dir ? pak->output_dir : ".";
     if (global_count > 0)
       fprintf(stderr,
         "YAC PAK: %zu event(s) written to %s/trace_io*.csv by %d io rank(s)\n",
-        global_count, dir, self->num_io_ranks);
+        global_count, pak->output_dir, self->num_io_ranks);
     else
       fprintf(stderr,
-        "YAC PAK: no events recorded, %s/ left unchanged\n", dir);
+        "YAC PAK: no events recorded, %s/ left unchanged\n",
+        pak->output_dir);
   }
 
   /* nothing was recorded anywhere: the metadata of an earlier flush would
@@ -260,7 +260,7 @@ static void io_rank_flush(struct yac_pak_writer * writer) {
     }
   }
 
-  if ((pak->rank == 0) && pak->output_dir) {
+  if (pak->rank == 0) {
     yac_pak_strbuf_t meta = {0};
     yac_pak_format_metadata_begin(&meta, pak);
     yac_pak_strbuf_appendf(

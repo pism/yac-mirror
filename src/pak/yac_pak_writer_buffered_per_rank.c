@@ -82,16 +82,14 @@ static void buffered_flush(struct yac_pak_writer * writer) {
     double const t_write_start = MPI_Wtime();
     char * filepath =
       yac_pak_output_path_per_rank(
-        pak->output_dir ? pak->output_dir : ".",
-        yac_pak_get_component_name(pak), pak->rank, ".csv");
+        pak->output_dir, yac_pak_get_component_name(pak), pak->rank, ".csv");
     FILE * file_out = fopen(filepath, "w");
     YAC_ASSERT_F(
       file_out, "could not open '%s': %s", filepath,  strerror(errno));
     if (pak->trace_verbose && (pak->rank == 0))
       fprintf(stderr,
         "[%s] YAC PAK: Writing per-rank traces to %s/*.csv\n",
-        yac_pak_get_component_name(pak),
-        pak->output_dir ? pak->output_dir : ".");
+        yac_pak_get_component_name(pak), pak->output_dir);
 
     yac_pak_strbuf_t header = {0};
     yac_pak_format_header(&header, pak, flush_dur);
@@ -105,7 +103,7 @@ static void buffered_flush(struct yac_pak_writer * writer) {
   }
 
   /* metadata JSON by rank 0 */
-  if ((pak->rank == 0) && pak->output_dir) {
+  if (pak->rank == 0) {
     yac_pak_strbuf_t meta = {0};
     yac_pak_format_metadata_begin(&meta, pak);
     if (pak->trace_flush_time && (render_s >= 0.0))

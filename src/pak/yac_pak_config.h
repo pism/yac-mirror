@@ -82,7 +82,8 @@ yac_pak_trace_write_mode_t yac_pak_trace_write_mode_from_env(MPI_Comm comm);
  * \param[in] rank    Rank in `comm`
  * \param[in] size    Size of `comm`, part of an auto-generated name
  * \param[in] verbose Report the directory on stderr
- * \return Path of the created directory; the caller has to free it
+ * \return Path of the created directory, never NULL; the caller has to
+ *         free it
  *
  * \remark Collective on `comm`.
  */

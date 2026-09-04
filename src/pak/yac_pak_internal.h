@@ -86,6 +86,7 @@ struct yac_pak {
   size_t cap_timers;
 
   /* --- tracing --- */
+  /** trace directory; set in yac_pak_new and never NULL afterwards */
   char * output_dir;
   char * config_output_path;
   int trace_stride;

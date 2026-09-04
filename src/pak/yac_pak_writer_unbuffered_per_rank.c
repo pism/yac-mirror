@@ -40,8 +40,7 @@ static char * build_path(
   struct yac_pak const * pak = self->base.pak;
   return
     yac_pak_output_path_per_rank(
-      pak->output_dir ? pak->output_dir : ".",
-      yac_pak_get_component_name(pak), pak->rank, suffix);
+      pak->output_dir, yac_pak_get_component_name(pak), pak->rank, suffix);
 }
 
 /**
@@ -268,8 +267,7 @@ static void unbuffered_destroy(struct yac_pak_writer * writer) {
     if (pak->trace_verbose && (pak->rank == 0))
       fprintf(stderr,
         "[%s] YAC PAK: per-rank traces written to %s/*.csv\n",
-        yac_pak_get_component_name(pak),
-        pak->output_dir ? pak->output_dir : ".");
+        yac_pak_get_component_name(pak), pak->output_dir);
   }
   if (self->pending_file) {
     fclose(self->pending_file);
