@@ -98,6 +98,8 @@ char * yac_pak_config_make_trace_dir(
 
   if (rank == 0) {
     char const * dir_env = getenv(YAC_PAK_TRACE_DIR_ENV);
+
+    // Check if the environment variable for the trace directory is set
     if (dir_env && strlen(dir_env) > 0) {
       YAC_ASSERT_F(
         strlen(dir_env) < sizeof(path),
@@ -129,10 +131,9 @@ char * yac_pak_config_make_trace_dir(
         YAC_ASSERT_F(
           found, "could not find a unique trace directory (base: '%s')",
           dir_env);
-        make_trace_dir(path, verbose);
-      } else {
-        make_trace_dir(path, verbose);
       }
+
+    // No environment variable set, auto-generate the trace directory name
     } else {
       /* Auto-generate: traces_YYYYMMDD_HHMMSS_N{size}_v{YAC PAK VER} */
       time_t now = time(NULL);
@@ -148,10 +149,13 @@ char * yac_pak_config_make_trace_dir(
         npath >= 0 && (size_t)npath < sizeof(path),
         "auto-generated path exceeds maximum length of %zu",
         sizeof(path) - 1);
-      make_trace_dir(path, verbose);
     }
+
+    // Create the trace directory
+    make_trace_dir(path, verbose);
   }
 
+  // Broadcast the trace directory path to all ranks in the communicator
   yac_mpi_call(
     MPI_Bcast(path, (int)sizeof(path), MPI_CHAR, 0, comm), comm);
 
