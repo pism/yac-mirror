@@ -69,12 +69,12 @@ void yac_pak_writer_pending_changed(struct yac_pak_writer * writer) {
   writer->vtable->pending_changed(writer);
 }
 
-void yac_pak_writer_component_changed(struct yac_pak_writer * writer) {
+void yac_pak_writer_set_component(struct yac_pak_writer * writer) {
   YAC_ASSERT(writer, "writer must not be NULL");
   YAC_ASSERT(
-    writer->vtable && writer->vtable->component_changed,
-    "vtable or component_changed function must not be NULL");
-  writer->vtable->component_changed(writer);
+    writer->vtable && writer->vtable->set_component,
+    "vtable or set_component function must not be NULL");
+  writer->vtable->set_component(writer);
 }
 
 void yac_pak_writer_flush(struct yac_pak_writer * writer) {

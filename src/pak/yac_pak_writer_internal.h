@@ -27,8 +27,8 @@ struct yac_pak_writer_vtable {
   //! the set of events in progress changed
   void (*pending_changed)  (struct yac_pak_writer * writer);
 
-  //! the component name, and with it the stride basis, became known
-  void (*component_changed)(struct yac_pak_writer * writer);
+  //! take the component, and with it the final stride basis; called once
+  void (*set_component)(struct yac_pak_writer * writer);
 
   //! write out what was recorded; never gate this call on local state
   void (*flush)            (struct yac_pak_writer * writer);

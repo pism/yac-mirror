@@ -174,7 +174,7 @@ static void set_component_name(
 
   /* the files of a write mode that already has some still carry the
    * placeholder name */
-  yac_pak_writer_component_changed(pak->writer);
+  yac_pak_writer_set_component(pak->writer);
 }
 
 static void release_open_event(struct yac_pak * pak, size_t handle) {
@@ -338,7 +338,7 @@ void yac_pak_set_component(
   /* the stride basis changes here, so the sampled ranks can change */
   pak->trace_rank_sampled = compute_rank_sampled(pak);
 
-  yac_pak_writer_component_changed(pak->writer);
+  yac_pak_writer_set_component(pak->writer);
 }
 
 int yac_pak_trace_start_setup(struct yac_pak * pak,

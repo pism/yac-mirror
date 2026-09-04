@@ -57,7 +57,7 @@ static void buffered_pending_changed(struct yac_pak_writer * writer) {
   (void)writer;
 }
 
-static void buffered_component_changed(struct yac_pak_writer * writer) {
+static void buffered_set_component(struct yac_pak_writer * writer) {
   (void)writer;
 }
 
@@ -148,7 +148,7 @@ static struct yac_pak_writer_vtable const buffered_vtable = {
   .is_recording      = buffered_is_recording,
   .record            = buffered_record,
   .pending_changed   = buffered_pending_changed,
-  .component_changed = buffered_component_changed,
+  .set_component     = buffered_set_component,
   .flush             = buffered_flush,
   .destroy           = buffered_destroy,
 };

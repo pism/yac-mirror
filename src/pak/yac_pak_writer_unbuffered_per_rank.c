@@ -230,7 +230,7 @@ static void unbuffered_pending_changed(struct yac_pak_writer * writer) {
  *
  * \param[in,out] writer This writer
  */
-static void unbuffered_component_changed(struct yac_pak_writer * writer) {
+static void unbuffered_set_component(struct yac_pak_writer * writer) {
 
   struct unbuffered_writer * self = (struct unbuffered_writer *)writer;
   int const had_files  = (self->trace_file != NULL);
@@ -286,7 +286,7 @@ static struct yac_pak_writer_vtable const unbuffered_vtable = {
   .is_recording      = unbuffered_is_recording,
   .record            = unbuffered_record,
   .pending_changed   = unbuffered_pending_changed,
-  .component_changed = unbuffered_component_changed,
+  .set_component     = unbuffered_set_component,
   .flush             = unbuffered_flush,
   .destroy           = unbuffered_destroy,
 };
@@ -309,7 +309,7 @@ struct yac_pak_writer * yac_pak_writer_unbuffered_per_rank_new(
 
   /* This mode writes while the run is going, so its files have to exist from
      the start. No component is defined yet, so they start out under the
-     placeholder name and are renamed by unbuffered_component_changed. */
+     placeholder name and are renamed by unbuffered_set_component. */
   if (pak->trace_rank_sampled) open_files(self);
 
   /* this mode has no flush of its own to report */

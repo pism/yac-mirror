@@ -84,12 +84,14 @@ void yac_pak_writer_record(
 void yac_pak_writer_pending_changed(struct yac_pak_writer * writer);
 
 /**
- * Tell the writer that the component name, and with it the stride basis,
- * became known.
+ * Give the writer the component, and with it the final stride basis.
+ *
+ * Called once, from yac_pak_set_component, which itself may be called only
+ * once: a writer takes the component it names for the rest of the run.
  *
  * \param[in,out] writer This writer
  */
-void yac_pak_writer_component_changed(struct yac_pak_writer * writer);
+void yac_pak_writer_set_component(struct yac_pak_writer * writer);
 
 /**
  * Write out what was recorded so far.

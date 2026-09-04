@@ -416,7 +416,7 @@ static void io_rank_pending_changed(struct yac_pak_writer * writer) {
   (void)writer;
 }
 
-static void io_rank_component_changed(struct yac_pak_writer * writer) {
+static void io_rank_set_component(struct yac_pak_writer * writer) {
   (void)writer;
 }
 
@@ -434,7 +434,7 @@ static struct yac_pak_writer_vtable const io_rank_vtable = {
   .is_recording      = io_rank_is_recording,
   .record            = io_rank_record,
   .pending_changed   = io_rank_pending_changed,
-  .component_changed = io_rank_component_changed,
+  .set_component     = io_rank_set_component,
   .flush             = io_rank_flush,
   .destroy           = io_rank_destroy,
 };
