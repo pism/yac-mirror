@@ -313,11 +313,8 @@ struct yac_pak_writer * yac_pak_writer_unbuffered_per_rank_new(
   if (pak->trace_rank_sampled) open_files(self);
 
   /* this mode has no flush of its own to report */
-  if (pak->rank == 0) {
-    yac_pak_strbuf_t meta = {0};
-    yac_pak_format_metadata_begin(&meta, pak, write_mode);
-    yac_pak_format_metadata_write(pak, &meta);
-  }
+  if (pak->rank == 0)
+    yac_pak_format_metadata_write(pak, write_mode, NULL);
 
   return &self->base;
 }

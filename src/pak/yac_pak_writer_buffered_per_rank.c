@@ -107,15 +107,15 @@ static void buffered_flush(struct yac_pak_writer * writer) {
 
   /* metadata JSON by rank 0 */
   if (pak->rank == 0) {
-    yac_pak_strbuf_t meta = {0};
-    yac_pak_format_metadata_begin(&meta, pak, write_mode);
+    yac_pak_strbuf_t extra = {0};
     if (pak->trace_flush_time && (render_s >= 0.0))
       yac_pak_strbuf_appendf(
-        &meta, ",\n  \"flush_duration_s_rank0\": %.6f", render_s);
+        &extra, ",\n  \"flush_duration_s_rank0\": %.6f", render_s);
     if (pak->trace_flush_time && (write_s >= 0.0))
       yac_pak_strbuf_appendf(
-        &meta, ",\n  \"flush_write_s_rank0\": %.6f", write_s);
-    yac_pak_format_metadata_write(pak, &meta);
+        &extra, ",\n  \"flush_write_s_rank0\": %.6f", write_s);
+    yac_pak_format_metadata_write(pak, write_mode, &extra);
+    free(extra.buf);
   }
 
   yac_pak_event_buffer_clear(&self->events);

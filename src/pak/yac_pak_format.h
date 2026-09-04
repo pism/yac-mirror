@@ -72,28 +72,20 @@ void yac_pak_format_row(
   int in_progress);
 
 /**
- * Begin trace_metadata.json with the members every write mode reports.
+ * Write trace_metadata.json (rank 0 only).
  *
- * Leaves the object open and without a trailing comma: a writer appends its
- * own members, each starting with ",\n  ", before closing it below.
+ * The members every write mode reports are built here; a writer that has
+ * more to say passes them in `extra`.
  *
- * \param[in,out] meta Growing string
- * \param[in]     pak  YAC PAK object
- * \param[in]     mode Write mode the calling writer implements, for the
- *                     `write_mode` member
- */
-void yac_pak_format_metadata_begin(
-  yac_pak_strbuf_t * meta, struct yac_pak const * pak,
-  yac_pak_trace_write_mode_t mode);
-
-/**
- * Close the object and write trace_metadata.json (rank 0 only).
- *
- * \param[in] pak  YAC PAK object
- * \param[in] meta Members built since yac_pak_format_metadata_begin;
- *                 released here
+ * \param[in] pak   YAC PAK object
+ * \param[in] mode  Write mode the calling writer implements, for the
+ *                  `write_mode` member
+ * \param[in] extra Members the calling writer reports on top of those,
+ *                  each starting with ",\n  " because they follow one;
+ *                  NULL or empty for none. Not released here.
  */
 void yac_pak_format_metadata_write(
-  struct yac_pak const * pak, yac_pak_strbuf_t * meta);
+  struct yac_pak const * pak, yac_pak_trace_write_mode_t mode,
+  yac_pak_strbuf_t const * extra);
 
 #endif // YAC_PAK_FORMAT_H

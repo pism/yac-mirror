@@ -369,10 +369,9 @@ static void io_rank_flush(struct yac_pak_writer * writer) {
   }
 
   if (pak->rank == 0) {
-    yac_pak_strbuf_t meta = {0};
-    yac_pak_format_metadata_begin(&meta, pak, write_mode);
+    yac_pak_strbuf_t extra = {0};
     yac_pak_strbuf_appendf(
-      &meta,
+      &extra,
       ",\n  \"num_io_ranks\": %d,\n"
       "  \"num_events\": %zu,\n"
       "  \"bytes_per_event\": %zu",
@@ -380,7 +379,7 @@ static void io_rank_flush(struct yac_pak_writer * writer) {
       sizeof(yac_pak_trace_entry_t));
     if (pak->trace_flush_time)
       yac_pak_strbuf_appendf(
-        &meta,
+        &extra,
         ",\n  \"flush\": {\n"
         "    \"sync_max_s\": %.6f,\n"
         "    \"exchange_max_s\": %.6f,\n"
@@ -390,7 +389,8 @@ static void io_rank_flush(struct yac_pak_writer * writer) {
         "  }",
         stats.sync, stats.exchange, stats.render, stats.write,
         stats.max_io_events);
-    yac_pak_format_metadata_write(pak, &meta);
+    yac_pak_format_metadata_write(pak, write_mode, &extra);
+    free(extra.buf);
   }
 
   yac_pak_event_buffer_clear(&self->events);

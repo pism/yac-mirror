@@ -118,12 +118,13 @@ void yac_pak_format_row(
     entry->tend - entry->tstart);
 }
 
-void yac_pak_format_metadata_begin(
-  yac_pak_strbuf_t * meta, struct yac_pak const * pak,
-  yac_pak_trace_write_mode_t mode) {
+void yac_pak_format_metadata_write(
+  struct yac_pak const * pak, yac_pak_trace_write_mode_t mode,
+  yac_pak_strbuf_t const * extra) {
 
+  yac_pak_strbuf_t meta = {0};
   yac_pak_strbuf_appendf(
-    meta,
+    &meta,
     "{\n"
     "  \"yac_pak_version\": \"v" YAC_PAK_VERSION_STRING "\",\n"
     "  \"yac_version\": \"v" YAC_VERSION "\",\n"
@@ -134,12 +135,11 @@ void yac_pak_format_metadata_begin(
     "  \"wtime_ref_rank0\": %.9f",
     pak->size, yac_pak_trace_write_mode_name(mode),
     pak->trace_stride, pak->trace_init_epoch, pak->trace_init_wtime);
-}
-
-void yac_pak_format_metadata_write(
-  struct yac_pak const * pak, yac_pak_strbuf_t * meta) {
-
-  yac_pak_strbuf_appendf(meta, "\n}\n");
+  /* a strbuf is null-terminated at its length, so "%s" takes the members
+     as they are; passing them as the format would read a value as one */
+  if (extra && (extra->len > 0))
+    yac_pak_strbuf_appendf(&meta, "%s", extra->buf);
+  yac_pak_strbuf_appendf(&meta, "\n}\n");
 
   char * trace_metadata_path =
     yac_file_path_join(pak->output_dir, "trace_metadata.json", NULL);
@@ -148,9 +148,9 @@ void yac_pak_format_metadata_write(
     trace_metadata_file, "could not open '%s': %s",
     trace_metadata_path, strerror(errno));
 
-  fwrite(meta->buf, 1, meta->len, trace_metadata_file);
+  fwrite(meta.buf, 1, meta.len, trace_metadata_file);
   fclose(trace_metadata_file);
-  free(meta->buf);
+  free(meta.buf);
   free(trace_metadata_path);
 }
 
