@@ -110,26 +110,36 @@ static int compute_rank_sampled(struct yac_pak const * pak) {
   return (rank % pak->trace_stride) == 0;
 }
 
+/**
+ * \brief Get the index of an open event slot
+ *
+ * Searches for an unused event slot in the pending events array.
+ * If none is found, the array is expanded.
+ *
+ * \param[in] pak YAC PAK object
+ * \return Index of an open event slot
+ */
 static size_t get_open_event_idx(struct yac_pak * pak) {
+
   size_t open_event_idx = SIZE_MAX;
 
+  // Search for an unused event slot in the pending events array.
   for (size_t i = 0;
-       (i < pak->pending_capacity) && (open_event_idx == SIZE_MAX); ++i)
-    if (!pak->pending_events[i].in_use)
+       (i < pak->pending_capacity) && (open_event_idx == SIZE_MAX); ++i) {
+    if (!pak->pending_events[i].in_use) {
       open_event_idx = i;
+    }
+  }
 
+  // If no open event slot was found, expand the array.
   if (open_event_idx == SIZE_MAX) {
+
     size_t const old_cap = pak->pending_capacity;
-    ENSURE_ARRAY_SIZE(pak->pending_events, pak->pending_capacity,
-                      old_cap + 1);
-    memset(
-      pak->pending_events + old_cap, 0,
-      (pak->pending_capacity - old_cap) * sizeof(*pak->pending_events));
+    ENSURE_ARRAY_SIZE(
+      pak->pending_events, pak->pending_capacity, old_cap + 1);
+
     for (size_t i = old_cap; i < pak->pending_capacity; ++i) {
-      pak->pending_events[i].info.type    = (int)YAC_PAK_EVENT_TYPE_INIT;
-      pak->pending_events[i].info.put_idx = -1;
-      pak->pending_events[i].info.action  = -1;
-      pak->pending_events[i].level        = YAC_PAK_TRACE_LEVEL_OFF;
+      pak->pending_events[i] = YAC_PAK_PENDING_EVENT_INIT;
     }
     open_event_idx = old_cap;
   }
@@ -168,7 +178,9 @@ static void set_component_name(
 }
 
 static void release_open_event(struct yac_pak * pak, size_t handle) {
-  pak->pending_events[handle].in_use = 0;
+
+  // reset the pending event slot to its initial state
+  pak->pending_events[handle] = YAC_PAK_PENDING_EVENT_INIT;
 }
 
 /* ------------------------------------------------------------------ */

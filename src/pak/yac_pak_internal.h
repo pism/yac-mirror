@@ -8,6 +8,7 @@
 #include <mpi.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <float.h>
 
 #include "yac_pak.h"
 #include "yac_pak_config.h"
@@ -51,6 +52,17 @@ typedef struct {
   double tstart;
   int in_use;
 } yac_pak_pending_event_t;
+
+/* Initial (unused) state of a pending-event slot; unspecified fields are
+ * zero-filled. */
+#define YAC_PAK_PENDING_EVENT_INIT \
+  ((yac_pak_pending_event_t) \
+    { .info  = { .type    = (int)YAC_PAK_EVENT_TYPE_INIT, \
+                .put_idx = -1, \
+                .action  = -1 }, \
+      .level = YAC_PAK_TRACE_LEVEL_OFF, \
+      .tstart = DBL_MAX, \
+      .in_use = 0 })
 
 /* Completed (finished) event record.
  * The timestamps come first so that the struct has no interior padding. */
