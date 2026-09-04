@@ -54,7 +54,13 @@ struct yac_pak_writer * yac_pak_writer_new(
 void yac_pak_writer_delete(struct yac_pak_writer * writer);
 
 /**
- * Whether events recorded on this rank reach a file at all.
+ * Whether events recorded on this rank may still reach a file.
+ *
+ * "May still", because a write mode that buffers cannot answer before
+ * yac_pak_set_component: the stride counts within the component, so a rank
+ * the communicator stride drops can turn out to be one the component stride
+ * selects. Such a writer therefore records until the basis is settled and
+ * only then reports what the stride decided.
  *
  * \param[in] writer This writer
  * \return Non-zero if recording an event is worth the effort

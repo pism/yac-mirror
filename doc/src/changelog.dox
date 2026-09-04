@@ -100,6 +100,19 @@ Copy-paste sections below if needed.
   lexicographically ("r10" before "r2"). Scripts that construct the name of
   the file of a given rank have to pad it the same way; those that glob or
   sort are unaffected. See \ref tracing_events_output.
+- A rank that `YAC_PAK_TRACE_STRIDE` drops now stops recording events in the
+  buffered write modes of \ref yac_pak as well, once
+  \ref yac_cdef_comp has settled which ranks write. The stride counts within
+  the component, so before that point a rank cannot know whether it writes
+  and every rank has to record; afterwards the two buffered modes went on
+  recording for the rest of the run and discarded everything at the flush,
+  while `unbuffered_per_rank` had stopped. `yac_pak_region_trace_is_enabled`
+  therefore told instrumented code on a dropped rank that recording was
+  worthwhile when it was not, and one stride setting behaved differently
+  depending on the write mode. No trace file changes: the events concerned
+  were never written. A rank the stride selects only at \ref yac_cdef_comp
+  still has the events it recorded before then, which is what buffering them
+  is for. See \ref tracing_events_stride.
 
 \section version_3_21_0 Version 3.21.0 (Aug 2026)
 

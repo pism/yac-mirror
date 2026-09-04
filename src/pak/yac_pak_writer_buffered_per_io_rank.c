@@ -396,11 +396,14 @@ static void io_rank_flush(struct yac_pak_writer * writer) {
   yac_pak_event_buffer_clear(&self->events);
 }
 
-/* Buffering happens on every rank; the stride decides at flush time whose
-   events reach a file. */
+/* Whether the stride still leaves this rank's events a file to reach.
+   Until yac_pak_set_component the basis of the stride can still change, so
+   an unsampled rank has to keep recording: it may yet be one the component
+   stride selects, and then its setup phase has to be there. Once the
+   component is known the answer is final. */
 static int io_rank_is_recording(struct yac_pak_writer * writer) {
-  (void)writer;
-  return 1;
+  struct yac_pak const * pak = writer->pak;
+  return (pak->comp_rank < 0) || pak->trace_rank_sampled;
 }
 
 static void io_rank_record(

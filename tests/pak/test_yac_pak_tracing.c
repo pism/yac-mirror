@@ -38,6 +38,8 @@
  * 14. YAC_PAK_TRACE_WRITE_MODE=unbuffered_per_rank with
  *     YAC_PAK_TRACE_STRIDE.
  * 15. The mode names of YAC PAK 0.2.0 still select the same modes.
+ * 16. A buffered mode gates recording on the stride only once the component
+ *     is known (YAC_PAK_TRACE_STRIDE with yac_pak_set_component).
  */
 
 static int utest_check_csv_rank_column(char const *path, int expected_rank) {
@@ -930,6 +932,115 @@ static void utest_write_mode_aliases(int rank) {
   }
 }
 
+/* Test 16: with a stride, a buffered mode reports "recording" until
+   yac_pak_set_component and only then applies the stride.
+
+   The stride counts within the component, so before yac_pak_set_component a
+   rank cannot know whether it writes: the permutation below makes the
+   communicator stride and the component stride disagree on every one of the
+   four ranks. A rank the component stride selects therefore has to have kept
+   what it recorded during setup, and a rank it drops has to stop recording
+   at that point instead of buffering for the rest of the run.
+
+   comp_rank = (rank + 1) % 4 with stride 2:
+     rank 0 -> comp 1: selected by the communicator stride, dropped
+     rank 1 -> comp 2: dropped by the communicator stride, selected
+     rank 2 -> comp 3: selected by the communicator stride, dropped
+     rank 3 -> comp 0: dropped by the communicator stride, selected */
+static void utest_stride_gating_mode(
+  int rank, char const *write_mode, char const *dir, int check_files) {
+
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_STRIDE", "2", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", write_mode, 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+
+  /* before the component the answer is not settled, so every rank records,
+     the two the communicator stride drops included */
+  if (!yac_pak_region_trace_is_enabled(pak, YAC_PAK_TRACE_LEVEL_COUPLING))
+    PUT_ERR_F("  FAIL: %s: not recording before the component", write_mode);
+
+  /* no component name on this one, so that yac_pak_set_component below is
+     still the first to name one */
+  int h = yac_pak_trace_start_ex(pak,
+    "pre", NULL, NULL, YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
+    YAC_PAK_TRACE_LEVEL_COUPLING);
+  if (h < 0) {
+    PUT_ERR_F("  FAIL: %s: pre-component event refused", write_mode);
+  } else if (yac_pak_trace_stop(pak, h) != 0) {
+    PUT_ERR_F("  FAIL: %s: pre-component event not stopped", write_mode);
+  }
+
+  int const comp_rank = (rank + 1) % 4;
+  int const selected = ((comp_rank % 2) == 0);
+  yac_pak_set_component(pak, "cstride", comp_rank, 4);
+
+  /* the basis is final now, so the stride decides */
+  int const enabled =
+    (yac_pak_region_trace_is_enabled(pak, YAC_PAK_TRACE_LEVEL_COUPLING) != 0);
+  if (enabled != selected)
+    PUT_ERR_F(
+      "  FAIL: %s: rank %d reports recording=%d after the component,"
+      " expected %d", write_mode, rank, enabled, selected);
+
+  int h2 = yac_pak_trace_start_ex(pak,
+    "post", "cstride", NULL, YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
+    YAC_PAK_TRACE_LEVEL_COUPLING);
+  if ((h2 >= 0) != selected)
+    PUT_ERR_F(
+      "  FAIL: %s: rank %d took a post-component event=%d, expected %d",
+      write_mode, rank, (h2 >= 0), selected);
+  if (h2 >= 0 && yac_pak_trace_stop(pak, h2) != 0)
+    PUT_ERR_F("  FAIL: %s: post-component event not stopped", write_mode);
+
+  /* the collective flush of buffered_per_io_rank has to be entered by the
+     dropped ranks too; if it were not, this would hang instead of fail */
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (check_files && (rank == 0)) {
+    char path[256];
+    for (int r = 0; r < 4; ++r) {
+      int const r_selected = ((((r + 1) % 4) % 2) == 0);
+      snprintf(path, sizeof(path), "%s/cstride_r%d.csv", dir, r);
+      if (!r_selected) {
+        if (yac_file_exists(path))
+          PUT_ERR_F("  FAIL: %s: rank %d writes although dropped",
+                    write_mode, r);
+        continue;
+      }
+      if (!yac_file_exists(path)) {
+        PUT_ERR_F("  FAIL: %s: rank %d writes no file although selected",
+                  write_mode, r);
+        continue;
+      }
+      /* both events, so the one from before the component survived */
+      int const rows = utest_count_data_lines(path);
+      if (rows != 2)
+        PUT_ERR_F(
+          "  FAIL: %s: rank %d has %d rows, expected the pre- and the"
+          " post-component event", write_mode, r, rows);
+    }
+  }
+
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory(dir);
+  MPI_Barrier(MPI_COMM_WORLD);
+}
+
+static void utest_stride_gating(int rank) {
+  utest_stride_gating_mode(
+    rank, "buffered_per_rank", "tracing_gate_buffered", 1);
+  /* the per-io-rank files hold several ranks each and are checked in
+     test_yac_pak_collective_output; what matters here is that the mode
+     answers the same way and that its collective flush still completes */
+  utest_stride_gating_mode(
+    rank, "buffered_per_io_rank", "tracing_gate_io", 0);
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -938,7 +1049,7 @@ int main(void) {
   MPI_Comm_size(MPI_COMM_WORLD, &size);
 
   if (size != 4) {
-    fputs("Wrong number of processes (must be 4)\n", stderr);
+    fputs("Wrong number of processes (must be 4)", stderr);
     MPI_Finalize();
     return EXIT_FAILURE;
   }
@@ -958,6 +1069,7 @@ int main(void) {
   utest_verbose(rank);
   utest_write_mode_unbuffered_stride(rank);
   utest_write_mode_aliases(rank);
+  utest_stride_gating(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

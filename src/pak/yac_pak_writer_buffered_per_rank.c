@@ -32,11 +32,14 @@ struct buffered_writer {
 static yac_pak_trace_write_mode_t const write_mode =
   YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK;
 
-/* Buffering happens on every rank; the stride decides at flush time whose
-   events reach a file. */
+/* Whether the stride still leaves this rank's events a file to reach.
+   Until yac_pak_set_component the basis of the stride can still change, so
+   an unsampled rank has to keep recording: it may yet be one the component
+   stride selects, and then its setup phase has to be there. Once the
+   component is known the answer is final. */
 static int buffered_is_recording(struct yac_pak_writer * writer) {
-  (void)writer;
-  return 1;
+  struct yac_pak const * pak = writer->pak;
+  return (pak->comp_rank < 0) || pak->trace_rank_sampled;
 }
 
 static void buffered_record(
