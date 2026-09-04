@@ -25,6 +25,11 @@
 struct buffered_writer {
   struct yac_pak_writer base;
   yac_pak_event_buffer_t events;
+  /** Whether rank 0 has put trace_metadata.json there yet. It describes
+      the run rather than the rows of rank 0, so it has to appear even on a
+      flush that gave rank 0 nothing to write, and it must not be replaced
+      by a later empty flush that would report no timings. */
+  int metadata_written;
 };
 
 
@@ -61,20 +66,24 @@ static void buffered_component_changed(struct yac_pak_writer * writer) {
  *
  * \param[in,out] writer This writer
  *
- * \remark Local: a rank with nothing buffered writes nothing at all, not
- *         even the metadata of an empty flush.
+ * \remark Local. A flush with no rows leaves the trace file of an earlier
+ *         one alone. trace_metadata.json is a separate matter: it describes
+ *         the run, so rank 0 writes it even when the stride leaves it no
+ *         rows of its own, and refreshes it whenever it has new timings to
+ *         report; a later flush without rows leaves the timings of an
+ *         earlier one in place.
  */
 static void buffered_flush(struct yac_pak_writer * writer) {
 
   struct buffered_writer * self = (struct buffered_writer *)writer;
   struct yac_pak const * pak = writer->pak;
 
-  if (self->events.count == 0) return;
-
   /* rank 0 reports what its own flush cost; negative means "omit" */
   double render_s = -1.0, write_s = -1.0;
 
-  if (pak->trace_rank_sampled) {
+  /* the rows of this rank: only a rank the stride selects has a file, and
+     only a flush that has rows may replace what an earlier one put there */
+  if (pak->trace_rank_sampled && (self->events.count > 0)) {
     double const t_flush_start = MPI_Wtime();
     yac_pak_strbuf_t rows = {0};
     for (size_t i = 0; i < self->events.count; ++i)
@@ -108,8 +117,12 @@ static void buffered_flush(struct yac_pak_writer * writer) {
     free(filepath);
   }
 
-  /* metadata JSON by rank 0 */
-  if (pak->rank == 0) {
+  /* trace_metadata.json describes the run, not the rows of this rank: it
+     has to be there even when the stride left rank 0 nothing to write, and
+     a later flush without rows must not replace it and drop the timings an
+     earlier one reported */
+  if ((pak->rank == 0) &&
+      ((self->events.count > 0) || !self->metadata_written)) {
     yac_pak_strbuf_t extra = {0};
     if (pak->trace_flush_time && (render_s >= 0.0))
       yac_pak_strbuf_appendf(
@@ -119,6 +132,7 @@ static void buffered_flush(struct yac_pak_writer * writer) {
         &extra, ",\n  \"flush_write_s_rank0\": %.6f", write_s);
     yac_pak_format_metadata_write(pak, write_mode, &extra);
     free(extra.buf);
+    self->metadata_written = 1;
   }
 
   yac_pak_event_buffer_clear(&self->events);
@@ -143,8 +157,9 @@ struct yac_pak_writer * yac_pak_writer_buffered_per_rank_new(
   struct yac_pak const * pak, int capacity) {
 
   struct buffered_writer * self = xmalloc(1 * sizeof(*self));
-  self->base.vtable = &buffered_vtable;
-  self->base.pak    = pak;
+  self->base.vtable      = &buffered_vtable;
+  self->base.pak         = pak;
+  self->metadata_written = 0;
   yac_pak_event_buffer_init(&self->events, pak->comm, capacity);
   return &self->base;
 }

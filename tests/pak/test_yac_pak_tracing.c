@@ -40,6 +40,9 @@
  * 15. The mode names of YAC PAK 0.2.0 still select the same modes.
  * 16. A buffered mode gates recording on the stride only once the component
  *     is known (YAC_PAK_TRACE_STRIDE with yac_pak_set_component).
+ * 17. buffered_per_rank: trace_metadata.json is written by rank 0 whether or
+ *     not the stride selects it, and a flush that recorded nothing leaves
+ *     the metadata of an earlier one alone.
  */
 
 static int utest_check_csv_rank_column(char const *path, int expected_rank) {
@@ -1041,6 +1044,84 @@ static void utest_stride_gating(int rank) {
     rank, "buffered_per_io_rank", "tracing_gate_io", 0);
 }
 
+/* Test 17: what rank 0 writes trace_metadata.json for, in
+   buffered_per_rank.
+
+   The metadata describes the run, not the rows of rank 0, so a stride that
+   drops rank 0 must not take it away. A second flush that recorded nothing
+   must on the other hand leave it as the first one wrote it, timings
+   included, rather than replace it with one that has none. */
+static void utest_metadata_independence(int rank) {
+  char const *dir = "tracing_meta_indep_traces";
+  char const *path = "tracing_meta_indep_traces/trace_metadata.json";
+
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_rank", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  /* comp rank 1 for comm rank 0, so the stride drops the very rank that
+     writes the metadata */
+  setenv("YAC_PAK_TRACE_STRIDE", "2", 1);
+
+  struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "cmeta", (rank + 1) % 4, 4);
+
+  int h = yac_pak_trace_start_ex(pak,
+    "field", "cmeta", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
+    YAC_PAK_TRACE_LEVEL_COUPLING);
+  if (h >= 0 && yac_pak_trace_stop(pak, h) != 0) INC_ERR;
+
+  yac_pak_flush_trace(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    /* rank 0 is dropped by the stride here, so it has no trace file of its
+       own, and the metadata has to be there all the same */
+    if (yac_file_exists("tracing_meta_indep_traces/cmeta_r0.csv"))
+      PUT_ERR("  FAIL: metadata: dropped rank 0 wrote a trace file");
+    if (!yac_file_exists(path)) {
+      PUT_ERR("  FAIL: metadata: missing although the run wrote a trace");
+    } else if (
+      !utest_file_contains(path, "\"write_mode\": \"buffered_per_rank\"")) {
+      PUT_ERR("  FAIL: metadata: does not describe the run");
+    }
+  }
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  /* a second flush with nothing recorded since must not touch it */
+  long size_before = -1;
+  if (rank == 0) {
+    FILE *f = fopen(path, "r");
+    if (f) {
+      fseek(f, 0, SEEK_END);
+      size_before = ftell(f);
+      fclose(f);
+    }
+  }
+
+  yac_pak_flush_trace(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    FILE *f = fopen(path, "r");
+    long size_after = -1;
+    if (f) {
+      fseek(f, 0, SEEK_END);
+      size_after = ftell(f);
+      fclose(f);
+    }
+    if (size_after != size_before)
+      PUT_ERR_F(
+        "  FAIL: metadata: an empty flush rewrote it (%ld -> %ld bytes)",
+        size_before, size_after);
+  }
+
+  yac_pak_delete(pak);
+  utest_clear_trace_env();
+  if (rank == 0) yac_remove_directory(dir);
+  MPI_Barrier(MPI_COMM_WORLD);
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -1070,6 +1151,7 @@ int main(void) {
   utest_write_mode_unbuffered_stride(rank);
   utest_write_mode_aliases(rank);
   utest_stride_gating(rank);
+  utest_metadata_independence(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

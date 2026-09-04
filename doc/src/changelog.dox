@@ -109,8 +109,12 @@ Copy-paste sections below if needed.
   while `unbuffered_per_rank` had stopped. `yac_pak_region_trace_is_enabled`
   therefore told instrumented code on a dropped rank that recording was
   worthwhile when it was not, and one stride setting behaved differently
-  depending on the write mode. No trace file changes: the events concerned
-  were never written. A rank the stride selects only at \ref yac_cdef_comp
+  depending on the write mode. No trace row changes: the events concerned
+  were never written. `trace_metadata.json` keeps appearing when the stride
+  drops rank 0, which now records nothing to write; `buffered_per_rank`
+  writes it because it describes the run rather than the rows of rank 0, and
+  a later flush without rows leaves the timings an earlier one reported in
+  place. A rank the stride selects only at \ref yac_cdef_comp
   still has the events it recorded before then, which is what buffering them
   is for. See \ref tracing_events_stride.
 
