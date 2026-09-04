@@ -47,5 +47,6 @@ void yac_pak_event_buffer_add(
 }
 
 void yac_pak_event_buffer_clear(yac_pak_event_buffer_t * buffer) {
+  memset(buffer->events, 0, buffer->count * sizeof(*buffer->events));
   buffer->count = 0;
 }
