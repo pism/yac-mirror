@@ -177,7 +177,9 @@ int yac_pak_report(struct yac_pak * pak, FILE * out);
 /**
  * \brief Query tracing status
  *
- * Checks whether event tracing is currently enabled.
+ * Checks whether event tracing is currently enabled. \ref yac_pak_new
+ * returns NULL unless \c YAC_PAK_TRACE=1, so having an object is what
+ * being enabled means.
  *
  * \param[in] pak YAC PAK object (returns 0 if NULL)
  * \return Non-zero if tracing is enabled, 0 otherwise

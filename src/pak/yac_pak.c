@@ -215,7 +215,6 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   pak->pending_events   = NULL;
   pak->pending_capacity = 0;
 
-  pak->trace_enabled = 1;
   // default 1: YAC_PAK_TRACE=1 records the PUT/GET/AGET events
   pak->trace_level = yac_getenv_int(YAC_PAK_TRACE_LEVEL_ENV, 1, 0, pak->comm);
   pak->setup_trace_enabled =
@@ -272,19 +271,16 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 void yac_pak_delete(struct yac_pak * pak) {
   if (!pak) return;
 
-  if (pak->trace_enabled) {
-    if (pak->pending_events) {
-      for (size_t i = 0; i < pak->pending_capacity; ++i)
-        if (pak->pending_events[i].in_use)
-          yac_pak_trace_stop(pak, (int)i);
-    }
-    /* unconditional: the collective flush has to be entered by every rank,
-       also by one that recorded nothing, and a writer with nothing to do
-       returns without writing anything */
-    if (yac_getenv_bool(YAC_PAK_TRACE_AUTOFLUSH_ENV, 1, pak->comm))
-      yac_pak_writer_flush(pak->writer);
-
+  if (pak->pending_events) {
+    for (size_t i = 0; i < pak->pending_capacity; ++i)
+      if (pak->pending_events[i].in_use)
+        yac_pak_trace_stop(pak, (int)i);
   }
+  /* unconditional: the collective flush has to be entered by every rank,
+     also by one that recorded nothing, and a writer with nothing to do
+     returns without writing anything */
+  if (yac_getenv_bool(YAC_PAK_TRACE_AUTOFLUSH_ENV, 1, pak->comm))
+    yac_pak_writer_flush(pak->writer);
 
   /* after the flush, and ahead of the strings a writer reads while it
      reports what it wrote */
@@ -306,18 +302,18 @@ void yac_pak_delete(struct yac_pak * pak) {
 /* ------------------------------------------------------------------ */
 
 int yac_pak_trace_is_enabled(struct yac_pak const * pak) {
- return pak && pak->trace_enabled;
+  return pak != NULL;
 }
 
 int yac_pak_setup_trace_is_enabled(struct yac_pak const * pak) {
-  return pak && pak->trace_enabled && pak->setup_trace_enabled;
+  return pak && pak->setup_trace_enabled;
 }
 
 int yac_pak_region_trace_is_enabled(
   struct yac_pak const * pak, yac_pak_trace_level_t level) {
   // region events are coupling events: gated by the coupling-level
   // threshold (`level` is the event category, not the nesting depth).
-  if (!pak || !pak->trace_enabled) return 0;
+  if (!pak) return 0;
   // a rank whose events would reach no file is not worth instrumenting
   // (matches yac_pak_trace_start_ex)
   if (!yac_pak_writer_is_recording(pak->writer)) return 0;
@@ -364,7 +360,7 @@ int yac_pak_trace_record(struct yac_pak * pak,
                          char const * grid, yac_pak_event_type_t type,
                          double tstart, double tend) {
   if (!pak) return -1;
-  if (!pak->trace_enabled || !pak->setup_trace_enabled) return -1;
+  if (!pak->setup_trace_enabled) return -1;
   set_component_name(pak, component);
 
   yac_pak_trace_entry_t entry = {.tstart = tstart, .tend = tend};
@@ -386,7 +382,7 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
                            yac_pak_trace_level_t level) {
   if (!pak) return -1;
   if (event_type_is_setup(type)) {
-    if (!pak->trace_enabled || !pak->setup_trace_enabled) return -1;
+    if (!pak->setup_trace_enabled) return -1;
   } else if (!yac_pak_region_trace_is_enabled(pak, level)) {
     return -1;
   }

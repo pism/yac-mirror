@@ -102,7 +102,6 @@ struct yac_pak {
   yac_pak_pending_event_t * pending_events;
   size_t pending_capacity;
 
-  int trace_enabled;
   int trace_level;
   int setup_trace_enabled;
 
