@@ -237,11 +237,6 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
     YAC_PAK_TRACE_LEVEL_ENV "=%d was specified",
     YAC_PAK_TRACE_LEVEL_MAX, pak->trace_level);
 
-  /* before the trace directory, so that a writer aborting while it sets
-     itself up cannot leave one behind; a writer must not touch the
-     filesystem until "open" */
-  pak->writer = yac_pak_writer_new(pak, capacity);
-
   pak->output_dir =
     yac_pak_config_make_trace_dir(
       pak->comm, pak->rank, pak->size, pak->trace_verbose);
@@ -263,7 +258,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   /* the trace directory exists and the stride, the sampling flag and the
      clock references are final, so the writer may take its files now */
-  yac_pak_writer_open(pak->writer);
+  pak->writer = yac_pak_writer_new(pak, capacity);
 
   return pak;
 }

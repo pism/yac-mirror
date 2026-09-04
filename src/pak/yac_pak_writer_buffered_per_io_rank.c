@@ -58,6 +58,10 @@ struct io_rank_writer {
   MPI_Datatype trace_entry_dt;
 };
 
+/* the mode this file implements; a trace it writes is labelled with it */
+static yac_pak_trace_write_mode_t const write_mode =
+  YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK;
+
 /**
  * Build the MPI datatype of a completed event.
  *
@@ -198,7 +202,8 @@ static void write_io_rank_trace_file(
     file_out, "could not open '%s': %s", filepath, strerror(errno));
 
   yac_pak_strbuf_t header = {0};
-  yac_pak_format_header(&header, pak, render_dur, rank_refs, num_rank_refs);
+  yac_pak_format_header(
+    &header, pak, write_mode, render_dur, rank_refs, num_rank_refs);
   fwrite(header.buf, 1, header.len, file_out);
   if (rows->len > 0) fwrite(rows->buf, 1, rows->len, file_out);
   fclose(file_out);
@@ -365,7 +370,7 @@ static void io_rank_flush(struct yac_pak_writer * writer) {
 
   if (pak->rank == 0) {
     yac_pak_strbuf_t meta = {0};
-    yac_pak_format_metadata_begin(&meta, pak);
+    yac_pak_format_metadata_begin(&meta, pak, write_mode);
     yac_pak_strbuf_appendf(
       &meta,
       ",\n  \"num_io_ranks\": %d,\n"
@@ -398,10 +403,6 @@ static int io_rank_is_recording(struct yac_pak_writer * writer) {
   return 1;
 }
 
-static void io_rank_open(struct yac_pak_writer * writer) {
-  (void)writer;
-}
-
 static void io_rank_record(
   struct yac_pak_writer * writer, yac_pak_trace_entry_t const * entry) {
   yac_pak_event_buffer_add(
@@ -426,16 +427,8 @@ static void io_rank_destroy(struct yac_pak_writer * writer) {
   free(self);
 }
 
-static yac_pak_trace_write_mode_t io_rank_mode(
-  struct yac_pak_writer * writer) {
-  (void)writer;
-  return YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK;
-}
-
 static struct yac_pak_writer_vtable const io_rank_vtable = {
-  .mode              = io_rank_mode,
   .is_recording      = io_rank_is_recording,
-  .open              = io_rank_open,
   .record            = io_rank_record,
   .pending_changed   = io_rank_pending_changed,
   .component_changed = io_rank_component_changed,

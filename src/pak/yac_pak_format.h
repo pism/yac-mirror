@@ -48,12 +48,15 @@ yac_pak_rank_ref_t yac_pak_rank_ref_local(struct yac_pak const * pak);
  *
  * \param[in,out] str           Growing string
  * \param[in]     pak           YAC PAK object
+ * \param[in]     mode          Write mode the calling writer implements,
+ *                               for the `write_mode` line
  * \param[in]     flush_dur     Flush duration to report, negative to omit it
  * \param[in]     rank_refs     Ranks whose events the file holds
  * \param[in]     num_rank_refs Number of entries in `rank_refs`
  */
 void yac_pak_format_header(
-  yac_pak_strbuf_t * str, struct yac_pak const * pak, double flush_dur,
+  yac_pak_strbuf_t * str, struct yac_pak const * pak,
+  yac_pak_trace_write_mode_t mode, double flush_dur,
   yac_pak_rank_ref_t const * rank_refs, size_t num_rank_refs);
 
 /**
@@ -76,9 +79,12 @@ void yac_pak_format_row(
  *
  * \param[in,out] meta Growing string
  * \param[in]     pak  YAC PAK object
+ * \param[in]     mode Write mode the calling writer implements, for the
+ *                     `write_mode` member
  */
 void yac_pak_format_metadata_begin(
-  yac_pak_strbuf_t * meta, struct yac_pak const * pak);
+  yac_pak_strbuf_t * meta, struct yac_pak const * pak,
+  yac_pak_trace_write_mode_t mode);
 
 /**
  * Close the object and write trace_metadata.json (rank 0 only).

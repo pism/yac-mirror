@@ -17,7 +17,6 @@
 
 #include "yac_config.h"
 #include "yac_pak_format.h"
-#include "yac_pak_writer.h"
 #include "yac_assert.h"
 #include "utils_common.h"
 #include "io_utils.h"
@@ -72,7 +71,8 @@ yac_pak_rank_ref_t yac_pak_rank_ref_local(struct yac_pak const * pak) {
 }
 
 void yac_pak_format_header(
-  yac_pak_strbuf_t * str, struct yac_pak const * pak, double flush_dur,
+  yac_pak_strbuf_t * str, struct yac_pak const * pak,
+  yac_pak_trace_write_mode_t mode, double flush_dur,
   yac_pak_rank_ref_t const * rank_refs, size_t num_rank_refs) {
 
   yac_pak_strbuf_appendf(
@@ -80,7 +80,7 @@ void yac_pak_format_header(
     "# yac_pak_version=v" YAC_PAK_VERSION_STRING "\n"
     "# write_mode=%s\n"
     "# trace_stride=%d\n",
-    yac_pak_trace_write_mode_name(yac_pak_writer_mode(pak->writer)),
+    yac_pak_trace_write_mode_name(mode),
     pak->trace_stride);
   if (pak->trace_flush_time && (flush_dur >= 0.0))
     yac_pak_strbuf_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
@@ -119,7 +119,8 @@ void yac_pak_format_row(
 }
 
 void yac_pak_format_metadata_begin(
-  yac_pak_strbuf_t * meta, struct yac_pak const * pak) {
+  yac_pak_strbuf_t * meta, struct yac_pak const * pak,
+  yac_pak_trace_write_mode_t mode) {
 
   yac_pak_strbuf_appendf(
     meta,
@@ -131,7 +132,7 @@ void yac_pak_format_metadata_begin(
     "  \"trace_stride\": %d,\n"
     "  \"init_epoch_sec\": %.9f,\n"
     "  \"wtime_ref_rank0\": %.9f",
-    pak->size, yac_pak_trace_write_mode_name(yac_pak_writer_mode(pak->writer)),
+    pak->size, yac_pak_trace_write_mode_name(mode),
     pak->trace_stride, pak->trace_init_epoch, pak->trace_init_wtime);
 }
 

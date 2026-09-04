@@ -19,15 +19,10 @@
  * yac_pak_writer.c and to the implementations themselves, through
  * yac_pak_writer_internal.h.
  *
- * Construction has two phases, because the modes need to act on either side
- * of the trace directory:
- *
- *  - yac_pak_writer_new may do collectives and may abort, but does not touch
- *    the filesystem. It runs before the trace directory is created, so that
- *    a configuration error cannot leave a stray directory behind.
- *  - yac_pak_writer_open runs once the directory exists and the stride, the
- *    sampling flag and the clock references are final. A writer takes its
- *    file resources there, never in its constructor.
+ * A writer is built in one step: yac_pak_writer_new runs once the trace
+ * directory exists and the stride, the sampling flag and the clock
+ * references are final, so a writer takes its file resources right in its
+ * constructor.
  *
  * The write mode is uniform across the communicator (it is read collectively;
  * see yac_pak_trace_write_mode_from_env), which is what licenses a
@@ -44,7 +39,9 @@ struct yac_pak_writer;
  * \return The writer; the caller has to delete it
  *
  * \remark Collective on the communicator of \p pak, and aborts if
- *         YAC_PAK_TRACE_WRITE_MODE names no mode.
+ *         YAC_PAK_TRACE_WRITE_MODE names no mode. Call it only once the
+ *         trace directory exists and the stride, the sampling flag and the
+ *         clock references are final: a writer may open files here.
  */
 struct yac_pak_writer * yac_pak_writer_new(
   struct yac_pak const * pak, int capacity);
@@ -57,31 +54,12 @@ struct yac_pak_writer * yac_pak_writer_new(
 void yac_pak_writer_delete(struct yac_pak_writer * writer);
 
 /**
- * Mode \p writer implements, for the name a trace is labelled with.
- *
- * \param[in] writer This writer
- * \return The write mode
- */
-yac_pak_trace_write_mode_t yac_pak_writer_mode(
-  struct yac_pak_writer * writer);
-
-/**
  * Whether events recorded on this rank reach a file at all.
  *
  * \param[in] writer This writer
  * \return Non-zero if recording an event is worth the effort
  */
 int yac_pak_writer_is_recording(struct yac_pak_writer * writer);
-
-/**
- * Let the writer take its file resources.
- *
- * \param[in,out] writer This writer
- *
- * \remark The trace directory exists and the stride, the sampling flag and
- *         the clock references are final by the time this is called.
- */
-void yac_pak_writer_open(struct yac_pak_writer * writer);
 
 /**
  * Hand one finished event to the writer.

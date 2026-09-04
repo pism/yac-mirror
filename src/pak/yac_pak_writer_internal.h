@@ -17,14 +17,8 @@
  */
 struct yac_pak_writer_vtable {
 
-  //! the mode this writer implements
-  yac_pak_trace_write_mode_t (*mode)(struct yac_pak_writer * writer);
-
   //! whether events recorded on this rank reach a file at all
   int  (*is_recording)     (struct yac_pak_writer * writer);
-
-  //! take the file resources; the trace directory now exists
-  void (*open)             (struct yac_pak_writer * writer);
 
   //! take one finished event
   void (*record)           (struct yac_pak_writer * writer,
@@ -65,7 +59,10 @@ struct yac_pak_writer {
  *                     not positive lets YAC_PAK_TRACE_CAPACITY decide
  * \return The writer; the caller has to delete it
  *
- * \remark Collective on the communicator of \p pak.
+ * \remark Collective on the communicator of \p pak. The trace directory
+ *         exists and the stride, the sampling flag and the clock references
+ *         are final by the time this is called, so a writer takes its file
+ *         resources here.
  */
 struct yac_pak_writer * yac_pak_writer_buffered_per_rank_new(
   struct yac_pak const * pak, int capacity);

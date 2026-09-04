@@ -40,6 +40,10 @@ struct unbuffered_writer {
   yac_pak_strbuf_t pending_content;
 };
 
+/* the mode this file implements; a trace it writes is labelled with it */
+static yac_pak_trace_write_mode_t const write_mode =
+  YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK;
+
 static char * build_path(
   struct unbuffered_writer const * self, char const * suffix) {
 
@@ -67,7 +71,7 @@ static void rewrite_pending_file(struct unbuffered_writer * self) {
   yac_pak_rank_ref_t const rank_ref = yac_pak_rank_ref_local(pak);
   yac_pak_strbuf_t * content = &self->pending_content;
   yac_pak_strbuf_reset(content);
-  yac_pak_format_header(content, pak, -1.0, &rank_ref, 1);
+  yac_pak_format_header(content, pak, write_mode, -1.0, &rank_ref, 1);
   for (size_t i = 0; i < pak->pending_capacity; ++i) {
     if (!pak->pending_events[i].in_use) continue;
     yac_pak_trace_entry_t const entry =
@@ -123,7 +127,7 @@ static void open_files(struct unbuffered_writer * self) {
     self->trace_file_path, strerror(errno));
   yac_pak_rank_ref_t const rank_ref = yac_pak_rank_ref_local(pak);
   yac_pak_strbuf_t header = {0};
-  yac_pak_format_header(&header, pak, -1.0, &rank_ref, 1);
+  yac_pak_format_header(&header, pak, write_mode, -1.0, &rank_ref, 1);
   fwrite(header.buf, 1, header.len, self->trace_file);
   self->trace_file_header_len = header.len;
   free(header.buf);
@@ -163,7 +167,7 @@ static void rewrite_trace_header(struct unbuffered_writer * self) {
 
   yac_pak_rank_ref_t const rank_ref = yac_pak_rank_ref_local(pak);
   yac_pak_strbuf_t header = {0};
-  yac_pak_format_header(&header, pak, -1.0, &rank_ref, 1);
+  yac_pak_format_header(&header, pak, write_mode, -1.0, &rank_ref, 1);
   rewind(self->trace_file);
   fwrite(header.buf, 1, header.len, self->trace_file);
   if (rows_len > 0) fwrite(rows, 1, rows_len, self->trace_file);
@@ -196,21 +200,6 @@ static void discard_files(struct unbuffered_writer * self) {
    rank and discarded again if a component makes it unsampled. */
 static int unbuffered_is_recording(struct yac_pak_writer * writer) {
   return ((struct unbuffered_writer *)writer)->trace_file != NULL;
-}
-
-/* This mode writes while the run is going, so its files have to exist from
-   the start. No component is defined yet, so they start out under the
-   placeholder name and are renamed by unbuffered_component_changed. */
-static void unbuffered_open(struct yac_pak_writer * writer) {
-
-  struct unbuffered_writer * self = (struct unbuffered_writer *)writer;
-  if (writer->pak->trace_rank_sampled) open_files(self);
-  /* this mode has no flush of its own to report */
-  if (writer->pak->rank == 0) {
-    yac_pak_strbuf_t meta = {0};
-    yac_pak_format_metadata_begin(&meta, writer->pak);
-    yac_pak_format_metadata_write(writer->pak, &meta);
-  }
 }
 
 /* Appends the row and makes it visible at once: a trace that ends in a hang
@@ -293,16 +282,8 @@ static void unbuffered_destroy(struct yac_pak_writer * writer) {
   free(self);
 }
 
-static yac_pak_trace_write_mode_t unbuffered_mode(
-  struct yac_pak_writer * writer) {
-  (void)writer;
-  return YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK;
-}
-
 static struct yac_pak_writer_vtable const unbuffered_vtable = {
-  .mode              = unbuffered_mode,
   .is_recording      = unbuffered_is_recording,
-  .open              = unbuffered_open,
   .record            = unbuffered_record,
   .pending_changed   = unbuffered_pending_changed,
   .component_changed = unbuffered_component_changed,
@@ -325,5 +306,18 @@ struct yac_pak_writer * yac_pak_writer_unbuffered_per_rank_new(
   self->trace_file_header_len = 0;
   self->row                   = (yac_pak_strbuf_t){0};
   self->pending_content       = (yac_pak_strbuf_t){0};
+
+  /* This mode writes while the run is going, so its files have to exist from
+     the start. No component is defined yet, so they start out under the
+     placeholder name and are renamed by unbuffered_component_changed. */
+  if (pak->trace_rank_sampled) open_files(self);
+
+  /* this mode has no flush of its own to report */
+  if (pak->rank == 0) {
+    yac_pak_strbuf_t meta = {0};
+    yac_pak_format_metadata_begin(&meta, pak, write_mode);
+    yac_pak_format_metadata_write(pak, &meta);
+  }
+
   return &self->base;
 }

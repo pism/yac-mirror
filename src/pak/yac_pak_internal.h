@@ -96,7 +96,7 @@ struct yac_pak {
   int trace_verbose;
 
   /** what puts the rows on disk; one implementation per write mode, and
-      the only thing that still knows which mode is in force */
+      the only thing that knows which mode is in force */
   struct yac_pak_writer * writer;
 
   yac_pak_pending_event_t * pending_events;

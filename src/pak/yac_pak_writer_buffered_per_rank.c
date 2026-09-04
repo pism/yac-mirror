@@ -28,15 +28,15 @@ struct buffered_writer {
 };
 
 
+/* the mode this file implements; a trace it writes is labelled with it */
+static yac_pak_trace_write_mode_t const write_mode =
+  YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK;
+
 /* Buffering happens on every rank; the stride decides at flush time whose
    events reach a file. */
 static int buffered_is_recording(struct yac_pak_writer * writer) {
   (void)writer;
   return 1;
-}
-
-static void buffered_open(struct yac_pak_writer * writer) {
-  (void)writer;
 }
 
 static void buffered_record(
@@ -94,7 +94,8 @@ static void buffered_flush(struct yac_pak_writer * writer) {
 
     yac_pak_rank_ref_t const rank_ref = yac_pak_rank_ref_local(pak);
     yac_pak_strbuf_t header = {0};
-    yac_pak_format_header(&header, pak, flush_dur, &rank_ref, 1);
+    yac_pak_format_header(
+      &header, pak, write_mode, flush_dur, &rank_ref, 1);
     fwrite(header.buf, 1, header.len, file_out);
     if (rows.len > 0) fwrite(rows.buf, 1, rows.len, file_out);
     fclose(file_out);
@@ -107,7 +108,7 @@ static void buffered_flush(struct yac_pak_writer * writer) {
   /* metadata JSON by rank 0 */
   if (pak->rank == 0) {
     yac_pak_strbuf_t meta = {0};
-    yac_pak_format_metadata_begin(&meta, pak);
+    yac_pak_format_metadata_begin(&meta, pak, write_mode);
     if (pak->trace_flush_time && (render_s >= 0.0))
       yac_pak_strbuf_appendf(
         &meta, ",\n  \"flush_duration_s_rank0\": %.6f", render_s);
@@ -126,16 +127,8 @@ static void buffered_destroy(struct yac_pak_writer * writer) {
   free(self);
 }
 
-static yac_pak_trace_write_mode_t buffered_mode(
-  struct yac_pak_writer * writer) {
-  (void)writer;
-  return YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK;
-}
-
 static struct yac_pak_writer_vtable const buffered_vtable = {
-  .mode              = buffered_mode,
   .is_recording      = buffered_is_recording,
-  .open              = buffered_open,
   .record            = buffered_record,
   .pending_changed   = buffered_pending_changed,
   .component_changed = buffered_component_changed,

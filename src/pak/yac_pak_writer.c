@@ -44,29 +44,12 @@ void yac_pak_writer_delete(struct yac_pak_writer * writer) {
   writer->vtable->destroy(writer);
 }
 
-yac_pak_trace_write_mode_t yac_pak_writer_mode(
-  struct yac_pak_writer * writer) {
-  YAC_ASSERT(writer, "writer must not be NULL");
-  YAC_ASSERT(
-    writer->vtable && writer->vtable->mode,
-    "vtable or mode function must not be NULL");
-  return writer->vtable->mode(writer);
-}
-
 int yac_pak_writer_is_recording(struct yac_pak_writer * writer) {
   YAC_ASSERT(writer, "writer must not be NULL");
   YAC_ASSERT(
     writer->vtable && writer->vtable->is_recording,
     "vtable or is_recording function must not be NULL");
   return writer->vtable->is_recording(writer);
-}
-
-void yac_pak_writer_open(struct yac_pak_writer * writer) {
-  YAC_ASSERT(writer, "writer must not be NULL");
-  YAC_ASSERT(
-    writer->vtable && writer->vtable->open,
-    "vtable or open function must not be NULL");
-  writer->vtable->open(writer);
 }
 
 void yac_pak_writer_record(
