@@ -69,7 +69,7 @@ void yac_pak_format_header(
     "# write_mode=%s\n"
     "# wtime_ref=%.9f\n"
     "# epoch_ref=%.9f\n",
-    yac_pak_trace_write_mode_name(pak->writer->vtable->mode),
+    yac_pak_trace_write_mode_name(yac_pak_writer_mode(pak->writer)),
     pak->trace_init_wtime, pak->trace_init_epoch);
   if (pak->trace_flush_time && (flush_dur >= 0.0))
     yac_pak_strbuf_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
@@ -94,7 +94,7 @@ void yac_pak_format_header_io_rank(
     "# io_rank_idx=%d\n"
     "# num_io_ranks=%d\n"
     "# trace_stride=%d\n",
-    yac_pak_trace_write_mode_name(pak->writer->vtable->mode),
+    yac_pak_trace_write_mode_name(yac_pak_writer_mode(pak->writer)),
     io_rank_idx, num_io_ranks, pak->trace_stride);
   if (pak->trace_flush_time && (flush_dur >= 0.0))
     yac_pak_strbuf_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
@@ -151,7 +151,7 @@ void yac_pak_format_metadata_begin(
     "  \"trace_stride\": %d,\n"
     "  \"init_epoch_sec\": %.9f,\n"
     "  \"wtime_ref_rank0\": %.9f",
-    pak->size, yac_pak_trace_write_mode_name(pak->writer->vtable->mode),
+    pak->size, yac_pak_trace_write_mode_name(yac_pak_writer_mode(pak->writer)),
     pak->trace_stride, pak->trace_init_epoch, pak->trace_init_wtime);
 }
 

@@ -15,7 +15,7 @@
 #include "config.h"
 #endif
 
-#include "yac_pak_writer.h"
+#include "yac_pak_writer_internal.h"
 #include "yac_pak_config.h"
 #include "yac_pak_format.h"
 #include "yac_assert.h"
@@ -281,8 +281,14 @@ static void unbuffered_destroy(struct yac_pak_writer * writer) {
   free(self);
 }
 
+static yac_pak_trace_write_mode_t unbuffered_mode(
+  struct yac_pak_writer * writer) {
+  (void)writer;
+  return YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK;
+}
+
 static struct yac_pak_writer_vtable const unbuffered_vtable = {
-  .mode              = YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK,
+  .mode              = unbuffered_mode,
   .is_recording      = unbuffered_is_recording,
   .open              = unbuffered_open,
   .record            = unbuffered_record,

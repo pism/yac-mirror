@@ -176,7 +176,7 @@ static void set_component_name(
 
   /* the files of a write mode that already has some still carry the
    * placeholder name */
-  pak->writer->vtable->component_changed(pak->writer);
+  yac_pak_writer_component_changed(pak->writer);
 }
 
 static void release_open_event(struct yac_pak * pak, size_t handle) {
@@ -189,20 +189,6 @@ static void release_open_event(struct yac_pak * pak, size_t handle) {
 /* Public API                                                          */
 /* ------------------------------------------------------------------ */
 
-/* The one place that knows all three write modes; everywhere else the
-   writer answers for its own mode. */
-static struct yac_pak_writer * make_writer(
-  struct yac_pak const * pak, yac_pak_trace_write_mode_t mode, int capacity) {
-  switch (mode) {
-    default:
-    case YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK:
-      return yac_pak_writer_buffered_per_rank_new(pak, capacity);
-    case YAC_PAK_TRACE_WRITE_UNBUFFERED_PER_RANK:
-      return yac_pak_writer_unbuffered_per_rank_new(pak, capacity);
-    case YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK:
-      return yac_pak_writer_buffered_per_io_rank_new(pak, capacity);
-  }
-}
 
 struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
   YAC_ASSERT(comm != MPI_COMM_NULL, "comm must not be MPI_COMM_NULL");
@@ -256,7 +242,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
      writer aborting while it sets itself up leaves one behind; a writer must
      not touch the filesystem until "open" */
   pak->writer =
-    make_writer(
+    yac_pak_writer_new(
       pak, yac_pak_trace_write_mode_from_env(pak->comm), capacity);
 
   pak->output_dir =
@@ -280,7 +266,7 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
 
   /* the trace directory exists and the stride, the sampling flag and the
      clock references are final, so the writer may take its files now */
-  pak->writer->vtable->open(pak->writer);
+  yac_pak_writer_open(pak->writer);
 
   return pak;
 }
@@ -298,13 +284,13 @@ void yac_pak_delete(struct yac_pak * pak) {
        also by one that recorded nothing, and a writer with nothing to do
        returns without writing anything */
     if (yac_getenv_bool(YAC_PAK_TRACE_AUTOFLUSH_ENV, 1, pak->comm))
-      pak->writer->vtable->flush(pak->writer);
+      yac_pak_writer_flush(pak->writer);
 
   }
 
   /* after the flush, and ahead of the strings a writer reads while it
      reports what it wrote */
-  pak->writer->vtable->destroy(pak->writer);
+  yac_pak_writer_delete(pak->writer);
   pak->writer = NULL;
 
   yac_pak_timers_free(pak);
@@ -336,7 +322,7 @@ int yac_pak_region_trace_is_enabled(
   if (!pak || !pak->trace_enabled) return 0;
   // a rank whose events would reach no file is not worth instrumenting
   // (matches yac_pak_trace_start_ex)
-  if (!pak->writer->vtable->is_recording(pak->writer)) return 0;
+  if (!yac_pak_writer_is_recording(pak->writer)) return 0;
   return (int)level <= pak->trace_level;
 }
 
@@ -365,7 +351,7 @@ void yac_pak_set_component(
   /* the stride basis changes here, so the sampled ranks can change */
   pak->trace_rank_sampled = compute_rank_sampled(pak);
 
-  pak->writer->vtable->component_changed(pak->writer);
+  yac_pak_writer_component_changed(pak->writer);
 }
 
 int yac_pak_trace_start_setup(struct yac_pak * pak,
@@ -386,7 +372,7 @@ int yac_pak_trace_record(struct yac_pak * pak,
   yac_pak_trace_entry_t entry = {.tstart = tstart, .tend = tend};
   set_event_info(
     &entry.info, pak->rank, field, component, grid, type, -1, NULL, -1);
-  pak->writer->vtable->record(pak->writer, &entry);
+  yac_pak_writer_record(pak->writer, &entry);
 
   return 0;
 }
@@ -409,7 +395,7 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   set_component_name(pak, component);
 
   /* after set_component_name, which is where a writer may gain its files */
-  if (!pak->writer->vtable->is_recording(pak->writer)) return -1;
+  if (!yac_pak_writer_is_recording(pak->writer)) return -1;
 
   size_t const event_idx = get_open_event_idx(pak);
   set_event_info(
@@ -419,7 +405,7 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   pak->pending_events[event_idx].tstart = MPI_Wtime();
   pak->pending_events[event_idx].in_use = 1;
 
-  pak->writer->vtable->pending_changed(pak->writer);
+  yac_pak_writer_pending_changed(pak->writer);
 
   return (int)event_idx;
 }
@@ -435,18 +421,18 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
     {.tstart = pak->pending_events[handle].tstart,
      .tend   = tend,
      .info   = pak->pending_events[handle].info};
-  pak->writer->vtable->record(pak->writer, &entry);
+  yac_pak_writer_record(pak->writer, &entry);
 
   pak->pending_events[handle].info = (yac_pak_event_info_t){0};
   release_open_event(pak, (size_t)handle);
 
-  pak->writer->vtable->pending_changed(pak->writer);
+  yac_pak_writer_pending_changed(pak->writer);
 
   return 0;
 }
 
 int yac_pak_flush_trace(struct yac_pak * pak) {
   if (!pak) return -1;
-  pak->writer->vtable->flush(pak->writer);
+  yac_pak_writer_flush(pak->writer);
   return 0;
 }
