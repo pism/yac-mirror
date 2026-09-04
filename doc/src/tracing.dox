@@ -392,15 +392,6 @@ or only the IO ranks do. The name states both:
 | `unbuffered_per_rank` | as each event ends | one per writing rank, plus `.open` |
 | `buffered_per_io_rank` | at the flush | one per IO rank |
 
-The fourth combination the names suggest, `unbuffered_per_io_rank`, does not
-exist: see the note at the end of \ref tracing_collective.
-
-The three modes were introduced under the names `at_finalize`, `instant` and
-`collective`, which named only one of the two aspects each. Those names remain
-valid, so no existing job script has to change. A trace is always labelled
-with the current name in its `write_mode` header and in `trace_metadata.json`,
-whichever of the two names selected the mode.
-
 \subsection key_functions Key Functions (Low-Level API)
 
 The following functions are used internally by the MCI layer. They are only
