@@ -60,52 +60,41 @@ static void append_trace_columns(yac_pak_strbuf_t * str) {
     "\ttstart\ttend\tduration\n");
 }
 
-void yac_pak_format_header(
-  yac_pak_strbuf_t * str, struct yac_pak const * pak, double flush_dur) {
+yac_pak_rank_ref_t yac_pak_rank_ref_local(struct yac_pak const * pak) {
 
-  yac_pak_strbuf_appendf(
-    str,
-    "# yac_pak_version=v" YAC_PAK_VERSION_STRING "\n"
-    "# write_mode=%s\n"
-    "# wtime_ref=%.9f\n"
-    "# epoch_ref=%.9f\n",
-    yac_pak_trace_write_mode_name(yac_pak_writer_mode(pak->writer)),
-    pak->trace_init_wtime, pak->trace_init_epoch);
-  if (pak->trace_flush_time && (flush_dur >= 0.0))
-    yac_pak_strbuf_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
-  yac_pak_strbuf_appendf(str, "# trace_stride=%d\n", pak->trace_stride);
-  if (pak->comp_size > 0)
-    yac_pak_strbuf_appendf(
-      str, "# component_rank=%d\n# component_size=%d\n",
-      pak->comp_rank, pak->comp_size);
-  append_trace_columns(str);
+  return
+    (yac_pak_rank_ref_t)
+      {.rank      = pak->rank,
+       .wtime_ref = pak->trace_init_wtime,
+       .epoch_ref = pak->trace_init_epoch,
+       .comp_rank = pak->comp_rank,
+       .comp_size = pak->comp_size};
 }
 
-void yac_pak_format_header_io_rank(
+void yac_pak_format_header(
   yac_pak_strbuf_t * str, struct yac_pak const * pak, double flush_dur,
-  int io_rank_idx, int num_io_ranks,
-  double const * rank_refs, yac_pak_trace_entry_t const * events,
-  size_t num_events) {
+  yac_pak_rank_ref_t const * rank_refs, size_t num_rank_refs) {
 
   yac_pak_strbuf_appendf(
     str,
     "# yac_pak_version=v" YAC_PAK_VERSION_STRING "\n"
     "# write_mode=%s\n"
-    "# io_rank_idx=%d\n"
-    "# num_io_ranks=%d\n"
     "# trace_stride=%d\n",
     yac_pak_trace_write_mode_name(yac_pak_writer_mode(pak->writer)),
-    io_rank_idx, num_io_ranks, pak->trace_stride);
+    pak->trace_stride);
   if (pak->trace_flush_time && (flush_dur >= 0.0))
     yac_pak_strbuf_appendf(str, "# flush_duration_s=%.6f\n", flush_dur);
 
-  // the events are ordered by rank, so a new rank starts a new block
-  for (size_t i = 0; i < num_events; ++i) {
-    int const rank = events[i].info.rank;
-    if ((i > 0) && (rank == events[i-1].info.rank)) continue;
+  for (size_t i = 0; i < num_rank_refs; ++i) {
     yac_pak_strbuf_appendf(
-      str, "# rank_meta rank=%d wtime_ref=%.9f epoch_ref=%.9f\n",
-      rank, rank_refs[2 * (size_t)rank], rank_refs[2 * (size_t)rank + 1]);
+      str, "# rank_meta rank=%d wtime_ref=%.9f epoch_ref=%.9f",
+      rank_refs[i].rank, rank_refs[i].wtime_ref, rank_refs[i].epoch_ref);
+    // the component is unknown until yac_pak_set_component
+    if (rank_refs[i].comp_size > 0)
+      yac_pak_strbuf_appendf(
+        str, " component_rank=%d component_size=%d",
+        rank_refs[i].comp_rank, rank_refs[i].comp_size);
+    yac_pak_strbuf_appendf(str, "\n");
   }
 
   append_trace_columns(str);

@@ -73,6 +73,24 @@ Copy-paste sections below if needed.
   spent writing its file as `flush_write_s_rank0`. The `flush_duration_s`
   of a trace file covers the formatting of the rows only, which is now
   documented.
+- Gives every trace file of \ref yac_pak one header layout, whatever write
+  mode wrote it. The clock reference of a rank moves from the
+  `# wtime_ref`/`# epoch_ref` of a per-rank file into a `# rank_meta` line,
+  which the `trace_io<i>.csv` of `buffered_per_io_rank` already used for the
+  several ranks it holds; `# component_rank` and `# component_size` join it
+  there and so reach those files for the first time. The `# io_rank_idx` and
+  `# num_io_ranks` lines are dropped: the index of a file is in its name and
+  the number of IO ranks is in `trace_metadata.json`, and nothing else in a
+  header identifies a file among its siblings. A tool therefore needs no
+  knowledge of the write mode and can be pointed at one file, at a glob or at
+  a concatenation of them alike. Readers that parse `# wtime_ref=` have to
+  read `# rank_meta` instead. See \ref tracing_csv_format.
+- An IO rank of `buffered_per_io_rank` whose slice holds no event no longer
+  writes a file. With fewer events than IO ranks the surplus files held
+  nothing but a header, which after the change above says nothing a reader
+  needs. The indices of the files may thus have gaps, and an IO rank that a
+  flush leaves empty removes the file it wrote in an earlier one, so that no
+  file outlives the events it holds. See \ref tracing_collective.
 - Zero-pads the rank in the trace file names of \ref yac_pak to the width of
   the highest rank of the run, and the index of a `trace_io<i>.csv` to the
   width of the highest IO rank: a 128 rank run now writes `atmo_r000.csv` to

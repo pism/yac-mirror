@@ -95,15 +95,90 @@ static MPI_Datatype get_trace_entry_mpi_datatype(MPI_Comm comm) {
 }
 
 /**
+ * Clock reference and component identity of every rank of the run.
+ *
+ * \param[in] pak YAC PAK object
+ * \return One entry per rank, indexed by rank; the caller has to free it
+ *
+ * \remark Collective on the communicator of `pak`.
+ */
+static yac_pak_rank_ref_t * gather_rank_refs(struct yac_pak const * pak) {
+
+  yac_pak_rank_ref_t const local_ref = yac_pak_rank_ref_local(pak);
+  size_t const size = (size_t)pak->size;
+
+  /* the clocks and the component identity travel in two gathers of a
+     built-in type, which is less to maintain than a datatype of their own
+     and happens once per flush */
+  double const local_clocks[2] = {local_ref.wtime_ref, local_ref.epoch_ref};
+  int const local_comp[2] = {local_ref.comp_rank, local_ref.comp_size};
+  double * clocks = xmalloc(2 * size * sizeof(*clocks));
+  int * comp = xmalloc(2 * size * sizeof(*comp));
+  yac_mpi_call(
+    MPI_Allgather(
+      local_clocks, 2, MPI_DOUBLE, clocks, 2, MPI_DOUBLE, pak->comm),
+    pak->comm);
+  yac_mpi_call(
+    MPI_Allgather(local_comp, 2, MPI_INT, comp, 2, MPI_INT, pak->comm),
+    pak->comm);
+
+  yac_pak_rank_ref_t * rank_refs = xmalloc(size * sizeof(*rank_refs));
+  for (size_t i = 0; i < size; ++i)
+    rank_refs[i] =
+      (yac_pak_rank_ref_t)
+        {.rank      = (int)i,
+         .wtime_ref = clocks[2 * i],
+         .epoch_ref = clocks[2 * i + 1],
+         .comp_rank = comp[2 * i],
+         .comp_size = comp[2 * i + 1]};
+
+  free(comp);
+  free(clocks);
+
+  return rank_refs;
+}
+
+/**
+ * Pick the ranks whose events a file holds out of the references of all.
+ *
+ * \param[in]  events        Events of this file, ordered by rank
+ * \param[in]  num_events    Number of entries in `events`
+ * \param[in]  all_rank_refs Reference of every rank, indexed by rank
+ * \param[in]  size          Number of ranks of the run
+ * \param[out] num_rank_refs Number of entries in the returned array
+ * \return The references of the contributing ranks, in the order in which
+ *         `events` holds them; the caller has to free it
+ */
+static yac_pak_rank_ref_t * collect_rank_refs(
+  yac_pak_trace_entry_t const * events, size_t num_events,
+  yac_pak_rank_ref_t const * all_rank_refs, int size,
+  size_t * num_rank_refs) {
+
+  /* the events are ordered by rank, so no rank starts more than one block
+     and there are never more of them than ranks */
+  yac_pak_rank_ref_t * rank_refs = xmalloc((size_t)size * sizeof(*rank_refs));
+  size_t count = 0;
+
+  for (size_t i = 0; i < num_events; ++i) {
+    int const rank = events[i].info.rank;
+    if ((i > 0) && (rank == events[i-1].info.rank)) continue;
+    rank_refs[count++] = all_rank_refs[rank];
+  }
+
+  *num_rank_refs = count;
+
+  return rank_refs;
+}
+
+/**
  * Write the trace file of one io rank.
  *
- * \param[in] self       This writer
- * \param[in] pak        YAC PAK object
- * \param[in] rows       Rendered rows of the received events
- * \param[in] events     Received events, ordered by rank
- * \param[in] num_events Number of entries in \p events
- * \param[in] rank_refs  wtime_ref/epoch_ref pair of every rank
- * \param[in] render_dur Time spent rendering \p rows
+ * \param[in] self          This writer
+ * \param[in] pak           YAC PAK object
+ * \param[in] rows          Rendered rows of the received events
+ * \param[in] rank_refs     Ranks whose events this file holds
+ * \param[in] num_rank_refs Number of entries in `rank_refs`
+ * \param[in] render_dur    Time spent rendering `rows`
  *
  * \remark As in the other write modes, a flush replaces the file of an
  *         earlier one; a flush without any event keeps it.
@@ -111,8 +186,8 @@ static MPI_Datatype get_trace_entry_mpi_datatype(MPI_Comm comm) {
 static void write_io_rank_trace_file(
   struct io_rank_writer const * self, struct yac_pak const * pak,
   yac_pak_strbuf_t const * rows,
-  yac_pak_trace_entry_t const * events, size_t num_events,
-  double const * rank_refs, double render_dur) {
+  yac_pak_rank_ref_t const * rank_refs, size_t num_rank_refs,
+  double render_dur) {
 
   char * filepath =
     yac_pak_output_path_io_rank(
@@ -123,14 +198,34 @@ static void write_io_rank_trace_file(
     file_out, "could not open '%s': %s", filepath, strerror(errno));
 
   yac_pak_strbuf_t header = {0};
-  yac_pak_format_header_io_rank(
-    &header, pak, render_dur, self->io_rank_idx, self->num_io_ranks,
-    rank_refs, events, num_events);
+  yac_pak_format_header(&header, pak, render_dur, rank_refs, num_rank_refs);
   fwrite(header.buf, 1, header.len, file_out);
   if (rows->len > 0) fwrite(rows->buf, 1, rows->len, file_out);
   fclose(file_out);
 
   free(header.buf);
+  free(filepath);
+}
+
+/**
+ * Remove the file of an io rank that received no events.
+ *
+ * The block partition leaves a slice empty whenever there are fewer events
+ * than io ranks, and which io ranks that hits moves with the number of
+ * events. A file this flush does not overwrite still holds the events of an
+ * earlier one, and a flush replaces what an earlier one wrote, so it goes.
+ * There need not be one, hence a failure to remove one is no error.
+ *
+ * \param[in] self This writer
+ * \param[in] pak  YAC PAK object
+ */
+static void remove_io_rank_trace_file(
+  struct io_rank_writer const * self, struct yac_pak const * pak) {
+
+  char * filepath =
+    yac_pak_output_path_io_rank(
+      pak->output_dir, self->io_rank_idx, self->num_io_ranks);
+  remove(filepath);
   free(filepath);
 }
 
@@ -188,35 +283,43 @@ static void io_rank_flush(struct yac_pak_writer * writer) {
   // clock reference of every rank, so that the timestamps of a file holding
   // several ranks can be placed on a common clock
   // (the event count is the same on all ranks, so this branch is uniform)
-  double * rank_refs = NULL;
-  if (global_count > 0) {
-    double const local_refs[2] =
-      {pak->trace_init_wtime, pak->trace_init_epoch};
-    rank_refs = xmalloc(2 * (size_t)pak->size * sizeof(*rank_refs));
-    yac_mpi_call(
-      MPI_Allgather(
-        local_refs, 2, MPI_DOUBLE, rank_refs, 2, MPI_DOUBLE, pak->comm),
-      pak->comm);
-  }
+  yac_pak_rank_ref_t * all_rank_refs =
+    (global_count > 0) ? gather_rank_refs(pak) : NULL;
 
   // nothing was recorded anywhere: leave the files of an earlier flush alone
   if ((global_count > 0) && (self->io_rank_idx >= 0)) {
 
-    double const t_render = MPI_Wtime();
-    yac_pak_strbuf_t rows = {0};
-    for (size_t i = 0; i < num_events; ++i)
-      yac_pak_format_row(&rows, &events[i], 0);
-    stats.render = MPI_Wtime() - t_render;
+    if (num_events > 0) {
 
-    double const t_write = MPI_Wtime();
-    write_io_rank_trace_file(
-      self, pak, &rows, events, num_events, rank_refs, stats.render);
-    stats.write = MPI_Wtime() - t_write;
+      size_t num_rank_refs;
+      yac_pak_rank_ref_t * rank_refs =
+        collect_rank_refs(
+          events, num_events, all_rank_refs, pak->size, &num_rank_refs);
 
-    free(rows.buf);
+      double const t_render = MPI_Wtime();
+      yac_pak_strbuf_t rows = {0};
+      for (size_t i = 0; i < num_events; ++i)
+        yac_pak_format_row(&rows, &events[i], 0);
+      stats.render = MPI_Wtime() - t_render;
+
+      double const t_write = MPI_Wtime();
+      write_io_rank_trace_file(
+        self, pak, &rows, rank_refs, num_rank_refs, stats.render);
+      stats.write = MPI_Wtime() - t_write;
+
+      free(rows.buf);
+      free(rank_refs);
+
+    } else {
+
+      /* an empty slice has nothing to put in a file but a header, and no
+         header line says anything a reader needs; its events are in the
+         files of the io ranks that did receive some */
+      remove_io_rank_trace_file(self, pak);
+    }
   }
 
-  free(rank_refs);
+  free(all_rank_refs);
   free(events);
 
   if (pak->trace_verbose && (pak->rank == 0)) {

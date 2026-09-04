@@ -143,25 +143,35 @@ different size pads to a different width.
 ```
 # yac_pak_version=v0.1.2
 # write_mode=buffered_per_rank
-# wtime_ref=2.345678901
-# epoch_ref=1776695412.345678901
-# flush_duration_s=0.012345
 # trace_stride=1
-# component_rank=0
-# component_size=64
+# flush_duration_s=0.012345
+# rank_meta rank=0 wtime_ref=2.345678901 epoch_ref=1776695412.345678901 component_rank=0 component_size=64
 rank  field  component  grid  type  put_idx        datetime     action     tstart      tend    duration
 0     temp   atmo      icogrid PUT   -1     2026-04-20T14:30:22   2     10.123456789  10.153456789  0.030000000
 0     temp   atmo      icogrid GET   -1     2026-04-20T14:30:52   2     10.521234567  11.521246912  1.000012345
 ```
 
-The `#` header lines describe the writing rank:
+Every trace file has this one layout, whichever write mode produced it: a
+file carries one `# rank_meta` line per rank whose events it holds, which for
+a per-rank file is the single rank that wrote it and for a `trace_io<i>.csv`
+of \ref tracing_collective is every rank of its slice. Reading a trace
+therefore takes no knowledge of the write mode, and no header line names the
+file among its siblings: everything a tool needs is in the rows and in the
+`rank_meta` lines, so it can be pointed at one file, at a glob or at a
+concatenation of them alike.
 
-- `write_mode`: Mode this file was written in, always under its current name whichever spelling `YAC_PAK_TRACE_WRITE_MODE` used (see \ref tracing_write_mode_names). Every trace file carries it, so a reader can tell a per-rank file from the `trace_io<i>.csv` of \ref tracing_collective by its header alone
-- `wtime_ref`: `MPI_Wtime()` on this rank at trace initialization. `tstart`/`tend` are relative to this clock
-- `epoch_ref`: Unix epoch time (seconds) at the same instant, to place the timestamps on a wall clock
+The `#` header lines describe the file:
+
+- `write_mode`: Mode this file was written in, always under its current name whichever spelling `YAC_PAK_TRACE_WRITE_MODE` used (see \ref tracing_write_mode_names). Recorded so that a trace says where it came from; reading it does not depend on the mode
 - `flush_duration_s`: Time in seconds this rank spent formatting its rows (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`). The file write is not included: the value stands in the header of the very file it would measure. `trace_metadata.json` reports the write time of rank 0
-- `trace_stride`: Stride requested via `YAC_PAK_TRACE_STRIDE`. Together with `component_size` it gives the number of ranks this file stands for (see \ref tracing_events_stride)
-- `component_rank`, `component_size`: Rank of this process within its component and the size of that component
+- `trace_stride`: Stride requested via `YAC_PAK_TRACE_STRIDE`. Together with `component_size` it gives the number of ranks a `rank_meta` line stands for (see \ref tracing_events_stride)
+
+One `# rank_meta` line per contributing rank follows, holding:
+
+- `rank`: The MPI rank the line describes, matching the `rank` column of its rows
+- `wtime_ref`: `MPI_Wtime()` on that rank at trace initialization. Its `tstart`/`tend` are relative to this clock
+- `epoch_ref`: Unix epoch time (seconds) on that rank at the same instant, to place its timestamps on a wall clock
+- `component_rank`, `component_size`: Rank of that process within its component and the size of that component. Both are absent until the component is known, which for the setup-phase events of a rank is only at `yac_cdef_comp`
 
 \subsubsection tracing_csv_columns Column Descriptions
 
@@ -260,8 +270,8 @@ the component is a multiple of the stride. The first rank of every component
 therefore always writes, so a component with fewer ranks than the stride
 still writes one file.
 
-Each CSV file records the requested `# trace_stride` together with
-`# component_rank` and `# component_size`.
+Each CSV file records the requested `# trace_stride`, and the `# rank_meta`
+line of a rank its `component_rank` and `component_size`.
 
 \note A process that defines several components is attributed to the largest
 one, for both the file name and the stride. The `component` column still
@@ -323,16 +333,19 @@ single file for the whole run.
 The events are distributed by count, not by rank, so every IO rank receives
 about the same number of them however unevenly the ranks recorded. Reading
 the files in the order of their index gives the events of all ranks in rank
-order, which is the layout of a merged trace file: the per-rank clock
-references are in the header as `# rank_meta` lines instead of the
-`# wtime_ref`/`# epoch_ref` of a per-rank file.
+order. A file holds several ranks and therefore several `# rank_meta` lines,
+but that is the layout of a per-rank file as well (see
+\ref tracing_csv_format), so the same tool reads both.
 
-There are always `num_io_ranks` files, one per IO rank, whether or not
-events reached it. With fewer events than IO ranks some of them are
-therefore header-only, namely those whose slice the distribution left empty:
-the index of a file is the index of the IO rank that wrote it and is never
-renumbered, because reading the files in index order is what puts the events
-back in rank order.
+An IO rank whose slice the distribution left empty writes no file, which
+happens whenever there are fewer events than IO ranks. The files present are
+thus the ones that hold events, and their indices may have gaps; the index of
+a file is the index of the IO rank that wrote it and is never renumbered,
+because reading the files in index order is what puts the events back in rank
+order. A flush replaces what an earlier one wrote, so an IO rank that this
+flush leaves empty also removes the file it wrote in an earlier one.
+`trace_metadata.json` reports how many IO ranks the run had and how many
+events they wrote in total.
 
 An IO rank holds its share of the trace in memory while writing it, twice
 over: the records it received, `num_events * bytes_per_event / num_io_ranks`

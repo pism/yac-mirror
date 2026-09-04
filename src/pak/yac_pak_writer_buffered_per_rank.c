@@ -92,8 +92,9 @@ static void buffered_flush(struct yac_pak_writer * writer) {
         "[%s] YAC PAK: Writing per-rank traces to %s/*.csv\n",
         yac_pak_get_component_name(pak), pak->output_dir);
 
+    yac_pak_rank_ref_t const rank_ref = yac_pak_rank_ref_local(pak);
     yac_pak_strbuf_t header = {0};
-    yac_pak_format_header(&header, pak, flush_dur);
+    yac_pak_format_header(&header, pak, flush_dur, &rank_ref, 1);
     fwrite(header.buf, 1, header.len, file_out);
     if (rows.len > 0) fwrite(rows.buf, 1, rows.len, file_out);
     fclose(file_out);

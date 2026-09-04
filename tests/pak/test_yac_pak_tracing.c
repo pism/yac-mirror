@@ -395,10 +395,11 @@ static void utest_flush_time_off(int rank) {
     if (utest_file_has_line_prefix(
           path, "# write_mode=buffered_per_rank") != 1)
       PUT_ERR("  FAIL: write_mode= header missing");
-    if (utest_file_has_line_prefix(path, "# wtime_ref=") != 1)
-      PUT_ERR("  FAIL: wtime_ref= header missing");
-    if (utest_file_has_line_prefix(path, "# epoch_ref=") != 1)
-      PUT_ERR("  FAIL: epoch_ref= header missing");
+    /* the clock reference of a rank is its rank_meta line, whatever write
+       mode wrote the file it stands in */
+    if (utest_file_has_line_prefix(
+          path, "# rank_meta rank=0 wtime_ref=") != 1)
+      PUT_ERR("  FAIL: rank_meta header line missing");
   }
 
   yac_pak_delete(pak);

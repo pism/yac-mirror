@@ -49,6 +49,19 @@ static int utest_has_line(char const *path, char const *prefix) {
   return found;
 }
 
+/* Does any line of the file contain `needle`? */
+static int utest_line_contains(char const *path, char const *needle) {
+  FILE *f = fopen(path, "r");
+  if (!f) return 0;
+  char line[1024];
+  int found = 0;
+  while (fgets(line, sizeof(line), f)) {
+    if (strstr(line, needle)) { found = 1; break; }
+  }
+  fclose(f);
+  return found;
+}
+
 static void utest_run_round(int rank) {
   int const is_atm = (rank == 0);
   char const *comp_name = is_atm ? "atm" : "ocn";
@@ -148,12 +161,12 @@ static void utest_check_writer(char const *dir, utest_writer_t const *w) {
   snprintf(line, sizeof(line), "# trace_stride=%d", w->stride);
   if (!utest_has_line(path, line))
     PUT_ERR("  FAIL: wrong trace_stride");
-  snprintf(line, sizeof(line), "# component_rank=%d", w->comp_rank);
-  if (!utest_has_line(path, line))
-    PUT_ERR("  FAIL: wrong component_rank");
-  snprintf(line, sizeof(line), "# component_size=%d", w->comp_size);
-  if (!utest_has_line(path, line))
-    PUT_ERR("  FAIL: wrong component_size");
+  /* the component identity of a rank sits in its rank_meta line */
+  snprintf(
+    line, sizeof(line), " component_rank=%d component_size=%d",
+    w->comp_rank, w->comp_size);
+  if (!utest_line_contains(path, line))
+    PUT_ERR("  FAIL: wrong component_rank/component_size");
   /* every writer records at least the events after yac_cdef_comp, in both
    * write modes */
   if (utest_count_data_lines(path) < 1)

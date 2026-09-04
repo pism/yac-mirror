@@ -58,8 +58,9 @@ static void rewrite_pending_file(struct unbuffered_writer * self) {
     self->pending_file,
     "no .open file (only write mode \"unbuffered_per_rank\" has one)");
 
+  yac_pak_rank_ref_t const rank_ref = yac_pak_rank_ref_local(pak);
   yac_pak_strbuf_t content = {0};
-  yac_pak_format_header(&content, pak, -1.0);
+  yac_pak_format_header(&content, pak, -1.0, &rank_ref, 1);
   for (size_t i = 0; i < pak->pending_capacity; ++i) {
     if (!pak->pending_events[i].in_use) continue;
     yac_pak_trace_entry_t const entry =
@@ -114,8 +115,9 @@ static void open_files(struct unbuffered_writer * self) {
   YAC_ASSERT_F(
     self->trace_file, "could not open '%s': %s",
     self->trace_file_path, strerror(errno));
+  yac_pak_rank_ref_t const rank_ref = yac_pak_rank_ref_local(pak);
   yac_pak_strbuf_t header = {0};
-  yac_pak_format_header(&header, pak, -1.0);
+  yac_pak_format_header(&header, pak, -1.0, &rank_ref, 1);
   fwrite(header.buf, 1, header.len, self->trace_file);
   self->trace_file_header_len = header.len;
   free(header.buf);
@@ -153,8 +155,9 @@ static void rewrite_trace_header(struct unbuffered_writer * self) {
       "could not read back '%s': %s", self->trace_file_path, strerror(errno));
   }
 
+  yac_pak_rank_ref_t const rank_ref = yac_pak_rank_ref_local(pak);
   yac_pak_strbuf_t header = {0};
-  yac_pak_format_header(&header, pak, -1.0);
+  yac_pak_format_header(&header, pak, -1.0, &rank_ref, 1);
   rewind(self->trace_file);
   fwrite(header.buf, 1, header.len, self->trace_file);
   if (rows_len > 0) fwrite(rows, 1, rows_len, self->trace_file);

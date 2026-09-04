@@ -33,11 +33,13 @@
  * 6. A second flush without new events keeps the file and the metadata
  *    of the first one.
  * 7. YAC_PAK_TRACE_FLUSH_TIME=0 drops the timings but not the trace.
- * 8. More io ranks than events: every io rank writes, the surplus files
- *    hold nothing but their header.
+ * 8. More io ranks than events: only the io ranks that received events
+ *    write, an empty slice leaves no file behind.
  * 9. YAC_PAK_TRACE_AUTOFLUSH=0: yac_pak_delete writes nothing and does not
  *    hang, an explicit flush still writes.
  * 10. The name "collective" of YAC PAK 0.2.0 still selects the mode.
+ * 11. A flush that leaves an io rank empty removes the file it wrote in an
+ *     earlier one.
  */
 
 #define NUM_RANKS (4)
@@ -152,9 +154,6 @@ static void utest_collective_basic(int rank) {
           "collective_basic_traces/trace_io0.csv",
           "# write_mode=buffered_per_io_rank"))
       PUT_ERR("  FAIL: collective: write mode missing from the header");
-    if (!utest_file_contains(
-          "collective_basic_traces/trace_io0.csv", "# num_io_ranks=1"))
-      PUT_ERR("  FAIL: collective: number of io ranks missing");
     if (yac_file_exists("collective_basic_traces/tcomp_r0.csv"))
       PUT_ERR("  FAIL: collective: a per-rank file was written");
   }
@@ -360,7 +359,7 @@ static void utest_collective_no_flush_time(int rank) {
   utest_cleanup(dir, rank);
 }
 
-/* Test 8: more io ranks than events leaves the surplus files header-only */
+/* Test 8: more io ranks than events leaves no file for the empty slices */
 static void utest_collective_empty_slices(int rank) {
   char const * dir = "collective_slices_traces";
   setenv("YAC_PAK_TRACE", "1", 1);
@@ -379,12 +378,20 @@ static void utest_collective_empty_slices(int rank) {
     for (int k = 0; k < NUM_RANKS; ++k) {
       char path[128];
       snprintf(path, sizeof(path), "%s/trace_io%d.csv", dir, k);
+      int const expected = (int)utest_expected_io_count(1, k, NUM_RANKS);
+
+      /* a file of nothing but a header would say nothing a reader needs */
+      if (expected == 0) {
+        if (yac_file_exists(path))
+          PUT_ERR_F("  FAIL: collective: %s holds no event", path);
+        continue;
+      }
+
       if (!yac_file_exists(path)) {
         PUT_ERR_F("  FAIL: collective: %s is missing", path);
         continue;
       }
       int ranks[8];
-      int const expected = (int)utest_expected_io_count(1, k, NUM_RANKS);
       if (utest_read_ranks(path, ranks, 8) != expected)
         PUT_ERR_F(
           "  FAIL: collective: %s does not hold %d row(s)", path, expected);
@@ -480,6 +487,52 @@ static void utest_collective_alias(int rank) {
   utest_cleanup(dir, rank);
 }
 
+/* Test 11: a flush replaces what an earlier one wrote, so an io rank that
+             this flush leaves empty must not keep the file of the last */
+static void utest_collective_stale_file(int rank) {
+  char const * dir = "collective_stale_traces";
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  utest_set_io_ranks("0,1,2,3");
+
+  struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+
+  /* one event per rank over four io ranks: every io rank writes a file */
+  utest_record_events(pak, 1);
+  if (yac_pak_flush_trace(pak) != 0) INC_ERR;
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0)
+    for (int k = 0; k < NUM_RANKS; ++k) {
+      char path[128];
+      snprintf(path, sizeof(path), "%s/trace_io%d.csv", dir, k);
+      if (!yac_file_exists(path))
+        PUT_ERR_F("  FAIL: collective: %s of the first flush is missing", path);
+    }
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  /* a single event in the second flush leaves three of the four empty */
+  if (rank == 0) utest_record_events(pak, 1);
+  yac_pak_delete(pak);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0)
+    for (int k = 0; k < NUM_RANKS; ++k) {
+      char path[128];
+      snprintf(path, sizeof(path), "%s/trace_io%d.csv", dir, k);
+      int const expected = (int)utest_expected_io_count(1, k, NUM_RANKS);
+      if ((expected == 0) && yac_file_exists(path))
+        PUT_ERR_F(
+          "  FAIL: collective: %s still holds the events of an earlier flush",
+          path);
+      if ((expected > 0) && !yac_file_exists(path))
+        PUT_ERR_F("  FAIL: collective: %s is missing", path);
+    }
+
+  utest_cleanup(dir, rank);
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -506,6 +559,7 @@ int main(void) {
   utest_collective_empty_slices(rank);
   utest_collective_no_autoflush(rank);
   utest_collective_alias(rank);
+  utest_collective_stale_file(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;
