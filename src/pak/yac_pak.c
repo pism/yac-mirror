@@ -64,10 +64,7 @@ char const * yac_pak_get_component_name(struct yac_pak const * pak) {
 static void set_event_string(
   char * dst, size_t dst_size, char const * string, char const * name) {
 
-  if (string == NULL) {
-    dst[0] = '\0';
-    return;
-  }
+  if (string == NULL) string = "";
 
   size_t const len = strlen(string);
   YAC_ASSERT_F(
