@@ -368,12 +368,14 @@ char const * yac_pak_get_config_output_path(struct yac_pak const * pak);
  *
  * Called once the components are known. Name, rank and size are set together,
  * so that the trace file name and \c YAC_PAK_TRACE_STRIDE always refer to the
- * same component. May be called only once and has to be called before any
- * traced event that carries a component name.
+ * same component. May be called only once, and has to be called before any
+ * traced event that carries a component name: naming one without the rank
+ * within the component would leave the stride nothing to count on, so an
+ * event that does so aborts.
  *
- * Without this call the component name is taken from the first traced event
- * that carries one (\c yac_pak_unknown if there is none) and the stride is
- * applied within the communicator.
+ * A process that defines no component need not call this. Its trace file is
+ * named \c yac_pak_unknown and the stride is applied within the
+ * communicator; such a process records no event naming a component.
  *
  * \param[in] pak       YAC PAK object (no-op if NULL)
  * \param[in] comp_name Name of the component (non-empty)

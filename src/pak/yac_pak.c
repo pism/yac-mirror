@@ -150,31 +150,30 @@ static size_t get_open_event_idx(struct yac_pak * pak) {
 /* ------------------------------------------------------------------ */
 
 /**
- * Take the component name from the first event that carries one.
+ * Check that yac_pak_set_component came before an event naming a component.
+ *
+ * The component of a process is known from yac_cdef_comp on, and an event
+ * that names one belongs to a coupling field, which cannot exist before
+ * that. The name alone would not do anyway: it leaves the rank within the
+ * component unknown, and with it the basis YAC_PAK_TRACE_STRIDE counts on.
+ *
+ * A process that defines no component records no event naming one, so this
+ * does not ask it for a component it has not got.
  *
  * Later events may name a different component (a rank can serve several);
- * only the first one names the files. The component of an individual event
- * is always in its own "component" column.
- *
- * In write mode "unbuffered_per_rank" the files were created before any
- * component was defined, they still carry the placeholder name and are
- * renamed here.
+ * the component of an individual event is always in its own "component"
+ * column.
  */
-static void set_component_name(
-  struct yac_pak * pak, char const * component) {
-
-  // If the component name is already set, do nothing.
-  if (pak->component_name) return;
+static void check_component_known(
+  struct yac_pak const * pak, char const * component) {
 
   /* setup events (yac_init, yac_enddef, ...) carry no component name */
   if (!component) return;
   YAC_ASSERT(component[0] != '\0', "empty component name is not supported");
-
-  pak->component_name = xstrdup(component);
-
-  /* the files of a write mode that already has some still carry the
-   * placeholder name */
-  yac_pak_writer_set_component(pak->writer);
+  YAC_ASSERT_F(
+    pak->component_name,
+    "event names component \"%s\" before yac_pak_set_component was called",
+    component);
 }
 
 static void release_open_event(struct yac_pak * pak, size_t handle) {
@@ -354,7 +353,7 @@ int yac_pak_trace_record(struct yac_pak * pak,
                          double tstart, double tend) {
   if (!pak) return -1;
   if (!pak->setup_trace_enabled) return -1;
-  set_component_name(pak, component);
+  check_component_known(pak, component);
 
   yac_pak_trace_entry_t entry = {.tstart = tstart, .tend = tend};
   set_event_info(
@@ -379,9 +378,8 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   } else if (!yac_pak_region_trace_is_enabled(pak, level)) {
     return -1;
   }
-  set_component_name(pak, component);
+  check_component_known(pak, component);
 
-  /* after set_component_name, which is where a writer may gain its files */
   if (!yac_pak_writer_is_recording(pak->writer)) return -1;
 
   size_t const event_idx = get_open_event_idx(pak);

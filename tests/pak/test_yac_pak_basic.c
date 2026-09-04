@@ -91,6 +91,7 @@ static void utest_buffer_growth(void) {
 
     int initial_capacity = 4;
     struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF, initial_capacity);
+    yac_pak_set_component(pak, "test_comp", 0, 1);
 
     int num_events = 10;
     for (int i = 0; i < num_events; i++) {
@@ -129,6 +130,7 @@ static void utest_edge_cases(void) {
     setenv("YAC_PAK_TRACE_DIR", "test_edge_traces_4a", 1);
 
     struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF, 1);
+    yac_pak_set_component(pak, "comp", 0, 1);
 
     for (int i = 0; i < 3; i++) {
       char field[16];
@@ -195,6 +197,7 @@ static void utest_start_stop_pairing(void) {
     setenv("YAC_PAK_TRACE_DIR", "test_pairing_traces", 1);
 
     struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF, 32);
+    yac_pak_set_component(pak, "comp", 0, 1);
 
     int h0 = yac_pak_trace_start_ex(
       pak, "field_a", "comp", "grid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
@@ -273,6 +276,7 @@ static void utest_existing_trace_dir(void) {
 
     struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF, 8);
     if (!pak) PUT_ERR("yac_pak_new failed for pre-existing dir");
+    yac_pak_set_component(pak, "ec", 0, 1);
 
     double t = 1.0;
     yac_pak_trace_record(
@@ -369,6 +373,8 @@ static void utest_multi_instance(void) {
 
     setenv("YAC_PAK_TRACE_DIR", "test_multi_B", 1);
     struct yac_pak *pak_b = yac_pak_new(MPI_COMM_SELF, 16);
+    yac_pak_set_component(pak_a, "atm", 0, 1);
+    yac_pak_set_component(pak_b, "ocn", 0, 1);
 
     yac_pak_trace_record(
       pak_a, "temp", "atm", "atm_grid", YAC_PAK_EVENT_TYPE_PUT, 1.0, 1.1);

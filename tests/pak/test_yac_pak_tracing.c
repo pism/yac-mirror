@@ -133,6 +133,7 @@ static void utest_multirank_basic(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_basic_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int const n_events = 2 * rank + 2;
   for (int i = 0; i < n_events; i++) {
@@ -194,6 +195,7 @@ static void utest_autodir(int rank) {
   unsetenv("YAC_PAK_TRACE_DIR");
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
@@ -237,11 +239,17 @@ static void utest_stride(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_stride_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
+  /* the component is known, so the stride is final: a rank it drops takes
+     no event, which is what the stride is for */
+  int const selected = ((rank % 2) == 0);
   int h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
-  if (h < 0) { INC_ERR; }
-  else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
+  if ((h >= 0) != selected)
+    PUT_ERR_F("  FAIL: stride=2: rank %d took an event=%d, expected %d",
+              rank, (h >= 0), selected);
+  if (h >= 0 && yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
   yac_pak_flush_trace(pak);
   MPI_Barrier(MPI_COMM_WORLD);
@@ -274,11 +282,17 @@ static void utest_stride_cap(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_stridecap_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
+  /* a stride beyond the size of the component leaves its first rank, so
+     only that one takes an event */
+  int const selected = (rank == 0);
   int h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
-  if (h < 0) { INC_ERR; }
-  else if (yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
+  if ((h >= 0) != selected)
+    PUT_ERR_F("  FAIL: stride=100: rank %d took an event=%d, expected %d",
+              rank, (h >= 0), selected);
+  if (h >= 0 && yac_pak_trace_stop(pak, h) != 0) { INC_ERR; }
 
   yac_pak_flush_trace(pak);
   MPI_Barrier(MPI_COMM_WORLD);
@@ -310,6 +324,7 @@ static void utest_setup_events(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_setup_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   double const t0 = MPI_Wtime();
   double const t1 = MPI_Wtime();
@@ -344,6 +359,7 @@ static void utest_setup_events(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_setup_off_traces", 1);
 
   pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   double const t2 = MPI_Wtime();
   double const t3 = MPI_Wtime();
@@ -382,6 +398,7 @@ static void utest_flush_time_off(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_flushtime_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
@@ -420,6 +437,7 @@ static void utest_open_event_growth(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_opengrowth_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 256);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int handles[33];
   for (int i = 0; i < 33; i++) {
@@ -452,6 +470,7 @@ static void utest_level2_nested(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_level2_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 32);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h_put = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
@@ -496,6 +515,7 @@ static void utest_level_filtering(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_filter_a_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h1 = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
@@ -527,6 +547,7 @@ static void utest_level_filtering(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_filter_b_traces", 1);
 
   pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int ha = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0, YAC_PAK_TRACE_LEVEL_COUPLING);
@@ -566,6 +587,7 @@ static void utest_level0_coupling_off(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_level0_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
   if (!pak) { INC_ERR; }
 
   /* a level-1 coupling event must be discarded at LEVEL=0 */
@@ -615,6 +637,10 @@ static void utest_write_mode_unbuffered(int rank) {
     }
   }
   MPI_Barrier(MPI_COMM_WORLD);
+
+  /* the component renames the files off the placeholder they were opened
+     under, which only this write mode has to do */
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_GET, -1, NULL, 0,
@@ -686,6 +712,7 @@ static void utest_write_mode_unbuffered_record(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_unbuffered_record_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   if (yac_pak_trace_record(
         pak, "yac_init", "tcomp", NULL,
@@ -732,6 +759,7 @@ static void utest_verbose(int rank) {
   }
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
@@ -782,6 +810,7 @@ static void utest_verbose(int rank) {
   }
 
   pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
   h = yac_pak_trace_start_ex(pak,
     "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,
     YAC_PAK_TRACE_LEVEL_COUPLING);
@@ -820,6 +849,7 @@ static void utest_write_mode_unbuffered_stride(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_unbuffered_stride_traces", 1);
 
   struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
 
   int const is_writer = (rank % 2 == 0);
 
@@ -899,6 +929,7 @@ static void utest_write_mode_aliases(int rank) {
     setenv("YAC_PAK_TRACE_DIR", cases[i].dir, 1);
 
     struct yac_pak *pak = yac_pak_new(MPI_COMM_WORLD, 16);
+    yac_pak_set_component(pak, "tcomp", rank, 4);
 
     int h = yac_pak_trace_start_ex(pak,
       "field", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1, NULL, 0,

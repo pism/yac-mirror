@@ -99,14 +99,17 @@ static int utest_count_rank_meta(char const * path) {
 }
 
 /** Record n events on the local rank. */
-static void utest_record_events(struct yac_pak * pak, int n) {
+/* `selected` is whether YAC_PAK_TRACE_STRIDE is expected to take the events
+   of this rank: once the component is set the stride is final, so a rank it
+   drops refuses them, and only the cases that set a stride expect that. */
+static void utest_record_events(struct yac_pak * pak, int n, int selected) {
   for (int i = 0; i < n; ++i) {
     int const h =
       yac_pak_trace_start_ex(
         pak, "field_a", "tcomp", "tgrid", YAC_PAK_EVENT_TYPE_PUT, -1,
         "2026-04-20T14:30:22", 2, YAC_PAK_TRACE_LEVEL_COUPLING);
-    if (h < 0) { INC_ERR; continue; }
-    if (yac_pak_trace_stop(pak, h) != 0) INC_ERR;
+    if ((h >= 0) != selected) { INC_ERR; continue; }
+    if ((h >= 0) && (yac_pak_trace_stop(pak, h) != 0)) INC_ERR;
   }
 }
 
@@ -126,7 +129,9 @@ static void utest_collective_basic(int rank) {
   utest_set_io_ranks("0");
 
   struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
-  utest_record_events(pak, rank + 1);
+
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+  utest_record_events(pak, rank + 1, 1);
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -170,7 +175,9 @@ static void utest_collective_multi_io(int rank) {
   utest_set_io_ranks("1,3");
 
   struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
-  utest_record_events(pak, rank + 1);
+
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+  utest_record_events(pak, rank + 1, 1);
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -212,7 +219,9 @@ static void utest_collective_metadata(int rank) {
   utest_set_io_ranks("0,2");
 
   struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
-  utest_record_events(pak, 2);
+
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+  utest_record_events(pak, 2, 1);
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -240,6 +249,8 @@ static void utest_collective_empty(int rank) {
   utest_set_io_ranks("0");
 
   struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+
+  yac_pak_set_component(pak, "tcomp", rank, 4);
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -259,7 +270,9 @@ static void utest_collective_stride(int rank) {
   utest_set_io_ranks("0");
 
   struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
-  utest_record_events(pak, 3);
+
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+  utest_record_events(pak, 3, (rank % 2) == 0);
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -289,7 +302,9 @@ static void utest_collective_repeated_flush(int rank) {
   utest_set_io_ranks("0");
 
   struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
-  utest_record_events(pak, 2);
+
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+  utest_record_events(pak, 2, 1);
   if (yac_pak_flush_trace(pak) != 0) INC_ERR;
   /* no further events: the flush in yac_pak_delete has nothing to write */
   yac_pak_delete(pak);
@@ -332,7 +347,9 @@ static void utest_collective_no_flush_time(int rank) {
   utest_set_io_ranks("0");
 
   struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
-  utest_record_events(pak, 2);
+
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+  utest_record_events(pak, 2, 1);
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -368,9 +385,11 @@ static void utest_collective_empty_slices(int rank) {
   utest_set_io_ranks("0,1,2,3");
 
   struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+
+  yac_pak_set_component(pak, "tcomp", rank, 4);
   /* one event for four io ranks: it goes to the single slice that the
      partition does not leave empty */
-  if (rank == 0) utest_record_events(pak, 1);
+  if (rank == 0) utest_record_events(pak, 1, 1);
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -420,7 +439,8 @@ static void utest_collective_no_autoflush(int rank) {
   /* without a flush of its own, yac_pak_delete must write nothing and,
      because it does not enter the collective flush, must not hang either */
   struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
-  utest_record_events(pak, 2);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+  utest_record_events(pak, 2, 1);
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -441,7 +461,8 @@ static void utest_collective_no_autoflush(int rank) {
      undo it */
   setenv("YAC_PAK_TRACE_DIR", dir_explicit, 1);
   pak = yac_pak_new(MPI_COMM_WORLD, 64);
-  utest_record_events(pak, 2);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+  utest_record_events(pak, 2, 1);
   if (yac_pak_flush_trace(pak) != 0) INC_ERR;
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
@@ -470,7 +491,9 @@ static void utest_collective_alias(int rank) {
   utest_set_io_ranks("0");
 
   struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
-  utest_record_events(pak, 1);
+
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+  utest_record_events(pak, 1, 1);
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -498,8 +521,10 @@ static void utest_collective_stale_file(int rank) {
 
   struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
 
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+
   /* one event per rank over four io ranks: every io rank writes a file */
-  utest_record_events(pak, 1);
+  utest_record_events(pak, 1, 1);
   if (yac_pak_flush_trace(pak) != 0) INC_ERR;
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -513,7 +538,7 @@ static void utest_collective_stale_file(int rank) {
   MPI_Barrier(MPI_COMM_WORLD);
 
   /* a single event in the second flush leaves three of the four empty */
-  if (rank == 0) utest_record_events(pak, 1);
+  if (rank == 0) utest_record_events(pak, 1, 1);
   yac_pak_delete(pak);
   MPI_Barrier(MPI_COMM_WORLD);
 

@@ -117,6 +117,18 @@ Copy-paste sections below if needed.
   place. A rank the stride selects only at \ref yac_cdef_comp
   still has the events it recorded before then, which is what buffering them
   is for. See \ref tracing_events_stride.
+- `yac_pak_set_component` has to be called before a traced event names a
+  component; \ref yac_pak used to take the component name from the first
+  event that carried one instead, and an event that names one without the
+  call now aborts. The fallback learned the name alone, which left the rank
+  within the component unknown and with it the basis
+  `YAC_PAK_TRACE_STRIDE` counts on, so a trace could carry a component name
+  while the stride was still applied within the communicator. Nothing in YAC
+  relied on it: the component of a process is known from \ref yac_cdef_comp
+  on, and an event naming one belongs to a coupling field, which cannot
+  exist before that. A process that defines no component still needs no
+  call; its trace file is named `yac_pak_unknown` and it records no event
+  naming a component.
 
 \section version_3_21_0 Version 3.21.0 (Aug 2026)
 
