@@ -238,12 +238,10 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
     YAC_PAK_TRACE_LEVEL_ENV "=%d was specified",
     YAC_PAK_TRACE_LEVEL_MAX, pak->trace_level);
 
-  /* before the trace directory, so that neither an invalid write mode nor a
-     writer aborting while it sets itself up leaves one behind; a writer must
-     not touch the filesystem until "open" */
-  pak->writer =
-    yac_pak_writer_new(
-      pak, yac_pak_trace_write_mode_from_env(pak->comm), capacity);
+  /* before the trace directory, so that a writer aborting while it sets
+     itself up cannot leave one behind; a writer must not touch the
+     filesystem until "open" */
+  pak->writer = yac_pak_writer_new(pak, capacity);
 
   pak->output_dir =
     yac_pak_config_make_trace_dir(

@@ -36,18 +36,18 @@
 struct yac_pak_writer;
 
 /**
- * Build the writer of a write mode.
+ * Build the writer that YAC_PAK_TRACE_WRITE_MODE asks for.
  *
  * \param[in] pak      YAC PAK object the writer reads its configuration from
- * \param[in] mode     Write mode to build the writer of
  * \param[in] capacity Events to make room for, if the mode buffers any;
  *                     not positive lets YAC_PAK_TRACE_CAPACITY decide
  * \return The writer; the caller has to delete it
  *
- * \remark Collective on the communicator of \p pak.
+ * \remark Collective on the communicator of \p pak, and aborts if
+ *         YAC_PAK_TRACE_WRITE_MODE names no mode.
  */
 struct yac_pak_writer * yac_pak_writer_new(
-  struct yac_pak const * pak, yac_pak_trace_write_mode_t mode, int capacity);
+  struct yac_pak const * pak, int capacity);
 
 /**
  * Release everything the writer owns.

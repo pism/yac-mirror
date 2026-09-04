@@ -10,10 +10,14 @@
 #endif
 
 #include "yac_pak_writer_internal.h"
+#include "yac_pak_config.h"
 #include "yac_assert.h"
 
 struct yac_pak_writer * yac_pak_writer_new(
-  struct yac_pak const * pak, yac_pak_trace_write_mode_t mode, int capacity) {
+  struct yac_pak const * pak, int capacity) {
+
+  yac_pak_trace_write_mode_t const mode =
+    yac_pak_trace_write_mode_from_env(pak->comm);
 
   switch (mode) {
     case YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK:
