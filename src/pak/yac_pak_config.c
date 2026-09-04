@@ -80,9 +80,10 @@ static int directory_exists(char const * path) {
 }
 
 static void make_trace_dir(char const * path, int verbose) {
+  int const error_code = mkdir(path, 0755) ? errno : 0;
   YAC_ASSERT_F(
-    !mkdir(path, 0755), "could not create trace directory '%s': %s",
-    path,  strerror(errno));
+    !error_code, "could not create trace directory '%s': %s",
+    path, strerror(error_code));
   if (verbose) fprintf(stderr, "YAC PAK trace: writing to %s/\n", path);
 }
 
