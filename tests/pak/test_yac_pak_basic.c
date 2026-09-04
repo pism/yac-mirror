@@ -12,6 +12,7 @@
 
 #include "tests.h"
 #include "yac_pak.h"
+#include "yac_pak_config.h"
 #include "test_yac_pak_common.h"
 
 /** \file test_yac_pak_basic.c
@@ -398,6 +399,38 @@ static void utest_multi_instance(void) {
   }
 }
 
+/* Test 11: Rank and io rank index are zero-padded to the width of the run */
+static void utest_output_paths(void) {
+
+  struct {
+    int idx, count;
+    char const *per_rank, *io_rank;
+  } const cases[] =
+    {{  0,    1, "d/c_r0.csv",    "d/trace_io0.csv"},
+     {  7,   10, "d/c_r7.csv",    "d/trace_io7.csv"},
+     {  7,   11, "d/c_r07.csv",   "d/trace_io07.csv"},
+     {123,  128, "d/c_r123.csv",  "d/trace_io123.csv"},
+     {  7, 1000, "d/c_r007.csv",  "d/trace_io007.csv"},
+     {  7, 1001, "d/c_r0007.csv", "d/trace_io0007.csv"}};
+
+  for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+
+    char *path =
+      yac_pak_output_path_per_rank(
+        "d", "c", cases[i].idx, cases[i].count, ".csv");
+    if (strcmp(path, cases[i].per_rank))
+      PUT_ERR_F(
+        "  FAIL: per-rank path '%s' instead of '%s'", path, cases[i].per_rank);
+    free(path);
+
+    path = yac_pak_output_path_io_rank("d", cases[i].idx, cases[i].count);
+    if (strcmp(path, cases[i].io_rank))
+      PUT_ERR_F(
+        "  FAIL: io rank path '%s' instead of '%s'", path, cases[i].io_rank);
+    free(path);
+  }
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -411,6 +444,7 @@ int main(void) {
   utest_unknown_component();
   utest_timer_api();
   utest_multi_instance();
+  utest_output_paths();
 
   MPI_Finalize();
   return TEST_EXIT_CODE;

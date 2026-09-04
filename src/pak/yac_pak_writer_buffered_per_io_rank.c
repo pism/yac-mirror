@@ -116,7 +116,7 @@ static void write_io_rank_trace_file(
 
   char * filepath =
     yac_pak_output_path_io_rank(
-      pak->output_dir, self->io_rank_idx);
+      pak->output_dir, self->io_rank_idx, self->num_io_ranks);
 
   FILE * file_out = fopen(filepath, "w");
   YAC_ASSERT_F(

@@ -73,6 +73,15 @@ Copy-paste sections below if needed.
   spent writing its file as `flush_write_s_rank0`. The `flush_duration_s`
   of a trace file covers the formatting of the rows only, which is now
   documented.
+- Zero-pads the rank in the trace file names of \ref yac_pak to the width of
+  the highest rank of the run, and the index of a `trace_io<i>.csv` to the
+  width of the highest IO rank: a 128 rank run now writes `atmo_r000.csv` to
+  `atmo_r127.csv` instead of `atmo_r0.csv` to `atmo_r127.csv`. The names of
+  one run thus sort in rank order, so that `ls` and a glob such as
+  `cat atmo_r*.csv` hand the files over rank by rank instead of
+  lexicographically ("r10" before "r2"). Scripts that construct the name of
+  the file of a given rank have to pad it the same way; those that glob or
+  sort are unaffected. See \ref tracing_events_output.
 
 \section version_3_21_0 Version 3.21.0 (Aug 2026)
 

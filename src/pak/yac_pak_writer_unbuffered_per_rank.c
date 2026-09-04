@@ -40,7 +40,8 @@ static char * build_path(
   struct yac_pak const * pak = self->base.pak;
   return
     yac_pak_output_path_per_rank(
-      pak->output_dir, yac_pak_get_component_name(pak), pak->rank, suffix);
+      pak->output_dir, yac_pak_get_component_name(pak), pak->rank,
+      pak->size, suffix);
 }
 
 /**

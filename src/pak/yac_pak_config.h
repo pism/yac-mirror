@@ -93,25 +93,33 @@ char * yac_pak_config_make_trace_dir(
 /**
  * Build the path of a per-rank trace file: {dir}/{comp}_r{rank}{suffix}.
  *
+ * The rank is zero-padded to the width of the highest rank of the run, so
+ * that the file names of all ranks sort in rank order.
+ *
  * \param[in] dir    Trace directory
  * \param[in] comp   Component name
  * \param[in] rank   Rank that writes the file
+ * \param[in] size   Number of ranks of the run (sets the padding width)
  * \param[in] suffix File name suffix, e.g. ".csv"
  * \return The path; the caller has to free it
  */
 char * yac_pak_output_path_per_rank(
-  char const * dir, char const * comp, int rank, char const * suffix);
+  char const * dir, char const * comp, int rank, int size,
+  char const * suffix);
 
 /**
  * Build the path of an io rank trace file: {dir}/trace_io{idx}.csv.
  *
  * Such a file holds the events of many ranks, so it carries no component
- * name (write mode "buffered_per_io_rank").
+ * name (write mode "buffered_per_io_rank"). The index is zero-padded as in
+ * yac_pak_output_path_per_rank.
  *
- * \param[in] dir         Trace directory
- * \param[in] io_rank_idx Position of the io rank in the list of io ranks
+ * \param[in] dir           Trace directory
+ * \param[in] io_rank_idx   Position of the io rank in the list of io ranks
+ * \param[in] num_io_ranks  Number of io ranks (sets the padding width)
  * \return The path; the caller has to free it
  */
-char * yac_pak_output_path_io_rank(char const * dir, int io_rank_idx);
+char * yac_pak_output_path_io_rank(
+  char const * dir, int io_rank_idx, int num_io_ranks);
 
 #endif // YAC_PAK_CONFIG_H

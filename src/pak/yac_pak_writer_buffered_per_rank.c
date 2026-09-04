@@ -82,7 +82,8 @@ static void buffered_flush(struct yac_pak_writer * writer) {
     double const t_write_start = MPI_Wtime();
     char * filepath =
       yac_pak_output_path_per_rank(
-        pak->output_dir, yac_pak_get_component_name(pak), pak->rank, ".csv");
+        pak->output_dir, yac_pak_get_component_name(pak), pak->rank,
+        pak->size, ".csv");
     FILE * file_out = fopen(filepath, "w");
     YAC_ASSERT_F(
       file_out, "could not open '%s': %s", filepath,  strerror(errno));

@@ -162,26 +162,46 @@ char * yac_pak_config_make_trace_dir(
   return yac_string_dup(path);
 }
 
+/**
+ * Number of digits the highest index of `count` items needs.
+ *
+ * Every index written at this width makes the file names of a run sort in
+ * index order, so that a glob (`ls`, `cat comp_r*.csv`) hands them over in
+ * rank order instead of lexicographic one ("r10" before "r2").
+ */
+static int index_width(int count) {
+
+  int width = 1;
+  for (int highest = count - 1; highest > 9; highest /= 10) ++width;
+  return width;
+}
+
 char * yac_pak_output_path_per_rank(
-  char const * dir, char const * comp, int rank, char const * suffix) {
+  char const * dir, char const * comp, int rank, int size,
+  char const * suffix) {
 
   size_t const len =
     strlen(dir) + 1 + strlen(comp) + 16 + strlen(suffix) + 1;
   char * path = xmalloc(len);
   int const n =
-    snprintf(path, len, "%s/%s_r%d%s", dir, comp, rank, suffix);
+    snprintf(
+      path, len, "%s/%s_r%0*d%s",
+      dir, comp, index_width(size), rank, suffix);
   YAC_ASSERT_F(
     n >= 0 && (size_t)n < len, "snprintf failed or truncated (n=%d)", n);
   return path;
 }
 
-char * yac_pak_output_path_io_rank(char const * dir, int io_rank_idx) {
+char * yac_pak_output_path_io_rank(
+  char const * dir, int io_rank_idx, int num_io_ranks) {
 
   size_t const len =
     strlen(dir) + 1 + strlen("trace_io") + 16 + strlen(".csv") + 1;
   char * path = xmalloc(len);
   int const n =
-    snprintf(path, len, "%s/trace_io%d.csv", dir, io_rank_idx);
+    snprintf(
+      path, len, "%s/trace_io%0*d.csv",
+      dir, index_width(num_io_ranks), io_rank_idx);
   YAC_ASSERT_F(
     n >= 0 && (size_t)n < len, "snprintf failed or truncated (n=%d)", n);
   return path;

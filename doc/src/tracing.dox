@@ -43,8 +43,8 @@ directory and could look like the following:
 
 ```
 traces_20260529_143022_N128_v0.1.1/
-├── atmo_r0.csv
-├── atmo_r1.csv
+├── atmo_r000.csv
+├── atmo_r001.csv
 ├── ...
 ├── ocean_r124.csv
 ├── ...
@@ -124,13 +124,19 @@ Each participating rank writes a CSV file:
 
 ```
 traces_20260529_143022_N128_v0.1.1/
-├── atmo_r0.csv
-├── atmo_r1.csv
+├── atmo_r000.csv
+├── atmo_r001.csv
 ├── ...
 ├── ocean_r124.csv
 ├── ...
 └── trace_metadata.json
 ```
+
+The rank is zero-padded to the width of the highest rank of the run, three
+digits for the 128 ranks above. That way the names sort in rank order, so
+that `ls` and a glob such as `cat atmo_r*.csv` hand the files over
+rank by rank instead of lexicographically ("r10" before "r2"). A run of a
+different size pads to a different width.
 
 \subsubsection tracing_csv_format CSV Format (tab-delimited)
 
@@ -284,7 +290,7 @@ in. A clean shutdown removes them, so any remaining `.open` file marks a rank
 that did not finish, for example:
 
 ```
-$ cat traces_*/ocn_r0.open
+$ cat traces_*/ocn_r000.open
 rank field component grid type put_idx datetime            action tstart
 0    taux ocn       ogrid GET  -1      2026-04-20T14:30:52 2      133.245678901
 ```
@@ -310,8 +316,9 @@ export YAC_PAK_TRACE_WRITE_MODE=buffered_per_io_rank
 
 Each of them writes one `trace_io<i>.csv`, so the number of files is the
 number of IO ranks, which defaults to one per node and is configured with the
-`YAC_IO_*` variables. `YAC_IO_MAX_NUM_RANKS=1` yields a single file for the
-whole run.
+`YAC_IO_*` variables. The index is zero-padded to the width of the highest
+one, as the rank of a per-rank file is. `YAC_IO_MAX_NUM_RANKS=1` yields a
+single file for the whole run.
 
 The events are distributed by count, not by rank, so every IO rank receives
 about the same number of them however unevenly the ranks recorded. Reading
