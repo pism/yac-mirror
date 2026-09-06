@@ -390,7 +390,8 @@ int yac_pak_trace_start_ex(struct yac_pak * pak,
   pak->pending_events[event_idx].tstart = MPI_Wtime();
   pak->pending_events[event_idx].in_use = 1;
 
-  yac_pak_writer_pending_changed(pak->writer);
+  yac_pak_writer_event_started(
+    pak->writer, &pak->pending_events[event_idx]);
 
   return (int)event_idx;
 }
@@ -406,12 +407,14 @@ int yac_pak_trace_stop(struct yac_pak * pak, int handle) {
     {.tstart = pak->pending_events[handle].tstart,
      .tend   = tend,
      .info   = pak->pending_events[handle].info};
-  yac_pak_writer_record(pak->writer, &entry);
 
-  pak->pending_events[handle].info = (yac_pak_event_info_t){0};
+  /* The slot is released before the writer is told, so that a writer
+     listing the events in progress does not still name the one that has
+     just ended: such a row is what a rank stuck in an event looks like.
+     The entry above is a copy, so it survives the release. */
   release_open_event(pak, (size_t)handle);
 
-  yac_pak_writer_pending_changed(pak->writer);
+  yac_pak_writer_record(pak->writer, &entry);
 
   return 0;
 }

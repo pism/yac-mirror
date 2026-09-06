@@ -52,6 +52,15 @@ int yac_pak_writer_is_recording(struct yac_pak_writer * writer) {
   return writer->vtable->is_recording(writer);
 }
 
+void yac_pak_writer_event_started(
+  struct yac_pak_writer * writer, yac_pak_pending_event_t const * event) {
+  YAC_ASSERT(writer, "writer must not be NULL");
+  YAC_ASSERT(
+    writer->vtable && writer->vtable->event_started,
+    "vtable or event_started function must not be NULL");
+  writer->vtable->event_started(writer, event);
+}
+
 void yac_pak_writer_record(
   struct yac_pak_writer * writer, yac_pak_trace_entry_t const * entry) {
   YAC_ASSERT(writer, "writer must not be NULL");
@@ -59,14 +68,6 @@ void yac_pak_writer_record(
     writer->vtable && writer->vtable->record,
     "vtable or record function must not be NULL");
   writer->vtable->record(writer, entry);
-}
-
-void yac_pak_writer_pending_changed(struct yac_pak_writer * writer) {
-  YAC_ASSERT(writer, "writer must not be NULL");
-  YAC_ASSERT(
-    writer->vtable && writer->vtable->pending_changed,
-    "vtable or pending_changed function must not be NULL");
-  writer->vtable->pending_changed(writer);
 }
 
 void yac_pak_writer_set_component(struct yac_pak_writer * writer) {

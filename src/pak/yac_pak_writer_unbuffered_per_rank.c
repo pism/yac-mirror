@@ -202,6 +202,16 @@ static int unbuffered_is_recording(struct yac_pak_writer * writer) {
   return ((struct unbuffered_writer *)writer)->trace_file != NULL;
 }
 
+/* The event is already in the pending events of the YAC PAK object, which
+   is what the companion file is rendered from, so it is rewritten as it
+   stands. A writer that appended the row instead would take it from here. */
+static void unbuffered_event_started(
+  struct yac_pak_writer * writer, yac_pak_pending_event_t const * event) {
+  struct unbuffered_writer * self = (struct unbuffered_writer *)writer;
+  (void)event;
+  if (self->pending_file) rewrite_pending_file(self);
+}
+
 /* Appends the row and makes it visible at once: a trace that ends in a hang
    is the one this mode exists for, so nothing may sit in a buffer.
    The file can be absent here: DEF_COMP stays open across
@@ -214,11 +224,10 @@ static void unbuffered_record(
   yac_pak_format_row(&self->row, entry, 0);
   fwrite(self->row.buf, 1, self->row.len, self->trace_file);
   fflush(self->trace_file);
-}
-
-static void unbuffered_pending_changed(struct yac_pak_writer * writer) {
-  struct unbuffered_writer * self = (struct unbuffered_writer *)writer;
-  if (self->pending_file) rewrite_pending_file(self);
+  /* The event has left the events in progress, so the companion file has to
+     stop listing it. The one that was never among them, the complete event
+     of yac_pak_trace_record, renders the same file again. */
+  rewrite_pending_file(self);
 }
 
 /**
@@ -284,8 +293,8 @@ static void unbuffered_destroy(struct yac_pak_writer * writer) {
 
 static struct yac_pak_writer_vtable const unbuffered_vtable = {
   .is_recording      = unbuffered_is_recording,
+  .event_started     = unbuffered_event_started,
   .record            = unbuffered_record,
-  .pending_changed   = unbuffered_pending_changed,
   .set_component     = unbuffered_set_component,
   .flush             = unbuffered_flush,
   .destroy           = unbuffered_destroy,

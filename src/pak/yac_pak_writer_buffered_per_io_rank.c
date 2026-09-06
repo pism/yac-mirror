@@ -406,6 +406,14 @@ static int io_rank_is_recording(struct yac_pak_writer * writer) {
   return (pak->comp_rank < 0) || pak->trace_rank_sampled;
 }
 
+/* Only a finished event ever reaches a file here, so an event starting is
+   nothing this mode has to act on. */
+static void io_rank_event_started(
+  struct yac_pak_writer * writer, yac_pak_pending_event_t const * event) {
+  (void)writer;
+  (void)event;
+}
+
 static void io_rank_record(
   struct yac_pak_writer * writer, yac_pak_trace_entry_t const * entry) {
   struct io_rank_writer * self = (struct io_rank_writer *)writer;
@@ -414,10 +422,6 @@ static void io_rank_record(
      would discard it, and adding it would allocate the buffer again. */
   if (!io_rank_is_recording(writer)) return;
   yac_pak_event_buffer_add(&self->events, entry);
-}
-
-static void io_rank_pending_changed(struct yac_pak_writer * writer) {
-  (void)writer;
 }
 
 /* The component settles the stride, and yac_pak_set_component is the only
@@ -443,8 +447,8 @@ static void io_rank_destroy(struct yac_pak_writer * writer) {
 
 static struct yac_pak_writer_vtable const io_rank_vtable = {
   .is_recording      = io_rank_is_recording,
+  .event_started     = io_rank_event_started,
   .record            = io_rank_record,
-  .pending_changed   = io_rank_pending_changed,
   .set_component     = io_rank_set_component,
   .flush             = io_rank_flush,
   .destroy           = io_rank_destroy,

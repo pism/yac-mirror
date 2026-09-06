@@ -20,12 +20,13 @@ struct yac_pak_writer_vtable {
   //! whether events recorded on this rank reach a file at all
   int  (*is_recording)     (struct yac_pak_writer * writer);
 
-  //! take one finished event
+  //! an event started and is now in progress
+  void (*event_started)    (struct yac_pak_writer * writer,
+                            yac_pak_pending_event_t const * event);
+
+  //! take one finished event; it has already left the events in progress
   void (*record)           (struct yac_pak_writer * writer,
                             yac_pak_trace_entry_t const * entry);
-
-  //! the set of events in progress changed
-  void (*pending_changed)  (struct yac_pak_writer * writer);
 
   //! take the component, and with it the final stride basis; called once
   void (*set_component)(struct yac_pak_writer * writer);

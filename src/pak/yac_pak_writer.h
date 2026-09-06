@@ -68,20 +68,30 @@ void yac_pak_writer_delete(struct yac_pak_writer * writer);
 int yac_pak_writer_is_recording(struct yac_pak_writer * writer);
 
 /**
+ * Tell the writer that an event has started and is now in progress.
+ *
+ * Only a writer that shows the events in progress has anything to do here;
+ * the ones that write finished rows alone leave it empty.
+ *
+ * \param[in,out] writer This writer
+ * \param[in]     event  Event that just started
+ */
+void yac_pak_writer_event_started(
+  struct yac_pak_writer * writer, yac_pak_pending_event_t const * event);
+
+/**
  * Hand one finished event to the writer.
+ *
+ * The event has left the set of events in progress by the time this is
+ * called, so a writer that shows that set can bring it up to date here.
+ * The one event that never entered the set is the one yac_pak_trace_record
+ * hands over complete; the set is then unchanged rather than shortened.
  *
  * \param[in,out] writer This writer
  * \param[in]     entry  Event to record
  */
 void yac_pak_writer_record(
   struct yac_pak_writer * writer, yac_pak_trace_entry_t const * entry);
-
-/**
- * Tell the writer that the set of events in progress changed.
- *
- * \param[in,out] writer This writer
- */
-void yac_pak_writer_pending_changed(struct yac_pak_writer * writer);
 
 /**
  * Give the writer the component, and with it the final stride basis.
