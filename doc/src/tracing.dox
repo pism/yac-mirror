@@ -132,12 +132,6 @@ traces_20260529_143022_N128_v0.1.1/
 └── trace_metadata.json
 ```
 
-The rank is zero-padded to the width of the highest rank of the run, three
-digits for the 128 ranks above. That way the names sort in rank order, so
-that `ls` and a glob such as `cat atmo_r*.csv` hand the files over
-rank by rank instead of lexicographically ("r10" before "r2"). A run of a
-different size pads to a different width.
-
 \subsubsection tracing_csv_format CSV Format (tab-delimited)
 
 ```
@@ -151,7 +145,7 @@ rank  field  component  grid  type  put_idx        datetime     action     tstar
 0     temp   atmo      icogrid GET   -1     2026-04-20T14:30:52   2     10.521234567  11.521246912  1.000012345
 ```
 
-Every trace file has this one layout, whichever write mode produced it: a
+Every trace file follows this layout, whichever write mode produced it: a
 file carries one `# rank_meta` line per rank whose events it holds, which for
 a per-rank file is the single rank that wrote it and for a `trace_io<i>.csv`
 of \ref tracing_collective is every rank of its slice. Reading a trace
@@ -273,9 +267,9 @@ still writes one file.
 Each CSV file records the requested `# trace_stride`, and the `# rank_meta`
 line of a rank its `component_rank` and `component_size`.
 
-\note A process that defines several components is attributed to the largest
-one, for both the file name and the stride. The `component` column still
-identifies the component of each event.
+\note A process that defines several components is attributed to on
+with the most processes, for both the file name and the stride.
+The `component` column still identifies the component of each event.
 
 \note The writing ranks are only known at \ref yac_cdef_comp, so in write mode
 `unbuffered_per_rank` a rank that the stride selects only there starts its
