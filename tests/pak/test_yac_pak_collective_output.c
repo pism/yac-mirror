@@ -10,6 +10,7 @@
 #include "io_utils.h"
 
 #include "tests.h"
+#include "yac_pak_file.h"
 #include "test_common.h"
 #include "yac_pak.h"
 #include "test_yac_pak_common.h"
@@ -80,7 +81,7 @@ static int utest_read_ranks(char const * path, int * ranks, int max_ranks) {
     if (count >= max_ranks) { count = -1; break; }
     ranks[count++] = atoi(line);
   }
-  fclose(f);
+  yac_pak_file_close(f, path);
   return count;
 }
 
@@ -94,7 +95,7 @@ static int utest_count_rank_meta(char const * path) {
     if (line[0] != '#') break;
     if (strncmp(line, "# rank_meta ", 12) == 0) count++;
   }
-  fclose(f);
+  yac_pak_file_close(f, path);
   return count;
 }
 

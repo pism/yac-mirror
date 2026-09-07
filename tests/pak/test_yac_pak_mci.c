@@ -10,6 +10,7 @@
 #include "io_utils.h"
 
 #include "tests.h"
+#include "yac_pak_file.h"
 #include "yac.h"
 #include "test_yac_pak_common.h"
 
@@ -82,7 +83,7 @@ static int utest_csv_lookup(
     if (out) memcpy(buf, out, n);
     buf[n] = '\0';
   }
-  fclose(f);
+  yac_pak_file_close(f, path);
   return found;
 }
 

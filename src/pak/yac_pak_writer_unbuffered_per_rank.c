@@ -5,11 +5,8 @@
 /* Write mode "unbuffered_per_rank": write each row as its event ends, and
  * keep a companion .open file listing the events in progress. */
 
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -18,6 +15,7 @@
 #include "yac_pak_writer_internal.h"
 #include "yac_pak_config.h"
 #include "yac_pak_format.h"
+#include "yac_pak_file.h"
 #include "yac_assert.h"
 #include "utils_common.h"
 
@@ -81,19 +79,15 @@ static void rewrite_pending_file(struct unbuffered_writer * self) {
     yac_pak_format_row(content, &entry, 1);
   }
 
-  rewind(self->pending_file);
-  fwrite(content->buf, 1, content->len, self->pending_file);
-  fflush(self->pending_file);
+  char const * path = self->pending_file_path;
+  yac_pak_file_seek(self->pending_file, path, 0);
+  yac_pak_file_write(self->pending_file, path, content->buf, content->len);
+  yac_pak_file_flush(self->pending_file, path);
 
   /* Stale rows here would look like a rank being stuck in an event */
-  long const len = ftell(self->pending_file);
-  YAC_ASSERT_F(
-    len >= 0, "could not determine the size of '%s': %s",
-    self->pending_file_path, strerror(errno));
-  int const rc = ftruncate(fileno(self->pending_file), (off_t)len);
-  YAC_ASSERT_F(
-    rc == 0, "could not truncate '%s': %s",
-    self->pending_file_path, strerror(errno));
+  yac_pak_file_truncate(
+    self->pending_file, path,
+    (size_t)yac_pak_file_tell(self->pending_file, path));
 }
 
 /**
@@ -109,9 +103,7 @@ static void rename_file(
 
   char * new_path = build_path(self, suffix);
 
-  YAC_ASSERT_F(
-    rename(*path, new_path) == 0, "could not rename '%s' to '%s': %s",
-    *path, new_path, strerror(errno));
+  yac_pak_file_rename(*path, new_path);
   free(*path);
   *path = new_path;
 }
@@ -121,23 +113,18 @@ static void open_files(struct unbuffered_writer * self) {
 
   self->trace_file_path = build_path(self, ".csv");
   /* "w+": rewrite_trace_header reads the rows back */
-  self->trace_file = fopen(self->trace_file_path, "w+");
-  YAC_ASSERT_F(
-    self->trace_file, "could not open '%s': %s",
-    self->trace_file_path, strerror(errno));
+  self->trace_file = yac_pak_file_open(self->trace_file_path, "w+");
   yac_pak_rank_ref_t const rank_ref = yac_pak_rank_ref_local(pak);
   yac_pak_strbuf_t header = {0};
   yac_pak_format_header(&header, pak, write_mode, -1.0, &rank_ref, 1);
-  fwrite(header.buf, 1, header.len, self->trace_file);
+  yac_pak_file_write(
+    self->trace_file, self->trace_file_path, header.buf, header.len);
   self->trace_file_header_len = header.len;
   free(header.buf);
-  fflush(self->trace_file);
+  yac_pak_file_flush(self->trace_file, self->trace_file_path);
 
   self->pending_file_path = build_path(self, ".open");
-  self->pending_file = fopen(self->pending_file_path, "w");
-  YAC_ASSERT_F(
-    self->pending_file, "could not open '%s': %s",
-    self->pending_file_path, strerror(errno));
+  self->pending_file = yac_pak_file_open(self->pending_file_path, "w");
   rewrite_pending_file(self);
 }
 
@@ -148,49 +135,44 @@ static void rewrite_trace_header(struct unbuffered_writer * self) {
 
   YAC_ASSERT(self->trace_file, "no open trace file");
 
-  long const end = (fflush(self->trace_file), ftell(self->trace_file));
-  YAC_ASSERT_F(
-    end >= 0, "could not determine the size of '%s': %s",
-    self->trace_file_path, strerror(errno));
+  char const * path = self->trace_file_path;
+  yac_pak_file_flush(self->trace_file, path);
+  long const end = yac_pak_file_tell(self->trace_file, path);
 
   size_t const rows_len = (size_t)end - self->trace_file_header_len;
   char * rows = NULL;
   if (rows_len > 0) {
     rows = xmalloc(rows_len);
-    YAC_ASSERT_F(
-      fseek(self->trace_file, (long)self->trace_file_header_len, SEEK_SET) == 0,
-      "could not seek in '%s': %s", self->trace_file_path, strerror(errno));
-    YAC_ASSERT_F(
-      fread(rows, 1, rows_len, self->trace_file) == rows_len,
-      "could not read back '%s': %s", self->trace_file_path, strerror(errno));
+    yac_pak_file_seek(
+      self->trace_file, path, (long)self->trace_file_header_len);
+    yac_pak_file_read(self->trace_file, path, rows, rows_len);
   }
 
   yac_pak_rank_ref_t const rank_ref = yac_pak_rank_ref_local(pak);
   yac_pak_strbuf_t header = {0};
   yac_pak_format_header(&header, pak, write_mode, -1.0, &rank_ref, 1);
-  rewind(self->trace_file);
-  fwrite(header.buf, 1, header.len, self->trace_file);
-  if (rows_len > 0) fwrite(rows, 1, rows_len, self->trace_file);
+  yac_pak_file_seek(self->trace_file, path, 0);
+  yac_pak_file_write(self->trace_file, path, header.buf, header.len);
+  yac_pak_file_write(self->trace_file, path, rows, rows_len);
   self->trace_file_header_len = header.len;
   free(header.buf);
   free(rows);
-  fflush(self->trace_file);
+  yac_pak_file_flush(self->trace_file, path);
 
-  YAC_ASSERT_F(
-    ftruncate(
-      fileno(self->trace_file), (off_t)(self->trace_file_header_len + rows_len))
-      == 0,
-    "could not truncate '%s': %s", self->trace_file_path, strerror(errno));
+  yac_pak_file_truncate(
+    self->trace_file, path, self->trace_file_header_len + rows_len);
 }
 
 static void discard_files(struct unbuffered_writer * self) {
 
   if (self->trace_file) {
-    fclose(self->trace_file); self->trace_file = NULL; }
+    yac_pak_file_close(self->trace_file, self->trace_file_path);
+    self->trace_file = NULL; }
   if (self->pending_file) {
-    fclose(self->pending_file); self->pending_file = NULL; }
-  if (self->trace_file_path) remove(self->trace_file_path);
-  if (self->pending_file_path) remove(self->pending_file_path);
+    yac_pak_file_close(self->pending_file, self->pending_file_path);
+    self->pending_file = NULL; }
+  if (self->trace_file_path) yac_pak_file_remove(self->trace_file_path, 0);
+  if (self->pending_file_path) yac_pak_file_remove(self->pending_file_path, 0);
   free(self->trace_file_path); self->trace_file_path = NULL;
   free(self->pending_file_path); self->pending_file_path = NULL;
 }
@@ -222,8 +204,9 @@ static void unbuffered_record(
   if (!self->trace_file) return;
   yac_pak_strbuf_reset(&self->row);
   yac_pak_format_row(&self->row, entry, 0);
-  fwrite(self->row.buf, 1, self->row.len, self->trace_file);
-  fflush(self->trace_file);
+  yac_pak_file_write(
+    self->trace_file, self->trace_file_path, self->row.buf, self->row.len);
+  yac_pak_file_flush(self->trace_file, self->trace_file_path);
   /* The event has left the events in progress, so the companion file has to
      stop listing it. The one that was never among them, the complete event
      of yac_pak_trace_record, renders the same file again. */
@@ -272,7 +255,7 @@ static void unbuffered_destroy(struct yac_pak_writer * writer) {
   struct yac_pak const * pak = writer->pak;
 
   if (self->trace_file) {
-    fclose(self->trace_file);
+    yac_pak_file_close(self->trace_file, self->trace_file_path);
     self->trace_file = NULL;
     if (pak->trace_verbose && (pak->rank == 0))
       fprintf(stderr,
@@ -280,9 +263,9 @@ static void unbuffered_destroy(struct yac_pak_writer * writer) {
         yac_pak_get_component_name(pak), pak->output_dir);
   }
   if (self->pending_file) {
-    fclose(self->pending_file);
+    yac_pak_file_close(self->pending_file, self->pending_file_path);
     self->pending_file = NULL;
-    remove(self->pending_file_path);
+    yac_pak_file_remove(self->pending_file_path, 0);
   }
   free(self->trace_file_path);
   free(self->pending_file_path);

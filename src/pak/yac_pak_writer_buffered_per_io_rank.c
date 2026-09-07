@@ -5,10 +5,8 @@
 /* Write mode "buffered_per_io_rank": buffer the events until finalisation,
  * then redistribute them onto the io ranks so that only those write. */
 
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -18,7 +16,7 @@
 #include "yac_pak_config.h"
 #include "yac_pak_event_buffer.h"
 #include "yac_pak_format.h"
-#include "yac_assert.h"
+#include "yac_pak_file.h"
 #include "yac_mpi_common.h"
 #include "yac_mpi_internal.h"
 #include "utils_common.h"
@@ -197,16 +195,14 @@ static void write_io_rank_trace_file(
     yac_pak_output_path_io_rank(
       pak->output_dir, self->io_rank_idx, self->num_io_ranks);
 
-  FILE * file_out = fopen(filepath, "w");
-  YAC_ASSERT_F(
-    file_out, "could not open '%s': %s", filepath, strerror(errno));
+  FILE * file_out = yac_pak_file_open(filepath, "w");
 
   yac_pak_strbuf_t header = {0};
   yac_pak_format_header(
     &header, pak, write_mode, render_dur, rank_refs, num_rank_refs);
-  fwrite(header.buf, 1, header.len, file_out);
-  if (rows->len > 0) fwrite(rows->buf, 1, rows->len, file_out);
-  fclose(file_out);
+  yac_pak_file_write(file_out, filepath, header.buf, header.len);
+  yac_pak_file_write(file_out, filepath, rows->buf, rows->len);
+  yac_pak_file_close(file_out, filepath);
 
   free(header.buf);
   free(filepath);
@@ -219,7 +215,7 @@ static void write_io_rank_trace_file(
  * than io ranks, and which io ranks that hits moves with the number of
  * events. A file this flush does not overwrite still holds the events of an
  * earlier one, and a flush replaces what an earlier one wrote, so it goes.
- * There need not be one, hence a failure to remove one is no error.
+ * There need not be one, hence a file that is not there is no error.
  *
  * \param[in] self This writer
  * \param[in] pak  YAC PAK object
@@ -230,7 +226,7 @@ static void remove_io_rank_trace_file(
   char * filepath =
     yac_pak_output_path_io_rank(
       pak->output_dir, self->io_rank_idx, self->num_io_ranks);
-  remove(filepath);
+  yac_pak_file_remove(filepath, 1);
   free(filepath);
 }
 

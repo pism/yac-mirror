@@ -9,6 +9,7 @@
 #include "io_utils.h"
 
 #include "tests.h"
+#include "yac_pak_file.h"
 #include "yac.h"
 #include "test_yac_pak_common.h"
 
@@ -45,7 +46,7 @@ static int utest_has_line(char const *path, char const *prefix) {
   while (fgets(line, sizeof(line), f)) {
     if (strncmp(line, prefix, plen) == 0) { found = 1; break; }
   }
-  fclose(f);
+  yac_pak_file_close(f, path);
   return found;
 }
 
@@ -58,7 +59,7 @@ static int utest_line_contains(char const *path, char const *needle) {
   while (fgets(line, sizeof(line), f)) {
     if (strstr(line, needle)) { found = 1; break; }
   }
-  fclose(f);
+  yac_pak_file_close(f, path);
   return found;
 }
 

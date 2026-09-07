@@ -5,10 +5,8 @@
 /* Write mode "buffered_per_rank": buffer the events until finalisation,
  * then write one file per sampled rank. */
 
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -18,7 +16,7 @@
 #include "yac_pak_config.h"
 #include "yac_pak_event_buffer.h"
 #include "yac_pak_format.h"
-#include "yac_assert.h"
+#include "yac_pak_file.h"
 #include "yac_mpi_common.h"
 #include "utils_common.h"
 
@@ -111,9 +109,7 @@ static void buffered_flush(struct yac_pak_writer * writer) {
       yac_pak_output_path_per_rank(
         pak->output_dir, yac_pak_get_component_name(pak), pak->rank,
         pak->size, ".csv");
-    FILE * file_out = fopen(filepath, "w");
-    YAC_ASSERT_F(
-      file_out, "could not open '%s': %s", filepath,  strerror(errno));
+    FILE * file_out = yac_pak_file_open(filepath, "w");
     if (pak->trace_verbose && (pak->rank == 0))
       fprintf(stderr,
         "[%s] YAC PAK: Writing per-rank traces to %s/*.csv\n",
@@ -123,9 +119,9 @@ static void buffered_flush(struct yac_pak_writer * writer) {
     yac_pak_strbuf_t header = {0};
     yac_pak_format_header(
       &header, pak, write_mode, flush_dur, &rank_ref, 1);
-    fwrite(header.buf, 1, header.len, file_out);
-    if (rows.len > 0) fwrite(rows.buf, 1, rows.len, file_out);
-    fclose(file_out);
+    yac_pak_file_write(file_out, filepath, header.buf, header.len);
+    yac_pak_file_write(file_out, filepath, rows.buf, rows.len);
+    yac_pak_file_close(file_out, filepath);
     if (pak->rank == 0) write_s = MPI_Wtime() - t_write_start;
     free(header.buf);
     free(rows.buf);

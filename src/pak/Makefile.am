@@ -6,6 +6,8 @@ libyac_pak_a_SOURCES = \
     yac_pak_internal.h \
     yac_pak_config.c \
     yac_pak_config.h \
+    yac_pak_file.c \
+    yac_pak_file.h \
     yac_pak_format.c \
     yac_pak_format.h \
     yac_pak_event_buffer.c \

@@ -8,6 +8,7 @@ add_library(
   yac_pak
   yac_pak.c
   yac_pak_config.c
+  yac_pak_file.c
   yac_pak_format.c
   yac_pak_event_buffer.c
   yac_pak_writer.c

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -11,6 +12,7 @@
 #include "io_utils.h"
 
 #include "tests.h"
+#include "yac_assert.h"
 #include "yac_pak.h"
 #include "yac_pak_config.h"
 #include "test_yac_pak_common.h"
@@ -272,7 +274,10 @@ static void utest_existing_trace_dir(void) {
       yac_remove_directory("test_exist_dir_1");
 
     // Create pre-existing directory
-    mkdir("test_exist_dir", 0755);
+    int const error_code = mkdir("test_exist_dir", 0755) ? errno : 0;
+    YAC_ASSERT_F(
+      !error_code, "could not create directory 'test_exist_dir': %s",
+      strerror(error_code));
 
     struct yac_pak *pak = yac_pak_new(MPI_COMM_SELF, 8);
     if (!pak) PUT_ERR("yac_pak_new failed for pre-existing dir");

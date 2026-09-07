@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -12,7 +13,9 @@
 #include "io_utils.h"
 
 #include "tests.h"
+#include "yac_assert.h"
 #include "yac_pak.h"
+#include "yac_pak_file.h"
 #include "test_yac_pak_common.h"
 
 /** \file test_yac_pak_tracing.c
@@ -65,7 +68,7 @@ static int utest_check_csv_rank_column(char const *path, int expected_rank) {
     rankbuf[pos] = '\0';
     if (atoi(rankbuf) != expected_rank) ok = 0;
   }
-  fclose(f);
+  yac_pak_file_close(f, path);
   return ok ? 0 : -1;
 }
 
@@ -78,7 +81,7 @@ static int utest_file_has_line_prefix(char const *path, char const *prefix) {
   while (fgets(line, sizeof(line), f)) {
     if (strncmp(line, prefix, plen) == 0) { found = 1; break; }
   }
-  fclose(f);
+  yac_pak_file_close(f, path);
   return found;
 }
 
@@ -102,7 +105,7 @@ static int utest_csv_has_type(char const *path, char const *type) {
     if (strncmp(p, type, rlen) == 0 && p[rlen] == '\t')
       found = 1;
   }
-  fclose(f);
+  yac_pak_file_close(f, path);
   return found;
 }
 
@@ -124,7 +127,10 @@ static char *utest_find_dir_with_affixes(char const *prefix, char const *suffix)
     result = strdup(name);
     break;
   }
-  closedir(d);
+  int const error_code = closedir(d) ? errno : 0;
+  YAC_ASSERT_F(
+    !error_code, "could not close the current directory: %s",
+    strerror(error_code));
   return result;
 }
 
@@ -754,8 +760,12 @@ static void utest_verbose(int rank) {
   /* capture stderr on rank 0 (only rank that reports it) */
   int saved_stderr = -1;
   if (rank == 0) {
-    fflush(stderr);
+    yac_pak_file_flush(stderr, "stderr");
     saved_stderr = dup(fileno(stderr));
+    int const dup_error = (saved_stderr < 0) ? errno : 0;
+    YAC_ASSERT_F(
+      saved_stderr >= 0, "could not duplicate stderr: %s",
+      strerror(dup_error));
     if (!freopen("tracing_verbose_stderr.txt", "w", stderr))
       PUT_ERR("  FAIL: verbose: could not redirect stderr");
   }
@@ -773,9 +783,15 @@ static void utest_verbose(int rank) {
   yac_pak_delete(pak);
 
   if (rank == 0) {
-    fflush(stderr);
-    dup2(saved_stderr, fileno(stderr));
-    close(saved_stderr);
+    yac_pak_file_flush(stderr, "stderr");
+    int const dup2_error =
+      (dup2(saved_stderr, fileno(stderr)) < 0) ? errno : 0;
+    YAC_ASSERT_F(
+      !dup2_error, "could not restore stderr: %s", strerror(dup2_error));
+    int const close_error = close(saved_stderr) ? errno : 0;
+    YAC_ASSERT_F(
+      !close_error, "could not close the stderr duplicate: %s",
+      strerror(close_error));
   }
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -789,7 +805,7 @@ static void utest_verbose(int rank) {
     /* the trace itself is unaffected by the flag */
     if (utest_count_data_lines("tracing_verbose_traces/tcomp_r0.csv") != 1)
       PUT_ERR("  FAIL: verbose: event row missing");
-    remove("tracing_verbose_stderr.txt");
+    yac_pak_file_remove("tracing_verbose_stderr.txt", 0);
   }
 
   utest_clear_trace_env();
@@ -805,8 +821,12 @@ static void utest_verbose(int rank) {
   setenv("YAC_PAK_TRACE_DIR", "tracing_verbose_unbuffered_traces", 1);
 
   if (rank == 0) {
-    fflush(stderr);
+    yac_pak_file_flush(stderr, "stderr");
     saved_stderr = dup(fileno(stderr));
+    int const dup_error = (saved_stderr < 0) ? errno : 0;
+    YAC_ASSERT_F(
+      saved_stderr >= 0, "could not duplicate stderr: %s",
+      strerror(dup_error));
     if (!freopen("tracing_verbose_unbuffered_stderr.txt", "w", stderr))
       PUT_ERR("  FAIL: verbose: could not redirect stderr");
   }
@@ -821,9 +841,15 @@ static void utest_verbose(int rank) {
   yac_pak_delete(pak);
 
   if (rank == 0) {
-    fflush(stderr);
-    dup2(saved_stderr, fileno(stderr));
-    close(saved_stderr);
+    yac_pak_file_flush(stderr, "stderr");
+    int const dup2_error =
+      (dup2(saved_stderr, fileno(stderr)) < 0) ? errno : 0;
+    YAC_ASSERT_F(
+      !dup2_error, "could not restore stderr: %s", strerror(dup2_error));
+    int const close_error = close(saved_stderr) ? errno : 0;
+    YAC_ASSERT_F(
+      !close_error, "could not close the stderr duplicate: %s",
+      strerror(close_error));
   }
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -832,7 +858,7 @@ static void utest_verbose(int rank) {
           "tracing_verbose_unbuffered_stderr.txt",
           "per-rank traces written") != 1)
       PUT_ERR("  FAIL: verbose: closing message missing in unbuffered mode");
-    remove("tracing_verbose_unbuffered_stderr.txt");
+    yac_pak_file_remove("tracing_verbose_unbuffered_stderr.txt", 0);
   }
 
   utest_clear_trace_env();
@@ -1126,9 +1152,12 @@ static void utest_metadata_independence(int rank) {
   if (rank == 0) {
     FILE *f = fopen(path, "r");
     if (f) {
-      fseek(f, 0, SEEK_END);
-      size_before = ftell(f);
-      fclose(f);
+      int const seek_error = fseek(f, 0, SEEK_END) ? errno : 0;
+      YAC_ASSERT_F(
+        !seek_error, "could not seek in '%s': %s", path,
+        strerror(seek_error));
+      size_before = yac_pak_file_tell(f, path);
+      yac_pak_file_close(f, path);
     }
   }
 
@@ -1139,9 +1168,12 @@ static void utest_metadata_independence(int rank) {
     FILE *f = fopen(path, "r");
     long size_after = -1;
     if (f) {
-      fseek(f, 0, SEEK_END);
-      size_after = ftell(f);
-      fclose(f);
+      int const seek_error = fseek(f, 0, SEEK_END) ? errno : 0;
+      YAC_ASSERT_F(
+        !seek_error, "could not seek in '%s': %s", path,
+        strerror(seek_error));
+      size_after = yac_pak_file_tell(f, path);
+      yac_pak_file_close(f, path);
     }
     if (size_after != size_before)
       PUT_ERR_F(

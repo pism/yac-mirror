@@ -8,6 +8,7 @@
 
 #include "io_utils.h"
 #include "tests.h"
+#include "yac_pak_file.h"
 #include "test_yac_pak_common.h"
 
 void utest_clear_trace_env(void) {
@@ -36,7 +37,7 @@ int utest_count_data_lines(char const *path) {
     if (line[0] != '#' && line[0] != '\n' && line[0] != '\r')
       count++;
   }
-  fclose(f);
+  yac_pak_file_close(f, path);
   return (count > 0) ? count - 1 : 0;
 }
 

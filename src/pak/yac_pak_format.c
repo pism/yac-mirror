@@ -8,8 +8,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <errno.h>
-#include <string.h>
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -17,7 +15,7 @@
 
 #include "yac_config.h"
 #include "yac_pak_format.h"
-#include "yac_assert.h"
+#include "yac_pak_file.h"
 #include "utils_common.h"
 #include "io_utils.h"
 
@@ -143,13 +141,11 @@ void yac_pak_format_metadata_write(
 
   char * trace_metadata_path =
     yac_file_path_join(pak->output_dir, "trace_metadata.json", NULL);
-  FILE * trace_metadata_file = fopen(trace_metadata_path, "w");
-  YAC_ASSERT_F(
-    trace_metadata_file, "could not open '%s': %s",
-    trace_metadata_path, strerror(errno));
+  FILE * trace_metadata_file = yac_pak_file_open(trace_metadata_path, "w");
 
-  fwrite(meta.buf, 1, meta.len, trace_metadata_file);
-  fclose(trace_metadata_file);
+  yac_pak_file_write(
+    trace_metadata_file, trace_metadata_path, meta.buf, meta.len);
+  yac_pak_file_close(trace_metadata_file, trace_metadata_path);
   free(meta.buf);
   free(trace_metadata_path);
 }
