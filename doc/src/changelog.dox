@@ -48,91 +48,13 @@ Copy-paste sections below if needed.
 
 \subsection develop_pak PAK Version Develop
 
-- Splits the implementation of \ref yac_pak into one file per write mode
-  behind a common writer interface, plus separate files for the environment
-  variables, the trace file format and the event buffer. The write mode was
-  branched on in fifteen places spread over a single 1646-line file, so
-  reading what one mode does meant reading all of it; it is now named in the
-  factory alone, and each mode holds the state that only it uses. No
-  behaviour, no environment variable and no output file changes.
-- Renames the write modes of \ref yac_pak to `buffered_per_rank` (default),
-  `unbuffered_per_rank` and `buffered_per_io_rank`. A mode fixes when the
-  event rows are written and whether every rank or only an IO rank writes a
-  file, and the new names state both, where `at_finalize`, `instant` and
-  `collective` named one aspect each. The old names remain valid, so no job
-  script has to change; a trace is labelled with the current name either way.
-  See \ref tracing_write_mode_names.
-- Adds `YAC_PAK_TRACE_WRITE_MODE=buffered_per_io_rank` to \ref yac_pak, which
-  redistributes the buffered events onto the \ref io_config_detail "IO ranks"
-  at finalisation, so that a run writes one `trace_io<i>.csv` per IO rank
-  (by default one per node) instead of one file per rank. See
-  \ref tracing_collective.
-- Trace events are stored as fixed-size records instead of heap strings,
-  which removes the per-event allocations.
-- `trace_metadata.json` now reports the `write_mode`, and the time rank 0
-  spent writing its file as `flush_write_s_rank0`. The `flush_duration_s`
-  of a trace file covers the formatting of the rows only, which is now
-  documented.
-- Gives every trace file of \ref yac_pak one header layout, whatever write
-  mode wrote it. The clock reference of a rank moves from the
-  `# wtime_ref`/`# epoch_ref` of a per-rank file into a `# rank_meta` line,
-  which the `trace_io<i>.csv` of `buffered_per_io_rank` already used for the
-  several ranks it holds; `# component_rank` and `# component_size` join it
-  there and so reach those files for the first time. The `# io_rank_idx` and
-  `# num_io_ranks` lines are dropped: the index of a file is in its name and
-  the number of IO ranks is in `trace_metadata.json`, and nothing else in a
-  header identifies a file among its siblings. A tool therefore needs no
-  knowledge of the write mode and can be pointed at one file, at a glob or at
-  a concatenation of them alike. Readers that parse `# wtime_ref=` have to
-  read `# rank_meta` instead. See \ref tracing_csv_format.
-- An IO rank of `buffered_per_io_rank` whose slice holds no event no longer
-  writes a file. With fewer events than IO ranks the surplus files held
-  nothing but a header, which after the change above says nothing a reader
-  needs. The indices of the files may thus have gaps, and an IO rank that a
-  flush leaves empty removes the file it wrote in an earlier one, so that no
-  file outlives the events it holds. See \ref tracing_collective.
-- Zero-pads the rank in the trace file names of \ref yac_pak to the width of
-  the highest rank of the run, and the index of a `trace_io<i>.csv` to the
-  width of the highest IO rank: a 128 rank run now writes `atmo_r000.csv` to
-  `atmo_r127.csv` instead of `atmo_r0.csv` to `atmo_r127.csv`. The names of
-  one run thus sort in rank order, so that `ls` and a glob such as
-  `cat atmo_r*.csv` hand the files over rank by rank instead of
-  lexicographically ("r10" before "r2"). Scripts that construct the name of
-  the file of a given rank have to pad it the same way; those that glob or
-  sort are unaffected. See \ref tracing_events_output.
-- A rank that `YAC_PAK_TRACE_STRIDE` drops now stops recording events in the
-  buffered write modes of \ref yac_pak as well, once
-  \ref yac_cdef_comp has settled which ranks write. The stride counts within
-  the component, so before that point a rank cannot know whether it writes
-  and every rank has to record; afterwards the two buffered modes went on
-  recording for the rest of the run and discarded everything at the flush,
-  while `unbuffered_per_rank` had stopped. `yac_pak_region_trace_is_enabled`
-  therefore told instrumented code on a dropped rank that recording was
-  worthwhile when it was not, and one stride setting behaved differently
-  depending on the write mode. No trace row changes: the events concerned
-  were never written. `trace_metadata.json` keeps appearing when the stride
-  drops rank 0, which now records nothing to write; `buffered_per_rank`
-  writes it because it describes the run rather than the rows of rank 0, and
-  a later flush without rows leaves the timings an earlier one reported in
-  place. A rank the stride selects only at \ref yac_cdef_comp
-  still has the events it recorded before then, which is what buffering them
-  is for. A rank it drops releases its event buffer at that point instead of
-  carrying what it recorded while the answer was open to the flush that
-  discards it, which gives back the whole buffer for the rest of the run:
-  1.8 MiB at the default \c YAC_PAK_TRACE_CAPACITY of 4096 events.
-  See \ref tracing_events_stride.
-- `yac_pak_set_component` has to be called before a traced event names a
-  component; \ref yac_pak used to take the component name from the first
-  event that carried one instead, and an event that names one without the
-  call now aborts. The fallback learned the name alone, which left the rank
-  within the component unknown and with it the basis
-  `YAC_PAK_TRACE_STRIDE` counts on, so a trace could carry a component name
-  while the stride was still applied within the communicator. Nothing in YAC
-  relied on it: the component of a process is known from \ref yac_cdef_comp
-  on, and an event naming one belongs to a coupling field, which cannot
-  exist before that. A process that defines no component still needs no
-  call; its trace file is named `yac_pak_unknown` and it records no event
-  naming a component.
+- Renames existing write modes and adds a new one.
+  ([merge request 663](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/663))
+  - `buffered_per_rank` (default; before: `at_finalize`)
+  - `unbuffered_per_rank` (before: `instant`)
+  - `buffered_per_io_rank` (new)\n
+    Buffered events are redistributed to a subset of all process and written
+    by them (see \ref io_config_detail)
 
 \section version_3_21_0 Version 3.21.0 (Aug 2026)
 
