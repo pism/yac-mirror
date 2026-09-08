@@ -823,6 +823,10 @@ AM_SUBST_NOTMAKE([YAC_LAPACK_PKGCONF_CLIBS])
 
 dnl Checks for Python bindings.
 
+dnl Warning-suppression flags for the Cython-generated C (see below); empty
+dnl unless the Python bindings are enabled and the C compiler accepts them.
+AC_SUBST([PYTHON_EXT_CFLAGS], [''])
+
 AS_VAR_IF([enable_python_bindings], [yes],
   [AC_ARG_VAR([PYTHON], [Python interpreter command])dnl
    ACX_PROG_SEARCH([PYTHON], [python3 python],
@@ -849,6 +853,29 @@ if i:
     AC_CHECK_HEADER([Python.h], [],
       [AC_MSG_FAILURE([Python.h not found])], [//])
     CFLAGS=$yac_save_CFLAGS
+dnl
+   dnl The Cython-generated C is compiled with the user's CFLAGS, which may
+   dnl include -pedantic. That flags the module init tables (function-pointer
+   dnl casts to void*) and, since Cython 3.1 merges all string constants into a
+   dnl single blob exceeding C99's 4095-byte limit, -Woverlength-strings.
+   dnl Neither is actionable in generated code, so collect the suppression flags
+   dnl the compiler accepts (cf. -Wno-pedantic in python/CMakeLists.txt). We
+   dnl require a clean compile with empty diagnostics (ac_c_werror_flag) rather
+   dnl than a literal -Werror, because some compilers (e.g. Intel icc) only emit
+   dnl a command-line warning for an unsupported flag and still exit with zero.
+   yac_save_CFLAGS=$CFLAGS
+   yac_save_c_werror_flag=$ac_c_werror_flag
+   ac_c_werror_flag=yes
+   for yac_python_ext_flag in -Wno-pedantic -Wno-overlength-strings; do
+     CFLAGS="$yac_save_CFLAGS $yac_python_ext_flag"
+     AC_MSG_CHECKING([whether $CC accepts $yac_python_ext_flag])
+     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([], [])],
+       [AC_MSG_RESULT([yes])
+        AS_VAR_APPEND([PYTHON_EXT_CFLAGS], [" $yac_python_ext_flag"])],
+       [AC_MSG_RESULT([no])])
+   done
+   ac_c_werror_flag=$yac_save_c_werror_flag
+   CFLAGS=$yac_save_CFLAGS
 dnl
    set 'setuptools' 'from setuptools import setup' 'build' \
        'cython>=3.0.0' 'import cython; exit(int(cython.__version__.split(".")[[0]]) < 3)' 'build' \

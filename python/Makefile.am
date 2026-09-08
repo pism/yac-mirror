@@ -1,5 +1,9 @@
 AM_CPPFLAGS = -DYAC_CYTHON
+# Cython-generated C triggers -Wpedantic (function-pointer casts) and, since
+# Cython 3.1 merges all string constants into one blob, -Woverlength-strings;
+# neither is actionable in generated code (cf. -Wno-pedantic in CMakeLists.txt).
 AM_CFLAGS = \
+    $(PYTHON_EXT_CFLAGS) \
     $(PIC_CFLAGS) \
     -I$(top_srcdir)/src/mci \
     -I$(top_srcdir)/src/core \
