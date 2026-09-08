@@ -129,16 +129,6 @@ CONTAINS
                         (/coupler%point_id/), 1, 1, "1", &
                         YAC_TIME_UNIT_SECOND, coupler%heat_flux_field_id)
 
-    IF (coupler%is_root) THEN
-      WRITE(6, '(A)') " ["//TRIM(coupler%comp_name)//"] Coupler setup definitions complete"
-      IF (coupler%heat_flux_coupled) THEN
-        WRITE(6, '(A)') " ["//TRIM(coupler%comp_name)//"] heat_flux is coupled (two-way coupling)"
-      ELSE
-        WRITE(6, '(A)') &
-          " ["//TRIM(coupler%comp_name)//"] heat_flux is not coupled (one-way coupling)"
-      END IF
-    END IF
-
     ! Finalize the YAC definitions
     ! This is a collective call for all ranks (incl. ML predictor ranks). It
     ! computes the interpolation weights and sets up communication patterns
@@ -157,6 +147,16 @@ CONTAINS
     !  that call)
     coupler%heat_flux_coupled = &
       yac_fget_field_role(coupler%heat_flux_field_id) == YAC_EXCHANGE_TYPE_TARGET
+
+    IF (coupler%is_root) THEN
+      WRITE(6, '(A)') " ["//TRIM(coupler%comp_name)//"] Coupler setup definitions complete"
+      IF (coupler%heat_flux_coupled) THEN
+        WRITE(6, '(A)') " ["//TRIM(coupler%comp_name)//"] heat_flux is coupled (two-way coupling)"
+      ELSE
+        WRITE(6, '(A)') &
+          " ["//TRIM(coupler%comp_name)//"] heat_flux is not coupled (one-way coupling)"
+      END IF
+    END IF
 
   END SUBROUTINE coupler_setup
 
