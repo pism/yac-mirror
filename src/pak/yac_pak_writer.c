@@ -22,6 +22,7 @@ struct yac_pak_writer * yac_pak_writer_new(
   struct yac_pak_writer * writer = NULL;
 
   switch (mode) {
+    YAC_UNREACHABLE_DEFAULT_F("no writer for write mode %d", (int)mode);
     case YAC_PAK_TRACE_WRITE_BUFFERED_PER_RANK:
       writer = yac_pak_writer_buffered_per_rank_new(pak, capacity);
       break;
@@ -31,7 +32,6 @@ struct yac_pak_writer * yac_pak_writer_new(
     case YAC_PAK_TRACE_WRITE_BUFFERED_PER_IO_RANK:
       writer = yac_pak_writer_buffered_per_io_rank_new(pak, capacity);
       break;
-    YAC_UNREACHABLE_DEFAULT_F("no writer for write mode %d", (int)mode);
   };
   return writer;
 }
