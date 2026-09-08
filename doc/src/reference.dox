@@ -8,8 +8,8 @@
    \tableofcontents
 
 This page provides an overview of the C, Fortran, and Python interface of YAC.
-The API functions can be accessed through `yac.h`, `yac_global.F90`, and
-`yac.pyx`, respectively.
+The API functions can be accessed through `yac.h`, `yac_global.F90`, and the
+Python module \ref yac.
 
 \section routine_ref_init Initialisation
 

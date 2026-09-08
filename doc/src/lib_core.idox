@@ -1,8 +1,9 @@
 The \ref yac_lib_core "YAC core library" contains all functionallity required
 for generating weights and doing basic exchanges using them.
 
-It has a low-level C and \ref yac_core.F90 "Fortran" interface. The C header
-file (yac_core.h) is generated automatically during the building process.
+It has a low-level C and \ref yac_core.F90 "Fortran" interface. The Python
+namespace \ref yac.core offers access via Python. The C header file (yac_core.h)
+is generated automatically during the building process.
 
 \section add_info Additional information
 

@@ -44,7 +44,7 @@ Copy-paste sections below if needed.
     - associated Fortran interfaces: \n
       \ref yac_core::yac_get_io_ranks_c
     - associated Python interfaces: \n
-      \ref src.core.get_io_ranks
+      \ref yac.core.get_io_ranks
 
 \subsection develop_pak PAK Version Develop
 
@@ -363,7 +363,7 @@ Copy-paste sections below if needed.
     - associated Fortran interfaces: \n
       \ref yac_core::yac_basic_grid_check_coordinates_c
     - associated Python interfaces: \n
-      \ref src.core.BasicGrid.check_coordinates
+      \ref yac.core.BasicGrid.check_coordinates
 - fixes bug in routine \ref yac_dist_grid_pair_get_vertex_neighbours, which
   could generate memory issues and faulty interpolation results in case no
   target mask was used
@@ -401,8 +401,8 @@ Copy-paste sections below if needed.
       \ref yac_core::yac_interp_method_config_get_list_size_c \n
       \ref yac_core::yac_interp_method_config_append_list_element_c
     - associated Python interfaces: \n
-      \ref src.core.InterpolationStack.add_from_config \n
-      \ref src.core.InterpMethodConfig
+      \ref yac.core.InterpolationStack.add_from_config \n
+      \ref yac.core.InterpMethodConfig
 
 \subsection yac_pak_version_0_1_0 YAC PAK Version 0.1.1 (experimental)
 
@@ -448,8 +448,8 @@ Copy-paste sections below if needed.
       argument to `def_points` interfaces): \n
       \ref yac.Reg2dGrid.def_points \n
       \ref yac.Curve2dGrid.def_points \n
-      \ref yac._UnstructuredGridBase.def_points "yac.UnstructuredGrid.def_points" \n
-      \ref yac._UnstructuredGridBase.def_points "yac.UnstructuredGridEdge.def_points" \n
+      \ref yac.UnstructuredGrid.def_points \n
+      \ref yac.UnstructuredGridEdge.def_points \n
       \ref yac.CloudGrid.def_points
 - adds support for name-based ID getters
   - user interface:
@@ -530,7 +530,7 @@ Copy-paste sections below if needed.
     - associated Fortran interfaces: \n
       \ref yac_core::yac_get_core_version_c
     - associated Python interfaces: \n
-      \ref src.core.version
+      \ref yac.core.version
 - adds support for distance-nearest-neighbour (DNN) interpolation method
   - user interface:
     - associated C interfaces:\n
@@ -538,7 +538,7 @@ Copy-paste sections below if needed.
     - associated Fortran interfaces: \n
       \ref yac_core::yac_interp_stack_config_add_dnn_c
     - associated Python interfaces: \n
-      \ref src.core.InterpolationStack.add_dnn
+      \ref yac.core.InterpolationStack.add_dnn
 
 \section version_3_14_0 Version 3.14.0 (Feb 2026)
 

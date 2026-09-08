@@ -33,7 +33,7 @@ set(PYTHON_VERSION_MAJOR_MINOR
 )
 
 # Build the Cython source files
-set(CORE_PYX_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/core.pyx)
+set(CORE_PYX_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/yac/core.pyx)
 set(CORE_PYX_C ${CMAKE_CURRENT_BINARY_DIR}/core.c)
 
 # Custom commands to generate C files from .pyx files
@@ -41,6 +41,7 @@ add_custom_command(
   OUTPUT ${CORE_PYX_C}
   COMMAND
     ${Python3_EXECUTABLE} -m cython -3 --cleanup 3 --module-name yac.core
+    -I ${CMAKE_CURRENT_SOURCE_DIR}/src
     --output-file ${CORE_PYX_C} ${CORE_PYX_SOURCE}
   DEPENDS ${CORE_PYX_SOURCE}
   COMMENT "Cythonizing core.pyx to core.c"
@@ -69,16 +70,17 @@ target_compile_options(
 
 # Build MCI extension if enabled
 if(YAC_ENABLE_MCI)
-  set(YAC_PYX_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/yac.pyx)
+  set(YAC_PYX_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/src/yac/_yac.pyx)
   set(YAC_PYX_C ${CMAKE_CURRENT_BINARY_DIR}/_yac.c)
 
   add_custom_command(
     OUTPUT ${YAC_PYX_C}
     COMMAND
       ${Python3_EXECUTABLE} -m cython -3 --cleanup 3 --module-name yac._yac
+      -I ${CMAKE_CURRENT_SOURCE_DIR}/src
       --output-file ${YAC_PYX_C} ${YAC_PYX_SOURCE}
     DEPENDS ${YAC_PYX_SOURCE}
-    COMMENT "Cythonizing yac.pyx to _yac.c"
+    COMMENT "Cythonizing _yac.pyx to _yac.c"
   )
 
   python3_add_library(yac_python_mci MODULE ${YAC_PYX_C})
@@ -115,18 +117,18 @@ configure_file(
 )
 
 configure_file(
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/examples/__init__.py
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/yac/examples/__init__.py
   ${CMAKE_CURRENT_BINARY_DIR}/yac/examples/__init__.py
   COPYONLY
 )
 configure_file(
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/__init__.py
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/yac/utils/__init__.py
   ${CMAKE_CURRENT_BINARY_DIR}/yac/utils/__init__.py
   COPYONLY
 )
 
 # Copy example and utility Python files
-file(GLOB EXAMPLE_FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/examples/*.py")
+file(GLOB EXAMPLE_FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/yac/examples/*.py")
 foreach(example_file ${EXAMPLE_FILES})
   get_filename_component(filename ${example_file} NAME)
   if(NOT filename STREQUAL "__init__.py")
@@ -138,7 +140,7 @@ foreach(example_file ${EXAMPLE_FILES})
   endif()
 endforeach()
 
-file(GLOB UTILS_FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/utils/*.py")
+file(GLOB UTILS_FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/yac/utils/*.py")
 foreach(utils_file ${UTILS_FILES})
   get_filename_component(filename ${utils_file} NAME)
   if(NOT filename STREQUAL "__init__.py")

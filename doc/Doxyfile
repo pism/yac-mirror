@@ -1016,7 +1016,8 @@ RECURSIVE              = YES
 # run.
 
 EXCLUDE                = mtime \
-                         python/yac.c
+                         python/yac.c \
+                         python/src/yac/_yac.pyx
 
 # The EXCLUDE_SYMLINKS tag can be used to select whether or not files or
 # directories that are symbolic links (a Unix file system feature) are excluded
@@ -1048,7 +1049,7 @@ EXCLUDE_SYMBOLS        = main \
 # command).
 
 EXAMPLE_PATH           = examples \
-                         python/src/examples \
+                         python/src/yac/examples \
                          tests
 
 # If the value of the EXAMPLE_PATH tag contains directories, you can use the

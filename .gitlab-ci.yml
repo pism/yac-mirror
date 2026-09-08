@@ -198,6 +198,8 @@ test_levante_gcc:
     # -Wextra -Wpedantic trigger warnings when compiling the generated src/core_pyx.c and yac_pyx.c:
     AWK_WARN_SCRIPT: '!/_pyx/ && (/warning/ || /WARNING/ || /Warning/)'
   script:
+    # Print Cython version used by this test
+    - ${PYTHON} -c "import cython; print('Cython version:', cython.__version__)"
     - split_mpi_wrapper_command "${CC}"
     - export CC=${smwc_CC}; export MPI_CFLAGS=${smwc_CFLAGS}; export MPI_CLIBS=${smwc_LDFLAGS}
     - split_mpi_wrapper_command "${FC}"

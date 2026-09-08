@@ -19,7 +19,8 @@ TESTS = \
     test_record_replay.sh \
     test_core.sh \
     test_core_grids.sh \
-    test_coupling1.sh
+    test_coupling1.sh \
+    test_utils.sh
 
 if TEST_MPI
 # Some tests require output files of the others:
@@ -59,6 +60,7 @@ EXTRA_DIST = \
     test_core.py \
     test_core_grids.py \
     test_coupling1.py \
+    test_utils.py \
     write_dummy_scrip_grid.py
 
 clean-local:

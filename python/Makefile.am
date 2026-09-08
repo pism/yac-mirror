@@ -66,8 +66,8 @@ python-bindings: setup.py ${python_sources}
 	fi; \
 	eval "$$cmd"
 
-yac_pyx.c: yac.pyx
-	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac._yac' $<"; \
+yac_pyx.c: src/yac/_yac.pyx
+	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac._yac' -I '$(srcdir)/src' $<"; \
 	if test -n '$(AM_V_GEN)'; then \
 	  echo "  GEN     " $@; \
 	else \
@@ -75,8 +75,8 @@ yac_pyx.c: yac.pyx
 	fi; \
 	eval "$$cmd"
 
-src/core_pyx.c: src/core.pyx
-	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac.core' $<"; \
+src/core_pyx.c: src/yac/core.pyx
+	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac.core' -I '$(srcdir)/src' $<"; \
 	if test -n '$(AM_V_GEN)'; then \
 	  echo "  GEN     " $@; \
 	else \
@@ -106,14 +106,14 @@ clean-local:
 	-rm -rf build yac.egg-info yac
 
 EXTRA_DIST = \
-    src/examples/__init__.py \
-    src/examples/driver.py \
-    src/examples/netcdf_reader.py \
-    src/examples/netcdf_writer.py \
-    src/examples/noisegenerator.py \
-    src/examples/plotter.py \
-    src/examples/statistics.py \
-    src/utils/__init__.py \
-    src/utils/grid_utils.py \
-    yac.pyx \
-    src/core.pyx
+    src/yac/examples/__init__.py \
+    src/yac/examples/driver.py \
+    src/yac/examples/netcdf_reader.py \
+    src/yac/examples/netcdf_writer.py \
+    src/yac/examples/noisegenerator.py \
+    src/yac/examples/plotter.py \
+    src/yac/examples/statistics.py \
+    src/yac/utils/__init__.py \
+    src/yac/utils/grid_utils.py \
+    src/yac/_yac.pyx \
+    src/yac/core.pyx

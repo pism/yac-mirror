@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 /**
- * \page pythonbindings The Python bindings (yac.pyx)
+ * \page pythonbindings The Python bindings (yac)
    \tableofcontents
 
 For a module reference see @ref yac.
@@ -45,18 +45,19 @@ import `yac`, but enable additional features and are used by the Python tests,
 examples and \ref yac_tools "tools" (tests are skipped if their dependencies are
 missing):
 - [`mpi4py`](https://mpi4py.readthedocs.io/en/stable/) to convert MPI
-  communicators, e.g. in `Component.comp_comm` and `get_comps_comm`; it has to be
-  built against the same MPI as YAC (see \ref mpi4py),
+  communicators, e.g. in `yac.Component.comp_comm` and
+  `yac.YAC.get_comps_comm`; it has to be built against the same MPI as YAC
+  (see \ref mpi4py),
 - [`matplotlib`](https://matplotlib.org/) for the plotting example component and
   the plotting tools,
 - [`netCDF4`](https://unidata.github.io/netcdf4-python/) for the NetCDF example
-  components and `yac.utils.read_grid`,
+  components and [`yac.utils.read_grid`](@ref yac.utils.grid_utils.read_grid),
 - [`scipy`](https://scipy.org/) to process \ref page_raw_exchange "raw exchange"
   data in the CSR sparse matrix format,
 - [`isodate`](https://github.com/gweis/isodate/) or
   [`mtime`](https://gitlab.dkrz.de/icon-libraries/libmtime) to parse the ISO8601
-  date/time strings returned by YAC (e.g. `YAC.start_datetime`); `mtime` is the
-  only package listed here that `pip` cannot install,
+  date/time strings returned by YAC (e.g. `yac.YAC.start_datetime`); `mtime` is
+  the only package listed here that `pip` cannot install,
 - [`uxarray`](https://uxarray.readthedocs.io/en/latest/) for
   `yac.core.BasicGrid.from_uxgrid` and the grid handling of several
   \ref yac_tools "tools".

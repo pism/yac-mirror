@@ -175,6 +175,36 @@ Consider, adding this line to your runscript or `.bashrc` file.
 
 Refer to \ref python_traditional for detailed information.
 
+__Problem:__
+
+<!--
+  usually originates from incorrect `export PYTHONPATH=$HOME/python/src`
+-->
+
+Similar to the error above you can get this error when trying to `import yac`:
+
+```
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File ".../yac/__init__.py", line 14
+    from libc.stdlib cimport malloc, free
+                     ^^^^^^^
+SyntaxError: invalid syntax
+```
+
+__Solution:__
+
+You probably did not set the `PYTHONPATH` correctly. If you cloned YAC into
+the folder `$HOME/yac` run
+
+```
+export PYTHONPATH=$HOME/yac/build/python
+```
+
+to fix the `PYTHONPATH`. `python -c "import yac"` should now work without any
+problems.
+
+
 \subsection known_issues_running_yac_bit_reproducible Bit-reproducibility of interpolation results
 
 __Problem:__
