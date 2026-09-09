@@ -31,6 +31,11 @@ Copy-paste sections below if needed.
   ([merge request 671](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/671))
 - New dedicated documentation page on \ref time_handling
   ([merge request 673](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/673))
+- Documents the minimum YAC version required for `find_package(YAC)` and its
+  `COMPONENTS` in downstream CMake projects, and cross-links the pkg-config
+  and CMake linking sections.
+  (see \ref cmake_downstream_versions,
+  [merge request 683](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/683))
 
 \subsection develop_core Core Version Develop
 

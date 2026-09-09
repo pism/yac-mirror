@@ -428,8 +428,9 @@ Additional information on each example is available in:
 \section linking_yac Linking with YAC
 
 Using the
-<a href="https://www.freedesktop.org/wiki/Software/pkg-config/">pkg-config</a>
-tool, the variables for linking YAC to your program can be extracted.
+[pkg-config](https://www.freedesktop.org/wiki/Software/pkg-config/)
+tool, the variables for linking YAC to your program can be extracted. If your
+own project uses CMake, see \ref cmake_downstream instead.
 
 Set search path for pkg-config
 
@@ -822,6 +823,16 @@ Available components:
   `Fortran`, `NetCDF`, `OpenMP`, `Python`, `Tools`
 
 To guide CMake to find YAC set `YAC_ROOT` to the build or install directory.
+
+\section cmake_downstream_versions Version Requirements
+
+`find_package(YAC)` in CONFIG mode requires YAC 3.15.0 or later, the release
+that introduced CMake build system support. Library components (`utils`,
+`mci`) work on any such version. Feature components (`Fortran`, `NetCDF`,
+`OpenMP`, `Python`, `Tools`) additionally require YAC 3.19.0 or later;
+requesting one against an older YAC fails with a missing-component error,
+since those versions do not yet define the underlying
+`YAC_<Component>_FOUND` variables.
 
 If you encounter any issues with the CMake build system, please consider [reporting them](https://gitlab.dkrz.de/dkrz-sw/yac/-/issues/new?type=ISSUE&initialCreationContext=list-route).
 
