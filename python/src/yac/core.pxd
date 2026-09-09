@@ -351,7 +351,7 @@ cdef extern from "yac_core.h" nogil:
     void yac_mpi_finalize();
 
     void yac_get_io_ranks(
-        MPI_Comm comm, int * local_is_io, int ** io_ranks, int * num_io_ranks);
+        MPI_Comm comm, int * io_rank_idx, int ** io_ranks, int * num_io_ranks);
 
 cdef extern from * nogil:
     """

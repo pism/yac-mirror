@@ -1119,17 +1119,18 @@ def get_io_ranks(comm=None):
     """
     c_comm: MPI_Comm = MPI_COMM_NULL
     get_c_comm(comm, cython.address(c_comm))
-    local_is_io = cython.declare(cython.int)
+    io_rank_idx = cython.declare(cython.int)
     io_ranks_ptr = cython.declare(cython.p_int)
     num_io_ranks = cython.declare(cython.int)
     logger.info("calling yac_get_io_ranks")
     with cython.nogil:
         yac_get_io_ranks(
-            c_comm, cython.address(local_is_io), cython.address(io_ranks_ptr),
+            c_comm, cython.address(io_rank_idx), cython.address(io_ranks_ptr),
             cython.address(num_io_ranks))
     io_ranks = [io_ranks_ptr[i] for i in range(num_io_ranks)]
     free(io_ranks_ptr)
-    return bool(local_is_io), io_ranks
+    # a rank that does no I/O has no position in the list
+    return bool(io_rank_idx >= 0), io_ranks
 
 
 if Py_AtExit(yac_mpi_finalize) < 0:
