@@ -214,41 +214,13 @@ apt install build-essential git libtool openmpi-bin libopenmpi-dev \
             libnetcdf-dev libfyaml-dev
 \endcode
 
-If you want to `--enable-python-bindings` you also need:
+If you want to `--enable-python-bindings` you also need the Python headers:
 
 \code
-apt install libpython3-dev python3-setuptools python3-numpy cython3
+apt install libpython3-dev
 \endcode
 
-The following packages are optional. They enable additional features at run time
-and are used by the Python tests and examples, which are skipped if their
-dependencies are missing (see \ref python_dependencies):
-
-\code
-apt install python3-mpi4py python3-netcdf4 python3-matplotlib python3-isodate
-\endcode
-
-\warning
-If you are using Ubuntu 25.04 or 26.04 it is recommended to use MPICH and
-not install `python3-mpi4py` via `apt`. As an alternative, you may try
-`pip install mpi4py`. Additionally, it is recommended to test your `mpi4py`
-installation by ensuring that `python3 -c "from mpi4py import MPI"` runs
-smoothly.
-
-\note
-`uxarray` does not offer installation via `apt`. This will lead to some tests
-being skipped. If you still want to run these tests create a `venv` with the
-option `--system-site-packages` and install `uxarray` using `pip`:
-```sh
-cd <yac_build_dir>
-python3 -m venv --system-site-packages <venv_path>
-source <venv_path>/bin/activate
-pip install uxarray
-```
-Make sure to activate the venv before running the tests.
-
-If you prefer installing the Python dependencies in a virtual environment,
-please enter the following:
+Install the remaining Python dependencies in a virtual environment:
 
 ```sh
 cd <yac_build_dir>
@@ -260,19 +232,19 @@ pip install cython setuptools                 # build tools, not runtime depende
 
 # fallback if pip --version is still < 26.2:
 # pip install cython numpy setuptools
-```
-
-If you also want to run the Python tests, install `python/requirements.txt`
-instead of the last command above. It adds all optional dependencies:
-
-```sh
-pip install --only-deps <yac_repo_dir>[full]  # [full] dependencies of yac, incl. testing
-pip install cython setuptools                 # build tools, not runtime dependencies
-# fallback if pip --version is still < 26.2:
-# pip install cython numpy setuptools
 # pip install mpi4py netCDF4 scipy matplotlib isodate uxarray  # optional
 ```
 
+`[full]` pulls in the optional packages used by the Python tests and examples,
+which are otherwise skipped (see \ref python_dependencies); drop it if you
+only need the required ones.
+
+\note
+The packages above can also be installed system-wide with `apt`, e.g.
+`apt install python3-setuptools python3-numpy cython3` and, for the optional
+ones, `apt install python3-mpi4py python3-netcdf4 python3-matplotlib
+python3-isodate`. This is not recommended: `apt` packages may be too old or
+unavailable, depending on your Ubuntu release.
 
 If you want to build the documentation you also need:
 
