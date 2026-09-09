@@ -17,7 +17,12 @@ if(CYTHON_NOT_FOUND)
   )
 endif()
 
-# TODO: Also check Cython version; cython>=3.1 required!
+if(CYTHON_VERSION VERSION_LESS "3.1")
+  message(
+    FATAL_ERROR "Cython ${CYTHON_VERSION} is too old. Please upgrade it with:
+    pip install cython>=3.1"
+  )
+endif()
 
 message(STATUS "Found Cython version: ${CYTHON_VERSION}")
 
