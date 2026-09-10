@@ -69,7 +69,7 @@ python-bindings: setup.py ${python_sources}
 # src/yac/_yac.py is a Cython "pure Python mode" module; see the note on
 # src/core_py.c below.
 yac_py.c: src/yac/_yac.py src/yac/_yac.pxd
-	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac._yac' -I '$(srcdir)/src' $<"; \
+	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac._yac' -I '$(srcdir)/src' -X embedsignature=True $<"; \
 	if test -n '$(AM_V_GEN)'; then \
 	  echo "  GEN     " $@; \
 	else \
@@ -81,7 +81,7 @@ yac_py.c: src/yac/_yac.py src/yac/_yac.pxd
 # in src/yac/core.pxd, which Cython looks up by the full module name (yac.core).
 # Hence the `yac/` directory and the -I on src/.
 src/core_py.c: src/yac/core.py src/yac/core.pxd
-	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac.core' -I '$(srcdir)/src' $<"; \
+	@cmd="$(PYTHON) -m cython `test -z '$(AM_V_GEN)' && echo '-v'` -o $@ -3 --cleanup 3 --module-name='yac.core' -I '$(srcdir)/src' -X embedsignature=True $<"; \
 	if test -n '$(AM_V_GEN)'; then \
 	  echo "  GEN     " $@; \
 	else \
