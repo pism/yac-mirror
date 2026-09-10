@@ -302,7 +302,7 @@ select = ["F", "RUF100"]
 # the checks start from a clean slate. Remove an entry once its files are
 # cleaned up; nothing here is intentional except the star imports (F403/F405),
 # which are the established style of the example components.
-"python/src/examples/*.py" = ["F401", "F403", "F405", "F541", "F841"]
-"python/src/utils/*.py" = ["F401", "F403", "F405"]
+"python/src/yac/examples/*.py" = ["F401", "F403", "F405", "F541", "F841"]
+"python/src/yac/utils/*.py" = ["F401", "F403", "F405"]
 "tests/python/*.py" = ["F401"]
 "tools/*.py" = ["F401", "F541"]
