@@ -55,7 +55,7 @@ add_custom_command(
   OUTPUT ${CORE_PY_C}
   COMMAND
     ${Python3_EXECUTABLE} -m cython -3 --cleanup 3 --module-name yac.core -I
-    ${CMAKE_CURRENT_SOURCE_DIR}/src -X embedsignature=True --output-file
+    ${CMAKE_CURRENT_SOURCE_DIR}/src --output-file
     ${CORE_PY_C} ${CORE_PY_SOURCE}
   DEPENDS ${CORE_PY_SOURCE} ${CORE_PXD_SOURCE}
   COMMENT "Cythonizing core.py to core.c"
@@ -94,7 +94,7 @@ if(YAC_ENABLE_MCI)
     OUTPUT ${YAC_PY_C}
     COMMAND
       ${Python3_EXECUTABLE} -m cython -3 --cleanup 3 --module-name yac._yac -I
-      ${CMAKE_CURRENT_SOURCE_DIR}/src -X embedsignature=True --output-file
+      ${CMAKE_CURRENT_SOURCE_DIR}/src --output-file
       ${YAC_PY_C} ${YAC_PY_SOURCE}
     DEPENDS ${YAC_PY_SOURCE} ${YAC_PXD_SOURCE}
     COMMENT "Cythonizing _yac.py to _yac.c"
