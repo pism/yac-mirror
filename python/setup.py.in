@@ -228,6 +228,8 @@ setup(
                  "yac.examples": srcdir+"/src/yac/examples",
                  "yac.utils": srcdir+"/src/yac/utils"},
     zip_safe=False,
+    # Keep in sync with 'requires-python' of 'pyproject.toml'.
+    python_requires=">=3.10",
     install_requires=["numpy"],
     extras_require={"full": full_extra},
 )

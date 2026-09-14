@@ -58,6 +58,8 @@ setup(
     package_data={"yac": ["*" + ext_suffix]},
     distclass=BinaryDistribution,
     zip_safe=False,
+    # Keep in sync with 'requires-python' of 'pyproject.toml'.
+    python_requires=">=3.10",
     install_requires=["numpy"],
     extras_require={"full": full_extra},
 )

@@ -10,7 +10,7 @@ build-backend = "scikit_build_core.build"
 name = "yac"
 dynamic = ["version"]
 description = "Yet Another Coupler "
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = {text = "BSD-3-Clause"}
 authors = [
     {name = "The YAC Authors"},

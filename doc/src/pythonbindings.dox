@@ -15,9 +15,10 @@ compiled during the installation process.
 
 \section python_dependencies Dependencies
 
-The bindings need only a handful of Python packages. `python/requirements.txt`
-lists more: it describes the complete environment for the YAC test suite and is
-not a prerequisite for building or using the bindings.
+The bindings require Python 3.10 or newer and only a handful of Python
+packages. `python/requirements.txt` lists more: it describes the complete
+environment for the YAC test suite and is not a prerequisite for building or
+using the bindings.
 
 The following packages are required to __build__ the bindings:
 - [`cython`](https://cython.org/) (version 3.0 or newer) to translate the `.pyx`
