@@ -276,6 +276,66 @@ endif()
 
 include(CMakePackageConfigHelpers)
 
+# Documentation that is installed next to the headers, so that it is
+# available wherever YAC itself is: the index of the installed documentation,
+# the documentation pages themselves, the sources of the examples they refer
+# to, and the interface definitions that cannot be read in an installation.
+#
+# What is installed is listed in share/yac/installed_data.am, which the
+# top-level Makefile.am includes, so that the two build systems cannot
+# disagree about it. That file is also where the rationale for each group
+# lives; only the mapping onto installation directories is here.
+#
+# Deliberately outside if(YAC_ENABLE_EXAMPLES): the installed sources are
+# read, not built, and have to be there even when the examples are not built.
+set(YAC_INSTALL_DATADIR "${CMAKE_INSTALL_DATADIR}/yac")
+set(YAC_DATA_MANIFEST "${CMAKE_CURRENT_SOURCE_DIR}/share/yac/installed_data.am")
+
+# Read one "name = a \ b \ c" list out of the manifest and turn it into a
+# list of absolute paths in ${_out}.
+#
+# file(READ) rather than file(STRINGS): the trailing backslashes that
+# continue a make variable would escape CMake's list separators and collapse
+# the lines into a single element. Joining the continuations first removes
+# them, after which each assignment is one line and the comments of that
+# file, which start in the first column, cannot be mistaken for entries.
+function(yac_read_data_manifest _var _out)
+  file(READ "${YAC_DATA_MANIFEST}" _content)
+  string(REGEX REPLACE "#[^\n]*" "" _content "${_content}")
+  string(REGEX REPLACE "\\\\[ \t]*\r?\n" " " _content "${_content}")
+  string(REGEX MATCH "(^|\n)${_var}[ \t]*=([^\n]*)" _assignment "\n${_content}")
+  if(NOT _assignment)
+    message(FATAL_ERROR
+            "${YAC_DATA_MANIFEST} defines no variable ${_var}")
+  endif()
+  string(REGEX MATCHALL "[^ \t]+" _entries "${CMAKE_MATCH_2}")
+  if(NOT _entries)
+    message(FATAL_ERROR "${YAC_DATA_MANIFEST}: ${_var} is empty")
+  endif()
+  set(_paths "")
+  foreach(_entry IN LISTS _entries)
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_entry}")
+      message(FATAL_ERROR
+              "${YAC_DATA_MANIFEST}: ${_var} lists a missing file: ${_entry}")
+    endif()
+    list(APPEND _paths "${CMAKE_CURRENT_SOURCE_DIR}/${_entry}")
+  endforeach()
+  set(${_out} "${_paths}" PARENT_SCOPE)
+endfunction()
+
+yac_read_data_manifest(installed_doc_pages YAC_DATA_DOC_FILES)
+
+install(FILES ${YAC_DATA_DOC_FILES}
+        DESTINATION "${YAC_INSTALL_DATADIR}/doc")
+
+# Stage the same tree in the build directory, so that a downstream project
+# that points find_package(YAC) at the build directory instead of an
+# installation still gets a usable YAC_DATA_DIR (see cmake/yac-config.cmake.in
+# and ci/downstream_test_project). The literal "share/yac" has to match the
+# fallback in yac-config.cmake.in and is independent of
+# CMAKE_INSTALL_DATADIR, which may be absolute.
+file(COPY ${YAC_DATA_DOC_FILES} DESTINATION "${CMAKE_BINARY_DIR}/share/yac/doc")
+
 # Install libraries
 install(
   TARGETS yac_core yac_pak yac_utils

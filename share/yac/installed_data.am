@@ -1,0 +1,59 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+# The manifest of $(datadir)/yac: everything YAC installs next to its
+# headers, so that it is available wherever YAC itself is.
+#
+# This file is the single source of truth for that set. The top-level
+# Makefile.am includes it, and the top-level CMakeLists.txt parses the same
+# variables out of it, so the two build systems cannot disagree about what is
+# installed. Paths are relative to the top of the source tree, which is where
+# both of them read it from.
+#
+# Add a file here and both build systems pick it up. The CMake side fails the
+# configure step on an entry that does not exist and on a variable it cannot
+# find, so a typo here is a configure error rather than a missing file in an
+# installation.
+#
+# What is installed is read, not built. None of it may be made conditional:
+# examples/ is dropped from SUBDIRS by --disable-examples, and the
+# distribution tarball is created from a tree with every feature disabled, so
+# anything behind a conditional would be missing from it.
+
+# Documentation pages whose content is needed where only the installation is
+# available. These are installed as the doxygen sources they are, rather than
+# converted: they carry \ref, \anchor, \image and \dot markup that Markdown
+# cannot express without losing the cross-references or restructuring the
+# pages.
+#
+# Not every page belongs here: doc/src/changelog.dox is release history,
+# doc/src/configuration.dox covers building YAC rather than using it,
+# doc/src/pythonbindings.dox is only meaningful with the Python bindings, and
+# the remaining pages are doxygen machinery (mainpage, components, the .idox
+# includes) or project meta (license, availability, style, ai_assistance).
+installed_doc_pages = \
+    doc/src/coupling_interface_design.dox \
+    doc/src/exchanger_config.dox \
+    doc/src/fractional_mask.dox \
+    doc/src/initialisation.dox \
+    doc/src/instance.dox \
+    doc/src/interp_methods.dox \
+    doc/src/interp_stack.dox \
+    doc/src/io_config.dox \
+    doc/src/known_issues.dox \
+    doc/src/masking.dox \
+    doc/src/mpi_handshake.dox \
+    doc/src/raw_exchange.dox \
+    doc/src/record_and_replay.dox \
+    doc/src/reference.dox \
+    doc/src/time_handling.dox \
+    doc/src/tracing.dox \
+    doc/src/usage.dox \
+    doc/src/weight_files.dox \
+    doc/src/yac_compute_weights.dox \
+    doc/src/yac_generate_weights.dox \
+    doc/src/yac_plot_coupling_config.dox \
+    doc/src/yac_plot_grids.dox \
+    doc/src/yac_plot_weights.dox \
+    doc/src/yaml_file.dox

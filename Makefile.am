@@ -75,6 +75,34 @@ EXTRA_DIST = \
     input/instance_test_1_9.yaml \
     input/test_def_datetime.yaml
 
+# Documentation that is installed next to the headers, so that it is
+# available wherever YAC itself is: the index of the installed documentation,
+# the documentation pages themselves, the sources of the examples they refer
+# to, and the interface definitions that cannot be read in an installation.
+#
+# What is installed is listed in share/yac/installed_data.am, which
+# CMakeLists.txt parses as well, so that the two build systems cannot
+# disagree about it. That file is also where the rationale for each group
+# lives; only the mapping onto installation directories is here.
+#
+# This has to stay here and has to stay unconditional:
+#  - examples/ is dropped from SUBDIRS by --disable-examples, so a rule in
+#    examples/Makefile.am would not run in an installation without them;
+#  - the distribution tarball is created from a tree with every feature
+#    disabled, so anything behind an if ENABLE_... would be missing from it.
+#
+# A _DATA primary strips the directory part of its entries, hence one
+# directory variable per installation directory. Do not use nobase_, which
+# would keep the source path (share/yac/, examples/...) in the installation.
+# Nothing else under doc/ is distributed, so the dist_ prefix is also what
+# puts the pages into the tarball.
+include $(top_srcdir)/share/yac/installed_data.am
+
+yacdatadir = $(datadir)/yac
+
+yacdatadocdir = $(yacdatadir)/doc
+dist_yacdatadoc_DATA = $(installed_doc_pages)
+
 # Fetch licenses for the automatically generated Autotools files:
 $(extra_dist_licenses):
 	@cmd="$(REUSE) download -o '$@' '`printf '%s\n' '$(@F)' | sed 's/\.[^.]*$$//'`' >/dev/null"; \
