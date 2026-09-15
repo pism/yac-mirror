@@ -323,6 +323,7 @@ function(yac_read_data_manifest _var _out)
   set(${_out} "${_paths}" PARENT_SCOPE)
 endfunction()
 
+yac_read_data_manifest(installed_data_files YAC_DATA_FILES)
 yac_read_data_manifest(installed_doc_pages YAC_DATA_DOC_FILES)
 yac_read_data_manifest(installed_example_dynamic_config
                        YAC_DATA_DYNAMIC_CONFIG_FILES)
@@ -331,6 +332,7 @@ yac_read_data_manifest(installed_example_toy_ml_coupling
 yac_read_data_manifest(installed_interface_files YAC_DATA_INTERFACE_FILES)
 yac_read_data_manifest(installed_input_files YAC_DATA_INPUT_FILES)
 
+install(FILES ${YAC_DATA_FILES} DESTINATION "${YAC_INSTALL_DATADIR}")
 install(FILES ${YAC_DATA_DOC_FILES}
         DESTINATION "${YAC_INSTALL_DATADIR}/doc")
 install(FILES ${YAC_DATA_DYNAMIC_CONFIG_FILES}
@@ -348,6 +350,7 @@ install(FILES ${YAC_DATA_INPUT_FILES}
 # and ci/downstream_test_project). The literal "share/yac" has to match the
 # fallback in yac-config.cmake.in and is independent of
 # CMAKE_INSTALL_DATADIR, which may be absolute.
+file(COPY ${YAC_DATA_FILES} DESTINATION "${CMAKE_BINARY_DIR}/share/yac")
 file(COPY ${YAC_DATA_DOC_FILES} DESTINATION "${CMAKE_BINARY_DIR}/share/yac/doc")
 file(COPY ${YAC_DATA_DYNAMIC_CONFIG_FILES}
      DESTINATION "${CMAKE_BINARY_DIR}/share/yac/examples/dynamic_config")

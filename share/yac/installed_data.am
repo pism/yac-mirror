@@ -21,6 +21,11 @@
 # distribution tarball is created from a tree with every feature disabled, so
 # anything behind a conditional would be missing from it.
 
+# The index of the installed documentation, for a reader who arrives in that
+# directory with nothing else.
+installed_data_files = \
+    share/yac/AGENTS.md
+
 # Documentation pages whose content is needed where only the installation is
 # available. These are installed as the doxygen sources they are, rather than
 # converted: they carry \ref, \anchor, \image and \dot markup that Markdown

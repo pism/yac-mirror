@@ -99,6 +99,7 @@ EXTRA_DIST = \
 include $(top_srcdir)/share/yac/installed_data.am
 
 yacdatadir = $(datadir)/yac
+dist_yacdata_DATA = $(installed_data_files)
 
 yacdatadocdir = $(yacdatadir)/doc
 dist_yacdatadoc_DATA = $(installed_doc_pages)
