@@ -71,6 +71,24 @@ installed_example_toy_ml_coupling = \
     examples/toy_ml_coupling/README.md \
     examples/toy_ml_coupling/coupler_mod.F90
 
+# The Fortran and Python interface definitions. The C interface is installed
+# as a header and is readable as such, but its Fortran counterpart is only
+# installed as a compiled .mod file and the Python one as an extension
+# module, so neither can be consulted in an installation. These are the
+# sources that define them, and they carry the doxygen comments and
+# docstrings of the respective routines.
+#
+# yac_module.F90 defines "module yac", which is what a component uses.
+# src/mci/yac_global.F90 is not installed: it holds internal helper modules
+# only.
+#
+# _yac.pyx is cythonized into "yac._yac", which the package's __init__.py
+# re-exports, hence the leading underscore in a file that defines the public
+# "yac" package.
+installed_interface_files = \
+    python/src/yac/_yac.pyx \
+    src/mci/yac_module.F90
+
 # The coupling configuration files of the examples. doc/src/yaml_file.dox is
 # the reference for these files; these are working examples of them.
 #

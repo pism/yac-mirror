@@ -328,6 +328,7 @@ yac_read_data_manifest(installed_example_dynamic_config
                        YAC_DATA_DYNAMIC_CONFIG_FILES)
 yac_read_data_manifest(installed_example_toy_ml_coupling
                        YAC_DATA_TOY_ML_COUPLING_FILES)
+yac_read_data_manifest(installed_interface_files YAC_DATA_INTERFACE_FILES)
 yac_read_data_manifest(installed_input_files YAC_DATA_INPUT_FILES)
 
 install(FILES ${YAC_DATA_DOC_FILES}
@@ -336,6 +337,8 @@ install(FILES ${YAC_DATA_DYNAMIC_CONFIG_FILES}
         DESTINATION "${YAC_INSTALL_DATADIR}/examples/dynamic_config")
 install(FILES ${YAC_DATA_TOY_ML_COUPLING_FILES}
         DESTINATION "${YAC_INSTALL_DATADIR}/examples/toy_ml_coupling")
+install(FILES ${YAC_DATA_INTERFACE_FILES}
+        DESTINATION "${YAC_INSTALL_DATADIR}/interface")
 install(FILES ${YAC_DATA_INPUT_FILES}
         DESTINATION "${YAC_INSTALL_DATADIR}/input")
 
@@ -350,6 +353,8 @@ file(COPY ${YAC_DATA_DYNAMIC_CONFIG_FILES}
      DESTINATION "${CMAKE_BINARY_DIR}/share/yac/examples/dynamic_config")
 file(COPY ${YAC_DATA_TOY_ML_COUPLING_FILES}
      DESTINATION "${CMAKE_BINARY_DIR}/share/yac/examples/toy_ml_coupling")
+file(COPY ${YAC_DATA_INTERFACE_FILES}
+     DESTINATION "${CMAKE_BINARY_DIR}/share/yac/interface")
 file(COPY ${YAC_DATA_INPUT_FILES}
      DESTINATION "${CMAKE_BINARY_DIR}/share/yac/input")
 

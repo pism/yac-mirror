@@ -109,6 +109,9 @@ dist_yacdatadynamicconfig_DATA = $(installed_example_dynamic_config)
 yacdatatoymlcouplingdir = $(yacdatadir)/examples/toy_ml_coupling
 dist_yacdatatoymlcoupling_DATA = $(installed_example_toy_ml_coupling)
 
+yacdatainterfacedir = $(yacdatadir)/interface
+dist_yacdatainterface_DATA = $(installed_interface_files)
+
 yacdatainputdir = $(yacdatadir)/input
 dist_yacdatainput_DATA = $(installed_input_files)
 
