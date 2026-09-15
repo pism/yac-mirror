@@ -396,6 +396,7 @@ configure_package_config_file(
   ${CMAKE_SOURCE_DIR}/cmake/yac-config.cmake.in
   ${CMAKE_BINARY_DIR}/yac-config.cmake
   INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/yac
+  PATH_VARS YAC_INSTALL_DATADIR
 )
 
 write_basic_package_version_file(

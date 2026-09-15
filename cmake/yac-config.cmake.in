@@ -13,6 +13,29 @@ include(CMakeFindDependencyMacro)
 
 set(YAC_VERSION "@PROJECT_VERSION@")
 
+# Directory holding YAC's installed documentation: the index (AGENTS.md),
+# additional detailed documentation on various topics and source code the
+# documentation refers to.
+# Normally <prefix>/${CMAKE_INSTALL_DATADIR}/yac.
+#
+# Deliberately not set_and_check(): this same file also serves a downstream
+# project that points find_package(YAC) at YAC's build directory rather than
+# at an installation (see ci/downstream_test_project). PACKAGE_PREFIX_DIR
+# then resolves above the build directory, where no installed data directory
+# exists, and set_and_check() would abort. The second branch picks up the
+# copy staged in the build directory by YAC's own CMakeLists.txt. Both
+# branches are relative to CMAKE_CURRENT_LIST_DIR, so no build path is baked
+# into the installed file.
+set(YAC_DATA_DIR "@PACKAGE_YAC_INSTALL_DATADIR@")
+if(NOT IS_DIRECTORY "${YAC_DATA_DIR}")
+  get_filename_component(
+    YAC_DATA_DIR "${CMAKE_CURRENT_LIST_DIR}/share/yac" ABSOLUTE
+  )
+endif()
+if(NOT IS_DIRECTORY "${YAC_DATA_DIR}")
+  set(YAC_DATA_DIR "")
+endif()
+
 # Find required dependencies
 enable_language(C) # needed to find MPI::MPI_C
 find_dependency(MPI REQUIRED)
