@@ -1,0 +1,185 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page masking Masking
+
+   \tableofcontents
+
+Masking tells YAC which points may take part in a coupling and to what
+extent. YAC knows three kinds of mask. They differ in what they apply to,
+in when they take effect, and in whether they are boolean or fractional.
+They are not interchangeable, and they combine.
+
+| mask                                | applies to                                        | values          | defined by                                                                        | takes effect       |
+| ----------------------------------- | ------------------------------------------------- | --------------- | --------------------------------------------------------------------------------- | ------------------ |
+| \ref masking_core "core mask"       | all fields on one grid at one location            | boolean, static | \ref routine_ref_set_core_mask "set_core_mask"                                    | grid definition    |
+| \ref masking_field "field mask"     | one point set of one field, optionally per couple | boolean, static | \ref routine_ref_def_mask "def_mask", \ref routine_ref_def_field "def_field_mask" | weight computation |
+| \ref masking_frac "fractional mask" | the source values of one field in one exchange    | 0 to 1, dynamic | \ref routine_ref_enable_frac_mask "enable_field_frac_mask" plus values per `put`  | every exchange     |
+
+All three leave the shape of the exchanged arrays untouched. An array passed
+to a `put` or `get` always covers every point of the point set, masked points
+included: their values are ignored on the source side, and on the target side
+they are left as the caller passed them.
+
+\section masking_core The Core Mask
+
+The core mask marks the points of a grid that YAC is to ignore completely.
+It is set per location — cells, vertices or edges — for a grid, in the local
+order of the respective points, and applies to every field defined on that
+grid.
+
+A core-masked point is not part of the grid YAC builds from the definition.
+It is therefore neither a source nor a target of any interpolation, it is not
+found by any search, and it is neither read nor written by a `put` or `get`.
+
+Use the core mask for points that must not enter the coupling at all:
+
+- cells the construction of the grid degenerates, which YAC's algorithms
+  cannot process,
+- points that can never hold a valid value, such as the land points of an
+  ocean component,
+- halo and dummy points that hold no valid data.
+
+Halo points are a possible rather than a necessary use. Where
+\ref phase_def_decomp_global_index_desc "global indices" are consistent
+across processes, a point held by several processes is recognised as one
+point, so duplicates are not by themselves a problem.
+
+The core masks of the different locations have to be consistent: a valid edge
+may not be connected to a masked vertex, and a valid cell not to a masked
+edge. YAC checks this and aborts on a violation. Where only a core mask for
+vertices is provided, the masks for edges and cells are derived from it.
+
+The core mask is a property of the grid. Unlike a field mask it cannot be
+overridden for an individual field or couple.
+
+For the calls in C, Fortran and Python see
+\ref phase_def_decomp_core_mask_desc "the interface guide".
+
+\section masking_field The Field Mask
+
+A field mask excludes points from one field, while the grid and its other
+fields remain unaffected. It is defined for a grid and a location and is
+attached to a field per point set.
+
+There are three ways to attach one:
+
+- define the mask with \ref routine_ref_def_mask "def_mask" and pass its id
+  to \ref routine_ref_def_field "def_field_mask", one mask per point set of
+  the field (see \ref phase_def_field_mask_desc "the interface guide"),
+- set a default mask on a point set with
+  \ref routine_ref_set_mask "set_mask", which
+  \ref routine_ref_def_field "def_field" then picks up
+  (see \ref phase_def_mask_set_desc "the interface guide"),
+- name the mask with \ref routine_ref_def_mask "def_mask_named" and select
+  it per couple, either through the
+  \ref yaml_src_mask_name "configuration file" or through
+  \ref phase_def_couple "the couple definition".
+
+The effect depends on the side:
+
+- a masked __source__ point contributes to no interpolation stencil,
+- a masked __target__ point is not interpolated, and YAC assigns no value to
+  it. The corresponding entry of the buffer passed to `get` keeps the value
+  it had, which is why receive buffers have to be initialised before the
+  first exchange.
+
+Use a field mask wherever validity differs between fields that share a grid:
+river runoff offered on coastal cells only while every other field of the
+same component and grid stays global, or the halo points of a source field
+that are to be excluded from the stencils of the partner.
+
+\subsection masking_field_named Named Masks
+
+A mask defined with \ref routine_ref_def_mask "def_mask_named" can be looked
+up from anywhere by \ref routine_ref_get_mask_id "get_mask_id", from the grid
+id, the location and the name. The lookup does not require the mask to exist
+yet: it returns a preliminary id, and the later definition under that name
+resolves to the same id. All preliminary masks have to be defined before the
+definition phase ends, otherwise YAC raises an error. Parts of a coupling
+layer that need the same mask therefore share one definition instead of each
+building its own (see \ref phase_def_name_getters "the interface guide").
+
+Names are also what the configuration file refers to. A mask selected there
+for a couple, through \ref yaml_src_mask_name "src_mask_name" or
+\ref yaml_tgt_mask_name "tgt_mask_name", __replaces__ the mask attached to
+the field at its definition, for that couple only. The same field can hence
+be exchanged with different source or target regions in different couples,
+without a change to the component's code.
+
+\section masking_frac The Fractional Mask
+
+The two masks above are boolean and fixed when the interpolation weights are
+computed. A mask that changes during the run — a coastline following a
+rising sea level, a varying sea ice cover — would require a recomputation of
+the weights at every change, which is too expensive to be viable.
+
+The fractional mask avoids that. It is enabled per field with
+\ref routine_ref_enable_frac_mask "enable_field_frac_mask", after the field
+has been defined, and fixes a fallback value at the same time. Every `put` or
+`exchange` in which that field is a source then carries a fraction between
+0 and 1 for each source point alongside the data
+(see \ref phase_enable_frac_mask "the interface guide").
+
+The fractions do not change the weights, they rescale their effect for the
+one exchange they are passed with, so that a partially covered source point
+contributes proportionally and the target value is not scaled down as a
+whole. A target point whose source points are all fully masked out receives
+the fallback value instead.
+
+The fractional mask applies to the source side only, and it applies to what
+the static masks leave: the fraction of a point already excluded by the core
+or field mask has no effect.
+
+\ref frac_mask_desc describes the computation, its combination with a
+\ref yaml_time_reduction "time reduction", and a worked example.
+
+\section masking_3d 3D Masks
+
+Both static masks are two-dimensional. A field mask is defined per point set
+and therefore applies to every entry of the
+\ref phase_def_field_desc "collection", which is the dimension a component
+usually maps its vertical levels onto. Topography, however, makes the valid
+points of an ocean field differ from level to level. YAC does not support 3D
+masks. There are two ways around that.
+
+__Define one field per level.__ Each field gets the mask of its level, so
+every level is interpolated from exactly the source points that are valid on
+it, fallbacks of the \ref interp_stack "interpolation stack" included. The
+price is the bookkeeping: one field id, one `put` or `get` and one entry in
+the \ref yaml_file "configuration file" per level.
+
+__Use a fractional mask.__ The fractional mask has the same shape as the data
+it accompanies, collection dimension included, so it can carry a different
+mask for every level of one field. Fractions of 0 and 1 express a boolean
+per-level mask.
+
+The result is not identical to one field per level. The weights are computed
+once, from the static two-dimensional mask, and the fractions only rescale
+them: a target point keeps the stencil of the horizontal mask at every level,
+and where all of its source points are masked at a level it receives the
+fallback value rather than the result of a fallback method of the
+interpolation stack. For many applications that difference is acceptable.
+
+The restrictions of the fractional mask apply: it works only where the field
+is a source, and the mask has to be passed with every `put`.
+
+\section masking_combination Combining Masks
+
+The core mask and the field mask combine by conjunction. A point takes part
+in a field only where it is unmasked in both, and the core mask cannot be
+relaxed by a field mask.
+
+Which one to use follows from what is being expressed:
+
+| the point ...                                         | mask            |
+| ----------------------------------------------------- | --------------- |
+| may never take part in anything on this grid          | core mask       |
+| is invalid for one field, while the grid is fine      | field mask      |
+| is invalid in some couples and valid in others        | named field masks, selected per couple |
+| changes its validity or coverage during the run       | fractional mask |
+| differs between the vertical levels of one field      | see \ref masking_3d |
+
+ */

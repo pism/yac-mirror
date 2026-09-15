@@ -348,16 +348,20 @@ respective components are being ignored.
     Contains a list of \ref interp_methods, which yield the
     \ref interp_stack
 
-  - **src_mask_name**
+  - **src_mask_name** \anchor yaml_src_mask_name
 
-    Name of source mask (see \ref phase_def_mask_named_desc "Named masks")
+    Name of source mask (see \ref phase_def_mask_named_desc "Named masks";
+    it replaces the mask attached to the field at its definition, see
+    \ref masking)
 
     If the source data consists of multiple source fields, use the key
     \b src_mask_names and provide an array of mask names.
 
-  - **tgt_mask_name**
+  - **tgt_mask_name** \anchor yaml_tgt_mask_name
 
-    Name of target mask (see \ref phase_def_mask_named_desc "Named masks")
+    Name of target mask (see \ref phase_def_mask_named_desc "Named masks";
+    it replaces the mask attached to the field at its definition, see
+    \ref masking)
 
   - **yaxt_exchanger_name** \anchor yaml_yaxt_exchanger_name
 

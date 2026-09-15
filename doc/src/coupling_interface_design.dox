@@ -1,0 +1,650 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page coupling_interface_design Coupling Interface Design
+
+   \tableofcontents
+
+# Introduction
+
+A good design of the coupling infrastructure in a component (e.g., an Earth
+system model) ensures that the model remains modular, maintainable, and
+adaptable to different coupling scenarios. This document describes design
+principles and guidelines for achieving that goal.
+
+The document is split into two parts: the structure to build, and the rules
+and the reasoning behind it. The first says what a coupling layer consists
+of, the second what it must and must not do, and why.
+
+# Structure
+
+## Modules
+
+The split of the coupling infrastructure into the three following parts has
+proven beneficial:
+
+1. Basic coupling module
+  - Contains the core coupling logic and definitions (e.g., component, grid,
+    and partitions) shared across all partners.
+2. Partner-specific coupling module
+  - One module for each coupling partner containing the field definitions and
+    exchange routines specific to that partner.
+  - Easier to maintain than a single module containing all partners.
+  - Facilitates adding new partners without modifying existing code.
+3. Coupler module
+  - Provides access to coupling functionality for the component through
+    wrappers around coupler routines.
+  - Encapsulates the details of the coupling library, shielding the rest of
+    the model from direct dependencies on it.
+  - Can be an abstract class supporting multiple couplers, or a compile time
+    dependent coupler specific implementation.
+
+## Interfaces
+
+The interface of the model with the coupling infrastructure is implemented via
+four interfaces:
+
+1. Init
+  - Tasks:
+    - Initialisation of MPI (Optional).
+    - Splitting of MPI_COMM_WORLD (into component, coupler communicators, and
+      potential additional library communicators) (Optional).
+    - Initialisation of coupling library.
+    - Definition of component.
+  - Call directly after or instead of MPI initialisation and/or splitting of
+    `MPI_COMM_WORLD`.
+  - see [Initialising YAC](@ref init_yac_detail) and
+    [MPI handshake](@ref mpi_handshake_detail)
+  - Is part of _Basic coupling module_.
+2. Setup
+  - Tasks:
+    - Definition of grid and decomposition information.
+    - Optional definition of core masks and field masks shared by fields of
+      different partners.
+    - Depending on model configuration calling of partner-specific setup
+      routines.
+  - Call after model has read its configuration and before entering the main
+    simulation loop.
+  - Is part of _Basic coupling module_.
+  - __2.1 Partner-specific setup__
+    - Tasks:
+      - Definition of partner-specific fields.
+      - Optional allocation of buffers.
+    - Called by _Setup_ and not directly by model code.
+    - Is part of _Partner-specific coupling module_.
+3. Exchange
+  - Tasks:
+    - Preparation of field data for exchange.
+    - Exchange of field data with coupling partners.
+    - Post-processing of received field data.
+  - Call during the main simulation loop whenever data needs to be exchanged.
+  - Is part of _Partner-specific coupling module_.
+  - Usually contains all puts and gets, in that order to avoid deadlocks, for
+    a specific partner.
+  - Can be split into multiple routines containing disjoint sets of puts and
+    gets, which are called at different stages during the main simulation
+    loop.
+4. Finalise
+  - Tasks:
+    - Finalisation of coupling library.
+    - Cleanup of any resources allocated by the coupling layer.
+  - Call at the end of the simulation, after the main simulation loop.
+  - Is part of _Basic coupling module_.
+  - __4.1 Partner-specific finalisation__
+    - Tasks:
+      - Finalisation of partner-specific coupling resources.
+    - Called by _Finalise_ and not directly by model code.
+    - Is part of _Partner-specific coupling module_.
+
+# Rules and rationale
+
+## Scope
+
+This part carries the rules behind the structure above: what the coupling
+layer may assume, what it must not, and why. It addresses whoever writes,
+reviews or refactors that code, human or tool.
+
+It is __not__ an interface reference. It names routines to make the rules
+concrete; the authoritative description of every routine, of the coupling
+configuration file and of the interpolation methods is the YAC documentation
+at <https://dkrz-sw.gitlab-pages.dkrz.de/yac/>, and the signatures are in the
+installed header `yac.h`.
+
+The rules are ordered from the most structural to the most detailed. The
+checklist at the end restates them as assertions to review code against.
+
+## The coupling layer: one place for every YAC call
+
+__No YAC symbol appears outside the coupling layer.__ The `yac_` routines and
+YAC's ids, constants and types are confined to code written for that purpose,
+and the model is built without ever naming them.
+
+The rule bounds YAC's vocabulary, not the model's knowledge. Whether a
+component is coupled, and to what, may change what it computes, and one
+supporting more than one coupler has to know which is in use. Express that in
+the model's own terms, as a flag the coupling layer sets or an interface with
+one implementation per coupler: `IF (sst_is_coupled)` in the time loop is
+fine, `IF (info == YAC_ACTION_COUPLING)` is not.
+
+Three consequences follow:
+
+- The model becomes readable without knowing YAC. A time loop that calls
+  `exchange_with_ocean(state, received)` says what happens; a time loop with
+  eleven `yac_fput` calls interleaved with physics does not.
+- YAC becomes a swappable dependency rather than a structural commitment.
+- The coupling behaviour becomes reviewable in one place, which is where
+  every rule in this guide is checked.
+
+_Modules_ above lists the three roles that place is split into, and the
+partner-specific one is the reason for the other two: adding a partner, or
+following a change in one, then touches a single file that speaks in fields
+and conversions and neither in MPI, nor in the definition phase, nor in the
+coupling library's vocabulary. That work is usually done by domain scientists
+rather than infrastructure developers.
+
+Each role owns the ids of what it defines: component, grid and point ids in
+the basic module, a partner's field ids in the module that defined them. A
+component with a single partner may collapse the three into one, as
+`examples/toy_ml_coupling/coupler_mod.F90` does; the boundary around the
+layer may not be collapsed. Its state lives in one derived type:
+
+```fortran
+TYPE, PUBLIC :: coupler_t
+  CHARACTER(LEN=:), ALLOCATABLE :: comp_name
+  INTEGER :: comp_id = -1
+  INTEGER :: grid_id = -1
+  INTEGER :: point_id = -1
+  INTEGER :: temp_field_id = -1
+  INTEGER :: heat_flux_field_id = -1
+  INTEGER :: comp_comm = MPI_COMM_NULL
+  LOGICAL :: is_root = .FALSE.
+  LOGICAL :: heat_flux_coupled = .FALSE.
+END TYPE coupler_t
+```
+
+Every id YAC hands out is stored here and __never leaves the layer__. The
+model never sees a `field_id`, so it cannot use one, so it cannot grow a
+dependency on the order in which fields were defined.
+
+## The narrow interface the model sees
+
+_Interfaces_ above lists the four entry points and the tasks of each. What
+follows constrains how they are built.
+
+__The split between initialisation and setup is forced.__ YAC has to be
+initialised before the model has built its grid, and the grid has to exist
+before it can be described to YAC. Merging the two makes the model either
+build its grid too early or initialise YAC too late.
+
+__The definition phase is ended once for the layer__, after every
+partner-specific setup has defined its fields, and never once per partner.
+
+A partner-specific initialisation is not always one routine either. Three
+synchronisation points divide what it can do:
+
+- __before `yac_csync_def`__: the definitions that depend on nothing else,
+  which is everything another component may want to query. Whatever is
+  defined after this point is invisible to a component querying at its own
+  synchronisation.
+- __after `yac_csync_def`__: the definitions derived from what others
+  declared, such as a field sized from a partner's collection size. The
+  queries report what each other component defined before reaching its own
+  synchronisation, or the end of the definition phase if it never
+  synchronised.
+- __after `yac_cenddef`__: everything attached to a field id, the role above
+  all. The consistency checks of
+  _What belongs in the configuration file_ belong here.
+
+A component that needs none of this keeps one routine; the split follows from
+the synchronisation points, not from taste.
+
+__The exchange routine speaks the model's language, not YAC's.__ It takes and
+returns plain model arrays plus a logical saying whether anything was
+received:
+
+```fortran
+SUBROUTINE exchange_ml_predictor( &
+    coupler, temperature, heat_flux, heat_flux_received)
+  TYPE(coupler_t), INTENT(INOUT) :: coupler
+  REAL(c_double), INTENT(IN)     :: temperature(:,:)
+  REAL(c_double), INTENT(OUT)    :: heat_flux(:,:)
+  LOGICAL, INTENT(OUT)           :: heat_flux_received
+```
+
+It takes no field id and returns no `info` code. An `info` code handed to the
+model obliges the caller to know YAC's action semantics, which is what the
+layer exists to encapsulate. Translate it inside the layer, see _Actions are
+the control flow_, and hand out a model-level answer.
+
+## Initialisation: Who splits MPI_COMM_WORLD
+
+The simple case is YAC as the only library with a claim on the process
+layout: `coupler_init` calls `yac_finit`, which splits `MPI_COMM_WORLD`
+itself, and `yac_fget_comp_comm` returns the component communicator. A
+component with no MPI of its own may also leave `MPI_Init`
+and `MPI_Finalize` to YAC, which `yac_finit` and `yac_ffinalize` perform when
+nobody else has.
+
+A second library needing a communicator of its own, an IO server or a second
+coupler for instance, breaks the assumption. Each derives its communicator
+from `MPI_COMM_WORLD`, and independent splitting algorithms cannot agree on
+an order: the result is a deadlock, not an inconvenience.
+
+__Where more than one library needs a communicator, none of them may split
+`MPI_COMM_WORLD`. The run splits it once, before any library is initialised,
+and hands each library its communicator.__ The
+[MPI handshake](@ref mpi_handshake_detail) is what YAC provides for that:
+directly after `MPI_Init` every process calls it with the group names it wants
+to belong to and receives one communicator per name from a single collective
+operation. Processes that gave the same name share a communicator, and each
+process may pass a different set of names in any order.
+
+__A component that splits nothing is a participant all the same.__
+`yac_finit` performs the handshake itself, with YAC's group name and no
+other, so it interoperates with the components of the same run that call the
+handshake explicitly for their own libraries. The reverse holds as a
+constraint: once any process reaches YAC through `yac_finit`, every
+communicator handed to `yac_finit_comm` has to come from the handshake under
+that same group name, which `yac_fget_mpi_handshake_group_name` returns.
+A communicator obtained any other way deadlocks against it.
+
+```fortran
+CALL MPI_Init(ierror)
+
+group_names(1) = "atmosphere"                        ! the component itself
+group_names(2) = yac_fget_mpi_handshake_group_name() ! the coupler
+group_names(3) = "io"                                ! the IO server
+CALL yac_fmpi_handshake(MPI_COMM_WORLD, group_names, group_comms)
+
+CALL coupler_init(coupler, "atmosphere", group_comms(2))  ! yac_finit_comm
+CALL io_server_init(group_comms(3))
+```
+
+Three constraints follow, binding on everyone in the run:
+
+- __A library that needs a communicator publishes the group name it expects,
+  and accepts a ready-made communicator.__ YAC does both:
+  `yac_fget_mpi_handshake_group_name` returns the name, so it is not
+  hard-coded in the model either, and `yac_finit_comm` takes the
+  communicator. A library that insists on splitting `MPI_COMM_WORLD` itself
+  cannot take part.
+- __Every process of the run takes part__, including those using none of the
+  libraries. The handshake is collective over `MPI_COMM_WORLD`, not over one
+  executable.
+- __Taking part does not require YAC__, only a compatible implementation of
+  the algorithm: YAC's (`yac_cmpi_handshake`, `yac_fmpi_handshake`), another
+  library's, or a copy of the reference implementation at
+  <https://gitlab.dkrz.de/dkrz-sw/mpi-handshake>. The algorithm is specified
+  independently of YAC for that reason, in
+  [MPI handshake algorithm](@ref mpi_handshake_detail);
+  [Initialising YAC](@ref init_yac_detail) relates it to the initialisation
+  routines, including the dummy initialisation for processes that stay out of
+  the coupling. Both are installed next to this page, as
+  `mpi_handshake.dox` and `initialisation.dox`.
+
+For the coupling layer the consequence is one optional argument: given a
+communicator, `coupler_init` calls `yac_finit_comm`; without one, `yac_finit`.
+A module that offers both can be embedded in a run whose process layout it
+does not control. A module that reaches for `MPI_COMM_WORLD` on its own
+cannot.
+
+## What belongs in the configuration file and what belongs in code
+
+- __Code declares capability.__ Which grids this component has, which points
+  a field lives on, which fields it can offer or accept, and the time step of
+  each field. These are properties of the component itself.
+- __The coupling configuration file declares the coupled system.__ Which
+  couples exist, the coupling period, the lag on each side, the interpolation
+  stack, the time reduction, masks, scale factors. These belong to the
+  experiment as a whole, and no single component owns them.
+
+__The test is the rebuild.__ Switching to a partner the component already
+supports must not require editing and recompiling it. A runtime option of the
+component's own configuration that selects its partners passes; a source edit
+does not.
+
+__Capability includes handling that differs per supported partner.__ Partners
+standing for the same principal component need not agree on the units of a
+field, on whether a quantity arrives directly or has to be derived from
+several others, or on which fields they offer at all. Code for those
+differences declares what the component can be coupled to, under three
+constraints:
+
+- __Use the configuration file wherever it expresses the difference.__ The
+  couple's `scale_factor` and `scale_summand` apply a factor and an offset,
+  which covers most unit conventions. Code is for what the file cannot
+  express.
+- __Select the variant at run time__, from the field roles, which names no
+  partner anywhere, or from the component's own configuration, which
+  separates partners the roles cannot. Both are legitimate; a rebuild is not.
+- __Keep a variant declarative.__ It states which fields the component offers
+  and accepts and under which conventions, never how the partner is built or
+  run, see _Make no assumption about the partner_.
+
+__A component may require a field, and the configuration file guarantees it
+nothing.__ YAC does not enforce the requirement either: a field in no couple
+has the role `YAC_EXCHANGE_TYPE_NONE`, and a put or get on it does nothing
+and reports `YAC_ACTION_NONE`. An optional field needs exactly that; a
+required one becomes a run on whatever the receive buffer held, which is why
+a buffer the component reads is initialised before the first exchange.
+
+__So the layer queries the role and reacts to it.__ A required field in no
+couple is a configuration error, reported as one and naming what was
+expected. An optional one selects the uncoupled path, which is what lets one
+executable run a two-way and a one-way experiment on the configuration file
+alone. `yac_cget_start_datetime` and `yac_cget_end_datetime` check the
+configured run period the same way.
+
+__When a query answers depends on how the field is addressed.__ Queries
+taking a field id, `yac_cget_role_from_field_id` among them, answer only
+after `yac_cenddef`. Queries taking a name triple, `yac_cget_field_role` and
+`yac_cget_field_collection_size` among them, answer from what is known
+locally, which the synchronisation of definitions extends to every other
+component's definitions: after `yac_csync_def` they report the coupled system
+rather than the local view. `yac_csync_def` does not end the definition
+phase, so a component can size a field from a partner's collection size, or
+discover which fields exist, and then define its own;
+`examples/dynamic_config/output_component.py` does exactly that.
+
+__A component does not repair the configuration it was given.__
+`yac_cdef_couple` has one legitimate purpose: a component that discovers what
+to couple because it cannot know in advance, such as a generic diagnostic or
+output component. `output_component.py` is that case, and names no field and
+no partner anywhere. Defining a couple because the component knows which
+partner should have provided a field, or because it was quicker than writing
+a configuration file, puts the experiment's design back into the executable.
+
+## Make no assumption about the partner
+
+__A partner's technical properties are invisible, and must stay that way:__
+its grid type and resolution, its programming language, its process count,
+its domain decomposition. YAC interpolates between the grids and
+redistributes between the decompositions, and a component that reasons about
+either repeats that work on assumptions it cannot check. Scientific
+conventions are not covered by this rule; _What belongs in the configuration
+file_ governs those.
+
+__The only handle on a counterpart is its name triple: component name, grid
+name, field name.__ In `examples/dynamic_config` four components in three
+languages exchange fields on global grids of different resolution, each
+naming its partners by that triple alone.
+
+This rules out:
+
+- taking the horizontal extent of a buffer from anything but the component's
+  __own__ point count; the collection size is a property of the field and may
+  come from the partner's definition
+- assuming a partner is written in the same language, or is a model rather
+  than a diagnostic tool
+- any code path that depends on how the partner is built, decomposed or run
+
+## Decomposition and masks
+
+The coupling layer owns the translation from the model's decomposition to
+YAC's view of it. The model passes its own arrays, unchanged, in its own
+layout.
+
+__Global indices make a point identifiable across processes.__
+`yac_fset_global_index` provides them per location, in the local order of the
+cells, vertices or edges. Where they are consistent across processes, a point
+held by more than one process is recognised as one point, so a halo is not by
+itself a problem to be solved.
+
+Three masks decide what a point takes part in, and they are not
+interchangeable. \ref masking describes them in full; what matters for the
+design of the layer is which one a given piece of knowledge belongs in:
+
+- __The core mask excludes a point from everything on that grid.__
+  `yac_fset_core_mask` marks it per location, and a masked point is neither
+  read nor written by any put or get. It is what the cells a grid's
+  construction degenerates need, since YAC's algorithms cannot process them,
+  and what points that can never hold a valid value need, such as the land
+  points of an ocean component. Halo points may be excluded here as well,
+  though consistent global indices already make them harmless.
+- __A field mask excludes a point from one field.__ `yac_fdef_mask` defines
+  one and `yac_fdef_field_mask` attaches one to a field, per point set, so
+  fields sharing a grid need not share validity: river runoff offered on
+  coastal cells only, while every other field of the same component on the
+  same grid stays global. A source field's halo points may be masked here
+  too.
+- __The fractional mask is dynamic, and belongs to the exchange rather than
+  to the definition.__ `yac_fenable_field_frac_mask` turns it on for a field
+  and fixes a fallback value; every put of that field then carries a fraction
+  between 0 and 1 per source point alongside the data. The other two masks
+  are boolean and fixed when the weights are computed, so a coverage that
+  changes during the run — a sea level, a sea ice cover — is expressible only
+  here (see \ref masking_frac). The model therefore has to produce that
+  fraction at every exchange, which makes it part of the layer's interface to
+  the model rather than of its setup.
+
+__A mask belongs to the grid, not to a partner.__ Partner-specific modules
+that need the same one share it rather than each defining its own:
+`yac_fdef_mask_named` names it, `yac_fget_mask_id(grid_id, location, name)`
+returns the id under that name from anywhere, and a later definition of the
+name resolves to the same id, provided it happens before the definition phase
+ends.
+
+`yac_fdef_points` defines the location a field lives on. Cell centres and
+cell corners are different point sets; defining a field on the wrong one
+produces a run that works and results that are wrong.
+
+Grid, global indices and core mask belong to the basic module, which defines
+them once. A field mask belongs to the partner-specific module that defines
+the field it applies to, or to the basic module where more than one of them
+uses it.
+
+## Field shape: collection size and array layout
+
+`yac_cdef_field` takes a collection size, and the array passed to a put or
+get has to match it: in Fortran `(nbr_hor_points, collection_size)` for
+either, in C the corresponding nesting of pointers. A field defined on more
+than one point set, which is rare, is put from
+`(nbr_hor_points, nbr_pointsets, collection_size)` instead.
+
+The coupling layer exists to hide this, and the partner-specific module is
+where it is hidden: it owns the buffers, and with them every reshape,
+transposition and conversion between the array the model has and the one YAC
+is given. A model that has to prepare an array before calling an exchange
+routine is doing the layer's work.
+
+## Two independent time scales
+
+Two intervals belong to different objects and are easily confused:
+
+- __The field time step__ is a property of the field, given to
+  `yac_cdef_field`. It says how often the component calls a put or get for
+  that field.
+- __The coupling period__ is a property of the couple, given in the coupling
+  configuration file. It says how often data actually crosses between the
+  two components.
+
+They are independent: a field time step finer than the coupling period is
+normal, and is what the time reduction of the couple is for.
+
+__A model with its own calendar does not take its loop bound from the
+coupling period.__ It runs its time loop on its own calendar and run length
+and calls the coupling layer from that loop, rather than being steered by it;
+the coupling period is not an input to it, and start and end date are
+properties of the instance rather than of any field.
+
+A component whose schedule is the coupled system's is the other case, and
+there querying the configuration is correct rather than a violation:
+`yac_cget_start_datetime` and `yac_cget_end_datetime` report the configured
+period, `yac_cget_field_timestep` the time step of a field a partner defined,
+and a component that defines its own couples sets their coupling period from
+what it found. `examples/dynamic_config/output_component.py` takes the source
+field's time step as its own and as the period of the couple it defines. On
+ending such a loop, see _Actions are the control flow_.
+
+## Actions are the control flow
+
+Every put and get reports through its `info` argument what it did. It is
+__not an error code__ but the answer to "what just happened", and within the
+layer it is control flow. Which action is reported under which conditions,
+and in which order they take precedence, is
+[Time Handling](@ref time_handling), installed here as `time_handling.dox`.
+
+__The time loop runs on the component's own clock.__ A component that has one
+ends its loop on it, and the coupling layer neither supplies nor overrides
+its start date, end date or time step. In particular `YAC_ACTION_NONE` ends
+nothing: it is the normal report of a field whose coupling period is coarser
+than its time step.
+
+__A component without a clock of its own derives the end of its loop from
+YAC.__ Three ways, which differ in what they need to hold:
+
+- __The field datetime against the end of the run.__
+  `yac_cget_field_datetime` gives the model time the next exchange of that
+  field belongs to, `yac_cget_end_datetime` the end of the configured run.
+- __Before the exchange `yac_fget_action`.__ `YAC_ACTION_OUT_OF_BOUND` is
+  reported once the field clock has passed the end date, whatever the
+  coupling times of the couple are, so this answer always arrives.
+  `ml_predictor_has_data` in `coupler_mod.F90` is that loop condition.
+- __The action the exchange itself reports.__ `YAC_ACTION_PUT_FOR_RESTART`
+  and `YAC_ACTION_GET_FOR_RESTART` mark the last exchange of the run, which
+  is why `output_component.py` ends on `GET_FOR_RESTART`. They are reported
+  only where the end date of the run is a coupling time of that couple, so a
+  loop that waits for nothing else can wait forever.
+
+The action stays inside the layer, which hands the model what it can act on:
+received, sent, or nothing. `yac_cget_field_datetime` labels the __next__
+exchange of a field, so a layer that dates its data reads it before the
+exchange, not after. `yac_cupdate` advances a field's clock without
+exchanging and may replace a put or get only where the action would have been
+`YAC_ACTION_NONE` or `YAC_ACTION_OUT_OF_BOUND`.
+
+## Lag is a convention, not a discovery
+
+__Lag is usually agreed between partners and written in the configuration file,
+never guessed.__ It is an integer number of time steps, given for the source and
+for the target side of a couple, and it shifts the start datetime of the
+field on that side, which also changes how many valid exchanges the run
+contains. [Time Handling](@ref time_handling) discusses that in detail,
+negative lag for spin-up cases included.
+
+A component that computes first and exchanges at the end of its time step
+provides, at that exchange, data belonging to the __beginning of the next__
+step, and the lag is how the coupled system is told. For that pattern it is
+one step on both sides, which makes the simulated period one step longer than
+the loop. A component that discovers its fields cannot tell when the models
+exchange, and follows the convention of the coupled system it joins.
+
+## Error handling: fail fast, never on a warning
+
+YAC fails fast, and a coupling layer extends that policy rather than diluting
+it. The out-of-bound action is the exception: a put or get whose clock has
+passed the end date of the run exchanges nothing, warns on stdout and stderr,
+and returns, which in the output of a coupled run is easily missed and is the
+only thing distinguishing the run from a correct one.
+
+So __assert, in the coupling layer, that no reported action is
+`YAC_ACTION_OUT_OF_BOUND`__, which turns that warning into an error at the
+call that caused it. The pitfalls section of
+[Time Handling](@ref time_handling) has the rest of the case.
+
+Two further rules:
+
+- Routines that can fail without it being fatal return a documented sentinel
+  rather than raising. Check them. `yac_cget_field_timestep` returning a null
+  pointer is not a value to pass on.
+- A model with its own abort path can install it with
+  `yac_set_abort_handler`. Such a handler __must__ call `MPI_Abort`;
+  returning from it, or exiting only the local process, hangs the rest of the
+  coupled system instead of stopping it.
+
+## Metadata: make the component self-describing
+
+`yac_cdef_component_metadata`, and the corresponding routines for grids and
+fields, attach a free-form string that the synchronisation of definitions
+distributes to every process in the coupled system. Units, standard names and
+provenance travel with the definition, which is what lets a generic consumer
+work without a shared header. One process defining it is enough; if several
+do, they must agree.
+
+`yac_cget_field_metadata(comp_name, grid_name, field_name)` and its
+counterparts read it back, addressed by that name triple, and like every
+name-addressed query they report another component's definitions only once
+those have been distributed, by `yac_csync_def`, `yac_csync_def_comps` or
+`yac_cenddef`. The query routines
+report what a counterpart defined, names, roles, time steps and collection
+sizes; metadata carries the conventions they do not express, such as the
+units of a field, so that a component can verify one instead of assuming it.
+__A component meant to be coupled by people who did not write it defines
+metadata for every field it offers.__
+
+## Testing a coupling layer
+
+Three cases catch most of what goes wrong:
+
+- __With no partner at all.__ Every field ends up with role
+  `YAC_EXCHANGE_TYPE_NONE`, every exchange reports nothing received, and the
+  model still runs to completion on its own forcing.
+- __With a one-way configuration.__ Exercises the optional-field branch,
+  which is otherwise dead code in the default experiment.
+- __Against a recorded partner.__ `yac_record.py` and `yac_replay.py` stand
+  in for the other side, so the layer can be tested without running a second
+  model.
+
+__Configuration, not a recompile, is the only difference between these
+cases.__ A test that needs a different build reports a violation of the
+division in _What belongs in the configuration file_.
+
+## Checklist
+
+- No `yac_` symbol appears outside the coupling layer; what the rest of the
+  model knows about being coupled is expressed in the model's own terms, not
+  in YAC's.
+- No YAC id (component, grid, point, field) is visible to the model; each
+  role of the layer keeps the ids of what it defines.
+- The layer is split so that adding a partner, or following a change in one,
+  touches one partner-specific module and no infrastructure.
+- The model-facing interface is a handful of entry points taking model
+  arrays, never a field id and never an `info` code.
+- Initialisation is split so that YAC comes up before the grid exists and the
+  grid is described after it does.
+- The coupling layer either receives its communicator or creates it with
+  `yac_finit`; it never splits `MPI_COMM_WORLD` alongside another library
+  that does the same.
+- Code declares only this component's capability; every couple, coupling
+  period, lag, interpolation stack and reduction comes from the configuration
+  file.
+- `yac_cdef_couple` is used only where the couples are genuinely discovered
+  at run time.
+- Handling that differs per supported partner is a variant selected at run
+  time, never a source change per partner.
+- No code path depends on the partner's grid, resolution, language, process
+  count or decomposition.
+- A counterpart is named only by component name, grid name and field name.
+- A partner-specific initialisation is split only where the synchronisation
+  points require it: what others must be able to query is defined before
+  `yac_csync_def`, what is derived from their definitions after it, and
+  anything read from a field id after `yac_cenddef`.
+- The role of every field is queried by id after `yac_cenddef`, or by name
+  after `yac_csync_def`, and never earlier.
+- An optional field with role `YAC_EXCHANGE_TYPE_NONE` leaves the model
+  running and reports nothing received; a required one is reported as the
+  configuration error it is, naming the component, grid and field expected.
+- Global indices are set, consistently across processes, for every location
+  that carries a coupled field; the core mask excludes what no field may use,
+  degenerate cells above all, and a field mask excludes what one field may
+  not.
+- Array reshaping, transposition and conversion happen in the
+  partner-specific module, never in the model.
+- The loop bound comes from the component's own clock, never from the
+  coupling period; only a component that has no clock of its own takes it
+  from YAC.
+- `YAC_ACTION_NONE` does not end any loop.
+- A loop ended by a restart action is one whose end date is a coupling time
+  of that couple; where that is not guaranteed, it ends on
+  `YAC_ACTION_OUT_OF_BOUND` from `get_action`, or on the field datetime
+  against the end of the run.
+- The module asserts that no reported action is `YAC_ACTION_OUT_OF_BOUND`.
+- Every buffer the component reads is initialised before the first exchange.
+- `yac_cget_field_datetime` is called before the exchange it labels.
+- A custom abort handler calls `MPI_Abort`.
+- The component runs with no partner, with a one-way configuration, and with
+  the full experiment, differing by configuration and never by a rebuild.
+
+*/

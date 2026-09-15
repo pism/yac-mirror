@@ -546,7 +546,9 @@ The core mask allows the user to define cells, vertices, and/or
 edges that YAC is supposed to ignore, for example because they
 are halo points that do not contain valid data. These points will
 not be used as a source or destination in a
-put/get/exchange operation.
+put/get/exchange operation. See \ref masking_core for its purpose and its
+consistency requirements, and \ref masking for how it relates to the other
+mask types.
 
 <div class="tabbed">
 
@@ -593,6 +595,8 @@ the compute domain and halo/dummy points. YAC also allows to define
 additional masks that can set for each field individually (see
 \ref phase_def_field_mask_desc "here"). These masks can be used to
 specify that YAC should for example only consider coast or coean cells.
+\ref masking_field describes what a field mask does on the source and on the
+target side, and when to prefer it over the core mask.
 
 The \c is_valid array should have the appropriate size for the number of
 cells, vertices, or edges of the respective grid.
@@ -914,7 +918,7 @@ Before a field can be defined,
 
 \anchor phase_enable_frac_mask
 Once a field is defined it can be enabled for dynamic fractional
-masking (see \ref frac_mask_desc).
+masking (see \ref frac_mask_desc and \ref masking_frac).
 
 When enabling dynamic fractional masking a fallback value has to
 be provided for the source field. If in an exchange operation the

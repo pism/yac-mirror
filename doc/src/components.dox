@@ -30,6 +30,8 @@
 \subpage overview "Overivew"
 \subpage usage "User Guide"
 \subpage time_handling "Time handling"
+\subpage masking "Masking"
+\subpage coupling_interface_design "Coupling interface design"
 \subpage reference "Reference"
 \subpage pythonbindings "Python bindings"
 \subpage yaml_file "Configuration Files"

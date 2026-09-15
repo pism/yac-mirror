@@ -16,7 +16,8 @@ supported by the interpolation, the source field can consist of multiple
 point sets (for example, data values at the corners and edges of a cell).
 
 If a mask is defined for a point set, it will be taken into account by the
-interpolations.
+interpolations (see \ref masking for the mask types YAC supports and their
+respective purposes).
 
 Interpolations in YAC are all in 2D on the sphere.
 
@@ -38,7 +39,8 @@ is configured in the configuration file, the calls will return immediately
 and will set the info argument accordingly.
 
 In addition to the static field mask defined in \ref phase_def (see
-\ref phase_def_mask), it is also possible to provide a fractional mask
+\ref phase_def_mask and \ref masking), it is also possible to provide a
+fractional mask
 along with the source field values in each exchange operation
 (see \ref phase_exchange). This mask will be used in the interpolation
 and can be different for each exchange. For more details see

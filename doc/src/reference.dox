@@ -8,7 +8,7 @@
    \tableofcontents
 
 This page provides an overview of the C, Fortran, and Python interface of YAC.
-The API functions can be accessed through `yac.h`, `yac_global.F90`, and the
+The API functions can be accessed through `yac.h`, `yac_module.F90`, and the
 Python module \ref yac.
 
 \section routine_ref_init Initialisation
@@ -307,6 +307,7 @@ Python module \ref yac.
         <li> yac.Points
   <tr>
     <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_set_core_mask
       <ul style="margin:0px">
         <li> \ref yac_cset_core_mask
     <td style="vertical-align:top;width:33%">
@@ -328,6 +329,7 @@ Python module \ref yac.
         <li> \ref yac.Grid.set_global_index
   <tr>
     <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_set_mask
       <ul style="margin:0px">
         <li> \ref yac_cset_mask
     <td style="vertical-align:top;width:33%">
@@ -730,6 +732,7 @@ Python module \ref yac.
         <li> \ref yac.Grid.get_points
   <tr>
     <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_get_mask_id
       <ul style="margin:0px">
         <li> \ref yac_cget_mask_id
     <td style="vertical-align:top;width:33%">
@@ -1099,6 +1102,6 @@ Python module \ref yac.
 
 \remark Functions marked with (*) are overloaded with respect to the data type.
         See \ref yac_module.F90 for details.
-\remark Functions marked with (**) are are only available in the C interface.
+\remark Functions marked with (**) are only available in the C interface.
 
  */

@@ -7,6 +7,9 @@
 
 \section intro_frac_mask Introduction
 
+Dynamic fractional masking is one of the three kinds of mask YAC supports;
+\ref masking describes how it relates to the core mask and the field mask.
+
 During the run of a coupled setup it can happen that field masks are changing
 (for example due to rising or falling sea levels). Unfortunatly, weights are
 only computed in the initialisation phase of the coupler. In addition, this is
