@@ -103,6 +103,15 @@ yacdatadir = $(datadir)/yac
 yacdatadocdir = $(yacdatadir)/doc
 dist_yacdatadoc_DATA = $(installed_doc_pages)
 
+yacdatadynamicconfigdir = $(yacdatadir)/examples/dynamic_config
+dist_yacdatadynamicconfig_DATA = $(installed_example_dynamic_config)
+
+yacdatatoymlcouplingdir = $(yacdatadir)/examples/toy_ml_coupling
+dist_yacdatatoymlcoupling_DATA = $(installed_example_toy_ml_coupling)
+
+yacdatainputdir = $(yacdatadir)/input
+dist_yacdatainput_DATA = $(installed_input_files)
+
 # Fetch licenses for the automatically generated Autotools files:
 $(extra_dist_licenses):
 	@cmd="$(REUSE) download -o '$@' '`printf '%s\n' '$(@F)' | sed 's/\.[^.]*$$//'`' >/dev/null"; \

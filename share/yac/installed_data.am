@@ -57,3 +57,38 @@ installed_doc_pages = \
     doc/src/yac_plot_grids.dox \
     doc/src/yac_plot_weights.dox \
     doc/src/yaml_file.dox
+
+# The sources of the examples the pages above refer to. A reference without
+# the thing it refers to is of limited use, and these are the material a
+# component developer copies from.
+installed_example_dynamic_config = \
+    examples/dynamic_config/README.md \
+    examples/dynamic_config/atmosphere.F90 \
+    examples/dynamic_config/ocean.c \
+    examples/dynamic_config/output_component.py
+
+installed_example_toy_ml_coupling = \
+    examples/toy_ml_coupling/README.md \
+    examples/toy_ml_coupling/coupler_mod.F90
+
+# The coupling configuration files of the examples. doc/src/yaml_file.dox is
+# the reference for these files; these are working examples of them.
+#
+# Only the configurations of the examples belong here. The remaining files in
+# input/ are test fixtures that deliberately exercise edge cases, which would
+# be poor patterns to copy. Note that all of input/ is listed in EXTRA_DIST of
+# the top-level Makefile.am as well; listing a file twice is harmless, as
+# distdir skips a file it has already copied.
+installed_input_files = \
+    input/perf_toy.yaml \
+    input/toy_OASIS3_MCT.yaml \
+    input/toy_atm_ocn.yaml \
+    input/toy_atm_ocn_woa_step1.yaml \
+    input/toy_atm_ocn_woa_step2.yaml \
+    input/toy_atm_ocn_woa_step3.yaml \
+    input/toy_callback.yaml \
+    input/toy_coupling.yaml \
+    input/toy_dummy.yaml \
+    input/toy_icon_runoff.yaml \
+    input/toy_ml_coupling.yaml \
+    input/toy_ml_coupling_train.yaml

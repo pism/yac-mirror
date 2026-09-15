@@ -324,9 +324,20 @@ function(yac_read_data_manifest _var _out)
 endfunction()
 
 yac_read_data_manifest(installed_doc_pages YAC_DATA_DOC_FILES)
+yac_read_data_manifest(installed_example_dynamic_config
+                       YAC_DATA_DYNAMIC_CONFIG_FILES)
+yac_read_data_manifest(installed_example_toy_ml_coupling
+                       YAC_DATA_TOY_ML_COUPLING_FILES)
+yac_read_data_manifest(installed_input_files YAC_DATA_INPUT_FILES)
 
 install(FILES ${YAC_DATA_DOC_FILES}
         DESTINATION "${YAC_INSTALL_DATADIR}/doc")
+install(FILES ${YAC_DATA_DYNAMIC_CONFIG_FILES}
+        DESTINATION "${YAC_INSTALL_DATADIR}/examples/dynamic_config")
+install(FILES ${YAC_DATA_TOY_ML_COUPLING_FILES}
+        DESTINATION "${YAC_INSTALL_DATADIR}/examples/toy_ml_coupling")
+install(FILES ${YAC_DATA_INPUT_FILES}
+        DESTINATION "${YAC_INSTALL_DATADIR}/input")
 
 # Stage the same tree in the build directory, so that a downstream project
 # that points find_package(YAC) at the build directory instead of an
@@ -335,6 +346,12 @@ install(FILES ${YAC_DATA_DOC_FILES}
 # fallback in yac-config.cmake.in and is independent of
 # CMAKE_INSTALL_DATADIR, which may be absolute.
 file(COPY ${YAC_DATA_DOC_FILES} DESTINATION "${CMAKE_BINARY_DIR}/share/yac/doc")
+file(COPY ${YAC_DATA_DYNAMIC_CONFIG_FILES}
+     DESTINATION "${CMAKE_BINARY_DIR}/share/yac/examples/dynamic_config")
+file(COPY ${YAC_DATA_TOY_ML_COUPLING_FILES}
+     DESTINATION "${CMAKE_BINARY_DIR}/share/yac/examples/toy_ml_coupling")
+file(COPY ${YAC_DATA_INPUT_FILES}
+     DESTINATION "${CMAKE_BINARY_DIR}/share/yac/input")
 
 # Install libraries
 install(
