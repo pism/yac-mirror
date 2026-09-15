@@ -49,7 +49,7 @@ four interfaces:
 1. Init
   - Tasks:
     - Initialisation of MPI (Optional).
-    - Splitting of MPI_COMM_WORLD (into component, coupler communicators, and
+    - Splitting of `MPI_COMM_WORLD` (into component, coupler communicators, and
       potential additional library communicators) (Optional).
     - Initialisation of coupling library.
     - Definition of component.
@@ -98,13 +98,13 @@ four interfaces:
     - Called by _Finalise_ and not directly by model code.
     - Is part of _Partner-specific coupling module_.
 
-# Rules and rationale
+# Rules and Rationale
 
 ## Scope
 
 This part carries the rules behind the structure above: what the coupling
 layer may assume, what it must not, and why. It addresses whoever writes,
-reviews or refactors that code, human or tool.
+reviews or refactors that code, human or AI tool.
 
 It is __not__ an interface reference. It names routines to make the rules
 concrete; the authoritative description of every routine, of the coupling
@@ -168,7 +168,7 @@ Every id YAC hands out is stored here and __never leaves the layer__. The
 model never sees a `field_id`, so it cannot use one, so it cannot grow a
 dependency on the order in which fields were defined.
 
-## The narrow interface the model sees
+## The Narrow Interface the Model Sees
 
 _Interfaces_ above lists the four entry points and the tasks of each. What
 follows constrains how they are built.
