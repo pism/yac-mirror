@@ -17,6 +17,7 @@ YAC is a coupling library for Earth system models.
 An extensive documentation with:
 - user guide
 - interface reference
+- guidance on designing a component's coupling interface
 - release information
 - building instructions
 - detailed information on interpolation options
@@ -136,6 +137,24 @@ purpose and how to use it. We also provide examples to test the
 coupling between realistic grids. These examples can also be used to
 study the behaviour of the various interpolations and the
 interpolation stack.
+
+## Designing a component's coupling interface
+
+The [coupling interface design guide](doc/src/coupling_interface_design.dox)
+describes how a model component should structure the code through which it
+talks to YAC: a separate coupling module with a narrow interface to the
+model, the coupled system defined in the coupling configuration file rather
+than in code, no assumptions about the partner's grid, programming language
+or decomposition, tolerance of an absent or optional partner, and
+restart-consistent time handling.
+
+The guide and an index of the installed documentation
+(`share/yac/AGENTS.md`) are installed next to `yac.h`, as
+`share/yac/doc/coupling_interface_design.dox`, so that they are available in
+a model repository that only has YAC installed;
+`pkg-config --variable=yac_datadir yac-core` prints the directory. The guide
+is also part of the documentation linked above, as the page "Coupling
+Interface Design".
 
 ## Contact
 

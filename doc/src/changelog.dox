@@ -53,6 +53,9 @@ Copy-paste sections below if needed.
   - \ref masking \n
     A detailed description on masking options available in YAC.
     ([merge request 688](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/688))
+- Adds extended documentation to installation directory with explicit aim to
+  be accessible to users and AI agents.
+  ([merge request 687](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/687))
 
 \subsection develop_core Core Version Develop
 
