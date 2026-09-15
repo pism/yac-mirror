@@ -11,6 +11,28 @@
 #include "yac_version_check.h"
 #include "yac_config.h"
 
+/* Guidance on how to structure the code through which a model component
+   talks to YAC is installed alongside this header:
+
+     <prefix>/share/yac/AGENTS.md
+         index of the installed documentation; start here
+     <prefix>/share/yac/doc/coupling_interface_design.dox
+         how to build a coupling layer: a narrow interface to the model,
+         the coupled system defined in the coupling configuration file
+         rather than in code, no assumptions about the partner, tolerance
+         of an absent or optional partner, actions as control flow, lag
+         conventions, and restart-consistent time handling
+     <prefix>/share/yac/doc/reference.dox
+         which C, Fortran and Python routine corresponds to which
+
+   `pkg-config --variable=yac_datadir yac-core` prints that directory.
+
+   The same guide is the page "Coupling Interface Design" of the full YAC
+   documentation:
+
+     https://dkrz-sw.gitlab-pages.dkrz.de/yac/
+*/
+
 extern int const YAC_LOCATION_CELL;
 extern int const YAC_LOCATION_CORNER;
 extern int const YAC_LOCATION_EDGE;
