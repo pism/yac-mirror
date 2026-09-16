@@ -94,15 +94,16 @@ that are to be excluded from the stencils of the partner.
 \subsection masking_field_named Named Masks
 
 A mask defined with \ref routine_ref_def_mask "def_mask_named" can be looked
-up from anywhere by \ref routine_ref_get_mask_id "get_mask_id", from the grid
-id, the location and the name. The lookup does not require the mask to exist
-yet: it returns a preliminary id, and the later definition under that name
-resolves to the same id. All preliminary masks have to be defined before the
-definition phase ends, otherwise YAC raises an error. Parts of a coupling
-layer that need the same mask therefore share one definition instead of each
-building its own (see \ref phase_def_name_getters "the interface guide").
+up from anywhere on a process where it has been defined by
+\ref routine_ref_get_mask_id "get_mask_id", from the grid id, the location
+and the name. The lookup does not require the mask to exist yet: it returns a
+preliminary id, and the later definition under that name resolves to the same
+id. All preliminary masks have to be defined before the definition phase ends,
+otherwise YAC raises an error. Parts of a coupling layer that need the same
+mask therefore share one definition instead of each building its own
+(see \ref phase_def_name_getters "the interface guide").
 
-Names are also what the configuration file refers to. A mask selected there
+Names are also what the configuration file can refer to. A mask selected there
 for a couple, through \ref yaml_src_mask_name "src_mask_name" or
 \ref yaml_tgt_mask_name "tgt_mask_name", __replaces__ the mask attached to
 the field at its definition, for that couple only. The same field can hence
@@ -149,7 +150,8 @@ __Define one field per level.__ Each field gets the mask of its level, so
 every level is interpolated from exactly the source points that are valid on
 it, fallbacks of the \ref interp_stack "interpolation stack" included. The
 price is the bookkeeping: one field id, one `put` or `get` and one entry in
-the \ref yaml_file "configuration file" per level.
+the \ref yaml_file "configuration file" per level, which depending on the
+number of levels can become cumbersome.
 
 __Use a fractional mask.__ The fractional mask has the same shape as the data
 it accompanies, collection dimension included, so it can carry a different

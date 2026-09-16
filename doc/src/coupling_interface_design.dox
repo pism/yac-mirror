@@ -9,10 +9,12 @@
 
 # Introduction
 
-A good design of the coupling infrastructure in a component (e.g., an Earth
-system model) ensures that the model remains modular, maintainable, and
-adaptable to different coupling scenarios. This document describes design
-principles and guidelines for achieving that goal.
+A good design of the coupling infrastructure within a component (for example an
+independently developed model or subsystem of a coupled system, such as an
+atmosphere, ocean, or land model) ensures that the component remains modular,
+maintainable, and adaptable to different coupling scenarios and coupling
+partners, including other model components and input/output components. This
+document describes design principles and guidelines for achieving that goal.
 
 The document is split into two parts: the structure to build, and the rules
 and the reasoning behind it. The first says what a coupling layer consists
@@ -78,7 +80,7 @@ four interfaces:
   - Tasks:
     - Preparation of field data for exchange.
     - Exchange of field data with coupling partners.
-    - Post-processing of received field data.
+    - Post-processing of received field data (i.e. unit conversion).
   - Call during the main simulation loop whenever data needs to be exchanged.
   - Is part of _Partner-specific coupling module_.
   - Usually contains all puts and gets, in that order to avoid deadlocks, for
@@ -97,6 +99,43 @@ four interfaces:
       - Finalisation of partner-specific coupling resources.
     - Called by _Finalise_ and not directly by model code.
     - Is part of _Partner-specific coupling module_.
+
+The following pseudo code shows where the four coupling interfaces belong in a
+component. The model calls only the basic module's init, setup, and finalise
+routines; partner-specific exchanges remain in the time loop. In this example
+the component initialised and finalises MPI itself, but leaves the splitting
+of `MPI_COMM_WORLD` to the coupling layer.
+
+```fortran
+CALL mpi_init()
+
+! Read basic component configuration.
+! ...
+
+CALL coupling_init(component_communicator_out = comp_comm)
+
+! Initialise the component and construct its grid and decomposition.
+! ...
+
+CALL coupling_setup(coupling_config, grid_info)
+
+DO WHILE (t < t_end)
+
+  ! Advance the component by one time step.
+  ! ...
+
+  IF (coupled_to_comp_a) CALL exchange_comp_a()
+  IF (coupled_to_comp_b) CALL exchange_comp_b()
+
+END DO
+
+! Write output and clean up component resources.
+! ...
+
+CALL coupling_finalize()
+
+CALL mpi_finalize()
+```
 
 # Rules and Rationale
 
