@@ -401,11 +401,31 @@ MPI_Comm_free(&a_comm);
 
 \subsubsection init_yac_detail_example_model_e model_e.x
 
-The components of this executable does not require any communicators.
+If components of this executable does not require any communicators and does not
+mind linking against YAC, it can use the dummy initialisation routine.
 
 \code
 // take part in collective initialisation of YAC
 yac_cinit_dummy();
+\endcode
+
+Alternatively, if it does not link against YAC or requires its own component
+communicator, it can use its own implementation of the MPI handshake algorithm.
+This implementation has to be compatible with the
+\ref mpi_handshake_detail "MPI handshake" and has to be called collectively
+with the handshakes of the other executables.
+
+\code
+// generate the communicator for component E
+char const * group_name = "E";
+MPI_Comm e_comm;
+model_e_mpi_handshake(MPI_COMM_WORLD, 1, &group_name, &e_comm);
+
+// run component "E"
+...
+
+// cleanup
+MPI_Comm_free(&e_comm);
 \endcode
 
 \subsubsection init_yac_detail_example_io io.x
