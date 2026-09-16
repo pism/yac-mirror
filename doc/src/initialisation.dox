@@ -168,7 +168,7 @@ The components of this executable require the following communicators:
 - a_a_comm, a_b_comm, io_comm
   - contains all processes of component `A_a`, `A_b`, or `A_io` respectively
 
-\code
+```c
 
 enum {
   A_a,
@@ -254,7 +254,7 @@ switch (role) {
 MPI_Comm_free(&yac_comm);
 MPI_Comm_free(&a_comm);
 
-\endcode
+```
 
 \subsubsection init_yac_detail_example_model_b model_b.x
 
@@ -265,7 +265,7 @@ The component of this executable requires the following communicator:
 (The communicator `yac_comm` is not required, because all communication
  with `model_a.x` is done through YAC.)
 
-\code
+```c
 
 // initialise YAC
 yac_cinit();
@@ -285,7 +285,7 @@ yac_cget_comp_comm(comp_id, &b_comm);
 MPI_Comm_free(&b_comm);
 yac_cfinalize();
 
-\endcode
+```
 
 \subsubsection init_yac_detail_example_model_c model_c.x
 
@@ -299,7 +299,7 @@ The component of this executable requires the following communicator:
 - c_comm
   - contains all process of component `C`
 
-\code
+```c
 
 // generate all required communicators
 char const * yac_group_name = yac_cget_mpi_handshake_group_name();
@@ -328,7 +328,7 @@ MPI_Comm_free(&libcouple_comm);
 MPI_Comm_free(&libio_comm);
 MPI_Comm_free(&yac_comm);
 
-\endcode
+```
 
 \subsubsection init_yac_detail_example_model_d model_d.x
 
@@ -340,7 +340,7 @@ The components of this executable require the following communicators:
 - d_comm and io_comm
   - contains all processes of components `D` or `D_io` respectively
 
-\code
+```c
 
 enum {
   D,
@@ -397,17 +397,17 @@ switch (role) {
 MPI_Comm_free(&libcouple_comm);
 MPI_Comm_free(&a_comm);
 
-\endcode
+```
 
 \subsubsection init_yac_detail_example_model_e model_e.x
 
 If components of this executable does not require any communicators and does not
 mind linking against YAC, it can use the dummy initialisation routine.
 
-\code
+```c
 // take part in collective initialisation of YAC
 yac_cinit_dummy();
-\endcode
+```
 
 Alternatively, if it does not link against YAC or requires its own component
 communicator, it can use its own implementation of the MPI handshake algorithm.
@@ -415,7 +415,7 @@ This implementation has to be compatible with the
 \ref mpi_handshake_detail "MPI handshake" and has to be called collectively
 with the handshakes of the other executables.
 
-\code
+```c
 // generate the communicator for component E
 char const * group_name = "E";
 MPI_Comm e_comm;
@@ -426,7 +426,7 @@ model_e_mpi_handshake(MPI_COMM_WORLD, 1, &group_name, &e_comm);
 
 // cleanup
 MPI_Comm_free(&e_comm);
-\endcode
+```
 
 \subsubsection init_yac_detail_example_io io.x
 
@@ -434,7 +434,7 @@ The component of this executable requires the following communicator:
 - libio_comm
   - contains all processes using libio
 
-\code
+```c
 
 // generate required communicator
 char const * group_name = "libio";
@@ -450,12 +450,12 @@ yac_cmpi_handshake(MPI_COMM_WORLD, 1, &group_name, &libio_comm);
 // cleanup
 MPI_Comm_free(&libio_comm);
 
-\endcode
+```
 
 Alternatively, if `libio` supports the same handshake algorithm, no
 additional communicator has to be generated.
 
-\code
+```c
 
 // initialise libio
 ...
@@ -466,7 +466,7 @@ additional communicator has to be generated.
 // cleanup
 ...
 
-\endcode
+```
 
 
 
