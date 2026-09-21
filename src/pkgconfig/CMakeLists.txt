@@ -2,12 +2,6 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-# CMAKE_INSTALL_DATADIR and CMAKE_INSTALL_DATAROOTDIR are cached empty by
-# GNUInstallDirs; only the directory-scope variables it sets carry the
-# defaults, so this include is required rather than relying on the values
-# inherited from the top-level scope.
-include(GNUInstallDirs)
-
 # ----------------------------------------------------------------------
 # Helper function to convert CMake library lists to pkg-config format
 # ----------------------------------------------------------------------
@@ -101,20 +95,12 @@ set(prefix "${CMAKE_INSTALL_PREFIX}")
 set(exec_prefix "\${prefix}")
 set(libdir "\${exec_prefix}/${CMAKE_INSTALL_LIBDIR}")
 set(includedir "\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}")
-# Both may be given as absolute paths, in which case they do not hang off
-# the prefix. CMAKE_INSTALL_DATADIR defaults to share, i.e. it is equal to
-# CMAKE_INSTALL_DATAROOTDIR rather than nested in it, so both are resolved
-# independently.
-if(IS_ABSOLUTE "${CMAKE_INSTALL_DATAROOTDIR}")
-  set(datarootdir "${CMAKE_INSTALL_DATAROOTDIR}")
-else()
-  set(datarootdir "\${prefix}/${CMAKE_INSTALL_DATAROOTDIR}")
-endif()
-if(IS_ABSOLUTE "${CMAKE_INSTALL_DATADIR}")
-  set(datadir "${CMAKE_INSTALL_DATADIR}")
-else()
-  set(datadir "\${prefix}/${CMAKE_INSTALL_DATADIR}")
-endif()
+# Same convention as libdir and includedir above, and the same one configure
+# uses: keep ${prefix} unexpanded so that a consumer can still override it
+# with pkg-config --define-variable=prefix=... This rules out the
+# CMAKE_INSTALL_FULL_* variants, which bake the prefix into the value.
+set(datarootdir "\${prefix}/${CMAKE_INSTALL_DATAROOTDIR}")
+set(datadir "\${prefix}/${CMAKE_INSTALL_DATADIR}")
 set(PACKAGE_URL "https://dkrz-sw.gitlab-pages.dkrz.de/yac/")
 set(VERSION "${PROJECT_VERSION}")
 
