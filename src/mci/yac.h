@@ -11,7 +11,9 @@
 #include "yac_version_check.h"
 #include "yac_config.h"
 
-/* Guidance on how to structure the code through which a model component
+/* This is the main header of YAC; it declares the complete C interface.
+
+   Guidance on how to structure the code through which a model component
    talks to YAC is installed alongside this header:
 
      <prefix>/share/yac/AGENTS.md

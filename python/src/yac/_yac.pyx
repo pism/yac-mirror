@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+# This module contains the Python bindings of YAC.
+#
 # Guidance on how to structure the code through which a model component
 # talks to YAC is installed alongside this package:
 #

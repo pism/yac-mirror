@@ -2,6 +2,29 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+"""Python bindings of YAC, Yet Another Coupler.
+
+Guidance on how to structure the code through which a model component talks
+to YAC is installed next to the YAC library rather than in this package,
+because a wheel installed into a virtual environment does not carry it:
+
+  <prefix>/share/yac/AGENTS.md
+      index of the installed documentation; start here
+  <prefix>/share/yac/doc/coupling_interface_design.dox
+      how to build a coupling layer: a narrow interface to the model, the
+      coupled system defined in the coupling configuration file rather than
+      in code, no assumptions about the partner, tolerance of an absent or
+      optional partner, actions as control flow, lag conventions, and
+      restart-consistent time handling
+  <prefix>/share/yac/doc/reference.dox
+      which C, Fortran and Python routine corresponds to which
+
+`pkg-config --variable=yac_datadir yac-core` prints that directory. The same
+pages are part of the full YAC documentation:
+
+  https://dkrz-sw.gitlab-pages.dkrz.de/yac/
+"""
+
 if "@ENABLE_MCI_FALSE@":  # empty string evaluates to False, non-empty string ("#") to True
     try:
         from ._yac import *

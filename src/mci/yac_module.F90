@@ -6,6 +6,8 @@
 #include "config.h"
 #endif
 
+! This is the main module of YAC; it declares the complete Fortran interface.
+!
 ! Guidance on how to structure the code through which a model component
 ! talks to YAC is installed alongside this module:
 !
