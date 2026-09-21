@@ -294,11 +294,11 @@ set(YAC_DATA_MANIFEST "${CMAKE_CURRENT_SOURCE_DIR}/share/yac/installed_data.am")
 # Read one "name = a \ b \ c" list out of the manifest and turn it into a
 # list of absolute paths in ${_out}.
 #
-# file(READ) rather than file(STRINGS): the trailing backslashes that
-# continue a make variable would escape CMake's list separators and collapse
-# the lines into a single element. Joining the continuations first removes
-# them, after which each assignment is one line and the comments of that
-# file, which start in the first column, cannot be mistaken for entries.
+# file(READ) rather than file(STRINGS): the manifest uses Make-style
+# backslash-newline continuations, which need to be removed before parsing
+# the assignment as a CMake list. Joining the continuations first makes each
+# assignment one line; comments start in the first column and therefore
+# cannot be mistaken for entries.
 function(yac_read_data_manifest _var _out)
   file(READ "${YAC_DATA_MANIFEST}" _content)
   string(REGEX REPLACE "#[^\n]*" "" _content "${_content}")

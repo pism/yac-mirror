@@ -17,20 +17,20 @@
 # installation.
 #
 # What is installed is read, not built. None of it may be made conditional:
-# examples/ is dropped from SUBDIRS by --disable-examples, and the
-# distribution tarball is created from a tree with every feature disabled, so
-# anything behind a conditional would be missing from it.
+# examples/ is dropped from SUBDIRS by --disable-examples, and the release
+# tarball has to be creatable from a tree with every feature disabled
+# (test_levante_gcc_distcheck in .gitlab-ci.yml does exactly that), so
+# anything behind a conditional could be missing from it.
 
 # The index of the installed documentation, for a reader who arrives in that
 # directory with nothing else.
 installed_data_files = \
     share/yac/AGENTS.md
 
-# Documentation pages whose content is needed where only the installation is
-# available. These are installed as the doxygen sources they are, rather than
-# converted: they carry \ref, \anchor, \image and \dot markup that Markdown
-# cannot express without losing the cross-references or restructuring the
-# pages.
+# Doxygen pages containing information that is not available in the installed
+# API headers. Keep them as Doxygen sources: they use constructs such as
+# \ref, \anchor, \image, and \dot that cannot be preserved by converting the
+# pages to Markdown.
 #
 # Not every page belongs here: doc/src/changelog.dox is release history,
 # doc/src/configuration.dox covers building YAC rather than using it,

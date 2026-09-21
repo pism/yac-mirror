@@ -88,8 +88,9 @@ EXTRA_DIST = \
 # This has to stay here and has to stay unconditional:
 #  - examples/ is dropped from SUBDIRS by --disable-examples, so a rule in
 #    examples/Makefile.am would not run in an installation without them;
-#  - the distribution tarball is created from a tree with every feature
-#    disabled, so anything behind an if ENABLE_... would be missing from it.
+#  - the release tarball has to be creatable from a tree with every feature
+#    disabled (test_levante_gcc_distcheck in .gitlab-ci.yml does exactly
+#    that), so anything behind an if ENABLE_... could be missing from it.
 #
 # A _DATA primary strips the directory part of its entries, hence one
 # directory variable per installation directory. Do not use nobase_, which
@@ -98,7 +99,7 @@ EXTRA_DIST = \
 # puts the pages into the tarball.
 include $(top_srcdir)/share/yac/installed_data.am
 
-yacdatadir = $(datadir)/yac
+yacdatadir = $(datadir)/$(PACKAGE_TARNAME)
 dist_yacdata_DATA = $(installed_data_files)
 
 yacdatadocdir = $(yacdatadir)/doc
