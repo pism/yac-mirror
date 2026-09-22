@@ -535,6 +535,24 @@ cd <yaxt_build_dir>
 make install
 \endcode
 
+\subsection building_yaxt_levante_intel Building on HPC System at DKRZ (icc 2021.5.0, OpenMPI 4.1.2)
+
+Load toolchain
+
+\code
+module purge
+module load \
+        gcc/11.2.0-gcc-11.2.0 \
+        openmpi/4.1.2-intel-2021.5.0
+\endcode
+
+The `openmpi` module pulls in the Intel compilers, so `mpicc` and `mpif90` wrap
+`icc` and `ifort`. The `gcc` module is still needed, because the Intel
+compilers use its headers and runtime libraries as their backend.
+
+All remaining steps are identical to the
+[gcc build](@ref building_yaxt_levante).
+
 \subsection building_yaxt_macos Building on macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
 
 Generate configure-script in source directory
@@ -777,8 +795,7 @@ The `openmpi` module pulls in the Intel compilers, so `mpicc` and `mpif90` wrap
 compilers use its headers and runtime libraries as their backend.
 
 `yaxt` has to be built with the same toolchain, see
-[building yaxt on Levante](@ref building_yaxt_levante) and replace the
-`openmpi` module accordingly.
+[building yaxt with icc on Levante](@ref building_yaxt_levante_intel).
 
 Configure build directory
 
@@ -788,31 +805,22 @@ CC=mpicc FC=mpif90 cmake \
       -DCMAKE_INSTALL_PREFIX=<yac_inst_dir> \
       -DBUILD_SHARED_LIBS=OFF \
       -DYAC_ENABLE_PYTHON=OFF \
-      -DBLA_VENDOR=Intel10_64lp_seq \
+      -DYAC_LAPACK_INTERFACE=bundled-clapack \
       -Dlibfyaml_ROOT=/sw/spack-levante/libfyaml-0.7.12-fvbhgo \
       -DNetCDF_ROOT=/sw/spack-levante/netcdf-c-4.8.1-f7hh57 \
       -Dyaxt_ROOT=<yaxt_inst_dir> \
       ..
 ```
 
-`BLA_VENDOR=Intel10_64lp_seq` makes `find_package(LAPACK)` pick the sequential
-LP64 interface of the MKL provided by the `intel-oneapi-mkl` module.
+`YAC_LAPACK_INTERFACE=bundled-clapack` builds the LAPACK routines YAC needs
+from its bundled `clapack` sources. To link the MKL of the
+`intel-oneapi-mkl` module instead, replace that option with
+`-DBLA_VENDOR=Intel10_64lp_seq` and export `MKLROOT`: CMake's
+`find_package(LAPACK)` locates MKL through that environment variable alone.
 `NetCDF_ROOT` differs from the one used for the gcc build above: it points to
 the NetCDF installation that matches the Intel toolchain.
 
-Build
-
-```sh
-cd <yac_build_dir>
-cmake --build . --parallel 8
-```
-
-Install
-
-```sh
-cd <yac_build_dir>
-cmake --install .
-```
+Building and installing works as for the [gcc build](@ref cmake_levante).
 
 icc 2021.5.0 crashes when compiling @ref area.c with `-march=native`, see
 [known compiler issues](@ref known_compiler_issues_intel_2021_5).
