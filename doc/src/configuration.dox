@@ -553,6 +553,31 @@ compilers use its headers and runtime libraries as their backend.
 All remaining steps are identical to the
 [gcc build](@ref building_yaxt_levante).
 
+\subsection building_yaxt_levante_oneapi Building on HPC System at DKRZ (oneAPI 2024.2.1, Intel MPI 2021.5.0)
+
+Load toolchain
+
+\code
+module purge
+module load gcc/11.2.0-gcc-11.2.0
+spack load intel-oneapi-compilers@2024.2.1
+module load intel-oneapi-mpi/2021.5.0-intel-2021.5.0
+\endcode
+
+The `gcc` module is still needed, because the Intel compilers use its headers
+and runtime libraries as their backend.
+
+The remaining steps are those of the [gcc build](@ref building_yaxt_levante),
+with the Intel MPI wrappers selecting the oneAPI compilers:
+
+\code
+cd <yaxt_build_dir>
+<yaxt_repo_dir>/configure \
+        CC="mpiicc -cc=icx" \
+        FC="mpiifort -fc=ifx" \
+        --prefix=<yaxt_inst_dir>
+\endcode
+
 \subsection building_yaxt_macos Building on macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
 
 Generate configure-script in source directory
@@ -824,6 +849,48 @@ Building and installing works as for the [gcc build](@ref cmake_levante).
 
 icc 2021.5.0 crashes when compiling @ref area.c with `-march=native`, see
 [known compiler issues](@ref known_compiler_issues_intel_2021_5).
+
+\section cmake_levante_oneapi Building on HPC System at DKRZ (oneAPI 2024.2.1, Intel MPI 2021.5.0)
+
+Load toolchain
+
+```sh
+module purge
+module load gcc/11.2.0-gcc-11.2.0
+spack load intel-oneapi-compilers@2024.2.1
+module load \
+        intel-oneapi-mpi/2021.5.0-intel-2021.5.0 \
+        intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+```
+
+The `gcc` module is still needed, because the Intel compilers use its headers
+and runtime libraries as their backend. `spack load` sets `CC` and `FC` to the
+bare compilers, so they are overridden below with the Intel MPI wrappers.
+
+`yaxt` has to be built with the same toolchain, see
+[building yaxt with oneAPI on Levante](@ref building_yaxt_levante_oneapi).
+
+Configure build directory
+
+```sh
+cd <yac_build_dir>
+CC="mpiicc -cc=icx" FC="mpiifort -fc=ifx" cmake \
+      -DCMAKE_INSTALL_PREFIX=<yac_inst_dir> \
+      -DBUILD_SHARED_LIBS=OFF \
+      -DYAC_ENABLE_PYTHON=OFF \
+      -DYAC_LAPACK_INTERFACE=bundled-clapack \
+      -Dlibfyaml_ROOT=/sw/spack-levante/libfyaml-0.7.12-fvbhgo \
+      -DNetCDF_ROOT=/sw/spack-levante/netcdf-c-4.8.1-f7hh57 \
+      -Dyaxt_ROOT=<yaxt_inst_dir> \
+      ..
+```
+
+The options are those of the [icc build](@ref cmake_levante_intel) above;
+building and installing works as for the [gcc build](@ref cmake_levante).
+
+The floating-point optimisations of the oneAPI compilers can make
+`test_instance_parallel1` fail, see
+[known compiler issues](@ref known_compiler_issues_intel_oneapi_fp_model).
 
 \section cmake_downstream Using YAC in Downstream CMake Projects
 
