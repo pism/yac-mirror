@@ -4152,7 +4152,6 @@ subroutine yac_fset_global_index_yac_int ( global_index, &
                                            grid_id )
 
   use yac, dummy => yac_fset_global_index_yac_int
-  use yac, only: YAC_INT_KIND
 
   implicit none
 
