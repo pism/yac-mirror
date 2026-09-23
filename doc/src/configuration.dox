@@ -82,7 +82,7 @@ Unless explicitly specified when configuring the build directory, all
 Information about the HPC-system Levante at DKRZ can be found
 <a href="https://www.dkrz.de/en/systems/hpc/hlre-4-levante?set_language=en">here</a>.
 
-Load toolchain
+__Load toolchain__
 
 \code
 module purge
@@ -108,7 +108,7 @@ cd <yac_repo_dir>
 test -f ./configure || ./autogen.sh
 \endcode
 
-Configure build directory
+__Configure build directory__
 
 \code
 cd <yac_build_dir>
@@ -127,21 +127,21 @@ cd <yac_build_dir>
         --prefix=<yac_inst_dir>
 \endcode
 
-Build
+__Build__
 
 \code
 cd <yac_build_dir>
 make -j8
 \endcode
 
-Run tests
+__Run tests__
 
 \code
 cd <yac_build_dir>
 make -j8 check
 \endcode
 
-Install
+__Install__
 
 \code
 cd <yac_build_dir>
@@ -150,14 +150,14 @@ make install
 
 \subsection building_yac_macOS Building on macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
 
-Generate configure-script in source directory (if required)
+__Generate configure-script in source directory__ (if required)
 
 \code
 cd <yac_repo_dir>
 test -f ./configure || ./autogen.sh
 \endcode
 
-Configure build directory (with external libmtime and LAPACK)
+__Configure build directory__ (with external libmtime and LAPACK)
 
 \code
 cd <yac_build_dir>
@@ -175,21 +175,21 @@ cd <yac_build_dir>
         MPI_LAUNCH="$(which mpirun) --map-by socket:OVERSUBSCRIBE"
 \endcode
 
-Build
+__Build__
 
 \code
 cd <yac_build_dir>
 make -j8
 \endcode
 
-Run tests
+__Run tests__
 
 \code
 cd <yac_build_dir>
 make -j8 check
 \endcode
 
-Install
+__Install__
 
 \code
 cd <yac_build_dir>
@@ -255,14 +255,14 @@ apt install doxygen graphviz
 Please consider installing [Doxygen 11.1.0](https://github.com/doxygen/doxygen/releases/tag/Release_1_11_0)
 if you experience issues in the documentation.
 
-Generate configure-script in source directory
+__Generate configure-script in source directory__
 
 \code
 cd <yac_repo_dir>
 test -f ./configure || ./autogen.sh
 \endcode
 
-Configure build directory (with external libmtime and LAPACK)
+__Configure build directory__ (with external libmtime and LAPACK)
 
 \code
 cd <yac_build_dir>
@@ -280,21 +280,21 @@ cd <yac_build_dir>
         --prefix=<yac_inst_dir>
 \endcode
 
-Build
+__Build__
 
 \code
 cd <yac_build_dir>
 make -j8
 \endcode
 
-Run tests
+__Run tests__
 
 \code
 cd <yac_build_dir>
 make -j8 check
 \endcode
 
-Install
+__Install__
 
 \code
 cd <yac_build_dir>
@@ -488,7 +488,7 @@ The folder `<yaxt_inst_dir>` specifies the target directory where `yaxt` should 
 Information about the HPC-system Levante at DKRZ can be found
 <a href="https://www.dkrz.de/en/systems/hpc/hlre-4-levante?set_language=en">here</a>.
 
-Load toolchain
+__Load toolchain__
 
 \code
 module purge
@@ -497,14 +497,14 @@ module load \
         openmpi/4.1.2-gcc-11.2.0
 \endcode
 
-Generate configure-script in source directory
+__Generate configure-script in source directory__
 
 \code
 cd <yaxt_repo_dir>
 ./scripts/reconfigure
 \endcode
 
-Configure build directory
+__Configure build directory__
 
 \code
 cd <yaxt_build_dir>
@@ -514,21 +514,21 @@ cd <yaxt_build_dir>
         --prefix=<yaxt_inst_dir>
 \endcode
 
-Build
+__Build__
 
 \code
 cd <yaxt_build_dir>
 make -j8
 \endcode
 
-Run tests
+__Run tests__
 
 \code
 cd <yaxt_build_dir>
 make -j8 check
 \endcode
 
-Install
+__Install__
 
 \code
 cd <yaxt_build_dir>
@@ -537,7 +537,7 @@ make install
 
 \subsection building_yaxt_levante_intel Building on HPC System at DKRZ (icc 2021.5.0, OpenMPI 4.1.2)
 
-Load toolchain
+__Load toolchain__
 
 \code
 module purge
@@ -555,7 +555,7 @@ All remaining steps are identical to the
 
 \subsection building_yaxt_levante_oneapi Building on HPC System at DKRZ (oneAPI 2024.2.1, Intel MPI 2021.5.0)
 
-Load toolchain
+__Load toolchain__
 
 \code
 module purge
@@ -580,14 +580,14 @@ cd <yaxt_build_dir>
 
 \subsection building_yaxt_macos Building on macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
 
-Generate configure-script in source directory
+__Generate configure-script in source directory__
 
 \code
 cd <yaxt_repo_dir>
 ./scripts/reconfigure
 \endcode
 
-Configure build directory
+__Configure build directory__
 
 \code
 cd <yaxt_build_dir>
@@ -597,21 +597,21 @@ cd <yaxt_build_dir>
   --disable-shared
 \endcode
 
-Build
+__Build__
 
 \code
 cd <yaxt_build_dir>
 make -j8
 \endcode
 
-Run tests
+__Run tests__
 
 \code
 cd <yaxt_build_dir>
 make -j8 check
 \endcode
 
-Install
+__Install__
 
 \code
 cd <yaxt_build_dir>
@@ -626,7 +626,7 @@ First, install some basic dependencies via the package manager:
 apt install build-essential git libtool openmpi-bin libopenmpi-dev
 \endcode
 
-Generate configure-script in source directory
+__Generate configure-script in source directory__
 
 \code
 cd <yaxt_repo_dir>
@@ -645,21 +645,21 @@ cd <yaxt_build_dir>
   --prefix=<yaxt_inst_dir> \
 \endcode
 
-Build
+__Build__
 
 \code
 cd <yaxt_build_dir>
 make -j8
 \endcode
 
-Run tests
+__Run tests__
 
 \code
 cd <yaxt_build_dir>
 make -j8 check
 \endcode
 
-Install
+__Install__
 
 \code
 cd <yaxt_build_dir>
@@ -775,7 +775,7 @@ available, no additional module is needed.
 If you need Python bindings (see `-DYAC_ENABLE_PYTHON` below), make sure
 to [set up your Python virtual environment](@ref python_setup_venv) correctly.
 
-Configure build directory
+__Configure build directory__
 
 ```sh
 cd <yac_build_dir>
@@ -789,14 +789,14 @@ CC=mpicc FC=mpif90 cmake \
       ..
 ```
 
-Build
+__Build__
 
 ```sh
 cd <yac_build_dir>
 cmake --build . --parallel 8
 ```
 
-Install
+__Install__
 
 ```sh
 cd <yac_build_dir>
@@ -805,7 +805,7 @@ cmake --install .
 
 \section cmake_levante_intel Building on HPC System at DKRZ (icc 2021.5.0, OpenMPI 4.1.2)
 
-Load toolchain
+__Load toolchain__
 
 ```sh
 module purge
@@ -822,7 +822,7 @@ compilers use its headers and runtime libraries as their backend.
 `yaxt` has to be built with the same toolchain, see
 [building yaxt with icc on Levante](@ref building_yaxt_levante_intel).
 
-Configure build directory
+__Configure build directory__
 
 ```sh
 cd <yac_build_dir>
@@ -852,7 +852,7 @@ icc 2021.5.0 crashes when compiling @ref area.c with `-march=native`, see
 
 \section cmake_levante_oneapi Building on HPC System at DKRZ (oneAPI 2024.2.1, Intel MPI 2021.5.0)
 
-Load toolchain
+__Load toolchain__
 
 ```sh
 module purge
@@ -870,7 +870,7 @@ bare compilers, so they are overridden below with the Intel MPI wrappers.
 `yaxt` has to be built with the same toolchain, see
 [building yaxt with oneAPI on Levante](@ref building_yaxt_levante_oneapi).
 
-Configure build directory
+__Configure build directory__
 
 ```sh
 cd <yac_build_dir>
