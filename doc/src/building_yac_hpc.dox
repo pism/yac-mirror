@@ -100,9 +100,9 @@ make install
 \subsection building_yac_dolpung_python Python Preparations
 
 The following steps are only needed if you want to build YAC with
-`--enable-python-bindings`. Do not use the RHEL 9 system Python: it ships
+`-DYAC_ENABLE_PYTHON=ON`. Do not use the RHEL 9 system Python: it ships
 without `Python.h` -- the `python3-devel` package is not installed and
-cannot be added -- so `configure` stops with `Python.h not found`. A
+cannot be added -- so the bindings cannot be compiled against it. A
 `uv`-managed interpreter brings its own headers:
 
 ```sh
@@ -135,12 +135,10 @@ downloads for the machine it runs on, so both have to come from the node.
 Prepending `~/.local/bin` as above keeps that `uv` ahead of `/sw/bin`.
 
 <!--
-`--seed` is required, not convenient: `make install` runs `python -m pip` to
-place the bindings, so `pip` has to be importable by the venv interpreter,
-and a `uv` environment has none otherwise. A missing `pip` is only a warning
-at `configure` time, so it would not surface until the install step.
-`--seed` also supplies `setuptools` and `wheel`, which it stops doing for
-Python 3.12 and newer.
+`--seed` is required, not convenient: the bindings are installed with
+`pip install <yac_build_dir>/python`, and a `uv` environment has no `pip`
+otherwise. `--seed` also supplies `setuptools` and `wheel`, which it stops
+doing for Python 3.12 and newer.
 -->
 
 <!--
@@ -164,76 +162,33 @@ needed there as well.
 
 \subsection building_yac_dolpung_build Building and Installing YAC
 
-<!--
-Migration to CMake, see
-https://gitlab.dkrz.de/YAC/YAC-dev/-/work_items/331 (make CMake the
-recommended build system, keep Autotools during a transition period) and
-https://gitlab.dkrz.de/YAC/YAC-dev/-/work_items/329 (drop Autotools in
-YAC 4). The toolchain block of this section is build-system independent;
-what changes is collected here so the migration does not have to be worked
-out from scratch. See \ref cmake for the full option list.
-
-  --with-yaxt-root=<dir>     ->  -Dyaxt_ROOT=<dir>
-  --with-netcdf-root=<dir>   ->  -DNetCDF_ROOT=<dir>
-  --with-fyaml-root=<dir>    ->  -Dlibfyaml_ROOT=<dir>
-  --prefix=<dir>             ->  -DCMAKE_INSTALL_PREFIX=<dir>
-  --enable-python-bindings   ->  -DYAC_ENABLE_PYTHON=ON
-  --disable-mpi-checks       ->  -DYAC_ENABLE_MPI_CHECKS=OFF
-  make -j8                   ->  cmake --build . --parallel 8
-  make install               ->  cmake --install .
-
-`--enable-concurrent-mpi-tests` has no CMake counterpart; `BUILD_TESTING`
-(default OFF) decides whether tests are built at all.
-
-LAPACK: `FORTRAN_LAPACK_CLIBS` is replaced by `YAC_LAPACK_INTERFACE`, either
-"system" (the default, using find_package(LAPACK), interface ID 5) or
-"bundled-clapack". find_package(LAPACK) pairs BLAS with LAPACK itself, so
-the workaround for the missing BLAS DSO may become unnecessary;
-`-fortranlibs` may still be needed, then as `-DCMAKE_C_FLAGS`, which is what
-ICON's external-YAC CMake wrapper assumes. Check on the machine rather than
-assuming either way.
-
-Python: `cmake --install` does not install the bindings. They are assembled
-in `<yac_build_dir>/python` next to a generated `setup.py`, so the install
-step becomes `pip install <yac_build_dir>/python`; the
-`--prefix="${VIRTUAL_ENV}"` detour and the note stating that `pip install`
-does not work then both go away. The uv and venv preparations above are
-unaffected, as is everything in the toolchain and yaxt subsections.
--->
-
 Perform the actual configure, build, and install steps:
 
 ```sh
-cd <yac_build_dir>
-<yac_repo_dir>/configure \
-    --disable-mpi-checks \
-    --disable-silent-rules \
-    --enable-concurrent-mpi-tests \
-    --enable-python-bindings \
-    --with-fyaml-root="${FYAML_ROOT}" \
-    --with-netcdf-root="${NETCDF_ROOT}" \
-    --with-yaxt-root=<yaxt_inst_dir> \
-    CFLAGS="-g -O2 -fortranlibs" \
-    FORTRAN_LAPACK_CLIBS="-llapack -lblas" \
-    --prefix="${VIRTUAL_ENV}"
-make -j8
-make install
+cmake -S <yac_repo_dir> -B <yac_build_dir> \
+    -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DYAC_ENABLE_PYTHON=ON \
+    -DYAC_ENABLE_MPI_CHECKS=OFF \
+    -Dyaxt_ROOT=<yaxt_inst_dir> \
+    -DNetCDF_ROOT="${NETCDF_ROOT}" \
+    -Dlibfyaml_ROOT="${FYAML_ROOT}" \
+    -DCMAKE_C_FLAGS=-fortranlibs \
+    -DCMAKE_INSTALL_PREFIX=<yac_inst_dir>
+cmake --build <yac_build_dir> --parallel 8
+cmake --install <yac_build_dir>
+pip install <yac_build_dir>/python
 ```
 
-<!--
-`-fortranlibs` is what lets `configure` find an external LAPACK here. There
-is no MKL on Dolpung; the LAPACK and BLAS implementation ships with NVHPC
-itself, and linking it from C additionally needs the NVHPC Fortran runtime.
-Without the flag YAC falls back to its bundled CLAPACK. ICON passes the same
-flag to the bundled YAC as `ICON_YAC_CFLAGS`.
+\note `cmake --install` installs the libraries, headers and tools but not
+the Python bindings; `pip install <yac_build_dir>/python` adds them to the
+activated environment. Keep the build directory: the installed modules load
+`libyac_*` from there.
 
-`-lblas` has to be listed next to `-llapack`: NVHPC puts part of its LAPACK
-into the BLAS library, so `dgetrf_` is only reachable through a DT_NEEDED
-entry of `liblapack` and `ld` refuses it with `DSO missing from command
-line`. `configure` does not notice, because the function it probes for
-resolves from `liblapack` alone. Setting `FORTRAN_LAPACK_CLIBS` pins both
-libraries instead of letting `configure` search, and matches the
-`BLAS_LAPACK_LIBS` of ICON's Dolpung wrappers.
+<!--
+`-fortranlibs` lets the C compiler link the LAPACK and BLAS that ship with
+NVHPC; ICON's external-YAC configuration passes the same flag. If
+`find_package(LAPACK)` still fails, `-DYAC_LAPACK_INTERFACE=bundled-clapack`
+falls back to the bundled CLAPACK.
 -->
 
 \note YAC has no GPU code paths, so a single installation serves both the CPU
@@ -245,18 +200,6 @@ Test that the Python bindings are working:
 ```sh
 python -c "import yac;print(yac.version())"
 ```
-
-\note The bindings are installed by `make install`, which runs `pip`
-internally, so they are visible to `pip list` and to a later `pip install`.
-With `--prefix="${VIRTUAL_ENV}"` they land in the site-packages of the
-activated environment. `pip install <yac_build_dir>/python` does not work
-with an Autotools build.
-
-<!--
-The `setup.py` generated by `configure` needs `LDADD` and `LIBS` from the
-Makefile, so it has to be invoked through `make install`. The `pip install`
-route applies to CMake builds only.
--->
 
 \note There are alternative installation procedures for the Python bindings
 presented on \ref pythonbindings.
