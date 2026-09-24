@@ -22,7 +22,7 @@ Please let us know by opening an issue or (if you know the fix) a pull request
 in the
 [YAC repository on gitlab](https://gitlab.dkrz.de/YAC/YAC-dev/-/work_items).
 
-\section building_yac_dolpung Dolpung (Levante GPU extension, NVHPC 25.3)
+\section building_yac_dolpung Dolpung (Levante GPU extension, NVHPC 25.7)
 
 Dolpung is the GPU extension of Levante at DKRZ: aarch64 nodes with NVIDIA
 Grace CPUs and Hopper GPUs, reached through the Levante login nodes as the
@@ -45,11 +45,12 @@ installation prefixes directly:
 
 ```sh
 INSTALL_ROOT=/sw/spack-levante-0.23.1/linux-rhel9-neoverse_v2
-NVHPC_ROOT="${INSTALL_ROOT}/nvhpc-25.3-2i2wkyr/Linux_aarch64/25.3"
-MPI_ROOT="${NVHPC_ROOT}/comm_libs/12.8/openmpi4/openmpi-4.1.5"
+NVHPC_ROOT="${INSTALL_ROOT}/nvhpc-25.7-dsupkck/Linux_aarch64/25.7"
+MPI_INSTALL_ROOT=/sw/mpi/linux-rhel9-neoverse_v2
+MPI_ROOT="${MPI_INSTALL_ROOT}/openmpi/4.1.8_cuda-12.9_nvhpc-25.7_gcc-14"
 
-export HDF5_ROOT="${INSTALL_ROOT}/hdf5-1.14.3-igw2ryw"
-export NETCDF_ROOT="${INSTALL_ROOT}/netcdf-c-4.9.3-osq5jdi"
+export HDF5_ROOT="${INSTALL_ROOT}/hdf5-1.14.3-6y362yx"
+export NETCDF_ROOT="${INSTALL_ROOT}/netcdf-c-4.9.3-6xe2mx2"
 export FYAML_ROOT="${INSTALL_ROOT}/libfyaml-0.9-3ycnq47"
 
 export CC="${MPI_ROOT}/bin/mpicc"
@@ -63,14 +64,18 @@ ${FYAML_ROOT}/lib:${LD_LIBRARY_PATH}"
 
 \note There is no `module` command involved here, unlike on Levante: the
 prefixes carry Spack hashes and change whenever DKRZ updates the stack, so
-ICON's `config/dkrz/dolpung.cpu.nvhpc` is the place to look up the current
-ones. Depending on the package a prefix provides `lib` or `lib64`, so adjust
-`LD_LIBRARY_PATH` to what is actually there.
+ICON's `config/dkrz/dolpung.cpu.nvhpc-25.7.external-yac-cmake` is the place
+to look up the current ones. Depending on the package a prefix provides
+`lib` or `lib64`, so adjust `LD_LIBRARY_PATH` to what is actually there.
 
-\note The MPI wrappers are the OpenMPI 4.1.5 that ships with NVHPC 25.3, so
-they are backed by `nvc`/`nvfortran`. Use the same toolchain for yaxt, YAC,
-and any model linking against them: Fortran module files are specific to the
-compiler and its version.
+\note The MPI wrappers are an OpenMPI 4.1.8 built against NVHPC 25.7, a
+separate installation from the NVHPC prefix, so they are backed by
+`nvc`/`nvfortran`.
+
+\warning Build yaxt, YAC and the model that links against them with the same
+NVHPC, the same MPI and the same dependency prefixes. A mismatch passes the
+YAC build and then fails the model's link with undefined NVHPC runtime
+symbols such as `accx_init_all_devices` or `pgf90_check_alloc_descr_i8`.
 
 <!--
 ICON's wrapper sets up more than the above: netCDF-Fortran, ecCodes, libxml2
