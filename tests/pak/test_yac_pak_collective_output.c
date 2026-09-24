@@ -2,14 +2,17 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 #include <mpi.h>
 
 #include "io_utils.h"
 
 #include "tests.h"
+#include "yac_assert.h"
 #include "yac_pak_file.h"
 #include "test_common.h"
 #include "yac_pak.h"
@@ -41,6 +44,8 @@
  * 10. The name "collective" of YAC PAK 0.2.0 still selects the mode.
  * 11. A flush that leaves an io rank empty removes the file it wrote in an
  *     earlier one.
+ * 12. YAC_PAK_TRACE_VERBOSE=1 prints the progress messages to stderr
+ *     (both with events and without).
  */
 
 #define NUM_RANKS (4)
@@ -560,6 +565,99 @@ static void utest_collective_stale_file(int rank) {
   utest_cleanup(dir, rank);
 }
 
+static int utest_capture_stderr(
+  char const * path, int rank, int * saved_fd) {
+  *saved_fd = -1;
+  if (rank != 0) return 0;
+  yac_pak_file_flush(stderr, "stderr");
+  *saved_fd = dup(fileno(stderr));
+  int const dup_error = (*saved_fd < 0) ? errno : 0;
+  YAC_ASSERT_F(
+    *saved_fd >= 0, "could not duplicate stderr: %s",
+    strerror(dup_error));
+  if (!freopen(path, "w", stderr)) {
+    PUT_ERR("  FAIL: verbose: could not redirect stderr");
+    return -1;
+  }
+  return 0;
+}
+
+static void utest_restore_stderr(int saved_fd) {
+  yac_pak_file_flush(stderr, "stderr");
+  int const dup2_error =
+    (dup2(saved_fd, fileno(stderr)) < 0) ? errno : 0;
+  YAC_ASSERT_F(
+    !dup2_error, "could not restore stderr: %s",
+    strerror(dup2_error));
+  int const close_error = close(saved_fd) ? errno : 0;
+  YAC_ASSERT_F(
+    !close_error, "could not close the stderr duplicate: %s",
+    strerror(close_error));
+}
+
+/* Test 12: verbose progress messages for the collective write mode */
+static void utest_collective_verbose(int rank) {
+  char const * dir = "collective_verbose_traces";
+  char const * log = "collective_verbose_stderr.txt";
+
+  /* 12a: with events */
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
+  setenv("YAC_PAK_TRACE_VERBOSE", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  utest_set_io_ranks("0");
+
+  int saved_stderr;
+  utest_capture_stderr(log, rank, &saved_stderr);
+
+  struct yac_pak * pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+  utest_record_events(pak, 1, 1);
+  yac_pak_delete(pak);
+
+  if (rank == 0) utest_restore_stderr(saved_stderr);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    if (utest_file_contains(log, "event(s) written to") != 1)
+      PUT_ERR("  FAIL: verbose: events-written message missing");
+    if (utest_file_contains(log, "trace_io") != 1)
+      PUT_ERR(
+        "  FAIL: verbose: message does not name the io files");
+    yac_pak_file_remove(log, 0);
+  }
+
+  utest_cleanup(dir, rank);
+
+  /* 12b: without events */
+  setenv("YAC_PAK_TRACE", "1", 1);
+  setenv("YAC_PAK_TRACE_WRITE_MODE", "buffered_per_io_rank", 1);
+  setenv("YAC_PAK_TRACE_VERBOSE", "1", 1);
+  setenv("YAC_PAK_TRACE_DIR", dir, 1);
+  utest_set_io_ranks("0");
+
+  utest_capture_stderr(log, rank, &saved_stderr);
+
+  pak = yac_pak_new(MPI_COMM_WORLD, 64);
+  yac_pak_set_component(pak, "tcomp", rank, 4);
+  yac_pak_delete(pak);
+
+  if (rank == 0) utest_restore_stderr(saved_stderr);
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  if (rank == 0) {
+    if (utest_file_contains(log, "no events recorded") != 1)
+      PUT_ERR(
+        "  FAIL: verbose: no-events message missing");
+    if (utest_file_contains(log, "left unchanged") != 1)
+      PUT_ERR(
+        "  FAIL: verbose: left-unchanged wording missing");
+    yac_pak_file_remove(log, 0);
+  }
+
+  utest_cleanup(dir, rank);
+}
+
 int main(void) {
   MPI_Init(NULL, NULL);
 
@@ -587,6 +685,7 @@ int main(void) {
   utest_collective_no_autoflush(rank);
   utest_collective_alias(rank);
   utest_collective_stale_file(rank);
+  utest_collective_verbose(rank);
 
   MPI_Finalize();
   return TEST_EXIT_CODE;
