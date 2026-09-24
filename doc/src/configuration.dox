@@ -148,6 +148,9 @@ cd <yac_build_dir>
 make install
 \endcode
 
+\note For building YAC on some other HPC systems please refer to
+\subpage building_yac_hpc.
+
 \subsection building_yac_macOS Building on macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
 
 __Generate configure-script in source directory__ (if required)

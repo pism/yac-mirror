@@ -1,0 +1,260 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page building_yac_hpc Building YAC on HPC systems
+
+\tableofcontents
+
+\section building_yac_hpc_intro Introduction and Prerequisites
+
+This guide provides advanced build instructions for some HPC systems. As a
+prerequisite, please clone YAC into `<yac_repo_dir>` and create a build
+directory `<yac_build_dir>` as described on the page \ref installing_yac.
+
+\note Unless you explicitly require a development branch, clone a release
+branch instead (see \ref getting_yac and \ref getting_yaxt).
+
+\warning Since YAC is only rarely used on the systems mentioned below, you may
+face issues when trying to build YAC. If something does not work as expected:
+Please let us know by opening an issue or (if you know the fix) a pull request
+in the
+[YAC repository on gitlab](https://gitlab.dkrz.de/YAC/YAC-dev/-/work_items).
+
+\section building_yac_dolpung Dolpung (Levante GPU extension, NVHPC 25.3)
+
+Dolpung is the GPU extension of Levante at DKRZ: aarch64 nodes with NVIDIA
+Grace CPUs and Hopper GPUs, reached through the Levante login nodes as the
+Slurm partition `dolpung`.
+
+\warning The Levante login nodes are x86_64 while the Dolpung nodes and the
+compilers used below are aarch64. Configure, build, and test YAC from an
+interactive job on the partition instead of on a login node:
+
+```sh
+ssh <hpc_user>@levante.dkrz.de
+salloc -p dolpung -A <account> -n <ntasks>
+```
+
+\subsection building_yac_dolpung_deps Toolchain and Required Dependencies
+
+Dolpung has its own software stack, separate from the x86_64 one used in
+\ref building_yac_levante. It is not exposed through `module`, so point at the
+installation prefixes directly:
+
+```sh
+INSTALL_ROOT=/sw/spack-levante-0.23.1/linux-rhel9-neoverse_v2
+NVHPC_ROOT="${INSTALL_ROOT}/nvhpc-25.3-2i2wkyr/Linux_aarch64/25.3"
+MPI_ROOT="${NVHPC_ROOT}/comm_libs/12.8/openmpi4/openmpi-4.1.5"
+
+export HDF5_ROOT="${INSTALL_ROOT}/hdf5-1.14.3-igw2ryw"
+export NETCDF_ROOT="${INSTALL_ROOT}/netcdf-c-4.9.3-osq5jdi"
+export FYAML_ROOT="${INSTALL_ROOT}/libfyaml-0.9-3ycnq47"
+
+export CC="${MPI_ROOT}/bin/mpicc"
+export MPICC="${CC}"
+export FC="${MPI_ROOT}/bin/mpifort"
+export MPI_LAUNCH="${MPI_ROOT}/bin/mpiexec"
+
+export LD_LIBRARY_PATH="${HDF5_ROOT}/lib:${NETCDF_ROOT}/lib:\
+${FYAML_ROOT}/lib:${LD_LIBRARY_PATH}"
+```
+
+\note There is no `module` command involved here, unlike on Levante: the
+prefixes carry Spack hashes and change whenever DKRZ updates the stack, so
+ICON's `config/dkrz/dolpung.cpu.nvhpc` is the place to look up the current
+ones. Depending on the package a prefix provides `lib` or `lib64`, so adjust
+`LD_LIBRARY_PATH` to what is actually there.
+
+\note The MPI wrappers are the OpenMPI 4.1.5 that ships with NVHPC 25.3, so
+they are backed by `nvc`/`nvfortran`. Use the same toolchain for yaxt, YAC,
+and any model linking against them: Fortran module files are specific to the
+compiler and its version.
+
+<!--
+ICON's wrapper sets up more than the above: netCDF-Fortran, ecCodes, libxml2
+and a C++ runtime. YAC needs none of them, it has no C++ sources and uses the
+netCDF C library only.
+-->
+
+\subsection building_yac_dolpung_yaxt Building yaxt
+
+The procedure is the one from the
+\ref building_yaxt_levante "Levante instructions", with the compilers set
+above instead of the ones provided by `module`:
+
+```sh
+cd <yaxt_build_dir>
+<yaxt_repo_dir>/configure \
+  --prefix=<yaxt_inst_dir>
+make -j8
+make install
+```
+
+\subsection building_yac_dolpung_python Python Preparations
+
+The following steps are only needed if you want to build YAC with
+`--enable-python-bindings`. Do not use the RHEL 9 system Python: it ships
+without `Python.h` -- the `python3-devel` package is not installed and
+cannot be added -- so `configure` stops with `Python.h not found`. A
+`uv`-managed interpreter brings its own headers:
+
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+export PATH="${HOME}/.local/bin:${PATH}"
+uv venv --seed --python 3.10 <path_to_venv>
+source <path_to_venv>/bin/activate
+pip install --no-cache-dir setuptools wheel cython numpy
+CFLAGS=-noswitcherror pip install --no-cache-dir --no-binary=mpi4py mpi4py
+# optional (examples, tools, tests); uxarray pulls in some 80 packages
+# pip install --no-cache-dir netcdf4 matplotlib isodate scipy uxarray
+```
+
+\note `uv` itself is not a requirement -- any interpreter that ships its own
+headers would do. It is used here because the system interpreter is Python
+3.9, while YAC requires 3.10 or newer and other components used alongside it
+need a recent interpreter as well.
+
+<!--
+The standalone installer places `uv` in `~/.local/bin` and needs no Python.
+`pip install uv` is not an option here: the system `python3` has no `pip`
+module, and it is the very interpreter being replaced.
+-->
+
+\warning Run the installer from inside the allocation, not on a login node.
+Levante's `/sw/bin/uv` is an x86_64 build that does not execute on the
+aarch64 nodes, and because `${HOME}` is shared a `uv` installed from a login
+node is of the wrong architecture too. `uv` also picks the interpreter it
+downloads for the machine it runs on, so both have to come from the node.
+Prepending `~/.local/bin` as above keeps that `uv` ahead of `/sw/bin`.
+
+<!--
+`--seed` is required, not convenient: `make install` runs `python -m pip` to
+place the bindings, so `pip` has to be importable by the venv interpreter,
+and a `uv` environment has none otherwise. A missing `pip` is only a warning
+at `configure` time, so it would not surface until the install step.
+`--seed` also supplies `setuptools` and `wheel`, which it stops doing for
+Python 3.12 and newer.
+-->
+
+<!--
+`uv` downloads the interpreter itself if that version is not present yet.
+That comes from GitHub rather than from PyPI, which Dolpung reaches without
+trouble.
+-->
+
+<!--
+`mpi4py` has to be compiled against the OpenMPI above, hence
+`--no-binary=mpi4py` together with the `MPICC` set in the previous step.
+
+`-noswitcherror` downgrades `nvc`'s unknown-switch error to a warning.
+`setuptools` appends the flags an interpreter recorded in its `sysconfig` to
+every compile command and provides no way to drop them, so a flag that `nvc`
+does not know (`-fstack-protector-strong`, `-grecord-gcc-switches`, ...)
+otherwise aborts the build with `nvc-Error-Unknown switch`. YAC compiles
+`yac.pyx` with the same `CC` as the rest of the build, so the flag may be
+needed there as well.
+-->
+
+\subsection building_yac_dolpung_build Building and Installing YAC
+
+<!--
+Migration to CMake, see
+https://gitlab.dkrz.de/YAC/YAC-dev/-/work_items/331 (make CMake the
+recommended build system, keep Autotools during a transition period) and
+https://gitlab.dkrz.de/YAC/YAC-dev/-/work_items/329 (drop Autotools in
+YAC 4). The toolchain block of this section is build-system independent;
+what changes is collected here so the migration does not have to be worked
+out from scratch. See \ref cmake for the full option list.
+
+  --with-yaxt-root=<dir>     ->  -Dyaxt_ROOT=<dir>
+  --with-netcdf-root=<dir>   ->  -DNetCDF_ROOT=<dir>
+  --with-fyaml-root=<dir>    ->  -Dlibfyaml_ROOT=<dir>
+  --prefix=<dir>             ->  -DCMAKE_INSTALL_PREFIX=<dir>
+  --enable-python-bindings   ->  -DYAC_ENABLE_PYTHON=ON
+  --disable-mpi-checks       ->  -DYAC_ENABLE_MPI_CHECKS=OFF
+  make -j8                   ->  cmake --build . --parallel 8
+  make install               ->  cmake --install .
+
+`--enable-concurrent-mpi-tests` has no CMake counterpart; `BUILD_TESTING`
+(default OFF) decides whether tests are built at all.
+
+LAPACK: `FORTRAN_LAPACK_CLIBS` is replaced by `YAC_LAPACK_INTERFACE`, either
+"system" (the default, using find_package(LAPACK), interface ID 5) or
+"bundled-clapack". find_package(LAPACK) pairs BLAS with LAPACK itself, so
+the workaround for the missing BLAS DSO may become unnecessary;
+`-fortranlibs` may still be needed, then as `-DCMAKE_C_FLAGS`, which is what
+ICON's external-YAC CMake wrapper assumes. Check on the machine rather than
+assuming either way.
+
+Python: `cmake --install` does not install the bindings. They are assembled
+in `<yac_build_dir>/python` next to a generated `setup.py`, so the install
+step becomes `pip install <yac_build_dir>/python`; the
+`--prefix="${VIRTUAL_ENV}"` detour and the note stating that `pip install`
+does not work then both go away. The uv and venv preparations above are
+unaffected, as is everything in the toolchain and yaxt subsections.
+-->
+
+Perform the actual configure, build, and install steps:
+
+```sh
+cd <yac_build_dir>
+<yac_repo_dir>/configure \
+    --disable-mpi-checks \
+    --disable-silent-rules \
+    --enable-concurrent-mpi-tests \
+    --enable-python-bindings \
+    --with-fyaml-root="${FYAML_ROOT}" \
+    --with-netcdf-root="${NETCDF_ROOT}" \
+    --with-yaxt-root=<yaxt_inst_dir> \
+    CFLAGS="-g -O2 -fortranlibs" \
+    FORTRAN_LAPACK_CLIBS="-llapack -lblas" \
+    --prefix="${VIRTUAL_ENV}"
+make -j8
+make install
+```
+
+<!--
+`-fortranlibs` is what lets `configure` find an external LAPACK here. There
+is no MKL on Dolpung; the LAPACK and BLAS implementation ships with NVHPC
+itself, and linking it from C additionally needs the NVHPC Fortran runtime.
+Without the flag YAC falls back to its bundled CLAPACK. ICON passes the same
+flag to the bundled YAC as `ICON_YAC_CFLAGS`.
+
+`-lblas` has to be listed next to `-llapack`: NVHPC puts part of its LAPACK
+into the BLAS library, so `dgetrf_` is only reachable through a DT_NEEDED
+entry of `liblapack` and `ld` refuses it with `DSO missing from command
+line`. `configure` does not notice, because the function it probes for
+resolves from `liblapack` alone. Setting `FORTRAN_LAPACK_CLIBS` pins both
+libraries instead of letting `configure` search, and matches the
+`BLAS_LAPACK_LIBS` of ICON's Dolpung wrappers.
+-->
+
+\note YAC has no GPU code paths, so a single installation serves both the CPU
+and the GPU variant of ICON's Dolpung wrappers -- those differ only in the
+OpenACC and CUDA flags applied to ICON's own sources.
+
+Test that the Python bindings are working:
+
+```sh
+python -c "import yac;print(yac.version())"
+```
+
+\note The bindings are installed by `make install`, which runs `pip`
+internally, so they are visible to `pip list` and to a later `pip install`.
+With `--prefix="${VIRTUAL_ENV}"` they land in the site-packages of the
+activated environment. `pip install <yac_build_dir>/python` does not work
+with an Autotools build.
+
+<!--
+The `setup.py` generated by `configure` needs `LDADD` and `LIBS` from the
+Makefile, so it has to be invoked through `make install`. The `pip install`
+route applies to CMake builds only.
+-->
+
+\note There are alternative installation procedures for the Python bindings
+presented on \ref pythonbindings.
+
+*/
+
