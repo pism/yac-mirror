@@ -16,10 +16,10 @@ directory `<yac_build_dir>` as described on the page \ref installing_yac.
 \note Unless you explicitly require a development branch, clone a release
 branch instead (see \ref getting_yac and \ref getting_yaxt).
 
-\warning Since YAC is only rarely used on the systems mentioned below, you may
-face issues when trying to build YAC. If something does not work as expected:
-Please let us know by opening an issue or (if you know the fix) a pull request
-in the
+\warning Since building YAC is not tested regularly on the systems mentioned
+below, you may face issues when trying to build YAC. If something does not
+work as expected: Please let us know by opening an issue or (if you know the
+fix) a pull request in the
 [YAC repository on gitlab](https://gitlab.dkrz.de/YAC/YAC-dev/-/work_items).
 
 \section building_yac_dolpung Dolpung (Levante GPU extension, NVHPC 25.7)
@@ -189,11 +189,11 @@ activated environment. Keep the build directory: the installed modules load
 NVHPC; ICON's external-YAC configuration passes the same flag. If
 `find_package(LAPACK)` still fails, `-DYAC_LAPACK_INTERFACE=bundled-clapack`
 falls back to the bundled CLAPACK.
--->
 
-\note YAC has no GPU code paths, so a single installation serves both the CPU
+YAC has no GPU code paths, so a single installation serves both the CPU
 and the GPU variant of ICON's Dolpung wrappers -- those differ only in the
 OpenACC and CUDA flags applied to ICON's own sources.
+-->
 
 Test that the Python bindings are working:
 
