@@ -50,7 +50,7 @@ build {
     inline = [<<-EOF
 	sw_vers
 	echo "CPU cores:\t\t$(sysctl -n hw.ncpu)"
-	echo "Memory GB:\t\t$(( $(sysctl -n hw.memsize)/1024/1024/1024 ))"
+	echo "Memory GB:\t\t$(( $(sysctl -n hw.memsize)/1000/1000/1000 ))"
     EOF
     ]
   }

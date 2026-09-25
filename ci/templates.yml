@@ -216,7 +216,7 @@ include:
       # VM system information:
       sw_vers
       echo "CPU cores:\t\t$(sysctl -n hw.ncpu)"
-      echo "Memory GB:\t\t$(( $(sysctl -n hw.memsize)/1024/1024/1024 ))"
+      echo "Memory GB:\t\t$(( $(sysctl -n hw.memsize)/1000/1000/1000 ))"
     - export MAKEFLAGS="${MAKEFLAGS-} --jobs=$(sysctl -n hw.ncpu)"
     # The CI scripts rely on the word splitting, which is not the default for
     # zsh (see https://zsh.sourceforge.io/FAQ/zshfaq03.html#31):
