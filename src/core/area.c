@@ -52,7 +52,7 @@ static double tri_area(double const * restrict a,
 // accu_product_eft calls are re-ordered and some are duplicated due to compiler
 // bug s.t. returned result is too large
 #if defined __NVCOMPILER && __NVCOMPILER_MAJOR__ == 26 && __NVCOMPILER_MINOR__ \
-  <= 5
+  < 9
 #pragma opt 1
 #endif
 
