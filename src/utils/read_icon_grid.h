@@ -39,7 +39,8 @@ struct yac_basic_grid * yac_read_icon_basic_grid(
  * @param[out] y_vertices            latitudes of vertices
  * @param[out] x_cells               longitudes of cell center
  * @param[out] y_cells               latitudes of cell center
- * @param[out] cell_mask             mask for cells
+ * @param[out] cell_mask             mask for cells (no mask will be return,
+ *                                   if NULL is provided)
  */
 void yac_read_icon_grid_information(const char * filename, int * num_vertices,
                                     int * num_cells, int ** num_vertices_per_cell,

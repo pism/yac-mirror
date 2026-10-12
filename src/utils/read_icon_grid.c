@@ -203,7 +203,9 @@ void yac_read_icon_grid_information(const char * filename, int * nbr_vertices,
    *nbr_cells = (int)nbr_cells_;
 
    /* Get mask of cells */
-   *cell_mask = get_icon_cell_mask ( ncid, *nbr_cells );
+   if (cell_mask) {
+     *cell_mask = get_icon_cell_mask ( ncid, *nbr_cells );
+   }
 
    /* Get relations between vertices and cells */
    int * vertex_of_cell;
@@ -1658,7 +1660,6 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data (
   int nbr_cells;
   int * num_vertices_per_cell = NULL;
   int * cell_to_vertex = NULL;
-  int * cell_mask = NULL;
 
   double * x_vertices = NULL;
   double * y_vertices = NULL;
@@ -1668,12 +1669,10 @@ struct yac_basic_grid_data yac_read_icon_basic_grid_data (
   yac_read_icon_grid_information(filename, &nbr_vertices, &nbr_cells,
                                  &num_vertices_per_cell, &cell_to_vertex,
                                  &x_vertices, &y_vertices,
-                                 &x_cells, &y_cells,
-                                 &cell_mask);
+                                 &x_cells, &y_cells, NULL);
 
   free(x_cells);
   free(y_cells);
-  free(cell_mask);
 
   struct yac_basic_grid_data grid =
     yac_generate_basic_grid_data_unstruct(
