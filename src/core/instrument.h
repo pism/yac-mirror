@@ -49,6 +49,14 @@
   X(INTERP_SEARCH_CREEP,      "interpolation search (creep)") \
   X(INTERP_SEARCH_CALLBACK,   "interpolation search (user callback)") \
   X(INTERP_SEARCH_SPMAP,      "interpolation search (source to target map)") \
+  X(INTERP_EXCHANGE_SETUP,    "interpolation exchange setup") \
+  X(INTERP_EXCHANGE_SETUP_RAW,"interpolation exchange setup (raw)") \
+  X(INTERP_EXCHANGE_CLASSIFY, "interpolation exchange classification") \
+  X(INTERP_EXCHANGE_REDIST,   "interpolation exchange " \
+                              "stencil redistribution") \
+  X(INTERP_EXCHANGE_REDIST_GEN, "interpolation exchange " \
+                              "redistribution generation") \
+  X(INTERP_WEIGHTS_WRITE,     "interpolation weight file output") \
 
 typedef enum {
 #define X(id, name) YAC_INSTR_##id,

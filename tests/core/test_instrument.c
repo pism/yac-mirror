@@ -170,6 +170,18 @@ static void utest_region_name(void) {
     "interpolation search (user callback)";
   ref_region_names[YAC_INSTR_INTERP_SEARCH_SPMAP] =
     "interpolation search (source to target map)";
+  ref_region_names[YAC_INSTR_INTERP_EXCHANGE_SETUP] =
+    "interpolation exchange setup";
+  ref_region_names[YAC_INSTR_INTERP_EXCHANGE_SETUP_RAW] =
+    "interpolation exchange setup (raw)";
+  ref_region_names[YAC_INSTR_INTERP_EXCHANGE_CLASSIFY] =
+    "interpolation exchange classification";
+  ref_region_names[YAC_INSTR_INTERP_EXCHANGE_REDIST] =
+    "interpolation exchange stencil redistribution";
+  ref_region_names[YAC_INSTR_INTERP_EXCHANGE_REDIST_GEN] =
+    "interpolation exchange redistribution generation";
+  ref_region_names[YAC_INSTR_INTERP_WEIGHTS_WRITE] =
+    "interpolation weight file output";
 
   for (size_t i = 0; i < YAC_INSTR_REGION_COUNT; i++) {
     char const *name = yac_instrument_region_name((yac_instrument_region_id)i);

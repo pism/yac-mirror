@@ -24,6 +24,7 @@
 #include "interpolation/interpolation_exchange.h"
 #include "interpolation/interpolation_gen_config_internal.h"
 #include "collection_selection_internal.h"
+#include "instrument_internal.h"
 
 #ifdef YAC_NETCDF_ENABLED
 #include <netcdf.h>
@@ -4740,6 +4741,8 @@ static struct yac_interpolation * yac_interp_weights_get_interpolation_(
       collection_selection, frac_mask_fallback_value,
       scaling_factor, scaling_summand);
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_EXCHANGE_CLASSIFY);
+
   MPI_Comm comm = weights->comm;
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -4792,6 +4795,9 @@ static struct yac_interpolation * yac_interp_weights_get_interpolation_(
       (size_t)max_collection_size == local_collection_size,
       "mismatching collection sizes")
   }
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_EXCHANGE_CLASSIFY);
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_EXCHANGE_REDIST);
 
   if (global_stencil_counts[FIXED] > 0)
     yac_interp_weights_redist_fixed(
@@ -4876,6 +4882,8 @@ static struct yac_interpolation * yac_interp_weights_get_interpolation_(
     free(wsum_mf_stencils);
   }
 
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_EXCHANGE_REDIST);
+
   free(flag_buffer);
 
   xt_config_delete(redist_config);
@@ -4909,7 +4917,8 @@ struct yac_interpolation *  yac_interp_weights_get_interpolation_ext(
   struct yac_interpolation_gen_config const * config,
   int is_source, int is_target) {
 
-  return
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_EXCHANGE_SETUP);
+  struct yac_interpolation * interpolation =
     yac_interp_weights_get_interpolation_(
       weights,
       yac_interpolation_gen_config_get_reorder(config),
@@ -4919,6 +4928,8 @@ struct yac_interpolation *  yac_interp_weights_get_interpolation_ext(
       yac_interpolation_gen_config_get_scaling_summand(config),
       yac_interpolation_gen_config_get_yaxt_exchanger_name(config),
       is_source, is_target);
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_EXCHANGE_SETUP);
+  return interpolation;
 }
 
 static Xt_redist * generate_src_field_exchange_redists(
@@ -5279,6 +5290,8 @@ static void yac_interp_weights_get_interpolation_raw_(
     frac_mask_fallback_value, scaling_factor, scaling_summand,
     &interpolation_raw.interp_weights_data);
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_EXCHANGE_CLASSIFY);
+
   MPI_Comm comm = weights->comm;
   int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
@@ -5331,6 +5344,9 @@ static void yac_interp_weights_get_interpolation_raw_(
       (size_t)max_collection_size == local_collection_size,
       "mismatching collection sizes")
   }
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_EXCHANGE_CLASSIFY);
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_EXCHANGE_REDIST);
 
   if (global_stencil_counts[FIXED] > 0)
     yac_interp_weights_redist_fixed(
@@ -5416,7 +5432,11 @@ static void yac_interp_weights_get_interpolation_raw_(
     free(wsum_mf_stencils);
   }
 
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_EXCHANGE_REDIST);
+
   free(flag_buffer);
+
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_EXCHANGE_REDIST_GEN);
 
   Xt_redist * redists =
     generate_src_field_exchange_redists(
@@ -5441,6 +5461,8 @@ static void yac_interp_weights_get_interpolation_raw_(
   yac_src_field_exchange_data_free(
     interpolation_raw.src_field_exchange_data,
     interpolation_raw.interp_weights_data.num_src_fields);
+
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_EXCHANGE_REDIST_GEN);
 
   xt_config_delete(redist_config);
 }
@@ -5472,6 +5494,7 @@ void yac_interp_weights_get_interpolation_raw_ext(
   struct yac_interp_weights_data * interp_weights_data,
   int is_source, int is_target) {
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_EXCHANGE_SETUP_RAW);
   yac_interp_weights_get_interpolation_raw_(
     weights,
     yac_interpolation_gen_config_get_collection_selection(config),
@@ -5480,6 +5503,7 @@ void yac_interp_weights_get_interpolation_raw_ext(
     yac_interpolation_gen_config_get_scaling_summand(config),
     yac_interpolation_gen_config_get_yaxt_exchanger_name(config),
     interpolation_exchange, interp_weights_data, is_source, is_target);
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_EXCHANGE_SETUP_RAW);
 }
 
 struct yac_interpolation * yac_interp_weights_get_interpolation_f2c(
@@ -6192,6 +6216,8 @@ void yac_interp_weights_write_to_file(
     "YAC is built without the NetCDF support");
 #else
 
+  YAC_INSTRUMENT_START(YAC_INSTR_INTERP_WEIGHTS_WRITE);
+
   MPI_Comm comm = weights->comm;
   int comm_rank, comm_size;
   yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
@@ -6214,6 +6240,7 @@ void yac_interp_weights_write_to_file(
   // return if the weight file already exists and is supposed to be kept
   if ((on_existing == YAC_WEIGHT_FILE_KEEP) && weight_file_exists) {
     free(io_ranks);
+    YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_WEIGHTS_WRITE);
     return;
   }
 
@@ -6231,6 +6258,7 @@ void yac_interp_weights_write_to_file(
       yac_abort(comm, msg, __FILE__, __LINE__);
     }
     free(io_ranks);
+    YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_WEIGHTS_WRITE);
     return;
   }
   // GCOVR_EXCL_STOP
@@ -6281,6 +6309,7 @@ void yac_interp_weights_write_to_file(
     free(io_stencils);
     // ensure that the writing of the weight file is complete
     yac_mpi_call(MPI_Barrier(comm), comm);
+    YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_WEIGHTS_WRITE);
     return;
   }
 
@@ -6436,6 +6465,7 @@ void yac_interp_weights_write_to_file(
 
   free(size_t_buffer);
   yac_interp_weight_stencils_delete(io_stencils, io_stencil_count);
+  YAC_INSTRUMENT_STOP(YAC_INSTR_INTERP_WEIGHTS_WRITE);
 #endif
 }
 
