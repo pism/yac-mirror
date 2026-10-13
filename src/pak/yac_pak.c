@@ -227,6 +227,8 @@ struct yac_pak * yac_pak_new(MPI_Comm comm, int capacity) {
     yac_getenv_bool(YAC_PAK_TRACE_FLUSH_TIME_ENV, 1, pak->comm);
   pak->trace_verbose =
     yac_getenv_bool(YAC_PAK_TRACE_VERBOSE_ENV, 0, pak->comm);
+  pak->trace_autoflush =
+    yac_getenv_bool(YAC_PAK_TRACE_AUTOFLUSH_ENV, 1, pak->comm);
 
   // 0 means "no coupling events" (setup-phase events are still
   // recorded if YAC_PAK_TRACE_SETUP=1); 1 = PUT/GET/AGET, 2 = + nested regions.
@@ -273,7 +275,7 @@ void yac_pak_delete(struct yac_pak * pak) {
   /* unconditional: the collective flush has to be entered by every rank,
      also by one that recorded nothing, and a writer with nothing to do
      returns without writing anything */
-  if (yac_getenv_bool(YAC_PAK_TRACE_AUTOFLUSH_ENV, 1, pak->comm))
+  if (pak->trace_autoflush)
     yac_pak_writer_flush(pak->writer);
 
   /* after the flush, and ahead of the strings a writer reads while it

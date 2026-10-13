@@ -94,6 +94,8 @@ struct yac_pak {
   int trace_rank_sampled;
   /** Print progress messages to stderr (YAC_PAK_TRACE_VERBOSE) */
   int trace_verbose;
+  /** Flush remaining events in the destructor (YAC_PAK_TRACE_AUTOFLUSH) */
+  int trace_autoflush;
 
   /** what puts the rows on disk; one implementation per write mode, and
       the only thing that knows which mode is in force */
