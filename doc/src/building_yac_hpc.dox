@@ -204,5 +204,187 @@ python -c "import yac;print(yac.version())"
 \note There are alternative installation procedures for the Python bindings
 presented on \ref pythonbindings.
 
-*/
+\section building_yac_lumi_cray LUMI (cce 20.0.0)
 
+\warning If you are planning to use YAC with
+[Elmer/Ice](https://elmerice.elmerfem.org/) on LUMI it is recommended to
+use the GCC toolchain, \ref building_yac_lumi_gcc.
+
+Load Cray toolchain
+
+```sh
+module purge
+module load LUMI/25.09 partition/C PrgEnv-cray
+```
+
+\note If you are using a development branch instead of a release branch
+(see the note in the introduction above) and therefore need to run
+`scripts/reconfigure`/`autogen.sh`, additionally execute
+`module load buildtools` to get a recent enough Automake.
+
+<!--
+```sh
+~> module list
+
+Currently Loaded Modules:
+  1) ModuleLabel/label              (S)
+  2) lumi-tools/26.06               (S)
+  3) init-lumi/0.2                  (S)
+  4) LUMI/25.09                     (S)
+  5) cce/20.0.0
+  6) perftools-base/25.09.0
+  7) craype-x86-milan
+  8) craype-accel-host
+  9) libfabric/1.22.0
+ 10) craype-network-ofi
+ 11) xpmem/2.11.5-1.3_g73ade43320bc
+ 12) partition/C                    (S)
+ 13) craype/2.7.35
+ 14) cray-dsmml/0.3.1
+ 15) cray-mpich/9.0.1
+ 16) cray-libsci/25.09.0
+ 17) PrgEnv-cray/8.6.0
+ 18) buildtools/25.09
+
+  Where:
+   S:  Module is Sticky, requires --force to unload or purge
+```
+-->
+
+Load some more dependencies:
+```sh
+module load cray-hdf5 cray-netcdf cray-libsci cray-python
+
+# Set environment variables
+export CC=$(which cc)
+export MPICC="${CC}"
+export FC=$(which ftn)
+export NETCDF_ROOT="${CRAY_NETCDF_PREFIX}"
+export FYAML_ROOT=/appl/local/climatedt/sw/cce-15.0.1-zen2/libfyaml-0.8
+```
+
+<!--
+```sh
+~> module list
+
+Currently Loaded Modules:
+  1) ModuleLabel/label              (S)
+  2) lumi-tools/26.06               (S)
+  3) init-lumi/0.2                  (S)
+  4) LUMI/25.09                     (S)
+  5) cce/20.0.0
+  6) perftools-base/25.09.0
+  7) craype-x86-milan
+  8) craype-accel-host
+  9) libfabric/1.22.0
+ 10) craype-network-ofi
+ 11) xpmem/2.11.5-1.3_g73ade43320bc
+ 12) partition/C                    (S)
+ 13) craype/2.7.35
+ 14) cray-dsmml/0.3.1
+ 15) cray-mpich/9.0.1
+ 16) PrgEnv-cray/8.6.0
+ 17) buildtools/25.09
+ 18) cray-hdf5/1.14.3.7
+ 19) cray-netcdf/4.9.2.1
+ 20) cray-libsci/25.09.0
+ 21) cray-python/3.11.7
+```
+-->
+
+\note `cray-hdf5` and `cray-libsci` are picked up automatically by the Cray
+compiler wrappers (`cc`/`ftn`), so no extra include/library flags are needed
+for them. `cray-libsci` is the BLAS/LAPACK provider on LUMI and replaces
+MKL, which is only relevant on Levante's Intel-based nodes.
+
+The building procedure for yaxt loosely follows the
+\ref building_yaxt_levante "building instructions on Levante":
+
+<!--
+Tested with yaxt 0.11.5.1, 0.11.5.2, and 0.12.1. When using cce/20.0.0. some
+tests have to be deactivated by providing `--without-perf-programs` and
+`--with-on-demand-check-programs`. If you really need to run these tests you
+can fall back to `cce/17.0.1` where compilation works without the need to
+deactivate tests.
+-->
+
+<!--
+The option `--without-regard-for-quality` will skip some MPI tests. If you want
+to run them use `salloc` to reserve some nodes for compilation and
+`export MPI_LAUNCH=srun`.
+-->
+
+```sh
+cd <yaxt_build_dir>
+<yaxt_repo_dir>/configure \
+  --without-regard-for-quality \
+  --without-perf-programs \
+  --with-on-demand-check-programs \
+  --prefix=<yaxt_inst_dir>
+make -j8
+make install
+```
+
+\warning Unlike netCDF and BLAS/LAPACK, libfyaml is not provided as a module
+on LUMI. It is recommended to use the publicly available install from the
+ClimateDT software stack instead of building your own, as set in
+`FYAML_ROOT` above (adjust it if you built your own instead).
+
+Python preparations (if you want `--enable-python-bindings`):
+
+```sh
+python -m venv <path_to_venv>
+source <path_to_venv>/bin/activate
+pip install --no-cache-dir --no-binary=mpi4py mpi4py
+pip install --no-cache-dir setuptools wheel cython numpy
+# optional (examples, tools, tests); uxarray pulls in some 80 packages
+# pip install --no-cache-dir netcdf4 matplotlib isodate scipy uxarray
+```
+
+Now build & install YAC. Perform the actual configure, build, and
+install steps:
+
+```sh
+cd <yac_build_dir>
+<yac_repo_dir>/configure \
+    --disable-mpi-checks \
+    --disable-silent-rules \
+    --enable-concurrent-mpi-tests \
+    --enable-python-bindings \
+    --with-fyaml-root="${FYAML_ROOT}" \
+    --with-netcdf-root="${NETCDF_ROOT}" \
+    --with-yaxt-root=<yaxt_inst_dir> \
+    --prefix=<yac_inst_dir>
+```
+
+Test that the Python bindings are working:
+
+```sh
+export PYTHONPATH=<yac_build_dir>/python/
+python3 -c "import yac;print(yac.version())"
+```
+
+\note There are alternative installation procedures for the Python bindings
+presented on \ref pythonbindings.
+
+\section building_yac_lumi_gcc LUMI (gcc)
+
+\attention This is a stub
+
+Load GCC toolchain
+
+```sh
+module load PrgEnv-gnu
+export CC=$(which mpicc)
+export FC=$(which mpif90)
+export MPI_LAUNCH=$(which srun)
+```
+
+\note If you are using a development branch instead of a release branch
+(see the note in the introduction above) and therefore need to run
+`scripts/reconfigure`/`autogen.sh`, additionally execute
+`module load buildtools` to get a recent enough Automake.
+
+See above for the remaining steps.
+
+*/
