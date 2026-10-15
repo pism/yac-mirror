@@ -41,14 +41,21 @@ target_link_libraries(
 
 if(YAC_ENABLE_FORTRAN)
   target_sources(yac_mci PRIVATE yac_global.F90 yac_module.F90)
+  set_target_properties(
+    yac_mci PROPERTIES Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/mod
+  )
   target_include_directories(
     yac_mci
     PUBLIC
-      "$<BUILD_INTERFACE:$<$<COMPILE_LANGUAGE:Fortran>:${CMAKE_CURRENT_BINARY_DIR}>>"
+      "$<BUILD_INTERFACE:$<$<COMPILE_LANGUAGE:Fortran>:${CMAKE_CURRENT_BINARY_DIR}/mod>>"
   )
+  # The module name case depends on the compiler; the other modules of this
+  # target are internal.
   install(
-    FILES ${CMAKE_CURRENT_BINARY_DIR}/yac.mod
+    DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/mod/
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+    FILES_MATCHING
+    REGEX "/[Yy][Aa][Cc]\\.[^/]+$"
   )
 endif()
 

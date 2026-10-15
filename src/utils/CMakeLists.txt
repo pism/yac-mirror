@@ -86,8 +86,16 @@ add_dependencies(yac_utils yac_utils_h)
 
 if(YAC_ENABLE_FORTRAN)
   target_sources(yac_utils PRIVATE yac_utils.F90)
+  set_target_properties(
+    yac_utils PROPERTIES Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/mod
+  )
+  target_include_directories(
+    yac_utils
+    PUBLIC
+      "$<BUILD_INTERFACE:$<$<COMPILE_LANGUAGE:Fortran>:${CMAKE_CURRENT_BINARY_DIR}/mod>>"
+  )
   install(
-    FILES ${CMAKE_CURRENT_BINARY_DIR}/yac_utils.mod
+    DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/mod/
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
   )
 endif()
