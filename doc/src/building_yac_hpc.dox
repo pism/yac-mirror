@@ -335,11 +335,15 @@ Python preparations (if you want `--enable-python-bindings`):
 ```sh
 python -m venv <path_to_venv>
 source <path_to_venv>/bin/activate
+pip install --upgrade pip  # --only-deps requires pip >= 26.2
 pip install --no-cache-dir --no-binary=mpi4py mpi4py
-pip install --no-cache-dir setuptools wheel cython numpy
-# optional (examples, tools, tests); uxarray pulls in some 80 packages
-# pip install --no-cache-dir netcdf4 matplotlib isodate scipy uxarray
+pip install --no-cache-dir --only-deps <yac_repo_dir>[full]
+pip install --no-cache-dir cython setuptools
 ```
+
+`[full]` pulls in the optional packages used by the Python tests and examples
+(uxarray alone brings some 80 packages), which are otherwise skipped (see
+\ref python_dependencies); drop it if you only need the required ones.
 
 Now build & install YAC. Perform the actual configure, build, and
 install steps:
