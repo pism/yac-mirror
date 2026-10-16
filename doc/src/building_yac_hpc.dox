@@ -251,15 +251,17 @@ Currently Loaded Modules:
 ```
 -->
 
-Load some more dependencies:
+Load some more dependencies. YAC does not need parallel netCDF, but the
+MPI-enabled netCDF and HDF5 modules are used so that YAC links against the
+same libraries as XIOS and the coupled models:
 ```sh
-module load cray-hdf5 cray-netcdf cray-libsci cray-python
+module load cray-hdf5-parallel cray-netcdf-hdf5parallel cray-libsci cray-python
 
 # Set environment variables
 export CC=$(which cc)
 export MPICC="${CC}"
 export FC=$(which ftn)
-export NETCDF_ROOT="${CRAY_NETCDF_PREFIX}"
+export NETCDF_ROOT="${CRAY_NETCDF_HDF5PARALLEL_PREFIX}"
 export FYAML_ROOT=/appl/local/climatedt/sw/cce-15.0.1-zen2/libfyaml-0.8
 ```
 
@@ -292,10 +294,10 @@ Currently Loaded Modules:
 ```
 -->
 
-\note `cray-hdf5` and `cray-libsci` are picked up automatically by the Cray
-compiler wrappers (`cc`/`ftn`), so no extra include/library flags are needed
-for them. `cray-libsci` is the BLAS/LAPACK provider on LUMI and replaces
-MKL, which is only relevant on Levante's Intel-based nodes.
+\note `cray-hdf5-parallel` and `cray-libsci` are picked up automatically by
+the Cray compiler wrappers (`cc`/`ftn`), so no extra include/library flags are
+needed for them. `cray-libsci` is the BLAS/LAPACK provider on LUMI and
+replaces MKL, which is only relevant on Levante's Intel-based nodes.
 
 The building procedure for yaxt loosely follows the
 \ref building_yaxt_levante "building instructions on Levante":
