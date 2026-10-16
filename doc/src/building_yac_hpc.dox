@@ -366,16 +366,9 @@ cd <yac_build_dir>
 <!--
 Building with CMake instead:
 
-TODO: Cray ftn writes uppercase module names (e.g. `YAC_CORE.mod`) by
-default, which makes `cmake --install` fail with
-"cannot find .../yac_core.mod". `-DCMAKE_Fortran_FLAGS=-ef` makes it write
-lowercase names; drop it once
-https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/701 is merged.
-
 ```sh
 cmake -S <yac_repo_dir> -B <yac_build_dir> \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-    -DCMAKE_Fortran_FLAGS=-ef \
     -DYAC_ENABLE_PYTHON=ON \
     -DYAC_ENABLE_MPI_CHECKS=OFF \
     -Dyaxt_ROOT=<yaxt_inst_dir> \
