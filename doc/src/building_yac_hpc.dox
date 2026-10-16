@@ -301,7 +301,7 @@ The building procedure for yaxt loosely follows the
 \ref building_yaxt_levante "building instructions on Levante":
 
 <!--
-Tested with yaxt 0.11.5.1, 0.11.5.2, and 0.12.1. When using cce/20.0.0. some
+Tested with yaxt 0.11.5.1, 0.11.5.2, and 0.12.1. When using cce/20.0.0, some
 tests have to be deactivated by providing `--without-perf-programs` and
 `--with-on-demand-check-programs`. If you really need to run these tests you
 can fall back to `cce/17.0.1` where compilation works without the need to
