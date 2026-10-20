@@ -21,6 +21,7 @@ yac_add_test(NAME test_noise2plot_parallel MPI_PROCS 2)
 yac_add_test(NAME test_noise2plot)
 yac_add_test(NAME test_raw_exchange)
 yac_add_test(NAME test_record_replay MPI_PROCS 2)
+yac_add_test(NAME test_action_predicates)
 yac_add_test(NAME test_utils)
 
 set_tests_properties(test_nc2plot PROPERTIES DEPENDS test_noise2nc)

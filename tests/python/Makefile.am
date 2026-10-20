@@ -7,6 +7,7 @@ TEST_EXTENSIONS = .sh
 
 TESTS = \
     test_abort_message.sh \
+    test_action_predicates.sh \
     test_coroutines.sh \
     test_interface.sh \
     test_multithreading_python.sh \
@@ -45,6 +46,7 @@ test_interface.log: test_coupling1.log
 test_coupling1.log: test_coroutines.log
 test_coroutines.log: test_core_grids.log
 test_core_grids.log: test_core.log
+test_core.log: test_action_predicates.log
 #   3. Restore all .sh.in templates that were previously removed.
 #   4. Add the following rules that make the respective tests run one by one
 #      when the concurrent MPI tests are disabled:
@@ -57,6 +59,7 @@ endif TEST_MPI
 
 EXTRA_DIST = \
     test_abort_message.py \
+    test_action_predicates.py \
     test_coroutines.py \
     test_interface.py \
     test_raw_exchange.py \

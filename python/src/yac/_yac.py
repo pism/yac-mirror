@@ -116,6 +116,30 @@ class Action(Enum):
     PUT_FOR_RESTART = c._ACTION_PUT_FOR_RESTART
     OUT_OF_BOUND = c._ACTION_OUT_OF_BOUND
 
+    @property
+    def update_only(self):
+        """Whether calling `Field.update` instead of `put`/`get` is safe.
+
+        True for `NONE` and `OUT_OF_BOUND`.
+        """
+        return self in (Action.NONE, Action.OUT_OF_BOUND)
+
+    @property
+    def for_restart(self):
+        """Whether this is the last exchange of the run.
+
+        True for `GET_FOR_RESTART` and `PUT_FOR_RESTART`.
+        """
+        return self in (Action.GET_FOR_RESTART, Action.PUT_FOR_RESTART)
+
+    @property
+    def out_of_bound(self):
+        """Whether the field has passed the end date of the run.
+
+        True for `OUT_OF_BOUND`.
+        """
+        return self is Action.OUT_OF_BOUND
+
 
 class Reduction(Enum):
     """
