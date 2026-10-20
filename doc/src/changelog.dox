@@ -74,6 +74,25 @@ Copy-paste sections below if needed.
   ([merge request 708](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/708))
 - Fixes duplicate call of `MPI_Finalize` when using multiple YAC instances
   ([merge request 714](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/714))
+- Adds predicate functions for interpreting the action values returned by
+  exchange routines (see \ref phase_data_exchange_action_predicates).
+  Instead of comparing the action against individual constants, coupling
+  layers can now ask whether it is safe to call \c update, whether the
+  exchange is the last of the run, or whether the field has passed the end
+  date.
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_cis_action_update_only \n
+      \ref yac_cis_action_for_restart \n
+      \ref yac_cis_action_out_of_bound
+    - associated Fortran interfaces:\n
+      \ref yac::yac_fis_action_update_only "yac_fis_action_update_only" \n
+      \ref yac::yac_fis_action_for_restart "yac_fis_action_for_restart" \n
+      \ref yac::yac_fis_action_out_of_bound "yac_fis_action_out_of_bound"
+    - associated Python interfaces:\n
+      \ref yac.Action.update_only \n
+      \ref yac.Action.for_restart \n
+      \ref yac.Action.out_of_bound
 
 \subsection develop_core Core Version Develop
 
