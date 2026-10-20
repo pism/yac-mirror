@@ -75,6 +75,39 @@ extern int const YAC_ACTION_PUT_FOR_RESTART;
  *         data was exchanged and YAC wrote a warning */
 extern int const YAC_ACTION_OUT_OF_BOUND;
 
+/** Tests whether `action` is \ref YAC_ACTION_NONE or
+ *  \ref YAC_ACTION_OUT_OF_BOUND.
+ *
+ *  When this returns true, calling \ref yac_cupdate instead of
+ *  \ref yac_cput or \ref yac_cget is safe.
+ *
+ *  @param[in] action value returned by \ref yac_cget_action or reported
+ *                    in the `info` argument of an exchange routine
+ *  @retval Nonzero if the action is \ref YAC_ACTION_NONE or
+ *          \ref YAC_ACTION_OUT_OF_BOUND
+ *  @retval Zero otherwise
+ */
+     int yac_cis_action_update_only(int action);
+
+/** Tests whether `action` is \ref YAC_ACTION_GET_FOR_RESTART or
+ *  \ref YAC_ACTION_PUT_FOR_RESTART.
+ *
+ *  @param[in] action value returned by \ref yac_cget_action or reported
+ *                    in the `info` argument of an exchange routine
+ *  @retval Nonzero if the action is a restart action
+ *  @retval Zero otherwise
+ */
+     int yac_cis_action_for_restart(int action);
+
+/** Tests whether `action` is \ref YAC_ACTION_OUT_OF_BOUND.
+ *
+ *  @param[in] action value returned by \ref yac_cget_action or reported
+ *                    in the `info` argument of an exchange routine
+ *  @retval Nonzero if the action is \ref YAC_ACTION_OUT_OF_BOUND
+ *  @retval Zero otherwise
+ */
+     int yac_cis_action_out_of_bound(int action);
+
 /** @} */  /* end of group yac_actions */
 
 /**

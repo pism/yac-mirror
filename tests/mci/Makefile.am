@@ -18,6 +18,7 @@ xfail_test_PROGRAMS_ =
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
+    test_action_predicates_c.sh \
     test_abort.sh \
     test_component_config.sh \
     test_def_comps.sh \
@@ -77,6 +78,7 @@ test_SCRIPTS_ = \
 
 # Build programs associated with test scripts:
 check_PROGRAMS += \
+    test_action_predicates_c.x \
     test_mpi_abort_c.x
 
 if ENABLE_FORTRAN_BINDINGS
@@ -238,7 +240,8 @@ test_def_grid_real.log: test_def_grid_dble.log
 test_def_grid_dble.log: test_def_datetime.log
 test_def_datetime.log: test_def_comps.log
 test_def_comps.log: test_component_config.log
-test_component_config.log: test_abort.log
+test_component_config.log: test_action_predicates_c.log
+test_action_predicates_c.log: test_abort.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 

@@ -2957,6 +2957,18 @@ void yac_cget_action(int field_id, int * action) {
   }
 }
 
+int yac_cis_action_update_only(int action) {
+  return (action == NONE) || (action == OUT_OF_BOUND);
+}
+
+int yac_cis_action_for_restart(int action) {
+  return (action == GET_FOR_RESTART) || (action == PUT_FOR_RESTART);
+}
+
+int yac_cis_action_out_of_bound(int action) {
+  return action == OUT_OF_BOUND;
+}
+
 const char* yac_cget_field_datetime(int field_id){
   struct coupling_field * cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");

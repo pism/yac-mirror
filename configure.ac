@@ -974,6 +974,7 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/couple_config/test_couple_config_grid.sh
      tests/mci/couple_config/test_couple_config.sh
      tests/mci/test_abort.sh
+     tests/mci/test_action_predicates_c.sh
      tests/mci/test_component_config.sh
      tests/mci/test_def_comps.sh
      tests/mci/test_def_datetime.sh
