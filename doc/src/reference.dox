@@ -635,6 +635,23 @@ Python module \ref yac.
         <li> \ref yac.Field.action
   <tr>
     <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_exchange_action_predicates
+      <ul style="margin:0px">
+        <li> \ref yac_cis_action_update_only
+        <li> \ref yac_cis_action_for_restart
+        <li> \ref yac_cis_action_out_of_bound
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::yac_fis_action_update_only "yac_fis_action_update_only"
+        <li> \ref yac::yac_fis_action_for_restart "yac_fis_action_for_restart"
+        <li> \ref yac::yac_fis_action_out_of_bound "yac_fis_action_out_of_bound"
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac.Action.update_only
+        <li> \ref yac.Action.for_restart
+        <li> \ref yac.Action.out_of_bound
+  <tr>
+    <td style="vertical-align:top;width:33%">
       \anchor routine_ref_exchange_get_field_datetime
       <ul style="margin:0px">
         <li> \ref yac_cget_field_datetime

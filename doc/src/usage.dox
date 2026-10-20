@@ -2160,6 +2160,47 @@ follows:
 
 </div>
 
+\subsection phase_data_exchange_action_predicates Action Predicates
+
+Rather than comparing the \c info value against individual action constants,
+three predicate functions answer the questions that coupling layers typically
+ask:
+
+- **update_only** -- is it safe to call \c update instead of \c put / \c get?
+  True for \ref YAC_ACTION_NONE and \ref YAC_ACTION_OUT_OF_BOUND.
+- **for_restart** -- is this the last exchange of the run?
+  True for \ref YAC_ACTION_GET_FOR_RESTART and
+  \ref YAC_ACTION_PUT_FOR_RESTART.
+- **out_of_bound** -- has the field passed the end date?
+  True for \ref YAC_ACTION_OUT_OF_BOUND.
+
+<div class="tabbed">
+
+- <b class="tab-title">C</b>
+  \code{.c}
+    int yac_cis_action_update_only(int action);
+    int yac_cis_action_for_restart(int action);
+    int yac_cis_action_out_of_bound(int action);
+  \endcode
+  The C predicates return nonzero for true and zero for false.
+- <b class="tab-title">Fortran</b>
+  \code{.f90}
+    LOGICAL :: yac_fis_action_update_only(action)
+    LOGICAL :: yac_fis_action_for_restart(action)
+    LOGICAL :: yac_fis_action_out_of_bound(action)
+  \endcode
+  The Fortran predicates return \c .TRUE. or \c .FALSE. and can be
+  used directly in \c IF or \c SELECT \c CASE constructs.
+- <b class="tab-title">Python</b>
+  \code{.py}
+    action.update_only   # bool
+    action.for_restart   # bool
+    action.out_of_bound  # bool
+  \endcode
+  In Python the predicates are properties of the \ref yac.Action enum.
+
+</div>
+
 \subsection phase_data_exchange_advance_with_exchange Advancing Internal Clock without Data Exchange Operation
 
 YAC has for each field an internal event timer. With each `put`,
@@ -2171,9 +2212,9 @@ However, sometime it may be desirable to advance the internal clock
 without calling a data exchange operation, if it is safe to do so.
 
 For each field it is possible to check the action that will occur
-in the next call of a data exchange operation.
-
-If appropriate, the \c update operation can be executed instead of
+in the next call of a data exchange operation. If the
+\ref phase_data_exchange_action_predicates "update_only" predicate is true
+for this action, the \c update operation can be executed instead of
 a data exchange operation.
 
 <div class="tabbed">
@@ -2183,7 +2224,7 @@ a data exchange operation.
     int action;
 
     yac_cget_action(field_id, &action);
-    if (action == YAC_ACTION_NONE) {
+    if (yac_cis_action_update_only(action)) {
       yac_cupdate(field_id);
     } else {
       // do data exchange
@@ -2195,7 +2236,7 @@ a data exchange operation.
     INTEGER :: action
 
     CALL yac_fget_action(field_id, action)
-    IF (action == YAC_ACTION_NONE) THEN
+    IF (yac_fis_action_update_only(action)) THEN
       CALL yac_fupdate(field_id)
     ELSE
       ! do data exchange
@@ -2204,7 +2245,7 @@ a data exchange operation.
   \endcode
 - <b class="tab-title">Python</b>
   \code{.py}
-    if field.action == yac.Action.NONE:
+    if field.action.update_only:
       field.update()
     else:
       # do data exchange
