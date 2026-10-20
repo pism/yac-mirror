@@ -10644,6 +10644,86 @@ subroutine yac_fupdate ( field_id )
 
 end subroutine yac_fupdate
 
+! ---------------------------------------------------------------------
+
+function yac_fis_action_update_only(action)
+
+  use yac, dummy => yac_fis_action_update_only
+  use, intrinsic :: iso_c_binding, only : c_int
+
+  implicit none
+
+  interface
+    function yac_cis_action_update_only_c(action) &
+      bind(c, name='yac_cis_action_update_only')
+      use, intrinsic :: iso_c_binding, only : c_int
+      integer(kind=c_int), value :: action
+      integer(kind=c_int) :: yac_cis_action_update_only_c
+    end function yac_cis_action_update_only_c
+  end interface
+
+  integer, intent(in) :: action
+  logical :: yac_fis_action_update_only
+
+  yac_fis_action_update_only = &
+    yac_cis_action_update_only_c(action) /= 0_c_int
+
+end function yac_fis_action_update_only
+
+! ---------------------------------------------------------------------
+
+function yac_fis_action_for_restart(action)
+
+  use yac, dummy => yac_fis_action_for_restart
+  use, intrinsic :: iso_c_binding, only : c_int
+
+  implicit none
+
+  interface
+    function yac_cis_action_for_restart_c(action) &
+      bind(c, name='yac_cis_action_for_restart')
+      use, intrinsic :: iso_c_binding, only : c_int
+      integer(kind=c_int), value :: action
+      integer(kind=c_int) :: yac_cis_action_for_restart_c
+    end function yac_cis_action_for_restart_c
+  end interface
+
+  integer, intent(in) :: action
+  logical :: yac_fis_action_for_restart
+
+  yac_fis_action_for_restart = &
+    yac_cis_action_for_restart_c(action) /= 0_c_int
+
+end function yac_fis_action_for_restart
+
+! ---------------------------------------------------------------------
+
+function yac_fis_action_out_of_bound(action)
+
+  use yac, dummy => yac_fis_action_out_of_bound
+  use, intrinsic :: iso_c_binding, only : c_int
+
+  implicit none
+
+  interface
+    function yac_cis_action_out_of_bound_c(action) &
+      bind(c, name='yac_cis_action_out_of_bound')
+      use, intrinsic :: iso_c_binding, only : c_int
+      integer(kind=c_int), value :: action
+      integer(kind=c_int) :: yac_cis_action_out_of_bound_c
+    end function yac_cis_action_out_of_bound_c
+  end interface
+
+  integer, intent(in) :: action
+  logical :: yac_fis_action_out_of_bound
+
+  yac_fis_action_out_of_bound = &
+    yac_cis_action_out_of_bound_c(action) /= 0_c_int
+
+end function yac_fis_action_out_of_bound
+
+! ---------------------------------------------------------------------
+
 subroutine yac_fdef_couple( src_comp_name, src_grid_name, src_field_name, &
   tgt_comp_name, tgt_grid_name, tgt_field_name, &
   coupling_timestep, time_unit, time_reduction, interp_stack_config_id, &

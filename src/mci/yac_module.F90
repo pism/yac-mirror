@@ -4490,6 +4490,56 @@ module yac
 
  end interface
 
+  ! ---------------------------------------------------------------------
+
+  interface
+
+    !> Tests whether `action` is \ref YAC_ACTION_NONE or
+    !! \ref YAC_ACTION_OUT_OF_BOUND.
+    !!
+    !! When this returns `.TRUE.`, calling \ref yac_fupdate instead of
+    !! \ref yac_fput or \ref yac_fget is safe.
+    !!
+    !! @param[in] action value returned by \ref yac_fget_action or reported
+    !!                   in the `info` argument of an exchange routine
+    function yac_fis_action_update_only(action)
+      integer, intent(in) :: action
+      logical :: yac_fis_action_update_only
+    end function yac_fis_action_update_only
+
+  end interface
+
+  ! ---------------------------------------------------------------------
+
+  interface
+
+    !> Tests whether `action` is \ref YAC_ACTION_GET_FOR_RESTART or
+    !! \ref YAC_ACTION_PUT_FOR_RESTART.
+    !!
+    !! @param[in] action value returned by \ref yac_fget_action or reported
+    !!                   in the `info` argument of an exchange routine
+    function yac_fis_action_for_restart(action)
+      integer, intent(in) :: action
+      logical :: yac_fis_action_for_restart
+    end function yac_fis_action_for_restart
+
+  end interface
+
+  ! ---------------------------------------------------------------------
+
+  interface
+
+    !> Tests whether `action` is \ref YAC_ACTION_OUT_OF_BOUND.
+    !!
+    !! @param[in] action value returned by \ref yac_fget_action or reported
+    !!                   in the `info` argument of an exchange routine
+    function yac_fis_action_out_of_bound(action)
+      integer, intent(in) :: action
+      logical :: yac_fis_action_out_of_bound
+    end function yac_fis_action_out_of_bound
+
+  end interface
+
 ! --- ISO_C interface -------------------------------------------------
 
   interface

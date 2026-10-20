@@ -18,6 +18,7 @@ xfail_test_PROGRAMS_ =
 check_PROGRAMS = $(test_PROGRAMS_) $(xfail_test_PROGRAMS_)
 
 test_SCRIPTS_ = \
+    test_action_predicates.sh \
     test_action_predicates_c.sh \
     test_abort.sh \
     test_component_config.sh \
@@ -84,6 +85,7 @@ check_PROGRAMS += \
 if ENABLE_FORTRAN_BINDINGS
 check_PROGRAMS += \
     test_abort.x \
+    test_action_predicates.x \
     test_mpi_abort.x \
     test_def_comps.x \
     test_def_datetime.x \
@@ -241,7 +243,8 @@ test_def_grid_dble.log: test_def_datetime.log
 test_def_datetime.log: test_def_comps.log
 test_def_comps.log: test_component_config.log
 test_component_config.log: test_action_predicates_c.log
-test_action_predicates_c.log: test_abort.log
+test_action_predicates_c.log: test_action_predicates.log
+test_action_predicates.log: test_abort.log
 endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 
@@ -293,6 +296,10 @@ endif
 utest_FCDEPS = ../common/$(utest_mod) ../common/test_macros.inc
 
 endif ENABLE_FORTRAN_BINDINGS
+
+test_action_predicates_x_LDADD = $(FCLDADD)
+test_action_predicates_x_SOURCES = test_action_predicates.F90
+test_action_predicates.$(OBJEXT): $(utest_FCDEPS)
 
 test_def_comps_x_LDADD = $(FCLDADD)
 test_def_comps_x_SOURCES = test_def_comps.F90
