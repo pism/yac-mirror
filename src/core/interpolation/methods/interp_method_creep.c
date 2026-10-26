@@ -39,6 +39,8 @@ struct interp_method_creep {
 };
 
 struct stencil_info {
+  yac_int global_id; // global id of the target point whose stencil this
+                     // entry originally came from (decomposition-independent)
   int rank;          // rank of the owner of the stencil
   uint64_t idx;      // index of the stencil that is supposed to be used
   double weight;     // weight of the stencil
@@ -86,27 +88,31 @@ static MPI_Datatype yac_get_stencil_info_mpi_datatype(MPI_Comm comm) {
 
   struct stencil_info dummy = {0};
   MPI_Datatype stencil_info_dt;
-  enum {NUM_MEMBERS = 3};
-  int array_of_blocklengths[NUM_MEMBERS] = {1, 1, 1};
+  enum {NUM_MEMBERS = 4};
+  int array_of_blocklengths[NUM_MEMBERS] = {1, 1, 1, 1};
   MPI_Aint array_of_displacements[NUM_MEMBERS];
   {
     MPI_Aint base_addr;
     yac_mpi_call(MPI_Get_address(&dummy, &base_addr), comm);
     yac_mpi_call(
       MPI_Get_address(
-        &(dummy.rank), &array_of_displacements[0]), comm);
+        &(dummy.global_id), &array_of_displacements[0]), comm);
     array_of_displacements[0] -= base_addr;
     yac_mpi_call(
       MPI_Get_address(
-        &(dummy.idx), &array_of_displacements[1]), comm);
+        &(dummy.rank), &array_of_displacements[1]), comm);
     array_of_displacements[1] -= base_addr;
     yac_mpi_call(
       MPI_Get_address(
-        &(dummy.weight), &array_of_displacements[2]), comm);
+        &(dummy.idx), &array_of_displacements[2]), comm);
     array_of_displacements[2] -= base_addr;
+    yac_mpi_call(
+      MPI_Get_address(
+        &(dummy.weight), &array_of_displacements[3]), comm);
+    array_of_displacements[3] -= base_addr;
   }
   const MPI_Datatype array_of_types[NUM_MEMBERS] =
-    {MPI_INT, MPI_UINT64_T, MPI_DOUBLE};
+    {yac_int_dt, MPI_INT, MPI_UINT64_T, MPI_DOUBLE};
   yac_mpi_call(
     MPI_Type_create_struct(
       NUM_MEMBERS, array_of_blocklengths, array_of_displacements,
@@ -439,6 +445,8 @@ static void get_initial_results(
     initial_interp_results[i].stencil.global_id =
       interpolated_tgts_global_ids[i];
     initial_interp_results[i].stencil.count = 1;
+    initial_interp_results[i].stencil.data.single.global_id =
+      interpolated_tgts_global_ids[i];
     initial_interp_results[i].stencil.data.single.rank = comm.rank;
     initial_interp_results[i].stencil.data.single.idx = (uint64_t)i;
     initial_interp_results[i].stencil.data.single.weight = 1.0;
@@ -850,14 +858,9 @@ static struct interp_result * init_interp_results(
 static int compare_stencil_info(
   const void * a, const void * b) {
 
-  int ret = ((struct stencil_info *)a)->rank -
-            ((struct stencil_info *)b)->rank;
-  if (ret) return ret;
-
-  return (((struct stencil_info *)a)->idx >
-          ((struct stencil_info *)b)->idx) -
-         (((struct stencil_info *)a)->idx <
-          ((struct stencil_info *)b)->idx);
+  yac_int global_id_a = ((struct stencil_info *)a)->global_id;
+  yac_int global_id_b = ((struct stencil_info *)b)->global_id;
+  return (global_id_a > global_id_b) - (global_id_a < global_id_b);
 }
 
 static struct result_stencil copy_result_stencil_multi(
