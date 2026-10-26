@@ -849,6 +849,43 @@ static void spread_src_data(
         spread_tgt_result_points,
         total_num_weights * sizeof(*spread_tgt_result_points));
 
+    // to ensure decomposition-independent weight computation, sort
+    // the target cells for each source point by their global ids
+    {
+      struct yac_const_basic_grid_data * tgt_basic_grid_data =
+        yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
+      yac_int const * tgt_global_cell_ids =
+        tgt_basic_grid_data->ids[YAC_LOC_CELL];
+
+      size_t max_num_tgt_per_src = 0;
+      for (size_t i = 0; i < num_src_points; ++i) {
+        if (num_tgt_per_src[i] > max_num_tgt_per_src) {
+          max_num_tgt_per_src = num_tgt_per_src[i];
+        }
+      }
+
+      yac_int * temp_tgt_global_ids =
+        xmalloc(
+          max_num_tgt_per_src * sizeof(*temp_tgt_global_ids));
+
+      for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
+
+        size_t curr_num_tgt = num_tgt_per_src[i];
+        size_t * curr_tgt_points = tgt_result_points + offset;
+        offset += curr_num_tgt;
+
+        for (size_t j = 0; j < curr_num_tgt; ++j) {
+          temp_tgt_global_ids[j] =
+            tgt_global_cell_ids[curr_tgt_points[j]];
+        }
+
+        yac_quicksort_index_yac_int_size_t(
+          temp_tgt_global_ids, curr_num_tgt, curr_tgt_points);
+      }
+
+      free(temp_tgt_global_ids);
+    }
+
     // adjust src_points (one source per target)
     size_t * new_src_points =
       xmalloc(total_num_weights * sizeof(*new_src_points));
