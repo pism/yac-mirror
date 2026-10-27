@@ -56,6 +56,11 @@ Copy-paste sections below if needed.
 - Adds extended documentation to installation directory with explicit aim to
   be accessible to users and AI agents.
   ([merge request 687](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/687))
+- Fixes online weight computation, which could produce slightly different
+  weights depending on total process count (internal decomposition) for
+  ([merge request 703](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/703)):
+  - \ref interp_method_spmap with `spread_distance > 0.0`
+  - \ref interp_method_creep
 
 \subsection develop_core Core Version Develop
 
