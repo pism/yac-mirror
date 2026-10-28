@@ -20,15 +20,20 @@ Subcommands
   merge     Merge per-rank CSVs into combined trace data (pair_id, clock
             alignment, REGION nesting).
   analyse   Write a markdown load-balance report from merged trace data.
+  convert   Export to Perfetto JSON (https://ui.perfetto.dev) or to an OTF2
+            archive (Vampir, Score-P).
+  pipeline  Run merge and convert in one shot.
 
 Quick start
 -----------
   python yac_pak_tools.py merge    ./traces/ -o ./out/
   python yac_pak_tools.py analyse  ./out/ -o report.md
+  python yac_pak_tools.py convert  perfetto ./out/ -o coupling.json.gz
+  python yac_pak_tools.py pipeline ./traces/ --format perfetto -o ./out/
 
-Needs pandas and numpy and PyYAML to read a coupling configuration.
-The implementation lives in the _pak folder next to this file. The
-tracing documentation describes the trace format itself.
+Needs pandas and numpy, otf2 for 'convert otf2' and PyYAML to read a coupling
+configuration. The implementation lives in the _pak folder next to this
+file. The tracing documentation describes the trace format itself.
 """
 
 import argparse
@@ -45,8 +50,16 @@ except ImportError:
         "Install with:  pip install pandas numpy"
     )
 
-from _pak import analyse, merge
+from _pak import analyse, convert, merge
 from _pak.trace_io import collect_trace_csvs, read_trace_metadata
+
+
+def _positive_int(value):
+    """Argparse type for positive integers (>= 1)."""
+    ival = int(value)
+    if ival < 1:
+        raise argparse.ArgumentTypeError(f"{value} is not a positive integer")
+    return ival
 
 
 def cmd_merge(args):
@@ -99,6 +112,64 @@ def cmd_analyse(args):
     print(f"Report written to: {args.output}", file=sys.stderr)
 
 
+def _convert_opts(args):
+    """Collect the converter options; the perfetto ones are ignored by otf2."""
+    return dict(
+        rank_stride=args.rank_stride,
+        min_ranks=args.min_ranks,
+        no_flows=args.no_flows,
+        name_mode=args.name_mode,
+        flow_mode=args.flow_mode,
+        flow_scope=args.flow_scope,
+        max_flows=args.max_flows,
+        debug_match=args.debug_match,
+    )
+
+
+def cmd_convert(args):
+    """Handle the 'convert' subcommand."""
+    csv_files = collect_trace_csvs(args.csv)
+    if not csv_files:
+        raise SystemExit("ERROR: no CSV files found.")
+
+    string_dicts = _load_metadata(args)
+    convert.convert(
+        args.format, csv_files, args.output,
+        string_dicts=string_dicts, **_convert_opts(args),
+    )
+
+
+def cmd_pipeline(args):
+    """Handle the 'pipeline' subcommand."""
+    output_dir = args.output or args.trace_dir
+    os.makedirs(output_dir, exist_ok=True)
+
+    dfs, metas, comp_names, ctx = merge.merge(
+        args.trace_dir,
+        components=args.components,
+        clock_sync=args.clock_sync,
+        config=args.config,
+    )
+    paths = merge.write_trace_csvs(
+        dfs, metas, comp_names, output_dir, **ctx,
+    )
+
+    print(f"\n--- Converting to {args.format} ---")
+    out_name = "otf2_trace" if args.format == "otf2" else "coupling.json.gz"
+    convert.convert(
+        args.format,
+        dfs,
+        os.path.join(output_dir, out_name),
+        **_convert_opts(args),
+    )
+
+    print("\n--- Pipeline complete ---")
+    print(f"Output directory: {output_dir}")
+    print("Trace data files:")
+    for path in paths:
+        print(f"  {path}")
+
+
 def _add_merge_args(parser):
     """Add the options shared by 'merge' and 'pipeline'."""
     parser.add_argument(
@@ -126,6 +197,88 @@ def _add_merge_args(parser):
     )
 
 
+def _add_convert_args(parser):
+    """Add the converter options shared by 'convert' and 'pipeline'."""
+    parser.add_argument(
+        "--rank-stride",
+        type=_positive_int,
+        default=1,
+        metavar="N",
+        help=(
+            "Export only every N-th rank of each component (default: 1, all "
+            "ranks). The stride counts within the component, as "
+            "YAC_PAK_TRACE_STRIDE does, so the first rank of every component "
+            "is always kept and no component can disappear. Not available "
+            "for 'analyse'."
+        ),
+    )
+    parser.add_argument(
+        "--min-ranks",
+        type=_positive_int,
+        default=4,
+        metavar="N",
+        help=(
+            "(--rank-stride) Keep at least N ranks per component "
+            "(default: 4), by capping the stride for small components."
+        ),
+    )
+    parser.add_argument(
+        "--no-flows",
+        action="store_true",
+        help="Suppress PUT->GET flow arrows.",
+    )
+    parser.add_argument(
+        "--name-mode",
+        choices=["type+field", "field", "couple"],
+        default="type+field",
+        help=(
+            "How events are named in both exports (default: type+field). "
+            "type+field: 'PUT total_heat_flux'; field: 'total_heat_flux', "
+            "which makes the PUT and the GET of a field one function; "
+            "couple: 'total_heat_flux 2026-04-20T14:30:22', one function per "
+            "coupling event. In Vampir the name is what a function is "
+            "selected and aggregated by, so 'field' and 'couple' let one "
+            "click highlight both sides of an exchange."
+        ),
+    )
+    parser.add_argument(
+        "--flow-mode",
+        choices=["put_end->get_start", "put_end->get_end", "midpoint->midpoint"],
+        default="put_end->get_start",
+        help="(perfetto) Flow arrow anchor points (default: put_end->get_start).",
+    )
+    parser.add_argument(
+        "--flow-scope",
+        choices=["all", "per-get", "per-pair"],
+        default="all",
+        help=(
+            "How many flow arrows to draw per coupling event "
+            "(default: all). The trace records no rank-to-rank mapping, so a "
+            "GET may receive data from any of the event's PUTs. "
+            "all: every PUT to every GET, i.e. one incoming arrow per source "
+            "rank. per-get: one arrow per GET; per-pair: one arrow per "
+            "coupling event. The latter two drop real edges and are meant "
+            "for large runs where the full mapping is unreadable."
+        ),
+    )
+    parser.add_argument(
+        "--max-flows",
+        type=int,
+        default=convert.MAX_FLOWS_DEFAULT,
+        metavar="N",
+        help=(
+            "Abort instead of emitting more than N flow arrows "
+            f"(default: {convert.MAX_FLOWS_DEFAULT}, 0 = unlimited). Guards "
+            "against full-rank runs, which could exhaust memory."
+        ),
+    )
+    parser.add_argument(
+        "--debug-match",
+        action="store_true",
+        help="(perfetto) Print flow-matching statistics.",
+    )
+
+
 def _build_parser():
     parser = argparse.ArgumentParser(
         prog="yac_pak_tools.py",
@@ -136,6 +289,8 @@ Quick start
 -----------
   python yac_pak_tools.py merge    ./traces/ -o ./out/
   python yac_pak_tools.py analyse  ./out/ -o report.md
+  python yac_pak_tools.py convert  perfetto ./out/ -o coupling.json.gz
+  python yac_pak_tools.py pipeline ./traces/ --format perfetto -o ./out/
 """,
     )
     parser.add_argument(
@@ -215,6 +370,83 @@ Examples:
         ),
     )
     p_analyse.set_defaults(func=cmd_analyse)
+
+    p_convert = sub.add_parser(
+        "convert",
+        help="Export to Perfetto JSON or OTF2.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  python yac_pak_tools.py convert perfetto ./out/ -o coupling.json.gz
+  python yac_pak_tools.py convert perfetto ./out/ -o coupling.json.gz \\
+      --flow-mode midpoint->midpoint
+  python yac_pak_tools.py convert otf2 ./out/ -o otf2_trace/
+
+The trace data files written by 'merge' already carry aligned timestamps
+in tstart/tend; run 'merge' first.
+""",
+    )
+    p_convert.add_argument(
+        "format", choices=["perfetto", "otf2"], help="Output format."
+    )
+    p_convert.add_argument("csv", nargs="+", help="Input CSV files or a directory.")
+    p_convert.add_argument(
+        "-o",
+        "--output",
+        required=True,
+        metavar="PATH",
+        help="Output file (.json/.json.gz) or directory (otf2).",
+    )
+    p_convert.add_argument(
+        "--metadata",
+        default=None,
+        metavar="FILE",
+        help=(
+            "Path to trace_metadata.csv (default: auto-detect from the "
+            "directory of the first input file)."
+        ),
+    )
+    _add_convert_args(p_convert)
+    p_convert.set_defaults(func=cmd_convert)
+
+    p_pipeline = sub.add_parser(
+        "pipeline",
+        help="Run merge and convert in one shot.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  python yac_pak_tools.py pipeline ./traces/ --format perfetto -o ./out/
+  python yac_pak_tools.py pipeline ./traces/ --format otf2 -o ./out/
+
+Takes the same conversion options as 'convert'; see its --help.
+""",
+    )
+    p_pipeline.add_argument(
+        "trace_dir",
+        help="Directory containing per-rank CSV files.",
+    )
+    p_pipeline.add_argument(
+        "--format",
+        choices=["perfetto", "otf2"],
+        default="perfetto",
+        help="Output format (default: perfetto).",
+    )
+    p_pipeline.add_argument(
+        "-o",
+        "--output",
+        default=None,
+        metavar="DIR",
+        help="Output directory (default: same as trace_dir).",
+    )
+    p_pipeline.add_argument(
+        "--components",
+        nargs="+",
+        metavar="name",
+        help="Component name(s) to merge (default: auto-detect all).",
+    )
+    _add_merge_args(p_pipeline)
+    _add_convert_args(p_pipeline)
+    p_pipeline.set_defaults(func=cmd_pipeline)
 
     return parser
 
