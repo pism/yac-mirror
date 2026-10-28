@@ -19,10 +19,12 @@ Subcommands
 -----------
   merge     Merge per-rank CSVs into combined trace data (pair_id, clock
             alignment, REGION nesting).
+  analyse   Write a markdown load-balance report from merged trace data.
 
 Quick start
 -----------
-  python yac_pak_tools.py merge ./traces/ -o ./out/
+  python yac_pak_tools.py merge    ./traces/ -o ./out/
+  python yac_pak_tools.py analyse  ./out/ -o report.md
 
 Needs pandas and numpy and PyYAML to read a coupling configuration.
 The implementation lives in the _pak folder next to this file. The
@@ -31,6 +33,7 @@ tracing documentation describes the trace format itself.
 
 import argparse
 import logging
+import os
 import sys
 
 try:
@@ -42,7 +45,8 @@ except ImportError:
         "Install with:  pip install pandas numpy"
     )
 
-from _pak import merge
+from _pak import analyse, merge
+from _pak.trace_io import collect_trace_csvs, read_trace_metadata
 
 
 def cmd_merge(args):
@@ -62,6 +66,37 @@ def cmd_merge(args):
     print("Trace data files:")
     for path in paths:
         print(f"  {path}")
+
+
+def _load_metadata(args):
+    """Read trace_metadata.csv from --metadata or return None (auto-detect)."""
+    path = getattr(args, "metadata", None)
+    if path is None:
+        return None
+    if not os.path.isfile(path):
+        raise SystemExit(f"ERROR: metadata file not found: {path}")
+    return read_trace_metadata(path)
+
+
+def cmd_analyse(args):
+    """Handle the 'analyse' subcommand."""
+    csv_files = collect_trace_csvs(args.inputs)
+    if not csv_files:
+        raise SystemExit("ERROR: no CSV files to analyse.")
+
+    string_dicts = _load_metadata(args)
+
+    if not args.output:
+        analyse.analyse(csv_files, out=sys.stdout, string_dicts=string_dicts)
+        return
+
+    try:
+        out = open(args.output, "w", encoding="utf-8")
+    except OSError as exc:
+        raise SystemExit(f"ERROR: cannot write to {args.output}: {exc}")
+    with out:
+        analyse.analyse(csv_files, out=out, string_dicts=string_dicts)
+    print(f"Report written to: {args.output}", file=sys.stderr)
 
 
 def _add_merge_args(parser):
@@ -99,7 +134,8 @@ def _build_parser():
         epilog="""
 Quick start
 -----------
-  python yac_pak_tools.py merge ./traces/ -o ./out/
+  python yac_pak_tools.py merge    ./traces/ -o ./out/
+  python yac_pak_tools.py analyse  ./out/ -o report.md
 """,
     )
     parser.add_argument(
@@ -143,6 +179,42 @@ Examples:
     )
     _add_merge_args(p_merge)
     p_merge.set_defaults(func=cmd_merge)
+
+    p_analyse = sub.add_parser(
+        "analyse",
+        help="Write a load-balance report from merged trace data (markdown).",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Requires the merged trace data written by 'merge' (the *_merged.csv files
+and the trace_metadata.csv in the same directory).
+
+Examples:
+  python yac_pak_tools.py analyse ./out/ -o report.md
+  python yac_pak_tools.py analyse atmo_merged.csv ocean_merged.csv
+""",
+    )
+    p_analyse.add_argument(
+        "inputs",
+        nargs="+",
+        help="Merged trace CSV files or a directory containing them.",
+    )
+    p_analyse.add_argument(
+        "-o",
+        "--output",
+        default=None,
+        metavar="FILE",
+        help="Write the report to a file (default: stdout).",
+    )
+    p_analyse.add_argument(
+        "--metadata",
+        default=None,
+        metavar="FILE",
+        help=(
+            "Path to trace_metadata.csv (default: auto-detect from the "
+            "directory of the first input file)."
+        ),
+    )
+    p_analyse.set_defaults(func=cmd_analyse)
 
     return parser
 
