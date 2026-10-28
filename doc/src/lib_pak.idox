@@ -1,6 +1,17 @@
+\image html yak_pak.png
+
 YAC PAK (YAC Performance Analysis Kit) is a lightweight per-rank event tracing
 library for load imbalance analysis in coupled runs. It is built as a separate
-library (`libyac_pak.a`) and linked automatically by the MCI. Each YAC instance
-manages its own YAC PAK object internally.
+library (`libyac_pak.a`) and linked automatically by the MCI.
 
-See \subpage yac_pak_tracing_guide "YAC PAK Tracing Guide" for details.
+Standard profiling tools (e.g. Score-P) can measure the time spent in
+individual MPI calls, but they have no knowledge of the coupling structure:
+which field exchange is the bottleneck, how balanced the ranks of a component
+are, or how the PUT and GET sides of a couple relate in time. YAC PAK
+fills this gap by recording coupling-level events (PUT, GET, WAIT, UPDATE,
+setup phases and user-instrumented regions) with per-rank timestamps, so
+that the traces can be analysed in terms of fields, components and coupling
+steps rather than raw MPI operations.
+
+The \ref tracing_guide "YAC PAK Tracing Guide" provides detailed instructions
+on how to enable and use event tracing for performance analysis.

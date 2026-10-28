@@ -29,7 +29,7 @@
  * All interface routines take a \c struct \c yac_pak pointer as their
  * first argument.  Passing \c NULL is safe and results in a no-op.
  *
- * For usage details, see \ref yac_pak_tracing_guide "YAC PAK Tracing Guide".
+ * For usage details, see \ref tracing_guide "YAC PAK Tracing Guide".
  */
 /** @{ */
 

@@ -13,7 +13,6 @@
 - \ref installing_yac "Information on how to install YAC"
 - \ref usage "Guide to user interface"
 - \ref pythonbindings "YAC's Python interface"
-- \ref yac_pak_tracing_guide "YAC PAK: Event Tracing and Performance Analysis"
 
 \section main_general_info General information
 

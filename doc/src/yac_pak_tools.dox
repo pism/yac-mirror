@@ -1,0 +1,190 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page yac_pak_tools_page YAC PAK Trace Processing Tool
+   \tableofcontents
+
+Python tool for post-processing the per-rank CSV files written by
+\ref yac_pak "YAC PAK". It merges, analyses and converts trace data into
+load-balance reports and timeline visualisations for
+<a href="https://ui.perfetto.dev">Perfetto</a> and
+<a href="https://vampir.eu">Vampir</a>.
+
+Dependencies: `pandas`, `numpy`. The OTF2 export additionally needs the
+`otf2` Python package and reading a coupling configuration requires
+`PyYAML`.
+
+\section yac_pak_tools_page_usage Usage
+
+\code{.unparsed}
+yac_pak_tools.py <subcommand> [options]
+\endcode
+
+Run any subcommand with `--help` for the full list of options.
+
+\subsection yac_pak_tools_page_merge merge
+
+Merges the per-rank CSV files of a trace directory into one file per
+component. The merged output contains aligned wall-clock timestamps, PUT/GET
+pair identifiers and nesting information for region events.
+
+\code{.unparsed}
+yac_pak_tools.py merge <trace_dir> [options]
+
+where:
+    trace_dir            Directory containing the per-rank CSV files.
+
+    -o DIR               Output directory (default: same as trace_dir).
+
+    --components name ..
+                         Merge only the named components
+                         (default: auto-detect all).
+
+    --config FILE        Coupling configuration for field-name resolution
+                         (default: coupling_config.yaml from the trace
+                         directory, written by YAC_PAK_TRACE_CONFIG=1;
+                         pass 'none' to skip). Requires PyYAML.
+
+    --clock-sync METHOD  Clock alignment method:
+                           enddef (default) - align the ENDDEF barrier
+                                              across ranks
+                           none             - keep the raw per-rank
+                                              timestamps
+\endcode
+
+Example:
+
+\code{.sh}
+python tools/yac_pak_tools.py merge ./traces/ -o ./out/
+\endcode
+
+\subsection yac_pak_tools_page_analyse analyse
+
+Writes a Markdown load-balance report from merged trace data. The report
+contains per-field and per-rank statistics and imbalance metrics. Nested
+regions are reported separately with inclusive and self time.
+
+\code{.unparsed}
+yac_pak_tools.py analyse <inputs>... [options]
+
+where:
+    inputs               One or more merged CSV files, or a directory
+                         containing them.
+
+    -o FILE              Write the report to a file (default: stdout).
+
+    --metadata FILE      Path to trace_metadata.csv (default: auto-detect
+                         from the directory of the first input).
+\endcode
+
+Example:
+
+\code{.sh}
+python tools/yac_pak_tools.py analyse ./out/ -o report.md
+\endcode
+
+\subsection yac_pak_tools_page_convert convert
+
+Exports merged trace data to Perfetto JSON or to an OTF2 archive.
+
+\code{.unparsed}
+yac_pak_tools.py convert <format> <csv>... -o <path> [options]
+
+where:
+    format               perfetto or otf2.
+
+    csv                  One or more merged CSV files, or a directory
+                         containing them.
+
+    -o PATH              Output file (.json / .json.gz) or directory (otf2).
+
+    --metadata FILE      Path to trace_metadata.csv (default: auto-detect).
+
+    --rank-stride N      Export only every N-th rank per component
+                         (default: 1, all ranks). The first rank of every
+                         component is always kept.
+
+    --min-ranks N        Keep at least N ranks per component when striding
+                         (default: 4).
+
+    --name-mode MODE     Event naming:
+                           type+field (default) - e.g. 'PUT temp'
+                           field                - groups PUT and GET
+                           couple               - one name per coupling event
+
+    --no-flows           Suppress PUT->GET flow arrows (Perfetto only).
+
+    --flow-scope SCOPE   How many flow arrows per coupling event
+                         (Perfetto only):
+                           all (default) - every PUT to every GET
+                           per-get       - one arrow per GET
+                           per-pair      - one arrow per coupling event
+\endcode
+
+Example:
+
+\code{.sh}
+python tools/yac_pak_tools.py convert perfetto ./out/ -o coupling.json.gz
+\endcode
+
+\subsection yac_pak_tools_page_pipeline pipeline
+
+Runs \ref yac_pak_tools_page_merge "merge" followed by
+\ref yac_pak_tools_page_convert "convert" in one step. Accepts the options
+of both subcommands.
+
+\code{.unparsed}
+yac_pak_tools.py pipeline <trace_dir> [options]
+
+where:
+    trace_dir            Directory containing the per-rank CSV files.
+
+    --format FORMAT      perfetto (default) or otf2.
+
+    -o DIR               Output directory (default: same as trace_dir).
+\endcode
+
+Example:
+
+\code{.sh}
+python tools/yac_pak_tools.py pipeline ./traces/ --format perfetto -o ./out/
+\endcode
+
+\section yac_pak_tools_page_viewing Viewing the Results
+
+\subsection yac_pak_tools_page_perfetto Perfetto
+
+Open https://ui.perfetto.dev in a browser, click **Open trace file** and
+select the `.json.gz` file produced by `convert perfetto`. The trace is
+loaded entirely in the browser; nothing is uploaded. Each component is shown
+as a process with one thread per rank. Flow arrows connect the PUT and GET
+sides of an exchange.
+
+\subsection yac_pak_tools_page_vampir Vampir
+
+Open the OTF2 archive produced by `convert otf2` in
+<a href="https://vampir.eu">Vampir</a>:
+
+\code{.sh}
+vampir otf2_trace/traces.otf2
+\endcode
+
+Vampir shows a function summary, a timeline and a communication matrix.
+Because Vampir groups by function name, the `--name-mode` option of
+`convert` controls what a click selects: `type+field` separates PUT from
+GET, `field` groups both sides of a field together and `couple` makes each
+coupling event its own function.
+
+\section yac_pak_tools_page_notes Notes
+
+- The input for `analyse` and `convert` is the merged data written by
+  `merge`, not the raw per-rank CSV files. Run `merge` first, or use
+  `pipeline` to do both.
+- The trace format is described in the
+  \ref tracing_guide "YAC PAK tracing guide".
+
+*/
+
+// EOF yac_pak_tools.dox

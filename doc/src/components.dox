@@ -57,6 +57,8 @@
 
 <hr>
 
+\subpage tracing_guide "Tracing guide"
+
 */
 
 
@@ -174,12 +176,19 @@ It reads a \ref yaml_file "coupling config YAML file" and renders the
 components and their field couplings as an SVG graph. <br>
 (for more Information see \ref yac_plot_coupling_config_page)
 
+\section yac_pak_tools yac_pak_tools.py
+
+Tool for post-processing YAC PAK trace data. Merges per-rank CSV files,
+writes load-balance reports and exports to Perfetto JSON or OTF2. <br>
+(for more Information see \ref yac_pak_tools_page)
+
 <hr>
 
 - \subpage record_replay_page "Recording and Replaying Coupling Data"
 - \subpage weight_files "Weight files"
 - \subpage yac_compute_weights_page
 - \subpage yac_generate_weights_page
+- \subpage yac_pak_tools_page
 - \subpage yac_plot_coupling_config_page
 - \subpage yac_plot_grids_page
 - \subpage yac_plot_weights_page

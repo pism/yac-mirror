@@ -1,0 +1,234 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+\page tracing_output_format YAC PAK: Trace Output Format
+
+\tableofcontents
+
+This page describes the raw output produced by YAC PAK at run time and
+the merged output produced by \ref yac_pak_tools_page_merge
+"yac_pak_tools.py merge". For enabling and configuring tracing, see
+\ref tracing_guide.
+
+\section tracing_raw_format Raw Trace Data
+
+\subsection tracing_events_output Output Files
+
+Each participating rank writes a CSV file:
+
+```
+traces_20260529_143022_N128_v0.1.2/
+├── atmo_r0.csv
+├── atmo_r1.csv
+├── ...
+├── ocean_r124.csv
+├── ...
+└── trace_metadata.json
+```
+
+\subsection tracing_csv_format CSV Format (tab-delimited)
+
+```
+# yac_pak_version=v0.1.2
+# write_mode=buffered_per_rank
+# trace_stride=1
+# flush_duration_s=0.012345
+# rank_meta rank=0 wtime_ref=2.345678901 epoch_ref=1776695412.345678901 component_rank=0 component_size=64
+rank  field  component  grid  type  put_idx        datetime     action     tstart      tend    duration
+0     temp   atmo      icogrid PUT   -1     2026-04-20T14:30:22   2     10.123456789  10.153456789  0.030000000
+0     temp   atmo      icogrid GET   -1     2026-04-20T14:30:52   2     10.521234567  11.521246912  1.000012345
+```
+
+Every trace file follows this layout, whichever write mode produced it: a
+file carries one `# rank_meta` line per rank whose events it holds, which for
+a per-rank file is the single rank that wrote it and for a `trace_io<i>.csv`
+of \ref tracing_collective is every rank of its slice. Reading a trace
+therefore takes no knowledge of the write mode, and no header line names the
+file among its siblings: everything a tool needs is in the rows and in the
+`rank_meta` lines, so it can be pointed at one file, at a glob or at a
+concatenation of them alike.
+
+The `#` header lines describe the file:
+
+- `write_mode`: Mode this file was written in, always under its current name whichever spelling `YAC_PAK_TRACE_WRITE_MODE` used. Recorded so that a trace says where it came from; reading it does not depend on the mode
+- `flush_duration_s`: Time in seconds this rank spent formatting its rows (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`). The file write is not included: the value stands in the header of the very file it would measure. `trace_metadata.json` reports the write time of rank 0
+- `trace_stride`: Stride requested via `YAC_PAK_TRACE_STRIDE`. Together with `component_size` it gives the number of ranks a `rank_meta` line stands for (see \ref tracing_events_stride)
+
+One `# rank_meta` line per contributing rank follows, holding:
+
+- `rank`: The MPI rank the line describes, matching the `rank` column of its rows
+- `wtime_ref`: `MPI_Wtime()` on that rank at trace initialization. Its `tstart`/`tend` are relative to this clock
+- `epoch_ref`: Unix epoch time (seconds) on that rank at the same instant, to place its timestamps on a wall clock
+- `component_rank`, `component_size`: Rank of that process within its component and the size of that component. Both are absent until the component is known, which for the setup-phase events of a rank is only at `yac_cdef_comp`
+
+\subsection tracing_csv_columns Column Descriptions
+
+- `rank`: MPI rank
+- `field`: Field name
+- `component`: Component name
+- `grid`: Grid name
+- `type`: Event type (`PUT`, `GET`, `AGET`, `UPDATE`, `WAIT`, `REGION`, `INIT`, `DEF_COMP`, `SYNC_DEF`, `ENDDEF`, `FINALIZE`). For `REGION` events the `field` column holds the name of the instrumented core region (see \ref tracing_events_nested_regions).
+- `put_idx`: Put index for source operations (currently always -1; will be implemented when multiple puts need to be distinguished)
+- `datetime`: ISO 8601 datetime of the coupling step
+- `action`: Coupling action (0=NONE, 1=REDUCTION, 2=COUPLING, 3=OUT_OF_BOUND, -1=unknown/setup phase). These are the `yac_pak_action_t` values, not the MCI-level `yac_action_type` enum. The `trace_metadata.json` carries the definitive mapping.
+- `tstart`, `tend`: Start and end timestamps (`MPI_Wtime()`)
+- `duration`: Event duration in seconds
+
+\subsection tracing_metadata Metadata File (trace_metadata.json)
+
+Written by rank 0 alongside the CSV files:
+
+```json
+{
+  "yac_pak_version": "v0.1.2",
+  "yac_version": "v3.20.0",
+  "mpi_size": 128,
+  "trace_stride": 1,
+  "init_epoch_sec": 1776695412.345678901,
+  "wtime_ref_rank0": 2.345678901,
+  "flush_duration_s_rank0": 0.012345,
+  "event_types": {"0": "INIT", "1": "DEF_COMP", "...": "...", "8": "REGION"},
+  "action_types": {"0": "NONE", "1": "REDUCTION", "...": "...", "3": "OUT_OF_BOUND"}
+}
+```
+
+- `yac_pak_version`: YAC PAK version that wrote the files
+- `yac_version`: YAC version used
+- `mpi_size`: Total number of MPI processes in the communicator
+- `trace_stride`: Stride requested via `YAC_PAK_TRACE_STRIDE` (see \ref tracing_events_stride)
+- `init_epoch_sec`: Unix epoch timestamp (seconds since 1970-01-01) at trace initialization
+- `wtime_ref_rank0`: `MPI_Wtime()` on rank 0 at trace initialization
+- `write_mode`: Value of `YAC_PAK_TRACE_WRITE_MODE` this trace was written with
+- `flush_duration_s_rank0`: Time in seconds rank 0 spent formatting its rows (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
+- `flush_write_s_rank0`: Time in seconds rank 0 spent writing its CSV (only present if `YAC_PAK_TRACE_FLUSH_TIME=1`)
+- `event_types`, `action_types`: The `type` and `action` values as value/name pairs.
+
+\section tracing_merged_format Merged Trace Data
+
+The \ref yac_pak_tools_page_merge "merge" command of
+\ref yac_pak_tools_page combines the per-rank raw files of each component
+into one file per component, aligns the per-rank clocks to a common
+timeline, pairs PUT and GET events across components and derives the
+nesting structure.
+
+\subsection tracing_merged_output Output Files
+
+```
+out/
+├── atmo_merged.csv
+├── ocean_merged.csv
+└── trace_metadata.csv
+```
+
+Each `<component>_merged.csv` holds all ranks of one component. A
+companion `trace_metadata.csv` carries shared string dictionaries used by
+every component file.
+
+\subsection tracing_merged_csv Merged CSV Format (comma-delimited)
+
+A merged file starts with the same `#` header lines as the raw format
+(version, stride, `rank_meta`), followed by additional markers:
+
+- `merged=true`: identifies this file as merged output
+- `component=<name>`: the component whose events this file holds (replaces
+  the per-row `component` column of the raw format)
+- `pair_id_method`: how pair_ids were assigned (`datetime_action_field`, or
+  `datetime_action_field_config` when a coupling configuration resolved
+  field-name aliases)
+- `clock_sync`: clock alignment method (`enddef` or `none`)
+- `nesting_method`: how depth/parent_line were assigned
+  (`timestamp_containment`)
+
+After the header the file holds three comma-delimited tables, each
+introduced by a `# table=<name>` marker line:
+
+```
+# yac_pak_version=v0.1.2
+# trace_stride=1
+# rank_meta rank=0 wtime_ref=2.345678901 epoch_ref=1776695412.345678901
+# merged=true
+# component=atmo
+# pair_id_method=datetime_action_field
+# clock_sync=enddef
+# nesting_method=timestamp_containment
+# table=coupling_event
+rank,tstart,tend,duration,field,grid,type,put_idx,datetime,action,pair_id
+0,10.123456789,10.153456789,0.030000000,0,0,0,-1,0,1,42
+0,10.521234567,11.521246912,1.000012345,0,0,1,-1,0,1,42
+# table=setup
+rank,tstart,tend,duration,depth,parent_line,type
+0,0.000000000,0.001234567,0.001234567,0,-1,0
+# table=region
+rank,tstart,tend,duration,depth,parent_line,name
+0,10.130000000,10.150000000,0.020000000,1,11,0
+```
+
+\subsubsection tracing_merged_tables The Three Tables
+
+- **coupling_event**: field exchange events (`PUT`, `GET`, `AGET`,
+  `UPDATE`, `WAIT`). Columns: `rank`, `tstart`, `tend`, `duration`,
+  `field`, `grid`, `type`, `put_idx`, `datetime`, `action`, `pair_id`.
+
+- **setup**: lifecycle events (`INIT`, `DEF_COMP`, `SYNC_DEF`, `ENDDEF`,
+  `FINALIZE`). Columns: `rank`, `tstart`, `tend`, `duration`, `depth`,
+  `parent_line`, `type`.
+
+- **region**: instrumented core regions (`REGION`). Columns: `rank`,
+  `tstart`, `tend`, `duration`, `depth`, `parent_line`, `name`.
+
+\subsubsection tracing_merged_dictionary String Dictionary Encoding
+
+String columns (`field`, `grid`, `type`, `datetime`, `action` and region
+`name`) are replaced by integer indices into shared dictionaries stored in
+`trace_metadata.csv`. This file holds one section per dictionary, each
+introduced by a `# table=<name>` marker. The strings are listed one per
+line; their position (starting at 0) is the index used in the merged CSV:
+
+```
+# table=field
+temp
+precip
+# table=grid
+icogrid
+# table=type
+AGET
+DEF_COMP
+...
+# table=action
+COUPLING
+NONE
+...
+```
+
+A value of 0 in the `field` column of a merged file therefore means
+`temp`, 1 means `precip`, and so on.
+
+\subsubsection tracing_merged_columns Additional Columns
+
+The merged format adds three columns that the raw format does not have:
+
+- `pair_id`: links a PUT in one component file to the matching GET in
+  another. Events that share the same non-negative `pair_id` belong to
+  the same coupling exchange. Sentinel values: -1 = setup event, -2 =
+  unmatched coupling event, -3 = nested region.
+
+- `depth`: nesting depth of the event (0 = top-level). Derived from
+  timestamp containment.
+
+- `parent_line`: line number (0-based from the start of the file) of the
+  enclosing event, or -1 if the event is not nested inside another.
+
+\subsubsection tracing_merged_timestamps Aligned Timestamps
+
+With clock synchronisation enabled (`--clock-sync enddef`, the default),
+`tstart` and `tend` in the merged files are shifted so that all ranks
+share a common timeline. The alignment uses the `ENDDEF` barrier as a
+synchronisation point. The per-rank `wtime_ref` and `epoch_ref` from the
+`rank_meta` lines are folded into the shift, so the merged timestamps can
+be compared directly across ranks and components.
+
+With `--clock-sync none`, the raw per-rank timestamps are kept unchanged.
+
+*/
