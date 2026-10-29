@@ -210,7 +210,7 @@ if build_mci:
 # Convert an Autotools tweak suffix (e.g. "3.18.0p1") into a PEP 440
 # post-release segment (e.g. "3.18.0.post1"); versions without a tweak
 # (e.g. "3.18.0") are left untouched.
-version = re.sub(r"p(\d+)$", r".post\1", "@VERSION@")
+version = re.sub(r"p(\d+)(?=-|$)", r".post\1", "@VERSION@")
 
 # The optional packages of the 'full' extra. Keep in sync with the
 # 'project.optional-dependencies' table of 'pyproject.toml', so that the extra

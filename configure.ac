@@ -4,12 +4,15 @@
 
 m4_define([yac_version], [3, 21, 0])
 m4_define([yac_core_version], [1, 3, 0])
+dnl Remove the suffix for released versions:
+m4_define([yac_version_suffix], [-dev])
 
 AC_PREREQ([2.69])
 AC_INIT([yac],
   m4_join([],
     [m4_argn(1, yac_version).m4_argn(2, yac_version).m4_argn(3, yac_version)],
-    [m4_argn([4], yac_version)]),
+    [m4_argn([4], yac_version)],
+    [yac_version_suffix]),
   [hanke@dkrz.de], [], [https://dkrz-sw.gitlab-pages.dkrz.de/yac/])
 AC_CONFIG_MACRO_DIR([m4])
 dnl Make sure all required m4 files are in place:
@@ -48,10 +51,10 @@ AC_DEFINE([YAC_CORE_VERSION_PATCH], [m4_argn([3], yac_core_version)],
 AC_DEFINE_UNQUOTED([YAC_CORE_VERSION_TWEAK],
   ["m4_argn([4], yac_core_version)"], [YAC core tweak version])
 AC_DEFINE_UNQUOTED([YAC_CORE_VERSION],
-  ["m4_argn(1, yac_core_version).m4_argn(2, yac_core_version).m4_argn(3, yac_core_version)m4_argn([4], yac_core_version)"],
+  ["m4_argn(1, yac_core_version).m4_argn(2, yac_core_version).m4_argn(3, yac_core_version)m4_argn([4], yac_core_version)yac_version_suffix"],
   [YAC core version])
 AC_SUBST([YAC_CORE_VERSION],
-  ["m4_argn(1, yac_core_version).m4_argn(2, yac_core_version).m4_argn(3, yac_core_version)m4_argn([4], yac_core_version)"])
+  ["m4_argn(1, yac_core_version).m4_argn(2, yac_core_version).m4_argn(3, yac_core_version)m4_argn([4], yac_core_version)yac_version_suffix"])
 
 dnl Enable silent rules by default with a workaround for the case when the
 dnl version constraint above is relaxed:

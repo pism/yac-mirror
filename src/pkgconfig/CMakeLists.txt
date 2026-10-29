@@ -102,7 +102,7 @@ set(includedir "\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}")
 set(datarootdir "\${prefix}/${CMAKE_INSTALL_DATAROOTDIR}")
 set(datadir "\${prefix}/${CMAKE_INSTALL_DATADIR}")
 set(PACKAGE_URL "https://dkrz-sw.gitlab-pages.dkrz.de/yac/")
-set(VERSION "${PROJECT_VERSION}")
+set(VERSION "${YAC_VERSION_STRING}")
 
 # Compiler variables - use MPI compiler wrappers
 set(CC "${MPI_C_COMPILER}")
