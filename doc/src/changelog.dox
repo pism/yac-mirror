@@ -61,9 +61,9 @@ Copy-paste sections below if needed.
   ([merge request 703](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/703)):
   - \ref interp_method_spmap with `spread_distance > 0.0`
   - \ref interp_method_creep
-- Adds the suffix `-dev` to the YAC and YAC core versions of development
-  builds (e.g. `3.22.0-dev`, or `3.22.0.dev0` when installed via `pip`), which
-  is removed for releases.
+- Adds the suffix `-dev` to the \ref yac_lib_mci and \ref yac_lib_core
+  versions of development builds (e.g. `3.22.0-dev`, or `3.22.0.dev0`
+  when installed via `pip`), which is removed for releases.
   ([merge request 708](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/708))
 
 \subsection develop_core Core Version Develop
