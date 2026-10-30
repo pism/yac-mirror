@@ -208,9 +208,11 @@ if build_mci:
     modules.append(yac_extension)
 
 # Convert an Autotools tweak suffix (e.g. "3.18.0p1") into a PEP 440
-# post-release segment (e.g. "3.18.0.post1"); versions without a tweak
-# (e.g. "3.18.0") are left untouched.
+# post-release segment (e.g. "3.18.0.post1") and the development suffix
+# (e.g. "3.18.0-dev") into a PEP 440 development release segment
+# (e.g. "3.18.0.dev0"); other versions (e.g. "3.18.0") are left untouched.
 version = re.sub(r"p(\d+)(?=-|$)", r".post\1", "@VERSION@")
+version = re.sub(r"-dev$", r".dev0", version)
 
 # The optional packages of the 'full' extra. Keep in sync with the
 # 'project.optional-dependencies' table of 'pyproject.toml', so that the extra
