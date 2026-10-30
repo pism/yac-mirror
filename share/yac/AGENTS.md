@@ -119,7 +119,7 @@ authoritative definition. Use the one for the language you are writing:
 | --- | --- | --- |
 | C | `../../include/yac.h` | the installed public header; its doxygen groups also cover the actions a put or get reports, the time reductions and the time units |
 | Fortran | `interface/yac_module.F90` | the source of `module yac`, which is what `USE yac` provides; the installed `../../include/yac.mod` is compiled and cannot be read |
-| Python | `interface/_yac.pyx` | the source of the `yac` package, carrying the docstrings; the installed package is a compiled extension module, and its names are re-exported from `yac._yac` as plain `yac` |
+| Python | `interface/_yac.py` | the source of the `yac` package, carrying the docstrings; the installed package is a compiled extension module, and its names are re-exported from `yac._yac` as plain `yac` |
 
 `../../include/yac_core.h` is the core library, for regridding without the
 coupling interface.

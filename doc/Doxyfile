@@ -344,7 +344,6 @@ OPTIMIZE_OUTPUT_SLICE  = NO
 
 EXTENSION_MAPPING      = inc=FortranFree \
                          F90=FortranFree \
-                         pyx=Python \
                          py=Python
 
 # If the MARKDOWN_SUPPORT tag is enabled then doxygen pre-processes all comments

@@ -10,7 +10,7 @@
 #
 # Everything declared here is merged into the `yac.core` module, so the
 # `cpdef enum`s below remain importable from Python exactly as they were when
-# the declarations and the implementation lived together in core.pyx.
+# the declarations and the implementation lived together in core.py.
 
 cdef extern from "Python.h":
     int Py_AtExit(void (*)())

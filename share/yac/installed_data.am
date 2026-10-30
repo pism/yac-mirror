@@ -87,11 +87,12 @@ installed_example_toy_ml_coupling = \
 # src/mci/yac_global.F90 is not installed: it holds internal helper modules
 # only.
 #
-# _yac.pyx is cythonized into "yac._yac", which the package's __init__.py
+# _yac.py is cythonized into "yac._yac", which the package's __init__.py
 # re-exports, hence the leading underscore in a file that defines the public
 # "yac" package.
 installed_interface_files = \
-    python/src/yac/_yac.pyx \
+    python/src/yac/_yac.py \
+    python/src/yac/_yac.pxd \
     src/mci/yac_module.F90
 
 # The coupling configuration files of the examples. doc/src/yaml_file.dox is

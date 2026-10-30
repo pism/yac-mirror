@@ -6,6 +6,30 @@
 # in "pure Python mode": it is valid Python syntax, so ordinary Python tooling
 # can read it, but it is *not* importable as plain Python -- every declaration
 # below resolves against the C declarations in the accompanying _yac.pxd.
+#
+# Guidance on how to structure the code through which a model component
+# talks to YAC is installed alongside this package:
+#
+#   <prefix>/share/yac/AGENTS.md
+#       index of the installed documentation; start here
+#   <prefix>/share/yac/doc/coupling_interface_design.dox
+#       how to build a coupling layer: a narrow interface to the model,
+#       the coupled system defined in the coupling configuration file
+#       rather than in code, no assumptions about the partner, tolerance
+#       of an absent or optional partner, actions as control flow, lag
+#       conventions, and restart-consistent time handling
+#   <prefix>/share/yac/doc/reference.dox
+#       which C, Fortran and Python routine corresponds to which
+#
+# `pkg-config --variable=yac_datadir yac-core` prints that directory. This
+# file is installed there as interface/_yac.py, because the installed
+# package is a compiled extension module and carries no source.
+#
+# The same guide is the page "Coupling Interface Design" of the full YAC
+# documentation:
+#
+#   https://dkrz-sw.gitlab-pages.dkrz.de/yac/
+
 
 import cython
 import sys

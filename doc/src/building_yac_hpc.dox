@@ -156,7 +156,7 @@ trouble.
 every compile command and provides no way to drop them, so a flag that `nvc`
 does not know (`-fstack-protector-strong`, `-grecord-gcc-switches`, ...)
 otherwise aborts the build with `nvc-Error-Unknown switch`. YAC compiles
-`yac.pyx` with the same `CC` as the rest of the build, so the flag may be
+`yac.py` with the same `CC` as the rest of the build, so the flag may be
 needed there as well.
 -->
 
