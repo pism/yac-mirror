@@ -3085,7 +3085,10 @@ typedef YAC_INT yac_int;
 
 /** query routine for the YAC version
 
-     @return semantic version of YAC in the format `v<MAJOR>.<MINOR>.<PATCH>`
+     @return version of YAC in the format
+             `v<MAJOR>.<MINOR>.<PATCH>[%p<TWEAK>][-dev]`, where the tweak
+             number is only present for interim fixes and the suffix `-dev`
+             only for development versions
 */
 
      char * yac_cget_version ( void );

@@ -714,6 +714,13 @@ installed via `pip` (following Python's versioning convention). Regular
 releases always report a plain `MAJOR.MINOR.PATCH`, no matter which build
 system or installation method you used.
 
+Development versions (e.g. the `master` branch) carry the suffix `-dev`
+(e.g. `3.22.0-dev`), which is removed for releases. With `pip`, such a
+version is shown as `3.22.0.dev0` and, following Python's versioning
+convention, is considered older than the release `3.22.0`. The suffix is
+also part of the version returned by \ref yac_cget_version,
+\ref yac_fget_version and \ref yac::version.
+
 \section cmake_basic_usage Basic CMake Usage
 
 Create a build directory and configure:
