@@ -570,6 +570,57 @@ debian_gcc_openmpi_cmake:
     reports:
       junit: build/ctest-results.xml
 
+# A job to check the version reported by the Autotools and CMake build systems:
+# on branch master it has to have the '-dev' suffix, on release branches it must
+# not have it (see ci/check_version.sh).
+#
+check_version:
+  stage: test
+  extends:
+    - .init_build
+    - .yac_configure
+  image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
+  tags:
+    - docker-any-image, dkrz
+  needs:
+    - job: check_license
+      artifacts: false
+    - job: build_image_debian_gcc_openmpi
+      artifacts: false
+      optional: true
+  rules:
+    - !reference [.rules_yac_dev_only, rules]
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "master"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^release-\d+\.\d+$/
+  variables:
+    YAXT_ROOT: /opt/ci/yaxt
+    yaxt_ROOT: /opt/ci/yaxt
+    # Configure the core library only to keep the job short:
+    YAC_ENABLE_MCI: false
+    YAC_ENABLE_UTILS: false
+    YAC_ENABLE_EXAMPLES: false
+    YAC_ENABLE_TOOLS: false
+    YAC_ENABLE_NETCDF: false
+    YAC_ENABLE_FORTRAN_BINDINGS: false
+  script:
+    - mkdir build-autotools build-cmake
+    - cd build-autotools
+    - !reference [.yac_configure, script]
+    - cd ../build-cmake
+    - >-
+      cmake -DYAC_ENABLE_MCI=OFF -DYAC_ENABLE_TOOLS=OFF
+      -DYAC_ENABLE_EXAMPLES=OFF -DYAC_ENABLE_NETCDF=OFF -DYAC_ENABLE_FORTRAN=OFF
+      -DYAC_ENABLE_MPI_CHECKS=OFF
+      ..
+    - cd ..
+    - ci/check_version.sh build-autotools build-cmake
+  artifacts:
+    when: on_failure
+    paths:
+      - build-autotools/config.log
+      - build-cmake/CMakeCache.txt
+    expire_in: 30min
+
 .cmake_downstream_test:
   stage: test
   image: !reference [build_image_debian_gcc_openmpi, variables, IMAGE_NAME]
