@@ -92,13 +92,23 @@ module load \
         netcdf-c/4.8.1-openmpi-4.1.2-gcc-11.2.0 \
         hdf5/1.12.1-openmpi-4.1.2-gcc-11.2.0 \
         intel-oneapi-mkl/2022.0.1-gcc-11.2.0
-spack load python@3.10.10%gcc@=11.2.0/uigoary
+export LD_LIBRARY_PATH="$(dirname "$(gcc -print-file-name=libstdc++.so.6)")${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 \endcode
 
-If you need Python bindings (see `--enable-python-bindings` below), make sure
-to [set up your Python virtual environment](@ref python_setup_venv) correctly.
+If you need Python bindings (see `--enable-python-bindings` below), create a
+virtual environment with the pre-installed `uv` (see also
+[setting up a Python virtual environment](@ref python_setup_venv)). The
+`LD_LIBRARY_PATH` export above is needed because the spack `libpnetcdf` pulled
+in via `netcdf-c` requires a newer `libstdc++` than the system one, and that
+newer one must be found first when another module such as `numpy` is imported
+before `yac`:
 
-\remark Newer versions such as `python@3.12.9%gcc@=11.2.0/2dd4cn4` may still trigger linker issues with some dependencies on Levante.
+\code
+export PYTHON_VERSION=3.10  # any Python >= 3.10 is fine
+uv venv --seed --python "${PYTHON_VERSION}" <path_to_venv>
+source <path_to_venv>/bin/activate
+pip install setuptools cython numpy
+\endcode
 
 YAC releases already contain a configure-script, if another YAC version
 is used (e.g. master-branch), it has to be generated.

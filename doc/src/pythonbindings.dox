@@ -77,12 +77,15 @@ There are two ways to get the Python bindings:
 To install the Python bindings, use `pip install` with the path to the YAC
 source directory or the YAC GitLab repository (git@gitlab.dkrz.de:YAC/YAC-dev.git).
 The following example shows how to set up a virtual
-environment and install YAC:
+environment with [uv](https://docs.astral.sh/uv/) (see its
+[installation guide](https://docs.astral.sh/uv/getting-started/installation/))
+and install YAC:
 
 \anchor python_setup_venv
 ```sh
-# setup venv
-python -m venv <path_to_your_venv>  # user-defined path where the venv will be created
+# setup venv at a user-defined path
+export PYTHON_VERSION=3.10  # any Python >= 3.10 is fine
+uv venv --seed --python "${PYTHON_VERSION}" <path_to_your_venv>
 source <path_to_your_venv>/bin/activate
 
 # clone and install yac with all optional dependencies
@@ -98,6 +101,9 @@ pip install "yac[full] @ git+https://gitlab.dkrz.de/YAC/YAC-dev.git"
 
 The `[full]` extra pulls in the optional packages. Drop it (i.e., only run
 `pip install ./YAC-dev`) if you only need the required ones.
+
+If you prefer and your system Python is 3.10 or newer, you may also create the
+venv with `python -m venv <path_to_your_venv>` instead of `uv`.
 
 By default, `pip install` will automatically detect available MPI compilers and
 build YAC with Python bindings. To customize the build configuration, set CMake
@@ -295,11 +301,10 @@ communication), it's important to build `mpi4py` using the same MPI
 implementation as YAC. Within a virtual environment (venv), this can
 be accomplished by configuring the necessary compilers (e.g., loading
 a module or spack package) and then installing `mpi4py` from source
-with pip. For example, on Levante:
+with pip:
 
 ```sh
-spack load openmpi/mnm
-pip install --no-binary --no-cache-dir mpi4py
+pip install --no-binary=mpi4py --no-cache-dir mpi4py
 ```
 
 The `--no-binary` flag instructs pip to build the package from source.
