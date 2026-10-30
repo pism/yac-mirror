@@ -230,15 +230,13 @@ include:
   variables:
     GIT_STRATEGY: empty
     YAXT_TAG: release-0.10.0
-    YAXT_URL: >-
-      https://gitlab.dkrz.de/dkrz-sw/yaxt/-/archive/${YAXT_TAG}/yaxt-${YAXT_TAG}.tar.gz
+    YAXT_REPO: git.gitlab.dkrz.de/dkrz-sw/yaxt.git
     YAXT_EXTRA_CONFIGURE_ARGS: >-
       --with-on-demand-check-programs
       --without-example-programs
       --without-perf-programs
     MTIME_TAG: release-1.2.1
-    MTIME_URL: >-
-      https://gitlab.dkrz.de/icon-libraries/libmtime/-/archive/${MTIME_TAG}/libmtime-${MTIME_TAG}.tar.gz
+    MTIME_REPO: git.gitlab.dkrz.de/icon-libraries/libmtime.git
     MTIME_EXTRA_CONFIGURE_ARGS: --disable-examples --disable-fortran-hl
     EXTERNALS_BUILD_SUBDIR: .ci_dir/build
     EXTERNALS_INSTALL_SUBDIR: .ci_dir/install
@@ -274,21 +272,17 @@ include:
           (
             build_dir="${CI_PROJECT_DIR}/${EXTERNALS_BUILD_SUBDIR}/${external}"
 
-            eval "url=\$${EXTERNAL}_URL"
+            eval "repo=\$${EXTERNAL}_REPO"
+            eval "tag=\$${EXTERNAL}_TAG"
             eval "extra_args=\${${EXTERNAL}_EXTRA_CONFIGURE_ARGS-}"
 
             set -x
 
-            mkdir -p "${build_dir}"
-            cd "${build_dir}"
+            git clone --depth 1 --branch "${tag}" \
+              "https://gitlab-ci-token:${CI_JOB_TOKEN}@${repo}" \
+              "${build_dir}"
 
-            # Authenticate with the CI job token: anonymous requests to the
-            # GitLab archive endpoint are quickly blocked by the rate limit.
-            curl --location --fail --retry 5 --retry-delay 10 \
-              --retry-connrefused --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
-              -o archive.tar.gz "${url}"
-            tar xz --strip-components=1 -f archive.tar.gz
-            rm -f archive.tar.gz
+            cd "${build_dir}"
 
             ./configure \
               --disable-maintainer-mode \
