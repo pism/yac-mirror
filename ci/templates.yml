@@ -343,7 +343,6 @@ include:
 .setup_python:
   stage: prepare
   variables:
-    GIT_STRATEGY: empty
     CACHE_KEY: python-${CI_JOB_NAME}-${CI_RUNNER_ID}
     REQUIREMENTS: python/requirements.txt
     PYTHON_INSTALL_SUBDIR: .ci_dir/venv
@@ -352,7 +351,6 @@ include:
       # Installing Python virtual environment...
       set -u
       install_dir="${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}"
-      reqs_url=$(echo "${REQUIREMENTS}" | sed 's|/|%2F|g')
 
       filtered_reqs="${CI_PROJECT_DIR}/filtered_requirements.txt"
       expected_cache_key="${CI_PROJECT_DIR}/cache_key"
@@ -361,11 +359,8 @@ include:
       (
         set -x
 
-        # Fetch the requirements file:
-        curl \
-          --fail \
-          --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
-          --url "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/repository/files/${reqs_url}/raw?ref=${CI_COMMIT_SHA}" \
+        # Filter requirements file
+        cat $REQUIREMENTS \
         | grep -v '^#' | grep -v 'uxarray' | grep -v 'scipy' > "${filtered_reqs}"
 
         {
