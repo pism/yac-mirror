@@ -81,6 +81,9 @@ check_license:
 #
 check_version:
   stage: lint
+  before_script:
+    - apk update
+    - apk add bash git
   script:
     - bash ci/check_version.sh
   tags:
