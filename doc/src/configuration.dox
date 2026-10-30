@@ -104,7 +104,7 @@ newer one must be found first when another module such as `numpy` is imported
 before `yac`:
 
 \code
-export PYTHON_VERSION=3.10  # any Python >= 3.10 is fine
+export PYTHON_VERSION=3.11  # tested & recommended; Python >= 3.11 supported
 uv venv --seed --python "${PYTHON_VERSION}" <path_to_venv>
 source <path_to_venv>/bin/activate
 pip install setuptools cython numpy

@@ -15,7 +15,7 @@ compiled during the installation process.
 
 \section python_dependencies Dependencies
 
-The bindings require Python 3.10 or newer and only a handful of Python
+The bindings require Python 3.11 or newer and only a handful of Python
 packages. `python/requirements.txt` lists more: it describes the complete
 environment for the YAC test suite and is not a prerequisite for building or
 using the bindings.
@@ -84,7 +84,7 @@ and install YAC:
 \anchor python_setup_venv
 ```sh
 # setup venv at a user-defined path
-export PYTHON_VERSION=3.10  # any Python >= 3.10 is fine
+export PYTHON_VERSION=3.11  # tested & recommended; Python >= 3.11 supported
 uv venv --seed --python "${PYTHON_VERSION}" <path_to_your_venv>
 source <path_to_your_venv>/bin/activate
 
@@ -102,7 +102,7 @@ pip install "yac[full] @ git+https://gitlab.dkrz.de/YAC/YAC-dev.git"
 The `[full]` extra pulls in the optional packages. Drop it (i.e., only run
 `pip install ./YAC-dev`) if you only need the required ones.
 
-If you prefer and your system Python is 3.10 or newer, you may also create the
+If you prefer and your system Python is 3.11 or newer, you may also create the
 venv with `python -m venv <path_to_your_venv>` instead of `uv`.
 
 By default, `pip install` will automatically detect available MPI compilers and

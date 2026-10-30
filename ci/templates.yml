@@ -114,7 +114,7 @@ include:
     OMPI_MCA_opal_warn_on_missing_libcuda: disabled
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-6qheqr
     FYAML_ROOT: /sw/spack-levante/libfyaml-0.7.12-fvbhgo
-    PYTHON_VERSION: "3.10"
+    PYTHON_VERSION: "3.11"
     UV: /sw/bin/uv
   before_script:
     - !reference [.init_build, before_script]

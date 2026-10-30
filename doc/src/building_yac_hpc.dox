@@ -108,7 +108,7 @@ cannot be added -- so the bindings cannot be compiled against it. A
 ```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH="${HOME}/.local/bin:${PATH}"
-uv venv --seed --python 3.10 <path_to_venv>
+uv venv --seed --python 3.11 <path_to_venv>
 source <path_to_venv>/bin/activate
 pip install --no-cache-dir setuptools wheel cython numpy
 CFLAGS=-noswitcherror pip install --no-cache-dir --no-binary=mpi4py mpi4py
@@ -118,7 +118,7 @@ CFLAGS=-noswitcherror pip install --no-cache-dir --no-binary=mpi4py mpi4py
 
 \note `uv` itself is not a requirement -- any interpreter that ships its own
 headers would do. It is used here because the system interpreter is Python
-3.9, while YAC requires 3.10 or newer and other components used alongside it
+3.9, while YAC requires 3.11 or newer and other components used alongside it
 need a recent interpreter as well.
 
 <!--

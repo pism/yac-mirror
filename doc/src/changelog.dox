@@ -19,6 +19,9 @@ Copy-paste sections below if needed.
 
 \section develop Development
 
+- Drop support for Python 3.10 which has reached its end of life in October
+  2026.
+  ([merge request 710](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/710))
 - Raises the minimum supported Python version from 3.9, which has reached its
   end of life, to 3.10. This also resolves an inconsistency with
   \ref yac_generate_weights_page "yac_generate_weights.py", which already used a
