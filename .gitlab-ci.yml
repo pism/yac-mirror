@@ -850,6 +850,10 @@ pypi:
     - python3.14 -m build --sdist  -o wheelhouse/ # build source distribution package
     - |
       for PYTHON in /opt/python/*/bin/python; do
+        # Skip anything older than 3.11
+        if ! "$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
+          continue
+        fi
         version=`$PYTHON --version`
         echo "Building for $version"
         ${PYTHON} -m build --wheel > build_${version##* }.log
