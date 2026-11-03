@@ -837,15 +837,15 @@ pypi:
     - export LD_LIBRARY_PATH=/usr/lib64/openmpi/lib:$LD_LIBRARY_PATH
     - git clone -b release-0.11.5.1 https://gitlab.dkrz.de/dkrz-sw/yaxt.git
     - cd yaxt
-    - ./configure > ${CI_PROJECT_DIR}/yaxt_configure.log 2>&1
-    - make -j > ${CI_PROJECT_DIR}/yaxt_build.log 2>&1
-    - make install > ${CI_PROJECT_DIR}/yaxt_install.log 2>&1
+    - ./configure > ${CI_PROJECT_DIR}/yaxt_configure.log 2> ${CI_PROJECT_DIR}/yaxt_configure.err
+    - make -j > ${CI_PROJECT_DIR}/yaxt_build.log 2> ${CI_PROJECT_DIR}/yaxt_build.err
+    - make install > ${CI_PROJECT_DIR}/yaxt_install.log 2> ${CI_PROJECT_DIR}/yaxt_install.err
     - git clone -b v0.9 --recursive https://github.com/pantoniou/libfyaml.git
     - cd libfyaml
-    - autoreconf -fvi > ${CI_PROJECT_DIR}/libfyaml_autoconf.log 2>&1
-    - ./configure > ${CI_PROJECT_DIR}/libfyaml_configure.log 2>&1
-    - make -j9 > ${CI_PROJECT_DIR}/libfyaml_build.log 2>&1
-    - make install > ${CI_PROJECT_DIR}/libfyaml_install.log 2>&1
+    - autoreconf -fvi > ${CI_PROJECT_DIR}/libfyaml_autoconf.log 2> ${CI_PROJECT_DIR}/libfyaml_autoconf.err
+    - ./configure > ${CI_PROJECT_DIR}/libfyaml_configure.log 2> ${CI_PROJECT_DIR}/libfyaml_configure.err
+    - make -j9 > ${CI_PROJECT_DIR}/libfyaml_build.log 2> ${CI_PROJECT_DIR}/libfyaml_build.err
+    - make install > ${CI_PROJECT_DIR}/libfyaml_install.log 2> ${CI_PROJECT_DIR}/libfyaml_install.err
     - cd $CI_PROJECT_DIR
     - python3.14 -m build --sdist  -o wheelhouse/ # build source distribution package
     - |
@@ -856,7 +856,7 @@ pypi:
         fi
         version=`$PYTHON --version`
         echo "Building for $version"
-        ${PYTHON} -m build --wheel > build_${version##* }.log 2>&1
+        ${PYTHON} -m build --wheel > build_${version##* }.log 2> build_${version##* }.err
       done
     - auditwheel repair --exclude="libmpi.so*" dist/*.whl
     # TODO: publish on test.pypi.org on the YAC-dev repo (currently fails; needs fix)
@@ -875,5 +875,6 @@ pypi:
     when: always
     paths:
       - "*.log"
+      - "*.err"
       - "wheelhouse/*"
     expire_in: 3600min
