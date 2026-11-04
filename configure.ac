@@ -1085,6 +1085,7 @@ AS_VAR_IF([enable_tools], [yes],
      tests/tools/test_yac_generate_weights.sh
      tests/tools/test_yac_plot_weights.sh
      tests/tools/test_yac_plot_grids.sh
+     tests/tools/test_yac_pak_tools.sh
 ], [chmod a+x "$ac_file"])])
 
 AS_VAR_IF([enable_deprecated], [yes],

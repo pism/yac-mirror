@@ -18,7 +18,8 @@ test_SCRIPTS_ = \
     test_compute_weights.sh \
     test_yac_generate_weights.sh \
     test_yac_plot_weights.sh \
-    test_yac_plot_grids.sh
+    test_yac_plot_grids.sh \
+    test_yac_pak_tools.sh
 
 xfail_test_SCRIPTS_ =
 
