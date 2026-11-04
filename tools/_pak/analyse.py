@@ -25,6 +25,7 @@ import numpy as np
 
 from _pak.trace_io import (
     ALL_TYPES,
+    FIELD_EVENT_TYPES,
     REGION_TYPES,
     SETUP_TYPES,
     action_label,
@@ -112,6 +113,23 @@ def _stats(values):
 def _imbalance(stats):
     """Spread between the slowest and the fastest rank, in percent."""
     return (stats["max"] - stats["min"]) / stats["mean"] * 100 if stats["mean"] else 0.0
+
+
+# Action label of the field events of uncoupled fields.
+_UNCOUPLED = "UNCOUPLED"
+
+
+def _uncoupled_mask(df):
+    """Field events of fields without a coupling.
+
+    YAC records datetime and action only for fields that are coupled, so
+    these events have an empty datetime.  The action alone is ambiguous,
+    since WAIT events have no action either.
+    """
+    if "datetime" not in df.columns:
+        return df["type"].isin(())
+    return df["type"].isin(FIELD_EVENT_TYPES) & (
+        df["datetime"].fillna("").astype(str).str.strip() == "")
 
 
 # ---------------------------------------------------------------------------
@@ -246,6 +264,11 @@ def _write_field_stats(w, flat_df):
         return
     w("## Field Statistics")
     w()
+    uncoupled_fields = set(
+        has_field.assign(uncoupled=_uncoupled_mask(has_field))
+        .groupby("field")["uncoupled"].all()
+        .loc[lambda s: s].index
+    )
     per_rank = (
         has_field.groupby(["field", "rank"])["duration"]
         .agg(["count", "sum", "min", "max", "mean"])
@@ -265,7 +288,7 @@ def _write_field_stats(w, flat_df):
         all_durations = has_field.loc[
             has_field["field"] == field, "duration"] * 1000
         rows.append([
-            field,
+            f"{field} (uncoupled)" if field in uncoupled_fields else field,
             str(calls),
             f"{all_durations.min():.3f}",
             f"{all_durations.mean():.3f}",
@@ -399,9 +422,12 @@ def _write_balance(w, per_rank_ms):
     _table(w, ["Metric", "Value", "Note"], rows, ["<", ">", "<"])
 
 
-def _write_coupling_balance(w, coupling_df):
+def _write_coupling_balance(w, coupling_df, n_uncoupled):
     w("## Per-Rank Load Balance: Coupling Events Only")
     w()
+    if n_uncoupled:
+        w(f"> {n_uncoupled} event(s) of uncoupled fields excluded.")
+        w()
     per_rank = coupling_df.groupby("rank")["duration"].sum() * 1000
     _write_balance(w, per_rank)
 
@@ -451,6 +477,10 @@ def _write_report(df, meta, name, out):
     if len(df):
         df = ensure_nesting(df)
         check_unknown(df["type"], df["action"])
+        uncoupled = _uncoupled_mask(df)
+        if "action" in df.columns and uncoupled.any():
+            df = df.copy()
+            df.loc[uncoupled, "action"] = _UNCOUPLED
 
     def w(text=""):
         print(text, file=out)
@@ -479,8 +509,10 @@ def _write_report(df, meta, name, out):
         _write_regions(w, df)
 
     coupling_df = flat_df[~flat_df["type"].isin(SETUP_TYPES)]
+    uncoupled = _uncoupled_mask(coupling_df)
+    coupling_df = coupling_df[~uncoupled]
     if len(coupling_df):
-        _write_coupling_balance(w, coupling_df)
+        _write_coupling_balance(w, coupling_df, int(uncoupled.sum()))
 
     w("## Per-Rank Load Balance: All Events")
     w()
@@ -516,7 +548,8 @@ def cross_component_comparison(dataframes, names, out=sys.stdout):
     avg = {}
     rows = []
     for df, name in zip(dataframes, names):
-        coup = df[~df["type"].isin(SETUP_TYPES | REGION_TYPES)]
+        coup = df[~df["type"].isin(SETUP_TYPES | REGION_TYPES)
+                  & ~_uncoupled_mask(df)]
         total = coup["duration"].sum()
         n_ranks = df["rank"].nunique()
         avg[name] = total / n_ranks if n_ranks else 0.0
