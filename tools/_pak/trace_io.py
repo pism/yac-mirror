@@ -320,11 +320,15 @@ def read_trace_metadata(path):
 
 
 def _decode_col(df, col, mapping, table_name=""):
-    """Replace integer indices in *col* with strings from *mapping*."""
+    """Replace integer indices in *col* with strings from *mapping*.
+
+    Negative indices denote empty strings (e.g. the datetime of UPDATE
+    events on uncoupled fields) and decode to ``""``.
+    """
     if col not in df.columns or not mapping or df[col].dtype.kind not in ("i", "f"):
         return df
     decoded = df[col].map(mapping)
-    unmapped = df[col][decoded.isna() & df[col].notna()].unique()
+    unmapped = df[col][decoded.isna() & (df[col] >= 0)].unique()
     if len(unmapped):
         indices = ", ".join(str(int(v)) for v in sorted(unmapped))
         ctx = f" in table '{table_name}'" if table_name else ""
