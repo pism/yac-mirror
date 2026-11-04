@@ -383,7 +383,6 @@ def _read_multi_table_csv(lines, n_meta, separators, meta, string_dicts):
     for table_name, sec_start, sec_end in tables:
         section_df = _read_table_section(lines, sec_start, sec_end)
         if section_df.empty:
-            dfs.append(section_df)
             file_line_ranges.append((sec_start, 0))
             continue
 
@@ -404,7 +403,7 @@ def _read_multi_table_csv(lines, n_meta, separators, meta, string_dicts):
         dfs.append(section_df)
         file_line_ranges.append((sec_start + 2, len(section_df)))
 
-    df = pd.concat(dfs, ignore_index=True)
+    df = pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame()
 
     if "parent_line" in df.columns and len(df):
         max_line = max(
