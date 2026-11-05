@@ -98,7 +98,13 @@ class ExchangeType(Enum):
 
 class Action(Enum):
     """
-    Refers to @ref YAC_ACTION_NONE, @ref YAC_ACTION_REDUCTION etc.
+    @ingroup yac_actions
+    What a `put` or `get` did, as reported by its `info` argument.
+
+    The members mirror the C constants @ref YAC_ACTION_NONE,
+    @ref YAC_ACTION_REDUCTION, @ref YAC_ACTION_COUPLING,
+    @ref YAC_ACTION_GET_FOR_RESTART, @ref YAC_ACTION_PUT_FOR_RESTART and
+    @ref YAC_ACTION_OUT_OF_BOUND, which describe the individual actions.
     """
     NONE = _ACTION_NONE
     REDUCTION = _ACTION_REDUCTION
@@ -110,9 +116,13 @@ class Action(Enum):
 
 class Reduction(Enum):
     """
-    Reduction type for the definition of interpolations
+    @ingroup yac_time_reductions
+    How source data between two exchanges is condensed into one value.
 
-    Refers to @ref YAC_REDUCTION_TIME_NONE, @ref YAC_REDUCTION_TIME_ACCUMULATE etc.
+    The members mirror the C constants @ref YAC_REDUCTION_TIME_NONE,
+    @ref YAC_REDUCTION_TIME_ACCUMULATE, @ref YAC_REDUCTION_TIME_AVERAGE,
+    @ref YAC_REDUCTION_TIME_MINIMUM and @ref YAC_REDUCTION_TIME_MAXIMUM,
+    which describe the individual operations.
     """
     TIME_NONE = _REDUCTION_TIME_NONE
     TIME_ACCUMULATE = _REDUCTION_TIME_ACCUMULATE
@@ -149,7 +159,14 @@ def get_calendar():
 
 class TimeUnit(Enum):
     """
-    Refers to @ref YAC_TIME_UNIT_MILLISECOND, @ref YAC_TIME_UNIT_SECOND etc.
+    @ingroup yac_time_units
+    How a time interval string is read.
+
+    The members mirror the C constants @ref YAC_TIME_UNIT_MILLISECOND,
+    @ref YAC_TIME_UNIT_SECOND, @ref YAC_TIME_UNIT_MINUTE,
+    @ref YAC_TIME_UNIT_HOUR and @ref YAC_TIME_UNIT_ISO_FORMAT. `DAY`, `MONTH`
+    and `YEAR` exist, but are not supported by YAC; use `ISO_FORMAT` with
+    "P1D", "P1M" or "P1Y" instead.
     """
     MILLISECOND = _TIME_UNIT_MILLISECOND
     SECOND = _TIME_UNIT_SECOND

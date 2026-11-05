@@ -13,14 +13,14 @@ execute_process(
 if(CYTHON_NOT_FOUND)
   message(
     FATAL_ERROR "Cython not found. Please install it with:
-    pip install cython>=3.1"
+    pip install 'cython>=3.1'"
   )
 endif()
 
 if(CYTHON_VERSION VERSION_LESS "3.1")
   message(
     FATAL_ERROR "Cython ${CYTHON_VERSION} is too old. Please upgrade it with:
-    pip install cython>=3.1"
+    pip install 'cython>=3.1'"
   )
 endif()
 

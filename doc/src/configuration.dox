@@ -241,10 +241,10 @@ python3 -m venv <venv_path>
 source <venv_path>/bin/activate
 pip install --upgrade pip                     # --only-deps requires pip >= 26.2
 pip install --only-deps <yac_repo_dir>[full]  # dependencies of yac, incl. numpy
-pip install cython>=3.1 setuptools            # a build tool, not a runtime one
+pip install 'cython>=3.1' setuptools          # a build tool, not a runtime one
 
 # fallback if pip --version is still < 26.2:
-# pip install cython>=3.1 numpy setuptools
+# pip install 'cython>=3.1' numpy setuptools
 # pip install mpi4py netCDF4 scipy matplotlib isodate uxarray  # optional
 ```
 

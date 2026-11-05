@@ -17,6 +17,7 @@ from cython.cimports.libc.stdint import SIZE_MAX
 from cython.cimports.libc.stdlib import malloc, free
 from warnings import warn
 from collections import namedtuple
+from collections.abc import Sequence
 from types import coroutine
 import logging
 
@@ -926,7 +927,7 @@ class InterpWeights:
                           yaxt_exchanger_name: str | None = None,
                           is_source: bool = True,
                           is_target: bool = True,
-                          collection_selection: list[int] | None = None):
+                          collection_selection: Sequence[int] | None = None):
         assert (collection_size is not None) ^ (collection_selection is not None), \
           "Either collection_size or collection_selection must be provided"
         if collection_size is not None:
