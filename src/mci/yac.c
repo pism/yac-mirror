@@ -1025,6 +1025,7 @@ void yac_cfinalize_instance(int yac_instance_id) {
   /* cleanup close MPI */
 
   if (yac_instance_count == 0) cleanup();
+  else yac_mpi_cleanup();
 }
 
 void yac_cfinalize () {
@@ -1035,6 +1036,7 @@ void yac_cfinalize () {
   /* cleanup close MPI */
 
   if (yac_instance_count == 0) cleanup();
+  else yac_mpi_cleanup();
 }
 
 /* ---------------------------------------------------------------------- */
