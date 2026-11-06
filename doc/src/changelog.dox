@@ -68,7 +68,7 @@ Copy-paste sections below if needed.
   versions of development builds (e.g. `3.22.0-dev`, or `3.22.0.dev0`
   when installed via `pip`), which is removed for releases.
   ([merge request 708](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/708))
-- Fixes doublicated call of `MPI_Finalize` when using multiple YAC instances
+- Fixes duplicate call of `MPI_Finalize` when using multiple YAC instances
   ([merge request 714](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/714))
 
 \subsection develop_core Core Version Develop

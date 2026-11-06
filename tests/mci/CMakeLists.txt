@@ -128,6 +128,7 @@ yac_add_test(
   LINK yaxt::yaxt_c
   MPI_PROCS 2
 )
+yac_add_test(NAME "test_init_comm_final_2_c" MPI_PROCS 2)
 yac_add_test(
   NAME "test_init_comm_final"
   LINK MPI::MPI_Fortran

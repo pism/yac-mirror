@@ -55,6 +55,7 @@ test_SCRIPTS_ = \
     test_dynamic_config_c.sh \
     test_init_comm_final.sh \
     test_init_comm_final_c.sh \
+    test_init_comm_final_2_c.sh \
     test_init_final.sh \
     test_instance_parallel1.sh \
     test_instance_parallel2.sh \
@@ -98,6 +99,7 @@ if TEST_MPI
 
 check_PROGRAMS += \
     test_init_comm_final_c.x \
+    test_init_comm_final_2_c.x \
     test_component_config.x \
     test_dummy_coupling4_c.x \
     test_dummy_coupling5_c.x \
@@ -199,7 +201,8 @@ test_instance_parallel4.log: test_instance_parallel3.log
 test_instance_parallel3.log: test_instance_parallel2.log
 test_instance_parallel2.log: test_instance_parallel1.log
 test_instance_parallel1.log: test_init_final.log
-test_init_final.log: test_init_comm_final_c.log
+test_init_final.log: test_init_comm_final_2_c.log
+test_init_comm_final_2_c.log: test_init_comm_final_c.log
 test_init_comm_final_c.log: test_init_comm_final.log
 test_init_comm_final.log: test_dynamic_config_c.log
 test_dynamic_config_c.log: test_dynamic_config.log
