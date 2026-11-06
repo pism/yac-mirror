@@ -718,6 +718,11 @@ int yac_cdefault_instance_defined(void) {
 void yac_cinit_comm_instance (
   MPI_Comm comm, int * yac_instance_id) {
 
+  YAC_ASSERT(
+    yac_mpi_is_initialised(), "MPI has not yet been initialised");
+  // increase internal initilisation reference count to ensure finalize is only
+  // called once
+  yac_mpi_init();
   *yac_instance_id = yac_init(comm);
 }
 
@@ -748,7 +753,7 @@ void yac_cinit_instance(
   MPI_Comm yac_comm;
   const char* group_name = yac_cget_mpi_handshake_group_name();
   yac_cmpi_handshake(MPI_COMM_WORLD, 1, &group_name, &yac_comm);
-  yac_cinit_comm_instance(yac_comm, yac_instance_id);
+  *yac_instance_id = yac_init(yac_comm);
   yac_mpi_call(MPI_Comm_free(&yac_comm), MPI_COMM_WORLD);
 }
 
