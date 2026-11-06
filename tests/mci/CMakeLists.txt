@@ -124,6 +124,11 @@ yac_add_test(
 )
 yac_add_test(NAME "test_events" LINK mtime::mtime_c)
 yac_add_test(
+  NAME "test_init_comm_final_c"
+  LINK yaxt::yaxt_c
+  MPI_PROCS 2
+)
+yac_add_test(
   NAME "test_init_comm_final"
   LINK MPI::MPI_Fortran
   MPI_PROCS 6

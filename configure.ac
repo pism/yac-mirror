@@ -1009,6 +1009,7 @@ AS_VAR_IF([enable_mci], [yes],
      tests/mci/test_dynamic_config.sh
      tests/mci/test_dynamic_config_c.sh
      tests/mci/test_init_comm_final.sh
+     tests/mci/test_init_comm_final_c.sh
      tests/mci/test_init_final.sh
      tests/mci/test_instance_parallel1.sh
      tests/mci/test_instance_parallel2.sh
