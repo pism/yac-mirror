@@ -16,7 +16,7 @@
   - <a href="https://github.com/pantoniou/libfyaml">libfyaml</a>
     - Only required for \ref yac_lib_mci.
   - <a href="https://gitlab.dkrz.de/dkrz-sw/yaxt">yaxt</a>
-    (see \subpage installing_yaxt)
+    (see \subpage installing_yaxt, recommended version 0.11.5.2)
   - <a href="https://www.unidata.ucar.edu/software/netcdf/">NetCDF</a>
     - Not mandatory, but without it features like writing or
       reading weight files will be deactivated.
@@ -449,7 +449,7 @@ FCLIBS=`pkg-config --variable=fclibs yac-mci`
 Yet Another eXchange Tool (yaxt) is a communication library, which is a
 requirement for building YAC.
 
-Dokumentation: <a href="https://dkrz-sw.gitlab-pages.dkrz.de/yaxt/">https://dkrz-sw.gitlab-pages.dkrz.de/yaxt/</a>
+Documentation: <a href="https://dkrz-sw.gitlab-pages.dkrz.de/yaxt/">https://dkrz-sw.gitlab-pages.dkrz.de/yaxt/</a>
 
 Download: <a href="https://gitlab.dkrz.de/dkrz-sw/yaxt">https://gitlab.dkrz.de/dkrz-sw/yaxt</a>
 
