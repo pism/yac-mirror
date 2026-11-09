@@ -361,6 +361,8 @@ cd <yac_build_dir>
     --with-netcdf-root="${NETCDF_ROOT}" \
     --with-yaxt-root=<yaxt_inst_dir> \
     --prefix=<yac_inst_dir>
+make -j8
+make install
 ```
 
 <!--
