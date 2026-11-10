@@ -318,21 +318,21 @@ digraph time_handling_exchange {
 
   // source put calls that exchange data
   node [shape=box, style="rounded,filled", fillcolor="#e8f0fe", color="#4a76d4"];
-  p2 [label="put @ 00:00:02\nCOUPLING"];
-  p4 [label="put @ 00:00:04\nCOUPLING"];
-  p6 [label="put @ 00:00:06\nPUT_FOR_RESTART"];
+  p2 [label="put @ 02:00:00\nCOUPLING"];
+  p4 [label="put @ 04:00:00\nCOUPLING"];
+  p6 [label="put @ 06:00:00\nPUT_FOR_RESTART"];
 
   // source put calls that only advance the clock
   node [shape=box, style="rounded,dashed,filled", fillcolor="#f5f5f5", color="#999999"];
-  p1 [label="put @ 00:00:01\nNONE / REDUCTION"];
-  p3 [label="put @ 00:00:03\nNONE / REDUCTION"];
-  p5 [label="put @ 00:00:05\nNONE / REDUCTION"];
+  p1 [label="put @ 01:00:00\nNONE / REDUCTION"];
+  p3 [label="put @ 03:00:00\nNONE / REDUCTION"];
+  p5 [label="put @ 05:00:00\nNONE / REDUCTION"];
 
   // target get calls (all exchange data)
   node [shape=box, style="rounded,filled", fillcolor="#e6f4ea", color="#3aa757"];
-  g2 [label="get @ 00:00:02\nCOUPLING"];
-  g4 [label="get @ 00:00:04\nCOUPLING"];
-  g6 [label="get @ 00:00:06\nGET_FOR_RESTART"];
+  g2 [label="get @ 02:00:00\nCOUPLING"];
+  g4 [label="get @ 04:00:00\nCOUPLING"];
+  g6 [label="get @ 06:00:00\nGET_FOR_RESTART"];
 
   // source timeline (rank keeps the component on one line)
   { rank=same;
