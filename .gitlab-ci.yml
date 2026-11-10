@@ -99,8 +99,8 @@ build_image_debian_gcc_openmpi:
     entrypoint: [""]
   variables:
     DOCKERFILE: ${CI_PROJECT_DIR}/ci/debian_gcc_openmpi.dockerfile
-    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:5  # increase version if you change Dockerfile; -rcN while unreleased
-    YAXT_TAG: release-0.10.0
+    IMAGE_NAME: ${CI_REGISTRY_IMAGE}/debian-gcc-openmpi:6  # increase version if you change Dockerfile; -rcN while unreleased
+    YAXT_TAG: release-0.11.5.2
   rules:
     - !reference [.rules_rebuild_images, rules]
   script:
