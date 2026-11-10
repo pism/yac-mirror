@@ -173,7 +173,7 @@ include:
 
 # Specialization of .init_build_levante for jobs that build with Intel Classic.
 #
-.init_build_levante_intel:
+.init_build_levante_intel_classic:
   extends: .init_build_levante
   variables:
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
@@ -186,28 +186,27 @@ include:
     - export MKL_CFLAGS=$(pkg-config --cflags mkl-static-lp64-seq)
     - export MKL_CLIBS=$(pkg-config --libs mkl-static-lp64-seq)
 
-# Specialization of .init_build_levante for jobs that build with Intel.
+# Specialization of .init_build_levante for jobs that build with Intel OneAPI.
 #
-.init_build_levante_intel_llvm:
+# The toolchain matches the one ICON 2026.10 uses on Levante (see
+# https://gitlab.dkrz.de/icon/icon/-/blob/icon-2026.10/config/dkrz/levante.intel-oneapi-2025.3.2).
+#
+.init_build_levante_intel_oneapi:
   extends: .init_build_levante
   variables:
-    CC: mpiicc -cc=icx
-    CXX: mpiicpc -cxx=icpx
-    FC: mpiifort -fc=ifx
-    I_MPI_PMI: pmi
-    I_MPI_PMI_LIBRARY: /usr/lib64/libpmi.so
-    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.8.1-f7hh57
+    GCC_ROOT: /sw/spack-levante/gcc-13.4.0-c4mgfk
+    MPI_ROOT: /sw/spack-levante/openmpi-5.0.10-pjjvwl
+    NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.10.0-wplcog
   before_script:
     - !reference [.init_build_levante, before_script]
     - save_CC=${CC}; save_CXX=${CXX}; save_FC=${FC}
-    - spack load intel-oneapi-compilers@2024.2.1
+    - spack load intel-oneapi-compilers@2025.3.2
     - CC=${save_CC}; CXX=${save_CXX}; FC=${save_FC}
-    - >-
-      module load
-      intel-oneapi-mpi/2021.5.0-intel-2021.5.0
-      intel-oneapi-mkl/2022.0.1-gcc-11.2.0
+    - module load intel-oneapi-mkl/2022.0.1-gcc-11.2.0
     - export MKL_CFLAGS=$(pkg-config --cflags mkl-static-lp64-seq)
     - export MKL_CLIBS=$(pkg-config --libs mkl-static-lp64-seq)
+    - export PATH="${MPI_ROOT}/bin:${PATH}"
+    - export LD_LIBRARY_PATH="${GCC_ROOT}/lib64${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 
 # Specialization of .init_build for jobs that run on macOS.
 #

@@ -159,16 +159,16 @@ build_externals_levante_nag:
 
 # A job to build YAC dependencies on Levante with Intel Classic.
 #
-build_externals_levante_intel:
+build_externals_levante_intel_classic:
   extends:
-    - .init_build_levante_intel
+    - .init_build_levante_intel_classic
     - .build_externals
 
-# A job to build YAC dependencies on Levante with Intel.
+# A job to build YAC dependencies on Levante with Intel OneAPI.
 #
-build_externals_levante_intel_llvm:
+build_externals_levante_intel_oneapi:
   extends:
-    - .init_build_levante_intel_llvm
+    - .init_build_levante_intel_oneapi
     - .build_externals
 
 # A job to install Python virtual environment required for YAC tests on Levante.
@@ -262,26 +262,26 @@ test_levante_nag:
 
 # A job to test YAC with Intel Classic.
 #
-test_levante_intel:
+test_levante_intel_classic:
   extends:
-    - .init_build_levante_intel
+    - .init_build_levante_intel_classic
     - .test_levante
   needs:
-    - build_externals_levante_intel
+    - build_externals_levante_intel_classic
     - setup_python_levante
   variables:
     YAC_WITH_EXTERNAL_LAPACK: mkl
     CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
     FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
 
-# A job to test YAC with Intel.
+# A job to test YAC with Intel OneAPI.
 #
-test_levante_intel_llvm:
+test_levante_intel_oneapi:
   extends:
-    - .init_build_levante_intel_llvm
+    - .init_build_levante_intel_oneapi
     - .test_levante
   needs:
-    - build_externals_levante_intel_llvm
+    - build_externals_levante_intel_oneapi
     - setup_python_levante
   variables:
     YAC_WITH_EXTERNAL_LAPACK: mkl
