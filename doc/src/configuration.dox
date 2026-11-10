@@ -9,20 +9,22 @@
 
 \section building_yac_req Requirements
 
-  - MPI
+  - MPI (tested with OpenMPI 4.1.2 to 5.0.10 and with MPICH)
   - LAPACK
     - If no external interface is provided (e.g. MKL, ATLAS, ...) the bundled
       (very limited) version of CLAPACK library is used.
   - <a href="https://github.com/pantoniou/libfyaml">libfyaml</a>
+    (tested with 0.7.12 to 0.9.5)
     - Only required for \ref yac_lib_mci.
   - <a href="https://gitlab.dkrz.de/dkrz-sw/yaxt">yaxt</a>
     (see \subpage installing_yaxt, recommended version 0.11.5.2)
   - <a href="https://www.unidata.ucar.edu/software/netcdf/">NetCDF</a>
+    (tested with NetCDF-C 4.8.1 to 4.10.0)
     - Not mandatory, but without it features like writing or
       reading weight files will be deactivated.
   - <a href="https://gitlab.dkrz.de/icon-libraries/libmtime">libmtime</a>
     - A bundled version is included in YAC, but an external one can be
-      specified.
+      specified (tested and recommended version 1.2.1).
     - Only required for \ref yac_lib_mci.
   - Autoconf
     - Only required for configuration if you are not using a release (e.g., develop version).
@@ -31,6 +33,18 @@
   - Graphviz
     - Only required if you want to build the documentation
   - CMake (alternative buildsystem, see \subpage cmake)
+
+\note
+The tested versions are the range of versions that the YAC continuous
+integration builds and tests against on its different systems. Dependencies
+like MPI, NetCDF and libfyaml are usually provided by the system or a package
+manager, so any version within this range is supported. Versions outside of it
+may work, but are not tested. The recommended version is the one tested on a
+specific system and is therefore known to work there. Since it depends on the
+system, it is given in the respective section of \ref building_yac. The
+tested ranges cover the versions the CI pins; the macOS tests additionally
+use the current packages of Homebrew and MacPorts. yaxt usually has to be
+built from source, so a single recommended version is given for it.
 
 \section getting_yac Getting YAC
 
@@ -81,6 +95,9 @@ Unless explicitly specified when configuring the build directory, all
 
 Information about the HPC-system Levante at DKRZ can be found
 <a href="https://www.dkrz.de/en/systems/hpc/hlre-4-levante?set_language=en">here</a>.
+
+Recommended versions on Levante (tested in the CI): OpenMPI 4.1.2,
+NetCDF-C 4.8.1, libfyaml 0.7.12 and MKL 2022.0.1, as used below.
 
 __Load toolchain__
 
@@ -163,6 +180,11 @@ make install
 
 \subsection building_yac_macOS Building on macOS 13.1 (Ventura) Apple M1 (homebrew gcc 12.2.0, OpenMPI 4.1.4, netcdf 4.9.0)
 
+The CI tests YAC on macOS 26 (Tahoe) with the OpenMPI, NetCDF and libfyaml
+packages provided by Homebrew, and with the MPICH and NetCDF packages provided
+by MacPorts together with libfyaml 0.9.5 built from source. Since the package
+versions are not pinned, no specific versions are recommended for macOS.
+
 __Generate configure-script in source directory__ (if required)
 
 \code
@@ -219,6 +241,9 @@ Ubuntu 25.04 or Ubuntu 26.04 is **not recommended** with YAC. As a work around
 you can use MPICH.
 
 We recommend using Ubuntu 24.04 with YAC.
+
+Ubuntu is not tested in the CI. The closest tested system is Debian 12
+(bookworm) with its packages OpenMPI 4.1.4, NetCDF-C 4.9.0 and libfyaml 0.7.12.
 
 First, install some basic dependencies via the package manager:
 
