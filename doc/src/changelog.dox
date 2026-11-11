@@ -239,6 +239,9 @@ Copy-paste sections below if needed.
 - Reduces the communication volume of the internal bounding circle search
   in the online weight computation. Each process now receives each matching
   cell only once instead of once per overlapping bounding circle.
+- Speeds up \ref interp_method_spmap with `spread_distance > 0.0`. The
+  spreading is now computed once per initial target cell instead of once
+  per source point mapped to it.
 
 \subsection develop_pak PAK Version Develop
 

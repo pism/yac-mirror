@@ -818,60 +818,82 @@ static void spread_src_data(
     yac_const_coordinate_pointer tgt_field_coords =
       yac_interp_grid_get_tgt_field_coords(interp_grid);
 
+    // unique initial target points
+    // (multiple source points may share the same initial target point)
+    size_t * reorder_idx = xmalloc(num_src_points * sizeof(*reorder_idx));
+    for (size_t i = 0; i < num_src_points; ++i) reorder_idx[i] = i;
+    yac_quicksort_index_size_t_size_t(
+      tgt_result_points, num_src_points, reorder_idx);
+    size_t num_unique_tgt_points = num_src_points > 0;
+    for (size_t i = 1; i < num_src_points; ++i) {
+      if (tgt_result_points[i-1] != tgt_result_points[i]) {
+        num_unique_tgt_points++;
+      }
+    }
+    size_t * unique_tgt_points =
+      xmalloc(num_unique_tgt_points * sizeof(*unique_tgt_points));
+    size_t * unique_idx = xmalloc(num_src_points * sizeof(*unique_idx));
+    for (size_t i = 0, j = 0; i < num_src_points; ++i) {
+      if ((i == 0) || (tgt_result_points[i-1] != tgt_result_points[i])) {
+        unique_tgt_points[j] = tgt_result_points[i];
+        j++;
+      }
+      unique_idx[reorder_idx[i]] = j - 1;
+    }
+    free(reorder_idx);
+    free((void*)tgt_result_points);
+
     struct bounding_circle * search_bnd_circles =
-      xmalloc(num_src_points * sizeof(*search_bnd_circles));
-    for (size_t i = 0; i < num_src_points; ++i) {
+      xmalloc(num_unique_tgt_points * sizeof(*search_bnd_circles));
+    for (size_t i = 0; i < num_unique_tgt_points; ++i) {
       memcpy(
         search_bnd_circles[i].base_vector,
-        tgt_field_coords[tgt_result_points[i]], sizeof(*tgt_field_coords));
+        tgt_field_coords[unique_tgt_points[i]], sizeof(*tgt_field_coords));
       search_bnd_circles[i].inc_angle = spread_distance;
       search_bnd_circles[i].sq_crd = DBL_MAX;
     }
     size_t * spread_tgt_result_points = NULL;
+    size_t * num_tgt_per_unique =
+      xmalloc(num_unique_tgt_points * sizeof(*num_tgt_per_unique));
 
     // do bounding circle search around found tgt points
     // (ensures that all required target points are locally available)
     yac_interp_grid_do_bnd_circle_search_tgt(
-      interp_grid, search_bnd_circles, num_src_points,
-      &spread_tgt_result_points, num_tgt_per_src);
+      interp_grid, search_bnd_circles, num_unique_tgt_points,
+      &spread_tgt_result_points, num_tgt_per_unique);
     free(search_bnd_circles);
 
     // remove target points which exceed the spread distance and only keep
     // targets that are connected to the original target point or other
     // target that have already been selected
-    total_num_weights =
-      check_tgt_result_points(
-        interp_grid, spread_distance, num_src_points,
-        tgt_result_points, num_tgt_per_src, spread_tgt_result_points);
-    free((void*)tgt_result_points);
-    tgt_result_points =
-      xrealloc(
-        spread_tgt_result_points,
-        total_num_weights * sizeof(*spread_tgt_result_points));
+    check_tgt_result_points(
+      interp_grid, spread_distance, num_unique_tgt_points,
+      unique_tgt_points, num_tgt_per_unique, spread_tgt_result_points);
+    free(unique_tgt_points);
 
     // to ensure decomposition-independent weight computation, sort
-    // the target cells for each source point by their global ids
+    // the target cells for each initial target point by their global ids
     {
       struct yac_const_basic_grid_data * tgt_basic_grid_data =
         yac_interp_grid_get_basic_grid_data_tgt(interp_grid);
       yac_int const * tgt_global_cell_ids =
         tgt_basic_grid_data->ids[YAC_LOC_CELL];
 
-      size_t max_num_tgt_per_src = 0;
-      for (size_t i = 0; i < num_src_points; ++i) {
-        if (num_tgt_per_src[i] > max_num_tgt_per_src) {
-          max_num_tgt_per_src = num_tgt_per_src[i];
+      size_t max_num_tgt_per_unique = 0;
+      for (size_t i = 0; i < num_unique_tgt_points; ++i) {
+        if (num_tgt_per_unique[i] > max_num_tgt_per_unique) {
+          max_num_tgt_per_unique = num_tgt_per_unique[i];
         }
       }
 
       yac_int * temp_tgt_global_ids =
         xmalloc(
-          max_num_tgt_per_src * sizeof(*temp_tgt_global_ids));
+          max_num_tgt_per_unique * sizeof(*temp_tgt_global_ids));
 
-      for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
+      for (size_t i = 0, offset = 0; i < num_unique_tgt_points; ++i) {
 
-        size_t curr_num_tgt = num_tgt_per_src[i];
-        size_t * curr_tgt_points = tgt_result_points + offset;
+        size_t curr_num_tgt = num_tgt_per_unique[i];
+        size_t * curr_tgt_points = spread_tgt_result_points + offset;
         offset += curr_num_tgt;
 
         for (size_t j = 0; j < curr_num_tgt; ++j) {
@@ -885,6 +907,33 @@ static void spread_src_data(
 
       free(temp_tgt_global_ids);
     }
+
+    // offsets of the results of each initial target point
+    size_t * unique_offsets =
+      xmalloc(num_unique_tgt_points * sizeof(*unique_offsets));
+    for (size_t i = 0, offset = 0; i < num_unique_tgt_points; ++i) {
+      unique_offsets[i] = offset;
+      offset += num_tgt_per_unique[i];
+    }
+
+    // results for each source point
+    total_num_weights = 0;
+    for (size_t i = 0; i < num_src_points; ++i)
+      total_num_weights +=
+        (num_tgt_per_src[i] = num_tgt_per_unique[unique_idx[i]]);
+    tgt_result_points =
+      xmalloc(total_num_weights * sizeof(*tgt_result_points));
+    for (size_t i = 0, offset = 0; i < num_src_points; ++i) {
+      memcpy(
+        tgt_result_points + offset,
+        spread_tgt_result_points + unique_offsets[unique_idx[i]],
+        num_tgt_per_src[i] * sizeof(*tgt_result_points));
+      offset += num_tgt_per_src[i];
+    }
+    free(unique_offsets);
+    free(num_tgt_per_unique);
+    free(unique_idx);
+    free(spread_tgt_result_points);
 
     // adjust src_points (one source per target)
     size_t * new_src_points =
