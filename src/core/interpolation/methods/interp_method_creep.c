@@ -261,7 +261,7 @@ static struct result_stencils * unpack_result_stencils(
 
     int position = 0;
     void * curr_buffer = (void*)((char*)packed_data + offset);
-    int buffer_size = (int)(packed_data_size - offset);
+    int buffer_size = (int)(MIN(packed_data_size - offset, INT_MAX));
     struct result_stencil * curr_stencil = result_stencils + i;
 
     unpack_result_stencil(

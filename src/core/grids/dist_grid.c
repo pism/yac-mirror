@@ -3490,7 +3490,7 @@ static void temp_field_data_free(struct temp_field_data temp_field_data) {
 
 static void unpack_grid_data_cells(
   struct yac_dist_grid * dist_grid, size_t count, void * buffer,
-  int buffer_size, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
+  size_t buffer_size, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
   MPI_Comm comm) {
 
   yac_int * cell_ids = xmalloc(count * sizeof(*cell_ids));
@@ -3524,26 +3524,27 @@ static void unpack_grid_data_cells(
 
     int position = 0;
     void * curr_buffer = (char*)buffer + buffer_offset;
+    int curr_buffer_size = (int)MIN(buffer_size, INT_MAX);
     int num_vertices;
 
     // cell id
     yac_mpi_call(
-      MPI_Unpack(curr_buffer, buffer_size, &position, cell_ids + i, 1,
+      MPI_Unpack(curr_buffer, curr_buffer_size, &position, cell_ids + i, 1,
                  yac_int_dt, comm), comm);
     // unpack field data
     unpack_field_data(
-      curr_buffer, buffer_size, &position, i, temp_cell_field_data, comm);
+      curr_buffer, curr_buffer_size, &position, i, temp_cell_field_data, comm);
     // num vertices
     yac_mpi_call(
-      MPI_Unpack(curr_buffer, buffer_size, &position, &num_vertices, 1,
+      MPI_Unpack(curr_buffer, curr_buffer_size, &position, &num_vertices, 1,
                  MPI_INT, comm), comm);
     // bounding circle
     yac_mpi_call(
-      MPI_Unpack(curr_buffer, buffer_size, &position, cell_bnd_circles + i, 1,
-                 bnd_circle_dt, comm), comm);
+      MPI_Unpack(curr_buffer, curr_buffer_size, &position,
+                 cell_bnd_circles + i, 1, bnd_circle_dt, comm), comm);
     // cell owners
     yac_remote_point_infos_unpack(
-      curr_buffer, buffer_size, &position, cell_owners + i,
+      curr_buffer, curr_buffer_size, &position, cell_owners + i,
       point_info_dt, comm);
 
     num_vertices_per_cell[i] = num_vertices;
@@ -3559,17 +3560,17 @@ static void unpack_grid_data_cells(
 
     for (int j = 0; j < num_vertices; ++j, ++total_num_vertices) {
       unpack_grid_data_vertex(
-        vertices, total_num_vertices, curr_buffer, buffer_size, &position,
-        temp_vertex_field_data, point_info_dt, comm);
+        vertices, total_num_vertices, curr_buffer, curr_buffer_size,
+        &position, temp_vertex_field_data, point_info_dt, comm);
       unpack_grid_data_edge(
-        edges, total_num_vertices, curr_buffer, buffer_size, &position,
+        edges, total_num_vertices, curr_buffer, curr_buffer_size, &position,
         temp_edge_field_data, point_info_dt, comm);
       vertices[total_num_vertices].reorder_idx = total_num_vertices;
       edges[total_num_vertices].reorder_idx = total_num_vertices;
     }
 
     buffer_offset += (size_t)position;
-    buffer_size -= position;
+    buffer_size -= (size_t)position;
   }
 
   size_t * cell_to_vertex = xmalloc(total_num_vertices * sizeof(*cell_to_vertex));
@@ -3600,7 +3601,7 @@ static void unpack_grid_data_cells(
 
 static void unpack_grid_data_vertices(
   struct yac_dist_grid * dist_grid, size_t count, void * buffer,
-  int buffer_size, MPI_Datatype point_info_dt, MPI_Comm comm) {
+  size_t buffer_size, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   struct global_vertex_reorder * vertices = xmalloc(count * sizeof(*vertices));
 
@@ -3613,14 +3614,15 @@ static void unpack_grid_data_vertices(
 
     int position = 0;
     void * curr_buffer = (char*)buffer + buffer_offset;
+    int curr_buffer_size = (int)MIN(buffer_size, INT_MAX);
 
     unpack_grid_data_vertex(
-      vertices, i, curr_buffer, buffer_size, &position,
+      vertices, i, curr_buffer, curr_buffer_size, &position,
       temp_vertex_field_data, point_info_dt, comm);
     vertices[i].reorder_idx = i;
 
     buffer_offset += (size_t)position;
-    buffer_size -= position;
+    buffer_size -= (size_t)position;
   }
 
   yac_dist_grid_add_vertices(
@@ -3633,7 +3635,7 @@ static void unpack_grid_data_vertices(
 
 static void unpack_grid_data_edges(
   struct yac_dist_grid * dist_grid, size_t count, void * buffer,
-  int buffer_size, MPI_Datatype point_info_dt, MPI_Comm comm) {
+  size_t buffer_size, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   struct global_edge_reorder * edges = xmalloc(count * sizeof(*edges));
   struct global_vertex_reorder * vertices =
@@ -3652,19 +3654,20 @@ static void unpack_grid_data_edges(
 
     int position = 0;
     void * curr_buffer = (char*)buffer + buffer_offset;
+    int curr_buffer_size = (int)MIN(buffer_size, INT_MAX);
 
     unpack_grid_data_edge(
-      edges, i, curr_buffer, buffer_size, &position,
+      edges, i, curr_buffer, curr_buffer_size, &position,
       temp_edge_field_data, point_info_dt, comm);
     edges[i].reorder_idx = i;
 
     for (size_t j = 0; j < 2; ++j)
       unpack_grid_data_vertex(
-        vertices, 2 * i + j, curr_buffer, buffer_size, &position,
+        vertices, 2 * i + j, curr_buffer, curr_buffer_size, &position,
         temp_vertex_field_data, point_info_dt, comm);
 
     buffer_offset += (size_t)position;
-    buffer_size -= position;
+    buffer_size -= (size_t)position;
   }
 
   yac_dist_grid_add_vertices(
@@ -3681,7 +3684,7 @@ static void unpack_grid_data_edges(
 
 static void unpack_grid_data(
   struct yac_dist_grid * dist_grid, enum yac_location location, size_t count,
-  void * buffer, int buffer_size, MPI_Datatype bnd_circle_dt,
+  void * buffer, size_t buffer_size, MPI_Datatype bnd_circle_dt,
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   CHECK_LOCATION()
@@ -3832,7 +3835,7 @@ static void yac_dist_grid_single_remote_point_to_local(
 
   // unpack requested grid data
   unpack_grid_data(
-    dist_grid, location, request_count, packed_recv_data, (int)recv_count,
+    dist_grid, location, request_count, packed_recv_data, recv_count,
     bnd_circle_dt, point_info_dt, comm);
 
   yac_mpi_call(MPI_Type_free(&point_info_dt), comm);

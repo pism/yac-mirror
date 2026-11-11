@@ -3562,7 +3562,7 @@ static size_t unpack_stencils_wsum_mf(
 
     int position = 0;
     void * curr_buffer = (void*)((char*)packed_data + offset);
-    int buffer_size = (int)(packed_data_size - offset);
+    int buffer_size = (int)(MIN(packed_data_size - offset, INT_MAX));
     struct interp_weight_stencil_wsum_mf * curr_wsum_stencil =
       wsum_stencils + i;
 

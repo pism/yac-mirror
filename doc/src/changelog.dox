@@ -231,6 +231,11 @@ Copy-paste sections below if needed.
   or edge only once. With overlapping search results, for example
   \ref interp_method_spmap with a large `spread_distance`, the exchange
   could previously exceed `INT_MAX` bytes and abort.
+- Fixes the unpacking of received data in the online weight computation,
+  if a process receives more than `INT_MAX` bytes in total. The buffer size
+  passed to `MPI_Unpack` overflowed, which with Open MPI resulted in
+  uninitialised data and an abort with
+  `count has to be > 0` in `yac_remote_point_infos_unpack`.
 
 \subsection develop_pak PAK Version Develop
 
