@@ -242,6 +242,10 @@ Copy-paste sections below if needed.
 - Speeds up \ref interp_method_spmap with `spread_distance > 0.0`. The
   spreading is now computed once per initial target cell instead of once
   per source point mapped to it.
+- Reduces the communication volume of the internal conversion from global
+  to local ids in the online weight computation (used for example by
+  \ref interp_method_file and \ref interp_method_callback) by requesting
+  each global id only once.
 
 \subsection develop_pak PAK Version Develop
 

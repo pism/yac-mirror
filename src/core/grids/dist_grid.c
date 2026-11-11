@@ -5615,11 +5615,9 @@ static void yac_single_remote_point_unpack(
                single_remote_point_dt, comm), comm);
 }
 
-void yac_dist_grid_global_to_local(
+static void yac_dist_grid_global_to_local_(
   struct yac_dist_grid * dist_grid, enum yac_location location,
   yac_int * global_ids, size_t count, size_t * local_ids) {
-
-  YAC_INSTRUMENT_START(YAC_INSTR_DIST_GRID_GLOBAL_TO_LOCAL);
 
   char const * routine = "yac_dist_grid_global_to_local";
 
@@ -5844,6 +5842,52 @@ void yac_dist_grid_global_to_local(
 
   free(global_id_reorder_idx);
   free(point_info_buffer);
+}
+
+void yac_dist_grid_global_to_local(
+  struct yac_dist_grid * dist_grid, enum yac_location location,
+  yac_int * global_ids, size_t count, size_t * local_ids) {
+
+  YAC_INSTRUMENT_START(YAC_INSTR_DIST_GRID_GLOBAL_TO_LOCAL);
+
+  // unique global ids
+  yac_int * sorted_global_ids = xmalloc(count * sizeof(*sorted_global_ids));
+  size_t * reorder_idx = xmalloc(count * sizeof(*reorder_idx));
+  memcpy(sorted_global_ids, global_ids, count * sizeof(*sorted_global_ids));
+  for (size_t i = 0; i < count; ++i) {
+    reorder_idx[i] = i;
+  }
+  yac_quicksort_index_yac_int_size_t(sorted_global_ids, count, reorder_idx);
+  size_t unique_count = count > 0;
+  for (size_t i = 1; i < count; ++i) {
+    if (sorted_global_ids[i-1] != sorted_global_ids[i]) {
+      unique_count++;
+    }
+  }
+  yac_int * unique_global_ids =
+    xmalloc(unique_count * sizeof(*unique_global_ids));
+  size_t * unique_idx = xmalloc(count * sizeof(*unique_idx));
+  for (size_t i = 0, j = 0; i < count; ++i) {
+    if ((i == 0) || (sorted_global_ids[i-1] != sorted_global_ids[i])) {
+      unique_global_ids[j] = sorted_global_ids[i];
+      j++;
+    }
+    unique_idx[reorder_idx[i]] = j - 1;
+  }
+  free(reorder_idx);
+  free(sorted_global_ids);
+
+  size_t * unique_local_ids =
+    xmalloc(unique_count * sizeof(*unique_local_ids));
+  yac_dist_grid_global_to_local_(
+    dist_grid, location, unique_global_ids, unique_count, unique_local_ids);
+  free(unique_global_ids);
+
+  for (size_t i = 0; i < count; ++i) {
+    local_ids[i] = unique_local_ids[unique_idx[i]];
+  }
+  free(unique_local_ids);
+  free(unique_idx);
 
   YAC_INSTRUMENT_STOP(YAC_INSTR_DIST_GRID_GLOBAL_TO_LOCAL);
 }
