@@ -236,6 +236,9 @@ Copy-paste sections below if needed.
   passed to `MPI_Unpack` overflowed, which with Open MPI resulted in
   uninitialised data and an abort with
   `count has to be > 0` in `yac_remote_point_infos_unpack`.
+- Reduces the communication volume of the internal bounding circle search
+  in the online weight computation. Each process now receives each matching
+  cell only once instead of once per overlapping bounding circle.
 
 \subsection develop_pak PAK Version Develop
 
