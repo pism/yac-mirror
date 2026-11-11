@@ -3704,11 +3704,11 @@ static void unpack_grid_data(
   };
 }
 
-static int compare_single_remote_point_reorder_owner(
+static int compare_single_remote_point_owner(
   const void * a, const void * b) {
 
-  return ((const struct single_remote_point_reorder *)a)->data.data.rank -
-         ((const struct single_remote_point_reorder *)b)->data.data.rank;
+  return ((const struct single_remote_point *)a)->data.rank -
+         ((const struct single_remote_point *)b)->data.rank;
 }
 
 static void yac_dist_grid_single_remote_point_to_local(
@@ -3744,16 +3744,34 @@ static void yac_dist_grid_single_remote_point_to_local(
   lookup_single_remote_point_reorder_locally(
     dist_grid, location, missing_ids, &remote_count, idx);
 
-  // sort data by owner
-  qsort(missing_ids, remote_count, sizeof(*missing_ids),
-        compare_single_remote_point_reorder_owner);
+  // missing ids without duplicated global ids
+  // (missing_ids is sorted by global id)
+  size_t request_count = 0;
+  for (size_t i = 0; i < remote_count; ++i) {
+    if ((i == 0) ||
+        (missing_ids[i-1].data.global_id != missing_ids[i].data.global_id)) {
+      ++request_count;
+    }
+  }
+  struct single_remote_point * requested_ids =
+    xmalloc(request_count * sizeof(*requested_ids));
+  for (size_t i = 0, j = 0; i < remote_count; ++i) {
+    if ((i == 0) ||
+        (missing_ids[i-1].data.global_id != missing_ids[i].data.global_id)) {
+      requested_ids[j++] = missing_ids[i].data;
+    }
+  }
+
+  // sort requests by owner
+  qsort(requested_ids, request_count, sizeof(*requested_ids),
+        compare_single_remote_point_owner);
 
   size_t * sendcounts, * recvcounts, * sdispls, * rdispls;
   yac_get_comm_buffers(
     1, &sendcounts, &recvcounts, &sdispls, &rdispls, comm);
 
-  for (size_t i = 0; i < remote_count; ++i)
-    sendcounts[missing_ids[i].data.data.rank]++;
+  for (size_t i = 0; i < request_count; ++i)
+    sendcounts[requested_ids[i].data.rank]++;
 
   yac_generate_alltoallv_args(
     1, sendcounts, recvcounts, sdispls, rdispls, comm);
@@ -3761,17 +3779,17 @@ static void yac_dist_grid_single_remote_point_to_local(
   size_t recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
 
   uint64_t * uint64_t_buffer =
-    xmalloc((remote_count + recv_count) * sizeof(*uint64_t_buffer));
+    xmalloc((request_count + recv_count) * sizeof(*uint64_t_buffer));
   uint64_t * orig_pos_send_buffer = uint64_t_buffer;
-  uint64_t * orig_pos_recv_buffer = uint64_t_buffer + remote_count;
+  uint64_t * orig_pos_recv_buffer = uint64_t_buffer + request_count;
 
   // pack send buffer
-  for (size_t i = 0; i < remote_count; ++i) {
-    int rank = missing_ids[i].data.data.rank;
+  for (size_t i = 0; i < request_count; ++i) {
+    int rank = requested_ids[i].data.rank;
     if (rank != comm_rank)
-      orig_pos_send_buffer[sdispls[rank+1]++] =
-        (uint64_t)(missing_ids[i].data.data.orig_pos);
+      orig_pos_send_buffer[sdispls[rank+1]++] = requested_ids[i].data.orig_pos;
   }
+  free(requested_ids);
 
   // redistribute ids
   yac_alltoallv_uint64_p2p(
@@ -3814,7 +3832,7 @@ static void yac_dist_grid_single_remote_point_to_local(
 
   // unpack requested grid data
   unpack_grid_data(
-    dist_grid, location, remote_count, packed_recv_data, (int)recv_count,
+    dist_grid, location, request_count, packed_recv_data, (int)recv_count,
     bnd_circle_dt, point_info_dt, comm);
 
   yac_mpi_call(MPI_Type_free(&point_info_dt), comm);

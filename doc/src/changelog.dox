@@ -226,6 +226,11 @@ Copy-paste sections below if needed.
   - user interface:
     - associated C interfaces:\n
       \ref yac_abort_with_handler
+- Reduces the communication volume of the internal grid data exchange in
+  the online weight computation by requesting each missing cell, vertex,
+  or edge only once. With overlapping search results, for example
+  \ref interp_method_spmap with a large `spread_distance`, the exchange
+  could previously exceed `INT_MAX` bytes and abort.
 
 \subsection develop_pak PAK Version Develop
 
