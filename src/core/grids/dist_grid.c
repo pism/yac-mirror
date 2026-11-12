@@ -4285,13 +4285,6 @@ static void do_nnn_search_local(
   free(temp_result_points);
 }
 
-static inline int compare_size_t(const void * a, const void * b) {
-
-  size_t const * a_ = a, * b_ = b;
-
-  return (*a_ > *b_) - (*b_ > *a_);
-}
-
 void yac_dist_grid_pair_do_nnn_search(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   yac_coordinate_pointer search_coords, size_t count, size_t * local_ids,
@@ -4549,9 +4542,8 @@ void yac_dist_grid_pair_do_nnn_search(
     for (size_t j = 0; j < recvcounts[i]; ++j, ++k)
       curr_num_result_points += num_results_points[k];
     size_t new_num_result_points = curr_num_result_points;
-    qsort(
-      result_points + offset,
-      new_num_result_points, sizeof(*result_points), compare_size_t);
+    yac_quicksort_index_size_t_size_t(
+      result_points + offset, new_num_result_points, NULL);
     yac_remove_duplicates_size_t(
       result_points + offset, &new_num_result_points);
     memmove(
@@ -5021,9 +5013,8 @@ void yac_dist_grid_pair_do_dnn_search(
     }
     size_t new_num_result_points = curr_num_result_points;
     // sort and remove duplicates among the local points for this process
-    qsort(
-      local_points + offset,
-      new_num_result_points, sizeof(*local_points), compare_size_t);
+    yac_quicksort_index_size_t_size_t(
+      local_points + offset, new_num_result_points, NULL);
     yac_remove_duplicates_size_t(
       local_points + offset, &new_num_result_points);
     // move the unique points to the compacted output array
@@ -6207,8 +6198,8 @@ void yac_dist_grid_pair_get_vertex_neighbours(
 
     // Make list of neighbour vertices unique by first sorting it and
     // then removing duplicates.
-    qsort(temp_neigh_vertices, curr_num_neigh_vertices,
-          sizeof(*temp_neigh_vertices), compare_size_t);
+    yac_quicksort_index_size_t_size_t(
+      temp_neigh_vertices, curr_num_neigh_vertices, NULL);
     yac_remove_duplicates_size_t(
       temp_neigh_vertices, &curr_num_neigh_vertices);
     memcpy(neigh_vertices + total_num_neigh, temp_neigh_vertices,
@@ -6296,7 +6287,7 @@ void yac_dist_grid_pair_get_aux_grid(
   int * required_vertices =
     xcalloc(dist_grid->total_count[YAC_LOC_CORNER], sizeof(*required_vertices));
   memcpy(temp_cells, cells, count * sizeof(*cells));
-  qsort(temp_cells, count, sizeof(*temp_cells), compare_size_t);
+  yac_quicksort_index_size_t_size_t(temp_cells, count, NULL);
   for (size_t i = 0, prev_cell = SIZE_MAX; i < count; ++i) {
     size_t curr_cell = temp_cells[i];
     if (curr_cell == SIZE_MAX) break;
