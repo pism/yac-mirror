@@ -323,6 +323,7 @@ void yac_interp_grid_do_nnn_search_tgt(
  * @param[out] src_cells              local ids of result source points
  * @param[out] num_src_per_bnd_circle number of result source points per
  *                                    bounding circle
+ * @remark the result cells of each bounding circle are in no particular order
  */
 void yac_interp_grid_do_bnd_circle_search_src(
   struct yac_interp_grid * interp_grid,
@@ -338,6 +339,7 @@ void yac_interp_grid_do_bnd_circle_search_src(
  * @param[out] tgt_cells              local ids of result target points
  * @param[out] num_tgt_per_bnd_circle number of result target points per
  *                                    bounding circle
+ * @remark the result cells of each bounding circle are in no particular order
  */
 void yac_interp_grid_do_bnd_circle_search_tgt(
   struct yac_interp_grid * interp_grid,
@@ -381,6 +383,7 @@ void yac_interp_grid_do_dnn_search_tgt(
  * @param[in]  count           number of target cells
  * @param[out] src_cells       local ids of result source points
  * @param[out] num_src_per_tgt number of result source points per target cell
+ * @remark the result cells of each target cell are in no particular order
  */
 void yac_interp_grid_do_cell_search_src(
   struct yac_interp_grid * interp_grid, size_t * tgt_cells, size_t count,
@@ -393,6 +396,7 @@ void yac_interp_grid_do_cell_search_src(
  * @param[in]  count           number of source cells
  * @param[out] tgt_cells       local ids of result target points
  * @param[out] num_tgt_per_src number of result target points per source cell
+ * @remark the result cells of each source cell are in no particular order
  */
 void yac_interp_grid_do_cell_search_tgt(
   struct yac_interp_grid * interp_grid, size_t * src_cells, size_t count,

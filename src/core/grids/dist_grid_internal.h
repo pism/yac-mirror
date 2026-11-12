@@ -113,6 +113,7 @@ void yac_dist_grid_pair_do_nnn_search(
  * @param[out] cells                      local ids of results cells
  * @param[out] num_results_per_bnd_circle number of results per bounding circle
  * @param[in]  field                      field description
+ * @remark the result cells of each bounding circle are in no particular order
  */
 void yac_dist_grid_pair_do_bnd_circle_search(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name,
@@ -149,6 +150,7 @@ void yac_dist_grid_pair_do_dnn_search(
  * @param[out] result_cells                local ids of results cells
  * @param[out] num_results_per_search_cell number of results per search cell
  * @param[in]  result_field                field description
+ * @remark the result cells of each search cell are in no particular order
  */
 void yac_dist_grid_pair_do_cell_search(
   struct yac_dist_grid_pair * grid_pair,

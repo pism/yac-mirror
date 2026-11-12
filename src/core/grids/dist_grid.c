@@ -4874,13 +4874,9 @@ void yac_dist_grid_pair_do_bnd_circle_search(
     (struct bounding_circle *)bnd_circles, count, result_cells,
     num_results_per_bnd_circle, cell_bnd_circles, field_mask);
 
-  // sort results per bounding circle
   size_t result_count = 0;
-  for (size_t i = 0; i < count; ++i) {
-    yac_quicksort_index_size_t_size_t(
-      result_cells + result_count, num_results_per_bnd_circle[i], NULL);
+  for (size_t i = 0; i < count; ++i)
     result_count += num_results_per_bnd_circle[i];
-  }
 
   *cells = xrealloc(result_cells, result_count * sizeof(*result_cells));
 
