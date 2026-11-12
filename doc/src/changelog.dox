@@ -226,26 +226,29 @@ Copy-paste sections below if needed.
   - user interface:
     - associated C interfaces:\n
       \ref yac_abort_with_handler
-- Reduces the communication volume of the internal grid data exchange in
-  the online weight computation by requesting each missing cell, vertex,
-  or edge only once. With overlapping search results, for example
-  \ref interp_method_spmap with a large `spread_distance`, the exchange
-  could previously exceed `INT_MAX` bytes and abort.
-- Fixes the unpacking of received data in the online weight computation,
-  if a process receives more than `INT_MAX` bytes in total. The buffer size
-  passed to `MPI_Unpack` overflowed, which with Open MPI resulted in
-  uninitialised data and an abort with
-  `count has to be > 0` in `yac_remote_point_infos_unpack`.
-- Reduces the communication volume of the internal bounding circle search
-  in the online weight computation. Each process now receives each matching
-  cell only once instead of once per overlapping bounding circle.
-- Speeds up \ref interp_method_spmap with `spread_distance > 0.0`. The
-  spreading is now computed once per initial target cell instead of once
-  per source point mapped to it.
-- Reduces the communication volume of the internal conversion from global
-  to local ids in the online weight computation (used for example by
-  \ref interp_method_file and \ref interp_method_callback) by requesting
-  each global id only once.
+- Various fixes and improvements for \ref interp_method_spmap with a large
+  `spread_distance` and for the online weight computation in general
+  ([merge request 718](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/718)):
+  - Reduces the communication volume of the internal grid data exchange in
+    the online weight computation by requesting each missing cell, vertex,
+    or edge only once. With overlapping search results, for example
+    \ref interp_method_spmap with a large `spread_distance`, the exchange
+    could previously exceed `INT_MAX` bytes and abort.
+  - Fixes the unpacking of received data in the online weight computation,
+    if a process receives more than `INT_MAX` bytes in total. The buffer size
+    passed to `MPI_Unpack` overflowed, which with Open MPI resulted in
+    uninitialised data and an abort with
+    `count has to be > 0` in `yac_remote_point_infos_unpack`.
+  - Reduces the communication volume of the internal bounding circle search
+    in the online weight computation. Each process now receives each matching
+    cell only once instead of once per overlapping bounding circle.
+  - Speeds up \ref interp_method_spmap with `spread_distance > 0.0`. The
+    spreading is now computed once per initial target cell instead of once
+    per source point mapped to it.
+  - Reduces the communication volume of the internal conversion from global
+    to local ids in the online weight computation (used for example by
+    \ref interp_method_file and \ref interp_method_callback) by requesting
+    each global id only once.
 
 \subsection develop_pak PAK Version Develop
 
