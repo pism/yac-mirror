@@ -5106,8 +5106,6 @@ void yac_dist_grid_pair_do_cell_search(
 
   struct yac_dist_grid * search_dist_grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, search_grid_name);
-  struct yac_dist_grid * result_dist_grid =
-    yac_dist_grid_pair_get_dist_grid(grid_pair, result_grid_name);
 
   const_bounding_circle_pointer search_grid_cell_bnd_circles =
     search_dist_grid->cell_bnd_circles;
@@ -5119,53 +5117,6 @@ void yac_dist_grid_pair_do_cell_search(
     grid_pair, result_grid_name, search_bnd_circles, count, result_cells,
     num_results_per_search_cell, result_field);
 
-  size_t total_num_result_cells = 0;
-
-  // struct yac_grid_cell search_cell, result_cell;
-  // yac_init_grid_cell(&search_cell);
-  // yac_init_grid_cell(&result_cell);
-
-  // filter out obvious mismachtes
-  // (currently only the bounding circles are checked)
-  for (size_t i = 0, offset = 0; i < count; ++i) {
-
-    size_t curr_num_results_per_bnd_circle = num_results_per_search_cell[i];
-    size_t new_num_results_per_search_cell = 0;
-    size_t * curr_result_cells = *result_cells + offset;
-    offset += curr_num_results_per_bnd_circle;
-
-    // yac_const_basic_grid_data_get_grid_cell(
-      // (struct yac_const_basic_grid_data *)search_dist_grid,
-      // search_cells[i], &search_cell);
-
-    for (size_t j = 0; j < curr_num_results_per_bnd_circle; ++j) {
-
-      size_t curr_result_cell = curr_result_cells[j];
-
-      // yac_const_basic_grid_data_get_grid_cell(
-        // (struct yac_const_basic_grid_data *)result_dist_grid,
-        // curr_result_cell, &result_cell);
-
-      // if (yac_check_overlap_cells2(
-            // search_cell, search_dist_grid->cell_bnd_circles[search_cells[i]],
-            // result_cell, result_dist_grid->cell_bnd_circles[curr_result_cell])) {
-      if (yac_extents_overlap(
-            search_bnd_circles + i,
-            result_dist_grid->cell_bnd_circles + curr_result_cell)) {
-
-        (*result_cells)[total_num_result_cells++] = curr_result_cell;
-        ++new_num_results_per_search_cell;
-      }
-    }
-
-    num_results_per_search_cell[i] = new_num_results_per_search_cell;
-  }
-
-  // yac_free_grid_cell(&result_cell);
-  // yac_free_grid_cell(&search_cell);
-
-  // *result_cells =
-    // xrealloc(*result_cells, total_num_result_cells * sizeof(**result_cells));
   free(search_bnd_circles);
 
   YAC_INSTRUMENT_STOP(YAC_INSTR_DIST_GRID_PAIR_CELL_SEARCH);
