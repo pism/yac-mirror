@@ -108,6 +108,43 @@ extern int const YAC_ACTION_OUT_OF_BOUND;
  */
      int yac_cis_action_out_of_bound(int action);
 
+/** Queries the next action for `field_id` and tests whether it is
+ *  \ref YAC_ACTION_NONE or \ref YAC_ACTION_OUT_OF_BOUND.
+ *
+ *  Equivalent to calling \ref yac_cget_action followed by
+ *  \ref yac_cis_action_update_only.
+ *
+ *  @param[in] field_id field identifier
+ *  @retval Nonzero if calling \ref yac_cupdate instead of
+ *          \ref yac_cput or \ref yac_cget is safe
+ *  @retval Zero otherwise
+ */
+     int yac_cis_field_action_update_only(int field_id);
+
+/** Queries the next action for `field_id` and tests whether it is
+ *  \ref YAC_ACTION_GET_FOR_RESTART or \ref YAC_ACTION_PUT_FOR_RESTART.
+ *
+ *  Equivalent to calling \ref yac_cget_action followed by
+ *  \ref yac_cis_action_for_restart.
+ *
+ *  @param[in] field_id field identifier
+ *  @retval Nonzero if the next exchange is the last of the run
+ *  @retval Zero otherwise
+ */
+     int yac_cis_field_action_for_restart(int field_id);
+
+/** Queries the next action for `field_id` and tests whether it is
+ *  \ref YAC_ACTION_OUT_OF_BOUND.
+ *
+ *  Equivalent to calling \ref yac_cget_action followed by
+ *  \ref yac_cis_action_out_of_bound.
+ *
+ *  @param[in] field_id field identifier
+ *  @retval Nonzero if the field has passed the end date
+ *  @retval Zero otherwise
+ */
+     int yac_cis_field_action_out_of_bound(int field_id);
+
 /** @} */  /* end of group yac_actions */
 
 /**

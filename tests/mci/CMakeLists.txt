@@ -5,8 +5,8 @@
 set(YAC_TEST_DEFAULT_LABELS "mci")
 set(YAC_TEST_DEFAULT_LINK yac_mci yac_utils)
 
-yac_add_test(NAME "test_action_predicates_c")
-yac_add_test(NAME "test_action_predicates")
+yac_add_test(NAME "test_action_c")
+yac_add_test(NAME "test_action")
 yac_add_test(NAME "test_mpi_abort_c")
 yac_add_test(NAME "test_abort" MPI_PROCS 2)
 

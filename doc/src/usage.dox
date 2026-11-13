@@ -2201,6 +2201,36 @@ ask:
 
 </div>
 
+Convenience variants that query the action for a given field and apply
+the predicate in one call are available in C and Fortran. In Python,
+\c field.action already returns an \ref yac.Action value whose predicate
+properties serve the same purpose.
+
+<div class="tabbed">
+
+- <b class="tab-title">C</b>
+  \code{.c}
+    int yac_cis_field_action_update_only(int field_id);
+    int yac_cis_field_action_for_restart(int field_id);
+    int yac_cis_field_action_out_of_bound(int field_id);
+  \endcode
+  Each is equivalent to calling \ref yac_cget_action followed by the
+  corresponding value predicate.
+- <b class="tab-title">Fortran</b>
+  \code{.f90}
+    LOGICAL :: yac_fis_field_action_update_only(field_id)
+    LOGICAL :: yac_fis_field_action_for_restart(field_id)
+    LOGICAL :: yac_fis_field_action_out_of_bound(field_id)
+  \endcode
+- <b class="tab-title">Python</b>
+  \code{.py}
+    field.action.update_only   # bool
+    field.action.for_restart   # bool
+    field.action.out_of_bound  # bool
+  \endcode
+
+</div>
+
 \subsection phase_data_exchange_advance_with_exchange Advancing Internal Clock without Data Exchange Operation
 
 YAC has for each field an internal event timer. With each `put`,
@@ -2221,10 +2251,7 @@ a data exchange operation.
 
 - <b class="tab-title">C</b>
   \code{.c}
-    int action;
-
-    yac_cget_action(field_id, &action);
-    if (yac_cis_action_update_only(action)) {
+    if (yac_cis_field_action_update_only(field_id)) {
       yac_cupdate(field_id);
     } else {
       // do data exchange
@@ -2233,10 +2260,7 @@ a data exchange operation.
   \endcode
 - <b class="tab-title">Fortran</b>
   \code{.f90}
-    INTEGER :: action
-
-    CALL yac_fget_action(field_id, action)
-    IF (yac_fis_action_update_only(action)) THEN
+    IF (yac_fis_field_action_update_only(field_id)) THEN
       CALL yac_fupdate(field_id)
     ELSE
       ! do data exchange

@@ -4540,6 +4540,61 @@ module yac
 
   end interface
 
+  ! ---------------------------------------------------------------------
+
+  interface
+
+    !> Queries the next action for `field_id` and tests whether it is
+    !! \ref YAC_ACTION_NONE or \ref YAC_ACTION_OUT_OF_BOUND.
+    !!
+    !! Equivalent to calling \ref yac_fget_action followed by
+    !! \ref yac_fis_action_update_only.
+    !!
+    !! @param[in] field_id field identifier
+    function yac_fis_field_action_update_only(field_id)
+      integer, intent(in) :: field_id
+      logical :: yac_fis_field_action_update_only
+    end function yac_fis_field_action_update_only
+
+  end interface
+
+  ! ---------------------------------------------------------------------
+
+  interface
+
+    !> Queries the next action for `field_id` and tests whether it is
+    !! \ref YAC_ACTION_GET_FOR_RESTART or
+    !! \ref YAC_ACTION_PUT_FOR_RESTART.
+    !!
+    !! Equivalent to calling \ref yac_fget_action followed by
+    !! \ref yac_fis_action_for_restart.
+    !!
+    !! @param[in] field_id field identifier
+    function yac_fis_field_action_for_restart(field_id)
+      integer, intent(in) :: field_id
+      logical :: yac_fis_field_action_for_restart
+    end function yac_fis_field_action_for_restart
+
+  end interface
+
+  ! ---------------------------------------------------------------------
+
+  interface
+
+    !> Queries the next action for `field_id` and tests whether it is
+    !! \ref YAC_ACTION_OUT_OF_BOUND.
+    !!
+    !! Equivalent to calling \ref yac_fget_action followed by
+    !! \ref yac_fis_action_out_of_bound.
+    !!
+    !! @param[in] field_id field identifier
+    function yac_fis_field_action_out_of_bound(field_id)
+      integer, intent(in) :: field_id
+      logical :: yac_fis_field_action_out_of_bound
+    end function yac_fis_field_action_out_of_bound
+
+  end interface
+
 ! --- ISO_C interface -------------------------------------------------
 
   interface

@@ -2969,6 +2969,24 @@ int yac_cis_action_out_of_bound(int action) {
   return action == OUT_OF_BOUND;
 }
 
+int yac_cis_field_action_update_only(int field_id) {
+  int action;
+  yac_cget_action(field_id, &action);
+  return yac_cis_action_update_only(action);
+}
+
+int yac_cis_field_action_for_restart(int field_id) {
+  int action;
+  yac_cget_action(field_id, &action);
+  return yac_cis_action_for_restart(action);
+}
+
+int yac_cis_field_action_out_of_bound(int field_id) {
+  int action;
+  yac_cget_action(field_id, &action);
+  return yac_cis_action_out_of_bound(action);
+}
+
 const char* yac_cget_field_datetime(int field_id){
   struct coupling_field * cpl_field =
     yac_unique_id_to_pointer(field_id, "field_id");

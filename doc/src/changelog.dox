@@ -79,16 +79,23 @@ Copy-paste sections below if needed.
   Instead of comparing the action against individual constants, coupling
   layers can now ask whether it is safe to call \c update, whether the
   exchange is the last of the run, or whether the field has passed the end
-  date.
+  date. Convenience variants that take a field identifier instead of an
+  action value combine the query and the predicate in one call.
   - user interface:
     - associated C interfaces:\n
       \ref yac_cis_action_update_only \n
       \ref yac_cis_action_for_restart \n
-      \ref yac_cis_action_out_of_bound
+      \ref yac_cis_action_out_of_bound \n
+      \ref yac_cis_field_action_update_only \n
+      \ref yac_cis_field_action_for_restart \n
+      \ref yac_cis_field_action_out_of_bound
     - associated Fortran interfaces:\n
       \ref yac::yac_fis_action_update_only "yac_fis_action_update_only" \n
       \ref yac::yac_fis_action_for_restart "yac_fis_action_for_restart" \n
-      \ref yac::yac_fis_action_out_of_bound "yac_fis_action_out_of_bound"
+      \ref yac::yac_fis_action_out_of_bound "yac_fis_action_out_of_bound" \n
+      \ref yac::yac_fis_field_action_update_only "yac_fis_field_action_update_only" \n
+      \ref yac::yac_fis_field_action_for_restart "yac_fis_field_action_for_restart" \n
+      \ref yac::yac_fis_field_action_out_of_bound "yac_fis_field_action_out_of_bound"
     - associated Python interfaces:\n
       \ref yac.Action.update_only \n
       \ref yac.Action.for_restart \n

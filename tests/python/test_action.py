@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 ##
-# @file test_action_predicates.py
+# @file test_action.py
 # @test
 # Tests for the Action enum predicates.
 

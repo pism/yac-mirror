@@ -9,4 +9,4 @@
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
 export PYTHONPATH
 
-exec @MPI_LAUNCH@ -n 1 @PYTHON@ '@srcdir@/test_action_predicates.py'
+exec @MPI_LAUNCH@ -n 1 @PYTHON@ '@srcdir@/test_action.py'
