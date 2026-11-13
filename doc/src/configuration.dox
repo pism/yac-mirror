@@ -9,7 +9,7 @@
 
 \section building_yac_req Requirements
 
-  - MPI (tested with OpenMPI 4.1.2 to 5.0.10 and with MPICH)
+  - MPI (tested with OpenMPI 4.1.2 to 5.0.10)
   - LAPACK
     - If no external interface is provided (e.g. MKL, ATLAS, ...) the bundled
       (very limited) version of CLAPACK library is used.
