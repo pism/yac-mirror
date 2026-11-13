@@ -415,7 +415,7 @@ void yac_interp_weights_add_wsum(
     flag_count_one &= curr_count == 1;
 
     for (size_t k = 0; (k < curr_count) && flag_weight_one; ++k, ++j)
-      flag_weight_one &= fabs(w[j] - 1.0) < WEIGHT_TOL;
+      flag_weight_one &= w[j] == 1.0;
   }
 
   // if all weights are 1.0 -> use more optimised weight type
@@ -688,7 +688,7 @@ void yac_interp_weights_add_wsum_mf(
         num_src_per_field_per_tgt[i * num_src_fields + src_field_idx];
 
       for (size_t k = 0; (k < curr_count) && flag_weight_one; ++k, ++j)
-        flag_weight_one &= fabs(w[j] - 1.0) < WEIGHT_TOL;
+        flag_weight_one &= w[j] == 1.0;
     }
   }
 

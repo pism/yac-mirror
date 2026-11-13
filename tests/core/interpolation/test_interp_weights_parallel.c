@@ -3191,6 +3191,110 @@ int main(int argc, char** argv) {
     yac_interp_weights_delete(weights_existing);
   }
 
+  { // stored weights must not depend on how stencils are split across
+    // yac_interp_weights_add_wsum(_mf) calls
+    // * rank 0 owns all source and target points
+    // * tgt 0: near-one weight (largest double below 1.0) per source field
+    // * tgt 1: weight 0.5 per source field
+    // * split 0: both targets in one call
+    // * split 1: one call per target
+
+    enum {NUM_TGTS = 2, MAX_NUM_SRC_FIELDS = 2};
+    double const near_one = nextafter(1.0, 0.0);
+    double const tgt_weights[NUM_TGTS] = {near_one, 0.5};
+
+    for (size_t num_src_fields = 1; num_src_fields <= MAX_NUM_SRC_FIELDS;
+         ++num_src_fields) {
+      for (int split = 0; split <= 1; ++split) {
+        for (size_t reorder_idx = 0; reorder_idx < reorder_type_count;
+             ++reorder_idx) {
+
+          enum yac_location src_locs[MAX_NUM_SRC_FIELDS] =
+            {YAC_LOC_CELL, YAC_LOC_CELL};
+          struct yac_interp_weights * weights =
+            yac_interp_weights_new(
+              MPI_COMM_WORLD, YAC_LOC_CELL, src_locs, num_src_fields);
+
+          if (comm_rank == 0) {
+
+            struct remote_point tgt_points[NUM_TGTS];
+            struct remote_point src_points[MAX_NUM_SRC_FIELDS][NUM_TGTS];
+            size_t num_src_per_field_per_tgt[NUM_TGTS * MAX_NUM_SRC_FIELDS];
+            double w[NUM_TGTS * MAX_NUM_SRC_FIELDS];
+            for (size_t tgt_idx = 0; tgt_idx < NUM_TGTS; ++tgt_idx) {
+              struct remote_point point =
+                {.global_id = (yac_int)tgt_idx,
+                 .data = {.count = 1,
+                          .data.single = {.rank = 0, .orig_pos = tgt_idx}}};
+              tgt_points[tgt_idx] = point;
+              for (size_t field_idx = 0; field_idx < num_src_fields;
+                   ++field_idx) {
+                src_points[field_idx][tgt_idx] = point;
+                num_src_per_field_per_tgt[
+                  tgt_idx * num_src_fields + field_idx] = 1;
+                w[tgt_idx * num_src_fields + field_idx] = tgt_weights[tgt_idx];
+              }
+            }
+
+            size_t num_calls = split ? NUM_TGTS : 1;
+            size_t tgts_per_call = NUM_TGTS / num_calls;
+            for (size_t call_idx = 0; call_idx < num_calls; ++call_idx) {
+              size_t tgt_offset = call_idx * tgts_per_call;
+              struct remote_points tgts =
+                {.data = tgt_points + tgt_offset, .count = tgts_per_call};
+              struct remote_point * srcs_per_field[MAX_NUM_SRC_FIELDS];
+              for (size_t field_idx = 0; field_idx < num_src_fields;
+                   ++field_idx) {
+                srcs_per_field[field_idx] =
+                  src_points[field_idx] + tgt_offset;
+              }
+              yac_interp_weights_add_wsum_mf(
+                weights, &tgts,
+                num_src_per_field_per_tgt + tgt_offset * num_src_fields,
+                srcs_per_field, w + tgt_offset * num_src_fields,
+                num_src_fields);
+            }
+          }
+
+          size_t collection_size = 1;
+          struct yac_interpolation * interpolation =
+            yac_interp_weights_get_interpolation(
+              weights, reorder_types[reorder_idx], collection_size,
+              YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+
+          if (comm_rank == 0) {
+
+            double src_field_data[MAX_NUM_SRC_FIELDS][NUM_TGTS] =
+              {{1.0, 1.0}, {1.0, 1.0}};
+            double * src_field[MAX_NUM_SRC_FIELDS] =
+              {src_field_data[0], src_field_data[1]};
+            double ** src_fields = src_field;
+            double tgt_field_data[NUM_TGTS] = {-1.0, -1.0};
+            double * tgt_field = tgt_field_data;
+
+            yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+            for (size_t tgt_idx = 0; tgt_idx < NUM_TGTS; ++tgt_idx) {
+              double ref_tgt_value = 0.0;
+              for (size_t field_idx = 0; field_idx < num_src_fields;
+                   ++field_idx) {
+                ref_tgt_value += tgt_weights[tgt_idx];
+              }
+              if (tgt_field_data[tgt_idx] != ref_tgt_value) {
+                PUT_ERR("ERROR: stored weight depends on decomposition");
+              }
+            }
+          } else {
+            yac_interpolation_execute(interpolation, NULL, NULL);
+          }
+
+          yac_interpolation_delete(interpolation);
+          yac_interp_weights_delete(weights);
+        }
+      }
+    }
+  }
+
   xt_finalize();
   MPI_Finalize();
 
