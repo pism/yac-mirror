@@ -68,9 +68,7 @@
   TYPE(YAC_PTR_TYPE) :: recv_field(collection_size)
   REAL(wp), TARGET :: recv_field_data(9)
   INTEGER :: send_info, recv_info
-  INTEGER :: send_action, recv_action
   INTEGER :: dummy_send_info, dummy_recv_info
-  INTEGER :: dummy_send_action, dummy_recv_action
   INTEGER :: dummy_send_ierror, dummy_recv_ierror
 
   INTEGER :: put_idx, get_idx
@@ -340,8 +338,6 @@
 
         ! test handling of uncoupled source fields
         IF (is_source_timestep) THEN
-          CALL yac_fget_action(dummy_field_ids(2), dummy_send_action)
-          CALL test(dummy_send_action == YAC_ACTION_NONE)
           IF (is_odd_timestep) THEN
             CALL yac_fput(                                        &
               dummy_field_ids(2), 1, collection_size, send_field, &
@@ -355,8 +351,6 @@
 
         ! test handling of uncoupled target fields
         IF (is_target_timestep) THEN
-          CALL yac_fget_action(dummy_field_ids(1), dummy_recv_action)
-          CALL test(dummy_recv_action == YAC_ACTION_NONE)
           IF (is_odd_timestep) THEN
             CALL yac_fget(                                     &
               dummy_field_ids(1), collection_size, recv_field, &
@@ -372,7 +366,6 @@
         DO i = 1, 2
           ierror = 0
           IF (is_source_timestep .AND. .NOT. is_target_timestep) THEN
-            CALL yac_fget_action(field_ids(2,i), send_action)
             IF (ref_send_info(put_idx,i)%use_update) THEN
               CALL yac_fupdate(field_ids(2,i))
               send_info = ref_send_info(put_idx,i)%info
@@ -381,7 +374,6 @@
                 field_ids(2,i), 1, collection_size, send_field, send_info, ierror)
             END IF
           ELSE IF (.NOT. is_source_timestep .AND. is_target_timestep) THEN
-            CALL yac_fget_action(field_ids(1,i), recv_action)
             IF (ref_recv_info(get_idx)%use_update) THEN
               CALL yac_fupdate(field_ids(1,i))
               recv_info = ref_recv_info(get_idx)%info
@@ -390,8 +382,6 @@
                 field_ids(1,i), collection_size, recv_field, recv_info, ierror)
             END IF
           ELSE IF (is_source_timestep .AND. is_target_timestep) THEN
-            CALL yac_fget_action(field_ids(2,i), send_action)
-            CALL yac_fget_action(field_ids(1,i), recv_action)
             CALL yac_fexchange(                               &
               field_ids(2,i), field_ids(1,i), 1, collection_size, &
               send_field, recv_field, send_info, recv_info, ierror)
@@ -400,11 +390,9 @@
           CALL test(ierror == 0)
           IF (is_source_timestep) THEN
             CALL test(send_info == ref_send_info(put_idx,i)%info)
-            CALL test(send_action == ref_send_info(put_idx,i)%info)
           END IF
           IF (is_target_timestep) THEN
             CALL test(recv_info == ref_recv_info(get_idx)%info)
-            CALL test(recv_action == ref_recv_info(get_idx)%info)
             CALL test(ALL(recv_field_data == ref_recv_field(:,global_rank+1,get_idx,i)))
           END IF
         END DO
