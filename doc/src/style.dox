@@ -151,8 +151,8 @@ for this project to ensure consistency, readability, and maintainability.
   _Example:_ "Switching partners must not require a rebuild" rather than
   "The test is the rebuild".
 - Use one term for one concept throughout a page. If necessary, establish
-  new terminology (e.g. generic coupling interface, MPI handshake) and
-  abbreviations (e.g. GCI) explicitly and use them consistently afterwards.
+  new terminology (e.g. model coupling interface, MPI handshake) and
+  abbreviations (e.g. MCI) explicitly and use them consistently afterwards.
 - Use plain ASCII: a hyphen instead of an em dash, straight instead of curly
   quotes, and `>=` instead of the Unicode symbol.
 
