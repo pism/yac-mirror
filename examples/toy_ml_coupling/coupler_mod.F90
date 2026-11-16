@@ -208,15 +208,12 @@ CONTAINS
 
     TYPE(coupler_t), INTENT(IN) :: coupler
 
-    INTEGER :: action
-
-    ! Check the action for the next put operation on the temperature field
+    ! Check whether the next put operation on the temperature field
     ! (rather than on heat_flux, which may not be coupled at all in a
-    ! one-way configuration). It will be YAC_ACTION_OUT_OF_BOUND, if the
-    ! internal simulation timer of the field is beyond the end time defined
+    ! one-way configuration) is still within the coupling period defined
     ! in the YAML configuration file.
-    CALL yac_fget_action(coupler%temp_field_id, action)
-    ml_predictor_has_data = (action /= YAC_ACTION_OUT_OF_BOUND)
+    ml_predictor_has_data = &
+      .NOT. yac_fis_field_action_out_of_bound(coupler%temp_field_id)
 
   END FUNCTION ml_predictor_has_data
 

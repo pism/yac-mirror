@@ -197,7 +197,7 @@ static void utest_comp1_main(void) {
   yac_cenddef();
 
   int info = YAC_ACTION_NONE;
-  while (info != YAC_ACTION_PUT_FOR_RESTART) {
+  while (!yac_cis_action_for_restart(info)) {
     int ierror;
     timestep_counter++;
     for (int i = 0; i < n_cells[0] * n_cells[1]; ++i) data[i] = 42.0;
@@ -300,7 +300,7 @@ static void utest_comp2_main(void) {
   yac_cenddef_instance(yac_id);
 
   int info = YAC_ACTION_NONE;
-  while(info != YAC_ACTION_GET_FOR_RESTART) {
+  while (!yac_cis_action_for_restart(info)) {
     int ierror;
     timestep_counter++;
     for (int i = 0; i < n_cells[0] * n_cells[1]; ++i) data[i] = -1.0;

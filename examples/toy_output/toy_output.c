@@ -141,8 +141,7 @@ int main(int argc, char** argv){
     size_t start[] = {time_counter, 0, 0, 0};
     size_t count[] = {1, collection_size, nbr_cells[1], nbr_cells[0]};
     YAC_HANDLE_ERROR(nc_put_vara_double (ncid, varid, start, count, data ));
-    yac_cget_action(field_id, &info);
-    if (info == YAC_ACTION_OUT_OF_BOUND)
+    if (yac_cis_field_action_out_of_bound(field_id))
       break;
     time_counter++;
   }

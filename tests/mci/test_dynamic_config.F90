@@ -235,7 +235,7 @@ CONTAINS
        IF ((data(1,1) - 40.) > 1E-14) STOP 1
        data = 45.
        CALL yac_fput(field_out, SIZE(data), 1, 1, RESHAPE(data, [SIZE(data), 1, 1]), info, ierror)
-       IF ( info .EQ. YAC_ACTION_PUT_FOR_RESTART) EXIT
+       IF (yac_fis_action_for_restart(info)) EXIT
     END DO
 
     CALL yac_ffinalize()
@@ -338,7 +338,7 @@ CONTAINS
        DO i = 1, SIZE(field_in)
         CALL yac_fget(field_in(i), SIZE(data), 1, data, info, ierror)
        END DO
-       IF ( info .EQ. YAC_ACTION_GET_FOR_RESTART) EXIT
+       IF (yac_fis_action_for_restart(info)) EXIT
     END DO
 
     CALL yac_ffinalize(yac_id)
