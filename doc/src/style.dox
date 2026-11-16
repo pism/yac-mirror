@@ -131,6 +131,12 @@ for this project to ensure consistency, readability, and maintainability.
 \section style_writing Writing Style
 - Write plain, direct sentences. Readers of the documentation come from
   different audiences: domain scientists, coupling experts and MPI experts.
+- Give every sentence of running text a verb, including the first sentence
+  of a page or paragraph. A noun phrase is fine where it acts as a title:
+  a heading, a Doxygen brief, the summary line of a docstring, a table cell
+  or the label of a list item. Short inline code comments may also be terse.
+  _Example:_ "This file is the worked counterpart of the guide" rather than
+  "The worked counterpart of the guide".
 - Avoid technical details that the audience of a page does not need, so
   that they do not overload the content (e.g. in architecture notes or user
   guides). Keep technical details where they are needed (e.g. in inline
