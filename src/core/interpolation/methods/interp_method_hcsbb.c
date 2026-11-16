@@ -760,19 +760,18 @@ static void compact_weight_vector_data(
 }
 
 static void compute_triangle_coefficients(
-  struct triangle_interp_data * triangle_data, size_t num_triangles) {
+  struct triangle_interp_data * triangle_data, size_t num_triangles,
+  size_t max_patch_size) {
 
   // maximum number of coefficients per c_111 alpha value
-  // 6 edge coefficients (HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS + 1)
+  // 6 edge coefficients (max_patch_size + 1)
   // 2 corner coefficients (1)
-  // 1 middle point coefficient (HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS)
+  // 1 middle point coefficient (max_patch_size)
   struct weight_vector_data * weight_vector_data_buffer =
-    xmalloc((6 * (HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS + 1) + 2 * 1 +
-             HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS) *
+    xmalloc((6 * (max_patch_size + 1) + 2 * 1 + max_patch_size) *
              sizeof(*weight_vector_data_buffer));
   struct weight_vector_data_pos * weight_vector_data_pos_buffer =
-    xmalloc((6 * (HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS + 1) + 2 * 1 +
-             HCSBB_GAUSS_NNN * HCSBB_NUM_GAUSS_POINTS) *
+    xmalloc((6 * (max_patch_size + 1) + 2 * 1 + max_patch_size) *
              sizeof(*weight_vector_data_pos_buffer));
 
   struct triangle_interp_data * curr_triangle = triangle_data;
@@ -1187,7 +1186,7 @@ static void compute_weights(
   struct edge_interp_data * edge_data, size_t num_edges,
   struct triangle_interp_data * triangle_data, size_t num_triangles,
   struct weight_vector_data ** weights, size_t ** num_weights_per_tgt,
-  size_t * total_num_weights) {
+  size_t * total_num_weights, size_t max_patch_size) {
 
   //--------------------------------------------------------------------------
   // prepare patch data for the computation of the weights for each individual
@@ -1198,7 +1197,7 @@ static void compute_weights(
   compute_edge_coefficients(edge_data, num_edges);
 
   // compute triangle coefficients
-  compute_triangle_coefficients(triangle_data, num_triangles);
+  compute_triangle_coefficients(triangle_data, num_triangles, max_patch_size);
 
   struct weight_vector_data * weight_vector_data = NULL;
   size_t weight_vector_data_array_size = 0;
@@ -1207,9 +1206,9 @@ static void compute_weights(
     xmalloc(num_tgt_points * sizeof(*num_weights_per_tgt_));
   struct weight_vector_data_pos * compact_buffer =
     xmalloc((3 * 1 + // c_300, c_030, c_003
-             3 * (1 + HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN) + // c_012, c_021, c_102, ...
-             3 * (HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN + 2 +
-                  6 * (1 + HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN))) * // c_111_a[3]
+             3 * (1 + max_patch_size) + // c_012, c_021, c_102, ...
+             3 * (max_patch_size + 2 +
+                  6 * (1 + max_patch_size))) * // c_111_a[3]
              sizeof(*compact_buffer));
 
   //--------------------------------------
@@ -2210,13 +2209,21 @@ static size_t do_search_hcsbb (struct interp_method * method,
     num_unique_vertices, vertex_data, num_unique_edges, edge_data, interp_grid,
     &num_gauss_nnn_patches, &gauss_nnn_patches);
 
+  // maximum number of source points per derivative patch
+  size_t max_patch_size =
+    (num_gauss_nnn_patches > 0)?gauss_nnn_patches[0].num_src_points:0;
+  for (size_t i = 1; i < num_gauss_nnn_patches; ++i)
+    if (gauss_nnn_patches[i].num_src_points > max_patch_size)
+      max_patch_size = gauss_nnn_patches[i].num_src_points;
+
   // compute the actual weights
   struct weight_vector_data * weight_vector;
   size_t * num_weights_per_tgt, total_num_weights;
   compute_weights(tgt_point_data, result_count,
                   edge_data, num_unique_edges,
                   triangle_data, num_unique_triangles,
-                  &weight_vector, &num_weights_per_tgt, &total_num_weights);
+                  &weight_vector, &num_weights_per_tgt, &total_num_weights,
+                  max_patch_size);
   free(vertex_data);
   if (num_unique_edges > 0) free(edge_data->c[0].data);
   free(edge_data);
