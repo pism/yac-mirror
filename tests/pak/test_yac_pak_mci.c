@@ -37,7 +37,7 @@
  *    of the exchange it completes.
  * 9. Test with mapping on target, a level-2 REGION is nested in the WAIT.
  * 10. Test that trace_metadata.json describes the event and action values.
- * 11. Test that the MCI translates its action values to PAK's vocabulary.
+ * 11. Test that the MCI translates its action values to PAK's terminology.
  */
 
 #define YAC_RAD (0.01745329251994329576923690768489)
@@ -672,7 +672,7 @@ static int utest_csv_check_type_actions(
 }
 
 /* Test 10: trace_metadata.json describes YAC PAK's own event types and
- * action vocabulary. */
+ * action terminology. */
 static void utest_metadata_legend(int rank) {
   setenv("YAC_PAK_TRACE",       "1", 1);
   setenv("YAC_PAK_TRACE_LEVEL", "1", 1);
@@ -803,7 +803,7 @@ static void utest_run_action_round(int rank) {
   yac_cfinalize();
 }
 
-/* Test 11: the MCI translates its action values to PAK's vocabulary.
+/* Test 11: the MCI translates its action values to PAK's terminology.
  * Exercises every case of the translation switch:
  *   NONE -> YAC_PAK_ACTION_NONE  (via UPDATE in the async round)
  *   REDUCTION -> YAC_PAK_ACTION_REDUCTION

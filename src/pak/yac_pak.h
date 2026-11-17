@@ -81,7 +81,7 @@ typedef enum {
 /**
  * \brief Action type for a coupling event.
  *
- * YAC PAK's own vocabulary of coupling actions. Each action value that
+ * YAC PAK's own terminology for coupling actions. Each action value that
  * the layer above provides (e.g. YAC-MCI's `enum yac_action_type`) is
  * translated to one of these before it is stored in the trace.
  */
