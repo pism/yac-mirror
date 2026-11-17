@@ -16,6 +16,15 @@ maintainable, and adaptable to different coupling scenarios and coupling
 partners, including other model components and input/output components. This
 document describes design principles and guidelines for achieving that goal.
 
+`examples/coupling_layer` is this design carried out: four model components
+with one to four partners each, in Fortran, C and Python, and a diagnostic
+component that is deliberately not built this way because it is nothing but
+coupling. A model component is long-lived and broadly used, so the
+infrastructure pays off; a diagnostic component typically serves a single
+purpose with a short lifecycle, where the same layering would be
+overengineering. Refer to `examples/coupling_layer/DESIGN.md` for further
+information about that component.
+
 The document is split into two parts: the structure to build, and the rules
 and the reasoning behind it. The first says what a coupling layer consists
 of, the second what it must and must not do, and why.
@@ -41,7 +50,9 @@ proven beneficial:
   - Encapsulates the details of the coupling library, shielding the rest of
     the model from direct dependencies on it.
   - Can be an abstract class supporting multiple couplers, or a compile time
-    dependent coupler specific implementation.
+    dependent coupler specific implementation. `examples/coupling_layer` has
+    both: its atmosphere selects an implementation at build time, its ocean at
+    run time.
 
 ## Interfaces
 
@@ -51,15 +62,24 @@ four interfaces:
 1. Init
   - Tasks:
     - Initialisation of MPI (Optional).
-    - Splitting of `MPI_COMM_WORLD` (into component, coupler communicators, and
-      potential additional library communicators) (Optional).
+    - Splitting of `MPI_COMM_WORLD` using the
+      [MPI handshake](@ref mpi_handshake_detail) (into component,
+      coupler communicators, and potential additional library communicators)
+      (Optional).
     - Initialisation of coupling library.
     - Definition of component.
   - Call directly after or instead of MPI initialisation and/or splitting of
     `MPI_COMM_WORLD`.
-  - see [Initialising YAC](@ref init_yac_detail) and
-    [MPI handshake](@ref mpi_handshake_detail)
   - Is part of _Basic coupling module_.
+  - __1.1 Partner-specific pre-definition__
+    - Tasks:
+      - Registration of a further component of this process, for a partner
+        that is served through a component of its own rather than the
+        model's (Optional).
+    - Called by _Init_ after the coupling library is up and __before__ the
+      model's component is defined, because defining a component ends the
+      phase in which components can be registered.
+    - Is part of _Partner-specific coupling module_.
 2. Setup
   - Tasks:
     - Definition of grid and decomposition information.
@@ -83,8 +103,13 @@ four interfaces:
     - Post-processing of received field data (i.e. unit conversion).
   - Call during the main simulation loop whenever data needs to be exchanged.
   - Is part of _Partner-specific coupling module_.
-  - Usually contains all puts and gets, in that order to avoid deadlocks, for
-    a specific partner.
+  - Usually contains all puts and gets for a specific partner, in that order,
+    so that this component's data is on its way before it blocks on a get.
+  - That order is not what avoids a deadlock. A put hands its data over and
+    returns without waiting for anybody to receive it, and that asynchrony is
+    what lets two components interleave their puts and gets differently
+    without hanging on each other. A get still waits for its partner's
+    matching put, whatever order either side calls things in.
   - Can be split into multiple routines containing disjoint sets of puts and
     gets, which are called at different stages during the main simulation
     loop.
@@ -160,7 +185,7 @@ __No YAC symbol appears outside the coupling layer.__ The `yac_` routines and
 YAC's ids, constants and types are confined to code written for that purpose,
 and the model is built without ever naming them.
 
-The rule bounds YAC's vocabulary, not the model's knowledge. Whether a
+The rule bounds YAC's terminology, not the model's knowledge. Whether a
 component is coupled, and to what, may change what it computes, and one
 supporting more than one coupler has to know which is in use. Express that in
 the model's own terms, as a flag the coupling layer sets or an interface with
@@ -172,20 +197,22 @@ Three consequences follow:
 - The model becomes readable without knowing YAC. A time loop that calls
   `exchange_with_ocean(state, received)` says what happens; a time loop with
   eleven `yac_fput` calls interleaved with physics does not.
-- YAC becomes a swappable dependency rather than a structural commitment.
-- The coupling behaviour becomes reviewable in one place, which is where
-  every rule in this guide is checked.
+- YAC is hidden behind a stable interface, so swapping it out doesn’t
+  touch the rest of the codebase.
+- The coupling behaviour becomes reviewable in the coupling layer, which is
+  where every rule in this guide is checked.
 
-_Modules_ above lists the three roles that place is split into, and the
-partner-specific one is the reason for the other two: adding a partner, or
-following a change in one, then touches a single file that speaks in fields
-and conversions and neither in MPI, nor in the definition phase, nor in the
-coupling library's vocabulary. That work is usually done by domain scientists
-rather than infrastructure developers.
+_Modules_ above lists the three parts the coupling layer is split into. The
+partner-specific module is the one domain scientists work in: adding a partner,
+or following a change in one, touches a single file that speaks in fields and
+conversions -- not in MPI, not in the definition phase, and not in the coupling
+library's terminology. The coupler module and the basic coupling module exist
+to keep that separation.
 
 Each role owns the ids of what it defines: component, grid and point ids in
-the basic module, a partner's field ids in the module that defined them. A
-component with a single partner may collapse the three into one, as
+the basic module, a partner's field ids in the module that defined them.
+`examples/coupling_layer` is the split carried out in full. A component with
+a single partner may collapse the three into one, as
 `examples/toy_ml_coupling/coupler_mod.F90` does; the boundary around the
 layer may not be collapsed. Its state lives in one derived type:
 
@@ -218,7 +245,14 @@ before it can be described to YAC. Merging the two makes the model either
 build its grid too early or initialise YAC too late.
 
 __The definition phase is ended once for the layer__, after every
-partner-specific setup has defined its fields, and never once per partner.
+partner-specific setup has defined its fields, and never once per partner. The
+same holds one phase earlier, for the same reason: __the component definition
+phase is closed once, by the basic coupling module__, and a partner-specific
+module that needs a component of its own registers it beforehand with
+`yac_cpredef_comp`. Every component predefined before that call is defined by
+it, so neither module has to know what the other registered. The cost is that
+initialisation splits in two, bringing the library up and then defining the
+component.
 
 A partner-specific initialisation is not always one routine either. Three
 synchronisation points divide what it can do:
@@ -237,7 +271,10 @@ synchronisation points divide what it can do:
   _What belongs in the configuration file_ belong here.
 
 A component that needs none of this keeps one routine; the split follows from
-the synchronisation points, not from taste.
+the synchronisation points, not from taste. The atmosphere and the ocean of
+`examples/coupling_layer` are split in two and never reach for the middle
+point; its river does, to take its time step from a field the atmosphere
+defined.
 
 __The exchange routine speaks the model's language, not YAC's.__ It takes and
 returns plain model arrays plus a logical saying whether anything was
@@ -327,7 +364,8 @@ For the coupling layer the consequence is one optional argument: given a
 communicator, `coupler_init` calls `yac_finit_comm`; without one, `yac_finit`.
 A module that offers both can be embedded in a run whose process layout it
 does not control. A module that reaches for `MPI_COMM_WORLD` on its own
-cannot.
+cannot. Both paths occur in one job in `examples/coupling_layer`, where the
+atmosphere performs the handshake and its two partners do not.
 
 ## What belongs in the configuration file and what belongs in code
 
@@ -453,8 +491,8 @@ design of the layer is which one a given piece of knowledge belongs in:
   and fixes a fallback value; every put of that field then carries a fraction
   between 0 and 1 per source point alongside the data. The other two masks
   are boolean and fixed when the weights are computed, so a coverage that
-  changes during the run — a sea level, a sea ice cover — is expressible only
-  here (see \ref masking_frac). The model therefore has to produce that
+  changes during the run -- a sea level, a sea ice cover -- is expressible
+  only here (see \ref masking_frac). The model therefore has to produce that
   fraction at every exchange, which makes it part of the layer's interface to
   the model rather than of its setup.
 
@@ -464,6 +502,9 @@ that need the same one share it rather than each defining its own:
 returns the id under that name from anywhere, and a later definition of the
 name resolves to the same id, provided it happens before the definition phase
 ends.
+
+`examples/coupling_layer` has one instance of each, and its `README.md`
+tabulates which file of it defines which.
 
 `yac_fdef_points` defines the location a field lives on. Cell centres and
 cell corners are different point sets; defining a field on the wrong one
@@ -514,7 +555,8 @@ there querying the configuration is correct rather than a violation:
 period, `yac_cget_field_timestep` the time step of a field a partner defined,
 and a component that defines its own couples sets their coupling period from
 what it found. `examples/dynamic_config/output_component.py` takes the source
-field's time step as its own and as the period of the couple it defines. On
+field's time step as its own and as the period of the couple it defines. The
+river of `examples/coupling_layer` is the same case in a model component. On
 ending such a loop, see _Actions are the control flow_.
 
 ## Actions are the control flow
@@ -545,7 +587,10 @@ YAC.__ Three ways, which differ in what they need to hold:
   and `YAC_ACTION_GET_FOR_RESTART` mark the last exchange of the run, which
   is why `output_component.py` ends on `GET_FOR_RESTART`. They are reported
   only where the end date of the run is a coupling time of that couple, so a
-  loop that waits for nothing else can wait forever.
+  loop that waits for nothing else can wait forever. The river of
+  `examples/coupling_layer` therefore waits for either that or
+  `YAC_ACTION_OUT_OF_BOUND`, and its layer turns the pair into one answer the
+  model can act on: whether there will be more.
 
 The action stays inside the layer, which hands the model what it can act on:
 received, sent, or nothing. `yac_cget_field_datetime` labels the __next__
@@ -611,15 +656,19 @@ report what a counterpart defined, names, roles, time steps and collection
 sizes; metadata carries the conventions they do not express, such as the
 units of a field, so that a component can verify one instead of assuming it.
 __A component meant to be coupled by people who did not write it defines
-metadata for every field it offers.__
+metadata for every field it offers.__ Both halves of that are worked out in
+`examples/coupling_layer`: a component verifies a partner's units instead of
+assuming them, and a diagnostic component that has never seen its sources
+labels its output from what they declared.
 
 ## Testing a coupling layer
 
 Three cases catch most of what goes wrong:
 
-- __With no partner at all.__ Every field ends up with role
-  `YAC_EXCHANGE_TYPE_NONE`, every exchange reports nothing received, and the
-  model still runs to completion on its own forcing.
+- __Standalone.__ Every partner switched off, so nothing of the layer runs:
+  the layer is never entered, no coupling library is brought up, and the model
+  completes on its own forcing. What this catches is a model that has grown a
+  dependency on being coupled.
 - __With a one-way configuration.__ Exercises the optional-field branch,
   which is otherwise dead code in the default experiment.
 - __Against a recorded partner.__ `yac_record.py` and `yac_replay.py` stand
@@ -628,7 +677,10 @@ Three cases catch most of what goes wrong:
 
 __Configuration, not a recompile, is the only difference between these
 cases.__ A test that needs a different build reports a violation of the
-division in _What belongs in the configuration file_.
+division in _What belongs in the configuration file_. The two runs of
+`examples/coupling_layer` are the first of these and the fully coupled
+experiment, and what differs between them is the command line and the
+coupling configuration file, not the build.
 
 ## Checklist
 

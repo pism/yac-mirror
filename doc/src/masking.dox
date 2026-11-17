@@ -26,9 +26,9 @@ they are left as the caller passed them.
 \section masking_core The Core Mask
 
 The core mask marks the points of a grid that YAC is to ignore completely.
-It is set per location — cells, vertices or edges — for a grid, in the local
-order of the respective points, and applies to every field defined on that
-grid.
+It is set per location -- cells, vertices or edges -- for a grid, in the
+local order of the respective points, and applies to every field defined on
+that grid.
 
 A core-masked point is not part of the grid YAC builds from the definition.
 It is therefore neither a source nor a target of any interpolation, it is not
@@ -56,7 +56,9 @@ The core mask is a property of the grid. Unlike a field mask it cannot be
 overridden for an individual field or couple.
 
 For the calls in C, Fortran and Python see
-\ref phase_def_decomp_core_mask_desc "the interface guide".
+\ref phase_def_decomp_core_mask_desc "the interface guide". The ocean and the
+hydrology component of `examples/coupling_layer` set one each, from the
+land-sea mask of their grid file.
 
 \section masking_field The Field Mask
 
@@ -90,6 +92,9 @@ Use a field mask wherever validity differs between fields that share a grid:
 river runoff offered on coastal cells only while every other field of the
 same component and grid stays global, or the halo points of a source field
 that are to be excluded from the stencils of the partner.
+`examples/coupling_layer` has both of those: an atmosphere whose runoff is
+offered on land cells only while its other fields stay global, and a hydrology
+component whose discharge is offered on coastal cells only.
 
 \subsection masking_field_named Named Masks
 
@@ -101,7 +106,10 @@ preliminary id, and the later definition under that name resolves to the same
 id. All preliminary masks have to be defined before the definition phase ends,
 otherwise YAC raises an error. Parts of a coupling layer that need the same
 mask therefore share one definition instead of each building its own
-(see \ref phase_def_name_getters "the interface guide").
+(see \ref phase_def_name_getters "the interface guide"). In
+`examples/coupling_layer` the module that owns the atmosphere's grid defines a
+`land` and a `sea` mask under those names, and the two partner-specific
+modules that need them look them up.
 
 Names are also what the configuration file can refer to. A mask selected there
 for a couple, through \ref yaml_src_mask_name "src_mask_name" or
@@ -113,8 +121,8 @@ without a change to the component's code.
 \section masking_frac The Fractional Mask
 
 The two masks above are boolean and fixed when the interpolation weights are
-computed. A mask that changes during the run — a coastline following a
-rising sea level, a varying sea ice cover — would require a recomputation of
+computed. A mask that changes during the run -- a coastline following a
+rising sea level, a varying sea ice cover -- would require a recomputation of
 the weights at every change, which is too expensive to be viable.
 
 The fractional mask avoids that. It is enabled per field with
