@@ -1,0 +1,91 @@
+#!@SHELL@
+
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
+
+@ENABLE_MCI_FALSE@exit 77
+@ENABLE_UTILS_FALSE@exit 77
+@HAVE_NETCDF_FALSE@exit 77
+@TEST_MPI_FALSE@exit 77
+@ENABLE_FORTRAN_BINDINGS_FALSE@exit 77
+@ENABLE_PYTHON_BINDINGS_FALSE@exit 77
+
+set -e
+
+# The Python bindings of YAC, and the radiation component, which is a package
+# of its own.
+PYTHONPATH="@abs_top_builddir@/python:@srcdir@:$PYTHONPATH"
+export PYTHONPATH
+
+# The diagnostic component writes its output with netCDF4, an optional YAC
+# dependency, so skip the example if it is missing.
+@PYTHON@ -c 'import netCDF4' || exit 77
+
+CONFIG_FILE=@top_srcdir@/input/coupling_layer.yaml
+ATM_GRID_FILE=@top_srcdir@/grids/icon_grid_R02B01.nc
+OCN_GRID_FILE=@top_srcdir@/grids/icon_grid_R03B01.nc
+OUTPUT_FILE=coupling_layer_output.nc
+
+# Start from a clean state, so that the file of an earlier run is not mistaken
+# for the result of this one.
+rm -f "$OUTPUT_FILE"
+
+# The output components whose variables the diagnostic component writes, and
+# which of their variables it writes. Which ones is the diagnostic component's
+# own configuration, not the coupled system's: a model offers everything it
+# has and is told nothing about the choice.
+OUTPUT_SOURCES=atmosphere_output,radiation_output
+
+# Four of the ten variables the atmosphere offers and two of the three the
+# radiation offers. A plain name is written for every source offering it:
+# both offer the surface net radiation, so it is written twice, once in the
+# group of each source. A name of the form source/name would select one.
+#
+# air_temperature has four vertical levels where the others have one. This
+# list names it like any other variable. The diagnostic component asks the
+# coupling library how many levels each variable has. It writes
+# air_temperature with a level dimension and the rest without one.
+OUTPUT_FIELDS=surface_air_temperature,surface_pressure,sea_surface_temperature,air_temperature,toa_outgoing_longwave_flux,surface_net_downward_radiative_flux
+
+# In this configuration, the atmosphere and the river share a grid. The ocean
+# runs on a finer grid. The radiation runs on a coarser grid, which it builds
+# itself, so it receives no grid file. The diagnostic component is not
+# parallelised and has to be launched with a single rank.
+#
+# Each component is told which partners this run has, because that is a
+# setting of the model rather than of the coupled system: it decides which
+# fields the executable defines at all. --output-coupling makes the atmosphere
+# and the radiation each register a second component, "atmosphere_output" and
+# "radiation_output", and offer their variables through it. Without that flag
+# the same executable runs with no output component at all, which is what
+# coupling_layer_uncoupled.sh does for the atmosphere.
+#
+# --coupler names the library the ocean and the radiation run their coupling
+# through. Only these two components have the option, because they pick their
+# implementation at run time. The atmosphere picks it at build time, and the
+# river does not pick at all. "yac" is also their default and is spelt out to
+# show where the choice is made. --coupler none selects the implementation
+# for a run with no coupling library, which refuses every call a partner would
+# lead to.
+@MPI_LAUNCH@ \
+  -n 2 ./atmosphere/cpl_atmosphere.x \
+                          -c "$CONFIG_FILE" -g "$ATM_GRID_FILE" \
+                          --ocean-coupling --river-coupling \
+                          --radiation-coupling --output-coupling : \
+  -n 1 ./river/cpl_river.x \
+                          -c "$CONFIG_FILE" -g "$ATM_GRID_FILE" : \
+  -n 2 ./ocean/cpl_ocean.x \
+                          -c "$CONFIG_FILE" -g "$OCN_GRID_FILE" \
+                          --coupler yac \
+                          --atmosphere-coupling --river-coupling : \
+  -n 2 @PYTHON@ -m radiation \
+                          -c "$CONFIG_FILE" --coupler yac \
+                          --output-coupling : \
+  -n 1 @PYTHON@ '@srcdir@/output/diagnostic_output.py' \
+                          -o "$OUTPUT_FILE" -s "$OUTPUT_SOURCES" \
+                          -f "$OUTPUT_FIELDS"
+
+# Remove the generated data, so that the example leaves nothing behind.
+# Comment out the following line to keep the NetCDF file.
+rm -f "$OUTPUT_FILE"

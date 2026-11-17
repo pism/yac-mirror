@@ -76,6 +76,84 @@ installed_example_toy_ml_coupling = \
     examples/toy_ml_coupling/README.md \
     examples/toy_ml_coupling/coupler_mod.F90
 
+# The worked example of doc/src/coupling_interface_design.dox. Installed in
+# full and with its per-component directories intact: unlike the other two
+# examples, what it demonstrates is how one component's coupling code is
+# split into files, which a partial copy would not show. Hence one list per
+# directory, which both build systems install separately.
+installed_example_coupling_layer = \
+    examples/coupling_layer/DESIGN.md \
+    examples/coupling_layer/README.md
+
+installed_example_coupling_layer_common = \
+    examples/coupling_layer/common/icon_reader_mod.F90 \
+    examples/coupling_layer/common/icon_reader.h \
+    examples/coupling_layer/common/icon_reader.c
+
+installed_example_coupling_layer_atmosphere_model = \
+    examples/coupling_layer/atmosphere/model/grid_names_mod.F90 \
+    examples/coupling_layer/atmosphere/model/var_list_mod.F90 \
+    examples/coupling_layer/atmosphere/model/model.F90
+
+installed_example_coupling_layer_atmosphere_coupling = \
+    examples/coupling_layer/atmosphere/coupling/coupler_yac_mod.F90 \
+    examples/coupling_layer/atmosphere/coupling/coupler_none_mod.F90 \
+    examples/coupling_layer/atmosphere/coupling/coupler_mod.F90 \
+    examples/coupling_layer/atmosphere/coupling/coupling_ocean_mod.F90 \
+    examples/coupling_layer/atmosphere/coupling/coupling_river_mod.F90 \
+    examples/coupling_layer/atmosphere/coupling/coupling_radiation_mod.F90 \
+    examples/coupling_layer/atmosphere/coupling/coupling_output_mod.F90 \
+    examples/coupling_layer/atmosphere/coupling/coupling_mod.F90
+
+installed_example_coupling_layer_ocean_model = \
+    examples/coupling_layer/ocean/model/model.F90
+
+installed_example_coupling_layer_ocean_coupling = \
+    examples/coupling_layer/ocean/coupling/coupler_base_mod.F90 \
+    examples/coupling_layer/ocean/coupling/coupler_yac_mod.F90 \
+    examples/coupling_layer/ocean/coupling/coupler_none_mod.F90 \
+    examples/coupling_layer/ocean/coupling/coupler_mod.F90 \
+    examples/coupling_layer/ocean/coupling/coupling_atm_mod.F90 \
+    examples/coupling_layer/ocean/coupling/coupling_river_mod.F90 \
+    examples/coupling_layer/ocean/coupling/coupling_mod.F90
+
+installed_example_coupling_layer_river_model = \
+    examples/coupling_layer/river/model/model.c
+
+installed_example_coupling_layer_river_coupling = \
+    examples/coupling_layer/river/coupling/coupler.h \
+    examples/coupling_layer/river/coupling/coupler.c \
+    examples/coupling_layer/river/coupling/coupling.h \
+    examples/coupling_layer/river/coupling/coupling.c \
+    examples/coupling_layer/river/coupling/coupling_atm.h \
+    examples/coupling_layer/river/coupling/coupling_atm.c \
+    examples/coupling_layer/river/coupling/coupling_ocn.h \
+    examples/coupling_layer/river/coupling/coupling_ocn.c
+
+installed_example_coupling_layer_radiation = \
+    examples/coupling_layer/radiation/__init__.py \
+    examples/coupling_layer/radiation/__main__.py
+
+installed_example_coupling_layer_radiation_model = \
+    examples/coupling_layer/radiation/model/__init__.py \
+    examples/coupling_layer/radiation/model/grey_radiation.py \
+    examples/coupling_layer/radiation/model/grid.py \
+    examples/coupling_layer/radiation/model/model.py
+
+installed_example_coupling_layer_radiation_coupling = \
+    examples/coupling_layer/radiation/coupling/__init__.py \
+    examples/coupling_layer/radiation/coupling/coupler_base.py \
+    examples/coupling_layer/radiation/coupling/coupler.py \
+    examples/coupling_layer/radiation/coupling/coupler_yac.py \
+    examples/coupling_layer/radiation/coupling/coupler_none.py \
+    examples/coupling_layer/radiation/coupling/partner_base.py \
+    examples/coupling_layer/radiation/coupling/coupling.py \
+    examples/coupling_layer/radiation/coupling/coupling_atm.py \
+    examples/coupling_layer/radiation/coupling/coupling_output.py
+
+installed_example_coupling_layer_output = \
+    examples/coupling_layer/output/diagnostic_output.py
+
 # The Fortran and Python interface definitions. The C interface is installed
 # as a header and is readable as such, but its Fortran counterpart is only
 # installed as a compiled .mod file and the Python one as an extension
@@ -110,6 +188,7 @@ installed_input_files = \
     input/toy_atm_ocn_woa_step1.yaml \
     input/toy_atm_ocn_woa_step2.yaml \
     input/toy_atm_ocn_woa_step3.yaml \
+    input/coupling_layer.yaml \
     input/toy_callback.yaml \
     input/toy_coupling.yaml \
     input/toy_dummy.yaml \

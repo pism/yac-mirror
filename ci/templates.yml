@@ -598,6 +598,8 @@ include:
       toy_icon_runoff/toy_icon_runoff.sh
       toy_ml_coupling/toy_ml_coupling.sh
       toy_multi/toy_multi.sh
+      coupling_layer/coupling_layer.sh
+      coupling_layer/coupling_layer_uncoupled.sh
   script:
     - |
       # Checking the examples...

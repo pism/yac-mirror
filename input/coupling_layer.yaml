@@ -1,0 +1,230 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+# Coupling configuration for the coupling_layer example.
+#
+# This file is the coupled system. The components declare what they can offer
+# and accept; which of that is actually exchanged, with whom, how often, with
+# which interpolation and with which unit conversion is decided here, and
+# changing any of it requires no rebuild of anything.
+#
+#   atmosphere --- heat_flux, precipitation ------------> ocean
+#   ocean      --- sea_surface_temperature ------------>  atmosphere
+#   atmosphere --- surface_runoff --------------------->  river
+#   river      --- river_discharge -------------------->  ocean
+#   atmosphere --- air_temperature, surface_temperature ->  radiation
+#   radiation  --- radiative_heating_rate, ------------>  atmosphere
+#                  surface_net_downward_radiative_flux
+#
+# The couples that carry the atmosphere's variables from its "atmosphere_output"
+# component to the "output" component are deliberately absent: that component
+# asks what is offered, is told by its own configuration which of it to write,
+# and defines the couples for those itself -- which is what a generic
+# diagnostic is allowed to do. Every couple below belongs to a model
+# component, and no model component of this example defines a couple in its
+# code.
+
+definitions:
+  # The components do not share a time step: the atmosphere and the river run
+  # on half an hour, the ocean on a full one, which is the ordinary
+  # arrangement in a coupled system. A coupling period is a property of the
+  # couple and has to be a multiple of the time steps on both of its sides,
+  # so an hour serves every couple below, and one of them uses half of it.
+  #
+  # The models compute first and exchange at the end of the time step, so the
+  # data a put provides belongs to the beginning of the next one. A lag of one
+  # step on both sides is how the coupled system is told. The lag is counted
+  # in each side's own time step, so the atmosphere exchanges at the end of
+  # its second step and the ocean at the end of its first: both of them an
+  # hour after the start date, which is where the couple has them meet.
+  timing: &timing
+    coupling_period: 3600
+    time_reduction: none
+    src_lag: 1
+    tgt_lag: 1
+
+  # The same, for a couple whose source puts more often than the couple
+  # exchanges. Every field exchanged here is a rate -- the units say so, W m-2
+  # and kg m-2 s-1 -- so the value that belongs to the period is the average
+  # of the values put during it, and not their sum. With time_reduction none
+  # the coupled system would take the last of them and silently drop the rest.
+  timing_averaged: &timing_averaged
+    coupling_period: 3600
+    time_reduction: average
+    src_lag: 1
+    tgt_lag: 1
+
+  # The same, for a couple whose two components also exchange once before
+  # their time loops.
+  #
+  # Where a component restarts from its own file it needs no such exchange and
+  # the lag above applies. Where it does not -- the river takes the runoff of
+  # its first step from the atmosphere rather than from a restart file -- both
+  # sides exchange once at the start date as well, and a lag would then shift
+  # that first exchange off it. Which arrangement a couple follows is a
+  # property of the couple, agreed here, and both components are written for
+  # it: the extra call is in the code of each of them.
+  timing_with_initial_exchange: &timing_with_initial_exchange
+    coupling_period: 1800
+    time_reduction: none
+    src_lag: 0
+    tgt_lag: 0
+
+  # Conservative interpolation, with a fixed value behind it so that a target
+  # cell no source cell covers still receives something rather than keeping
+  # whatever its buffer held.
+  conservative: &conservative
+    - conservative:
+        order: 1
+        enforced_conservation: false
+        partial_coverage: true
+        normalisation: fracarea
+    - fixed:
+        user_value: 0.0
+
+  # The same at second order, for a source grid coarser than its target.
+  # First order gives every target cell inside one source cell the same
+  # value, so the source cells show up as steps on the target grid. Second
+  # order adds the gradient of the source field across each source cell and
+  # is still conservative.
+  conservative_second_order: &conservative_second_order
+    - conservative:
+        order: 2
+        enforced_conservation: false
+        partial_coverage: true
+        normalisation: fracarea
+    - fixed:
+        user_value: 0.0
+
+  components:
+    atmosphere: &atmosphere
+      component: atmosphere
+      grid: atmosphere_grid
+    ocean: &ocean
+      component: ocean
+      grid: ocean_grid
+    river: &river
+      component: river
+      grid: river_grid
+    radiation: &radiation
+      component: radiation
+      grid: radiation_grid
+
+start_date: 2026-01-01T00:00:00
+end_date: 2026-01-01T06:00:00
+timestep_unit: second
+calendar: proleptic-gregorian
+
+coupling:
+
+  # Atmosphere --> ocean.
+  - source: *atmosphere
+    target: *ocean
+    field: heat_flux
+    <<: *timing_averaged
+    interpolation: *conservative
+
+  - source: *atmosphere
+    target: *ocean
+    field: precipitation
+    <<: *timing_averaged
+    interpolation: *conservative
+
+  # Ocean --> atmosphere.
+  #
+  # The ocean offers the sea surface temperature in kelvin and says so in its
+  # field metadata; the atmosphere wants degrees Celsius and says so in its
+  # own. That is a unit convention, not a coupling problem, and scale_summand
+  # expresses it, so neither component carries code for it -- and neither can
+  # check this line, because no query reports what a couple does to a value
+  # between the two. Getting it right is the business of whoever writes this
+  # file.
+  - source: *ocean
+    target: *atmosphere
+    field: sea_surface_temperature
+    <<: *timing
+    scale_summand: -273.15
+    interpolation: *conservative
+
+  # Atmosphere --> river.
+  #
+  # Both are on the same grid here, which is the usual arrangement for a
+  # hydrology component. The source field is masked to the atmosphere's land
+  # cells and the target grid consists of land cells only, so nothing is
+  # transported over the sea.
+  #
+  # The one couple of this system that is exchanged from the start date
+  # onwards rather than from the end of the first step, because the river
+  # takes its initial runoff from the atmosphere.
+  #
+  # Its period is half an hour rather than the hour every other couple uses,
+  # because a coupling period belongs to the couple and these two components
+  # share a time step: the river takes its own from this very field, so every
+  # runoff the atmosphere puts is one the river receives, and there is nothing
+  # to reduce.
+  - source: *atmosphere
+    target: *river
+    field: surface_runoff
+    <<: *timing_with_initial_exchange
+    interpolation: *conservative
+
+  # River --> ocean.
+  #
+  # The discharge exists on the coastal land cells of the river's grid and has
+  # to reach the ocean cells next to them, which is what the source to target
+  # mapping is for: it sends each source point's value to the target cells
+  # nearest to it instead of interpolating a field. The fixed value behind it
+  # gives every remaining ocean cell a discharge of zero.
+  - source: *river
+    target: *ocean
+    field: river_discharge
+    <<: *timing_averaged
+    interpolation:
+      - source_to_target_map:
+          weighted: arithmetic_average
+          spread_distance: 0.5
+      - fixed:
+          user_value: 0.0
+
+  # Atmosphere --> radiation.
+  #
+  # The state the radiation is computed from, at the time of the call and not
+  # averaged over the period before it: time_reduction none takes the value
+  # put at the coupling time. The radiation grid is the coarser one, so first
+  # order conservative interpolation averages the atmosphere cells each
+  # radiation cell covers.
+  - source: *atmosphere
+    target: *radiation
+    field: air_temperature
+    <<: *timing
+    interpolation: *conservative
+
+  - source: *atmosphere
+    target: *radiation
+    field: surface_temperature
+    <<: *timing
+    interpolation: *conservative
+
+  # Radiation --> atmosphere.
+  #
+  # Exchanged at the same times as the state above, with the same lag: the
+  # radiation answers within the exchange it received the state in, and the
+  # atmosphere applies the answer until the next one. Its period is the
+  # radiation time step; the atmosphere receives on every second of its own
+  # steps and keeps the previous values in between.
+  #
+  # From the coarse grid to the fine one, so second order: the 20 degree
+  # cells of the radiation do not show up as steps in the heating of the
+  # atmosphere, and the surface flux stays conservative.
+  - source: *radiation
+    target: *atmosphere
+    field: radiative_heating_rate
+    <<: *timing
+    interpolation: *conservative_second_order
+
+  - source: *radiation
+    target: *atmosphere
+    field: surface_net_downward_radiative_flux
+    <<: *timing
+    interpolation: *conservative_second_order

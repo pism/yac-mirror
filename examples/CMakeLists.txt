@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 add_subdirectory(access_core)
+add_subdirectory(coupling_layer)
 add_subdirectory(dynamic_config)
 add_subdirectory(interpolation_benchmark)
 add_subdirectory(OASIS3_MCT_example)

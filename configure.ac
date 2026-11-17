@@ -1064,6 +1064,8 @@ AS_VAR_IF([enable_utils], [yes],
 AS_VAR_IF([enable_examples], [yes],
   [AC_CONFIG_FILES([
      examples/OASIS3_MCT_example/OASIS3_MCT_example.sh
+     examples/coupling_layer/coupling_layer.sh
+     examples/coupling_layer/coupling_layer_uncoupled.sh
      examples/dynamic_config/dynamic_config.sh
      examples/interpolation_benchmark/toy_scrip_DUMMY.sh
      examples/interpolation_benchmark/toy_scrip_GEN_MASK.sh

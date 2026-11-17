@@ -108,6 +108,65 @@ dist_yacdatadoc_DATA = $(installed_doc_pages)
 yacdatadynamicconfigdir = $(yacdatadir)/examples/dynamic_config
 dist_yacdatadynamicconfig_DATA = $(installed_example_dynamic_config)
 
+# One directory variable per source directory of the coupling_layer
+# example, because a _DATA primary strips the directory part of its entries
+# and that example is installed with its directories intact.
+yacdatacouplinglayerdir = $(yacdatadir)/examples/coupling_layer
+dist_yacdatacouplinglayer_DATA = $(installed_example_coupling_layer)
+
+yacdatacouplinglayercommondir = $(yacdatadir)/examples/coupling_layer/common
+dist_yacdatacouplinglayercommon_DATA = \
+    $(installed_example_coupling_layer_common)
+
+yacdatacouplinglayeratmospheremodeldir = \
+    $(yacdatadir)/examples/coupling_layer/atmosphere/model
+dist_yacdatacouplinglayeratmospheremodel_DATA = \
+    $(installed_example_coupling_layer_atmosphere_model)
+
+yacdatacouplinglayeratmospherecouplingdir = \
+    $(yacdatadir)/examples/coupling_layer/atmosphere/coupling
+dist_yacdatacouplinglayeratmospherecoupling_DATA = \
+    $(installed_example_coupling_layer_atmosphere_coupling)
+
+yacdatacouplinglayeroceanmodeldir = \
+    $(yacdatadir)/examples/coupling_layer/ocean/model
+dist_yacdatacouplinglayeroceanmodel_DATA = \
+    $(installed_example_coupling_layer_ocean_model)
+
+yacdatacouplinglayeroceancouplingdir = \
+    $(yacdatadir)/examples/coupling_layer/ocean/coupling
+dist_yacdatacouplinglayeroceancoupling_DATA = \
+    $(installed_example_coupling_layer_ocean_coupling)
+
+yacdatacouplinglayerrivermodeldir = \
+    $(yacdatadir)/examples/coupling_layer/river/model
+dist_yacdatacouplinglayerrivermodel_DATA = \
+    $(installed_example_coupling_layer_river_model)
+
+yacdatacouplinglayerrivercouplingdir = \
+    $(yacdatadir)/examples/coupling_layer/river/coupling
+dist_yacdatacouplinglayerrivercoupling_DATA = \
+    $(installed_example_coupling_layer_river_coupling)
+
+yacdatacouplinglayerradiationdir = \
+    $(yacdatadir)/examples/coupling_layer/radiation
+dist_yacdatacouplinglayerradiation_DATA = \
+    $(installed_example_coupling_layer_radiation)
+
+yacdatacouplinglayerradiationmodeldir = \
+    $(yacdatadir)/examples/coupling_layer/radiation/model
+dist_yacdatacouplinglayerradiationmodel_DATA = \
+    $(installed_example_coupling_layer_radiation_model)
+
+yacdatacouplinglayerradiationcouplingdir = \
+    $(yacdatadir)/examples/coupling_layer/radiation/coupling
+dist_yacdatacouplinglayerradiationcoupling_DATA = \
+    $(installed_example_coupling_layer_radiation_coupling)
+
+yacdatacouplinglayeroutputdir = $(yacdatadir)/examples/coupling_layer/output
+dist_yacdatacouplinglayeroutput_DATA = \
+    $(installed_example_coupling_layer_output)
+
 yacdatatoymlcouplingdir = $(yacdatadir)/examples/toy_ml_coupling
 dist_yacdatatoymlcoupling_DATA = $(installed_example_toy_ml_coupling)
 

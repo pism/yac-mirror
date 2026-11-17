@@ -32,6 +32,7 @@ library, so it always matches the version you are linking against.
 | `doc/*.dox` | you need the detail behind a specific topic; see the map below |
 | `interface/` | you need the Fortran or Python signatures; the C ones are in the installed `yac.h` |
 | `input/*.yaml` | you are writing a coupling configuration file and want working examples of one |
+| `examples/coupling_layer/` | you are structuring a component's coupling code; the guide above, carried out in full for four model components in Fortran, C and Python |
 | `examples/dynamic_config/` | you need a component that derives its coupling configuration at run time, in Fortran, C or Python |
 | `examples/toy_ml_coupling/` | you need a worked coupling module with a narrow interface to the model |
 
@@ -86,12 +87,14 @@ available here. The rendered pages on the documentation site have them.
 | task | where |
 | --- | --- |
 | add a coupled field to an existing component | `doc/coupling_interface_design.dox`, sections _What belongs in the configuration file_ and _Field shape_ |
-| make a field optional, or run without a partner | section _What belongs in the configuration file_, on the field role and how to react to it |
-| structure the coupling code of a new component | the whole guide, then its `## Checklist` |
+| make a field optional, or run without a partner | section _What belongs in the configuration file_, on the field role and how to react to it; `examples/coupling_layer/` does both and is tested coupled and uncoupled |
+| structure the coupling code of a new component | the whole guide, then its `## Checklist`; `examples/coupling_layer/DESIGN.md` is the same thing worked out |
+| offer a model's variables to be written out by an output component | section _Lag is a convention, not a discovery_, then _The Narrow Interface the Model Sees_ on handing the layer a variable registry; `examples/coupling_layer/atmosphere/coupling/coupling_output_mod.F90` registers a component of its own with `predef_comp` and contains no field name |
+| choose the lag of a couple a component defines at run time | section _Lag is a convention, not a discovery_: it cannot be discovered, so take it from what the source component is for |
 | diagnose a hang in a coupled run | section _Actions are the control flow_, then the data-exchange section of the online documentation on why a put can block |
 | diagnose a restart mismatch or an off-by-one datetime | `doc/time_handling.dox`, on the field clock and on reading the field datetime before the exchange |
 | diagnose a run that produced no data but no error either | section _Error handling_; an out-of-bound action only warns |
-| decide which mask type expresses a given restriction | `doc/masking.dox` |
+| decide which mask type expresses a given restriction | `doc/masking.dox`; `examples/coupling_layer/` uses a core mask, shared named field masks and a partner-owned field mask in one setup |
 | couple a field whose mask differs between its vertical levels | `doc/masking.dox`, section _3D Masks_ |
 | change coupling period, lag, interpolation or masking | the coupling configuration file of the experiment, not the component's code; `doc/yaml_file.dox` is its reference |
 | look up a key of the coupling configuration file, or its default | `doc/yaml_file.dox` |
@@ -99,7 +102,7 @@ available here. The rendered pages on the documentation site have them.
 | configure the same field two ways, coupled and uncoupled | `input/toy_ml_coupling.yaml` and `input/toy_ml_coupling_train.yaml` are that pair |
 | find the call a routine belongs in, or its arguments | `doc/usage.dox`, then the interface file for your language |
 | work out which action a put or get will report, and when | `doc/time_handling.dox` |
-| set up a component's MPI communicators alongside another library | `doc/mpi_handshake.dox`, then `doc/initialisation.dox` |
+| set up a component's MPI communicators alongside another library | `doc/mpi_handshake.dox`, then `doc/initialisation.dox`; `examples/coupling_layer/atmosphere/model/model.F90` performs the handshake while its partners do not |
 | choose or chain interpolation methods | `doc/interp_stack.dox`, then `doc/interp_methods.dox` |
 | find out why interpolated values look wrong | `doc/yac_plot_weights.dox` and `doc/yac_plot_grids.dox` |
 | suspect the grid you passed to YAC is wrong | `doc/yac_plot_grids.dox` |

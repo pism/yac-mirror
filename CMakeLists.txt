@@ -332,6 +332,25 @@ yac_read_data_manifest(installed_example_dynamic_config
                        YAC_DATA_DYNAMIC_CONFIG_FILES)
 yac_read_data_manifest(installed_example_toy_ml_coupling
                        YAC_DATA_TOY_ML_COUPLING_FILES)
+yac_read_data_manifest(installed_example_coupling_layer
+                       YAC_DATA_COUPLING_LAYER_FILES)
+yac_read_data_manifest(installed_example_coupling_layer_common
+                       YAC_DATA_COUPLING_LAYER_COMMON_FILES)
+# One list per component and directory, read into
+# YAC_DATA_COUPLING_LAYER_<COMPONENT>_<DIRECTORY>_FILES.
+set(YAC_COUPLING_LAYER_COMPONENTS atmosphere ocean river radiation)
+set(YAC_COUPLING_LAYER_COMPONENT_DIRS model coupling)
+foreach(_comp IN LISTS YAC_COUPLING_LAYER_COMPONENTS)
+  foreach(_dir IN LISTS YAC_COUPLING_LAYER_COMPONENT_DIRS)
+    string(TOUPPER "${_comp}_${_dir}" _suffix)
+    yac_read_data_manifest(installed_example_coupling_layer_${_comp}_${_dir}
+                           YAC_DATA_COUPLING_LAYER_${_suffix}_FILES)
+  endforeach()
+endforeach()
+yac_read_data_manifest(installed_example_coupling_layer_radiation
+                       YAC_DATA_COUPLING_LAYER_RADIATION_FILES)
+yac_read_data_manifest(installed_example_coupling_layer_output
+                       YAC_DATA_COUPLING_LAYER_OUTPUT_FILES)
 yac_read_data_manifest(installed_interface_files YAC_DATA_INTERFACE_FILES)
 yac_read_data_manifest(installed_input_files YAC_DATA_INPUT_FILES)
 
@@ -340,6 +359,22 @@ install(FILES ${YAC_DATA_DOC_FILES}
         DESTINATION "${YAC_INSTALL_DATADIR}/doc")
 install(FILES ${YAC_DATA_DYNAMIC_CONFIG_FILES}
         DESTINATION "${YAC_INSTALL_DATADIR}/examples/dynamic_config")
+install(FILES ${YAC_DATA_COUPLING_LAYER_FILES}
+        DESTINATION "${YAC_INSTALL_DATADIR}/examples/coupling_layer")
+install(FILES ${YAC_DATA_COUPLING_LAYER_COMMON_FILES}
+        DESTINATION "${YAC_INSTALL_DATADIR}/examples/coupling_layer/common")
+foreach(_comp IN LISTS YAC_COUPLING_LAYER_COMPONENTS)
+  foreach(_dir IN LISTS YAC_COUPLING_LAYER_COMPONENT_DIRS)
+    string(TOUPPER "${_comp}_${_dir}" _suffix)
+    install(FILES ${YAC_DATA_COUPLING_LAYER_${_suffix}_FILES}
+            DESTINATION
+              "${YAC_INSTALL_DATADIR}/examples/coupling_layer/${_comp}/${_dir}")
+  endforeach()
+endforeach()
+install(FILES ${YAC_DATA_COUPLING_LAYER_RADIATION_FILES}
+        DESTINATION "${YAC_INSTALL_DATADIR}/examples/coupling_layer/radiation")
+install(FILES ${YAC_DATA_COUPLING_LAYER_OUTPUT_FILES}
+        DESTINATION "${YAC_INSTALL_DATADIR}/examples/coupling_layer/output")
 install(FILES ${YAC_DATA_TOY_ML_COUPLING_FILES}
         DESTINATION "${YAC_INSTALL_DATADIR}/examples/toy_ml_coupling")
 install(FILES ${YAC_DATA_INTERFACE_FILES}
@@ -357,6 +392,22 @@ file(COPY ${YAC_DATA_FILES} DESTINATION "${CMAKE_BINARY_DIR}/share/yac")
 file(COPY ${YAC_DATA_DOC_FILES} DESTINATION "${CMAKE_BINARY_DIR}/share/yac/doc")
 file(COPY ${YAC_DATA_DYNAMIC_CONFIG_FILES}
      DESTINATION "${CMAKE_BINARY_DIR}/share/yac/examples/dynamic_config")
+file(COPY ${YAC_DATA_COUPLING_LAYER_FILES}
+     DESTINATION "${CMAKE_BINARY_DIR}/share/yac/examples/coupling_layer")
+file(COPY ${YAC_DATA_COUPLING_LAYER_COMMON_FILES}
+     DESTINATION "${CMAKE_BINARY_DIR}/share/yac/examples/coupling_layer/common")
+foreach(_comp IN LISTS YAC_COUPLING_LAYER_COMPONENTS)
+  foreach(_dir IN LISTS YAC_COUPLING_LAYER_COMPONENT_DIRS)
+    string(TOUPPER "${_comp}_${_dir}" _suffix)
+    file(COPY ${YAC_DATA_COUPLING_LAYER_${_suffix}_FILES}
+         DESTINATION
+           "${CMAKE_BINARY_DIR}/share/yac/examples/coupling_layer/${_comp}/${_dir}")
+  endforeach()
+endforeach()
+file(COPY ${YAC_DATA_COUPLING_LAYER_RADIATION_FILES}
+     DESTINATION "${CMAKE_BINARY_DIR}/share/yac/examples/coupling_layer/radiation")
+file(COPY ${YAC_DATA_COUPLING_LAYER_OUTPUT_FILES}
+     DESTINATION "${CMAKE_BINARY_DIR}/share/yac/examples/coupling_layer/output")
 file(COPY ${YAC_DATA_TOY_ML_COUPLING_FILES}
      DESTINATION "${CMAKE_BINARY_DIR}/share/yac/examples/toy_ml_coupling")
 file(COPY ${YAC_DATA_INTERFACE_FILES}

@@ -1,0 +1,30 @@
+#!@SHELL@
+
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
+
+@ENABLE_MCI_FALSE@exit 77
+@ENABLE_UTILS_FALSE@exit 77
+@HAVE_NETCDF_FALSE@exit 77
+@TEST_MPI_FALSE@exit 77
+@ENABLE_FORTRAN_BINDINGS_FALSE@exit 77
+
+set -e
+
+# The same executables as coupling_layer.sh, each run with no coupling
+# partner at all, to show that a model is the same either way and that
+# running one standalone is a matter of its command line, not of its build.
+
+ATM_GRID_FILE=@top_srcdir@/grids/icon_grid_R02B01.nc
+OCN_GRID_FILE=@top_srcdir@/grids/icon_grid_R03B01.nc
+
+# No partner is enabled, so the coupling layer is never entered: no coupling
+# library, no handshake, no definitions, no configuration file.
+@MPI_LAUNCH@ \
+  -n 2 ./atmosphere/cpl_atmosphere.x -g "$ATM_GRID_FILE"
+
+# The ocean, standalone. Same code path as a build with no coupling library:
+# ocn_coupling_is_coupled_run answers false and nothing below it is reached.
+@MPI_LAUNCH@ \
+  -n 2 ./ocean/cpl_ocean.x -g "$OCN_GRID_FILE"

@@ -244,6 +244,7 @@ Python module \ref yac.
         <li> \ref yac.YAC.def_datetime
   <tr>
     <td style="vertical-align:top;width:33%">
+      \anchor routine_ref_predef_comp
       <ul style="margin:0px">
         <li> \ref yac_cpredef_comp
         <li> \ref yac_cpredef_comp_instance
