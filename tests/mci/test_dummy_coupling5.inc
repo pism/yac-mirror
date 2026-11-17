@@ -341,6 +341,7 @@
         ! test handling of uncoupled source fields
         IF (is_source_timestep) THEN
           CALL yac_fget_action(dummy_field_ids(2), dummy_send_action)
+          CALL check_field_action_predicates(dummy_field_ids(2), YAC_ACTION_NONE)
           CALL test(dummy_send_action == YAC_ACTION_NONE)
           IF (is_odd_timestep) THEN
             CALL yac_fput(                                        &
@@ -356,6 +357,7 @@
         ! test handling of uncoupled target fields
         IF (is_target_timestep) THEN
           CALL yac_fget_action(dummy_field_ids(1), dummy_recv_action)
+          CALL check_field_action_predicates(dummy_field_ids(1), YAC_ACTION_NONE)
           CALL test(dummy_recv_action == YAC_ACTION_NONE)
           IF (is_odd_timestep) THEN
             CALL yac_fget(                                     &
@@ -373,6 +375,8 @@
           ierror = 0
           IF (is_source_timestep .AND. .NOT. is_target_timestep) THEN
             CALL yac_fget_action(field_ids(2,i), send_action)
+            CALL check_field_action_predicates( &
+              field_ids(2,i), ref_send_info(put_idx,i)%info)
             IF (ref_send_info(put_idx,i)%use_update) THEN
               CALL yac_fupdate(field_ids(2,i))
               send_info = ref_send_info(put_idx,i)%info
@@ -382,6 +386,8 @@
             END IF
           ELSE IF (.NOT. is_source_timestep .AND. is_target_timestep) THEN
             CALL yac_fget_action(field_ids(1,i), recv_action)
+            CALL check_field_action_predicates( &
+              field_ids(1,i), ref_recv_info(get_idx)%info)
             IF (ref_recv_info(get_idx)%use_update) THEN
               CALL yac_fupdate(field_ids(1,i))
               recv_info = ref_recv_info(get_idx)%info
@@ -391,7 +397,11 @@
             END IF
           ELSE IF (is_source_timestep .AND. is_target_timestep) THEN
             CALL yac_fget_action(field_ids(2,i), send_action)
+            CALL check_field_action_predicates( &
+              field_ids(2,i), ref_send_info(put_idx,i)%info)
             CALL yac_fget_action(field_ids(1,i), recv_action)
+            CALL check_field_action_predicates( &
+              field_ids(1,i), ref_recv_info(get_idx)%info)
             CALL yac_fexchange(                               &
               field_ids(2,i), field_ids(1,i), 1, collection_size, &
               send_field, recv_field, send_info, recv_info, ierror)
@@ -444,3 +454,18 @@ CONTAINS
     CALL mpi_abort ( MPI_COMM_WORLD, 999, ierror )
 
   END SUBROUTINE utest_error_exit
+
+  !> Checks that the field predicates for field_id agree with the value
+  !! predicates of the action expected for the next exchange of the field.
+  SUBROUTINE check_field_action_predicates(field_id, ref_action)
+
+    USE yac
+    USE utest
+
+    INTEGER, INTENT(IN) :: field_id, ref_action
+
+    CALL test(yac_fis_field_action_update_only(field_id) .EQV. yac_fis_action_update_only(ref_action))
+    CALL test(yac_fis_field_action_for_restart(field_id) .EQV. yac_fis_action_for_restart(ref_action))
+    CALL test(yac_fis_field_action_out_of_bound(field_id) .EQV. yac_fis_action_out_of_bound(ref_action))
+
+  END SUBROUTINE check_field_action_predicates

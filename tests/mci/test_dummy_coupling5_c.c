@@ -21,6 +21,21 @@
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
+// checks that the field predicates for field_id agree with the value
+// predicates of the action expected for the next exchange of the field
+static void check_field_action_predicates(int field_id, int ref_action) {
+
+  if (!yac_cis_field_action_update_only(field_id) !=
+      !yac_cis_action_update_only(ref_action))
+    PUT_ERR("ERROR in yac_cis_field_action_update_only");
+  if (!yac_cis_field_action_for_restart(field_id) !=
+      !yac_cis_action_for_restart(ref_action))
+    PUT_ERR("ERROR in yac_cis_field_action_for_restart");
+  if (!yac_cis_field_action_out_of_bound(field_id) !=
+      !yac_cis_action_out_of_bound(ref_action))
+    PUT_ERR("ERROR in yac_cis_field_action_out_of_bound");
+}
+
 int main(int argc, char** argv) {
 
   MPI_Init(NULL, NULL);
@@ -274,6 +289,7 @@ int main(int argc, char** argv) {
         // test handling of uncoupled source fields
         if (is_source_timestep) {
           yac_cget_action(dummy_field_ids[1], &send_action);
+          check_field_action_predicates(dummy_field_ids[1], YAC_ACTION_NONE);
           if (send_action != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_send_action");
           if (is_even_timestep) {
             yac_cput(
@@ -289,6 +305,7 @@ int main(int argc, char** argv) {
         // test handling of uncoupled target fields
         if (is_target_timestep) {
           yac_cget_action(dummy_field_ids[0], &recv_action);
+          check_field_action_predicates(dummy_field_ids[0], YAC_ACTION_NONE);
           if (recv_action != YAC_ACTION_NONE) PUT_ERR("ERROR in dummy_recv_action");
           if (is_even_timestep) {
             yac_cget(
@@ -306,6 +323,8 @@ int main(int argc, char** argv) {
           int ierr = 0;
           if (is_source_timestep && !is_target_timestep) {
             yac_cget_action(field_ids[i][1], &send_action);
+            check_field_action_predicates(
+              field_ids[i][1], ref_send_info[i][put_idx].info);
             if (ref_send_info[i][put_idx].use_update) {
               yac_cupdate(field_ids[i][1]);
               send_info = ref_send_info[i][put_idx].info;
@@ -316,6 +335,8 @@ int main(int argc, char** argv) {
             }
           } else if (!is_source_timestep && is_target_timestep) {
             yac_cget_action(field_ids[i][0], &recv_action);
+            check_field_action_predicates(
+              field_ids[i][0], ref_recv_info[get_idx].info);
             if (ref_recv_info[get_idx].use_update) {
               yac_cupdate(field_ids[i][0]);
               recv_info = ref_recv_info[get_idx].info;
@@ -326,7 +347,11 @@ int main(int argc, char** argv) {
             }
           } else if (is_source_timestep && is_target_timestep) {
             yac_cget_action(field_ids[i][1], &send_action);
+            check_field_action_predicates(
+              field_ids[i][1], ref_send_info[i][put_idx].info);
             yac_cget_action(field_ids[i][0], &recv_action);
+            check_field_action_predicates(
+              field_ids[i][0], ref_recv_info[get_idx].info);
             yac_cexchange(
               field_ids[i][1], field_ids[i][0], collection_size,
               send_field_collection_data, recv_field_collection_data,
