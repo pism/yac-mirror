@@ -2153,6 +2153,24 @@ def mpi_handshake_group_name():
     return bytes(c.yac_cget_mpi_handshake_group_name()).decode('UTF-8')
 
 
+def abort_message(msg, source=None, line=None):
+    """
+    @see yac_abort_message
+
+    Does not return. `source` and `line` default to the file and line of the
+    caller.
+    """
+    if source is None or line is None:
+        # A function compiled by Cython has no frame of its own: the
+        # innermost frame is the one of the caller.
+        caller = traceback.extract_stack(limit=1)[-1]
+        if source is None:
+            source = caller.filename
+        if line is None:
+            line = caller.lineno
+    c.yac_abort_message(msg.encode(), source.encode(), line)
+
+
 if c.Py_AtExit(c.yac_cfinalize) < 0:
     print(
         b"WARNING: %s\n",

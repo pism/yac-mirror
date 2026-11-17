@@ -6,6 +6,7 @@ endif
 TEST_EXTENSIONS = .sh
 
 TESTS = \
+    test_abort_message.sh \
     test_coroutines.sh \
     test_interface.sh \
     test_multithreading_python.sh \
@@ -34,6 +35,7 @@ if !ENABLE_CONCURRENT_MPI_TESTS
 #      files required by the others (see above).
 #   3. Run $(top_srcdir)/config/mpi_test_deps.sh to generate the following
 #      dependencies:
+test_abort_message.log: test_record_replay.log
 test_record_replay.log: test_raw_exchange.log
 test_raw_exchange.log: test_noise2plot_parallel.log
 test_noise2plot_parallel.log: test_noise2plot.log
@@ -54,6 +56,7 @@ endif !ENABLE_CONCURRENT_MPI_TESTS
 endif TEST_MPI
 
 EXTRA_DIST = \
+    test_abort_message.py \
     test_coroutines.py \
     test_interface.py \
     test_raw_exchange.py \

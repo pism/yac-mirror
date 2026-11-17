@@ -1097,6 +1097,7 @@ AS_VAR_IF([enable_deprecated], [yes],
 
 AS_VAR_IF([enable_python_bindings], [yes],
   [AC_CONFIG_FILES([
+     tests/python/test_abort_message.sh
      tests/python/test_coroutines.sh
      tests/python/test_interface.sh
      tests/python/test_interp_method_config.sh

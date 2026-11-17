@@ -1026,6 +1026,9 @@ Python module \ref yac.
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">
         <li> \ref yac_abort_message
+    <td style="vertical-align:top;width:33%">
+      <ul style="margin:0px">
+        <li> \ref yac::abort_message
   <tr>
     <td style="vertical-align:top;width:33%">
       <ul style="margin:0px">

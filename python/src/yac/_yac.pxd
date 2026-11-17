@@ -492,6 +492,7 @@ cdef extern from "yac.h":
                                   const char *source, int line) except *
   void yac_set_abort_handler(yac_abort_func custom_abort)
   yac_abort_func yac_get_abort_handler()
+  void yac_abort_message(const char *msg, const char *source, int line)
   void yac_cread_config_yaml_instance( int yac_instance_id,
                                        const char * yaml_file)
   void yac_cget_action( int field_id, int* action)

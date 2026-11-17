@@ -19,6 +19,10 @@ Copy-paste sections below if needed.
 
 \section develop Development
 
+- Adds `yac.abort_message` to the Python bindings, the counterpart of
+  \ref yac_abort_message. It ends the run through the current abort handler.
+  The source file and line default to those of the caller.
+  ([merge request 722](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/722))
 - Drop support for Python 3.10 which has reached its end of life in October
   2026.
   ([merge request 710](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/710))
