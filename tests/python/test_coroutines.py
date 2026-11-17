@@ -69,7 +69,7 @@ async def recv_loop(field, delay=False):
         print(f"recv (field_id={field.field_id}):", buf, info)
         if delay:
             await asyncio.sleep(0.01)
-        if info == yac.Action.GET_FOR_RESTART:
+        if info.for_restart:
             break
 
 
@@ -77,7 +77,7 @@ async def send_loop(field):
     while True:
         info = await field.put_coro(np.random.rand(4))
         print(f"send (field_id={field.field_id}):", info)
-        if info == yac.Action.PUT_FOR_RESTART:
+        if info.for_restart:
             break
 
 

@@ -238,7 +238,7 @@ async def receive_field(field_name, field, log, sinks):
         if data is not None:
             for sink in sinks:
                 sink.write(field_name, datetime, data)
-        if action in (yac.Action.GET_FOR_RESTART, yac.Action.OUT_OF_BOUND):
+        if action.for_restart or action.out_of_bound:
             return step
 
 

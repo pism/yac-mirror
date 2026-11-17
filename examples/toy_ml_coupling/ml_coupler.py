@@ -61,7 +61,7 @@ class MLCoupler:
         self.yac.enddef()
 
     def has_data(self) -> bool:
-        return self.temp_field.action != Action.OUT_OF_BOUND
+        return not self.temp_field.action.out_of_bound
 
     @property
     def heat_flux_is_coupled(self) -> bool:

@@ -40,7 +40,7 @@ if rank < 2:
                              timestep="1", timeunit=yac.TimeUnit.MINUTE)
     yac_instance.enddef()
     t = 0
-    while field.action != yac.Action.OUT_OF_BOUND:
+    while not field.action.out_of_bound:
         field.put(t + np.stack([1*np.ones(points.size),
                                 2*np.ones(points.size),
                                 3*np.ones(points.size)]
@@ -75,7 +75,7 @@ else:
                             collection_selection=[2,1])
     yac_instance.enddef()
     t = 0
-    while field.action != yac.Action.OUT_OF_BOUND:
+    while not field.action.out_of_bound:
         data, info = field.get()
         assert np.allclose(data,
                            60*t + np.stack([3*np.ones(points.size),

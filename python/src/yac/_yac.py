@@ -1480,7 +1480,7 @@ class Field:
         info = cython.declare(cython.int)
         ierror = cython.declare(cython.int)
         action = self.action
-        if action in (Action.NONE, Action.OUT_OF_BOUND):
+        if action.update_only:
             self.update()
             return None, action
         if buf is None:
@@ -1537,7 +1537,7 @@ class Field:
         info = cython.declare(cython.int)
         ierror = cython.declare(cython.int)
         action = self.action
-        if action in (Action.NONE, Action.OUT_OF_BOUND):
+        if action.update_only:
             self.update()
             return None, None, action
         buf = _np.ascontiguousarray(buf.reshape(self.collection_size, -1), dtype=_np.double)
@@ -1651,7 +1651,7 @@ class Field:
         recv_info = cython.declare(cython.int)
         ierror = cython.declare(cython.int)
         recv_action = recv_field.action
-        if recv_action in (Action.NONE, Action.OUT_OF_BOUND):
+        if recv_action.update_only:
             recv_field.update()
             send_action = send_field.put(send_buf, send_frac_mask)
             return None, send_action, recv_action
