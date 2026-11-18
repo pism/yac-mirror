@@ -1019,6 +1019,50 @@ char * yac_string_unpack(
   return string;
 }
 
+int yac_mpi_pack_size(int incount, MPI_Datatype datatype, MPI_Comm comm) {
+
+  int pack_size;
+  yac_mpi_call(MPI_Pack_size(incount, datatype, comm, &pack_size), comm);
+  return pack_size;
+}
+
+struct yac_mpi_buffer yac_mpi_buffer_init(void * buffer, size_t buffer_size) {
+
+  return (struct yac_mpi_buffer){
+    .unit = buffer,
+    .remaining = buffer_size,
+    .unit_size = (int)MIN(buffer_size, INT_MAX),
+    .position = 0};
+}
+
+void yac_mpi_buffer_pack(
+  struct yac_mpi_buffer * buf, void const * inbuf, int incount,
+  MPI_Datatype datatype, MPI_Comm comm) {
+
+  yac_mpi_call(
+    MPI_Pack(
+      inbuf, incount, datatype, buf->unit, buf->unit_size, &(buf->position),
+      comm), comm);
+}
+
+void yac_mpi_buffer_unpack(
+  struct yac_mpi_buffer * buf, void * outbuf, int outcount,
+  MPI_Datatype datatype, MPI_Comm comm) {
+
+  yac_mpi_call(
+    MPI_Unpack(
+      buf->unit, buf->unit_size, &(buf->position), outbuf, outcount, datatype,
+      comm), comm);
+}
+
+void yac_mpi_buffer_next_unit(struct yac_mpi_buffer * buf) {
+
+  buf->unit += (size_t)(buf->position);
+  buf->remaining -= (size_t)(buf->position);
+  buf->unit_size = (int)MIN(buf->remaining, INT_MAX);
+  buf->position = 0;
+}
+
 /*
  * Local Variables:
  * c-basic-offset: 2

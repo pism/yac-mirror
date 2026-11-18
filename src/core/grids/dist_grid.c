@@ -2555,72 +2555,41 @@ static void lookup_single_remote_point_reorder_locally(
 static int get_pack_size_field_data(
   struct yac_field_data * field_data, MPI_Comm comm) {
 
-  int pack_size_field_coord, pack_size_field_mask;
-
-  yac_mpi_call(
-    MPI_Pack_size(3, MPI_DOUBLE, comm, &pack_size_field_coord), comm);
-  pack_size_field_coord *=
-    (int)yac_field_data_get_coordinates_count(field_data);
-
-  yac_mpi_call(
-    MPI_Pack_size(1, MPI_INT, comm, &pack_size_field_mask), comm);
-  pack_size_field_mask *=
-    (int)yac_field_data_get_masks_count(field_data);
-
-  return pack_size_field_coord + pack_size_field_mask;
+  return
+    (int)yac_field_data_get_coordinates_count(field_data) *
+      yac_mpi_pack_size(3, MPI_DOUBLE, comm) +
+    (int)yac_field_data_get_masks_count(field_data) *
+      yac_mpi_pack_size(1, MPI_INT, comm);
 }
 
 static int get_pack_size_base_cell(
   struct yac_field_data * cell_field_data,
   MPI_Datatype bnd_circle_dt, MPI_Comm comm) {
 
-  int pack_size_id,
-      pack_size_num_vertices,
-      pack_size_bnd_circle;
-
-  // id
-  yac_mpi_call(MPI_Pack_size(1, yac_int_dt, comm, &pack_size_id), comm);
-  // num_vertices
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &pack_size_num_vertices), comm);
-  // bounding circle
-  yac_mpi_call(
-    MPI_Pack_size(1, bnd_circle_dt, comm, &pack_size_bnd_circle), comm);
-
-  return pack_size_id + pack_size_num_vertices + pack_size_bnd_circle +
-         get_pack_size_field_data(cell_field_data, comm);
+  return
+    yac_mpi_pack_size(1, yac_int_dt, comm) +    // id
+    yac_mpi_pack_size(1, MPI_INT, comm) +       // num_vertices
+    yac_mpi_pack_size(1, bnd_circle_dt, comm) + // bounding circle
+    get_pack_size_field_data(cell_field_data, comm);
 }
 
 static int get_pack_size_base_vertex(
   struct yac_field_data * vertex_field_data, MPI_Comm comm) {
 
-  int pack_size_id,
-      pack_size_vertex_coords;
-  // id
-  yac_mpi_call(MPI_Pack_size(1, yac_int_dt, comm, &pack_size_id), comm);
-  // vertex coordinates
-  yac_mpi_call(
-    MPI_Pack_size(3, MPI_DOUBLE, comm, &pack_size_vertex_coords), comm);
-
-  return pack_size_id + pack_size_vertex_coords +
-         get_pack_size_field_data(vertex_field_data, comm);
+  return
+    yac_mpi_pack_size(1, yac_int_dt, comm) + // id
+    yac_mpi_pack_size(3, MPI_DOUBLE, comm) + // vertex coordinates
+    get_pack_size_field_data(vertex_field_data, comm);
 }
 
 static int get_pack_size_base_edge(
   struct yac_field_data * edge_field_data, MPI_Comm comm) {
 
-  int pack_size_id,
-      pack_size_edge_to_vertex,
-      pack_size_edge_type;
-  // id
-  yac_mpi_call(MPI_Pack_size(1, yac_int_dt, comm, &pack_size_id), comm);
-  // edge type
-  yac_mpi_call(MPI_Pack_size(1, MPI_INT, comm, &pack_size_edge_type), comm);
-  // edge vertex ids
-  yac_mpi_call(
-    MPI_Pack_size(2, yac_int_dt, comm, &pack_size_edge_to_vertex), comm);
-
-  return pack_size_id + pack_size_edge_type + pack_size_edge_to_vertex +
-         get_pack_size_field_data(edge_field_data, comm);
+  return
+    yac_mpi_pack_size(1, yac_int_dt, comm) + // id
+    yac_mpi_pack_size(1, MPI_INT, comm) +    // edge type
+    yac_mpi_pack_size(2, yac_int_dt, comm) + // edge vertex ids
+    get_pack_size_field_data(edge_field_data, comm);
 }
 
 static void get_pack_sizes_cell(
@@ -2743,7 +2712,7 @@ static void get_pack_sizes(
 }
 
 static void pack_field_data(
-  size_t idx, void * buffer, int buffer_size, int * position,
+  size_t idx, struct yac_mpi_buffer * buf,
   struct yac_field_data * field_data, MPI_Comm comm) {
 
   size_t coordinates_count =
@@ -2752,135 +2721,120 @@ static void pack_field_data(
     yac_field_data_get_masks_count(field_data);
 
   // coordinates
-  for (size_t i = 0; i < coordinates_count; ++i)
-    yac_mpi_call(
-      MPI_Pack(
-        yac_field_data_get_coordinates_data(field_data, i)[idx],
-        3, MPI_DOUBLE, buffer, buffer_size, position, comm), comm);
+  for (size_t i = 0; i < coordinates_count; ++i) {
+    yac_mpi_buffer_pack(
+      buf, yac_field_data_get_coordinates_data(field_data, i)[idx],
+      3, MPI_DOUBLE, comm);
+  }
 
   // masks
-  for (size_t i = 0; i < masks_count; ++i)
-    yac_mpi_call(
-      MPI_Pack(
-        yac_field_data_get_mask_data(field_data, i) + idx, 1, MPI_INT, buffer,
-        buffer_size, position, comm), comm);
+  for (size_t i = 0; i < masks_count; ++i) {
+    yac_mpi_buffer_pack(
+      buf, yac_field_data_get_mask_data(field_data, i) + idx, 1, MPI_INT,
+      comm);
+  }
 }
 
 static void pack_grid_data_vertex(
-  struct yac_dist_grid * dist_grid, size_t idx, void * buffer, int buffer_size,
-  int * position, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
-  MPI_Comm comm) {
+  struct yac_dist_grid * dist_grid, size_t idx, struct yac_mpi_buffer * buf,
+  MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   UNUSED(bnd_circle_dt);
 
   // id
-  yac_mpi_call(
-    MPI_Pack(dist_grid->ids[YAC_LOC_CORNER] + idx, 1, yac_int_dt, buffer, buffer_size,
-             position, comm), comm);
+  yac_mpi_buffer_pack(
+    buf, dist_grid->ids[YAC_LOC_CORNER] + idx, 1, yac_int_dt, comm);
   // vertex coordinates
-  yac_mpi_call(
-    MPI_Pack(&(dist_grid->vertex_coordinates[idx][0]), 3, MPI_DOUBLE, buffer,
-             buffer_size, position, comm), comm);
+  yac_mpi_buffer_pack(
+    buf, &(dist_grid->vertex_coordinates[idx][0]), 3, MPI_DOUBLE, comm);
   // vertex owner
   yac_remote_point_infos_pack(
-    dist_grid->owners[YAC_LOC_CORNER] + idx, buffer, buffer_size, position,
-    point_info_dt, comm);
+    dist_grid->owners[YAC_LOC_CORNER] + idx,
+    buf->unit, buf->unit_size, &(buf->position), point_info_dt, comm);
   // pack field data
   pack_field_data(
-    idx, buffer, buffer_size, position,
-    yac_field_data_set_get_field_data(dist_grid->field_data, YAC_LOC_CORNER), comm);
+    idx, buf,
+    yac_field_data_set_get_field_data(dist_grid->field_data, YAC_LOC_CORNER),
+    comm);
 }
 
 static void pack_grid_data_edge_(
-  struct yac_dist_grid * dist_grid, size_t idx, void * buffer, int buffer_size,
-  int * position, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
-  MPI_Comm comm) {
+  struct yac_dist_grid * dist_grid, size_t idx, struct yac_mpi_buffer * buf,
+  MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   UNUSED(bnd_circle_dt);
 
   int edge_type = (int)(dist_grid->edge_type[idx]);
 
   // id
-  yac_mpi_call(
-    MPI_Pack(
-      dist_grid->ids[YAC_LOC_EDGE] + idx, 1, yac_int_dt, buffer, buffer_size, position,
-      comm), comm);
+  yac_mpi_buffer_pack(
+    buf, dist_grid->ids[YAC_LOC_EDGE] + idx, 1, yac_int_dt, comm);
   // edge type
-  yac_mpi_call(
-    MPI_Pack(
-      &edge_type, 1, MPI_INT, buffer, buffer_size, position, comm), comm);
+  yac_mpi_buffer_pack(buf, &edge_type, 1, MPI_INT, comm);
   // edge to vertex
   yac_int edge_to_vertex[2] = {
     dist_grid->ids[YAC_LOC_CORNER][dist_grid->edge_to_vertex[idx][0]],
     dist_grid->ids[YAC_LOC_CORNER][dist_grid->edge_to_vertex[idx][1]]};
-  yac_mpi_call(
-    MPI_Pack(
-      edge_to_vertex, 2, yac_int_dt, buffer, buffer_size, position, comm),
-    comm);
+  yac_mpi_buffer_pack(buf, edge_to_vertex, 2, yac_int_dt, comm);
   // edge owner
   yac_remote_point_infos_pack(
-    dist_grid->owners[YAC_LOC_EDGE] + idx, buffer, buffer_size, position,
-    point_info_dt, comm);
+    dist_grid->owners[YAC_LOC_EDGE] + idx,
+    buf->unit, buf->unit_size, &(buf->position), point_info_dt, comm);
   // pack field data
   pack_field_data(
-    idx, buffer, buffer_size, position,
-    yac_field_data_set_get_field_data(dist_grid->field_data, YAC_LOC_EDGE), comm);
+    idx, buf,
+    yac_field_data_set_get_field_data(dist_grid->field_data, YAC_LOC_EDGE),
+    comm);
 }
 
 static void pack_grid_data_edge(
-  struct yac_dist_grid * dist_grid, size_t idx, void * buffer, int buffer_size,
-  int * position, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
-  MPI_Comm comm) {
+  struct yac_dist_grid * dist_grid, size_t idx, struct yac_mpi_buffer * buf,
+  MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   pack_grid_data_edge_(
-    dist_grid, idx, buffer, buffer_size, position,
-    bnd_circle_dt, point_info_dt, comm);
+    dist_grid, idx, buf, bnd_circle_dt, point_info_dt, comm);
 
   // pack edge vertices
-  for (int i = 0; i < 2; ++i)
+  for (int i = 0; i < 2; ++i) {
     pack_grid_data_vertex(
-      dist_grid, dist_grid->edge_to_vertex[idx][i],
-      buffer, buffer_size, position, bnd_circle_dt, point_info_dt, comm);
+      dist_grid, dist_grid->edge_to_vertex[idx][i], buf,
+      bnd_circle_dt, point_info_dt, comm);
+  }
 }
 
 static void pack_grid_data_cell(
-  struct yac_dist_grid * dist_grid, size_t idx, void * buffer, int buffer_size,
-  int * position, MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt,
-  MPI_Comm comm) {
+  struct yac_dist_grid * dist_grid, size_t idx, struct yac_mpi_buffer * buf,
+  MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   int num_vertices = dist_grid->num_vertices_per_cell[idx];
 
   // id
-  yac_mpi_call(
-    MPI_Pack(
-      dist_grid->ids[YAC_LOC_CELL] + idx, 1, yac_int_dt, buffer, buffer_size, position,
-      comm), comm);
+  yac_mpi_buffer_pack(
+    buf, dist_grid->ids[YAC_LOC_CELL] + idx, 1, yac_int_dt, comm);
   // pack field data
   pack_field_data(
-    idx, buffer, buffer_size, position,
-    yac_field_data_set_get_field_data(dist_grid->field_data, YAC_LOC_CELL), comm);
+    idx, buf,
+    yac_field_data_set_get_field_data(dist_grid->field_data, YAC_LOC_CELL),
+    comm);
   // num_vertices
-  yac_mpi_call(
-    MPI_Pack(&num_vertices, 1, MPI_INT, buffer,
-             buffer_size, position, comm), comm);
+  yac_mpi_buffer_pack(buf, &num_vertices, 1, MPI_INT, comm);
   // bounding_circle
-  yac_mpi_call(
-    MPI_Pack(dist_grid->cell_bnd_circles + idx, 1, bnd_circle_dt, buffer,
-             buffer_size, position, comm), comm);
+  yac_mpi_buffer_pack(
+    buf, dist_grid->cell_bnd_circles + idx, 1, bnd_circle_dt, comm);
   // cell owner
   yac_remote_point_infos_pack(
-    dist_grid->owners[YAC_LOC_CELL] + idx, buffer, buffer_size, position,
-    point_info_dt, comm);
+    dist_grid->owners[YAC_LOC_CELL] + idx,
+    buf->unit, buf->unit_size, &(buf->position), point_info_dt, comm);
 
   for (int i = 0; i < num_vertices; ++i) {
     pack_grid_data_vertex(
       dist_grid,
       dist_grid->cell_to_vertex[dist_grid->cell_to_vertex_offsets[idx] + i],
-      buffer, buffer_size, position, bnd_circle_dt, point_info_dt, comm);
+      buf, bnd_circle_dt, point_info_dt, comm);
     pack_grid_data_edge_(
       dist_grid,
       dist_grid->cell_to_edge[dist_grid->cell_to_edge_offsets[idx] + i],
-      buffer, buffer_size, position, bnd_circle_dt, point_info_dt, comm);
+      buf, bnd_circle_dt, point_info_dt, comm);
   }
 }
 
@@ -2900,88 +2854,73 @@ static void pack_grid_data(
   CHECK_LOCATION()
 
   void (*func_pack[3])(
-    struct yac_dist_grid * dist_grid, size_t idx, void * buffer,
-    int buffer_size, int * position, MPI_Datatype bnd_circle_dt,
-    MPI_Datatype point_info_dt, MPI_Comm comm) =
+    struct yac_dist_grid * dist_grid, size_t idx, struct yac_mpi_buffer * buf,
+    MPI_Datatype bnd_circle_dt, MPI_Datatype point_info_dt, MPI_Comm comm) =
     {pack_grid_data_cell, pack_grid_data_vertex, pack_grid_data_edge};
 
-  for (size_t i = 0, offset = 0; i < count; ++i) {
-    int position = 0;
+  struct yac_mpi_buffer buf = yac_mpi_buffer_init(pack_data_, pack_size);
+  for (size_t i = 0; i < count; ++i) {
     func_pack[location](
-      dist_grid, pos[i], (char*)pack_data_ + offset, pack_sizes[i],
-      &position, bnd_circle_dt, point_info_dt, comm);
-    pack_sizes[i] = position;
-    offset += (size_t)position;
+      dist_grid, pos[i], &buf, bnd_circle_dt, point_info_dt, comm);
+    pack_sizes[i] = buf.position;
+    yac_mpi_buffer_next_unit(&buf);
   }
 
   *pack_data = pack_data_;
 }
 
 static void unpack_field_data(
-  void * buffer, int buffer_size, int * position, size_t idx,
+  struct yac_mpi_buffer * buf, size_t idx,
   struct temp_field_data temp_field_data, MPI_Comm comm) {
 
-  for (size_t i = 0; i < temp_field_data.coordinates_count; ++i)
-    yac_mpi_call(
-      MPI_Unpack(
-        buffer, buffer_size, position, temp_field_data.coordinates[i][idx],
-        3, MPI_DOUBLE, comm), comm);
+  for (size_t i = 0; i < temp_field_data.coordinates_count; ++i) {
+    yac_mpi_buffer_unpack(
+      buf, temp_field_data.coordinates[i][idx], 3, MPI_DOUBLE, comm);
+  }
 
-  for (size_t i = 0; i < temp_field_data.masks_count; ++i)
-    yac_mpi_call(
-      MPI_Unpack(buffer, buffer_size, position,
-                 temp_field_data.masks[i] + idx, 1, MPI_INT, comm), comm);
+  for (size_t i = 0; i < temp_field_data.masks_count; ++i) {
+    yac_mpi_buffer_unpack(
+      buf, temp_field_data.masks[i] + idx, 1, MPI_INT, comm);
+  }
 }
 
 static void unpack_grid_data_vertex(
-  struct global_vertex_reorder * vertex, size_t idx, void * buffer,
-  int buffer_size, int * position,
-  struct temp_field_data temp_vertex_field_data,
+  struct global_vertex_reorder * vertex, size_t idx,
+  struct yac_mpi_buffer * buf, struct temp_field_data temp_vertex_field_data,
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   // id
-  yac_mpi_call(
-    MPI_Unpack(buffer, buffer_size, position, &(vertex[idx].global_id), 1,
-               yac_int_dt, comm), comm);
+  yac_mpi_buffer_unpack(buf, &(vertex[idx].global_id), 1, yac_int_dt, comm);
   // vertex coordinates
-  yac_mpi_call(
-    MPI_Unpack(buffer, buffer_size, position, &(vertex[idx].coord[0]), 3,
-               MPI_DOUBLE, comm), comm);
+  yac_mpi_buffer_unpack(buf, &(vertex[idx].coord[0]), 3, MPI_DOUBLE, comm);
   // vertex owners
   yac_remote_point_infos_unpack(
-    buffer, buffer_size, position, &(vertex[idx].owners), point_info_dt, comm);
+    buf->unit, buf->unit_size, &(buf->position), &(vertex[idx].owners),
+    point_info_dt, comm);
   // unpack field data
-  unpack_field_data(
-    buffer, buffer_size, position, idx, temp_vertex_field_data, comm);
+  unpack_field_data(buf, idx, temp_vertex_field_data, comm);
 }
 
 static void unpack_grid_data_edge(
-  struct global_edge_reorder * edge, size_t idx, void * buffer,
-  int buffer_size, int * position,
-  struct temp_field_data temp_edge_field_data,
+  struct global_edge_reorder * edge, size_t idx,
+  struct yac_mpi_buffer * buf, struct temp_field_data temp_edge_field_data,
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
   int edge_type;
 
   // id
-  yac_mpi_call(
-    MPI_Unpack(buffer, buffer_size, position, &(edge[idx].global_id), 1,
-               yac_int_dt, comm), comm);
+  yac_mpi_buffer_unpack(buf, &(edge[idx].global_id), 1, yac_int_dt, comm);
   // edge type
-  yac_mpi_call(
-    MPI_Unpack(buffer, buffer_size, position, &edge_type, 1,
-               MPI_INT, comm), comm);
+  yac_mpi_buffer_unpack(buf, &edge_type, 1, MPI_INT, comm);
   edge[idx].edge_type = (enum yac_edge_type)edge_type;
   // edge to vertex
-  yac_mpi_call(
-    MPI_Unpack(buffer, buffer_size, position, edge[idx].edge_to_vertex, 2,
-               yac_int_dt, comm), comm);
+  yac_mpi_buffer_unpack(buf, edge[idx].edge_to_vertex, 2, yac_int_dt, comm);
   // edge owners
-  yac_remote_point_infos_unpack(buffer, buffer_size, position,
-                                &(edge[idx].owners), point_info_dt, comm);
+  yac_remote_point_infos_unpack(
+    buf->unit, buf->unit_size, &(buf->position), &(edge[idx].owners),
+    point_info_dt, comm);
   // unpack field data
-  unpack_field_data(
-    buffer, buffer_size, position, idx, temp_edge_field_data, comm);
+  unpack_field_data(buf, idx, temp_edge_field_data, comm);
 }
 
 static int compare_global_vertex_reorder_global_id(
@@ -3520,31 +3459,22 @@ static void unpack_grid_data_cells(
       yac_field_data_set_get_field_data(
         dist_grid->field_data, YAC_LOC_EDGE), 3 * count);
 
-  for (size_t i = 0, buffer_offset = 0; i < count; ++i) {
+  struct yac_mpi_buffer buf = yac_mpi_buffer_init(buffer, buffer_size);
+  for (size_t i = 0; i < count; ++i) {
 
-    int position = 0;
-    void * curr_buffer = (char*)buffer + buffer_offset;
-    int curr_buffer_size = (int)MIN(buffer_size, INT_MAX);
     int num_vertices;
 
     // cell id
-    yac_mpi_call(
-      MPI_Unpack(curr_buffer, curr_buffer_size, &position, cell_ids + i, 1,
-                 yac_int_dt, comm), comm);
+    yac_mpi_buffer_unpack(&buf, cell_ids + i, 1, yac_int_dt, comm);
     // unpack field data
-    unpack_field_data(
-      curr_buffer, curr_buffer_size, &position, i, temp_cell_field_data, comm);
+    unpack_field_data(&buf, i, temp_cell_field_data, comm);
     // num vertices
-    yac_mpi_call(
-      MPI_Unpack(curr_buffer, curr_buffer_size, &position, &num_vertices, 1,
-                 MPI_INT, comm), comm);
+    yac_mpi_buffer_unpack(&buf, &num_vertices, 1, MPI_INT, comm);
     // bounding circle
-    yac_mpi_call(
-      MPI_Unpack(curr_buffer, curr_buffer_size, &position,
-                 cell_bnd_circles + i, 1, bnd_circle_dt, comm), comm);
+    yac_mpi_buffer_unpack(&buf, cell_bnd_circles + i, 1, bnd_circle_dt, comm);
     // cell owners
     yac_remote_point_infos_unpack(
-      curr_buffer, curr_buffer_size, &position, cell_owners + i,
+      buf.unit, buf.unit_size, &buf.position, cell_owners + i,
       point_info_dt, comm);
 
     num_vertices_per_cell[i] = num_vertices;
@@ -3560,17 +3490,16 @@ static void unpack_grid_data_cells(
 
     for (int j = 0; j < num_vertices; ++j, ++total_num_vertices) {
       unpack_grid_data_vertex(
-        vertices, total_num_vertices, curr_buffer, curr_buffer_size,
-        &position, temp_vertex_field_data, point_info_dt, comm);
+        vertices, total_num_vertices, &buf, temp_vertex_field_data,
+        point_info_dt, comm);
       unpack_grid_data_edge(
-        edges, total_num_vertices, curr_buffer, curr_buffer_size, &position,
-        temp_edge_field_data, point_info_dt, comm);
+        edges, total_num_vertices, &buf, temp_edge_field_data,
+        point_info_dt, comm);
       vertices[total_num_vertices].reorder_idx = total_num_vertices;
       edges[total_num_vertices].reorder_idx = total_num_vertices;
     }
 
-    buffer_offset += (size_t)position;
-    buffer_size -= (size_t)position;
+    yac_mpi_buffer_next_unit(&buf);
   }
 
   size_t * cell_to_vertex = xmalloc(total_num_vertices * sizeof(*cell_to_vertex));
@@ -3610,19 +3539,14 @@ static void unpack_grid_data_vertices(
       yac_field_data_set_get_field_data(dist_grid->field_data, YAC_LOC_CORNER),
       count);
 
-  for (size_t i = 0, buffer_offset = 0; i < count; ++i) {
-
-    int position = 0;
-    void * curr_buffer = (char*)buffer + buffer_offset;
-    int curr_buffer_size = (int)MIN(buffer_size, INT_MAX);
+  struct yac_mpi_buffer buf = yac_mpi_buffer_init(buffer, buffer_size);
+  for (size_t i = 0; i < count; ++i) {
 
     unpack_grid_data_vertex(
-      vertices, i, curr_buffer, curr_buffer_size, &position,
-      temp_vertex_field_data, point_info_dt, comm);
+      vertices, i, &buf, temp_vertex_field_data, point_info_dt, comm);
     vertices[i].reorder_idx = i;
 
-    buffer_offset += (size_t)position;
-    buffer_size -= (size_t)position;
+    yac_mpi_buffer_next_unit(&buf);
   }
 
   yac_dist_grid_add_vertices(
@@ -3650,24 +3574,20 @@ static void unpack_grid_data_edges(
       yac_field_data_set_get_field_data(dist_grid->field_data, YAC_LOC_CORNER),
       2 * count);
 
-  for (size_t i = 0, buffer_offset = 0; i < count; ++i) {
-
-    int position = 0;
-    void * curr_buffer = (char*)buffer + buffer_offset;
-    int curr_buffer_size = (int)MIN(buffer_size, INT_MAX);
+  struct yac_mpi_buffer buf = yac_mpi_buffer_init(buffer, buffer_size);
+  for (size_t i = 0; i < count; ++i) {
 
     unpack_grid_data_edge(
-      edges, i, curr_buffer, curr_buffer_size, &position,
-      temp_edge_field_data, point_info_dt, comm);
+      edges, i, &buf, temp_edge_field_data, point_info_dt, comm);
     edges[i].reorder_idx = i;
 
-    for (size_t j = 0; j < 2; ++j)
+    for (size_t j = 0; j < 2; ++j) {
       unpack_grid_data_vertex(
-        vertices, 2 * i + j, curr_buffer, curr_buffer_size, &position,
-        temp_vertex_field_data, point_info_dt, comm);
+        vertices, 2 * i + j, &buf, temp_vertex_field_data, point_info_dt,
+        comm);
+    }
 
-    buffer_offset += (size_t)position;
-    buffer_size -= (size_t)position;
+    yac_mpi_buffer_next_unit(&buf);
   }
 
   yac_dist_grid_add_vertices(
@@ -5494,16 +5414,6 @@ compute_bucket(yac_int value, int comm_size) {
   return (int)(value / 128) % comm_size;
 }
 
-static int get_global_id_pack_size(MPI_Comm comm) {
-
-  int global_id_pack_size;
-
-  yac_mpi_call(
-    MPI_Pack_size(1, yac_int_dt, comm, &global_id_pack_size), comm);
-
-  return global_id_pack_size;
-}
-
 static void pack_global_id(
   yac_int global_id, void * buffer, int buffer_size, int * position,
   MPI_Comm comm) {
@@ -5520,17 +5430,6 @@ static void unpack_global_id(
   yac_mpi_call(
     MPI_Unpack(buffer, buffer_size, position, global_id, 1,
                yac_int_dt, comm), comm);
-}
-
-static int get_single_remote_point_pack_size(
-  MPI_Datatype single_remote_point_dt, MPI_Comm comm) {
-
-  int pack_size;
-
-  yac_mpi_call(
-    MPI_Pack_size(1, single_remote_point_dt, comm, &pack_size), comm);
-
-  return pack_size;
 }
 
 static void yac_single_remote_point_pack(
@@ -5622,9 +5521,9 @@ static void yac_dist_grid_global_to_local_(
 
   MPI_Datatype single_remote_point_dt =
     yac_get_single_remote_point_mpi_datatype(comm);
-  int global_id_pack_size = get_global_id_pack_size(comm);
+  int global_id_pack_size = yac_mpi_pack_size(1, yac_int_dt, comm);
   int core_point_pack_size =
-    get_single_remote_point_pack_size(single_remote_point_dt, comm);
+    yac_mpi_pack_size(1, single_remote_point_dt, comm);
 
   for (int i = 0; i < comm_size; ++i) {
     total_sendcounts[i] = sendcounts[2*i+0] * (size_t)global_id_pack_size +

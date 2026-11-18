@@ -274,6 +274,73 @@ void yac_string_pack(
 char * yac_string_unpack(
   void const * buffer, int buffer_size, int * position, MPI_Comm comm);
 
+/**
+ * @brief MPI_Pack_size
+ *
+ * @param[in] incount  number of elements
+ * @param[in] datatype datatype of the elements
+ * @param[in] comm     communicator
+ * @return upper bound of the pack size in bytes
+ */
+int yac_mpi_pack_size(int incount, MPI_Datatype datatype, MPI_Comm comm);
+
+/**
+ * @brief Buffer holding a sequence of MPI packing units.
+ *
+ * All pack or unpack calls between two calls to yac_mpi_buffer_next_unit
+ * form one related sequence of MPI_Pack or MPI_Unpack calls, operating on
+ * `unit`, `unit_size` and `position`. Functions with the
+ * `(buffer, buffer_size, position)` interface take these three members.
+ * The total size of the buffer may exceed INT_MAX.
+ */
+struct yac_mpi_buffer {
+  unsigned char * unit; //!< start of the current packing unit
+  size_t remaining;     //!< bytes from `unit` to the end of the buffer
+  int unit_size;        //!< `remaining`, limited to INT_MAX
+  int position;         //!< position within the current packing unit
+};
+
+/**
+ * @brief Buffer with its first packing unit at the start of `buffer`.
+ *
+ * @param[in] buffer      packed data
+ * @param[in] buffer_size size of `buffer` in bytes
+ */
+struct yac_mpi_buffer yac_mpi_buffer_init(void * buffer, size_t buffer_size);
+
+/**
+ * @brief MPI_Pack into the current packing unit.
+ *
+ * @param[in,out] buf      buffer
+ * @param[in]     inbuf    data to be packed
+ * @param[in]     incount  number of elements in `inbuf`
+ * @param[in]     datatype datatype of the elements in `inbuf`
+ * @param[in]     comm     communicator
+ */
+void yac_mpi_buffer_pack(
+  struct yac_mpi_buffer * buf, void const * inbuf, int incount,
+  MPI_Datatype datatype, MPI_Comm comm);
+
+/**
+ * @brief MPI_Unpack from the current packing unit.
+ *
+ * @param[in,out] buf      buffer
+ * @param[out]    outbuf   unpacked data
+ * @param[in]     outcount number of elements in `outbuf`
+ * @param[in]     datatype datatype of the elements in `outbuf`
+ * @param[in]     comm     communicator
+ */
+void yac_mpi_buffer_unpack(
+  struct yac_mpi_buffer * buf, void * outbuf, int outcount,
+  MPI_Datatype datatype, MPI_Comm comm);
+
+/**
+ * @brief Ends the current packing unit and starts the next one at its end.
+ *
+ * @param[in,out] buf buffer
+ */
+void yac_mpi_buffer_next_unit(struct yac_mpi_buffer * buf);
+
 #endif // YAC_MPI_INTERNAL_H
 
 /*

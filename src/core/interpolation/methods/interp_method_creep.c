@@ -182,11 +182,9 @@ static void pack_result_stencils(
   for (size_t i = 0; i < result_count; ++i)
     temp_total_pack_size += (size_t)(pack_sizes[i]);
 
-  YAC_ASSERT(
-    temp_total_pack_size <= INT_MAX, "pack size exceeds INT_MAX")
-
   void * pack_data_ = xmalloc(temp_total_pack_size);
-  size_t total_pack_size = 0;
+  struct yac_mpi_buffer buf =
+    yac_mpi_buffer_init(pack_data_, temp_total_pack_size);
 
   for (size_t i = 0; i < result_count; ++i) {
 
@@ -194,16 +192,13 @@ static void pack_result_stencils(
       (*get_stencil)(
         (void*)((unsigned char*)results + pack_order[i] * result_size));
 
-    int position = 0;
-    void * buffer = (void*)((char*)pack_data_ + total_pack_size);
-    int buffer_size = (int)(temp_total_pack_size - total_pack_size);
-
     // stencil
     pack_result_stencil(
-      curr_stencil, buffer, buffer_size, &position, stencil_info_dt, comm);
+      curr_stencil, buf.unit, buf.unit_size, &buf.position, stencil_info_dt,
+      comm);
 
-    pack_sizes[i] = position;
-    total_pack_size += (size_t)position;
+    pack_sizes[i] = buf.position;
+    yac_mpi_buffer_next_unit(&buf);
   }
 
   *pack_data = pack_data_;
@@ -257,18 +252,17 @@ static struct result_stencils * unpack_result_stencils(
   struct result_stencil * result_stencils =
     xmalloc(count * sizeof(*result_stencils));
 
-  for (size_t i = 0, offset = 0; i < count; ++i) {
+  struct yac_mpi_buffer buf =
+    yac_mpi_buffer_init(packed_data, packed_data_size);
+  for (size_t i = 0; i < count; ++i) {
 
-    int position = 0;
-    void * curr_buffer = (void*)((char*)packed_data + offset);
-    int buffer_size = (int)(MIN(packed_data_size - offset, INT_MAX));
     struct result_stencil * curr_stencil = result_stencils + i;
 
     unpack_result_stencil(
-      curr_stencil, curr_buffer, buffer_size, &position, stencil_info_dt, comm,
-      &stencil_info_buffer, &stencil_info_buffer_array_size,
+      curr_stencil, buf.unit, buf.unit_size, &buf.position, stencil_info_dt,
+      comm, &stencil_info_buffer, &stencil_info_buffer_array_size,
       &stencil_info_buffer_size);
-    offset += (size_t)position;
+    yac_mpi_buffer_next_unit(&buf);
   }
 
   struct result_stencils * results =

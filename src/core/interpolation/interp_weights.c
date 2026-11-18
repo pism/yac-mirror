@@ -2823,7 +2823,8 @@ static void pack_stencils(
     pack_buffer_size += (size_t)(pack_sizes[i]);
 
   void * pack_data_ = xmalloc(pack_buffer_size);
-  size_t total_pack_size = 0;
+  struct yac_mpi_buffer buf =
+    yac_mpi_buffer_init(pack_data_, pack_buffer_size);
 
   for (size_t i = 0; i < count; ++i) {
 
@@ -2865,30 +2866,28 @@ static void pack_stencils(
         break;
     };
 
-    int position = 0;
     int type = (int)curr_stencil->type;
-    void * buffer = (void*)((char*)pack_data_ + total_pack_size);
-    int buffer_size = pack_sizes[i];
 
     // type
-    yac_mpi_call(
-      MPI_Pack(&type, 1, MPI_INT, buffer, buffer_size, &position, comm), comm);
+    yac_mpi_buffer_pack(&buf, &type, 1, MPI_INT, comm);
     // tgt
-    yac_remote_point_pack(&(curr_stencil->tgt), buffer, buffer_size,
-                          &position, point_info_dt, comm);
+    yac_remote_point_pack(&(curr_stencil->tgt), buf.unit, buf.unit_size,
+                          &buf.position, point_info_dt, comm);
     // stencil data
-    func_pack(curr_stencil, buffer, buffer_size, &position, point_info_dt, comm);
+    func_pack(
+      curr_stencil, buf.unit, buf.unit_size, &buf.position, point_info_dt,
+      comm);
 
     YAC_ASSERT_F(
-      pack_sizes[i] >= position,
+      pack_sizes[i] >= buf.position,
       "actual pack size is bigger then computed one (%d > %d)",
-      position, pack_sizes[i]);
+      buf.position, pack_sizes[i]);
 
-    pack_sizes[i] = position;
-    total_pack_size += (size_t)position;
+    pack_sizes[i] = buf.position;
+    yac_mpi_buffer_next_unit(&buf);
   }
 
-  *pack_data = xrealloc(pack_data_, total_pack_size);
+  *pack_data = xrealloc(pack_data_, pack_buffer_size - buf.remaining);
 }
 
 static void unpack_stencil_fixed(
@@ -3027,19 +3026,14 @@ static void unpack_stencils(
   void * packed_data, size_t packed_data_size,
   MPI_Datatype point_info_dt, MPI_Comm comm) {
 
-  for (size_t i = 0, offset = 0; i < count; ++i) {
+  struct yac_mpi_buffer buf =
+    yac_mpi_buffer_init(packed_data, packed_data_size);
+  for (size_t i = 0; i < count; ++i) {
 
-    YAC_ASSERT(packed_data_size >= offset, "invalid offset");
-
-    int position = 0;
-    void * curr_buffer = (void*)((unsigned char*)packed_data + offset);
-    int buffer_size = (int)(MIN(packed_data_size - offset, INT_MAX));
     struct interp_weight_stencil * curr_stencil = stencils + i;
 
     int type;
-    yac_mpi_call(
-      MPI_Unpack(
-        curr_buffer, buffer_size, &position, &type, 1, MPI_INT, comm), comm);
+    yac_mpi_buffer_unpack(&buf, &type, 1, MPI_INT, comm);
 
     void (*func_unpack)(
       struct interp_weight_stencil * stencil, void * buffer, int buffer_size,
@@ -3078,11 +3072,12 @@ static void unpack_stencils(
     curr_stencil->type =
       (enum yac_interp_weight_stencil_type)type;
     yac_remote_point_unpack(
-      curr_buffer, buffer_size, &position, &(curr_stencil->tgt),
+      buf.unit, buf.unit_size, &buf.position, &(curr_stencil->tgt),
       point_info_dt, comm);
     func_unpack(
-      curr_stencil, curr_buffer, buffer_size, &position, point_info_dt, comm);
-    offset += (size_t)position;
+      curr_stencil, buf.unit, buf.unit_size, &buf.position, point_info_dt,
+      comm);
+    yac_mpi_buffer_next_unit(&buf);
   }
 }
 
@@ -3514,39 +3509,35 @@ static void pack_stencils_wsum_mf(
   }
 
   void * pack_data_ = xmalloc(temp_total_pack_size);
-  size_t total_pack_size = 0;
+  struct yac_mpi_buffer buf =
+    yac_mpi_buffer_init(pack_data_, temp_total_pack_size);
 
   // pack the stencils
   for (size_t i = 0; i < count; ++i) {
 
     size_t idx = pack_order[i];
 
-    int position = 0;
-    void * buffer = (void*)((unsigned char*)pack_data_ + total_pack_size);
-    int buffer_size = pack_sizes[i];
     int curr_count = wsum_stencils[idx].count;
 
     // tgt
     yac_remote_point_pack(
-      &(wsum_stencils[idx].tgt), buffer, buffer_size, &position,
+      &(wsum_stencils[idx].tgt), buf.unit, buf.unit_size, &buf.position,
       point_info_dt, comm);
     // weight count
-    yac_mpi_call(
-      MPI_Pack(&curr_count, 1, MPI_INT, buffer, buffer_size, &position, comm), comm);
+    yac_mpi_buffer_pack(&buf, &curr_count, 1, MPI_INT, comm);
     // weights
-    yac_mpi_call(
-      MPI_Pack(wsum_stencils[idx].data, curr_count, wsum_mf_weight_dt,
-               buffer, buffer_size, &position, comm), comm);
+    yac_mpi_buffer_pack(
+      &buf, wsum_stencils[idx].data, curr_count, wsum_mf_weight_dt, comm);
 
-    pack_sizes[i] = position;
+    pack_sizes[i] = buf.position;
     weight_counts[i] = curr_count;
-    total_pack_size += (size_t)position;
+    yac_mpi_buffer_next_unit(&buf);
   }
 
   yac_mpi_call(MPI_Type_free(&point_info_dt), comm);
   yac_mpi_call(MPI_Type_free(&wsum_mf_weight_dt), comm);
 
-  *pack_data = xrealloc(pack_data_, total_pack_size);
+  *pack_data = xrealloc(pack_data_, temp_total_pack_size - buf.remaining);
 }
 
 static size_t unpack_stencils_wsum_mf(
@@ -3558,11 +3549,10 @@ static size_t unpack_stencils_wsum_mf(
   MPI_Datatype point_info_dt = yac_get_remote_point_info_mpi_datatype(comm);
 
   size_t weight_offset = 0;
-  for (size_t i = 0, offset = 0; i < count; ++i) {
+  struct yac_mpi_buffer buf =
+    yac_mpi_buffer_init(packed_data, packed_data_size);
+  for (size_t i = 0; i < count; ++i) {
 
-    int position = 0;
-    void * curr_buffer = (void*)((char*)packed_data + offset);
-    int buffer_size = (int)(MIN(packed_data_size - offset, INT_MAX));
     struct interp_weight_stencil_wsum_mf * curr_wsum_stencil =
       wsum_stencils + i;
 
@@ -3571,21 +3561,17 @@ static size_t unpack_stencils_wsum_mf(
       weight_buffer + weight_offset;
     int weight_count;
     yac_remote_point_unpack(
-      curr_buffer, buffer_size, &position, &tgt, point_info_dt, comm);
-    yac_mpi_call(
-      MPI_Unpack(curr_buffer, buffer_size, &position,
-                 &weight_count, 1, MPI_INT, comm),
-      comm);
-    yac_mpi_call(
-      MPI_Unpack(curr_buffer, buffer_size, &position,
-                 curr_weights, weight_count, wsum_mf_weight_dt, comm), comm);
+      buf.unit, buf.unit_size, &buf.position, &tgt, point_info_dt, comm);
+    yac_mpi_buffer_unpack(&buf, &weight_count, 1, MPI_INT, comm);
+    yac_mpi_buffer_unpack(
+      &buf, curr_weights, weight_count, wsum_mf_weight_dt, comm);
 
     curr_wsum_stencil->tgt = tgt;
     curr_wsum_stencil->data = curr_weights;
     curr_wsum_stencil->count = (size_t)weight_count;
 
     weight_offset += (size_t)weight_count;
-    offset += (size_t)position;
+    yac_mpi_buffer_next_unit(&buf);
   }
 
   yac_mpi_call(MPI_Type_free(&point_info_dt), comm);
