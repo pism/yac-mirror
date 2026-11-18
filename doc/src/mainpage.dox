@@ -26,7 +26,7 @@
 \section main_extended_info Extended information
 
 The functionallity provide by YAC is grouped into
-\subpage yac_libs "three libraries" and a \subpage yac_tools "set of tools".
+\subpage yac_libs "four libraries" and a \subpage yac_tools "set of tools".
 
 Depending on your application you may have to link against one or more of
 these libraries.

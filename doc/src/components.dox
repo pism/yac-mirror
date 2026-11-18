@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: CC-BY-4.0
 
 /**
- * \page yac_lib_core YAC Core library
+ * \page yac_lib_core YAC Core Library
 
    \tableofcontents
 
@@ -19,7 +19,7 @@
 */
 
 /**
- * \page yac_lib_mci YAC MCI library
+ * \page yac_lib_mci YAC MCI Library
 
    \tableofcontents
 
@@ -27,7 +27,7 @@
 
 <hr>
 
-\subpage overview "Overivew"
+\subpage overview "Overview"
 \subpage usage "User Guide"
 \subpage time_handling "Time handling"
 \subpage masking "Masking"
@@ -42,7 +42,7 @@
 */
 
 /**
- * \page yac_lib_utils YAC Utility library
+ * \page yac_lib_utils YAC Utility Library
 
 \include{doc,prefix=yac_lib_utils_} doc/src/lib_utils.idox
 
@@ -51,7 +51,7 @@
 */
 
 /**
- * \page yac_lib_pak YAC PAK library
+ * \page yac_lib_pak YAC PAK Library
 
 \include{doc,prefix=yac_lib_pak_} doc/src/lib_pak.idox
 
@@ -64,22 +64,22 @@
 
 /**
 
- * \page yac_libs YAC libraries
+ * \page yac_libs YAC Libraries
 
 Information on how to configure, build, install, and link YAC can be found
 \ref installing_yac "here".
 
 YAC contains four libraries:
 
-- \subpage yac_lib_core "YAC Core library"
-- \subpage yac_lib_mci "YAC MCI library"
-- \subpage yac_lib_utils "YAC Utility library"
-- \subpage yac_lib_pak "YAC PAK library"
+- \subpage yac_lib_core "YAC Core Library"
+- \subpage yac_lib_mci "YAC MCI Library"
+- \subpage yac_lib_utils "YAC Utility Library"
+- \subpage yac_lib_pak "YAC PAK Library"
 
  */
 
 /**
- * \page yac_tools YAC tools
+ * \page yac_tools YAC Tools
 
 All YAC tools are \ref installing_yac "built" together with
 the \ref yac_libs.
