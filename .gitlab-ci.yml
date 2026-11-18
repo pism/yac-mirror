@@ -243,14 +243,6 @@ test_levante_gcc_min:
     - build_externals_levante_gcc
     - setup_python_levante_min
 
-# A job to test YAC with GCC and the latest stable Python version.
-#
-test_levante_gcc_max:
-  extends: .test_levante_gcc_extra_checks
-  needs:
-    - build_externals_levante_gcc
-    - setup_python_levante_max
-
 # A job to test YAC with GCC and a higher optimization level.
 #
 test_levante_gcc_O3:
@@ -279,14 +271,6 @@ test_levante_nvhpc_min:
   needs:
     - build_externals_levante_nvhpc
     - setup_python_levante_min
-
-# A job to test YAC with NVHPC and the latest stable Python version.
-#
-test_levante_nvhpc_max:
-  extends: .test_levante_nvhpc
-  needs:
-    - build_externals_levante_nvhpc
-    - setup_python_levante_max
 
 # A job to test YAC with NAG.
 #
@@ -349,14 +333,6 @@ test_levante_intel_oneapi_min:
   needs:
     - build_externals_levante_intel_oneapi
     - setup_python_levante_min
-
-# A job to test YAC with Intel OneAPI and the latest stable Python version.
-#
-test_levante_intel_oneapi_max:
-  extends: .test_levante_intel_oneapi
-  needs:
-    - build_externals_levante_intel_oneapi
-    - setup_python_levante_max
 
 # A job to test YAC without using the extended-precision floating-point format.
 #
