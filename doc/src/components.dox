@@ -66,38 +66,15 @@
 
  * \page yac_libs YAC libraries
 
-   \tableofcontents
-
 Information on how to configure, build, install, and link YAC can be found
 \ref installing_yac "here".
 
-YAC contains four libraries: \ref yac_libs_core, \ref yac_libs_mci,
-\ref yac_libs_utils, and \ref yac_libs_pak.
+YAC contains four libraries:
 
-\section yac_libs_core YAC Core library
-
-\include{doc,raise=1,prefix=yac_libs_core_} doc/src/lib_core.idox
-
-\section yac_libs_mci YAC MCI library
-
-\include{doc,raise=1,prefix=yac_libs_mci_} doc/src/lib_mci.idox
-
-\section yac_libs_utils YAC Utility library
-
-\include{doc,raise=1,prefix=yac_libs_utils_} doc/src/lib_utils.idox
-
-\section yac_libs_pak YAC PAK library
-
-\include{doc,raise=1,prefix=yac_libs_pak_} doc/src/lib_pak.idox
-
-
-
-<hr>
-
-\subpage yac_lib_core "Core"
-\subpage yac_lib_mci "MCI"
-\subpage yac_lib_utils "Utilities"
-\subpage yac_lib_pak "PAK"
+- \subpage yac_lib_core "YAC Core library"
+- \subpage yac_lib_mci "YAC MCI library"
+- \subpage yac_lib_utils "YAC Utility library"
+- \subpage yac_lib_pak "YAC PAK library"
 
  */
 
