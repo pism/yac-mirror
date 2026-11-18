@@ -33,6 +33,13 @@ static void utest_single_proc_hanging_edge(MPI_Comm comm);
 static void utest_single_proc_duplicated_cell(MPI_Comm comm);
 static void utest_edge_to_cell_pole(MPI_Comm comm);
 static void utest_get_vertex_neighbours(MPI_Comm comm);
+static void utest_large_exchange(MPI_Comm comm);
+
+// utest_large_exchange lets a single process receive more than INT_MAX bytes
+// of grid data. It requires more than 10 GB of memory and runs for about
+// 10 s, which is too much for a regular unit test. It is always compiled,
+// but only executed if RUN_TEST_LARGE_EXCHANGE is set to a non-zero value.
+enum {RUN_TEST_LARGE_EXCHANGE = 0};
 
 int main(int argc, char** argv) {
 
@@ -165,6 +172,28 @@ int main(int argc, char** argv) {
     MPI_Comm_dup(MPI_COMM_WORLD, &comm);
     utest_get_vertex_neighbours(comm);
     MPI_Comm_free(&comm);
+  }
+
+  // exchange of grid data above INT_MAX bytes
+  // (disabled by default, see RUN_TEST_LARGE_EXCHANGE)
+  if (RUN_TEST_LARGE_EXCHANGE) {
+
+    if (comm_size >= 3) {
+
+      // we only need 3 processes
+      int do_test = comm_rank < 3;
+      MPI_Comm comm;
+      MPI_Comm_split(MPI_COMM_WORLD, do_test, 0, &comm);
+
+      if (do_test) {
+        utest_large_exchange(comm);
+      }
+
+      MPI_Comm_free(&comm);
+
+    } else {
+      PUT_ERR("insufficient number of processes");
+    }
   }
 
   xt_finalize();
@@ -1617,4 +1646,127 @@ static void utest_get_vertex_neighbours(MPI_Comm comm) {
     yac_basic_grid_delete(test_grid);
 
   } // with_vertex_mask
+}
+
+// The root process defines a regular grid with additional coordinate fields
+// for the vertices, which inflate the packed size of each cell. The YAC
+// internal decomposition distributes the cells among three processes. The
+// root process then searches for all cells of the grid, which requires it to
+// receive the cells stored on the other processes. The data received from
+// each process stays below INT_MAX bytes (yac_alltoallv_p2p rejects larger
+// messages per process pair), while the total exceeds it.
+static void utest_large_exchange(MPI_Comm comm) {
+
+  enum {
+    NUM_CELLS_LON = 1280,
+    NUM_CELLS_LAT = 600,
+    NUM_VERTEX_COORDINATE_FIELDS = 64,
+  };
+
+  int comm_rank, comm_size;
+  MPI_Comm_rank(comm, &comm_rank);
+  MPI_Comm_size(comm, &comm_size);
+
+  if (comm_size != 3) {
+    PUT_ERR("ERROR: wrong number of processes");
+    return;
+  }
+
+  size_t const num_cells = (size_t)NUM_CELLS_LON * (size_t)NUM_CELLS_LAT;
+
+  char const * grid_name = "large_grid";
+  struct yac_basic_grid * grid;
+
+  if (comm_rank == 0) {
+
+    size_t num_vertices[2] = {NUM_CELLS_LON + 1, NUM_CELLS_LAT + 1};
+    int cyclic[2] = {0, 0};
+    double * lon_vertices = xmalloc(num_vertices[0] * sizeof(*lon_vertices));
+    double * lat_vertices = xmalloc(num_vertices[1] * sizeof(*lat_vertices));
+    for (size_t i = 0; i < num_vertices[0]; ++i) {
+      lon_vertices[i] = -180.0 + 360.0 * (double)i / (double)NUM_CELLS_LON;
+    }
+    for (size_t i = 0; i < num_vertices[1]; ++i) {
+      lat_vertices[i] = -89.0 + 178.0 * (double)i / (double)NUM_CELLS_LAT;
+    }
+
+    grid =
+      yac_basic_grid_new(
+        grid_name,
+        yac_generate_basic_grid_data_reg_2d_deg(
+          num_vertices, cyclic, lon_vertices, lat_vertices));
+    free(lon_vertices);
+    free(lat_vertices);
+
+    struct yac_basic_grid_data * grid_data =
+      yac_basic_grid_get_data(grid);
+    for (int i = 0; i < NUM_VERTEX_COORDINATE_FIELDS; ++i) {
+      yac_basic_grid_add_coordinates(
+        grid, YAC_LOC_CORNER, grid_data->vertex_coordinates,
+        grid_data->num_vertices);
+    }
+
+  } else {
+    grid = yac_basic_grid_empty_new(grid_name);
+  }
+  struct yac_basic_grid * empty_grid = yac_basic_grid_empty_new("empty_grid");
+
+  struct yac_dist_grid_pair * grid_pair =
+    yac_dist_grid_pair_new(grid, empty_grid, comm);
+
+  // bounding circle that overlaps with all cells
+  // (the search requires an angle smaller than PI)
+  double const inc_angle = M_PI - 1e-3;
+  struct bounding_circle bnd_circle = {
+    .base_vector = {1.0, 0.0, 0.0},
+    .inc_angle = sin_cos_angle_new(sin(inc_angle), cos(inc_angle)),
+    .sq_crd = DBL_MAX};
+  size_t count = (comm_rank == 0)?1:0;
+
+  struct yac_interp_field cell_field =
+    {.location = YAC_LOC_CELL,
+     .coordinates_idx = SIZE_MAX,
+     .masks_idx = SIZE_MAX};
+
+  size_t * cells = NULL;
+  size_t num_results = 0;
+  yac_dist_grid_pair_do_bnd_circle_search(
+    grid_pair, grid_name, &bnd_circle, count, &cells, &num_results,
+    cell_field);
+
+  if (comm_rank == 0) {
+
+    if (num_results != num_cells) {
+      PUT_ERR("wrong number of results");
+    } else {
+
+      struct yac_const_basic_grid_data * dist_grid_data =
+        yac_dist_grid_get_basic_grid_data(
+          yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name));
+
+      // each global cell id is found exactly once and each cell has four
+      // vertices
+      char * found = xcalloc(num_cells, sizeof(*found));
+      for (size_t i = 0; i < num_results; ++i) {
+        size_t cell = cells[i];
+        yac_int global_id = dist_grid_data->ids[YAC_LOC_CELL][cell];
+        if ((global_id < 0) || ((size_t)global_id >= num_cells) ||
+            found[global_id]) {
+          PUT_ERR("wrong global cell id");
+          break;
+        }
+        found[global_id] = 1;
+        if (dist_grid_data->num_vertices_per_cell[cell] != 4) {
+          PUT_ERR("wrong number of vertices per cell");
+          break;
+        }
+      }
+      free(found);
+    }
+  }
+  free(cells);
+
+  yac_dist_grid_pair_delete(grid_pair);
+  yac_basic_grid_delete(empty_grid);
+  yac_basic_grid_delete(grid);
 }
