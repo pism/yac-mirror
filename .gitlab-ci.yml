@@ -171,12 +171,25 @@ build_externals_levante_intel_oneapi:
     - .init_build_levante_intel_oneapi
     - .build_externals
 
-# A job to install Python virtual environment required for YAC tests on Levante.
+# A job to install Python virtual environment required for YAC tests on Levante
+# with the oldest supported Python version (default for the tests).
 #
-setup_python_levante:
+setup_python_levante_min:
   extends:
     - .init_build_levante_gcc
     - .setup_python
+  variables:
+    PYTHON_VERSION: "3.11"
+
+# A job to install Python virtual environment required for YAC tests on Levante
+# with the latest stable Python version available via uv.
+#
+setup_python_levante_max:
+  extends:
+    - .init_build_levante_gcc
+    - .setup_python
+  variables:
+    PYTHON_VERSION: latest
 
 # A job to generate YAC test coverage database.
 #
@@ -196,13 +209,13 @@ gen_cov_data:
       - config.log
     expire_in: 1 day
 
-# A job to test YAC with GCC and:
+# A template for jobs that test YAC with GCC and:
 #  - compiler flags enabling all possible warnings;
 #  - YAC example runs to ensure they succeed without leaving any files that are
 #    not listed in the .gitignore file;
 #  - without MPI compiler wrappers;
 #
-test_levante_gcc:
+.test_levante_gcc_extra_checks:
   extends:
     - .test_levante_gcc
     - .yac_check_examples
@@ -222,6 +235,22 @@ test_levante_gcc:
     - !reference [.yac_check_examples, script]
     - !reference [.check_gitignore, script]
 
+# A job to test YAC with GCC and the oldest supported Python version.
+#
+test_levante_gcc_min:
+  extends: .test_levante_gcc_extra_checks
+  needs:
+    - build_externals_levante_gcc
+    - setup_python_levante_min
+
+# A job to test YAC with GCC and the latest stable Python version.
+#
+test_levante_gcc_max:
+  extends: .test_levante_gcc_extra_checks
+  needs:
+    - build_externals_levante_gcc
+    - setup_python_levante_max
+
 # A job to test YAC with GCC and a higher optimization level.
 #
 test_levante_gcc_O3:
@@ -230,21 +259,34 @@ test_levante_gcc_O3:
     CFLAGS: -O3 -g -Wall -fsignaling-nans
     FCFLAGS: -O3 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
 
-# A job to test YAC with NVHPC.
+# A template for jobs that test YAC with NVHPC.
 #
-test_levante_nvhpc:
+.test_levante_nvhpc:
   extends:
     - .init_build_levante_nvhpc
     - .test_levante
-  needs:
-    - build_externals_levante_nvhpc
-    - setup_python_levante
   variables:
     YAC_WITH_EXTERNAL_LAPACK: fortran
     # Suppress warning when compiling the generated src/core_py.c and yac_py.c
     # (together with remarks that the warnings can be suppressed with
     # the --diag_suppress compiler flag):
     AWK_WARN_SCRIPT: '!/_py\.c/ && !/diag_suppress/ && (/warning/ || /WARNING/ || /Warning/)'
+
+# A job to test YAC with NVHPC and the oldest supported Python version.
+#
+test_levante_nvhpc_min:
+  extends: .test_levante_nvhpc
+  needs:
+    - build_externals_levante_nvhpc
+    - setup_python_levante_min
+
+# A job to test YAC with NVHPC and the latest stable Python version.
+#
+test_levante_nvhpc_max:
+  extends: .test_levante_nvhpc
+  needs:
+    - build_externals_levante_nvhpc
+    - setup_python_levante_max
 
 # A job to test YAC with NAG.
 #
@@ -260,33 +302,61 @@ test_levante_nag:
     CFLAGS: -O0 -g -Wall
     FCFLAGS: -O0 -g -gline -f2008 -C=all -nan -colour
 
-# A job to test YAC with Intel Classic.
+# A template for jobs that test YAC with Intel Classic.
 #
-test_levante_intel_classic:
+.test_levante_intel_classic:
   extends:
     - .init_build_levante_intel_classic
     - .test_levante
-  needs:
-    - build_externals_levante_intel_classic
-    - setup_python_levante
   variables:
     YAC_WITH_EXTERNAL_LAPACK: mkl
     CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero
     FCFLAGS: -O2 -g -warn all,noerrors,nostderrors -fpe0
 
-# A job to test YAC with Intel OneAPI.
+# A job to test YAC with Intel Classic and the oldest supported Python version.
 #
-test_levante_intel_oneapi:
+test_levante_intel_classic_min:
+  extends: .test_levante_intel_classic
+  needs:
+    - build_externals_levante_intel_classic
+    - setup_python_levante_min
+
+# A job to test YAC with Intel Classic and the latest stable Python version.
+#
+test_levante_intel_classic_max:
+  extends: .test_levante_intel_classic
+  needs:
+    - build_externals_levante_intel_classic
+    - setup_python_levante_max
+  variables:
+    CFLAGS: -O2 -g -Wall -no-vec -fp-trap=divzero -diag-disable=1292
+
+# A template for jobs that test YAC with Intel OneAPI.
+#
+.test_levante_intel_oneapi:
   extends:
     - .init_build_levante_intel_oneapi
     - .test_levante
-  needs:
-    - build_externals_levante_intel_oneapi
-    - setup_python_levante
   variables:
     YAC_WITH_EXTERNAL_LAPACK: mkl
     CFLAGS: -O3 -g -Wall -fp-model=strict
     FCFLAGS: -O3 -g -fpe0 -fp-model=strict
+
+# A job to test YAC with Intel OneAPI and the oldest supported Python version.
+#
+test_levante_intel_oneapi_min:
+  extends: .test_levante_intel_oneapi
+  needs:
+    - build_externals_levante_intel_oneapi
+    - setup_python_levante_min
+
+# A job to test YAC with Intel OneAPI and the latest stable Python version.
+#
+test_levante_intel_oneapi_max:
+  extends: .test_levante_intel_oneapi
+  needs:
+    - build_externals_levante_intel_oneapi
+    - setup_python_levante_max
 
 # A job to test YAC without using the extended-precision floating-point format.
 #

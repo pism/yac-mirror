@@ -126,6 +126,10 @@ include:
       git
       gcc/11.2.0-gcc-11.2.0
     - export LD_LIBRARY_PATH="$(dirname "$(gcc -print-file-name=libstdc++.so.6)")${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+    - |
+      if test latest = "${PYTHON_VERSION}"; then
+        PYTHON_VERSION=$("${UV}" python list | sed -n 's/^cpython-\([0-9]*\.[0-9]*\)\.[0-9]*-.*/\1/p' | sort -V | tail -n 1)
+      fi
     - $UV python install "${PYTHON_VERSION}"
     - export PATH="$(dirname "$("${UV}" python find --no-project "${PYTHON_VERSION}")"):${PATH}"
 
@@ -414,6 +418,7 @@ include:
         "${install_dir}/bin/python3" -mpip check
 
         echo "PYTHON=\${CI_PROJECT_DIR}/${PYTHON_INSTALL_SUBDIR}/bin/python3" > .dotenv
+        echo "PYTHON_VERSION=${PYTHON_VERSION}" >> .dotenv
       )
   artifacts:
     paths:
@@ -692,7 +697,7 @@ include:
     - .test_levante
   needs:
     - build_externals_levante_gcc
-    - setup_python_levante
+    - setup_python_levante_min
   variables:
     YAC_WITH_EXTERNAL_LAPACK: mkl
     CFLAGS: -O2 -g -Wall -fsignaling-nans
