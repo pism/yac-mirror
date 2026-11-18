@@ -69,7 +69,7 @@
    \tableofcontents
 
 Information on how to configure, build, install, and link YAC can be found
-\subpage installing_yac "here".
+\ref installing_yac "here".
 
 YAC contains four libraries: \ref yac_libs_core, \ref yac_libs_mci,
 \ref yac_libs_utils, and \ref yac_libs_pak.

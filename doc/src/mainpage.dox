@@ -10,7 +10,7 @@
 
 \section main_getting_started Getting started
 
-- \ref installing_yac "Information on how to install YAC"
+- \subpage installing_yac "Information on how to install YAC"
 - \ref usage "Guide to user interface"
 - \ref pythonbindings "YAC's Python interface"
 
