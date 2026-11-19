@@ -103,7 +103,19 @@ grid1 = yac.Reg2dGrid("grid1", x, x)
 assert grid1.grid_id == prelim_grid1.grid_id
 grid1.set_global_index(range(9), yac.Location.CORNER)
 grid1.set_global_index(np.arange(4, dtype=np.intc), yac.Location.CELL)
-print(f"{grid1.compute_grid_cell_areas()=}")
+cell_areas = grid1.compute_grid_cell_areas()
+print(f"{cell_areas=}")
+assert not np.isnan(cell_areas).any()
+# a contiguous double buffer is filled in place
+cell_areas_buf = np.full(4, np.nan)
+assert grid1.compute_grid_cell_areas(cell_areas_buf) is cell_areas_buf
+assert np.array_equal(cell_areas_buf, cell_areas)
+# any other buffer is converted, and the result holds the areas
+assert np.array_equal(
+    grid1.compute_grid_cell_areas(np.full(8, np.nan)[::2]), cell_areas)
+assert np.array_equal(
+    grid1.compute_grid_cell_areas(np.full(4, np.nan, dtype=np.float32)),
+    cell_areas)
 assert grid1.nbr_cells == 4
 assert grid1.nbr_corners == 9
 assert grid1.nbr_edges == 12
