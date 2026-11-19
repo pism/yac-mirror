@@ -1094,7 +1094,8 @@ class Grid:
         """
         if cell_areas is None:
             cell_areas = _np.full(self.nbr_cells, _np.nan, dtype=_np.double)
-        np_cell_areas: cython.double[::1] = _np.ascontiguousarray(cell_areas, dtype=_np.double)
+        cell_areas = _np.ascontiguousarray(cell_areas, dtype=_np.double)
+        np_cell_areas: cython.double[::1] = cell_areas
         c.yac_ccompute_grid_cell_areas(
           self.grid_id, cython.address(np_cell_areas[0]))
         return cell_areas
