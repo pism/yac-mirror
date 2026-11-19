@@ -28,6 +28,9 @@ Copy-paste sections below if needed.
   strided or not of type float64. It returned the passed buffer unchanged and
   now returns the filled copy.
   ([merge request 725](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/725))
+- Fixes interpolations with `yac.core.Interpolation` in the Python bindings on
+  processes without target points.
+  ([merge request 725](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/725))
 - Adds `yac.abort_message` to the Python bindings, the counterpart of
   \ref yac_abort_message. It ends the run through the current abort handler.
   The source file and line default to those of the caller.

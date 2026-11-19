@@ -1000,6 +1000,7 @@ def compute_weights(interpolation_stack: InterpolationStack,
 
 
 @cython.cfunc
+@cython.boundscheck(False)
 def fill_pointer_array(array) -> cython.p_void:
     view1d: cython.double[::1]
     if len(array.shape) == 1:
@@ -1062,13 +1063,11 @@ class Interpolation:
             frac_mask = frac_mask.reshape((-1, 1, self._num_src_points))
             _frac_masks = cython.cast(cython.ppp_double, fill_pointer_array(frac_mask))
 
-        if tgt is None and self._num_tgt_points > 0:
+        if tgt is None:
             tgt = _np.full(
                 (self._collection_size, self._num_tgt_points), _np.nan,
                 dtype=_np.double)
-
-        if tgt is not None:
-            tgt = tgt.reshape(self._collection_size, self._num_tgt_points)
+        tgt = tgt.reshape(self._collection_size, self._num_tgt_points)
         _tgt = cython.cast(cython.pp_double, fill_pointer_array(tgt))
 
         logger.info("calling yac_interpolation_execute_frac")
@@ -1078,8 +1077,7 @@ class Interpolation:
             free_pointer_array(_src, src.shape)
         if frac_mask is not None:
             free_pointer_array(_frac_masks, frac_mask.shape)
-        if tgt is not None:
-            free_pointer_array(_tgt, tgt.shape)
+        free_pointer_array(_tgt, tgt.shape)
         return tgt
 
     @coroutine
@@ -1096,12 +1094,11 @@ class Interpolation:
             frac_mask = frac_mask.reshape((-1, 1, self._num_src_points))
             _frac_masks = cython.cast(cython.ppp_double, fill_pointer_array(frac_mask))
 
-        if tgt is None and self._num_tgt_points > 0:
+        if tgt is None:
             tgt = _np.full(
                 (self._collection_size, self._num_tgt_points), _np.nan,
                 dtype=_np.double)
-        if tgt is not None:
-            tgt = tgt.reshape(self._collection_size, self._num_tgt_points)
+        tgt = tgt.reshape(self._collection_size, self._num_tgt_points)
         _tgt = cython.cast(cython.pp_double, fill_pointer_array(tgt))
 
         # wait until put buffer is free
@@ -1120,8 +1117,7 @@ class Interpolation:
             free_pointer_array(_src, src.shape)
         if frac_mask is not None:
             free_pointer_array(_frac_masks, frac_mask.shape)
-        if tgt is not None:
-            free_pointer_array(_tgt, tgt.shape)
+        free_pointer_array(_tgt, tgt.shape)
         return tgt
 
 
