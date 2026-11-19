@@ -36,6 +36,7 @@ import sys
 import traceback
 from enum import Enum
 import numpy as _np
+import numpy.typing as _npt
 import logging
 from types import coroutine
 from dataclasses import dataclass, field
@@ -1086,7 +1087,8 @@ class Grid:
             cython.address(np_mask[0]), c_name, cython.address(mask_id))
         return Mask(mask_id)
 
-    def compute_grid_cell_areas(self, cell_areas=None):
+    def compute_grid_cell_areas(
+        self, cell_areas: _npt.NDArray[_np.float64] | None = None):
         """
         @see yac_ccompute_grid_cell_areas
         """
@@ -1465,7 +1467,7 @@ class Field:
             yield
 
     @cython.boundscheck(False)
-    def get(self, buf=None, asyn=False):
+    def get(self, buf: _npt.NDArray[_np.float64] | None = None, asyn=False):
         """
         @see yac_cget_ and variants
 
@@ -1636,7 +1638,10 @@ class Field:
 
     @classmethod
     @cython.boundscheck(False)
-    def exchange(cls, send_field, recv_field, send_buf, recv_buf=None, send_frac_mask=None):
+    def exchange(
+        cls, send_field, recv_field, send_buf,
+        recv_buf: _npt.NDArray[_np.float64] | None = None,
+        send_frac_mask=None):
         """
         @see yac_cexchange_frac_
 

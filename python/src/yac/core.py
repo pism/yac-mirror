@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import cython
 import numpy as _np
+import numpy.typing as _npt
 from cython.cimports.libc.stdint import SIZE_MAX
 from cython.cimports.libc.stdlib import malloc, free
 # The C declarations in the accompanying core.pxd, under an explicit namespace
@@ -1048,7 +1049,9 @@ class Interpolation:
         interp._collection_size = collection_size
         return interp
 
-    def __call__(self, src=None, *, tgt=None, frac_mask=None):
+    def __call__(
+        self, src=None, *, tgt: _npt.NDArray[_np.float64] | None = None,
+        frac_mask=None):
         _src: cython.ppp_double = cython.NULL
         _frac_masks: cython.ppp_double = cython.NULL
         _tgt: cython.pp_double = cython.NULL
@@ -1080,7 +1083,9 @@ class Interpolation:
         return tgt
 
     @coroutine
-    def execute_async(self, src=None, *, tgt=None, frac_mask=None):
+    def execute_async(
+        self, src=None, *, tgt: _npt.NDArray[_np.float64] | None = None,
+        frac_mask=None):
         _src: cython.ppp_double = cython.NULL
         _frac_masks: cython.ppp_double = cython.NULL
         _tgt: cython.pp_double = cython.NULL
