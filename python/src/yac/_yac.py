@@ -1095,6 +1095,10 @@ class Grid:
         if cell_areas is None:
             cell_areas = _np.full(self.nbr_cells, _np.nan, dtype=_np.double)
         cell_areas = _np.ascontiguousarray(cell_areas, dtype=_np.double)
+        if cell_areas.size != self.nbr_cells:
+            raise ValueError(
+                f"cell_areas has {cell_areas.size} elements, but the grid has "
+                f"{self.nbr_cells} cells")
         np_cell_areas: cython.double[::1] = cell_areas
         c.yac_ccompute_grid_cell_areas(
           self.grid_id, cython.address(np_cell_areas[0]))
@@ -1544,6 +1548,13 @@ class Field:
         if action.update_only:
             self.update()
             return None, None, action
+        # TODO: The width of buf and frac_mask is not checked against the
+        # source field buffer size of the coupling, so YAC writes past the
+        # end of a buffer that is too narrow. To test this, receive into a
+        # buffer one element short in test_raw_exchange.py and expect an
+        # error. Both the fix and the test require a new interface function
+        # in _yac.pxd (yac_ccheck_src_field_buffer_size), and are therefore
+        # discarded for now.
         buf = _np.ascontiguousarray(buf.reshape(self.collection_size, -1), dtype=_np.double)
         if buf.base is None:
             _logger.warning("get: non-contiguous buffer passed to get_raw. Reallocated memory.")
