@@ -106,3 +106,19 @@ tgt = interpolate(src[:2])
 assert tgt.shape == (2, 0), f"Wrong result shape: {tgt.shape=}"
 tgt = asyncio.run(interpolate.execute_async(src[:2]))
 assert tgt.shape == (2, 0), f"Wrong result shape: {tgt.shape=}"
+
+# a process without source points passes an empty source field
+empty_src_grid = BasicGrid.empty("empty_src_grid")
+empty_src_field = InterpField(
+    empty_src_grid.add_coordinates(yac_location.YAC_LOC_CORNER))
+fixed_stack = InterpolationStack.from_list([("fixed", {"value": 42.0})])
+interpolate = compute_weights(
+    fixed_stack, empty_src_field, icon_cell_field).get_interpolation(
+        collection_size=2, frac_mask_fallback_value=0.0)
+empty_src = np.zeros((2, 0))
+tgt = interpolate(empty_src)
+assert np.all(tgt == 42.0), f"Wrong result: {tgt=}"
+tgt = interpolate(empty_src, frac_mask=empty_src)
+assert np.all(tgt == 42.0), f"Wrong result: {tgt=}"
+tgt = asyncio.run(interpolate.execute_async(empty_src))
+assert np.all(tgt == 42.0), f"Wrong result: {tgt=}"
