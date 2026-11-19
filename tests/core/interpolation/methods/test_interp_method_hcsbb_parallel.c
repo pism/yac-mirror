@@ -10,6 +10,7 @@
 #include "geometry.h"
 #include "interpolation/methods/interp_method.h"
 #include "interpolation/methods/interp_method_hcsbb.h"
+#include "interpolation/methods/interp_method_config.h"
 #include "interpolation/methods/interp_method_fixed.h"
 #include "dist_grid_utils.h"
 #include "yac_mpi.h"
@@ -29,6 +30,31 @@ enum {NUM_REORDER_TYPES = sizeof(reorder_types) / sizeof(reorder_types[0])};
 static void utest_compute_field_data_XYZ(
   double (*vertices)[3], size_t num_vertices, double * f_v);
 static char const * grid_names[2] = {"src_grid", "tgt_grid"};
+
+// all tests are run once for each derivative estimator
+static enum yac_interp_hcsbb_deriv_type deriv_estimators[] =
+  {YAC_INTERP_HCSBB_DERIV_GAUSS_IDW, YAC_INTERP_HCSBB_DERIV_LSQ};
+enum {NUM_DERIV_ESTIMATORS =
+        sizeof(deriv_estimators) / sizeof(deriv_estimators[0])};
+static enum yac_interp_hcsbb_deriv_type curr_deriv_estimator;
+
+static struct interp_method * hcsbb_new(void) {
+  struct yac_interp_method_config * config =
+    yac_interp_method_config_default_from_name_new("bernstein_bezier");
+  // gauss_idw is the default estimator
+  // (the source grids of these tests are small, max_n is set such that the
+  //  stencils never exceed the number of source points)
+  if (curr_deriv_estimator == YAC_INTERP_HCSBB_DERIV_LSQ) {
+    yac_interp_method_config_set_param_int(
+      config, "derivative_estimator.lsq.n",
+      YAC_INTERP_HCSBB_DERIV_LSQ_N_DEFAULT);
+    yac_interp_method_config_set_param_int(
+      config, "derivative_estimator.lsq.max_n", 32);
+  }
+  struct interp_method * method = yac_interp_method_config_generate(config);
+  yac_interp_method_config_delete(config);
+  return method;
+}
 
 int main(void) {
 
@@ -54,6 +80,9 @@ int main(void) {
   int split_comm_rank, split_comm_size;
   MPI_Comm_rank(split_comm, &split_comm_rank);
   MPI_Comm_size(split_comm, &split_comm_size);
+
+  for (int deriv_idx = 0; deriv_idx < NUM_DERIV_ESTIMATORS; ++deriv_idx) {
+  curr_deriv_estimator = deriv_estimators[deriv_idx];
 
   { // parallel interpolation process
     // corner and cell ids for a 7 x 7 grid
@@ -183,7 +212,7 @@ int main(void) {
                             num_src_fields, src_fields, tgt_field);
 
       struct interp_method * method_stack[] =
-        {yac_interp_method_hcsbb_new(),
+        {hcsbb_new(),
         yac_interp_method_fixed_new(-1.0), NULL};
 
       struct yac_interp_weights * weights =
@@ -354,7 +383,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_hcsbb_new(),
+      {hcsbb_new(),
        yac_interp_method_fixed_new(-1.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -528,7 +557,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_hcsbb_new(),
+      {hcsbb_new(),
        yac_interp_method_fixed_new(-1.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -703,7 +732,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_hcsbb_new(),
+      {hcsbb_new(),
        yac_interp_method_fixed_new(-1.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -890,7 +919,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_hcsbb_new(),
+      {hcsbb_new(),
        yac_interp_method_fixed_new(-1.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -925,10 +954,21 @@ int main(void) {
 
         yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
 
-        if (is_tgt)
-          for (size_t i = 0; i < 100; ++i)
-            if (fabs(1.0 - ref_tgt_field[i] / tgt_field[i]) > 1e-2)
-              PUT_ERR("wrong interpolation result");
+        // The source grid is a small lon-lat patch at the pole, its points
+        // lie almost on a single meridian. The stencils of the lsq estimator
+        // are degenerate for all points, so all target points are passed to
+        // the next method in the stack (fixed value -1.0).
+        if (is_tgt) {
+          if (curr_deriv_estimator == YAC_INTERP_HCSBB_DERIV_LSQ) {
+            for (size_t i = 0; i < 100; ++i)
+              if (tgt_field[i] != -1.0)
+                PUT_ERR("target point was not passed to the next method");
+          } else {
+            for (size_t i = 0; i < 100; ++i)
+              if (fabs(1.0 - ref_tgt_field[i] / tgt_field[i]) > 1e-2)
+                PUT_ERR("wrong interpolation result");
+          }
+        }
 
         free(ref_tgt_field);
         free(tgt_field);
@@ -946,6 +986,9 @@ int main(void) {
     yac_basic_grid_delete(grids[0]);
   }
 
+  // the following test is specific to the gauss_idw estimator (its source
+  // grid has fewer points than required by the lsq estimator)
+  if (curr_deriv_estimator == YAC_INTERP_HCSBB_DERIV_GAUSS_IDW)
   { // parallel interpolation process
     //
     // A source point that coincides with one of the gauss points of the
@@ -1010,7 +1053,7 @@ int main(void) {
                           num_src_fields, src_fields, tgt_field);
 
     struct interp_method * method_stack[] =
-      {yac_interp_method_hcsbb_new(),
+      {hcsbb_new(),
        yac_interp_method_fixed_new(-1.0), NULL};
 
     struct yac_interp_weights * weights =
@@ -1060,6 +1103,8 @@ int main(void) {
     yac_basic_grid_delete(grids[1]);
     yac_basic_grid_delete(grids[0]);
   }
+
+  } // deriv_idx
 
   MPI_Comm_free(&split_comm);
 

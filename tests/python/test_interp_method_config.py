@@ -122,6 +122,14 @@ assert cfg8.get_param_str("weighted") == "gauss_weighted", "set_param str dispat
 assert abs(cfg8.get_param_dble("max_search_distance") - 1.4) < 1e-15, "set_param float dispatch failed"
 
 
+# Test HCSBB derivative estimator parameters (oneof: gauss_idw | lsq)
+cfg_hcsbb = InterpMethodConfig("bernstein_bezier",
+                               derivative_estimator={"lsq": {"n": 20,
+                                                             "max_n": 1024}})
+assert cfg_hcsbb.get_param_int("derivative_estimator.lsq.n") == 20, \
+    "failed to set bernstein_bezier derivative_estimator.lsq.n"
+assert cfg_hcsbb.get_param_int("derivative_estimator.lsq.max_n") == 1024, \
+    "failed to set bernstein_bezier derivative_estimator.lsq.max_n"
 
 # Test constructing multiple method types with default parameters
 for method_name in ("average", "ncc", "dnn", "nnn", "conservative",

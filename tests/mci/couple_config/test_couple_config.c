@@ -20,6 +20,7 @@
 #include "io_utils.h"
 #include "interpolation/interpolation_gen_config_internal.h"
 #include "interpolation/methods/interp_method_config.h"
+#include "interpolation/methods/interp_method_hcsbb.h"
 #include "interpolation/interpolation_internal.h"
 #include "collection_selection_internal.h"
 
@@ -275,6 +276,46 @@ int main(int argc, char** argv) {
     if (yac_interp_stack_config_compare(
           ref_interp_stack_config, interp_stack_config))
       PUT_ERR("ERROR in yac_yaml_parse_interp_stack_config_string");
+
+    yac_interp_stack_config_delete(interp_stack_config);
+    yac_interp_stack_config_delete(ref_interp_stack_config);
+  }
+
+  { // HCSBB derivative estimator (oneof parameter)
+    char const * str_interp_stack_config =
+      "- bernstein_bezier\n"
+      "- bernstein_bezier:\n"
+      "    derivative_estimator: gauss_idw\n"
+      "- bernstein_bezier:\n"
+      "    derivative_estimator: lsq\n"
+      "- bernstein_bezier:\n"
+      "    derivative_estimator:\n"
+      "      lsq:\n"
+      "        n: 32\n";
+    struct yac_interp_stack_config * interp_stack_config =
+      yac_yaml_parse_interp_stack_config_string(
+        str_interp_stack_config, YAC_YAML_PARSER_DEFAULT);
+
+    struct yac_interp_stack_config * ref_interp_stack_config =
+      yac_interp_stack_config_new();
+    yac_interp_stack_config_add_hcsbb(ref_interp_stack_config);
+    yac_interp_stack_config_add_hcsbb(ref_interp_stack_config);
+    struct yac_interp_method_config * method_config =
+      yac_interp_method_config_default_from_name_new("bernstein_bezier");
+    yac_interp_method_config_set_param_int(
+      method_config, "derivative_estimator.lsq.n",
+      YAC_INTERP_HCSBB_DERIV_LSQ_N_DEFAULT);
+    yac_interp_stack_config_add(ref_interp_stack_config, method_config);
+    method_config =
+      yac_interp_method_config_default_from_name_new("bernstein_bezier");
+    yac_interp_method_config_set_param_int(
+      method_config, "derivative_estimator.lsq.n", 32);
+    yac_interp_stack_config_add(ref_interp_stack_config, method_config);
+
+    if (yac_interp_stack_config_compare(
+          ref_interp_stack_config, interp_stack_config))
+      PUT_ERR("ERROR in yac_yaml_parse_interp_stack_config_string "
+              "(bernstein_bezier derivative_estimator)");
 
     yac_interp_stack_config_delete(interp_stack_config);
     yac_interp_stack_config_delete(ref_interp_stack_config);
@@ -1503,6 +1544,9 @@ static void utest_check_couple_config_no_delete(
       SET_PARAM_STR("weighted", "arithmetic_average")
       SET_PARAM_INT("n_min", 3)
       SET_PARAM_DBLE("search_distance.fixed", 1.0 * YAC_RAD))
+    ADD_INTERP_GENERIC("bernstein_bezier",
+      SET_PARAM_INT("derivative_estimator.lsq.n", 24)
+      SET_PARAM_INT("derivative_estimator.lsq.max_n", 1024))
     ADD_INTERP(dnn,
       YAC_INTERP_DNN_WEIGHT_DIST, YAC_INTERP_DNN_SEARCH_DISTANCE_FIXED,
       1.0 * YAC_RAD, YAC_INTERP_DNN_SCALE_DEFAULT)

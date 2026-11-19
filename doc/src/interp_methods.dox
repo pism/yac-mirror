@@ -404,13 +404,47 @@ quite big interpolation stencil.
 
 \section hcsbb_opt Options
 
-HCSBB currently has no option that can be configured by the user.
+ - **derivative_estimator** selects how the derivatives required for the
+   patches are estimated:
+   - **gauss_idw** (default): for each point a bounding triangle around its
+     nearest source points is generated. Values at Gauss points in this
+     triangle are interpolated from the source points using inverse distance
+     weighting and a cubic spherical Bernstein-Bezier polynomial is fitted to
+     them. This estimator is not exact for linear fields, so the interpolation
+     is only first-order accurate and the derivatives of the target field do
+     not converge with resolution.
+   - **lsq**: a cubic spherical Bernstein-Bezier polynomial is fitted directly
+     to the **n** nearest source points (least squares).
+     For smooth fields the interpolation is fourth-order accurate (third order
+     for its first derivatives). If the nearest source points of a point are
+     degenerate (e.g. all lie on a single circle, as close to the poles of a
+     lon-lat grid, or along a narrow channel), the number of points is doubled
+     until a well-posed fit is found, but at most to **max_n** points. Target
+     points for which no well-posed fit is found are not interpolated by this
+     method and are passed to the next method in the interpolation stack.
+     - **n** number of nearest source points (default: 16, minimum: 10)
+     - **max_n** maximum number of nearest source points (default: 4096)
 
 \section hcsbb_yaml YAML example
 
 ```yaml
 interpolation:
   - bernstein_bezier
+```
+
+```yaml
+interpolation:
+  - bernstein_bezier:
+      derivative_estimator: lsq # uses the default n
+```
+
+```yaml
+interpolation:
+  - bernstein_bezier:
+      derivative_estimator:
+        lsq:
+          n: 32
+          max_n: 1024
 ```
 
  */

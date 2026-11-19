@@ -7,6 +7,7 @@
 #include "interpolation/methods/interp_method_config.h"
 #include "interpolation/methods/interp_method_dnn.h"
 #include "interpolation/methods/interp_method_nnn.h"
+#include "interpolation/methods/interp_method_hcsbb.h"
 #include "tests.h"
 #include "test_expect_abort.h"
 #include "parameter/param.h"
@@ -430,6 +431,82 @@ int main(void) {
       yac_interp_method_config_generate(config));
     if (test_failed) PUT_ERR("n_min > n should abort");
 
+    yac_interp_method_config_delete(config);
+  }
+
+  { // HCSBB derivative estimator parameters
+    struct yac_interp_method_config *config =
+      yac_interp_method_config_default_from_name_new("bernstein_bezier");
+    if (!config) PUT_ERR("bernstein_bezier_create failed");
+
+    // explicitly selecting gauss_idw is equivalent to the default
+    struct yac_interp_method_config *config_gauss_idw =
+      yac_interp_method_config_default_from_name_new("bernstein_bezier");
+    if (!utest_get_subparam(
+          utest_get_subparam(
+            yac_interp_method_config_get_param(config_gauss_idw),
+            "derivative_estimator"), "gauss_idw"))
+      PUT_ERR("failed to select derivative_estimator gauss_idw");
+    if (yac_interp_method_config_compare(config, config_gauss_idw) != 0)
+      PUT_ERR("explicit gauss_idw should be equal to the default");
+
+    // selecting lsq uses the default number of points
+    struct yac_interp_method_config *config_lsq =
+      yac_interp_method_config_default_from_name_new("bernstein_bezier");
+    if (!utest_get_subparam(
+          utest_get_subparam(
+            yac_interp_method_config_get_param(config_lsq),
+            "derivative_estimator"), "lsq"))
+      PUT_ERR("failed to select derivative_estimator lsq");
+    if (yac_interp_method_config_get_param_int(
+          config_lsq, "derivative_estimator.lsq.n") !=
+        YAC_INTERP_HCSBB_DERIV_LSQ_N_DEFAULT)
+      PUT_ERR("bernstein_bezier default 'derivative_estimator.lsq.n' is wrong");
+    if (yac_interp_method_config_get_param_int(
+          config_lsq, "derivative_estimator.lsq.max_n") !=
+        YAC_INTERP_HCSBB_DERIV_LSQ_MAX_N_DEFAULT)
+      PUT_ERR(
+        "bernstein_bezier default 'derivative_estimator.lsq.max_n' is wrong");
+    if (yac_interp_method_config_compare(config, config_lsq) == 0)
+      PUT_ERR("compare should detect different derivative_estimator");
+
+    struct yac_interp_method_config *copy =
+      yac_interp_method_config_copy(config_lsq);
+    if (yac_interp_method_config_compare(config_lsq, copy) != 0)
+      PUT_ERR("copy of bernstein_bezier config differs");
+    yac_interp_method_config_set_param_int(
+      config_lsq, "derivative_estimator.lsq.n", 20);
+    if (yac_interp_method_config_get_param_int(
+          config_lsq, "derivative_estimator.lsq.n") != 20)
+      PUT_ERR("failed to set 'derivative_estimator.lsq.n'");
+    if (yac_interp_method_config_compare(config_lsq, copy) == 0)
+      PUT_ERR("compare should detect different derivative_estimator.lsq.n");
+    struct yac_interp_method_config *copy2 =
+      yac_interp_method_config_copy(config_lsq);
+    yac_interp_method_config_set_param_int(
+      config_lsq, "derivative_estimator.lsq.max_n", 1024);
+    if (yac_interp_method_config_compare(config_lsq, copy2) == 0)
+      PUT_ERR("compare should detect different derivative_estimator.lsq.max_n");
+    yac_interp_method_config_delete(copy2);
+
+    // the selected estimator cannot be changed
+    struct yac_param * deriv_param = NULL, * gauss_idw_param = NULL;
+    if (yac_param_get_sub_by_name(
+          yac_interp_method_config_get_param(config_lsq),
+          "derivative_estimator", &deriv_param) != 0)
+      PUT_ERR("failed to get derivative_estimator parameter");
+    if (yac_param_get_sub_by_name(
+          deriv_param, "gauss_idw", &gauss_idw_param) == 0)
+      PUT_ERR("changing the derivative estimator should fail");
+
+    struct interp_method * method_stack[] =
+      {yac_interp_method_config_generate(config_lsq), NULL};
+    if (!method_stack[0]) PUT_ERR("bernstein_bezier generate failed");
+    yac_interp_method_delete(method_stack);
+
+    yac_interp_method_config_delete(copy);
+    yac_interp_method_config_delete(config_lsq);
+    yac_interp_method_config_delete(config_gauss_idw);
     yac_interp_method_config_delete(config);
   }
 

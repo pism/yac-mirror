@@ -7,6 +7,7 @@
 #include "config.h"
 #endif
 
+#include <limits.h>
 #include <string.h>
 
 #include "interpolation/methods/interp_method_internal.h"
@@ -14,6 +15,9 @@
 #include "interpolation/methods/interp_method_utils.h"
 #include "interpolation/methods/interp_method_hcsbb.h"
 #include "parameter/param_struct.h"
+#include "parameter/param_oneof.h"
+#include "parameter/param_int.h"
+#include "parameter/param_internal.h"
 #include "yac_lapack_interface.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
@@ -32,6 +36,17 @@
 
 #ifndef HCSBB_GAUSS_ORDER
 #define HCSBB_GAUSS_ORDER (6)
+#endif
+
+// maximum condition number (1-norm) of the normal equations of a least-squares
+// fit of a bivariate cubic polynomial in scaled tangent-plane coordinates to
+// the source points of a stencil of the lsq derivative estimator; stencils
+// with a larger condition number are considered to be degenerate (e.g. all
+// points on a single circle) and are enlarged (determined empirically:
+// regular stencils have condition numbers of about 1e2 to 1e4, one-sided
+// stencils at coast lines up to 1e6, degenerate stencils 1e8 and more)
+#ifndef HCSBB_LSQ_MAX_COND
+#define HCSBB_LSQ_MAX_COND (1.0e6)
 #endif
 // static size_t const num_gauss_points[] = {1,1,3,4,6,7,12,13,16,19,25,27,33};
 // -> HCSBB_NUM_GAUSS_POINTS = num_gauss_points[HCSBB_GAUSS_ORDER]
@@ -84,7 +99,7 @@ static struct interp_method_vtable
 struct interp_method_hcsbb {
 
   struct interp_method_vtable * vtable;
-  double value;
+  struct yac_interp_method_hcsbb_config_deriv deriv;
 };
 
 //! gauss integration point patch data (used to estimate derivatives)
@@ -628,10 +643,14 @@ static void compute_edge_coefficients(
 
   size_t edge_weight_vector_data_buffer_size = 0;
   // count total number of weight_vector_data elements required
+  // (edges without derivative data at their vertices are not required, all
+  //  target points depending on them were dropped)
   for (size_t i = 0; i < num_edges; ++i)
-    edge_weight_vector_data_buffer_size +=
-      2 + edge_data[i].vertex_d_data[0]->gauss_nnn_patch->num_src_points +
-      edge_data[i].vertex_d_data[1]->gauss_nnn_patch->num_src_points;
+    if ((edge_data[i].vertex_d_data[0]->gauss_nnn_patch != NULL) &&
+        (edge_data[i].vertex_d_data[1]->gauss_nnn_patch != NULL))
+      edge_weight_vector_data_buffer_size +=
+        2 + edge_data[i].vertex_d_data[0]->gauss_nnn_patch->num_src_points +
+        edge_data[i].vertex_d_data[1]->gauss_nnn_patch->num_src_points;
 
   // 2 -> two corner weights
   // 2*(HCSBB_NUM_GAUSS_POINTS*HCSBB_GAUSS_NNN+1)
@@ -646,6 +665,14 @@ static void compute_edge_coefficients(
     struct edge_interp_data * curr_edge = edge_data + i;
     struct vertex_interp_data * curr_vertex_d_data[2] = {
       curr_edge->vertex_d_data[0], curr_edge->vertex_d_data[1]};
+
+    if ((curr_vertex_d_data[0]->gauss_nnn_patch == NULL) ||
+        (curr_vertex_d_data[1]->gauss_nnn_patch == NULL)) {
+      curr_edge->c[0] =
+        (struct weight_vector){.data = curr_edge_weight_vector_data, .n = 0};
+      curr_edge->c[1] = curr_edge->c[0];
+      continue;
+    }
 
     double direction[3] = {
       curr_vertex_d_data[1]->coordinate_xyz[0] -
@@ -776,6 +803,22 @@ static void compute_triangle_coefficients(
 
   struct triangle_interp_data * curr_triangle = triangle_data;
   for (size_t i = 0; i < num_triangles; ++i, ++curr_triangle) {
+
+    // triangles without complete derivative data are not required (all
+    // target points depending on them were dropped)
+    int has_derivative_data = 1;
+    for (size_t k = 0; k < 3; ++k) {
+      struct edge_interp_data * edge = curr_triangle->edges[k];
+      has_derivative_data &=
+        (edge->vertex_d_data[0]->gauss_nnn_patch != NULL) &&
+        (edge->vertex_d_data[1]->gauss_nnn_patch != NULL) &&
+        (edge->middle_d_data.gauss_nnn_patch != NULL);
+    }
+    if (!has_derivative_data) {
+      for (size_t k = 0; k < 3; ++k)
+        curr_triangle->c_111_a[k] = (struct weight_vector){.data = NULL, .n = 0};
+      continue;
+    }
 
     // z_w0/3 = B_020(w0) * (b_0(g0)*c_120 + b_1(g0)*c_030 + b_2(g0)*c_021) +
     //          B_011(w0) * (b_0(g0)*a_1     b_1(g0)*c_021 + b_2(g0)*c_012) +
@@ -1708,8 +1751,8 @@ static void generate_d_data_triangle(
 // interpolated using a simple nearest neighbour approach. Using these
 // supporting points we can interpolate the source field based on
 // Bernstein basis polynomials. Based on these polynomials, we can generate the
-// weights to compute derivatives of points.
-static void generate_derivative_data(
+// weights to compute derivatives of points. (derivative_estimator: gauss_idw)
+static void generate_derivative_data_gauss_idw(
   size_t num_vertices, struct vertex_interp_data * vertex_data,
   size_t num_edges, struct edge_interp_data * edge_data,
   struct yac_interp_grid * interp_grid, size_t * num_gauss_nnn_patches_,
@@ -1800,6 +1843,475 @@ static void generate_derivative_data(
   free(src_point_buffer);
   free(w_nnn_buffer);
   free(gauss_points);
+}
+
+// computes the spherical Bernstein basis polynomials of degree 3 for an
+// arbitrary number of points (same order as compute_sbb_polynomials_gauss_3d:
+// B_003, B_012, B_021, B_030, B_102, B_111, B_120, B_201, B_210, B_300)
+// sbb_polynomials has the layout [HCSBB_NUM_SBB_COEFFS][num_points]
+static void compute_sbb_polynomials_3d(
+  size_t num_points, double (*sb_coords)[3], double * sbb_polynomials) {
+
+  for (size_t i = 0; i < num_points; ++i) {
+    double b0 = sb_coords[i][0], b1 = sb_coords[i][1], b2 = sb_coords[i][2];
+    double * p = sbb_polynomials + i;
+    p[0 * num_points] =       b2 * b2 * b2; // B_003
+    p[1 * num_points] = 3.0 * b1 * b2 * b2; // B_012
+    p[2 * num_points] = 3.0 * b1 * b1 * b2; // B_021
+    p[3 * num_points] =       b1 * b1 * b1; // B_030
+    p[4 * num_points] = 3.0 * b0 * b2 * b2; // B_102
+    p[5 * num_points] = 6.0 * b0 * b1 * b2; // B_111
+    p[6 * num_points] = 3.0 * b0 * b1 * b1; // B_120
+    p[7 * num_points] = 3.0 * b0 * b0 * b2; // B_201
+    p[8 * num_points] = 3.0 * b0 * b0 * b1; // B_210
+    p[9 * num_points] =       b0 * b0 * b0; // B_300
+  }
+}
+
+// inverts a symmetric positive definite matrix (normal equations of a
+// least-squares fit); returns 0 on success and 1 if the matrix is singular
+// (in that case A is undefined)
+static int inverse_checked(
+  double A[HCSBB_NUM_SBB_COEFFS][HCSBB_NUM_SBB_COEFFS]) {
+
+// (the inversion is only attempted if the factorisation succeeded)
+#ifdef YAC_LAPACK_NO_DSYTR
+  lapack_int ipiv[HCSBB_NUM_SBB_COEFFS + 1] = {0};
+  double work[HCSBB_NUM_SBB_COEFFS*HCSBB_NUM_SBB_COEFFS] = {0};
+  int is_singular =
+    LAPACKE_dgetrf(
+      LAPACK_COL_MAJOR, (lapack_int) HCSBB_NUM_SBB_COEFFS,
+      (lapack_int) HCSBB_NUM_SBB_COEFFS, &A[0][0],
+      (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv) ||
+    LAPACKE_dgetri_work(
+      LAPACK_COL_MAJOR, (lapack_int) HCSBB_NUM_SBB_COEFFS, &A[0][0],
+      (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work,
+      (lapack_int) (HCSBB_NUM_SBB_COEFFS * HCSBB_NUM_SBB_COEFFS));
+#else
+  lapack_int ipiv[HCSBB_NUM_SBB_COEFFS] = {0};
+  double work[HCSBB_NUM_SBB_COEFFS] = {0};
+  int is_singular =
+    LAPACKE_dsytrf_work(
+      LAPACK_COL_MAJOR, 'L', (lapack_int) HCSBB_NUM_SBB_COEFFS , &A[0][0],
+      (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work,
+      (lapack_int) HCSBB_NUM_SBB_COEFFS) ||
+    LAPACKE_dsytri_work(
+      LAPACK_COL_MAJOR, 'L', (lapack_int) HCSBB_NUM_SBB_COEFFS , &A[0][0],
+      (lapack_int) HCSBB_NUM_SBB_COEFFS, ipiv, work);
+  // dsytri only computes the lower triangle (A is undefined anyway if the
+  // matrix is singular, so the copy is done unconditionally)
+  for (size_t i = 0; i < HCSBB_NUM_SBB_COEFFS; ++i)
+    for (size_t j = i + 1; j < HCSBB_NUM_SBB_COEFFS; ++j)
+      A[j][i] = A[i][j];
+#endif
+
+  return is_singular;
+}
+
+// 1-norm of a symmetric matrix
+static double norm1(double A[HCSBB_NUM_SBB_COEFFS][HCSBB_NUM_SBB_COEFFS]) {
+  double max_col_sum = 0.0;
+  for (size_t j = 0; j < HCSBB_NUM_SBB_COEFFS; ++j) {
+    double col_sum = 0.0;
+    for (size_t i = 0; i < HCSBB_NUM_SBB_COEFFS; ++i) col_sum += fabs(A[i][j]);
+    if (col_sum > max_col_sum) max_col_sum = col_sum;
+  }
+  return max_col_sum;
+}
+
+// Condition number (1-norm) of the normal equations of a least-squares fit of
+// a bivariate cubic polynomial to the stencil points, using gnomonic
+// coordinates in the tangent plane at the centre of the stencil, scaled by the
+// radius of the stencil. In contrast to the Bernstein-Bezier basis of the
+// bounding triangle, this basis is well-scaled, so the condition number only
+// depends on the geometry of the stencil (it is large if all points lie close
+// to a single circle or coincide). Returns HUGE_VAL for degenerate stencils.
+static double lsq_stencil_condition(
+  size_t n, yac_const_coordinate_pointer points) {
+
+  double centre[3] = {0.0, 0.0, 0.0};
+  for (size_t k = 0; k < n; ++k)
+    for (size_t l = 0; l < 3; ++l) centre[l] += points[k][l];
+  double centre_norm =
+    sqrt(centre[0]*centre[0] + centre[1]*centre[1] + centre[2]*centre[2]);
+  int is_degenerate = !(centre_norm > 0.0);
+
+  // gnomonic coordinates of the stencil points and stencil radius
+  // (all stencil points have to be in the hemisphere around the centre)
+  double (*xy)[2] = xmalloc(n * sizeof(*xy));
+  double radius = 0.0;
+  if (!is_degenerate) {
+
+    for (size_t l = 0; l < 3; ++l) centre[l] /= centre_norm;
+
+    // tangent basis at the centre
+    // (crossproduct_d is sufficient: ref is a coordinate axis at least ~26 deg
+    //  away from centre and centre is orthogonal to e[0], so no cancellation
+    //  occurs; moreover, any orthonormal basis yields the same condition
+    //  number)
+    double ref[3] = {0.0, 0.0, 0.0};
+    ref[(fabs(centre[2]) < 0.9)?2:0] = 1.0;
+    double e[2][3];
+    crossproduct_d(ref, centre, e[0]);
+    normalise_vector(e[0]);
+    crossproduct_d(centre, e[0], e[1]);
+
+    for (size_t k = 0; (k < n) && !is_degenerate; ++k) {
+      double w =
+        points[k][0]*centre[0] + points[k][1]*centre[1] +
+        points[k][2]*centre[2];
+      is_degenerate = !(w > 0.0);
+      if (!is_degenerate) {
+        for (size_t l = 0; l < 2; ++l)
+          xy[k][l] =
+            (points[k][0]*e[l][0] + points[k][1]*e[l][1] +
+             points[k][2]*e[l][2]) / w;
+        double r = sqrt(xy[k][0]*xy[k][0] + xy[k][1]*xy[k][1]);
+        if (r > radius) radius = r;
+      }
+    }
+  }
+  // all points coincide
+  is_degenerate |= !(radius > 0.0);
+
+  // normal equations of the scaled cubic monomials and their condition number
+  double cond = HUGE_VAL;
+  if (!is_degenerate) {
+    double G[HCSBB_NUM_SBB_COEFFS][HCSBB_NUM_SBB_COEFFS] = {{0.0}};
+    for (size_t k = 0; k < n; ++k) {
+      double x = xy[k][0] / radius, y = xy[k][1] / radius;
+      double m[HCSBB_NUM_SBB_COEFFS] =
+        {1.0, x, y, x*x, x*y, y*y, x*x*x, x*x*y, x*y*y, y*y*y};
+      for (size_t a = 0; a < HCSBB_NUM_SBB_COEFFS; ++a)
+        for (size_t b = 0; b < HCSBB_NUM_SBB_COEFFS; ++b)
+          G[a][b] += m[a] * m[b];
+    }
+    double G_norm = norm1(G);
+    if (!inverse_checked(G)) cond = G_norm * norm1(G);
+  }
+  free(xy);
+
+  return cond;
+}
+
+struct lsq_search_result {
+  size_t const * points; // lsq_n local source point indices sorted by global id
+  size_t lsq_n;
+  size_t coord_idx;
+};
+
+static int compare_lsq_search_result(void const * a, void const * b) {
+  struct lsq_search_result const * a_ = a, * b_ = b;
+  for (size_t i = 0; i < a_->lsq_n; ++i)
+    if (a_->points[i] != b_->points[i])
+      return (a_->points[i] > b_->points[i]) - (a_->points[i] < b_->points[i]);
+  return 0;
+}
+
+// Generates least-squares patches for the given coordinates (lsq_n nearest
+// source points each, see generate_derivative_data_lsq). New patches are
+// appended to *patches. coord_to_patch[i] is set to SIZE_MAX for coordinates
+// whose stencil is degenerate.
+//
+// Underlying math:
+//
+// The stencil of a coordinate consists of its n = lsq_n nearest source points
+// x_1, ..., x_n (unit vectors) with the (yet unknown) source values
+// f_1, ..., f_n. A cubic spherical Bernstein-Bezier (SBB) polynomial p is
+// fitted to them. p is defined with respect to a triangle with the vertices
+// v_0, v_1, and v_2:
+//   - the spherical barycentric coordinates b(x) = (b_0, b_1, b_2) of a point
+//     x are the solution of x = b_0 v_0 + b_1 v_1 + b_2 v_2, i.e. b = T^-1 x
+//     with T = (v_0 v_1 v_2) (in contrast to planar barycentric coordinates,
+//     they do not sum up to one)
+//   - the ten SBB basis polynomials of degree 3 are
+//       B_ijk(b) = 3!/(i! j! k!) * b_0^i * b_1^j * b_2^k   (i + j + k = 3)
+//     (homogeneous polynomials of degree 3 in x)
+//   - p(x) = sum_ijk c_ijk * B_ijk(b(x))
+// Any triangle with linearly independent vertices yields a basis of the same
+// space (homogeneous cubic polynomials restricted to the sphere). Therefore,
+// the fitted polynomial does not depend on the triangle, only the conditioning
+// of the system below does. A bounding triangle of the stencil is used, which
+// keeps the barycentric coordinates of the stencil points non-negative.
+//
+// The coefficients c minimise sum_k (p(x_k) - f_k)^2. With the matrix
+//   P[ijk][k] = B_ijk(b(x_k))   (10 x n)
+// this leads to the normal equations
+//   (P * P^T) * c = P * f   =>   c = (P * P^T)^-1 * P * f = W^T * f
+// The coefficients are linear in the source values. The patch stores
+//   W[k][ijk] = ((P * P^T)^-1 * P)^T[k][ijk],
+// such that c_ijk = sum_k W[k][ijk] * f_k (same layout as for the gauss_idw
+// patches).
+//
+// HCSBB requires directional derivatives of p, which are computed from the
+// patch by get_derivative_weights:
+//   D_d p(x) = sum_ijk c_ijk * D_d B_ijk(b(x))
+//            = sum_k f_k * (sum_ijk W[k][ijk] * D_d B_ijk(b(x)))
+// i.e. the derivatives are again linear in the source values and the term in
+// brackets is the weight of source point x_k.
+//
+// The fit is only well-posed if no non-zero cubic vanishes at all stencil
+// points (e.g. it is not if all points lie on a single circle or coincide).
+// This is checked with lsq_stencil_condition in a well-scaled basis before
+// the fit, because the conditioning of the normal equations in the SBB basis
+// also depends on the choice of the triangle.
+static void generate_lsq_patches(
+  size_t count, yac_coordinate_pointer coords,
+  struct yac_interp_grid * interp_grid, size_t lsq_n,
+  struct gauss_nnn_patch ** patches, size_t * num_patches,
+  size_t * patches_array_size, size_t * coord_to_patch) {
+
+  size_t * nnn_search_results =
+    xmalloc(lsq_n * count * sizeof(*nnn_search_results));
+  yac_interp_grid_do_nnn_search_src(
+    interp_grid, coords, count, lsq_n, nnn_search_results, M_PI);
+
+  // Remark: get the pointers after the search, because the search might
+  // change the underlying memory
+  yac_const_coordinate_pointer src_point_coords =
+    yac_interp_grid_get_src_field_coords(interp_grid, 0);
+  const_yac_int_pointer src_global_ids =
+    yac_interp_grid_get_src_field_global_ids(interp_grid, 0);
+
+  struct lsq_search_result * results = xmalloc(count * sizeof(*results));
+  yac_int * global_id_buffer = xmalloc(lsq_n * sizeof(*global_id_buffer));
+
+  // the search results are the stencils of the coordinates
+  for (size_t i = 0; i < count; ++i) {
+
+    size_t * curr_results = nnn_search_results + i * lsq_n;
+    coord_to_patch[i] = SIZE_MAX;
+
+    // sort results by their global ids (decomposition independence: the order
+    // of the stencil points determines the order of the floating point
+    // operations below)
+    for (size_t k = 0; k < lsq_n; ++k) {
+      YAC_ASSERT(
+        curr_results[k] != SIZE_MAX,
+        "internal error (incomplete n-nearest-neighbour search result)")
+      global_id_buffer[k] = src_global_ids[curr_results[k]];
+    }
+    yac_quicksort_index_yac_int_size_t(global_id_buffer, lsq_n, curr_results);
+
+    results[i].points = curr_results;
+    results[i].lsq_n = lsq_n;
+    results[i].coord_idx = i;
+  }
+  free(global_id_buffer);
+
+  // find unique search results (coordinates that are close to each other often
+  // have the same stencil, they share a patch)
+  qsort(results, count, sizeof(*results), compare_lsq_search_result);
+
+  yac_coordinate_pointer point_coords =
+    xmalloc(lsq_n * sizeof(*point_coords));
+  double (*sb_coords)[3] = xmalloc(lsq_n * sizeof(*sb_coords));
+  double * P = xmalloc(HCSBB_NUM_SBB_COEFFS * lsq_n * sizeof(*P));
+
+  for (size_t i = 0; i < count;) {
+
+    // range of coordinates sharing the same search result
+    size_t j = i + 1;
+    while ((j < count) &&
+           !compare_lsq_search_result(results + i, results + j)) ++j;
+
+    size_t const * points = results[i].points;
+    for (size_t k = 0; k < lsq_n; ++k)
+      memcpy(point_coords[k], src_point_coords[points[k]],
+             3 * sizeof(double));
+
+    // if the stencil is valid (not degenerate, see lsq_stencil_condition)
+    if (lsq_stencil_condition(
+          lsq_n, (yac_const_coordinate_pointer)point_coords) <=
+        HCSBB_LSQ_MAX_COND) {
+
+      ENSURE_ARRAY_SIZE(*patches, *patches_array_size, *num_patches + 1);
+      struct gauss_nnn_patch * patch = *patches + *num_patches;
+
+      // triangle (v_0, v_1, v_2) that defines the SBB basis (a bounding
+      // triangle of the stencil points)
+      yac_compute_bnd_triangle(
+        &(point_coords[0][0]), lsq_n, patch->bnd_triangle, 16);
+
+      // spherical barycentric coordinates b(x_k) of the stencil points
+      // (solution of T * b = x_k)
+      memcpy(sb_coords, point_coords, lsq_n * sizeof(*sb_coords));
+      compute_sb_coords(
+        &(sb_coords[0][0]), lsq_n, patch->bnd_triangle, "generate_lsq_patches");
+
+      // P[ijk][k] = B_ijk(b(x_k)) (layout: [coeff][point])
+      compute_sbb_polynomials_3d(lsq_n, sb_coords, P);
+
+      // matrix of the normal equations: C = P * P^T (symmetric, positive
+      // definite for a well-posed stencil)
+      double C[HCSBB_NUM_SBB_COEFFS][HCSBB_NUM_SBB_COEFFS];
+      for (size_t a = 0; a < HCSBB_NUM_SBB_COEFFS; ++a) {
+        for (size_t b = 0; b < HCSBB_NUM_SBB_COEFFS; ++b) {
+          double accu = 0.0;
+          for (size_t k = 0; k < lsq_n; ++k) {
+            accu += P[a * lsq_n + k] * P[b * lsq_n + k];
+          }
+          C[a][b] = accu;
+        }
+      }
+
+      // C^-1 (fails only if C is singular, which lsq_stencil_condition should
+      // already have detected)
+      if (!inverse_checked(C)) {
+
+        // weights[point][coeff] = (C^-1 * P)^T, the coefficients of the
+        // fitted polynomial are c_ijk = sum_k weights[k][ijk] * f_k
+        double (*weights)[HCSBB_NUM_SBB_COEFFS] =
+          xmalloc(lsq_n * sizeof(*weights));
+        for (size_t k = 0; k < lsq_n; ++k) {
+          for (size_t a = 0; a < HCSBB_NUM_SBB_COEFFS; ++a) {
+            double accu = 0.0;
+            for (size_t b = 0; b < HCSBB_NUM_SBB_COEFFS; ++b) {
+              accu += C[a][b] * P[b * lsq_n + k];
+            }
+            weights[k][a] = accu;
+          }
+        }
+
+        patch->src_points = xmalloc(lsq_n * sizeof(*(patch->src_points)));
+        memcpy(patch->src_points, points, lsq_n * sizeof(*points));
+        patch->num_src_points = lsq_n;
+        patch->weights = &(weights[0][0]);
+
+        for (size_t k = i; k < j; ++k) {
+          coord_to_patch[results[k].coord_idx] = *num_patches;
+        }
+        ++*num_patches;
+      }
+    }
+
+    i = j;
+  }
+
+  free(P);
+  free(sb_coords);
+  free(point_coords);
+  free(results);
+  free(nnn_search_results);
+}
+
+// To estimate the derivative at a given point, a cubic spherical
+// Bernstein-Bezier polynomial is fitted (least squares) to the lsq_n nearest
+// source points. The polynomial is defined on a bounding triangle of these
+// points. If the stencil of a point is degenerate (e.g. all points lie on a
+// single circle, as close to the poles of a lon-lat grid), the number of
+// points is doubled, up to lsq_max_n. Points for which no valid stencil is
+// found get no patch (gauss_nnn_patch == NULL); target points depending on
+// them are dropped. (derivative_estimator: lsq)
+static void generate_derivative_data_lsq(
+  size_t num_vertices, struct vertex_interp_data * vertex_data,
+  size_t num_edges, struct edge_interp_data * edge_data,
+  struct yac_interp_grid * interp_grid, size_t lsq_n, size_t lsq_max_n,
+  size_t * num_patches_, struct gauss_nnn_patch ** patches_) {
+
+  size_t count = num_vertices + num_edges;
+
+  // coordinates of all points at which we will need to estimate a derivative
+  // (vertices and middle points of edges) that do not have a patch yet;
+  // remaining[i] is the original index of the point with the coordinate
+  // coords[i]; both arrays are compacted in place after each iteration
+  yac_coordinate_pointer coords = xmalloc(count * sizeof(*coords));
+  size_t * remaining = xmalloc(count * sizeof(*remaining));
+  for (size_t i = 0; i < num_vertices; ++i)
+    memcpy(coords[i], vertex_data[i].coordinate_xyz, sizeof(*coords));
+  for (size_t i = 0; i < num_edges; ++i)
+    memcpy(
+      coords[i + num_vertices], edge_data[i].middle_d_data.coordinate_xyz,
+      sizeof(*coords));
+  for (size_t i = 0; i < count; ++i) remaining[i] = i;
+  size_t num_remaining = count;
+
+  size_t * coord_to_patch = xmalloc(count * sizeof(*coord_to_patch));
+  size_t * curr_coord_to_patch = xmalloc(count * sizeof(*curr_coord_to_patch));
+  for (size_t i = 0; i < count; ++i) coord_to_patch[i] = SIZE_MAX;
+
+  struct gauss_nnn_patch * patches = NULL;
+  size_t num_patches = 0, patches_array_size = 0;
+
+  // all processes have to do the same number of iterations, because the
+  // search is collective
+  size_t curr_n = lsq_n;
+  while ((curr_n != SIZE_MAX) &&
+         yac_interp_grid_any_flag(interp_grid, num_remaining > 0)) {
+
+    generate_lsq_patches(
+      num_remaining, coords, interp_grid, curr_n,
+      &patches, &num_patches, &patches_array_size, curr_coord_to_patch);
+
+    // keep only the points without a patch
+    size_t new_num_remaining = 0;
+    for (size_t i = 0; i < num_remaining; ++i) {
+      if (curr_coord_to_patch[i] == SIZE_MAX) {
+        if (new_num_remaining != i) {
+          memcpy(coords[new_num_remaining], coords[i], sizeof(*coords));
+          remaining[new_num_remaining] = remaining[i];
+        }
+        new_num_remaining++;
+      } else {
+        coord_to_patch[remaining[i]] = curr_coord_to_patch[i];
+      }
+    }
+    num_remaining = new_num_remaining;
+
+    // enlarge the stencils of the remaining points
+    curr_n = (curr_n < lsq_max_n)?MIN(2 * curr_n, lsq_max_n):SIZE_MAX;
+  }
+
+  free(curr_coord_to_patch);
+  free(remaining);
+  free(coords);
+
+  for (size_t i = 0; i < num_vertices; ++i)
+    vertex_data[i].gauss_nnn_patch =
+      (coord_to_patch[i] != SIZE_MAX)?(patches + coord_to_patch[i]):NULL;
+  for (size_t i = 0; i < num_edges; ++i)
+    edge_data[i].middle_d_data.gauss_nnn_patch =
+      (coord_to_patch[i + num_vertices] != SIZE_MAX)?
+        (patches + coord_to_patch[i + num_vertices]):NULL;
+  free(coord_to_patch);
+
+  *num_patches_ = num_patches;
+  *patches_ = patches;
+}
+
+// checks whether all derivative data required to interpolate the target point
+// is available (with the lsq estimator, derivative data may be missing for
+// points with degenerate stencils)
+static int has_derivative_data(
+  struct tgt_point_search_data const * tgt_point_data) {
+
+  int has_data = 1;
+
+  switch (tgt_point_data->type_flag) {
+    YAC_UNREACHABLE_DEFAULT("invalid type_flag");
+    case (ON_VERTEX):
+      // no derivatives required
+      break;
+    case (ON_EDGE): {
+      struct edge_interp_data const * edge = tgt_point_data->interp_data.edge;
+      has_data &=
+        (edge->vertex_d_data[0]->gauss_nnn_patch != NULL) &&
+        (edge->vertex_d_data[1]->gauss_nnn_patch != NULL);
+      break;
+    }
+    case (ON_TRIANGLE): {
+      for (size_t k = 0; k < 3; ++k) {
+        struct edge_interp_data const * edge =
+          tgt_point_data->interp_data.triangle->edges[k];
+        has_data &=
+          (edge->vertex_d_data[0]->gauss_nnn_patch != NULL) &&
+          (edge->vertex_d_data[1]->gauss_nnn_patch != NULL) &&
+          (edge->middle_d_data.gauss_nnn_patch != NULL);
+      }
+      break;
+    }
+  }
+  return has_data;
 }
 
 static int check_polygon(
@@ -2102,7 +2614,8 @@ static size_t do_search_hcsbb (struct interp_method * method,
 
   YAC_INSTRUMENT_START(YAC_INSTR_INTERP_SEARCH_HCSBB);
 
-  UNUSED(method);
+  struct yac_interp_method_hcsbb_config_deriv deriv =
+    ((struct interp_method_hcsbb *)method)->deriv;
 
   CHECK_SRC_FIELD_COUNT_SINGLE(interp_grid)
 
@@ -2203,11 +2716,46 @@ static size_t do_search_hcsbb (struct interp_method * method,
 
   // for the interpolation we will need to estimate derivatives at all required
   // vertices and the middle points of all edges
-  size_t num_gauss_nnn_patches;
-  struct gauss_nnn_patch * gauss_nnn_patches; // have to free this later
-  generate_derivative_data(
-    num_unique_vertices, vertex_data, num_unique_edges, edge_data, interp_grid,
-    &num_gauss_nnn_patches, &gauss_nnn_patches);
+  size_t num_gauss_nnn_patches = 0;
+  struct gauss_nnn_patch * gauss_nnn_patches = NULL; // have to free this later
+  switch (deriv.type) {
+    YAC_UNREACHABLE_DEFAULT("invalid HCSBB derivative estimator type");
+    case (YAC_INTERP_HCSBB_DERIV_GAUSS_IDW):
+      generate_derivative_data_gauss_idw(
+        num_unique_vertices, vertex_data, num_unique_edges, edge_data,
+        interp_grid, &num_gauss_nnn_patches, &gauss_nnn_patches);
+      break;
+    case (YAC_INTERP_HCSBB_DERIV_LSQ):
+      generate_derivative_data_lsq(
+        num_unique_vertices, vertex_data, num_unique_edges, edge_data,
+        interp_grid, (size_t)deriv.data.lsq.n, (size_t)deriv.data.lsq.max_n,
+        &num_gauss_nnn_patches, &gauss_nnn_patches);
+      break;
+  }
+
+  // target points for which not all required derivative data is available
+  // are dropped; they are left to the next interpolation method in the stack
+  {
+    struct tgt_point_search_data * dropped_tgt_point_data =
+      xmalloc(result_count * sizeof(*dropped_tgt_point_data));
+    size_t num_valid = 0, num_dropped = 0;
+    for (size_t i = 0; i < result_count; ++i) {
+      if (has_derivative_data(tgt_point_data + i)) {
+        tgt_point_data[num_valid] = tgt_point_data[i];
+        num_valid++;
+      } else {
+        dropped_tgt_point_data[num_dropped] = tgt_point_data[i];
+        num_dropped++;
+      }
+    }
+    memcpy(tgt_point_data + num_valid, dropped_tgt_point_data,
+           num_dropped * sizeof(*dropped_tgt_point_data));
+    free(dropped_tgt_point_data);
+    for (size_t i = 0; i < result_count; ++i) {
+      tgt_points[i] = tgt_point_data[i].tgt_point;
+    }
+    result_count = num_valid;
+  }
 
   // maximum number of source points per derivative patch
   size_t max_patch_size =
@@ -2268,13 +2816,50 @@ static size_t do_search_hcsbb (struct interp_method * method,
   return result_count;
 }
 
-struct interp_method * yac_interp_method_hcsbb_new() {
+static struct yac_interp_method_hcsbb_config_deriv get_default_deriv(void) {
+
+  YAC_ASSERT(
+    YAC_INTERP_HCSBB_DERIV_TYPE_DEFAULT == YAC_INTERP_HCSBB_DERIV_GAUSS_IDW,
+    "internal error (default derivative estimator is assumed to be "
+    "gauss_idw)");
+
+  return
+    (struct yac_interp_method_hcsbb_config_deriv){
+      .type = YAC_INTERP_HCSBB_DERIV_GAUSS_IDW};
+}
+
+static struct interp_method * interp_method_hcsbb_new_deriv(
+  struct yac_interp_method_hcsbb_config_deriv deriv) {
+
+  switch (deriv.type) {
+    YAC_UNREACHABLE_DEFAULT("invalid HCSBB derivative estimator type");
+    case (YAC_INTERP_HCSBB_DERIV_GAUSS_IDW):
+      // no parameters to check
+      break;
+    case (YAC_INTERP_HCSBB_DERIV_LSQ):
+      YAC_ASSERT_F(
+        deriv.data.lsq.n >= YAC_INTERP_HCSBB_DERIV_LSQ_N_MIN,
+        "unsupported value for derivative_estimator.lsq.n (%d), "
+        "has to be >= %d", deriv.data.lsq.n,
+        YAC_INTERP_HCSBB_DERIV_LSQ_N_MIN)
+      YAC_ASSERT_F(
+        deriv.data.lsq.max_n >= deriv.data.lsq.n,
+        "unsupported value for derivative_estimator.lsq.max_n (%d), "
+        "has to be >= n (%d)", deriv.data.lsq.max_n, deriv.data.lsq.n)
+      break;
+  }
 
   struct interp_method_hcsbb * method = xmalloc(1 * sizeof(*method));
 
   method->vtable = &interp_method_hcsbb_vtable;
+  method->deriv = deriv;
 
   return (struct interp_method*)method;
+}
+
+struct interp_method * yac_interp_method_hcsbb_new() {
+
+  return interp_method_hcsbb_new_deriv(get_default_deriv());
 }
 
 static void delete_hcsbb(struct interp_method * method) {
@@ -2298,9 +2883,23 @@ struct yac_interp_method_config_hcsbb {
   struct yac_interp_method_hcsbb_config config;
 };
 
+static struct yac_interp_method_hcsbb_config_deriv * copy_deriv_config(
+  struct yac_interp_method_hcsbb_config_deriv const * deriv) {
+
+  struct yac_interp_method_hcsbb_config_deriv * copy = NULL;
+  if (deriv != NULL) {
+    copy = xmalloc(1 * sizeof(*copy));
+    *copy = *deriv;
+  }
+  return copy;
+}
+
 static void config_hcsbb_delete(
   struct yac_interp_method_config *config) {
-  free(config);
+  struct yac_interp_method_config_hcsbb *config_hcsbb =
+    (struct yac_interp_method_config_hcsbb *)config;
+  free(config_hcsbb->config.deriv);
+  free(config_hcsbb);
 }
 
 static struct yac_interp_method_config * config_hcsbb_copy(
@@ -2309,15 +2908,38 @@ static struct yac_interp_method_config * config_hcsbb_copy(
   struct yac_interp_method_config_hcsbb *copy = xmalloc(1 * sizeof(*copy));
   copy->base.vtable = config_hcsbb->base.vtable;
   copy->base.root_param_cache = NULL;
+  copy->config.deriv = copy_deriv_config(config_hcsbb->config.deriv);
   return (struct yac_interp_method_config *)copy;
 }
 
 static int config_hcsbb_compare(
   void const *a_, void const *b_) {
-  // No parameters to compare for this method
-  UNUSED(a_);
-  UNUSED(b_);
-  // No parameters to compare for this method
+  DEF_INTERP_METHOD_CONFIG_COMPARE_TYPE(hcsbb)
+
+  struct yac_interp_method_config_hcsbb a_cmp = *a;
+  struct yac_interp_method_config_hcsbb b_cmp = *b;
+  struct yac_interp_method_hcsbb_config_deriv default_deriv =
+    get_default_deriv();
+
+  if (a_cmp.config.deriv == NULL) a_cmp.config.deriv = &default_deriv;
+  if (b_cmp.config.deriv == NULL) b_cmp.config.deriv = &default_deriv;
+
+  a = &a_cmp;
+  b = &b_cmp;
+
+  // 1. derivative estimator type
+  CHECK_ENUM(config.deriv->type);
+  // 2. estimator specific parameters
+  switch (a->config.deriv->type) {
+    YAC_UNREACHABLE_DEFAULT("invalid HCSBB derivative estimator type");
+    case YAC_INTERP_HCSBB_DERIV_GAUSS_IDW:
+      // nothing to compare
+      break;
+    case YAC_INTERP_HCSBB_DERIV_LSQ:
+      CHECK_INT(config.deriv->data.lsq.n);
+      CHECK_INT(config.deriv->data.lsq.max_n);
+      break;
+  }
   return 0;
 }
 
@@ -2328,14 +2950,131 @@ static enum yac_interpolation_list config_hcsbb_get_type() {
 
 static struct interp_method * config_hcsbb_generate(
   struct yac_interp_method_config const *config) {
-  UNUSED(config);
-  return yac_interp_method_hcsbb_new();
+  struct yac_interp_method_config_hcsbb const *config_hcsbb =
+    (struct yac_interp_method_config_hcsbb const *)config;
+  return
+    interp_method_hcsbb_new_deriv(
+      (config_hcsbb->config.deriv != NULL)?
+        *(config_hcsbb->config.deriv):get_default_deriv());
+}
+
+static struct yac_param * hcsbb_deriv_build_param(
+  struct yac_interp_method_hcsbb_config_deriv * deriv) {
+
+  if (deriv == NULL) return NULL;
+
+  enum {
+    N_HAS_DEFAULT = 1,
+    N_IS_DEFINED = 1,
+    MAX_N_HAS_DEFAULT = 1,
+    MAX_N_IS_DEFINED = 1,
+  };
+
+  struct yac_param * param = NULL;
+
+  switch (deriv->type) {
+    YAC_UNREACHABLE_DEFAULT("invalid HCSBB derivative estimator type");
+    case YAC_INTERP_HCSBB_DERIV_GAUSS_IDW:
+      // the gauss_idw estimator has no parameters
+      param = yac_param_struct_new("gauss_idw", NULL, 0);
+      break;
+    case YAC_INTERP_HCSBB_DERIV_LSQ: {
+      struct yac_param * lsq_sub_params[] = {
+        yac_param_int_new(
+          "n", &(deriv->data.lsq.n), YAC_INTERP_HCSBB_DERIV_LSQ_N_DEFAULT,
+          YAC_INTERP_HCSBB_DERIV_LSQ_N_MIN, INT_MAX,
+          N_HAS_DEFAULT, N_IS_DEFINED),
+        yac_param_int_new(
+          "max_n", &(deriv->data.lsq.max_n),
+          YAC_INTERP_HCSBB_DERIV_LSQ_MAX_N_DEFAULT,
+          YAC_INTERP_HCSBB_DERIV_LSQ_N_MIN, INT_MAX,
+          MAX_N_HAS_DEFAULT, MAX_N_IS_DEFINED)};
+      param =
+        yac_param_struct_new(
+          "lsq", lsq_sub_params,
+          sizeof(lsq_sub_params) / sizeof(lsq_sub_params[0]));
+      break;
+    }
+  }
+
+  return param;
+}
+
+static int config_hcsbb_deriv_factory(
+  char const * name, void ** obj,
+  struct yac_param ** param, int * is_default) {
+
+  YAC_ASSERT(obj, "missing object");
+  YAC_ASSERT(param, "param is NULL");
+  YAC_ASSERT(is_default, "is_default is NULL");
+
+  *param = NULL;
+  *is_default = 0;
+
+  struct yac_interp_method_hcsbb_config_deriv ** deriv_ptr =
+    (struct yac_interp_method_hcsbb_config_deriv **)obj;
+
+  YAC_ASSERT(
+    *deriv_ptr == NULL, "derivative estimator pointer is not NULL");
+
+  DEF_NAME_TYPE_PAIRS(
+    deriv_type_table,
+    DEF_NAME_TYPE_PAIR(gauss_idw, YAC_INTERP_HCSBB_DERIV_GAUSS_IDW),
+    DEF_NAME_TYPE_PAIR(lsq, YAC_INTERP_HCSBB_DERIV_LSQ))
+
+  int type =
+    (name == NULL)?
+      YAC_INTERP_HCSBB_DERIV_TYPE_DEFAULT:
+      yac_name_type_pair_get_type(
+        deriv_type_table, deriv_type_table_size, name);
+
+  YAC_PARAM_ASSERT(
+    type != INT_MAX, "invalid derivative estimator \"%s\"", name);
+
+  struct yac_interp_method_hcsbb_config_deriv * deriv =
+    xmalloc(1 * sizeof(*deriv));
+  deriv->type = (enum yac_interp_hcsbb_deriv_type)type;
+  switch (deriv->type) {
+    YAC_UNREACHABLE_DEFAULT("invalid HCSBB derivative estimator type");
+    case (YAC_INTERP_HCSBB_DERIV_GAUSS_IDW):
+      // no parameters to set
+      break;
+    case (YAC_INTERP_HCSBB_DERIV_LSQ):
+      deriv->data.lsq.n = YAC_INTERP_HCSBB_DERIV_LSQ_N_DEFAULT;
+      deriv->data.lsq.max_n = YAC_INTERP_HCSBB_DERIV_LSQ_MAX_N_DEFAULT;
+      break;
+  }
+
+  *is_default = type == YAC_INTERP_HCSBB_DERIV_TYPE_DEFAULT;
+  *deriv_ptr = deriv;
+  *param = hcsbb_deriv_build_param(deriv);
+
+  return 0;
 }
 
 static struct yac_param *config_hcsbb_get_param(
   struct yac_interp_method_config const *config) {
-  UNUSED(config);
-  return yac_param_struct_new("bernstein_bezier", NULL, 0);
+  struct yac_interp_method_config_hcsbb *config_hcsbb =
+    (struct yac_interp_method_config_hcsbb *)config;
+
+  struct yac_param * deriv_param =
+    yac_param_oneof_new(
+      "derivative_estimator",
+      config_hcsbb_deriv_factory,
+      (void **)&config_hcsbb->config.deriv,
+      hcsbb_deriv_build_param(config_hcsbb->config.deriv),
+      (config_hcsbb->config.deriv == NULL) ||
+      (config_hcsbb->config.deriv->type ==
+        YAC_INTERP_HCSBB_DERIV_TYPE_DEFAULT));
+
+  struct yac_param *root_param_array[] = {deriv_param};
+  enum {
+    ROOT_PARAM_ARRAY_SIZE =
+      sizeof(root_param_array) / sizeof(root_param_array[0])
+  };
+
+  return yac_param_struct_new(
+    "bernstein_bezier", root_param_array, ROOT_PARAM_ARRAY_SIZE);
 }
 
 static struct yac_interp_method_config_vtable yac_interp_method_config_vtable_hcsbb = {
@@ -2352,6 +3091,7 @@ struct yac_interp_method_config *yac_interp_method_config_default_hcsbb_new(void
     xmalloc(sizeof(*config_hcsbb));
   config_hcsbb->base.vtable = &yac_interp_method_config_vtable_hcsbb;
   config_hcsbb->base.root_param_cache = NULL;
-  config_hcsbb->config = (struct yac_interp_method_hcsbb_config){._dummy = 0};
+  config_hcsbb->config =
+    (struct yac_interp_method_hcsbb_config){.deriv = NULL};
   return (struct yac_interp_method_config *)config_hcsbb;
 }

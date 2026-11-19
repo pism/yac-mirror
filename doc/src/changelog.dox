@@ -121,6 +121,15 @@ Copy-paste sections below if needed.
       \ref yac_core::yac_get_io_ranks_c
     - associated Python interfaces: \n
       \ref yac.core.get_io_ranks
+- Adds the option `derivative_estimator` to \ref interp_method_hcsbb
+  (see \ref hcsbb_opt). Besides the existing estimator `gauss_idw`
+  (default), the new estimator `lsq` fits a cubic spherical Bernstein-Bezier
+  polynomial directly to the `n` nearest source points (least squares). For
+  smooth fields this makes the interpolation fourth-order accurate (third
+  order for its first derivatives), while `gauss_idw` is only first-order
+  accurate. Degenerate stencils (e.g. close to the poles of a lon-lat grid)
+  are enlarged up to `max_n` points; target points without a well-posed
+  stencil are passed to the next method in the interpolation stack.
 
 \subsection develop_pak PAK Version Develop
 
