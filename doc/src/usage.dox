@@ -1966,7 +1966,7 @@ without any changes to the receiving field data array.
     recv_field, info = field.get ( recv_field )
   \endcode
   Preallocating the buffer is optional. Also `None` (default argument) can be passed.
-  In that case a buffer in the correct size is allocated.
+  In that case a buffer of the correct size is allocated and filled with NaN.
   See also \ref python_async for an example how to use the
   Python coroutines interface.
 

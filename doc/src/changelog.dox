@@ -19,6 +19,11 @@ Copy-paste sections below if needed.
 
 \section develop Development
 
+- The Python bindings fill the buffers they allocate themselves with NaN
+  instead of leaving them uninitialized, so values that YAC does not write
+  are easy to spot. Callers who want to avoid the extra cost can pass their
+  own buffer.
+  ([merge request 725](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/725))
 - Adds `yac.abort_message` to the Python bindings, the counterpart of
   \ref yac_abort_message. It ends the run through the current abort handler.
   The source file and line default to those of the caller.

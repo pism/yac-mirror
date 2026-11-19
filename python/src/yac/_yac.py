@@ -1091,7 +1091,7 @@ class Grid:
         @see yac_ccompute_grid_cell_areas
         """
         if cell_areas is None:
-            cell_areas = _np.empty(self.nbr_cells)
+            cell_areas = _np.full(self.nbr_cells, _np.nan, dtype=_np.double)
         np_cell_areas: cython.double[::1] = _np.ascontiguousarray(cell_areas, dtype=_np.double)
         c.yac_ccompute_grid_cell_areas(
           self.grid_id, cython.address(np_cell_areas[0]))
@@ -1484,7 +1484,8 @@ class Field:
             self.update()
             return None, action
         if buf is None:
-            buf = _np.empty((self.collection_size, self.size), dtype=_np.double)
+            buf = _np.full(
+                (self.collection_size, self.size), _np.nan, dtype=_np.double)
         buf = _np.ascontiguousarray(buf.reshape(self.collection_size, self.size), dtype=_np.double)
         if buf.base is None:
             _logger.warning("get: non-contiguous buffer passed to get. Reallocated memory.")
@@ -1658,7 +1659,8 @@ class Field:
         send_buf_view: cython.const[cython.double][:, :, ::1] = _np.ascontiguousarray(send_buf.reshape(-1, collection_size, send_field.size), dtype=_np.double)
         frac_mask_view: cython.const[cython.double][:, :, ::1]
         if recv_buf is None:
-            recv_buf = _np.empty((collection_size, recv_field.size), dtype=_np.double)
+            recv_buf = _np.full(
+                (collection_size, recv_field.size), _np.nan, dtype=_np.double)
         recv_buf = _np.ascontiguousarray(recv_buf.reshape(collection_size, recv_field.size), dtype=_np.double)
         recv_buf_view: cython.double[:, ::1] = recv_buf
         send_field_id: cython.int = send_field.field_id

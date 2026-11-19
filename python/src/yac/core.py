@@ -1060,7 +1060,9 @@ class Interpolation:
             _frac_masks = cython.cast(cython.ppp_double, fill_pointer_array(frac_mask))
 
         if tgt is None and self._num_tgt_points > 0:
-            tgt = _np.empty((self._collection_size, self._num_tgt_points), dtype=_np.double)
+            tgt = _np.full(
+                (self._collection_size, self._num_tgt_points), _np.nan,
+                dtype=_np.double)
 
         if tgt is not None:
             tgt = tgt.reshape(self._collection_size, self._num_tgt_points)
@@ -1090,7 +1092,9 @@ class Interpolation:
             _frac_masks = cython.cast(cython.ppp_double, fill_pointer_array(frac_mask))
 
         if tgt is None and self._num_tgt_points > 0:
-            tgt = _np.empty((self._collection_size, self._num_tgt_points), dtype=_np.double)
+            tgt = _np.full(
+                (self._collection_size, self._num_tgt_points), _np.nan,
+                dtype=_np.double)
         if tgt is not None:
             tgt = tgt.reshape(self._collection_size, self._num_tgt_points)
         _tgt = cython.cast(cython.pp_double, fill_pointer_array(tgt))
