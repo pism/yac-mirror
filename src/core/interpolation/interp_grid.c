@@ -440,6 +440,16 @@ MPI_Comm yac_interp_grid_get_MPI_Comm(struct yac_interp_grid * interp_grid) {
   return yac_dist_grid_pair_get_MPI_Comm(interp_grid->grid_pair);
 }
 
+int yac_interp_grid_any_flag(struct yac_interp_grid * interp_grid, int flag) {
+
+  MPI_Comm comm = yac_interp_grid_get_MPI_Comm(interp_grid);
+  int local_flag = flag != 0, global_flag;
+  yac_mpi_call(
+    MPI_Allreduce(
+      &local_flag, &global_flag, 1, MPI_INT, MPI_LOR, comm), comm);
+  return global_flag;
+}
+
 struct yac_const_basic_grid_data * yac_interp_grid_get_basic_grid_data_src(
   struct yac_interp_grid * interp_grid) {
 

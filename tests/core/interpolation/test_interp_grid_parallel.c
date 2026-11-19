@@ -98,6 +98,14 @@ int main(int argc, char** argv) {
         src_fields[0].location)
       PUT_ERR("error in yac_interp_grid_get_src_field_location");
 
+    // synchronisation of a flag among all ranks
+    if (yac_interp_grid_any_flag(interp_grid, 0) != 0)
+      PUT_ERR("error in yac_interp_grid_any_flag (flag set on no rank)");
+    if (!yac_interp_grid_any_flag(interp_grid, comm_rank == comm_size - 1))
+      PUT_ERR("error in yac_interp_grid_any_flag (flag set on one rank)");
+    if (!yac_interp_grid_any_flag(interp_grid, 2))
+      PUT_ERR("error in yac_interp_grid_any_flag (flag set on all ranks)");
+
     yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
 

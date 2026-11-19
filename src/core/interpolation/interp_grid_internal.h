@@ -406,6 +406,17 @@ void yac_interp_grid_do_cell_search_tgt(
 MPI_Comm yac_interp_grid_get_MPI_Comm(struct yac_interp_grid * interp_grid);
 
 /**
+ * synchronises a flag among all ranks of the interpolation grid
+ * (collective operation)
+ * @param[in] interp_grid interpolation grid
+ * @param[in] flag        local flag (any non-zero value is considered to be
+ *                        set)
+ * @retval Nonzero if the flag is set on at least one rank
+ * @retval Zero otherwise
+ */
+int yac_interp_grid_any_flag(struct yac_interp_grid * interp_grid, int flag);
+
+/**
  * gets the basic grid data of the source grid
  * @param[in] interp_grid interpolation grid
  * @return basic grid data
