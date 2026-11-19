@@ -116,6 +116,15 @@ assert np.array_equal(
 assert np.array_equal(
     grid1.compute_grid_cell_areas(np.full(4, np.nan, dtype=np.float32)),
     cell_areas)
+# a buffer of the wrong size is rejected instead of written past its end
+for cell_areas_buf in [np.full(8, np.nan)[:2], np.full(5, np.nan)]:
+    try:
+        grid1.compute_grid_cell_areas(cell_areas_buf)
+        raise RuntimeError(
+            "compute_grid_cell_areas accepted a buffer of size "
+            f"{cell_areas_buf.size} for {grid1.nbr_cells} cells")
+    except ValueError:
+        pass
 assert grid1.nbr_cells == 4
 assert grid1.nbr_corners == 9
 assert grid1.nbr_edges == 12
