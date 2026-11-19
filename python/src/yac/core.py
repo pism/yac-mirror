@@ -1057,10 +1057,14 @@ class Interpolation:
         _frac_masks: cython.ppp_double = cython.NULL
         _tgt: cython.pp_double = cython.NULL
         if src is not None:
-            src = src.reshape((-1, 1, self._num_src_points))
+            src = src.reshape(
+                (-1 if self._num_src_points else len(src), 1,
+                 self._num_src_points))
             _src = cython.cast(cython.ppp_double, fill_pointer_array(src))
         if frac_mask is not None:
-            frac_mask = frac_mask.reshape((-1, 1, self._num_src_points))
+            frac_mask = frac_mask.reshape(
+                (-1 if self._num_src_points else len(frac_mask), 1,
+                 self._num_src_points))
             _frac_masks = cython.cast(cython.ppp_double, fill_pointer_array(frac_mask))
 
         if tgt is None:
@@ -1088,10 +1092,14 @@ class Interpolation:
         _frac_masks: cython.ppp_double = cython.NULL
         _tgt: cython.pp_double = cython.NULL
         if src is not None:
-            src = src.reshape((-1, 1, self._num_src_points))
+            src = src.reshape(
+                (-1 if self._num_src_points else len(src), 1,
+                 self._num_src_points))
             _src = cython.cast(cython.ppp_double, fill_pointer_array(src))
         if frac_mask is not None:
-            frac_mask = frac_mask.reshape((-1, 1, self._num_src_points))
+            frac_mask = frac_mask.reshape(
+                (-1 if self._num_src_points else len(frac_mask), 1,
+                 self._num_src_points))
             _frac_masks = cython.cast(cython.ppp_double, fill_pointer_array(frac_mask))
 
         if tgt is None:
