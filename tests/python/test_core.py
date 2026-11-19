@@ -94,3 +94,15 @@ async def _main():
     assert np.all(tgt[2,...] == 2.0), f"Wrong result: {tgt=}"
 
 asyncio.run(_main())
+
+# a process without target points gets an empty result
+empty_tgt_grid = BasicGrid.empty("empty_tgt_grid")
+empty_tgt_field = InterpField(
+    empty_tgt_grid.add_coordinates(yac_location.YAC_LOC_CORNER))
+interpolate = compute_weights(
+    interp_stack, src_field, empty_tgt_field).get_interpolation(
+        collection_size=2)
+tgt = interpolate(src[:2])
+assert tgt.shape == (2, 0), f"Wrong result shape: {tgt.shape=}"
+tgt = asyncio.run(interpolate.execute_async(src[:2]))
+assert tgt.shape == (2, 0), f"Wrong result shape: {tgt.shape=}"
