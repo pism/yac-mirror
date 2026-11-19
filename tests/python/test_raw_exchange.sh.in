@@ -11,4 +11,19 @@
 PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
 export PYTHONPATH
 
-@MPI_LAUNCH@ -n 1 @PYTHON@ '@srcdir@/test_raw_exchange.py'
+@MPI_LAUNCH@ -n 1 @PYTHON@ '@srcdir@/test_raw_exchange.py' || exit 1
+
+if output=$(@MPI_LAUNCH@ -n 1 @PYTHON@ \
+              '@srcdir@/test_raw_exchange.py' narrow_buffer 2>&1); then
+  echo "$output"
+  echo "get_raw accepted a source field buffer that is too narrow"
+  exit 1
+fi
+case $output in
+  *"mismatching source buffer size"*) ;;
+  *)
+    echo "$output"
+    echo "output lacks: mismatching source buffer size"
+    exit 1
+    ;;
+esac

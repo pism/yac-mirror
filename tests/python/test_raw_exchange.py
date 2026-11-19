@@ -9,6 +9,8 @@
 # @test
 # A test for the raw exchange with python
 
+import sys
+
 import numpy as np
 from scipy.sparse import csr_matrix
 
@@ -85,6 +87,13 @@ raw_data_csr = field4.get_raw_interp_weights_data_csr()
 W = csr_matrix((raw_data_csr.weights, raw_data_csr.src_idx, raw_data_csr.src_indptr))
 
 buf = np.empty(shape=(1, raw_data.src_field_buffer_sizes[0]), dtype=np.float64)
+
+if sys.argv[1:] == ["narrow_buffer"]:
+    field1.put(np.zeros(4))
+    field2.get_raw(buf[:, :-1])
+    field3.get()
+    field4.get_raw(buf)
+    sys.exit()
 
 i = 0.
 while field2.datetime < yac.end_datetime:
