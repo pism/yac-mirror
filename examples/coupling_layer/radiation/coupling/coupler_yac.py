@@ -11,7 +11,6 @@ another implementation never loads the library.
 
 from __future__ import annotations
 
-import traceback
 from datetime import datetime, timedelta
 from typing import NoReturn
 
@@ -141,9 +140,4 @@ class CouplerYac(Coupler):
         self._instance.cleanup()
 
     def abort(self, error: BaseException) -> NoReturn:
-        message = f"{type(error).__name__}: {error}"
-        if error.__traceback__ is None:
-            yac.abort_message(message)
-        # Reported where the error was raised, not here.
-        origin = traceback.extract_tb(error.__traceback__)[-1]
-        yac.abort_message(message, origin.filename, origin.lineno)
+        yac.abort(error, print_traceback=False)

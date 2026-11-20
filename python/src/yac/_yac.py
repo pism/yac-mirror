@@ -438,7 +438,7 @@ class YAC:
                 isinstance(exc_value, SystemExit) and not exc_value.code):
             self.cleanup()
             return False
-        _abort(exc_value)
+        abort(exc_value)
 
     @property
     def size(self):
@@ -2211,42 +2211,33 @@ def mpi_handshake_group_name():
     return bytes(c.yac_cget_mpi_handshake_group_name()).decode('UTF-8')
 
 
-def abort_message(msg, source=None, line=None):
+def abort(error, print_traceback=True):
     """
     @see yac_abort_message
 
-    Ends the run through the abort handler and does not return. `source` and
-    `line` default to the file and line of the caller.
+    Ends the run because of the exception `error` through the abort handler
+    and does not return. Reports the type and text of `error` at the file and
+    line where it was raised, or at the caller if it was not raised, and
+    prints its traceback unless `print_traceback` is False.
 
-    Prefer raising an exception: inside `with YAC()` or uncaught, it ends the
-    run in the same way. Use this function where an exception does not end
-    the run, for example in a thread.
-    """
-    if source is None or line is None:
-        # A function compiled by Cython has no frame of its own: the
-        # innermost frame is the one of the caller.
-        caller = traceback.extract_stack(limit=1)[-1]
-        if source is None:
-            source = caller.filename
-        if line is None:
-            line = caller.lineno
-    c.yac_abort_message(msg.encode(), source.encode(), line)
-
-
-def _abort(error):
-    """
-    Ends the run because of `error` through `abort_message` and does not
-    return. Prints the traceback of `error` and reports its type and text at
-    the file and line where it was raised.
+    Raising `error` inside `with YAC()`, or leaving it uncaught, ends the run
+    in the same way and is preferred. Use this function where raising does
+    not end the run, for example in a thread.
     """
     global _print_stack
-    traceback.print_exception(error)
-    _print_stack = False
-    message = f"{type(error).__name__}: {error}"
     if error.__traceback__ is None:
-        abort_message(message, "<unknown>", 0)
-    origin = traceback.extract_tb(error.__traceback__)[-1]
-    abort_message(message, origin.filename, origin.lineno)
+        # A function compiled by Cython has no frame of its own: the
+        # innermost frame is the one of the caller.
+        origin = traceback.extract_stack(limit=1)[-1]
+    else:
+        origin = traceback.extract_tb(error.__traceback__)[-1]
+        if print_traceback:
+            traceback.print_exception(error)
+            print_traceback = False
+    _print_stack = print_traceback
+    c.yac_abort_message(
+        f"{type(error).__name__}: {error}".encode(),
+        origin.filename.encode(), origin.lineno)
 
 
 if c.Py_AtExit(c.yac_cfinalize) < 0:
@@ -2278,7 +2269,7 @@ c.yac_set_abort_handler(yac_python_abort)
 
 
 def _yac_excepthook(typ, value, tb):
-    _abort(value.with_traceback(tb))
+    abort(value.with_traceback(tb))
 
 
 sys.excepthook = _yac_excepthook

@@ -13,9 +13,9 @@ export PYTHONPATH
 # expect_abort <expected part of the output> [<argument of the script>]
 expect_abort() {
   if output=$(@MPI_LAUNCH@ -n 1 @PYTHON@ \
-                '@srcdir@/test_abort_message.py' $2 2>&1); then
+                '@srcdir@/test_abort.py' $2 2>&1); then
     echo "$output"
-    echo "test_abort_message.py $2 did not abort"
+    echo "test_abort.py $2 did not abort"
     exit 1
   fi
   case $output in
@@ -31,28 +31,39 @@ expect_abort() {
 # expect_success <argument of the script>
 expect_success() {
   if ! output=$(@MPI_LAUNCH@ -n 1 @PYTHON@ \
-                  '@srcdir@/test_abort_message.py' $1 2>&1); then
+                  '@srcdir@/test_abort.py' $1 2>&1); then
     echo "$output"
-    echo "test_abort_message.py $1 failed"
+    echo "test_abort.py $1 failed"
     exit 1
   fi
   case $output in
     *"Fatal error"*)
       echo "$output"
-      echo "test_abort_message.py $1 aborted"
+      echo "test_abort.py $1 aborted"
       exit 1
       ;;
   esac
 }
 
 expect_abort \
-  "/test_abort_message.py, line 42: abort with caller location"
+  "/test_abort.py, line 46: RuntimeError: exception not raised"
+expect_abort 'yac.abort(RuntimeError("exception not raised"))'
 expect_abort \
-  "Fatal error in source.F90, line 42: abort with explicit location" explicit
+  "/test_abort.py, line 22: ValueError: raised exception" raised
+expect_abort "raise ValueError(text)" raised
 expect_abort \
-  "/test_abort_message.py, line 21: ValueError: uncaught exception" uncaught
+  "/test_abort.py, line 22: ValueError: quiet exception" quiet
+case $output in
+  *"raise ValueError(text)"*|*"Traceback"*)
+    echo "$output"
+    echo "test_abort.py quiet printed a traceback"
+    exit 1
+    ;;
+esac
 expect_abort \
-  "/test_abort_message.py, line 28: ValueError: exception in with" with
+  "/test_abort.py, line 22: ValueError: uncaught exception" uncaught
+expect_abort \
+  "/test_abort.py, line 29: ValueError: exception in with" with
 expect_abort 'raise ValueError("exception in with")' with
 expect_success with_exit
 expect_success with_end
