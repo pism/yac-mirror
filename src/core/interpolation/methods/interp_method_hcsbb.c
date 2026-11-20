@@ -638,6 +638,15 @@ static void get_derivative_weights(
   }
 }
 
+// The derivatives at the vertices in the direction
+// of the edge (d = v_j - v_i, which is not tangential to the sphere) are split
+// into a tangential part (estimated from the patch) and a radial part. The
+// radial derivative of the homogeneous cubic extension is 3*f(v) (Euler); here
+// the source data value f(v) is used instead of the value of the patch fit.
+// This makes the cross-boundary derivative at the vertices independent of the
+// triangle, which is required for the interpolant to be C^1.
+// c_210 = f(v_i) + D_d p(v_i)/3
+//       = f(v_i) * (1 + d.v_i) + D_{d_T} p(v_i)/3, d_T = d - (d.v_i) v_i
 static void compute_edge_coefficients(
   struct edge_interp_data * edge_data, size_t num_edges) {
 
@@ -687,12 +696,19 @@ static void compute_edge_coefficients(
 
       size_t n = curr_vertex_d_data[j]->gauss_nnn_patch->num_src_points + 1;
 
+      double * v = curr_vertex_d_data[j]->coordinate_xyz;
+      double d_dot_v =
+        direction[0] * v[0] + direction[1] * v[1] + direction[2] * v[2];
+      double tangential_direction[3] = {
+        direction[0] - d_dot_v * v[0],
+        direction[1] - d_dot_v * v[1],
+        direction[2] - d_dot_v * v[2]};
       get_derivative_weights(
         curr_vertex_d_data[j]->gauss_nnn_patch,
-        curr_vertex_d_data[j]->coordinate_xyz, direction,
+        curr_vertex_d_data[j]->coordinate_xyz, tangential_direction,
         curr_edge_weight_vector_data, 1.0/3.0);
 
-      curr_edge_weight_vector_data[n-1].weight = 1.0;
+      curr_edge_weight_vector_data[n-1].weight = 1.0 + d_dot_v;
       curr_edge_weight_vector_data[n-1].point_id =
         curr_edge->vertex_d_data[j]->src_point;
       curr_edge->c[j].data = curr_edge_weight_vector_data;

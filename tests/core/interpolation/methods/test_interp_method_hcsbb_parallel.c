@@ -1104,6 +1104,214 @@ int main(void) {
     yac_basic_grid_delete(grids[0]);
   }
 
+  { // test for the continuity of the first derivative (C^1) of the
+    // interpolant across the edges of the source triangulation
+    //
+    // source grid: corners of a 7 x 7 regular grid with a spacing of H deg
+    // target points: rows of points crossing the source meridian edges
+    //                at lon = c = 3*H and c = 4*H (lon = c + k * delta,
+    //                k = -4..4) at two latitudes
+    //
+    // Underlying math:
+    //
+    // 1. What is measured
+    //    Let phi(s) be the interpolant along a row, s = lon - c. A meridian
+    //    is a great circle, so the row crosses the edge in the direction
+    //    normal to it. On each side of the edge, phi is the restriction of
+    //    a single smooth patch (a cubic Bernstein-Bezier polynomial with
+    //    rational blending of c_111) and phi is continuous at s = 0. With
+    //    phi_k = phi(k * delta), the one-sided fourth-order differences
+    //      d_right = (-25 phi_0 + 48 phi_1 - 36 phi_2 + 16 phi_3 - 3 phi_4)
+    //                / (12 delta)
+    //      d_left  = ( 25 phi_0 - 48 phi_-1 + 36 phi_-2 - 16 phi_-3
+    //                 + 3 phi_-4) / (12 delta)
+    //    are exact for polynomials of degree <= 4 in s and satisfy
+    //      d_right = phi'(0+) - delta^4 / 5 * phi^(5)(0+) + O(delta^5)
+    //      d_left  = phi'(0-) - delta^4 / 5 * phi^(5)(0-) + O(delta^5)
+    //    (check with phi = s^5: both formulas give -24 instead of 0).
+    //    Therefore
+    //      d_left - d_right = (phi'(0-) - phi'(0+)) + O(delta^4),
+    //    i.e. the difference converges to the jump of the cross-edge
+    //    derivative, which is zero if and only if the interpolant is C^1
+    //    at this point. The derivative along the edge is continuous anyway,
+    //    because the interpolant is continuous (C^0).
+    //
+    // 2. Why the jump vanishes with the fix and where it did not before
+    //    On the edge (barycentric coordinate b_i = 0) the blending function
+    //    selects the coefficient alpha_i of that edge, so the cross-edge
+    //    derivative along the edge is a quadratic polynomial in the
+    //    barycentric coordinates of the edge. Its difference between the two
+    //    triangles is therefore a quadratic, too. It vanishes
+    //    a) at the middle of the edge, by construction of alpha_i (both
+    //       triangles match the same estimate of the derivative in the same
+    //       direction g),
+    //    b) at the two vertices, if both triangles derive their edge
+    //       coefficients from one gradient per vertex. With the fix,
+    //         c_210 = f(v) * (1 + d.v) + D_{d_T} p(v) / 3,
+    //       which is the coefficient of the homogeneous cubic extension of a
+    //       function with value f(v) and tangential gradient grad_T p(v),
+    //       for all edge directions d at v. A quadratic with three zeros is
+    //       zero, hence the interpolant is C^1. Without the fix, the radial
+    //       part of D_d p(v) used the fitted value p(v) instead of f(v), i.e.
+    //       c_210 had the error (p(v) - f(v)) * (d.v), where
+    //       d.v = -|d|^2 / 2 differs between the edges at v. The two
+    //       triangles then imply different gradients at v and the jump is
+    //       a quadratic that is zero only at the middle of the edge.
+    //    Consequences for the test setup:
+    //    * the error d.v = -|d|^2 / 2 grows with the square of the edge
+    //      length => a coarse source grid is used (on the 1 deg grid of the
+    //      other tests the old jump is hardly larger than the O(delta^4)
+    //      term)
+    //    * the rows do not cross the edges at their middle (lat = 2.5*H,
+    //      3.5*H, ...), where the old jump was zero, too
+    //
+    // 3. Why delta must not be too small
+    //    yac_interp_weights_add_wsum drops all weights w of a target point
+    //    with |w| < 1e-9 * max|w|. Some HCSBB weights scale with b_i^3 (e.g.
+    //    B_111 * alpha weights), so close to an edge (b_i < ~5e-3) they cross
+    //    this threshold and phi has steps of about eps = 1e-9 * |f|. The
+    //    finite differences amplify them by (25+48+36+16+3) / 12 / delta,
+    //    i.e. about 10 * eps / delta. With delta = 1e-2 * H all points except
+    //    the one on the edge (where these weights are zero) have b_i >= 1e-2.
+    //
+    // 4. Tolerances
+    //    The relative difference |d_left - d_right| / (|d_left| + |d_right|)
+    //    is compared with a tolerance per estimator. The tolerances are
+    //    about five times the differences measured with the fix (O(delta^4)
+    //    term) and at least five times smaller than the differences measured
+    //    without it. The lsq fit is more accurate, so its old vertex errors
+    //    (p(v) - f(v)) were smaller, as are its differences with the fix.
+
+    double const H = 5.0; // in deg
+    double const delta = 1e-2 * H; // in deg
+    enum {NUM_ROW_POINTS = 9, NUM_EDGES = 2, NUM_LATS = 2};
+    double const edge_lon[NUM_EDGES] = {3.0 * H, 4.0 * H};
+    double const lat[NUM_LATS] = {2.3 * H, 4.7 * H};
+    double const tol =
+      (curr_deriv_estimator == YAC_INTERP_HCSBB_DERIV_LSQ)?2e-7:1e-5;
+
+    int is_tgt = split_comm_size == 1;
+    double coordinates_x[2][NUM_EDGES * NUM_ROW_POINTS];
+    double coordinates_y[2][NUM_EDGES * NUM_ROW_POINTS];
+    for (size_t i = 0; i < 8; ++i)
+      coordinates_x[0][i] = H * (double)i, coordinates_y[0][i] = H * (double)i;
+    for (size_t i = 0; i < NUM_EDGES; ++i)
+      for (size_t k = 0; k < NUM_ROW_POINTS; ++k)
+        coordinates_x[1][i * NUM_ROW_POINTS + k] =
+          edge_lon[i] + ((double)k - 4.0) * delta;
+    for (size_t j = 0; j < NUM_LATS; ++j) coordinates_y[1][j] = lat[j];
+    size_t const num_cells[2][2] =
+      {{7,7}, {NUM_EDGES * NUM_ROW_POINTS - 1, NUM_LATS - 1}};
+    size_t local_start[2][5][2] =
+      {{{0,0},{0,2},{0,3},{4,2},{0,5}}, {{0,0}}};
+    size_t local_count[2][5][2] =
+      {{{7,2},{4,1},{4,2},{3,3},{7,2}},
+       {{NUM_EDGES * NUM_ROW_POINTS - 1, NUM_LATS - 1}}};
+    int with_halo = 0;
+    for (size_t i = 0; i <= num_cells[is_tgt][0]; ++i)
+      coordinates_x[is_tgt][i] *= YAC_RAD;
+    for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i)
+      coordinates_y[is_tgt][i] *= YAC_RAD;
+
+    struct yac_basic_grid_data grid_data =
+      utest_generate_basic_grid_data_reg2d(
+        coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
+        local_start[is_tgt][split_comm_rank],
+        local_count[is_tgt][split_comm_rank], with_halo);
+
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new(grid_names[is_tgt], grid_data),
+       yac_basic_grid_empty_new(grid_names[is_tgt^1])};
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
+
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX,
+        .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX,
+       .masks_idx = SIZE_MAX};
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
+                          num_src_fields, src_fields, tgt_field);
+
+    struct interp_method * method_stack[] =
+      {hcsbb_new(), yac_interp_method_fixed_new(-1.0), NULL};
+
+    struct yac_interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+
+    struct yac_interpolation * interpolation =
+      yac_interp_weights_get_interpolation(
+        weights, YAC_MAPPING_ON_SRC, 1,
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+
+    double * src_field = NULL;
+    double ** src_fields_data = &src_field;
+    double * tgt_field_data = NULL;
+
+    if (is_tgt) {
+      tgt_field_data =
+        xmalloc(grid_data.num_vertices * sizeof(*tgt_field_data));
+      for (size_t i = 0; i < grid_data.num_vertices; ++i)
+        tgt_field_data[i] = -1.0;
+    } else {
+      src_field = xmalloc(grid_data.num_vertices * sizeof(*src_field));
+      utest_compute_field_data_XYZ(
+        grid_data.vertex_coordinates, grid_data.num_vertices, src_field);
+    }
+
+    yac_interpolation_execute(
+      interpolation, &src_fields_data, &tgt_field_data);
+
+    if (is_tgt) {
+
+      // sort target values by global id
+      // (global id = lat_idx * NUM_EDGES * NUM_ROW_POINTS + lon_idx)
+      double f[NUM_LATS][NUM_EDGES * NUM_ROW_POINTS];
+      for (size_t i = 0; i < grid_data.num_vertices; ++i) {
+        size_t id = (size_t)grid_data.vertex_ids[i];
+        f[id / (NUM_EDGES * NUM_ROW_POINTS)]
+         [id % (NUM_EDGES * NUM_ROW_POINTS)] = tgt_field_data[i];
+      }
+
+      for (size_t j = 0; j < NUM_LATS; ++j) {
+        for (size_t i = 0; i < NUM_EDGES; ++i) {
+
+          // g[0] is on the edge
+          double const * g = f[j] + i * NUM_ROW_POINTS + 4;
+
+          for (int k = -4; k <= 4; ++k)
+            if (g[k] == -1.0) PUT_ERR("target point was not interpolated");
+
+          // one-sided fourth-order differences
+          double d_left =
+            ( 25.0 * g[0] - 48.0 * g[-1] + 36.0 * g[-2] -
+              16.0 * g[-3] +  3.0 * g[-4]) / (12.0 * delta);
+          double d_right =
+            (-25.0 * g[0] + 48.0 * g[ 1] - 36.0 * g[ 2] +
+              16.0 * g[ 3] -  3.0 * g[ 4]) / (12.0 * delta);
+
+          if (fabs(d_left - d_right) > tol * (fabs(d_left) + fabs(d_right)))
+            PUT_ERR("first derivative of the interpolant is not continuous");
+        }
+      }
+    }
+
+    free(tgt_field_data);
+    free(src_field);
+    yac_interpolation_delete(interpolation);
+    yac_interp_weights_delete(weights);
+    yac_interp_method_delete(method_stack);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
+  }
+
   } // deriv_idx
 
   MPI_Comm_free(&split_comm);

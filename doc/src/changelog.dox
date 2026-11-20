@@ -130,6 +130,11 @@ Copy-paste sections below if needed.
   accurate. Degenerate stencils (e.g. close to the poles of a lon-lat grid)
   are enlarged up to `max_n` points; target points without a well-posed
   stencil are passed to the next method in the interpolation stack.
+- Fixes \ref interp_method_hcsbb, whose interpolant did not have an exactly
+  continuous first derivative: at the source points, only the tangential
+  part of the derivatives along the triangle edges is now estimated, while
+  the radial part is computed from the source data. This changes the
+  weights of existing configurations slightly; their accuracy is unchanged.
 
 \subsection develop_pak PAK Version Develop
 
