@@ -423,6 +423,23 @@ class YAC:
             c.yac_ccleanup_instance(self.instance_id)
             self.owned_instance = False
 
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, tb):
+        """
+        Cleans the instance up after the block ended normally or through
+        `sys.exit` with a success status. After any other exception, ends the
+        run through the abort handler, like an uncaught exception: the other
+        processes may be waiting for this one in a collective call, and a
+        cleanup would wait for them forever.
+        """
+        if exc_value is None or (
+                isinstance(exc_value, SystemExit) and not exc_value.code):
+            self.cleanup()
+            return False
+        _abort(exc_value)
+
     @property
     def size(self):
         """
@@ -2198,8 +2215,12 @@ def abort_message(msg, source=None, line=None):
     """
     @see yac_abort_message
 
-    Does not return. `source` and `line` default to the file and line of the
-    caller.
+    Ends the run through the abort handler and does not return. `source` and
+    `line` default to the file and line of the caller.
+
+    Prefer raising an exception: inside `with YAC()` or uncaught, it ends the
+    run in the same way. Use this function where an exception does not end
+    the run, for example in a thread.
     """
     if source is None or line is None:
         # A function compiled by Cython has no frame of its own: the
@@ -2212,6 +2233,22 @@ def abort_message(msg, source=None, line=None):
     c.yac_abort_message(msg.encode(), source.encode(), line)
 
 
+def _abort(error):
+    """
+    Ends the run because of `error` through `abort_message` and does not
+    return. Prints the traceback of `error` and reports its type and text at
+    the file and line where it was raised.
+    """
+    global _print_stack
+    traceback.print_exception(error)
+    _print_stack = False
+    message = f"{type(error).__name__}: {error}"
+    if error.__traceback__ is None:
+        abort_message(message, "<unknown>", 0)
+    origin = traceback.extract_tb(error.__traceback__)[-1]
+    abort_message(message, origin.filename, origin.lineno)
+
+
 if c.Py_AtExit(c.yac_cfinalize) < 0:
     print(
         b"WARNING: %s\n",
@@ -2221,6 +2258,9 @@ if c.Py_AtExit(c.yac_cfinalize) < 0:
 _prev_abort_func = cython.declare(c.yac_abort_func)
 _prev_abort_func = c.yac_get_abort_handler()
 
+#: False when the abort handler must not print the current stack
+_print_stack = True
+
 
 @cython.cfunc
 @cython.with_gil
@@ -2229,7 +2269,8 @@ def yac_python_abort(
     comm: c.MPI_Comm,
     msg: cython.p_const_char, source: cython.p_const_char,
     line: cython.int) -> cython.void:
-    traceback.print_stack()
+    if _print_stack:
+        traceback.print_stack()
     _prev_abort_func(comm, msg, source, line)
 
 
@@ -2237,10 +2278,7 @@ c.yac_set_abort_handler(yac_python_abort)
 
 
 def _yac_excepthook(typ, value, tb):
-    traceback.print_tb(tb)
-    _prev_abort_func(
-        c.MPI_COMM_WORLD, str(value).encode(),
-        tb.tb_frame.f_code.co_filename.encode(), tb.tb_frame.f_lineno)
+    _abort(value.with_traceback(tb))
 
 
 sys.excepthook = _yac_excepthook

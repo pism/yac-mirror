@@ -28,7 +28,31 @@ expect_abort() {
   esac
 }
 
+# expect_success <argument of the script>
+expect_success() {
+  if ! output=$(@MPI_LAUNCH@ -n 1 @PYTHON@ \
+                  '@srcdir@/test_abort_message.py' $1 2>&1); then
+    echo "$output"
+    echo "test_abort_message.py $1 failed"
+    exit 1
+  fi
+  case $output in
+    *"Fatal error"*)
+      echo "$output"
+      echo "test_abort_message.py $1 aborted"
+      exit 1
+      ;;
+  esac
+}
+
 expect_abort \
-  "/test_abort_message.py, line 17: abort with caller location"
+  "/test_abort_message.py, line 42: abort with caller location"
 expect_abort \
   "Fatal error in source.F90, line 42: abort with explicit location" explicit
+expect_abort \
+  "/test_abort_message.py, line 21: ValueError: uncaught exception" uncaught
+expect_abort \
+  "/test_abort_message.py, line 28: ValueError: exception in with" with
+expect_abort 'raise ValueError("exception in with")' with
+expect_success with_exit
+expect_success with_end

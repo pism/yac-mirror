@@ -315,145 +315,153 @@ def main():
     #   state the calendar and the simulated period once, and both reach this
     #   component through the synchronisation below. A component that read the
     #   file would be reading an experiment it takes no part in.
-    yac_instance = yac.YAC()
-
-    # Definition of the component, the grid and the point set.
-    #   No field yet: this component cannot know which fields it will receive
-    #   until it has seen what the others provide.
-    comp = yac_instance.def_comp(COMP_NAME)
-    grid = yac.Reg2dGrid(GRID_NAME, LON, LAT)
-    points = grid.def_points(yac.Location.CORNER, LON, LAT)
-
-    # The grid is not decomposed, so every process would define all of it.
-    if comp.size != 1:
-        sys.exit(f"{COMP_NAME}: this component must run on a single process")
-
-    # Is there anything to write out?
-    #   Answerable already, because defining a component distributes the
-    #   component names. If the answer is no there is nothing to define. The
-    #   definition phase still has to be ended, because it is collective over
-    #   every process of the run. This includes the processes with nothing to
-    #   say.
-    requested_sources = args.sources.split(",")
-    sources = available_sources(yac_instance, requested_sources)
-    for source in requested_sources:
-        if source not in sources:
-            log(f"no {source} in this run, nothing of it to write")
-    if not sources:
-        log(f"none of {args.sources} in this run, nothing to write")
-        yac_instance.enddef()
-        return
-
-    # Synchronisation of definitions.
-    #   Afterwards the local configuration also holds the grids, fields and
-    #   metadata defined by every other process. The model components of this
-    #   example do not call it: only a component that wants to look at those
-    #   definitions has to.
-    yac_instance.sync_def()
-    log("definitions synchronised")
-
-    # A target field plus a matching couple for every requested variable.
-    #   A component that discovers what it writes cannot pick a method per
-    #   field the way a coupling configuration file does: it is handed names
-    #   it has never seen and interpolates all of them the same way. So the
-    #   stack is a general-purpose one, and every level of it is there to
-    #   keep a target point from falling through.
     #
-    #   For a point of this grid inside a source cell, the average
-    #   triangulates that cell. It weights the source points at the corners of
-    #   that cell by the barycentric coordinates of the target point within
-    #   the triangle. Nearest corner cells comes after the average. It takes
-    #   the points that the average has to refuse:
-    #    - a point whose source cell has a masked corner;
-    #    - a point that no source cell contains.
-    #   Nearest corner cells interpolates these points from the source cells
-    #   around the nearest corner, weighted by inverse distance. The fixed
-    #   value comes after both. YAC writes it to every point that neither of
-    #   them reaches. The fixed value stands out in the file, unlike whatever
-    #   the buffer held.
-    interp_stack = yac.InterpolationStack()
-    interp_stack.add_average(yac.AverageReductionType.AVG_BARY)
-    interp_stack.add_ncc(yac.NCCReductionType.DIST)
-    interp_stack.add_fixed(-999.0)
+    #   The `with` block cleans the instance up at its end. An exception,
+    #   including `sys.exit` with a message, aborts the whole run instead, so
+    #   an error below only has to raise.
+    with yac.YAC() as yac_instance:
 
-    # What to write is this component's own configuration, the way an output
-    # namelist selects variables: a model offers everything it has and does
-    # not care which of it anybody wants. The variables nobody asks for end
-    # up in no couple, and the model then never puts them.
-    offered = discover_offered_fields(yac_instance, sources)
-    wanted = set(args.fields.split(",")) if args.fields else None
-    for source in sources:
-        num_offered = sum(1 for s, _, _ in offered if s == source)
-        num_requested = sum(1 for s, _, f in offered
-                            if s == source and is_requested(s, f, wanted))
-        log(f"{source} offers {num_offered} variables, "
-            f"requesting {num_requested}")
+        # Definition of the component, the grid and the point set.
+        #   No field yet: this component cannot know which fields it will
+        #   receive until it has seen what the others provide.
+        comp = yac_instance.def_comp(COMP_NAME)
+        grid = yac.Reg2dGrid(GRID_NAME, LON, LAT)
+        points = grid.def_points(yac.Location.CORNER, LON, LAT)
 
-    if wanted is not None:
-        found = {f for _, _, f in offered} | \
-            {f"{s}/{f}" for s, _, f in offered}
-        missing = wanted - found
-        if missing:
-            sys.exit(f"{COMP_NAME}: no source offers "
-                     f"{', '.join(sorted(missing))}")
+        # The grid is not decomposed, so every process would define all of it.
+        if comp.size != 1:
+            sys.exit(f"{COMP_NAME}: this component must run "
+                     "on a single process")
 
-    fields = {}
-    attributes = {}
-    collection_sizes = {}
-    for source in offered:
-        src_comp_name, src_grid_name, src_field_name = source
+        # Is there anything to write out?
+        #   Answerable already, because defining a component distributes the
+        #   component names. If the answer is no there is nothing to define.
+        #   The definition phase still has to be ended, because it is
+        #   collective over every process of the run. This includes the
+        #   processes with nothing to say.
+        requested_sources = args.sources.split(",")
+        sources = available_sources(yac_instance, requested_sources)
+        for source in requested_sources:
+            if source not in sources:
+                log(f"no {source} in this run, nothing of it to write")
+        if not sources:
+            log(f"none of {args.sources} in this run, nothing to write")
+            yac_instance.enddef()
+            return
 
-        if not is_requested(src_comp_name, src_field_name, wanted):
-            continue
+        # Synchronisation of definitions.
+        #   Afterwards the local configuration also holds the grids, fields and
+        #   metadata defined by every other process. The model components of
+        #   this example do not call it: only a component that wants to look at
+        #   those definitions has to.
+        yac_instance.sync_def()
+        log("definitions synchronised")
 
-        # Two sources may offer the same name, so the name of the field of
-        # this component and of the variable in the file includes the source.
-        key = (src_comp_name, src_field_name)
-        name = f"{src_comp_name}/{src_field_name}"
+        # A target field plus a matching couple for every requested variable.
+        #   A component that discovers what it writes cannot pick a method per
+        #   field the way a coupling configuration file does: it is handed
+        #   names it has never seen and interpolates all of them the same way.
+        #   So the stack is a general-purpose one, and every level of it is
+        #   there to keep a target point from falling through.
+        #
+        #   For a point of this grid inside a source cell, the average
+        #   triangulates that cell. It weights the source points at the corners
+        #   of that cell by the barycentric coordinates of the target point
+        #   within the triangle. Nearest corner cells comes after the average.
+        #   It takes the points that the average has to refuse:
+        #    - a point whose source cell has a masked corner;
+        #    - a point that no source cell contains.
+        #   Nearest corner cells interpolates these points from the source
+        #   cells around the nearest corner, weighted by inverse distance. The
+        #   fixed value comes after both. YAC writes it to every point that
+        #   neither of them reaches. The fixed value stands out in the file,
+        #   unlike whatever the buffer held.
+        interp_stack = yac.InterpolationStack()
+        interp_stack.add_average(yac.AverageReductionType.AVG_BARY)
+        interp_stack.add_ncc(yac.NCCReductionType.DIST)
+        interp_stack.add_fixed(-999.0)
 
-        timestep = yac_instance.get_field_timestep(*source)
-        collection_size = yac_instance.get_field_collection_size(*source)
-        metadata = yac_instance.get_field_metadata(*source)
+        # What to write is this component's own configuration, the way an
+        # output namelist selects variables: a model offers everything it has
+        # and does not care which of it anybody wants. The variables nobody
+        # asks for end up in no couple, and the model then never puts them.
+        offered = discover_offered_fields(yac_instance, sources)
+        wanted = set(args.fields.split(",")) if args.fields else None
+        for source in sources:
+            num_offered = sum(1 for s, _, _ in offered if s == source)
+            num_requested = sum(1 for s, _, f in offered
+                                if s == source and is_requested(s, f, wanted))
+            log(f"{source} offers {num_offered} variables, "
+                f"requesting {num_requested}")
 
-        attributes[key] = {
-            "units": metadata_value(metadata, "units"),
-            "standard_name": metadata_value(metadata, "standard_name"),
-            "yac_source": f"{src_comp_name}/{src_grid_name}/{src_field_name}",
-        }
+        if wanted is not None:
+            found = {f for _, _, f in offered} | \
+                {f"{s}/{f}" for s, _, f in offered}
+            missing = wanted - found
+            if missing:
+                sys.exit(f"{COMP_NAME}: no source offers "
+                         f"{', '.join(sorted(missing))}")
 
-        collection_sizes[key] = collection_size
+        fields = {}
+        attributes = {}
+        collection_sizes = {}
+        for source in offered:
+            src_comp_name, src_grid_name, src_field_name = source
 
-        log(f"writing {name} "
-            f"in {attributes[key]['units'] or 'unknown units'}, "
-            f"timestep {timestep}, "
-            f"{collection_size} level{'' if collection_size == 1 else 's'}")
+            if not is_requested(src_comp_name, src_field_name, wanted):
+                continue
 
-        fields[key] = yac.Field.create(
-            name, comp, points, collection_size, timestep,
-            yac.TimeUnit.ISO_FORMAT)
+            # Two sources may offer the same name, so the name of the field of
+            # this component and of the variable in the file includes the
+            # source.
+            key = (src_comp_name, src_field_name)
+            name = f"{src_comp_name}/{src_field_name}"
 
-        yac_instance.def_couple(
-            src_comp_name, src_grid_name, src_field_name,  # source
-            COMP_NAME, GRID_NAME, name,                    # target
-            timestep, yac.TimeUnit.ISO_FORMAT,
-            yac.Reduction.TIME_AVERAGE, interp_stack,
-            COUPLING_LAG, COUPLING_LAG)
+            timestep = yac_instance.get_field_timestep(*source)
+            collection_size = yac_instance.get_field_collection_size(*source)
+            metadata = yac_instance.get_field_metadata(*source)
 
-    # End of the definition phase.
-    yac_instance.enddef()
+            attributes[key] = {
+                "units": metadata_value(metadata, "units"),
+                "standard_name": metadata_value(metadata, "standard_name"),
+                "yac_source":
+                    f"{src_comp_name}/{src_grid_name}/{src_field_name}",
+            }
 
-    writer = NetcdfWriter(args.output, attributes, collection_sizes)
+            collection_sizes[key] = collection_size
 
-    # Exchange phase.
-    #   One coroutine per variable, so that no field waits on another; see
-    #   receive_variable for what each of them does and the module docstring
-    #   for why they are not received in a fixed order.
-    try:
-        asyncio.run(receive_all(fields, writer))
-    finally:
-        writer.close()
+            log(f"writing {name} "
+                f"in {attributes[key]['units'] or 'unknown units'}, "
+                f"timestep {timestep}, "
+                f"{collection_size} "
+                f"level{'' if collection_size == 1 else 's'}")
 
-    log("all fields received their last data")
+            fields[key] = yac.Field.create(
+                name, comp, points, collection_size, timestep,
+                yac.TimeUnit.ISO_FORMAT)
+
+            yac_instance.def_couple(
+                src_comp_name, src_grid_name, src_field_name,  # source
+                COMP_NAME, GRID_NAME, name,                    # target
+                timestep, yac.TimeUnit.ISO_FORMAT,
+                yac.Reduction.TIME_AVERAGE, interp_stack,
+                COUPLING_LAG, COUPLING_LAG)
+
+        # End of the definition phase.
+        yac_instance.enddef()
+
+        writer = NetcdfWriter(args.output, attributes, collection_sizes)
+
+        # Exchange phase.
+        #   One coroutine per variable, so that no field waits on another; see
+        #   receive_variable for what each of them does and the module
+        #   docstring for why they are not received in a fixed order.
+        try:
+            asyncio.run(receive_all(fields, writer))
+        finally:
+            writer.close()
+
+        log("all fields received their last data")
 
     return 0
 

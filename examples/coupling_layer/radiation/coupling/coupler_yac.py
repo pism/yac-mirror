@@ -141,7 +141,7 @@ class CouplerYac(Coupler):
         self._instance.cleanup()
 
     def abort(self, error: BaseException) -> NoReturn:
-        message = f"[{self.comp_name}] {type(error).__name__}: {error}"
+        message = f"{type(error).__name__}: {error}"
         if error.__traceback__ is None:
             yac.abort_message(message)
         # Reported where the error was raised, not here.
