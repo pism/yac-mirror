@@ -2217,14 +2217,14 @@ def abort(error, print_traceback=True):
 
     Ends the run because of the exception `error` through the abort handler
     and does not return. Reports the type and text of `error` at the file and
-    line where it was raised, or at the caller if it was not raised, and
-    prints its traceback unless `print_traceback` is False.
+    line where it was raised, or at the caller if it was not raised. Prints
+    the traceback of `error` unless `print_traceback` is False; the abort
+    handler prints the current stack in any case.
 
     Raising `error` inside `with YAC()`, or leaving it uncaught, ends the run
     in the same way and is preferred. Use this function where raising does
     not end the run, for example in a thread.
     """
-    global _print_stack
     if error.__traceback__ is None:
         # A function compiled by Cython has no frame of its own: the
         # innermost frame is the one of the caller.
@@ -2233,8 +2233,6 @@ def abort(error, print_traceback=True):
         origin = traceback.extract_tb(error.__traceback__)[-1]
         if print_traceback:
             traceback.print_exception(error)
-            print_traceback = False
-    _print_stack = print_traceback
     c.yac_abort_message(
         f"{type(error).__name__}: {error}".encode(),
         origin.filename.encode(), origin.lineno)
@@ -2249,9 +2247,6 @@ if c.Py_AtExit(c.yac_cfinalize) < 0:
 _prev_abort_func = cython.declare(c.yac_abort_func)
 _prev_abort_func = c.yac_get_abort_handler()
 
-#: False when the abort handler must not print the current stack
-_print_stack = True
-
 
 @cython.cfunc
 @cython.with_gil
@@ -2260,8 +2255,12 @@ def yac_python_abort(
     comm: c.MPI_Comm,
     msg: cython.p_const_char, source: cython.p_const_char,
     line: cython.int) -> cython.void:
-    if _print_stack:
-        traceback.print_stack()
+    try:
+        caller = sys._getframe()
+    except ValueError:
+        pass  # no Python caller, as in sys.excepthook: no stack to print
+    else:
+        traceback.print_stack(caller)
     _prev_abort_func(comm, msg, source, line)
 
 

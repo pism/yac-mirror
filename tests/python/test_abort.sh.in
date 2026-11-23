@@ -62,6 +62,13 @@ case $output in
 esac
 expect_abort \
   "/test_abort.py, line 22: ValueError: uncaught exception" uncaught
+case $output in
+  *"in print_stack"*)
+    echo "$output"
+    echo "test_abort.py uncaught printed a stack inside the traceback module"
+    exit 1
+    ;;
+esac
 expect_abort \
   "/test_abort.py, line 29: ValueError: exception in with" with
 expect_abort 'raise ValueError("exception in with")' with
