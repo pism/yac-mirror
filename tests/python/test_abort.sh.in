@@ -46,22 +46,19 @@ expect_success() {
 }
 
 expect_abort \
-  "/test_abort.py, line 46: RuntimeError: exception not raised"
+  "/test_abort.py, line 45: RuntimeError: exception not raised"
 expect_abort 'yac.abort(RuntimeError("exception not raised"))'
 expect_abort \
-  "/test_abort.py, line 22: ValueError: raised exception" raised
-expect_abort "raise ValueError(text)" raised
-expect_abort \
-  "/test_abort.py, line 22: ValueError: quiet exception" quiet
+  "/test_abort.py, line 21: ValueError: raised exception" raised
 case $output in
-  *"raise ValueError(text)"*|*"Traceback"*)
+  *"Traceback"*)
     echo "$output"
-    echo "test_abort.py quiet printed a traceback"
+    echo "test_abort.py raised printed a traceback"
     exit 1
     ;;
 esac
 expect_abort \
-  "/test_abort.py, line 22: ValueError: uncaught exception" uncaught
+  "/test_abort.py, line 21: ValueError: uncaught exception" uncaught
 case $output in
   *"in print_stack"*)
     echo "$output"
@@ -69,8 +66,9 @@ case $output in
     exit 1
     ;;
 esac
+expect_abort "raise ValueError(text)" uncaught
 expect_abort \
-  "/test_abort.py, line 29: ValueError: exception in with" with
+  "/test_abort.py, line 28: ValueError: exception in with" with
 expect_abort 'raise ValueError("exception in with")' with
 expect_success with_exit
 expect_success with_end

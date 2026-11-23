@@ -140,4 +140,4 @@ class CouplerYac(Coupler):
         self._instance.cleanup()
 
     def abort(self, error: BaseException) -> NoReturn:
-        yac.abort(error, print_traceback=False)
+        yac.abort(error)

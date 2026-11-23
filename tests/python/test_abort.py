@@ -8,7 +8,6 @@
 # status and the output:
 #   (none)     yac.abort with an exception that was not raised
 #   raised     yac.abort with a raised exception
-#   quiet      yac.abort with a raised exception, without its traceback
 #   uncaught   an uncaught exception
 #   with       an exception inside `with yac.YAC()`
 #   with_exit  sys.exit(0) inside `with yac.YAC()`: no abort
@@ -36,11 +35,11 @@ if mode == "with_end":
     sys.exit(0)
 
 yac.YAC()
-if mode in ("raised", "quiet"):
+if mode == "raised":
     try:
-        fail(f"{mode} exception")
+        fail("raised exception")
     except ValueError as error:
-        yac.abort(error, print_traceback=(mode == "raised"))
+        yac.abort(error)
 if mode == "uncaught":
     fail("uncaught exception")
 yac.abort(RuntimeError("exception not raised"))

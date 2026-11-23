@@ -438,6 +438,7 @@ class YAC:
                 isinstance(exc_value, SystemExit) and not exc_value.code):
             self.cleanup()
             return False
+        traceback.print_exception(exc_value)
         abort(exc_value)
 
     @property
@@ -2211,19 +2212,19 @@ def mpi_handshake_group_name():
     return bytes(c.yac_cget_mpi_handshake_group_name()).decode('UTF-8')
 
 
-def abort(error, print_traceback=True):
+def abort(error):
     """
     @see yac_abort_message
 
     Ends the run because of the exception `error` through the abort handler
     and does not return. Reports the type and text of `error` at the file and
-    line where it was raised, or at the caller if it was not raised. Prints
-    the traceback of `error` unless `print_traceback` is False; the abort
-    handler prints the current stack in any case.
+    line where it was raised, or at the caller if it was not raised. Does not
+    print the traceback of `error`: reporting it is up to the caller.
 
-    Raising `error` inside `with YAC()`, or leaving it uncaught, ends the run
-    in the same way and is preferred. Use this function where raising does
-    not end the run, for example in a thread.
+    To end the run, raise an exception: inside `with YAC()`, or uncaught, it
+    ends the run in the same way and the traceback is printed. Use this
+    function in code that has handled the exception itself and must still end
+    the run.
     """
     if error.__traceback__ is None:
         # A function compiled by Cython has no frame of its own: the
@@ -2231,8 +2232,6 @@ def abort(error, print_traceback=True):
         origin = traceback.extract_stack(limit=1)[-1]
     else:
         origin = traceback.extract_tb(error.__traceback__)[-1]
-        if print_traceback:
-            traceback.print_exception(error)
     c.yac_abort_message(
         f"{type(error).__name__}: {error}".encode(),
         origin.filename.encode(), origin.lineno)
@@ -2268,6 +2267,7 @@ c.yac_set_abort_handler(yac_python_abort)
 
 
 def _yac_excepthook(typ, value, tb):
+    traceback.print_exception(typ, value, tb)
     abort(value.with_traceback(tb))
 
 

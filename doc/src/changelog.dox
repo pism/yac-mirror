@@ -46,7 +46,8 @@ Copy-paste sections below if needed.
   the default communicator, reporting the type and text of the exception and
   the place it was raised
   ([merge request 724](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/724)):
-  - `yac.abort` replaces `yac.abort_message` and takes the exception.
+  - `yac.abort` replaces `yac.abort_message` and takes the exception. It
+    leaves printing the traceback to the caller.
   - `yac.YAC` is a context manager. After the `with` block it cleans the
     instance up; after an exception in the block it ends the run.
   - An uncaught exception ends the run the same way.
