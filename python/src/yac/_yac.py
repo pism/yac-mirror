@@ -430,10 +430,10 @@ class YAC:
     def __exit__(self, exc_type, exc_value, tb):
         """
         Cleans the instance up after the block ended normally or through
-        `sys.exit` with a success status. After any other exception, ends the
-        run through the abort handler, like an uncaught exception: the other
-        processes may be waiting for this one in a collective call, and a
-        cleanup would wait for them forever.
+        `sys.exit` with a success status. After any other exception, prints
+        its traceback and ends the run through the abort handler, like an
+        uncaught exception: the other processes may be waiting for this one
+        in a collective call, and a cleanup would wait for them forever.
         """
         if exc_value is None or (
                 isinstance(exc_value, SystemExit) and not exc_value.code):
