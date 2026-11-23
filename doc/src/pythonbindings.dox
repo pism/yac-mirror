@@ -294,6 +294,44 @@ logging.getLogger("yac").setLevel(logging.DEBUG)
 
 This will print warnings from all packages and all logging messages from the `yac` module.
 
+\section python_error_handling Error handling
+
+When one process fails, the other processes of the run can wait for it in a
+collective operation forever. To avoid such a hang, the Python bindings
+automatically call YAC's abort handler when an exception is not handled:
+
+- An uncaught exception, in the main thread or in any other thread. The
+  bindings replace `sys.excepthook` and `threading.excepthook`; the hook prints
+  the traceback and ends the run.
+- An exception that leaves a `with yac.YAC()` block. The block prints the
+  traceback and ends the run. After a normal end of the block, or `sys.exit`
+  with a success status inside it, it cleans the instance up instead.
+
+```py
+with yac.YAC() as yac_instance:
+    ...  # an exception here ends the run
+```
+
+To signal a fatal error, raise an exception. The calling code can still handle
+it, and if it does not, the run ends as above. `yac.abort(error)` ends the run
+immediately and reports the type and text of `error` at the place it was
+raised. It does not print the traceback: use it in code that has handled the
+exception, and reported it if needed, but must still end the run.
+
+An exception does not end the run in the following cases. Catch it there and
+call `yac.abort(error)`:
+
+- An exception occurs in a function called from C code. Such an exception
+  cannot propagate through the C code.
+- Code that runs during unwinding, i.e. a `finally` block or the `__exit__`
+  method of a context manager, calls a collective operation. The failed
+  process blocks in that operation and never reaches the hook.
+
+Avoid ending a single process with `sys.exit` for the same reason. It raises
+`SystemExit`, which the hooks ignore, and the regular finalisation of YAC can
+block in collective operations. Inside `with yac.YAC()`, `sys.exit` with an
+error status (a non-zero number or a message) ends the run like an exception.
+
 \section mpi4py Using mpi4py with yac
 
 If your Python code requires `mpi4py` (e.g., for internal
