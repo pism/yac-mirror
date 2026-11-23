@@ -130,11 +130,13 @@ Copy-paste sections below if needed.
   accurate. Degenerate stencils (e.g. close to the poles of a lon-lat grid)
   are enlarged up to `max_n` points; target points without a well-posed
   stencil are passed to the next method in the interpolation stack.
+  ([merge request 727](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/727))
 - Fixes \ref interp_method_hcsbb, whose interpolant did not have an exactly
   continuous first derivative: at the source points, only the tangential
   part of the derivatives along the triangle edges is now estimated, while
   the radial part is computed from the source data. This changes the
   weights of existing configurations slightly; their accuracy is unchanged.
+  ([merge request 727](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/727))
 
 \subsection develop_pak PAK Version Develop
 
