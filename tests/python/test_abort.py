@@ -6,14 +6,17 @@
 
 # Ends the run in the way the argument names; test_abort.sh checks the exit
 # status and the output:
-#   (none)     yac.abort with an exception that was not raised
-#   raised     yac.abort with a raised exception
-#   uncaught   an uncaught exception
-#   with       an exception inside `with yac.YAC()`
-#   with_exit  sys.exit(0) inside `with yac.YAC()`: no abort
-#   with_end   a normal end of `with yac.YAC()`: no abort
+#   (none)       yac.abort with an exception that was not raised
+#   raised       yac.abort with a raised exception
+#   uncaught     an uncaught exception
+#   thread       an uncaught exception in a thread
+#   thread_exit  sys.exit(0) in a thread: no abort
+#   with         an exception inside `with yac.YAC()`
+#   with_exit    sys.exit(0) inside `with yac.YAC()`: no abort
+#   with_end     a normal end of `with yac.YAC()`: no abort
 
 import sys
+import threading
 import yac
 
 
@@ -42,4 +45,13 @@ if mode == "raised":
         yac.abort(error)
 if mode == "uncaught":
     fail("uncaught exception")
+if mode == "thread":
+    thread = threading.Thread(target=fail, args=("exception in thread",))
+    thread.start()
+    thread.join()
+if mode == "thread_exit":
+    thread = threading.Thread(target=sys.exit, args=(0,))
+    thread.start()
+    thread.join()
+    sys.exit(0)
 yac.abort(RuntimeError("exception not raised"))

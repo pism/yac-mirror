@@ -33,6 +33,7 @@
 
 import cython
 import sys
+import threading
 import traceback
 from enum import Enum
 import numpy as _np
@@ -2272,3 +2273,14 @@ def _yac_excepthook(typ, value, tb):
 
 
 sys.excepthook = _yac_excepthook
+
+
+def _yac_threading_excepthook(args):
+    if issubclass(args.exc_type, SystemExit):
+        return
+    if args.thread is not None:
+        print(f"Exception in thread {args.thread.name}:", file=sys.stderr)
+    _yac_excepthook(args.exc_type, args.exc_value, args.exc_traceback)
+
+
+threading.excepthook = _yac_threading_excepthook
