@@ -259,8 +259,9 @@ void yac_point_selection_apply(
       break;
     case(YAC_POINT_SELECTION_TYPE_BND_CIRCLE): {
 
-      // generate bounding bounding circle
-      struct bounding_circle bnd_circle = {.sq_crd = DBL_MAX};
+      // bounding circle, widened by yac_angle_low_tol, so that points on
+      // its boundary are selected independently of rounding differences
+      struct bounding_circle bnd_circle;
       LLtoXYZ(
         point_select->data.bnd_circle.center_lon,
         point_select->data.bnd_circle.center_lat,
@@ -269,7 +270,14 @@ void yac_point_selection_apply(
       compute_sin_cos(
         point_select->data.bnd_circle.inc_angle,
         &sin_inc_angle, &cos_inc_angle);
-      bnd_circle.inc_angle = sin_cos_angle_new(sin_inc_angle, cos_inc_angle);
+      bnd_circle.inc_angle =
+        sum_angles_no_check(
+          sin_cos_angle_new(sin_inc_angle, cos_inc_angle), SIN_COS_LOW_TOL);
+      // a negative sine indicates that the widened angle exceeds PI
+      if (bnd_circle.inc_angle.sin < 0.0) {
+        bnd_circle.inc_angle = SIN_COS_M_PI;
+      }
+      bnd_circle.sq_crd = compute_sq_crd(bnd_circle.inc_angle);
 
       int * match_flag = xmalloc(num_points * sizeof(*match_flag));
 
@@ -281,7 +289,9 @@ void yac_point_selection_apply(
           yac_point_in_bounding_circle_vec(
             (double*)(point_coords[i]), &bnd_circle);
         match_flag[i] = point_in_bounding_circle;
-        if (point_in_bounding_circle) ++match_count;
+        if (point_in_bounding_circle) {
+          ++match_count;
+        }
       }
 
       // sort selected points to the end of the list

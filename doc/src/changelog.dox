@@ -113,6 +113,12 @@ Copy-paste sections below if needed.
   weights:
   - ([merge request 720](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/720))
   - ([merge request 731](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/731))
+  - Source points on the boundary of the bounding circle of a point selection
+    (e.g. the source point selection of the overwrite configurations of the
+    SPMAP interpolation) are now always selected. Before, the selection of
+    these points depended on rounding and could therefore differ between
+    hardware and process decompositions.
+    ([merge request 737](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/737))
 - Changes the first output argument of \ref yac_get_io_ranks in the core library
   from `local_is_io` to `io_rank_idx`. Also adds the respective Fortran
   interface.

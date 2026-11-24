@@ -4,6 +4,7 @@
 
 #include <mpi.h>
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "tests.h"
@@ -84,6 +85,114 @@ int main(void) {
     utest_check_point_selection(
       point_selection, (yac_const_coordinate_pointer)point_coords,
       point_indices, NUM_POINTS, ref_selected_points, REF_NUM_SELECTED_POINTS);
+
+    yac_point_selection_delete(point_selection);
+  }
+
+  { // testing bounding circle point selection
+    // * points on the boundary of the circle
+    // * points a few ulps off the boundary
+    // * points clearly inside and outside of the circle
+
+    double inc_angle = 10.0 * YAC_RAD;
+
+    struct {
+      double center_lon, center_lat;  // centre of the circle
+      double bnd_lon, bnd_lat;        // point on the boundary
+      double dlon, dlat;              // direction pointing outwards
+    } circles[] = {
+      // circle around a point on the equator, boundary point on the
+      // centre meridian
+      {.center_lon = 0.0, .center_lat = 0.0,
+       .bnd_lon = 0.0, .bnd_lat = 10.0 * YAC_RAD,
+       .dlon = 0.0, .dlat = 1.0},
+      // circle around a mid-latitude point, boundary point on the
+      // centre meridian
+      {.center_lon = 30.0 * YAC_RAD, .center_lat = 40.0 * YAC_RAD,
+       .bnd_lon = 30.0 * YAC_RAD, .bnd_lat = 30.0 * YAC_RAD,
+       .dlon = 0.0, .dlat = -1.0},
+      // circle around the north pole, boundary point on a latitude
+      // circle
+      {.center_lon = 0.0, .center_lat = M_PI_2,
+       .bnd_lon = 70.0 * YAC_RAD, .bnd_lat = 80.0 * YAC_RAD,
+       .dlon = 0.0, .dlat = -1.0}};
+    enum {NUM_CIRCLES = sizeof(circles) / sizeof(circles[0])};
+
+    enum {MAX_ULPS = 4};
+    enum {
+      NUM_BND_POINTS = 1 + 2 * MAX_ULPS,
+      NUM_POINTS = NUM_BND_POINTS + 2,
+    };
+
+    for (size_t i = 0; i < NUM_CIRCLES; ++i) {
+
+      double test_coords[NUM_POINTS][3];
+      size_t point_indices[NUM_POINTS];
+      size_t ref_selected_points[NUM_POINTS];
+      size_t ref_num_selected_points = 0;
+      size_t num_points = 0;
+
+      // boundary point and its neighbours in latitude
+      for (int ulps = -MAX_ULPS; ulps <= MAX_ULPS; ++ulps) {
+        double lat = circles[i].bnd_lat;
+        double dir = (ulps < 0) ? -HUGE_VAL : HUGE_VAL;
+        for (int k = 0; k < abs(ulps); ++k) {
+          lat = nextafter(lat, dir);
+        }
+        LLtoXYZ(circles[i].bnd_lon, lat, test_coords[num_points]);
+        ref_selected_points[ref_num_selected_points] = num_points;
+        ++ref_num_selected_points;
+        ++num_points;
+      }
+
+      // point clearly inside of the circle
+      LLtoXYZ(
+        circles[i].bnd_lon - 1e-6 * circles[i].dlon,
+        circles[i].bnd_lat - 1e-6 * circles[i].dlat,
+        test_coords[num_points]);
+      ref_selected_points[ref_num_selected_points] = num_points;
+      ++ref_num_selected_points;
+      ++num_points;
+
+      // point clearly outside of the circle
+      LLtoXYZ(
+        circles[i].bnd_lon + 1e-6 * circles[i].dlon,
+        circles[i].bnd_lat + 1e-6 * circles[i].dlat,
+        test_coords[num_points]);
+      ++num_points;
+
+      for (size_t j = 0; j < num_points; ++j) {
+        point_indices[j] = j;
+      }
+
+      struct yac_point_selection * point_selection =
+        yac_point_selection_bnd_circle_new(
+          circles[i].center_lon, circles[i].center_lat, inc_angle);
+
+      utest_check_point_selection(
+        point_selection, (yac_const_coordinate_pointer)test_coords,
+        point_indices, num_points, ref_selected_points,
+        ref_num_selected_points);
+
+      yac_point_selection_delete(point_selection);
+    }
+  }
+
+  { // bounding circle whose widened radius exceeds PI
+    // (all points, including the antipode of the centre, are selected)
+
+    struct yac_point_selection * point_selection =
+      yac_point_selection_bnd_circle_new(0.0, 0.0, nextafter(M_PI, 0.0));
+
+    enum {NUM_POINTS = NLON * NLAT};
+    size_t point_indices[NUM_POINTS];
+    for (size_t i = 0; i < NUM_POINTS; ++i) {
+      point_indices[i] = i;
+    }
+
+    utest_check_point_selection(
+      point_selection, (yac_const_coordinate_pointer)point_coords,
+      point_indices, NUM_POINTS, point_indices, NUM_POINTS);
 
     yac_point_selection_delete(point_selection);
   }
