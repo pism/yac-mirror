@@ -455,7 +455,8 @@ static int compare_weight_vector_data_weight(
   struct weight_vector_data const * weight_b =
     (struct weight_vector_data const *)b;
 
-  int ret = weight_a->global_id - weight_b->global_id;
+  int ret = (weight_a->global_id > weight_b->global_id) -
+            (weight_a->global_id < weight_b->global_id);
   if (ret) return ret;
   double abs_weight_a = fabs(weight_a->weight);
   double abs_weight_b = fabs(weight_b->weight);
@@ -473,7 +474,8 @@ static int compare_weight_vector_data(
   struct weight_vector_data const * weight_b =
     (struct weight_vector_data const *)b;
 
-  return weight_a->global_id - weight_b->global_id;
+  return (weight_a->global_id > weight_b->global_id) -
+         (weight_a->global_id < weight_b->global_id);
 }
 
 static void compact_weight_vector_data(

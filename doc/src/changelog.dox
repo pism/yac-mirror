@@ -14,6 +14,14 @@ Copy-paste sections below if needed.
 
 \subsection develop_core Core Version Develop
 
+- Fixes three sort comparators that returned the difference of two global
+  ids as an `int`. With a 64-bit `yac_int` (`YAC_INT=long`), the difference
+  was truncated, which could produce a wrong sort order. Sources merged by
+  stencil compaction (e.g. \ref interp_method_creep "creep") could get the
+  weights of other sources, and the second-order
+  \ref interp_method_conserv "conservative" interpolation could merge the
+  weights of different source cells.
+  ([merge request 733](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/733))
 \subsection develop_pak PAK Version Develop
 -->
 

@@ -2384,8 +2384,10 @@ static int compare_w_global_id(const void * a, const void * b) {
 
 static int compare_remote_point(const void * a, const void * b) {
 
-  return ((const struct remote_point*)a)->global_id -
-         ((const struct remote_point*)b)->global_id;
+  yac_int global_id_a = ((const struct remote_point*)a)->global_id;
+  yac_int global_id_b = ((const struct remote_point*)b)->global_id;
+
+  return (global_id_a > global_id_b) - (global_id_a < global_id_b);
 }
 
 static void compact_srcs_w(
