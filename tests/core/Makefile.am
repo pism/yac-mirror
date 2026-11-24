@@ -12,6 +12,7 @@ test_PROGRAMS_ = \
     test_area.x \
     test_block_partition.x \
     test_bnd_sphere_part.x \
+    test_bnd_triangle.x \
     test_cell_bnd_circle.x \
     test_circle.x \
     test_clipping.x \

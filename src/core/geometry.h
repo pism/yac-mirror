@@ -844,6 +844,8 @@ void yac_triangulate_cell_indices(
  * @param[in] num_tests with increasing number of tests computation time and
  *                      chance of smaller bounding triangle increases
  * @remark num_tests has to be > 0
+ * @remark candidates whose sizes differ only by rounding are treated as
+ *         equal; the tie is resolved by the order of `vertices`
  */
 void yac_compute_bnd_triangle(
   double * vertices, size_t num_vertices, double triangle[][3],

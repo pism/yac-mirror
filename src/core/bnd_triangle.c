@@ -38,11 +38,22 @@ static inline void compute_middle_point(
   middle_point[2] *= scale;
 }
 
+// tolerance for comparing cosines of angles between unit vectors; well above
+// rounding differences (~1e-15), well below differences between geometrically
+// distinct candidates
+#define BND_TRIANGLE_TIE_TOL (1e-13)
+
+static inline double dot_product(double const a[3], double const b[3]) {
+
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+// first vertex (in input order) whose dot product with middle_point is within
+// BND_TRIANGLE_TIE_TOL of the minimum
 static inline double * find_furthest_vertex(
   double (* restrict vertices)[3], size_t num_vertices,
   double * restrict middle_point) {
 
-  double * x_furthest = NULL;
   double min_dot = 2.0; // actual co-domain is [-1;1]
 
 #ifdef __NEC__
@@ -53,18 +64,22 @@ static inline double * find_furthest_vertex(
 #endif
   for (size_t i = 0; i < num_vertices; ++i) {
 
-    double curr_dot = vertices[i][0] * middle_point[0] +
-                      vertices[i][1] * middle_point[1] +
-                      vertices[i][2] * middle_point[2];
-
     // the dot product is defined by dot = cos(a,b)*|a|*|b|
     // since all our vectors have a length of 1, we directly get the cosine of
     // the angle between the vectors
     // we are only interested in determining which vertex is the furtherest,
     // therefore we do not need the actual angle
+    double curr_dot = dot_product(vertices[i], middle_point);
     if (curr_dot < min_dot) {
-      x_furthest = &(vertices[i][0]);
       min_dot = curr_dot;
+    }
+  }
+
+  double * x_furthest = NULL;
+  for (size_t i = 0; (x_furthest == NULL) && (i < num_vertices); ++i) {
+    if (dot_product(vertices[i], middle_point) <=
+        min_dot + BND_TRIANGLE_TIE_TOL) {
+      x_furthest = &(vertices[i][0]);
     }
   }
 
@@ -129,9 +144,13 @@ void yac_compute_bnd_triangle(
   // we define the opening angle of the triangle to be the angle between
   // x_middle and the vector to the middle of the edge of the triangle
 
-  double min_cos_angle = -2.0; // is an invalid value
-  double best_x_t[3][3] = {{0.0,0.0,0.0},{0.0,0.0,0.0},{0.0,0.0,0.0}};
-  double best_a[2] = {0.0, 0.0};
+  // candidate 2*test_idx+flag: triangle of test rotation test_idx and flag
+  struct bnd_triangle_candidate {
+    double x_t[3][3];
+    double a[2];
+    double min_cos_angle;
+    int is_valid;
+  } * candidates = xmalloc(2 * num_tests * sizeof(*candidates));
 
   double * a = xmalloc(3 * num_vertices * 3 * sizeof(*a));
 
@@ -193,10 +212,12 @@ void yac_compute_bnd_triangle(
     // effected edge is determined base on sign of the sine of the required
     // opening angle (see flag)
     double curr_min_cos_angle[2] = {2.0, 2.0};
-    double * curr_x_furthest[2] = {NULL, NULL};
-    double curr_best_a[2][2];
+    int curr_has_vertex[2] = {0, 0};
+    double curr_best_a[2][2] = {{0.0, 0.0}, {0.0, 0.0}};
 
     // for all three edges and each vertex
+    // (the minimum is a continuous function of the vertices, the vertex
+    //  attaining it is irrelevant; hence no tie tolerance)
     for (size_t i = 0; i < 3 * num_vertices; ++i) {
 
       int flag = a[1+3*i] < 0.0;
@@ -205,43 +226,68 @@ void yac_compute_bnd_triangle(
 
       if (cos_angle < curr_min_cos_angle[flag]) {
         curr_min_cos_angle[flag] = cos_angle;
-        curr_x_furthest[flag] = vertices + 3 * (i%num_vertices);
+        curr_has_vertex[flag] = 1;
         curr_best_a[flag][0] = cos_angle;
         curr_best_a[flag][1] = a[1+3*i]*scale;
       }
     }
 
-    int flag = curr_min_cos_angle[0] < curr_min_cos_angle[1];
+    // a test rotation is only valid if both of its triangles are constrained
+    // by at least one vertex
+    int is_valid = curr_has_vertex[0] && curr_has_vertex[1];
+
+    for (int flag = 0; flag < 2; ++flag) {
+      struct bnd_triangle_candidate * candidate =
+        candidates + 2 * test_idx + (size_t)flag;
+      memcpy(&(candidate->x_t[0][0]), &x_t_[0][0], sizeof(x_t_));
+      candidate->a[0] = curr_best_a[flag][0];
+      candidate->a[1] = curr_best_a[flag][1];
+      candidate->min_cos_angle = curr_min_cos_angle[flag];
+      candidate->is_valid = is_valid;
+    }
 
 #ifdef DEBUG
     // debug output
-    if (curr_x_furthest[flag] != NULL) {
+    if (is_valid) {
+      int flag = curr_min_cos_angle[0] < curr_min_cos_angle[1];
       double x_triangle[3][3];
       compute_triangle(&curr_best_a[flag][0], &x_middle[0], &x_t_[0][0],
                        &x_triangle[0][0]);
       print_bnd_triangle(vertices, num_vertices, &x_triangle[0][0], test_idx);
     }
 #endif // DEBUG
-
-    // if the current triangle is smaller than the best solution till now
-    if ((curr_x_furthest[flag] != NULL) &&
-        (curr_min_cos_angle[flag] > min_cos_angle)) {
-      memcpy(&best_x_t[0][0], &x_t_[0][0], 9 * sizeof(x_t_[0][0]));
-      min_cos_angle = curr_min_cos_angle[flag];
-      x_furthest = curr_x_furthest[flag];
-      best_a[0] = curr_best_a[flag][0];
-      best_a[1] = curr_best_a[flag][1];
-    }
   }
 
   free(a);
 
+  // the smallest triangle has the largest minimum cosine
+  double max_cos_angle = -2.0; // is an invalid value
+  for (size_t i = 0; i < 2 * num_tests; ++i) {
+    if (candidates[i].is_valid &&
+        (candidates[i].min_cos_angle > max_cos_angle)) {
+      max_cos_angle = candidates[i].min_cos_angle;
+    }
+  }
+
   YAC_ASSERT(
-    min_cos_angle > -2.0,
+    max_cos_angle > -2.0,
     "internal error (could not fine any matching triangle)")
+
+  // first candidate within BND_TRIANGLE_TIE_TOL of the smallest triangle
+  struct bnd_triangle_candidate * best_candidate = NULL;
+  for (size_t i = 0; (best_candidate == NULL) && (i < 2 * num_tests); ++i) {
+    if (candidates[i].is_valid &&
+        (candidates[i].min_cos_angle >=
+         max_cos_angle - BND_TRIANGLE_TIE_TOL)) {
+      best_candidate = candidates + i;
+    }
+  }
 
   // to get the actual triangle we have to compute the intersections of the
   // edges
-  compute_triangle(&best_a[0], &x_middle[0], &best_x_t[0][0], triangle);
+  compute_triangle(
+    best_candidate->a, x_middle, &(best_candidate->x_t[0][0]), triangle);
+
+  free(candidates);
 }
 

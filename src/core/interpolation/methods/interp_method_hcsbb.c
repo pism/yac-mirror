@@ -1334,6 +1334,8 @@ static void generate_bnd_triangle(
     &(point_coords[0][0]), HCSBB_D_NNN, bnd_triangle, 16);
 }
 
+// exact comparison (a tolerance would make the order non-transitive and the
+// merged representative dependent on the other triangles on this process)
 static int compare_bnd_triangles(void const * a, void const * b) {
 
   double const * tri_a = a,  * tri_b = b;
@@ -1341,7 +1343,7 @@ static int compare_bnd_triangles(void const * a, void const * b) {
 
   for (size_t i = 0; (!ret) && (i < 9); ++i) {
     double a_ = tri_a[i], b_ = tri_b[i];
-    if (fabs(a_ - b_) > 1e-9) ret = (a_ > b_) - (a_ < b_);
+    ret = (a_ > b_) - (a_ < b_);
   }
   return ret;
 }
