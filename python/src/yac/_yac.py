@@ -2251,10 +2251,13 @@ _prev_abort_func = c.yac_get_abort_handler()
 def _print_python_stack():
     """Prints the stack of the Python caller, if there is one."""
     try:
-        caller = sys._getframe()
-    except ValueError:
+        stack = traceback.extract_stack(sys._getframe())
+    except (
+        ValueError,  # Python <= 3.14: no frame
+        AttributeError,  # Python >= 3.15: a frame without code
+    ):
         return  # no Python caller, as in sys.excepthook
-    traceback.print_stack(caller)
+    traceback.print_list(stack)
 
 
 @cython.cfunc
