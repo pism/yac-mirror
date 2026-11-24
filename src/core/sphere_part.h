@@ -70,22 +70,6 @@
 #include "yac_types.h"
 #include "geometry.h"
 
-/**
- * Relative width of the tie band of the n nearest neighbour searches.
- *
- * The distance between two points is measured by the squared chord length
- * `d = |p - q|^2` (\ref sq_len_diff_vec), which has a relative accuracy of
- * a few machine epsilons for all distances.
- *
- * The n nearest neighbours of a search point are the points with
- * `d < d_n * (1 - YAC_NNN_REL_TOL)`, where `d_n` is the n-th smallest
- * squared chord length, plus the points with
- * `|d - d_n| <= d_n * YAC_NNN_REL_TOL` with the lowest global ids. The band
- * covers the rounding differences of `d` between processes (e.g. fused
- * multiply-add, different hardware).
- */
-#define YAC_NNN_REL_TOL (1e-12)
-
 struct point_sphere_part_search;
 
 typedef struct bounding_circle const * const const_bounding_circle_pointer;
@@ -94,9 +78,9 @@ typedef struct bounding_circle const * const const_bounding_circle_pointer;
  * Bounding circle angle for the n nearest neighbour searches.
  * @param[in] sq_crd squared chord length of the n-th nearest point
  * @return angle that includes all points with a squared chord length of at
- *         most `sq_crd * (1 + YAC_NNN_REL_TOL)`, also when evaluated on
+ *         most `sq_crd * (1 + YAC_SQ_CRD_REL_TOL)`, also when evaluated on
  *         other processes
- * @remark widened by `2 * YAC_NNN_REL_TOL` (tie band plus margin for the
+ * @remark widened by `2 * YAC_SQ_CRD_REL_TOL` (tie band plus margin for the
  *         rounding of `d` on other processes) and by `SIN_COS_LOW_TOL`
  *         (margin for the comparisons against the sine of the angle)
  */
@@ -105,7 +89,7 @@ static inline struct sin_cos_angle yac_point_sphere_part_NNN_bound(
 
   // squared chord of an angle a: d = 2 - 2 cos(a)
   // => cos(a) = 1 - d/2, sin(a) = sqrt(d * (1 - d/4))
-  double sq_crd_bound = sq_crd * (1.0 + 2.0 * YAC_NNN_REL_TOL);
+  double sq_crd_bound = sq_crd * (1.0 + 2.0 * YAC_SQ_CRD_REL_TOL);
 
   // sq_crd_bound < 4 => sin(a) >= ~2e-8 >> SIN_COS_LOW_TOL,
   // the widened bound stays below PI
@@ -150,7 +134,9 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
 /**
  * This routine does a n nearest neighbour search between the points provided to
  * this routine and the matching yac_point_sphere_part_search_new call.
- * The results of each point include its tie band (\ref YAC_NNN_REL_TOL).
+ * The results of each point include its tie band: the points with a
+ * squared chord length `d` with `|d - d_n| <= d_n * YAC_SQ_CRD_REL_TOL`,
+ * where `d_n` is the n-th smallest one (\ref YAC_SQ_CRD_REL_TOL).
  * `sq_crds` (if not `NULL`) returns the squared chord length between each
  * result and its search point.
  */

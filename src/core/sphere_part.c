@@ -221,7 +221,7 @@
  * 3. Uses the tie band of the n-th best distance as the pruning threshold
  *    instead of just the single best distance
  * 4. Handles ties: includes all points with a squared chord length within
- *    @ref YAC_NNN_REL_TOL (relative) of the n-th smallest one, so result
+ *    @ref YAC_SQ_CRD_REL_TOL (relative) of the n-th smallest one, so result
  *    size may exceed n
  * 5. Iterative expansion checks: `dot < sin(bound)` for U,
  *    `dot > -sin(bound)` for T, with bound from
@@ -1514,7 +1514,7 @@ static inline double get_max_sq_crd_NNN(
 
   return
     (num_results < n)?
-      DBL_MAX:(results[n - 1].sq_crd * (1.0 + YAC_NNN_REL_TOL));
+      DBL_MAX:(results[n - 1].sq_crd * (1.0 + YAC_SQ_CRD_REL_TOL));
 }
 
 // number of results in the tie band of the n-th result

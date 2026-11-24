@@ -984,13 +984,13 @@ static void utest_bnd_circle_random_test(
 }
 
 // ubound covers ref_angle and exceeds it by at most a few times the tie
-// band (YAC_NNN_REL_TOL) plus yac_angle_tol
+// band (YAC_SQ_CRD_REL_TOL) plus yac_angle_tol
 static int is_valid_ubound(
   struct sin_cos_angle ubound, struct sin_cos_angle ref_angle) {
 
   struct sin_cos_angle max_angle =
     yac_point_sphere_part_NNN_bound(
-      compute_sq_crd(ref_angle) * (1.0 + 2.0 * YAC_NNN_REL_TOL));
+      compute_sq_crd(ref_angle) * (1.0 + 2.0 * YAC_SQ_CRD_REL_TOL));
   if (max_angle.cos <= -1.0) {
     return compare_angles(ref_angle, ubound) <= 0;
   }
@@ -1054,7 +1054,7 @@ static void utest_tie_band_test(size_t num_filler_points) {
   }
   for (size_t i = 1; i < RING_SIZE; ++i) {
     if (fabs(ring_sq_crd[i] - ring_sq_crd[0]) >
-        0.5 * YAC_NNN_REL_TOL * ring_sq_crd[0]) {
+        0.5 * YAC_SQ_CRD_REL_TOL * ring_sq_crd[0]) {
       PUT_ERR("utest_tie_band_test: invalid ring\n");
     }
   }

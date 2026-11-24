@@ -29,6 +29,18 @@
 #define yac_angle_low_tol     (1e-11)
 #define yac_cos_angle_low_tol (1.0)
 
+/**
+ * Relative tolerance for distance ties.
+ *
+ * Distances between input coordinates are measured by the squared chord
+ * length `d = |p - q|^2` (\ref sq_len_diff_vec), which has a relative
+ * accuracy of a few machine epsilons for all distances. Two distances `d_a`
+ * and `d_b` are ties if `|d_a - d_b| <= d_b * YAC_SQ_CRD_REL_TOL`. The
+ * tolerance covers the rounding differences of `d` between processes (e.g.
+ * fused multiply-add, different hardware). Ties are resolved by global id.
+ */
+#define YAC_SQ_CRD_REL_TOL (1e-12)
+
 struct sin_cos_angle {
   double sin, cos;
 };

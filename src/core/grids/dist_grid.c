@@ -4148,9 +4148,9 @@ static int compare_nnn_search_results_global_id(
 }
 
 // selects the n nearest results: results with a squared chord length
-// below d_n * (1 - YAC_NNN_REL_TOL) (d_n: n-th smallest squared chord
+// below d_n * (1 - YAC_SQ_CRD_REL_TOL) (d_n: n-th smallest squared chord
 // length), filled up with the lowest global ids from the tie band
-// |d - d_n| <= d_n * YAC_NNN_REL_TOL;
+// |d - d_n| <= d_n * YAC_SQ_CRD_REL_TOL;
 // sorted by compare_nnn_search_results_dist
 static size_t select_nnn_search_results(
   struct nnn_search_result * results, size_t num_results, size_t n) {
@@ -4163,8 +4163,8 @@ static size_t select_nnn_search_results(
   if (num_results > n) {
 
     double nth_sq_crd = results[n - 1].sq_crd;
-    double min_band_sq_crd = nth_sq_crd * (1.0 - YAC_NNN_REL_TOL);
-    double max_band_sq_crd = nth_sq_crd * (1.0 + YAC_NNN_REL_TOL);
+    double min_band_sq_crd = nth_sq_crd * (1.0 - YAC_SQ_CRD_REL_TOL);
+    double max_band_sq_crd = nth_sq_crd * (1.0 + YAC_SQ_CRD_REL_TOL);
 
     size_t band_start = n - 1;
     while ((band_start > 0) &&
@@ -4238,7 +4238,7 @@ static void do_nnn_search_local(
 
       // if the current search result is close enough (including the tie
       // band of the maximum search distance)
-      if (sq_crds[k] <= max_search_sq_crd * (1.0 + YAC_NNN_REL_TOL)) {
+      if (sq_crds[k] <= max_search_sq_crd * (1.0 + YAC_SQ_CRD_REL_TOL)) {
 
         // extract result
         size_t curr_local_id = temp_result_points[k];
