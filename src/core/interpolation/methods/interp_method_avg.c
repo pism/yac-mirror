@@ -660,11 +660,14 @@ static void get_point_lon_lat(
   *point_lat = lat;
 }
 
+// 1 if the point is in the triangle of corners (lon0,lat0), (lon1,lat1) and
+// (lon0,lat1), i.e. (lat-lat0)/(lat1-lat0) > (lon-lon0)/(lon1-lon0);
+// 0 otherwise
 static int determine_triangle_idx(
   double point_lon, double point_lat, double cell_lon[2], double cell_lat[2]) {
 
-  return ((cell_lat[1] - cell_lat[0]) * (point_lat - cell_lat[0]) -
-          (cell_lat[1] - cell_lat[0]) * (point_lon - cell_lon[0])) > 0.0;
+  return ((point_lat - cell_lat[0]) / (cell_lat[1] - cell_lat[0])) >
+         ((point_lon - cell_lon[0]) / (cell_lon[1] - cell_lon[0]));
 }
 
 static void compute_weights_bary_reg(

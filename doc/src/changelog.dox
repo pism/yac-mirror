@@ -141,6 +141,12 @@ Copy-paste sections below if needed.
     `normalisation: fracarea`, the target cell received the full value of
     the respective source cell.
     ([merge request 738](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/738))
+  - Fixes the barycentric weights of the \ref interp_method_avg "average"
+    interpolation (`YAC_INTERP_AVG_BARY`) on lon-lat cells whose longitude and
+    latitude extents differ. The cell was split along the wrong diagonal for
+    some target points. Such targets got weights from the wrong triangle,
+    clipped to non-negative values and renormalised.
+    ([merge request 735](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/735))
 - Fixes issues that could cause decomposition-dependent interpolation
   weights:
   - ([merge request 720](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/720))

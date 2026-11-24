@@ -1989,6 +1989,104 @@ int main(void) {
     }
   }
 
+  {// barycentric interpolation on lon-lat cells with dlon != dlat
+   // (reproduces fields that are linear in lon and lat)
+
+    // source grid (2x1 cells of 4 x 1 deg, one cell per source process):
+    //       03------04------05
+    //       |       |       |
+    //       00------01------02
+    //       0       4       8   (lon in deg, lat 0 and 1 deg)
+    //
+    // target points: lon in {1,3,5,7} deg, lat in {0.25,0.75} deg
+
+    int is_tgt = split_comm_size == 1;
+    double coordinates_x[2][4] = {{0.0,4.0,8.0}, {1.0,3.0,5.0,7.0}};
+    double coordinates_y[2][2] = {{0.0,1.0}, {0.25,0.75}};
+    size_t const num_cells[2][2] = {{2,1}, {3,1}};
+    size_t local_start[2][2][2] = {{{0,0},{1,0}}, {{0,0}}};
+    size_t local_count[2][2][2] = {{{1,1},{1,1}}, {{3,1}}};
+    int with_halo = 0;
+    for (size_t i = 0; i <= num_cells[is_tgt][0]; ++i) {
+      coordinates_x[is_tgt][i] *= YAC_RAD;
+    }
+    for (size_t i = 0; i <= num_cells[is_tgt][1]; ++i) {
+      coordinates_y[is_tgt][i] *= YAC_RAD;
+    }
+
+    struct yac_basic_grid_data grid_data =
+      utest_generate_basic_grid_data_reg2d(
+        coordinates_x[is_tgt], coordinates_y[is_tgt], num_cells[is_tgt],
+        local_start[is_tgt][split_comm_rank],
+        local_count[is_tgt][split_comm_rank], with_halo);
+
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new(grid_names[is_tgt], grid_data),
+       yac_basic_grid_empty_new(grid_names[is_tgt^1])};
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
+
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX,
+        .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX,
+       .masks_idx = SIZE_MAX};
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
+                          num_src_fields, src_fields, tgt_field);
+
+    struct interp_method * method_stack[] =
+      {yac_interp_method_avg_new(YAC_INTERP_AVG_BARY, 0),
+       yac_interp_method_fixed_new(-1.0), NULL};
+
+    struct yac_interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+
+    struct yac_interpolation * interpolation =
+      yac_interp_weights_get_interpolation(
+        weights, YAC_MAPPING_ON_SRC, 1,
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+
+    // field value: lon + 10 * lat (in deg)
+    double * field_data =
+      xmalloc(grid_data.num_vertices * sizeof(*field_data));
+    double * ref_field_data =
+      xmalloc(grid_data.num_vertices * sizeof(*ref_field_data));
+    for (size_t i = 0; i < grid_data.num_vertices; ++i) {
+      double lon, lat;
+      XYZtoLL(grid_data.vertex_coordinates[i], &lon, &lat);
+      ref_field_data[i] = lon / YAC_RAD + 10.0 * lat / YAC_RAD;
+      field_data[i] = (is_tgt)?-2.0:ref_field_data[i];
+    }
+    double * src_field = (is_tgt)?NULL:field_data;
+    double ** src_fields_ = &src_field;
+    double * tgt_field_ = (is_tgt)?field_data:NULL;
+
+    yac_interpolation_execute(interpolation, &src_fields_, &tgt_field_);
+
+    if (is_tgt) {
+      for (size_t i = 0; i < grid_data.num_vertices; ++i) {
+        if (fabs(ref_field_data[i] - field_data[i]) > 1e-9) {
+          PUT_ERR("wrong barycentric interpolation result");
+        }
+      }
+    }
+
+    free(ref_field_data);
+    free(field_data);
+    yac_interpolation_delete(interpolation);
+    yac_interp_weights_delete(weights);
+    yac_interp_method_delete(method_stack);
+    yac_interp_grid_delete(interp_grid);
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
+  }
+
   MPI_Comm_free(&split_comm);
 
   xt_finalize();
