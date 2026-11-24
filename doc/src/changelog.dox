@@ -142,6 +142,11 @@ Copy-paste sections below if needed.
     these points depended on rounding and could therefore differ between
     hardware and process decompositions.
     ([merge request 737](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/737))
+  - In n nearest neighbour search independent source points whose distances to
+    a target differ only by rounding are now treated as equidistant, and the
+    ones with the lowest global ids are selected. Source points at the maximum
+    search distance are always included.
+    ([merge request 732](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/732))
 - Changes the first output argument of \ref yac_get_io_ranks in the core library
   from `local_is_io` to `io_rank_idx`. Also adds the respective Fortran
   interface.

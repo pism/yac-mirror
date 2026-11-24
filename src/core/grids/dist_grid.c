@@ -137,7 +137,7 @@ struct yac_dist_grid_pair {
 struct nnn_search_result {
   size_t local_id;
   yac_int global_id;
-  double cos_angle;
+  double sq_crd; // squared chord length to the search point
 };
 
 struct missing_edge_neighbour {
@@ -4120,7 +4120,7 @@ static void yac_dist_grid_get_n_unmasked_local_points(
   }
 }
 
-static int compare_nnn_search_results_cos_angle(
+static int compare_nnn_search_results_dist(
   void const * a, void const * b) {
 
   struct nnn_search_result const * result_a =
@@ -4128,31 +4128,88 @@ static int compare_nnn_search_results_cos_angle(
   struct nnn_search_result const * result_b =
     (struct nnn_search_result const *)b;
 
-  int ret = (result_a->cos_angle < result_b->cos_angle) -
-            (result_a->cos_angle > result_b->cos_angle);
+  int ret = (result_a->sq_crd > result_b->sq_crd) -
+            (result_a->sq_crd < result_b->sq_crd);
   if (ret) return ret;
   return (result_a->global_id > result_b->global_id) -
          (result_a->global_id < result_b->global_id);
+}
+
+static int compare_nnn_search_results_global_id(
+  void const * a, void const * b) {
+
+  struct nnn_search_result const * result_a =
+    (struct nnn_search_result const *)a;
+  struct nnn_search_result const * result_b =
+    (struct nnn_search_result const *)b;
+
+  return (result_a->global_id > result_b->global_id) -
+         (result_a->global_id < result_b->global_id);
+}
+
+// selects the n nearest results: results with a squared chord length
+// below d_n * (1 - YAC_NNN_REL_TOL) (d_n: n-th smallest squared chord
+// length), filled up with the lowest global ids from the tie band
+// |d - d_n| <= d_n * YAC_NNN_REL_TOL;
+// sorted by compare_nnn_search_results_dist
+static size_t select_nnn_search_results(
+  struct nnn_search_result * results, size_t num_results, size_t n) {
+
+  qsort(
+    results, num_results, sizeof(*results),
+    compare_nnn_search_results_dist);
+
+  size_t num_selected = num_results;
+  if (num_results > n) {
+
+    double nth_sq_crd = results[n - 1].sq_crd;
+    double min_band_sq_crd = nth_sq_crd * (1.0 - YAC_NNN_REL_TOL);
+    double max_band_sq_crd = nth_sq_crd * (1.0 + YAC_NNN_REL_TOL);
+
+    size_t band_start = n - 1;
+    while ((band_start > 0) &&
+           (results[band_start - 1].sq_crd >= min_band_sq_crd)) {
+      --band_start;
+    }
+    size_t band_end = n;
+    while ((band_end < num_results) &&
+           (results[band_end].sq_crd <= max_band_sq_crd)) {
+      ++band_end;
+    }
+
+    if (band_end > n) {
+      qsort(
+        results + band_start, band_end - band_start, sizeof(*results),
+        compare_nnn_search_results_global_id);
+      qsort(
+        results + band_start, n - band_start, sizeof(*results),
+        compare_nnn_search_results_dist);
+    }
+
+    num_selected = n;
+  }
+
+  return num_selected;
 }
 
 // searches for the n nearest points in the locally available data
 static void do_nnn_search_local(
   struct yac_dist_grid * dist_grid, struct yac_interp_field field,
   size_t count, yac_coordinate_pointer search_coords, size_t n,
-  double cos_max_search_distance, size_t * result_points) {
+  double max_search_sq_crd, size_t * result_points) {
 
   struct point_sphere_part_search * sphere_part =
     yac_dist_grid_get_field_sphere_part(dist_grid, field);
 
   // do local search
-  double * cos_angles = NULL;
-  size_t cos_angles_array_size = 0;
+  double * sq_crds = NULL;
+  size_t sq_crds_array_size = 0;
   size_t * temp_result_points = NULL;
   size_t temp_result_points_array_size = 0;
   size_t * num_temp_results = xmalloc(count * sizeof(*num_temp_results));
   yac_point_sphere_part_search_NNN(
-    sphere_part, count, search_coords, n, &cos_angles,
-    &cos_angles_array_size, NULL, NULL, &temp_result_points,
+    sphere_part, count, search_coords, n, &sq_crds,
+    &sq_crds_array_size, NULL, NULL, &temp_result_points,
     &temp_result_points_array_size, num_temp_results);
 
   yac_delete_point_sphere_part_search(sphere_part);
@@ -4179,24 +4236,21 @@ static void do_nnn_search_local(
     // extract results
     for (size_t j = 0; j < curr_num_search_results; ++j, ++k) {
 
-      // if the current search result is close enough
-      if (cos_angles[k] >= cos_max_search_distance) {
+      // if the current search result is close enough (including the tie
+      // band of the maximum search distance)
+      if (sq_crds[k] <= max_search_sq_crd * (1.0 + YAC_NNN_REL_TOL)) {
 
         // extract result
         size_t curr_local_id = temp_result_points[k];
         temp_results[curr_num_results].local_id = curr_local_id;
         temp_results[curr_num_results].global_id = global_ids[curr_local_id];
-        temp_results[curr_num_results].cos_angle = cos_angles[k];
+        temp_results[curr_num_results].sq_crd = sq_crds[k];
         curr_num_results++;
       }
 
     }
-    // sort results (by distance and global id)
-    qsort(
-      temp_results, curr_num_results, sizeof(*temp_results),
-      compare_nnn_search_results_cos_angle);
-
-    if (curr_num_results > n) curr_num_results = n;
+    curr_num_results =
+      select_nnn_search_results(temp_results, curr_num_results, n);
 
     for (size_t l = 0; l < curr_num_results; ++l)
       result_points[i * n + l] = temp_results[l].local_id;
@@ -4205,7 +4259,7 @@ static void do_nnn_search_local(
   }
 
   free(num_temp_results);
-  free(cos_angles);
+  free(sq_crds);
   free(temp_results);
   free(temp_result_points);
 }
@@ -4237,6 +4291,9 @@ void yac_dist_grid_pair_do_nnn_search(
 
   struct sin_cos_angle max_search_distance_angle =
     sin_cos_angle_new(sin(max_search_distance), cos(max_search_distance));
+  double max_search_sq_crd = compute_sq_crd(max_search_distance_angle);
+  struct sin_cos_angle max_search_distance_bound =
+    yac_point_sphere_part_NNN_bound(max_search_sq_crd);
 
   struct yac_dist_grid * dist_grid =
     yac_dist_grid_pair_get_dist_grid(grid_pair, grid_name);
@@ -4372,8 +4429,8 @@ void yac_dist_grid_pair_do_nnn_search(
     struct bounding_circle bnd_circle;
     memcpy(bnd_circle.base_vector, search_coords[i],
            3 * sizeof(search_coords[0][0]));
-    if (compare_angles(max_search_distance_angle, ubounds[i]) < 0)
-      ubounds[i] = max_search_distance_angle;
+    if (compare_angles(max_search_distance_bound, ubounds[i]) < 0)
+      ubounds[i] = max_search_distance_bound;
 
     bnd_circle.inc_angle = ubounds[i];
 
@@ -4534,7 +4591,7 @@ void yac_dist_grid_pair_do_nnn_search(
   //---------------------------------------------------------------------------
 
   do_nnn_search_local(
-    dist_grid, field, count, search_coords, n, max_search_distance_angle.cos,
+    dist_grid, field, count, search_coords, n, max_search_sq_crd,
     local_ids);
 
   YAC_INSTRUMENT_STOP(YAC_INSTR_DIST_GRID_PAIR_NNN_SEARCH);

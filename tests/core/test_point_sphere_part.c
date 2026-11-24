@@ -26,6 +26,9 @@ static void utest_zero_balance_point();
 static void utest_duplicated_point_test();
 static void utest_bnd_circle_search();
 static void utest_bnd_circle_random_test(size_t num_points, size_t num_circles);
+static void utest_tie_band_test(size_t num_filler_points);
+static void utest_small_angle_test(
+  double near_dist, double far_dist, size_t num_filler_points);
 static int is_valid_ubound(
   struct sin_cos_angle ubound, struct sin_cos_angle ref_angle);
 
@@ -50,6 +53,14 @@ int main(void) {
     utest_bnd_circle_random_test(10, 5);
     utest_bnd_circle_random_test(100, 20);
     utest_bnd_circle_random_test(500, 50);
+  }
+  utest_tie_band_test(0);
+  utest_tie_band_test(1000);
+  for (size_t num_filler_points = 0; num_filler_points <= 1000;
+       num_filler_points += 1000) {
+    utest_small_angle_test(1e-5, 1.5e-5, num_filler_points);
+    utest_small_angle_test(1e-6, 1.5e-6, num_filler_points);
+    utest_small_angle_test(2e-7, 2.3e-7, num_filler_points);
   }
 
   return TEST_EXIT_CODE;
@@ -972,12 +983,219 @@ static void utest_bnd_circle_random_test(
   yac_delete_point_sphere_part_search(search);
 }
 
-// ubound must not be smaller than ref_angle and may exceed it
-// by at most yac_angle_tol
+// ubound covers ref_angle and exceeds it by at most a few times the tie
+// band (YAC_NNN_REL_TOL) plus yac_angle_tol
 static int is_valid_ubound(
   struct sin_cos_angle ubound, struct sin_cos_angle ref_angle) {
 
+  struct sin_cos_angle max_angle =
+    yac_point_sphere_part_NNN_bound(
+      compute_sq_crd(ref_angle) * (1.0 + 2.0 * YAC_NNN_REL_TOL));
+  if (max_angle.cos <= -1.0) {
+    return compare_angles(ref_angle, ubound) <= 0;
+  }
+
   return
     (compare_angles(ref_angle, ubound) <= 0) &&
-    (compare_angles(ubound, sum_angles_no_check(ref_angle, SIN_COS_TOL)) <= 0);
+    (compare_angles(ubound, sum_angles_no_check(max_angle, SIN_COS_TOL)) <= 0);
+}
+
+// point at distance dist and azimuth az from (lon, lat)
+static void utest_destination_point(
+  double lon, double lat, double dist, double az, double * point) {
+
+  double dest_lat =
+    asin(sin(lat) * cos(dist) + cos(lat) * sin(dist) * cos(az));
+  double dest_lon =
+    lon + atan2(sin(az) * sin(dist) * cos(lat),
+                cos(dist) - sin(lat) * sin(dest_lat));
+  LLtoXYZ(dest_lon, dest_lat, point);
+}
+
+// ring of six points around the search point, whose distances differ only
+// by rounding, plus one point slightly further away and filler points far away
+static void utest_tie_band_test(size_t num_filler_points) {
+
+  enum {RING_SIZE = 6, NUM_NEAR_POINTS = RING_SIZE + 1};
+
+  double const search_lon = 20.7 * YAC_RAD;
+  double const search_lat = 10.3 * YAC_RAD;
+  double const ring_dist = 0.01;
+  double const outer_dist = ring_dist + 1e-6;
+
+  double search_point[1][3];
+  LLtoXYZ(search_lon, search_lat, search_point[0]);
+
+  size_t num_points = NUM_NEAR_POINTS + num_filler_points;
+  yac_coordinate_pointer points = xmalloc(num_points * sizeof(*points));
+  yac_int * global_ids = xmalloc(num_points * sizeof(*global_ids));
+
+  for (size_t i = 0; i < RING_SIZE; ++i) {
+    utest_destination_point(
+      search_lon, search_lat, ring_dist,
+      (double)i * (2.0 * M_PI / (double)RING_SIZE) + 0.1, points[i]);
+  }
+  utest_destination_point(
+    search_lon, search_lat, outer_dist, 0.3, points[RING_SIZE]);
+  for (size_t i = NUM_NEAR_POINTS; i < num_points;) {
+    utest_gen_random_point(points[i]);
+    if (get_vector_angle(points[i], search_point[0]) > 0.1) {
+      ++i;
+    }
+  }
+  for (size_t i = 0; i < num_points; ++i) {
+    global_ids[i] = (yac_int)(num_points - i);
+  }
+
+  // precondition: the ring distances are within the tie band
+  double ring_sq_crd[RING_SIZE];
+  for (size_t i = 0; i < RING_SIZE; ++i) {
+    ring_sq_crd[i] = sq_len_diff_vec(points[i], search_point[0]);
+  }
+  for (size_t i = 1; i < RING_SIZE; ++i) {
+    if (fabs(ring_sq_crd[i] - ring_sq_crd[0]) >
+        0.5 * YAC_NNN_REL_TOL * ring_sq_crd[0]) {
+      PUT_ERR("utest_tie_band_test: invalid ring\n");
+    }
+  }
+
+  struct point_sphere_part_search * search =
+    yac_point_sphere_part_search_new(
+      num_points, (yac_const_coordinate_pointer)points, global_ids);
+
+  size_t * local_point_ids = NULL;
+  size_t local_point_ids_array_size = 0;
+  size_t num_local_point_ids;
+
+  // all ring points are returned for n <= RING_SIZE, the outer point only
+  // for n > RING_SIZE
+  for (size_t n = 1; n <= NUM_NEAR_POINTS; ++n) {
+
+    yac_point_sphere_part_search_NNN(
+      search, 1, search_point, n, NULL, NULL, NULL, NULL,
+      &local_point_ids, &local_point_ids_array_size, &num_local_point_ids);
+
+    size_t ref_num_local_point_ids =
+      (n <= RING_SIZE)?RING_SIZE:NUM_NEAR_POINTS;
+    if (num_local_point_ids != ref_num_local_point_ids) {
+      PUT_ERR("utest_tie_band_test: wrong number of NNN results\n");
+      continue;
+    }
+    for (size_t i = 0; i < num_local_point_ids; ++i) {
+      if (local_point_ids[i] >= ref_num_local_point_ids) {
+        PUT_ERR("utest_tie_band_test: wrong NNN result\n");
+      }
+    }
+  }
+
+  // a remote search with the bound of the search returns the whole ring
+  struct sin_cos_angle ubound;
+  yac_point_sphere_part_search_NNN_ubound(
+    search, 1, search_point, 1, &ubound);
+  struct bounding_circle bnd_circle;
+  memcpy(bnd_circle.base_vector, search_point[0], sizeof(search_point[0]));
+  bnd_circle.inc_angle = ubound;
+  bnd_circle.sq_crd = DBL_MAX;
+  yac_point_sphere_part_search_NNN_bnd_circle(
+    search, 1, &bnd_circle, 1, &local_point_ids,
+    &local_point_ids_array_size, &num_local_point_ids);
+  if (num_local_point_ids != RING_SIZE) {
+    PUT_ERR("utest_tie_band_test: wrong number of NNN_bnd_circle results\n");
+  } else {
+    for (size_t i = 0; i < num_local_point_ids; ++i) {
+      if (local_point_ids[i] >= RING_SIZE) {
+        PUT_ERR("utest_tie_band_test: wrong NNN_bnd_circle result\n");
+      }
+    }
+  }
+
+  free(local_point_ids);
+  yac_delete_point_sphere_part_search(search);
+  free(global_ids);
+  free(points);
+}
+
+// two points at near_dist and far_dist on opposite sides of the search
+// point (the further one with the lower index), plus filler points far away;
+// the nearest point has to be found also for very small distances
+// (yac_point_sphere_part_search_new merges points closer than about 2.4e-7
+// (quantisation in get_unique_points), so the two points have to be
+// further apart than that)
+static void utest_small_angle_test(
+  double near_dist, double far_dist, size_t num_filler_points) {
+
+  enum {FAR_IDX = 0, NEAR_IDX = 1, NUM_NEAR_POINTS = 2};
+
+  double const search_lon = -40.3 * YAC_RAD;
+  double const search_lat = 52.1 * YAC_RAD;
+
+  double search_point[1][3];
+  LLtoXYZ(search_lon, search_lat, search_point[0]);
+
+  size_t num_points = NUM_NEAR_POINTS + num_filler_points;
+  yac_coordinate_pointer points = xmalloc(num_points * sizeof(*points));
+  yac_int * global_ids = xmalloc(num_points * sizeof(*global_ids));
+
+  utest_destination_point(
+    search_lon, search_lat, far_dist, 2.9 - M_PI, points[FAR_IDX]);
+  utest_destination_point(
+    search_lon, search_lat, near_dist, 2.9, points[NEAR_IDX]);
+  for (size_t i = NUM_NEAR_POINTS; i < num_points;) {
+    utest_gen_random_point(points[i]);
+    if (get_vector_angle(points[i], search_point[0]) > 0.1) {
+      ++i;
+    }
+  }
+  for (size_t i = 0; i < num_points; ++i) {
+    global_ids[i] = (yac_int)i;
+  }
+
+  struct point_sphere_part_search * search =
+    yac_point_sphere_part_search_new(
+      num_points, (yac_const_coordinate_pointer)points, global_ids);
+
+  size_t * local_point_ids = NULL;
+  size_t local_point_ids_array_size = 0;
+  size_t num_local_point_ids;
+
+  // n = 1: only the nearest point
+  yac_point_sphere_part_search_NNN(
+    search, 1, search_point, 1, NULL, NULL, NULL, NULL,
+    &local_point_ids, &local_point_ids_array_size, &num_local_point_ids);
+  if ((num_local_point_ids != 1) || (local_point_ids[0] != NEAR_IDX)) {
+    PUT_ERR("utest_small_angle_test: wrong NNN result (n = 1)\n");
+  }
+
+  // n = 2: both points
+  yac_point_sphere_part_search_NNN(
+    search, 1, search_point, 2, NULL, NULL, NULL, NULL,
+    &local_point_ids, &local_point_ids_array_size, &num_local_point_ids);
+  if ((num_local_point_ids != 2) || (local_point_ids[0] != NEAR_IDX) ||
+      (local_point_ids[1] != FAR_IDX)) {
+    PUT_ERR("utest_small_angle_test: wrong NNN result (n = 2)\n");
+  }
+
+  // the bound for n = 1 covers the nearest point, but not the further one
+  struct sin_cos_angle ubound;
+  yac_point_sphere_part_search_NNN_ubound(
+    search, 1, search_point, 1, &ubound);
+  if (!is_valid_ubound(
+         ubound, get_vector_angle_2(points[NEAR_IDX], search_point[0]))) {
+    PUT_ERR("utest_small_angle_test: wrong ubound\n");
+  }
+  struct bounding_circle bnd_circle;
+  memcpy(bnd_circle.base_vector, search_point[0], sizeof(search_point[0]));
+  bnd_circle.inc_angle = ubound;
+  bnd_circle.sq_crd = DBL_MAX;
+  yac_point_sphere_part_search_NNN_bnd_circle(
+    search, 1, &bnd_circle, 1, &local_point_ids,
+    &local_point_ids_array_size, &num_local_point_ids);
+  if ((num_local_point_ids != 1) || (local_point_ids[0] != NEAR_IDX)) {
+    PUT_ERR("utest_small_angle_test: wrong NNN_bnd_circle result\n");
+  }
+
+  free(local_point_ids);
+  yac_delete_point_sphere_part_search(search);
+  free(global_ids);
+  free(points);
 }

@@ -216,14 +216,16 @@
  *
  * 1. Initial descent attempts to find a leaf with at least n points, or the best
  *    available leaf if no single leaf has n points
- * 2. Maintains a sorted array of current n best candidates (sorted by cos_angle
- *    in descending order, i.e., smallest angles first)
- * 3. Uses the n-th best distance as the pruning threshold instead of just the
- *    single best distance
- * 4. Handles ties: includes all points at exactly the n-th distance, so result
+ * 2. Maintains a sorted array of current n best candidates (sorted by
+ *    squared chord length in ascending order, i.e., smallest angles first)
+ * 3. Uses the tie band of the n-th best distance as the pruning threshold
+ *    instead of just the single best distance
+ * 4. Handles ties: includes all points with a squared chord length within
+ *    @ref YAC_NNN_REL_TOL (relative) of the n-th smallest one, so result
  *    size may exceed n
- * 5. Iterative expansion checks: `dot < sin(angle_to_nth_best)` for U,
- *    `dot > -sin(angle_to_nth_best)` for T
+ * 5. Iterative expansion checks: `dot < sin(bound)` for U,
+ *    `dot > -sin(bound)` for T, with bound from
+ *    @ref yac_point_sphere_part_NNN_bound
  *
  * **Bounded N-nearest neighbors** (
  *   @ref yac_point_sphere_part_search_NNN_bnd_circle):\n
@@ -314,9 +316,9 @@ struct point_id_xyz {
               // the constructor
 };
 
-struct point_id_xyz_angle {
+struct point_id_xyz_dist {
   struct point_id_xyz point;
-  double cos_angle;
+  double sq_crd; // squared chord length to the search point
 };
 
 struct point_sphere_part_node {
@@ -1494,28 +1496,63 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
   free(dot_stack);
 }
 
-static inline int compare_point_id_xyz_angle(const void * a, const void * b) {
+static inline int compare_point_id_xyz_dist(const void * a, const void * b) {
 
-  const struct point_id_xyz_angle * p_a = (const struct point_id_xyz_angle *)a;
-  const struct point_id_xyz_angle * p_b = (const struct point_id_xyz_angle *)b;
+  const struct point_id_xyz_dist * p_a = (const struct point_id_xyz_dist *)a;
+  const struct point_id_xyz_dist * p_b = (const struct point_id_xyz_dist *)b;
 
-  int ret = (p_a->cos_angle < p_b->cos_angle) -
-            (p_a->cos_angle > p_b->cos_angle);
+  int ret = (p_a->sq_crd > p_b->sq_crd) - (p_a->sq_crd < p_b->sq_crd);
 
   if (ret != 0) return ret;
 
   return (p_a->point.idx > p_b->point.idx) - (p_a->point.idx < p_b->point.idx);
 }
 
+// maximum squared chord length of the tie band of the n-th result
+static inline double get_max_sq_crd_NNN(
+  struct point_id_xyz_dist const * results, size_t num_results, size_t n) {
+
+  return
+    (num_results < n)?
+      DBL_MAX:(results[n - 1].sq_crd * (1.0 + YAC_NNN_REL_TOL));
+}
+
+// number of results in the tie band of the n-th result
+// (results sorted by compare_point_id_xyz_dist)
+static size_t get_num_results_NNN(
+  struct point_id_xyz_dist const * results, size_t num_results, size_t n) {
+
+  size_t new_num_results = num_results;
+  if (num_results > n) {
+    double max_sq_crd = get_max_sq_crd_NNN(results, num_results, n);
+    new_num_results = n;
+    while ((new_num_results < num_results) &&
+           (results[new_num_results].sq_crd <= max_sq_crd)) {
+      ++new_num_results;
+    }
+  }
+
+  return new_num_results;
+}
+
+// bounding circle angle covering the tie band of the n-th result
+static struct sin_cos_angle get_bound_NNN(
+  struct point_id_xyz_dist const * results, size_t num_results, size_t n) {
+
+  return
+    (num_results < n)?
+      SIN_COS_M_PI:yac_point_sphere_part_NNN_bound(results[n - 1].sq_crd);
+}
+
 static size_t initial_point_bnd_search_NNN(
   size_t n, struct point_id_xyz * points, size_t num_points,
-  double * point_coordinates_xyz, struct point_id_xyz_angle ** results,
+  double * point_coordinates_xyz, struct point_id_xyz_dist ** results,
   size_t * results_array_size) {
 
   assert(num_points > 0);
 
   ENSURE_ARRAY_SIZE(*results, *results_array_size, num_points);
-  struct point_id_xyz_angle * results_ = *results;
+  struct point_id_xyz_dist * results_ = *results;
 
 #ifdef __NEC__
 // vectorization of the following loop leads to failues of
@@ -1530,60 +1567,46 @@ static size_t initial_point_bnd_search_NNN(
   for (size_t i = 0; i < num_points; ++i) {
 
     results_[i].point = points[i];
-    results_[i].cos_angle = clamp_abs_one(
-      points[i].coordinates_xyz[0] * point_coordinates_xyz[0] +
-      points[i].coordinates_xyz[1] * point_coordinates_xyz[1] +
-      points[i].coordinates_xyz[2] * point_coordinates_xyz[2]);
+    results_[i].sq_crd =
+      sq_len_diff_vec(points[i].coordinates_xyz, point_coordinates_xyz);
   }
 
-  qsort(results_, num_points, sizeof(*results_), compare_point_id_xyz_angle);
+  qsort(results_, num_points, sizeof(*results_), compare_point_id_xyz_dist);
 
-  if (num_points <= n) return num_points;
-
-  size_t num_results;
-  double min_cos_angle = results_[n - 1].cos_angle;
-
-  for (num_results = n;
-       (num_results < num_points) &&
-       !(fabs(min_cos_angle - results_[num_results].cos_angle) > 0.0);
-       ++num_results);
-
-  return num_results;
+  return get_num_results_NNN(results_, num_points, n);
 }
 
 static inline struct sin_cos_angle check_leaf_NNN(
   size_t n, double * point_coordinates_xyz,
   struct point_id_xyz * points, size_t num_points,
-  struct point_id_xyz_angle ** results, size_t * results_array_size,
+  struct point_id_xyz_dist ** results, size_t * results_array_size,
   size_t * num_results, struct sin_cos_angle curr_angle) {
 
   size_t num_results_ = *num_results;
   ENSURE_ARRAY_SIZE(*results, *results_array_size, num_results_ + num_points);
-  struct point_id_xyz_angle * results_ = *results;
+  struct point_id_xyz_dist * results_ = *results;
 
   int flag = 0;
 
-  double min_cos_angle = results_[num_results_-1].cos_angle;
+  double max_sq_crd = get_max_sq_crd_NNN(results_, num_results_, n);
 
   // check leaf for results
   for (size_t i = 0; i < num_points; ++i) {
 
-    double curr_cos_angle =
-      points[i].coordinates_xyz[0] * point_coordinates_xyz[0] +
-      points[i].coordinates_xyz[1] * point_coordinates_xyz[1] +
-      points[i].coordinates_xyz[2] * point_coordinates_xyz[2];
+    double curr_sq_crd =
+      sq_len_diff_vec(points[i].coordinates_xyz, point_coordinates_xyz);
 
-    // if the point is worse than the currently best point
-    if (curr_cos_angle < min_cos_angle) continue;
+    // if the point is outside of the tie band of the current n-th result
+    if (curr_sq_crd > max_sq_crd) continue;
 
-    struct point_id_xyz_angle point =
-      {.point = points[i], .cos_angle = curr_cos_angle};
+    struct point_id_xyz_dist point =
+      {.point = points[i], .sq_crd = curr_sq_crd};
 
     // insert point
     size_t j;
     for (j = 0; j < num_results_; ++j) {
 
-      if (compare_point_id_xyz_angle(
+      if (compare_point_id_xyz_dist(
             &point, results_ + num_results_ - j - 1) < 0) {
         results_[num_results_ - j] = results_[num_results_ - j - 1];
       } else {
@@ -1596,41 +1619,24 @@ static inline struct sin_cos_angle check_leaf_NNN(
     flag = 1;
   }
 
+  struct sin_cos_angle angle = curr_angle;
   if (flag) {
-
-    if (num_results_ > n) {
-
-      size_t new_num_results;
-      min_cos_angle = results_[n - 1].cos_angle;
-
-      for (new_num_results = n;
-           (new_num_results < num_results_) &&
-           !(fabs(min_cos_angle - results_[new_num_results].cos_angle) > 0.0);
-           ++new_num_results);
-      num_results_ = new_num_results;
-    }
+    num_results_ = get_num_results_NNN(results_, num_results_, n);
     *num_results = num_results_;
+    angle = get_bound_NNN(results_, num_results_, n);
+  }
 
-    return
-      get_vector_angle_2(
-        results_[num_results_-1].point.coordinates_xyz, point_coordinates_xyz);
-  } else return curr_angle;
+  return angle;
 }
 
 static void point_search_NNN(
   size_t n, double * point_coordinates_xyz,
-  struct point_id_xyz_angle ** results, size_t * results_array_size,
+  struct point_id_xyz_dist ** results, size_t * results_array_size,
   size_t * num_results, double * dot_stack,
   struct point_sphere_part_node ** node_stack, int * flags,
   size_t curr_tree_depth) {
 
-  struct sin_cos_angle angle =
-    get_vector_angle_2(
-      (*results)[(*num_results)-1].point.coordinates_xyz,
-                       point_coordinates_xyz);
-
-  // if we have already found at least n exactly matching points
-  if ((*num_results >= n) && (angle.sin <= yac_angle_tol)) return;
+  struct sin_cos_angle angle = get_bound_NNN(*results, *num_results, n);
 
   double dot = dot_stack[curr_tree_depth];
   struct point_sphere_part_node * node = node_stack[curr_tree_depth];
@@ -1717,8 +1723,8 @@ static void point_search_NNN(
 void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                                       size_t num_points,
                                       double (*coordinates_xyz)[3], size_t n,
-                                      double ** cos_angles,
-                                      size_t * cos_angles_array_size,
+                                      double ** sq_crds,
+                                      size_t * sq_crds_array_size,
                                       double (**result_coordinates_xyz)[3],
                                       size_t * result_coordinates_xyz_array_size,
                                       size_t ** local_point_ids,
@@ -1727,34 +1733,8 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
 
   if (num_points == 0) return;
 
-  if (cos_angles != NULL)
-    ENSURE_ARRAY_SIZE(*cos_angles, *cos_angles_array_size, num_points * n);
-
-  if (n == 1) {
-    yac_point_sphere_part_search_NN(
-      search, num_points, coordinates_xyz, (cos_angles!=NULL)?*cos_angles:NULL,
-      result_coordinates_xyz, result_coordinates_xyz_array_size,
-      local_point_ids, local_point_ids_array_size, num_local_point_ids);
-
-    size_t total_num_local_points = 0;
-    for (size_t i = 0; i < num_points; ++i)
-      total_num_local_points += num_local_point_ids[i];
-
-    if ((cos_angles != NULL) && (total_num_local_points > num_points)) {
-
-      ENSURE_ARRAY_SIZE(*cos_angles, *cos_angles_array_size,
-                        total_num_local_points);
-
-      for (size_t i = num_points - 1, offset = total_num_local_points - 1;
-           i != (size_t)-1; i--) {
-
-        for (size_t j = 0; j < num_local_point_ids[i]; ++j, --offset)
-          (*cos_angles)[offset] = (*cos_angles)[i];
-      }
-    }
-    return;
-  }
-
+  if (sq_crds != NULL)
+    ENSURE_ARRAY_SIZE(*sq_crds, *sq_crds_array_size, num_points * n);
 
   if (search == NULL) {
     memset(num_local_point_ids, 0, num_points * sizeof(*num_local_point_ids));
@@ -1770,7 +1750,7 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
     xmalloc(search->max_tree_depth * sizeof(*node_stack));
   int * flags = xmalloc(search->max_tree_depth * sizeof(*flags));
 
-  struct point_id_xyz_angle * results = NULL;
+  struct point_id_xyz_dist * results = NULL;
   size_t results_array_size = 0;
 
   for (size_t i = 0; i < num_points; ++i) {
@@ -1854,13 +1834,13 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                       total_num_local_point_ids + num_results);
     size_t * local_point_ids_ =
       (*local_point_ids) + total_num_local_point_ids;
-    double * cos_angles_;
-    if (cos_angles != NULL) {
-      ENSURE_ARRAY_SIZE(*cos_angles, *cos_angles_array_size,
+    double * sq_crds_;
+    if (sq_crds != NULL) {
+      ENSURE_ARRAY_SIZE(*sq_crds, *sq_crds_array_size,
                         total_num_local_point_ids + num_results);
-      cos_angles_ = (*cos_angles) + total_num_local_point_ids;
+      sq_crds_ = (*sq_crds) + total_num_local_point_ids;
     } else {
-      cos_angles_ = NULL;
+      sq_crds_ = NULL;
     }
     double (*result_coordinates_xyz_)[3];
     if (result_coordinates_xyz != NULL) {
@@ -1876,7 +1856,7 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
     for (size_t j = 0; j < num_results; ++j) {
 
       local_point_ids_[j] = results[j].point.idx;
-      if (cos_angles_ != NULL) cos_angles_[j] = results[j].cos_angle;
+      if (sq_crds_ != NULL) sq_crds_[j] = results[j].sq_crd;
       if (result_coordinates_xyz_ != NULL) {
         result_coordinates_xyz_[j][0] = results[j].point.coordinates_xyz[0];
         result_coordinates_xyz_[j][1] = results[j].point.coordinates_xyz[1];
@@ -1917,7 +1897,7 @@ void yac_point_sphere_part_search_NNN_bnd_circle(
     xmalloc(search->max_tree_depth * sizeof(*node_stack));
   int * flags = xmalloc(search->max_tree_depth * sizeof(*flags));
 
-  struct point_id_xyz_angle * results = NULL;
+  struct point_id_xyz_dist * results = NULL;
   size_t results_array_size = 0;
 
   for (size_t i = 0; i < num_bnd_circles; ++i) {
@@ -1996,9 +1976,13 @@ void yac_point_sphere_part_search_NNN_bnd_circle(
       n, curr_coordinates_xyz, &results, &results_array_size, &num_results,
       dot_stack, node_stack, flags, curr_tree_depth);
 
-    for (; num_results > 0; --num_results)
-      if (results[num_results-1].cos_angle >= bnd_circles[i].inc_angle.cos)
-        break;
+    // squared chord of the bounding circle (not transferred by MPI, see
+    // yac_get_bounding_circle_mpi_datatype)
+    double bnd_sq_crd = compute_sq_crd(bnd_circles[i].inc_angle);
+    while ((num_results > 0) &&
+           (results[num_results-1].sq_crd > bnd_sq_crd)) {
+      --num_results;
+    }
 
     // extract the results
     ENSURE_ARRAY_SIZE(*local_point_ids, *local_point_ids_array_size,
@@ -2032,8 +2016,8 @@ void yac_point_sphere_part_search_NNN_ubound(
 
   struct point_sphere_part_node * base_node = &(search->base_node);
 
-  struct point_id_xyz_angle * temp_cos = NULL;
-  size_t temp_cos_array_size = 0;
+  struct point_id_xyz_dist * temp_dist = NULL;
+  size_t temp_dist_array_size = 0;
 
   for (size_t i = 0; i < num_points; ++i) {
 
@@ -2089,43 +2073,21 @@ void yac_point_sphere_part_search_NNN_ubound(
     YAC_ASSERT(
       curr_num_points >= n, "failed to find a sufficient number of points");
 
-    // determine the n-th largest cosine between the search point and the
-    // points of the current leaf; the cosine is computed in the same way as
-    // in the nnn searches (initial_point_bnd_search_NNN/check_leaf_NNN),
-    // whose results are later filtered against this bound
-    // (yac_point_sphere_part_search_NNN_bnd_circle); using compare_angles
-    // here (which treats angles within yac_angle_low_tol as identical) could
-    // yield a bound that is smaller than the actual distance of the n-th
-    // nearest point, which can drop (nearly) tied points
-    ENSURE_ARRAY_SIZE(temp_cos, temp_cos_array_size, curr_num_points);
+    // n-th smallest squared chord length of the leaf, computed as in
+    // initial_point_bnd_search_NNN and check_leaf_NNN; the bound covers its
+    // tie band (yac_point_sphere_part_NNN_bound)
+    ENSURE_ARRAY_SIZE(temp_dist, temp_dist_array_size, curr_num_points);
     for (size_t j = 0; j < curr_num_points; ++j) {
-      temp_cos[j].point = points[j];
-      temp_cos[j].cos_angle =
-        clamp_abs_one(
-          points[j].coordinates_xyz[0] * curr_coordinates_xyz[0] +
-          points[j].coordinates_xyz[1] * curr_coordinates_xyz[1] +
-          points[j].coordinates_xyz[2] * curr_coordinates_xyz[2]);
+      temp_dist[j].point = points[j];
+      temp_dist[j].sq_crd =
+        sq_len_diff_vec(points[j].coordinates_xyz, curr_coordinates_xyz);
     }
-    qsort(temp_cos, curr_num_points, sizeof(*temp_cos),
-          compare_point_id_xyz_angle);
+    qsort(temp_dist, curr_num_points, sizeof(*temp_dist),
+          compare_point_id_xyz_dist);
 
-    // use the exact cosine of the n-th point and only compute the sine
-    struct sin_cos_angle nth_angle =
-      get_vector_angle_2(
-        temp_cos[n-1].point.coordinates_xyz, curr_coordinates_xyz);
-    nth_angle.cos = temp_cos[n-1].cos_angle;
-
-    // add a small tolerance to account for rounding differences in the
-    // evaluation of the cosine (e.g. due to fused multiply-add) on other
-    // processes
-    struct sin_cos_angle ubound =
-      sum_angles_no_check(nth_angle, SIN_COS_LOW_TOL);
-
-    // nth_angle is within [0;PI]; a negative sine indicates that the
-    // widened bound exceeds PI
-    angles[i] = (ubound.sin < 0.0)?SIN_COS_M_PI:ubound;
+    angles[i] = yac_point_sphere_part_NNN_bound(temp_dist[n-1].sq_crd);
   }
-  free(temp_cos);
+  free(temp_dist);
 }
 
 // recursive helper function to search for all points within a bounding circle
