@@ -619,33 +619,41 @@ SCOREP_USER_REGION_BEGIN(
   // generates bit-identical results on all processes)
   yac_allreduce_sum_dble(&(balance_point[0]), 3, group_comm);
 
-  // check whether the computed balance_point is unambiguous, otherwise use
-  // a point which is perpendicularly to the previous split plane
-  if ((fabs(balance_point[0]) > 1e-9) ||
-      (fabs(balance_point[1]) > 1e-9) ||
-      (fabs(balance_point[2]) > 1e-9)) {
-     normalise_vector(balance_point);
-  } else {
-     balance_point[0] = prev_gc_norm_vector[2];
-     balance_point[1] = prev_gc_norm_vector[0];
-     balance_point[2] = prev_gc_norm_vector[1];
-  }
-
-  // compute norm vector of new split plane
+  // norm vector of the new split plane
+  // (computed by the first process of the group and broadcast, because the
+  //  rounding of normalise_vector may differ between processes, for example
+  //  on heterogeneous hardware)
   double gc_norm_vector[3];
-  crossproduct_kahan(balance_point, prev_gc_norm_vector, gc_norm_vector);
+  if (group_rank == 0) {
 
-  // check whether the computed norm vector is unambiguous, otherwise use
-  // a norm vector which is perpendicularly to the previous split plane
-  if ((fabs(gc_norm_vector[0]) > 1e-9) ||
-      (fabs(gc_norm_vector[1]) > 1e-9) ||
-      (fabs(gc_norm_vector[2]) > 1e-9)) {
-     normalise_vector(gc_norm_vector);
-  } else {
-     gc_norm_vector[0] = prev_gc_norm_vector[2];
-     gc_norm_vector[1] = prev_gc_norm_vector[0];
-     gc_norm_vector[2] = prev_gc_norm_vector[1];
+    // check whether the computed balance_point is unambiguous, otherwise use
+    // a point which is perpendicularly to the previous split plane
+    if ((fabs(balance_point[0]) > 1e-9) ||
+        (fabs(balance_point[1]) > 1e-9) ||
+        (fabs(balance_point[2]) > 1e-9)) {
+       normalise_vector(balance_point);
+    } else {
+       balance_point[0] = prev_gc_norm_vector[2];
+       balance_point[1] = prev_gc_norm_vector[0];
+       balance_point[2] = prev_gc_norm_vector[1];
+    }
+
+    crossproduct_kahan(balance_point, prev_gc_norm_vector, gc_norm_vector);
+
+    // check whether the computed norm vector is unambiguous, otherwise use
+    // a norm vector which is perpendicularly to the previous split plane
+    if ((fabs(gc_norm_vector[0]) > 1e-9) ||
+        (fabs(gc_norm_vector[1]) > 1e-9) ||
+        (fabs(gc_norm_vector[2]) > 1e-9)) {
+       normalise_vector(gc_norm_vector);
+    } else {
+       gc_norm_vector[0] = prev_gc_norm_vector[2];
+       gc_norm_vector[1] = prev_gc_norm_vector[0];
+       gc_norm_vector[2] = prev_gc_norm_vector[1];
+    }
   }
+  yac_bcast_group(
+    gc_norm_vector, 3, MPI_DOUBLE, group_comm.start, group_comm);
 
 #ifdef SCOREP_USER_ENABLE
 SCOREP_USER_REGION_END( global_balance_point_region )
@@ -1241,8 +1249,13 @@ static void bnd_circle_search(
 
   double dot = dotproduct_eft(bnd_circle.base_vector, node->gc_norm_vector);
 
+  // sine of the inc angle, widened by yac_angle_tol
+  // (superset of the leaf tests in sphere_part.c, which accept points up to
+  //  inc angle + yac_angle_low_tol)
+  double inc_angle_sin = bnd_circle.inc_angle.sin + yac_angle_tol;
+
   // angle < M_PI_2 + bnd_circle.inc_angle
-  if (dot > - bnd_circle.inc_angle.sin) {
+  if (dot > - inc_angle_sin) {
 
     if (node->T.is_leaf) {
 
@@ -1255,7 +1268,7 @@ static void bnd_circle_search(
   }
 
   // angle > M_PI_2 - bnd_circle.inc_angle
-  if (dot < bnd_circle.inc_angle.sin) {
+  if (dot < inc_angle_sin) {
 
     if (node->U.is_leaf) {
 

@@ -150,6 +150,11 @@ Copy-paste sections below if needed.
   - Makes the bounding triangles of the HCSBB interpolation independent of
     rounding differences between processes.
     ([merge request 734](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/734))
+  - Makes the YAC internal process decomposition consistent across processes.
+    All processes now use bit-identical split planes, also on heterogeneous
+    hardware, and searches with bounding circles no longer miss points or cells
+    that lie exactly on the boundary between two processes.
+    ([merge request 739](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/739))
 - Changes the first output argument of \ref yac_get_io_ranks in the core library
   from `local_is_io` to `io_rank_idx`. Also adds the respective Fortran
   interface.

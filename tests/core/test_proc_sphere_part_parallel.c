@@ -119,6 +119,76 @@ int main(void) {
     if (rank_count != 5)
       PUT_ERR("error in yac_proc_sphere_part_do_bnd_circle_search");
 
+    // bounding circle tangent to the root split plane (y = 0, the sum of all
+    // vertices is zero) at the grid vertex (0,0); the circle has to reach
+    // the process holding that vertex
+    {
+      double tangent_point[1][3];
+      LLtoXYZ_deg(0.0, 0.0, tangent_point[0]);
+      int tangent_point_rank;
+      yac_proc_sphere_part_do_point_search(
+        proc_sphere_part, tangent_point, 1, &tangent_point_rank);
+
+      struct bounding_circle tangent_circle;
+      LLtoXYZ_deg(-10.0, 0.0, tangent_circle.base_vector);
+      tangent_circle.inc_angle.sin = -tangent_circle.base_vector[1];
+      tangent_circle.inc_angle.cos = tangent_circle.base_vector[0];
+
+      yac_proc_sphere_part_do_bnd_circle_search(
+        proc_sphere_part, tangent_circle, search_ranks, &rank_count);
+
+      int tangent_point_rank_found = 0;
+      for (int i = 0; i < rank_count; ++i) {
+        if (search_ranks[i] == tangent_point_rank) {
+          tangent_point_rank_found = 1;
+        }
+      }
+      if (!tangent_point_rank_found) {
+        PUT_ERR(
+          "error in yac_proc_sphere_part_do_bnd_circle_search "
+          "(tangent circle)");
+      }
+    }
+
+    // all processes have to route identical points to identical processes
+    // (also for points on the split planes)
+    {
+      enum {NUM_PROBE_LON = 72, NUM_PROBE_LAT = 37};
+      size_t num_probe_points = NUM_PROBE_LON * NUM_PROBE_LAT;
+      yac_coordinate_pointer probe_points =
+        xmalloc(num_probe_points * sizeof(*probe_points));
+      for (size_t i = 0, k = 0; i < NUM_PROBE_LAT; ++i) {
+        for (size_t j = 0; j < NUM_PROBE_LON; ++j, ++k) {
+          LLtoXYZ_deg(
+            (double)j * 5.0, -90.0 + (double)i * 5.0, probe_points[k]);
+        }
+      }
+      int * probe_ranks[3];
+      for (int i = 0; i < 3; ++i) {
+        probe_ranks[i] = xmalloc(num_probe_points * sizeof(*probe_ranks[i]));
+      }
+      yac_proc_sphere_part_do_point_search(
+        proc_sphere_part, probe_points, num_probe_points, probe_ranks[0]);
+      MPI_Allreduce(
+        probe_ranks[0], probe_ranks[1], (int)num_probe_points, MPI_INT,
+        MPI_MIN, MPI_COMM_WORLD);
+      MPI_Allreduce(
+        probe_ranks[0], probe_ranks[2], (int)num_probe_points, MPI_INT,
+        MPI_MAX, MPI_COMM_WORLD);
+      for (size_t i = 0; i < num_probe_points; ++i) {
+        if (probe_ranks[1][i] != probe_ranks[2][i]) {
+          PUT_ERR(
+            "error in yac_proc_sphere_part_do_point_search "
+            "(inconsistent routing)");
+          break;
+        }
+      }
+      for (int i = 0; i < 3; ++i) {
+        free(probe_ranks[i]);
+      }
+      free(probe_points);
+    }
+
     yac_proc_sphere_part_node_delete(proc_sphere_part);
   }
 
