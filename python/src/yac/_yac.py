@@ -2248,6 +2248,15 @@ _prev_abort_func = cython.declare(c.yac_abort_func)
 _prev_abort_func = c.yac_get_abort_handler()
 
 
+def _print_python_stack():
+    """Prints the stack of the Python caller, if there is one."""
+    try:
+        caller = sys._getframe()
+    except ValueError:
+        return  # no Python caller, as in sys.excepthook
+    traceback.print_stack(caller)
+
+
 @cython.cfunc
 @cython.with_gil
 @cython.exceptval(check=False)
@@ -2255,13 +2264,7 @@ def yac_python_abort(
     comm: c.MPI_Comm,
     msg: cython.p_const_char, source: cython.p_const_char,
     line: cython.int) -> cython.void:
-    try:
-        # Raises ValueError without a Python caller, as in sys.excepthook:
-        # then there is no stack to print.
-        caller = sys._getframe()
-        traceback.print_stack(caller)
-    except ValueError:
-        pass
+    _print_python_stack()
     _prev_abort_func(comm, msg, source, line)
 
 
