@@ -227,7 +227,8 @@ require the usage of coordinate transformations close to the poles.
   If the value is true, target cells that are partially covered by
   non-masked source cells are interpolated. Target cells whose
   coverage is below a relative tolerance of `1e-6` of the target cell
-  area are not interpolated.
+  area are not interpolated (e.g. `1e4` m^2 for a target cell of
+  100 km x 100 km and `1` m^2 for a target cell of 1 km x 1 km).
 </li>
 <li>Area normalisation (default: `normalisation: destarea`)
 
