@@ -74,6 +74,7 @@ add_library(
   clipping.c
   collection_selection.c
   core_version.c
+  dist_sort.c
   ensure_array_size.c
   field_data.c
   field_data_set.c

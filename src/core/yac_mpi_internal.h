@@ -11,6 +11,9 @@
 #include "yac_mpi_common.h"
 #include "yac_mpi.h"
 
+//! MPI datatype of \ref yac_key_type
+#define yac_key_dt MPI_INT64_T
+
 #if SIZE_MAX == UINT8_MAX
 #define YAC_MPI_SIZE_T MPI_UINT8_T
 #define YAC_MPI_SIZE_T_TYPE uint8_t
@@ -27,10 +30,25 @@
 #error "YAC: unable to determine MPI data type for size_t"
 #endif
 
+/**
+ * Group of consecutive ranks of a communicator
+ *
+ * Used by algorithms that recursively bisect the ranks of a communicator
+ * (e.g. \ref yac_proc_sphere_part_new and the distributed sort
+ * \ref yac_dist_sort_new). The alternative, splitting the
+ * communicator into sub-communicators at each bisection and using the
+ * collective MPI operations within them, turned out to be slow, because
+ * of the cost of the communicator creation. A group is split without
+ * communication (\ref yac_group_comm_split), and its collective
+ * operations (e.g. \ref yac_allgather_group, \ref yac_bcast_group,
+ * \ref yac_alltoallv_p2p_group) are implemented with point-to-point
+ * communication within the original communicator.
+ */
 struct yac_group_comm {
-  int start;
-  int size;
-  MPI_Comm comm;
+  int start;     //!< rank of the first process of the group in `comm`
+  int size;      //!< number of processes in the group
+  MPI_Comm comm; //!< communicator containing the group (duplicate of the
+                 //!< communicator passed to \ref yac_group_comm_new)
 };
 
 #define YAC_ALLTOALLV_P2P_DEC(N, T) \
@@ -61,6 +79,20 @@ void yac_alltoallv_p2p_group(
 
 void yac_allreduce_sum_dble(
   double * buffer, int count, struct yac_group_comm group_comm);
+
+/**
+ * Allgather within a group
+ * @param[in]  sendbuf    `count` elements of the local rank
+ * @param[out] recvbuf    `count` elements of each rank of the group, in
+ *                        the order of the ranks
+ * @param[in]  count      number of elements per rank
+ * @param[in]  dt         MPI datatype of an element
+ * @param[in]  dt_size    size of an element in bytes
+ * @param[in]  group_comm group communicator
+ */
+void yac_allgather_group(
+  void const * sendbuf, void * recvbuf, int count, MPI_Datatype dt,
+  size_t dt_size, struct yac_group_comm group_comm);
 
 void yac_allgather_size_t(
   const size_t * sendbuf, size_t * recvbuf, int count,

@@ -26,4 +26,20 @@ typedef size_t (* yac_size_t_2_pointer)[2];
 
 // YAC PUBLIC HEADER STOP
 
+#include <stdint.h>
+
+/**
+ * Integer type of distributed sort keys (see \ref yac_dist_sort_new)
+ */
+typedef int64_t yac_key_type;
+
+//! smallest valid key value of \ref yac_key_type
+#define YAC_KEY_TYPE_MIN INT64_MIN
+
+//! largest valid key value of \ref yac_key_type
+#define YAC_KEY_TYPE_MAX (INT64_MAX - 1)
+
+//! reserved value of \ref yac_key_type (e.g. marks unset key values)
+#define YAC_KEY_TYPE_UNSET INT64_MAX
+
 #endif // YAC_TYPES_H

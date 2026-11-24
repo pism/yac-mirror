@@ -44,6 +44,7 @@ test_SCRIPTS_ = \
     test_block_redist.sh \
     test_collection_selection.sh \
     test_core_version.sh \
+    test_dist_sort.sh \
     test_expect_abort.sh \
     test_fortran_api.sh \
     test_group_comm.sh \
@@ -75,6 +76,7 @@ check_PROGRAMS += \
     test_abort_with_handler.x \
     test_block_redist.x \
     test_collection_selection.x \
+    test_dist_sort.x \
     test_expect_abort.x \
     test_group_comm.x \
     test_io_config.x \
@@ -122,7 +124,8 @@ test_mpi_error.log: test_io_config.log
 test_io_config.log: test_group_comm.log
 test_group_comm.log: test_fortran_api.log
 test_fortran_api.log: test_expect_abort.log
-test_expect_abort.log: test_collection_selection.log
+test_expect_abort.log: test_dist_sort.log
+test_dist_sort.log: test_collection_selection.log
 test_collection_selection.log: test_block_redist.log
 test_block_redist.log: test_abort_with_handler.log
 endif !ENABLE_CONCURRENT_MPI_TESTS

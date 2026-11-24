@@ -33,6 +33,8 @@ libyac_core_a_SOURCES = \
     collection_selection_internal.h \
     core_version.c \
     core_version.h \
+    dist_sort.c \
+    dist_sort.h \
     ensure_array_size.c \
     ensure_array_size.h \
     feenableexcept.h \

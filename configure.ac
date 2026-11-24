@@ -1167,6 +1167,7 @@ AC_CONFIG_FILES([
   tests/core/test_block_redist.sh
   tests/core/test_collection_selection.sh
   tests/core/test_core_version.sh
+  tests/core/test_dist_sort.sh
   tests/core/test_expect_abort.sh
   tests/core/test_fortran_api.sh
   tests/core/test_group_comm.sh

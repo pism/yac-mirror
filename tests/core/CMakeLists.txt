@@ -28,6 +28,7 @@ yac_add_test(
 )
 yac_add_test(NAME "test_gcxgc" LINK test_cxc)
 yac_add_test(NAME "test_gcxlatc" LINK test_cxc)
+yac_add_test(NAME "test_dist_sort" MPI_PROCS 9)
 yac_add_test(NAME "test_geometry")
 yac_add_test(NAME "test_group_comm" MPI_PROCS 9)
 yac_add_test(NAME "test_instrument")

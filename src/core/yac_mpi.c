@@ -366,18 +366,20 @@ static int log2_(int x) {
 }
 
 // based on https://doi.org/10.1109/71.642949
-void yac_allgather_size_t(
-  const size_t * sendbuf, size_t * recvbuf, int count,
-  struct yac_group_comm group_comm) {
+void yac_allgather_group(
+  void const * sendbuf, void * recvbuf, int count, MPI_Datatype dt,
+  size_t dt_size, struct yac_group_comm group_comm) {
 
   int comm_rank;
   yac_mpi_call(MPI_Comm_rank(group_comm.comm, &comm_rank), group_comm.comm);
   int rank = comm_rank - group_comm.start;
 
-  size_t * temp = xmalloc((size_t)group_comm.size * (size_t)count * sizeof(*temp));
+  unsigned char * temp =
+    xmalloc((size_t)group_comm.size * (size_t)count * dt_size);
+  size_t blk_size = (size_t)count * dt_size;
 
   int lg2 = log2_(group_comm.size);
-  memcpy(temp, sendbuf, (size_t)count * sizeof(*temp));
+  memcpy(temp, sendbuf, blk_size);
   int nblk = 1;
   int curr_len = count;
 
@@ -386,8 +388,8 @@ void yac_allgather_size_t(
     int src = (rank + nblk) % group_comm.size;
     yac_mpi_call(
       MPI_Sendrecv(
-        (void const*)temp, curr_len, YAC_MPI_SIZE_T, dst + group_comm.start, 0,
-        (void *)(temp + (size_t)curr_len), curr_len, YAC_MPI_SIZE_T,
+        (void const*)temp, curr_len, dt, dst + group_comm.start, 0,
+        (void *)(temp + (size_t)curr_len * dt_size), curr_len, dt,
         src + group_comm.start, 0, group_comm.comm, MPI_STATUS_IGNORE),
       group_comm.comm);
     nblk *= 2;
@@ -398,16 +400,24 @@ void yac_allgather_size_t(
   int src = (rank + nblk) % group_comm.size;
   yac_mpi_call(
     MPI_Sendrecv(
-      (void const*)temp, rest, YAC_MPI_SIZE_T, dst + group_comm.start, 0,
-      (void*)(temp + (size_t)curr_len), rest, YAC_MPI_SIZE_T,
+      (void const*)temp, rest, dt, dst + group_comm.start, 0,
+      (void*)(temp + (size_t)curr_len * dt_size), rest, dt,
       src + group_comm.start, 0, group_comm.comm, MPI_STATUS_IGNORE),
     group_comm.comm);
-  memcpy(recvbuf + (size_t)count * (size_t)rank,
-         temp, (size_t)count * (size_t)(group_comm.size - rank) * sizeof(*temp));
-  memcpy(recvbuf, temp + (size_t)count * (size_t)(group_comm.size - rank),
-         (size_t)count * (size_t)rank * sizeof(*temp));
+  memcpy((unsigned char *)recvbuf + blk_size * (size_t)rank,
+         temp, blk_size * (size_t)(group_comm.size - rank));
+  memcpy(recvbuf, temp + blk_size * (size_t)(group_comm.size - rank),
+         blk_size * (size_t)rank);
 
   free(temp);
+}
+
+void yac_allgather_size_t(
+  const size_t * sendbuf, size_t * recvbuf, int count,
+  struct yac_group_comm group_comm) {
+
+  yac_allgather_group(
+    sendbuf, recvbuf, count, YAC_MPI_SIZE_T, sizeof(*sendbuf), group_comm);
 }
 
 void yac_bcast_group(
