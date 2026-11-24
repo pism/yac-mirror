@@ -2019,12 +2019,6 @@ void yac_point_sphere_part_search_NNN_bnd_circle(
   free(dot_stack);
 }
 
-static int compare_angles_(void const * a, void const * b) {
-  struct sin_cos_angle * a_ = (struct sin_cos_angle *)a;
-  struct sin_cos_angle * b_ = (struct sin_cos_angle *)b;
-  return compare_angles(*a_, *b_);
-}
-
 void yac_point_sphere_part_search_NNN_ubound(
   struct point_sphere_part_search * search,
   size_t num_points, yac_coordinate_pointer coordinates_xyz,
@@ -2036,10 +2030,10 @@ void yac_point_sphere_part_search_NNN_ubound(
     "invalid point sphere part search (has to be != NULL)");
   YAC_ASSERT(n > 0, "invalid n (has to be > 0)")
 
-  struct sin_cos_angle * temp_angles = NULL;
-  size_t temp_angles_array_size = 0;
-
   struct point_sphere_part_node * base_node = &(search->base_node);
+
+  struct point_id_xyz_angle * temp_cos = NULL;
+  size_t temp_cos_array_size = 0;
 
   for (size_t i = 0; i < num_points; ++i) {
 
@@ -2095,42 +2089,43 @@ void yac_point_sphere_part_search_NNN_ubound(
     YAC_ASSERT(
       curr_num_points >= n, "failed to find a sufficient number of points");
 
-    // search of the closest "n" points in the current
-    // list of points
-
-    if (n == 1) {
-
-      struct sin_cos_angle best_angle =
-        get_vector_angle_2(
-          curr_coordinates_xyz, points[0].coordinates_xyz);
-      for (size_t j = 1; j < curr_num_points; ++j) {
-        struct sin_cos_angle curr_angle =
-          get_vector_angle_2(
-            curr_coordinates_xyz, points[j].coordinates_xyz);
-        if (compare_angles(best_angle, curr_angle) > 0)
-          best_angle = curr_angle;
-      }
-      angles[i] = best_angle;
-
-    } else {
-
-      // compute the angles for all current points
-      ENSURE_ARRAY_SIZE(
-        temp_angles, temp_angles_array_size, curr_num_points);
-      for (size_t j = 0; j < curr_num_points; ++j)
-        temp_angles[j] =
-          get_vector_angle_2(
-            curr_coordinates_xyz, points[j].coordinates_xyz);
-
-      qsort(
-        temp_angles, curr_num_points, sizeof(*temp_angles),
-        compare_angles_);
-
-      angles[i] = temp_angles[n-1];
+    // determine the n-th largest cosine between the search point and the
+    // points of the current leaf; the cosine is computed in the same way as
+    // in the nnn searches (initial_point_bnd_search_NNN/check_leaf_NNN),
+    // whose results are later filtered against this bound
+    // (yac_point_sphere_part_search_NNN_bnd_circle); using compare_angles
+    // here (which treats angles within yac_angle_low_tol as identical) could
+    // yield a bound that is smaller than the actual distance of the n-th
+    // nearest point, which can drop (nearly) tied points
+    ENSURE_ARRAY_SIZE(temp_cos, temp_cos_array_size, curr_num_points);
+    for (size_t j = 0; j < curr_num_points; ++j) {
+      temp_cos[j].point = points[j];
+      temp_cos[j].cos_angle =
+        clamp_abs_one(
+          points[j].coordinates_xyz[0] * curr_coordinates_xyz[0] +
+          points[j].coordinates_xyz[1] * curr_coordinates_xyz[1] +
+          points[j].coordinates_xyz[2] * curr_coordinates_xyz[2]);
     }
-  }
+    qsort(temp_cos, curr_num_points, sizeof(*temp_cos),
+          compare_point_id_xyz_angle);
 
-  free(temp_angles);
+    // use the exact cosine of the n-th point and only compute the sine
+    struct sin_cos_angle nth_angle =
+      get_vector_angle_2(
+        temp_cos[n-1].point.coordinates_xyz, curr_coordinates_xyz);
+    nth_angle.cos = temp_cos[n-1].cos_angle;
+
+    // add a small tolerance to account for rounding differences in the
+    // evaluation of the cosine (e.g. due to fused multiply-add) on other
+    // processes
+    struct sin_cos_angle ubound =
+      sum_angles_no_check(nth_angle, SIN_COS_LOW_TOL);
+
+    // nth_angle is within [0;PI]; a negative sine indicates that the
+    // widened bound exceeds PI
+    angles[i] = (ubound.sin < 0.0)?SIN_COS_M_PI:ubound;
+  }
+  free(temp_cos);
 }
 
 // recursive helper function to search for all points within a bounding circle

@@ -26,6 +26,8 @@ static void utest_zero_balance_point();
 static void utest_duplicated_point_test();
 static void utest_bnd_circle_search();
 static void utest_bnd_circle_random_test(size_t num_points, size_t num_circles);
+static int is_valid_ubound(
+  struct sin_cos_angle ubound, struct sin_cos_angle ref_angle);
 
 int main(void) {
 
@@ -334,12 +336,13 @@ static void utest_single_point_test() {
   yac_point_sphere_part_search_NNN_ubound(
     search, num_points, xyz_coordinates, 1, angles);
 
-  for (size_t i = 0; i < num_points; ++i)
-    if (compare_angles(
+  for (size_t i = 0; i < num_points; ++i) {
+    if (!is_valid_ubound(
           angles[i],
-          get_vector_angle_2(
-            xyz_coordinate[0], xyz_coordinates[i])) != 0)
+          get_vector_angle_2(xyz_coordinate[0], xyz_coordinates[i]))) {
       PUT_ERR("wrong ubound");
+    }
+  }
 
   free(local_point_ids);
   free(num_local_point_ids);
@@ -500,8 +503,9 @@ static void utest_empty_branch_test(size_t num_points_a) {
         min_angle = curr_angle;
     }
 
-    if (compare_angles(min_angle, angles[j]))
+    if (!is_valid_ubound(angles[j], min_angle)) {
       PUT_ERR("wrong results");
+    }
   }
 
   free(xyz_coordinates_a);
@@ -966,4 +970,14 @@ static void utest_bnd_circle_random_test(
   free(global_ids);
   free(xyz_coordinates);
   yac_delete_point_sphere_part_search(search);
+}
+
+// ubound must not be smaller than ref_angle and may exceed it
+// by at most yac_angle_tol
+static int is_valid_ubound(
+  struct sin_cos_angle ubound, struct sin_cos_angle ref_angle) {
+
+  return
+    (compare_angles(ref_angle, ubound) <= 0) &&
+    (compare_angles(ubound, sum_angles_no_check(ref_angle, SIN_COS_TOL)) <= 0);
 }
