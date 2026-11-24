@@ -2256,11 +2256,12 @@ def yac_python_abort(
     msg: cython.p_const_char, source: cython.p_const_char,
     line: cython.int) -> cython.void:
     try:
+        # Raises ValueError without a Python caller, as in sys.excepthook:
+        # then there is no stack to print.
         caller = sys._getframe()
-    except ValueError:
-        pass  # no Python caller, as in sys.excepthook: no stack to print
-    else:
         traceback.print_stack(caller)
+    except ValueError:
+        pass
     _prev_abort_func(comm, msg, source, line)
 
 
