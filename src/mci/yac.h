@@ -3839,6 +3839,20 @@ typedef void (*yac_abort_func)(MPI_Comm comm, const char *msg,
                              const char *source,
                              int line);
 
+/** Call the given abort handler with the default communicator (set by
+    \ref yac_set_default_comm, MPI_COMM_WORLD by default) as comm argument.
+    The currently set abort handler is not called.
+     @param handler abort handler to be called
+     @param msg     message text to print
+     @param source  string describing source file name
+     @param line    line number of caller
+ */
+     void yac_abort_with_handler( yac_abort_func handler,
+                                  char const *msg,
+                                  const char *source,
+                                  int line)
+     __attribute__((noreturn));
+
 /** Restores default abort handler
  */
      void yac_restore_default_abort_handler(void);

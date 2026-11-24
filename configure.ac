@@ -1162,6 +1162,7 @@ AC_CONFIG_FILES([
   tests/core/interpolation/test_interpolation_parallel4.sh
   tests/core/interpolation/test_interpolation_parallel5.sh
   tests/core/interpolation/test_interpolation_parallel6.sh
+  tests/core/test_abort_with_handler.sh
   tests/core/test_block_redist.sh
   tests/core/test_collection_selection.sh
   tests/core/test_core_version.sh

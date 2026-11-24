@@ -104,6 +104,12 @@ void symprefix(abort_message)(const char *msg, const char *source, int line)
   symprefix(abort_)(symprefix(default_comm), msg, source, line);
 }
 
+void symprefix(abort_with_handler)(
+  symprefix(abort_func) handler, const char *msg, const char *source, int line)
+{
+  handler(symprefix(default_comm), msg, source, line);
+}
+
 void
 symprefix(restore_default_abort_handler)(void)
 {

@@ -146,6 +146,14 @@ Copy-paste sections below if needed.
   the radial part is computed from the source data. This changes the
   weights of existing configurations slightly; their accuracy is unchanged.
   ([merge request 727](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/727))
+- Adds \ref yac_abort_with_handler, which calls a given abort handler with
+  the default communicator set by \ref yac_set_default_comm
+  (`MPI_COMM_WORLD` by default), independently of the currently set abort
+  handler.
+  ([merge request 728](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/728))
+  - user interface:
+    - associated C interfaces:\n
+      \ref yac_abort_with_handler
 
 \subsection develop_pak PAK Version Develop
 

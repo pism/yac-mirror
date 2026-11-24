@@ -99,6 +99,19 @@ void symprefix(abort)(MPI_Comm comm, const char *msg,
 void symprefix(abort_message)(char const *msg, const char *source, int line);
 
 /**
+ * Call the given abort handler with the default communicator (set by
+ * \ref set_default_comm "symprefix(set_default_comm)", MPI_COMM_WORLD by
+ * default) as comm argument. The currently set abort handler is not called.
+ * @param handler abort handler to be called
+ * @param msg     message text to print
+ * @param source  string describing source file name
+ * @param line    line number of caller
+ */
+void symprefix(abort_with_handler)(
+  symprefix(abort_func) handler, char const *msg, const char *source, int line)
+  __attribute__((noreturn));
+
+/**
  * Restore default abort handler.
  */
 void

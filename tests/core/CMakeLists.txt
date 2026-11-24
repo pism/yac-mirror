@@ -8,6 +8,7 @@ set(YAC_TEST_DEFAULT_LINK yac_core)
 add_library(test_cxc OBJECT test_cxc.c)
 target_link_libraries(test_cxc tests_common yac_core)
 
+yac_add_test(NAME "test_abort_with_handler" MPI_PROCS 1)
 yac_add_test(NAME "test_angle")
 yac_add_test(NAME "test_area")
 yac_add_test(NAME "test_block_partition")
