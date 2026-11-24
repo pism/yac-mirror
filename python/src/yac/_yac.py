@@ -1548,13 +1548,6 @@ class Field:
         if action.update_only:
             self.update()
             return None, None, action
-        # TODO: The width of buf and frac_mask is not checked against the
-        # source field buffer size of the coupling, so YAC writes past the
-        # end of a buffer that is too narrow. To test this, receive into a
-        # buffer one element short in test_raw_exchange.py and expect an
-        # error. Both the fix and the test require a new interface function
-        # in _yac.pxd (yac_ccheck_src_field_buffer_size), and are therefore
-        # discarded for now.
         buf = _np.ascontiguousarray(buf.reshape(self.collection_size, -1), dtype=_np.double)
         if buf.base is None:
             _logger.warning("get: non-contiguous buffer passed to get_raw. Reallocated memory.")
@@ -1566,6 +1559,11 @@ class Field:
         frac_mask_view: cython.double[:, ::1] = frac_mask
         field_id: cython.int = self.field_id
         collection_size: cython.int = self.collection_size
+        c.yac_ccheck_src_field_buffer_size(
+            field_id, collection_size, buf.shape[1])
+        if frac_mask is not None:
+            c.yac_ccheck_src_field_buffer_size(
+                field_id, collection_size, frac_mask.shape[1])
         if asyn:
             if frac_mask is not None:
                 _logger.debug(f"get_raw_frac_async_ field_id={self.field_id}")

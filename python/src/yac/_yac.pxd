@@ -383,6 +383,9 @@ cdef extern from "yac.h":
                         double *send_frac_mask,
                         int    *info,
                         int    *ierr ) nogil
+  void yac_ccheck_src_field_buffer_size ( int field_id,
+                                          int collection_size,
+                                          int src_field_buffer_size )
   void yac_cget_raw_ ( const int field_id,
                        const int collection_size,
                        double *src_field_buffer,

@@ -38,6 +38,10 @@ Copy-paste sections below if needed.
   buffer of the wrong size instead of writing past the end of a buffer that is
   too short.
   ([merge request 725](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/725))
+- `Field.get_raw` in the Python bindings aborts for a buffer whose width
+  differs from the source field buffer size of the coupling instead of
+  writing past the end of a buffer that is too narrow.
+  ([merge request 725](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/725))
 - Adds `yac.abort_message` to the Python bindings, the counterpart of
   \ref yac_abort_message. It ends the run through the current abort handler.
   The source file and line default to those of the caller.
