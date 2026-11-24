@@ -132,6 +132,14 @@ Copy-paste sections below if needed.
 - Various fixes:
   - Fixes truncation issues in sort comparators when compiled with `YAC_INT=long`
     ([merge request 733](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/733))
+  - First order conservative interpolation with `partial_coverage: true`
+    no longer interpolates target cells whose coverage by non-masked source
+    cells is below `1e-6` of the target cell area. These target cells are
+    passed to the next interpolation method, as for second order. Before,
+    a sliver overlap at rounding-error level was sufficient and, with
+    `normalisation: fracarea`, the target cell received the full value of
+    the respective source cell.
+    ([merge request 738](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/738))
 - Fixes issues that could cause decomposition-dependent interpolation
   weights:
   - ([merge request 720](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/720))

@@ -199,6 +199,17 @@ static int compute_1st_order_weights(
   if (num_valid_weights == 0) return 0;
 
   double tgt_cell_area = yac_grid_cell_area(tgt_grid_cell_buffer);
+  double area_tol = tgt_cell_area * AREA_TOL_FACTOR;
+  double coverage = 0.0;
+  for (size_t i = 0; i < num_valid_weights; ++i) {
+    coverage += area[i];
+  }
+
+  // partial coverage: minimum coverage as in compute_super_cells
+  if (partial_coverage && (coverage < area_tol)) {
+    return 0;
+  }
+
   double norm_factor;
 
   switch(normalisation) {
@@ -207,12 +218,9 @@ static int compute_1st_order_weights(
     case(YAC_INTERP_CONSERV_DESTAREA):
       norm_factor = 1.0 / tgt_cell_area;
       break;
-    case(YAC_INTERP_CONSERV_FRACAREA): {
-      double fracarea = 0.0;
-      for (size_t i = 0; i < num_valid_weights; ++i) fracarea += area[i];
-      norm_factor = 1.0 / fracarea;
+    case(YAC_INTERP_CONSERV_FRACAREA):
+      norm_factor = 1.0 / coverage;
       break;
-    }
   };
 
   if (partial_coverage) {
@@ -220,7 +228,6 @@ static int compute_1st_order_weights(
     return 1;
   } else {
     double tgt_cell_area_diff = tgt_cell_area;
-    double area_tol = tgt_cell_area * AREA_TOL_FACTOR;
     for (size_t i = 0; i < num_valid_weights; ++i) {
       double curr_area = area[i];
       tgt_cell_area_diff -= curr_area;

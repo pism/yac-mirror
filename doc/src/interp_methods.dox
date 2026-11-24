@@ -223,6 +223,11 @@ require the usage of coordinate transformations close to the poles.
 
   If the value is false, target cells that are not completely covered by
   non-masked source cells will not be interpolated.
+
+  If the value is true, target cells that are partially covered by
+  non-masked source cells are interpolated. Target cells whose
+  coverage is below a relative tolerance of `1e-6` of the target cell
+  area are not interpolated.
 </li>
 <li>Area normalisation (default: `normalisation: destarea`)
 

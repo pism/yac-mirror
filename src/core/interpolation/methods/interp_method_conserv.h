@@ -37,7 +37,9 @@ enum yac_interp_method_conserv_normalisation {
  *                             if != 0, for target cells that are only
  *                             partially covered by non-mask source cells the
  *                             interpolation value will be determined by the
- *                             contributions of the respective source cells
+ *                             contributions of the respective source cells;
+ *                             target cells with a coverage below `1e-6` of
+ *                             their area are not interpolated
  * @param[in] normalisation    specifies how to do the normalisation
  */
 struct interp_method * yac_interp_method_conserv_new(

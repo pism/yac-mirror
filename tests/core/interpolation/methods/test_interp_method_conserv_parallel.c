@@ -72,6 +72,9 @@ static void utest_test13();
 // check a bug found in 2nd order conservative
 static void utest_test14();
 
+// target cell overlaps with a non-masked source cell only by a sliver
+static void utest_test15();
+
 int main (void) {
 
   MPI_Init(NULL, NULL);
@@ -92,6 +95,7 @@ int main (void) {
   utest_test12();
   utest_test13();
   utest_test14();
+  utest_test15();
 
   xt_finalize();
   MPI_Finalize();
@@ -2644,7 +2648,28 @@ static void utest_test10() {
   MPI_Comm_free(&global_comm);
 }
 
+// target cell within the masked centre cell of a 3x3 source grid;
+// all configurations fall back to the fixed value
+static void utest_masked_centre(
+  double tgt_coordinates_x[2], double tgt_coordinates_y[2]);
+
 static void utest_test11() {
+
+  double coordinates_x[] = {-0.49,0.49};
+  double coordinates_y[] = {-0.49,0.49};
+  utest_masked_centre(coordinates_x, coordinates_y);
+}
+
+static void utest_test15() {
+
+  // sliver overlap with source cell 3 (about 1e-7 of the target cell area)
+  double coordinates_x[] = {-0.5 - 1e-7, 0.49};
+  double coordinates_y[] = {-0.49, 0.49};
+  utest_masked_centre(coordinates_x, coordinates_y);
+}
+
+static void utest_masked_centre(
+  double tgt_coordinates_x[2], double tgt_coordinates_y[2]) {
 
   int comm_rank, comm_size;
   MPI_Comm_rank(MPI_COMM_WORLD, &comm_rank);
@@ -2722,8 +2747,8 @@ static void utest_test11() {
 
   if (is_target) {
 
-    double coordinates_x[] = {-0.49,0.49};
-    double coordinates_y[] = {-0.49,0.49};
+    double coordinates_x[] = {tgt_coordinates_x[0], tgt_coordinates_x[1]};
+    double coordinates_y[] = {tgt_coordinates_y[0], tgt_coordinates_y[1]};
     size_t const num_cells[2] = {1,1};
     size_t local_start[1][2] = {{0,0}};
     size_t local_count[1][2] = {{1,1}};
