@@ -366,17 +366,28 @@ static int point_in_cell_unstruct_quad(
     normalise_vector(&(cross[2][0]));
     normalise_vector(&(cross[3][0]));
 
-    int tmp = dotproduct(c, cross[0]) >= 0.0;
-    tmp += dotproduct(d, cross[0]) >= 0.0;
-    tmp += dotproduct(a, cross[1]) >= 0.0;
-    tmp += dotproduct(d, cross[1]) >= 0.0;
-    tmp += dotproduct(a, cross[2]) >= 0.0;
-    tmp += dotproduct(b, cross[2]) >= 0.0;
-    tmp += dotproduct(b, cross[3]) >= 0.0;
-    tmp += dotproduct(c, cross[3]) >= 0.0;
+    // sine of the distance between each corner and the great circle of
+    // each edge not containing it
+    double sin_corner_edge[8] = {
+      dotproduct(c, cross[0]), dotproduct(d, cross[0]),
+      dotproduct(a, cross[1]), dotproduct(d, cross[1]),
+      dotproduct(a, cross[2]), dotproduct(b, cross[2]),
+      dotproduct(b, cross[3]), dotproduct(c, cross[3])};
+
+    // corners within yac_angle_tol of an edge great circle are collinear
+    // with that edge and count for either orientation
+    int num_pos = 0, num_neg = 0;
+    for (int i = 0; i < 8; ++i) {
+      if (sin_corner_edge[i] > yac_angle_tol) {
+        ++num_pos;
+      } else if (sin_corner_edge[i] < -yac_angle_tol) {
+        ++num_neg;
+      }
+    }
+
     // check whether the quad is convex
-    if (!(tmp & 7)) {
-      if (tmp)
+    if ((num_pos > 0) != (num_neg > 0)) {
+      if (num_pos > 0)
         return
           (dotproduct(point_coords, cross[0]) + yac_angle_tol >=  0.0) &&
           (dotproduct(point_coords, cross[1]) + yac_angle_tol >=  0.0) &&

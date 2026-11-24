@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include <float.h>
+
 #include "tests.h"
 #include "grids/basic_grid.h"
 #include "geometry.h"
@@ -466,6 +468,71 @@ int main (void) {
                                         0.77988448309288172}, cell))
             PUT_ERR("error in point_in_cell\n");
       yac_free_grid_cell(&cell);
+   }
+
+   { // great circle quad with a corner on the edge between its neighbours
+
+      // corners a, b, c on the equator, b perturbed by a few ulps in z,
+      // d north of b; reference is the triangle a, c, d
+      double a[3], c[3], d[3];
+      LLtoXYZ_deg(-1.0, 0.0, a);
+      LLtoXYZ_deg(1.0, 0.0, c);
+      LLtoXYZ_deg(0.0, 1.0, d);
+
+      // points: base (lon, lat in degree) plus an offset of
+      // offset_dist (radian) in direction offset_dir (degree from east)
+      double base_lon[] = {-1.0, -1.0, 0.0, 0.0, -0.5, 0.0, 0.0, 0.9};
+      double base_lat[] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.5, -0.5, 0.5};
+      double offset_dist[] = {2.5e-9, 2.5e-9, 2.5e-9, 2.5e-9, 0, 0, 0, 0};
+      double offset_dir[] = {61.875, 292.5, 247.5, 292.5, 0, 0, 0, 0};
+      int ref_expected[] = {1, 0, 0, 0, 1, 1, 0, 0};
+      enum {NUM_POINTS = sizeof(base_lon) / sizeof(base_lon[0])};
+      double points[NUM_POINTS][3];
+      for (size_t i = 0; i < NUM_POINTS; ++i) {
+         LLtoXYZ(
+           base_lon[i] * YAC_RAD +
+             offset_dist[i] * cos(offset_dir[i] * YAC_RAD),
+           base_lat[i] * YAC_RAD +
+             offset_dist[i] * sin(offset_dir[i] * YAC_RAD), points[i]);
+      }
+
+      struct yac_grid_cell triangle =
+        utest_generate_cell_3d(
+          (double[][3]){{a[0], a[1], a[2]},
+                        {c[0], c[1], c[2]},
+                        {d[0], d[1], d[2]}}, gc_edges, 3);
+      int ref[NUM_POINTS];
+      for (size_t i = 0; i < NUM_POINTS; ++i) {
+         ref[i] = yac_point_in_cell(points[i], triangle);
+         if (ref[i] != ref_expected[i]) {
+            PUT_ERR("error in point_in_cell (collinear quad reference)\n");
+         }
+      }
+      yac_free_grid_cell(&triangle);
+
+      for (int ulps = -4; ulps <= 4; ++ulps) {
+
+         double b[3] = {1.0, 0.0, (double)ulps * DBL_EPSILON};
+
+         for (int reverse = 0; reverse <= 1; ++reverse) {
+
+            double corners[4][3];
+            for (int k = 0; k < 3; ++k) {
+               corners[reverse ? 3 : 0][k] = a[k];
+               corners[reverse ? 2 : 1][k] = b[k];
+               corners[reverse ? 1 : 2][k] = c[k];
+               corners[reverse ? 0 : 3][k] = d[k];
+            }
+            cell = utest_generate_cell_3d(corners, gc_edges, 4);
+
+            for (size_t i = 0; i < NUM_POINTS; ++i) {
+               if (yac_point_in_cell(points[i], cell) != ref[i]) {
+                  PUT_ERR("error in point_in_cell (collinear quad)\n");
+               }
+            }
+            yac_free_grid_cell(&cell);
+         }
+      }
    }
 
    return TEST_EXIT_CODE;

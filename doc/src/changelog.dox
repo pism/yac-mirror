@@ -178,6 +178,14 @@ Copy-paste sections below if needed.
     selected. Before, the global id
     was only used if the computed distances were bitwise identical.
     ([merge request 736](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/736))
+  - Fixes the point-in-cell test for great circle quadrilaterals with a corner
+    on the great circle through its two neighbours (for example a hanging
+    vertex in the middle of an edge). Such cells were classified as convex or
+    concave depending on rounding, so points near their boundary could be
+    inside the cell on one process and outside on another. This could make the
+    results of interpolation methods based on a point search in source cells,
+    such as `avg` and `hcsbb`, depend on the decomposition.
+    ([merge request 740](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/740))
 - Changes the first output argument of \ref yac_get_io_ranks in the core library
   from `local_is_io` to `io_rank_idx`. Also adds the respective Fortran
   interface.
