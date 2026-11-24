@@ -170,6 +170,14 @@ Copy-paste sections below if needed.
     hardware, and searches with bounding circles no longer miss points or cells
     that lie exactly on the boundary between two processes.
     ([merge request 739](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/739))
+  - Makes the selection of the nearest corner in the
+    \ref interp_method_ncc "nearest corner cells" interpolation independent of
+    rounding differences between processes. Corners whose squared chord
+    lengths to the target point differ by less than `1e-12` (relative) are
+    treated as equidistant, and the one with the lowest global id is
+    selected. Before, the global id
+    was only used if the computed distances were bitwise identical.
+    ([merge request 736](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/736))
 - Changes the first output argument of \ref yac_get_io_ranks in the core library
   from `local_is_io` to `io_rank_idx`. Also adds the respective Fortran
   interface.

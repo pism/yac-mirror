@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <stdlib.h>
+#include <math.h>
 
 #include "tests.h"
 #include "test_common.h"
@@ -472,6 +473,133 @@ int main(void) {
       } // partial_coverage
       yac_interp_grid_delete(interp_grid);
     } // with_src_mask
+    yac_dist_grid_pair_delete(grid_pair);
+    yac_basic_grid_delete(grids[1]);
+    yac_basic_grid_delete(grids[0]);
+  }
+
+  {// target point at the centre of a source cell on the equator; the
+   // source corners are shifted by 2e-15 rad to emulate rounding
+   // differences, which makes corner 04 the closest one; all four corners
+   // are within the tie band (squared chord lengths differ by ~2e-13
+   // relative) and the one with the lowest global id (00) has to be
+   // selected
+
+    // source grid (2x2 cells of 2x2 deg, lon 0..4, lat -1..3,
+    // cell field value: cell id + 1):
+    //
+    //    06------07------08
+    //    |       |       |
+    //    |  02   |  03   |
+    //    |       |       |
+    //    03------04------05
+    //    |       |       |
+    //    |  00   |  01   |
+    //    |       |       |
+    //    00------01------02
+    //
+    // target point: centre of cell 00 (lon 1, lat 0)
+
+    enum {NUM_TGT_POINTS = 1};
+    double const shift = 2e-15;
+
+    int is_tgt = split_comm_size == 1;
+
+    struct yac_basic_grid_data grid_data;
+    if (is_tgt) {
+      double tgt_x[NUM_TGT_POINTS] = {1.0 * YAC_RAD};
+      double tgt_y[NUM_TGT_POINTS] = {0.0};
+      grid_data =
+        yac_generate_basic_grid_data_cloud(NUM_TGT_POINTS, tgt_x, tgt_y);
+    } else {
+      double coordinates_x[3] = {-shift, 2.0 * YAC_RAD, 4.0 * YAC_RAD};
+      double coordinates_y[3] =
+        {-1.0 * YAC_RAD - shift, 1.0 * YAC_RAD, 3.0 * YAC_RAD};
+      size_t const num_cells[2] = {2,2};
+      size_t local_start[2][2] = {{0,0},{1,0}};
+      size_t local_count[2][2] = {{1,2},{1,2}};
+      grid_data =
+        utest_generate_basic_grid_data_reg2d(
+          coordinates_x, coordinates_y, num_cells,
+          local_start[split_comm_rank], local_count[split_comm_rank], 0);
+    }
+
+    struct yac_basic_grid * grids[2] =
+      {yac_basic_grid_new(grid_names[is_tgt], grid_data),
+       yac_basic_grid_empty_new(grid_names[is_tgt^1])};
+
+    // source cell coordinates: cell centres
+    double cell_coords[4][3];
+    if (!is_tgt) {
+      for (size_t i = 0; i < grid_data.num_cells; ++i) {
+        yac_int cell_id = grid_data.cell_ids[i];
+        LLtoXYZ_deg(
+          1.0 + 2.0 * (double)(cell_id % 2), 2.0 * (double)(cell_id / 2),
+          cell_coords[i]);
+      }
+      yac_basic_grid_add_coordinates(
+        grids[0], YAC_LOC_CELL, cell_coords, grid_data.num_cells);
+    }
+
+    struct yac_dist_grid_pair * grid_pair =
+      yac_dist_grid_pair_new(grids[0], grids[1], MPI_COMM_WORLD);
+
+    struct yac_interp_field src_fields[] =
+      {{.location = YAC_LOC_CELL, .coordinates_idx = 0,
+        .masks_idx = SIZE_MAX}};
+    size_t num_src_fields = sizeof(src_fields) / sizeof(src_fields[0]);
+    struct yac_interp_field tgt_field =
+      {.location = YAC_LOC_CORNER, .coordinates_idx = SIZE_MAX,
+       .masks_idx = SIZE_MAX};
+
+    struct yac_interp_grid * interp_grid =
+      yac_interp_grid_new(grid_pair, grid_names[0], grid_names[1],
+                          num_src_fields, src_fields, tgt_field);
+
+    struct interp_method * method_stack[] =
+      {yac_interp_method_ncc_new(YAC_INTERP_NCC_AVG, 0),
+       yac_interp_method_fixed_new(-1.0), NULL};
+
+    struct yac_interp_weights * weights =
+      yac_interp_method_do_search(method_stack, interp_grid);
+
+    struct yac_interpolation * interpolation =
+      yac_interp_weights_get_interpolation(
+        weights, YAC_MAPPING_ON_SRC, 1,
+        YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+
+    double src_field_data[4];
+    double tgt_field_data[NUM_TGT_POINTS];
+    double * src_field = NULL;
+    double * tgt_field_ = NULL;
+    if (is_tgt) {
+      for (size_t i = 0; i < NUM_TGT_POINTS; ++i) {
+        tgt_field_data[i] = -2.0;
+      }
+      tgt_field_ = tgt_field_data;
+    } else {
+      for (size_t i = 0; i < grid_data.num_cells; ++i) {
+        src_field_data[i] = (double)(grid_data.cell_ids[i] + 1);
+      }
+      src_field = src_field_data;
+    }
+    double ** src_fields_ = &src_field;
+
+    yac_interpolation_execute(interpolation, &src_fields_, &tgt_field_);
+
+    // corner 00 only belongs to cell 00
+    if (is_tgt) {
+      for (size_t i = 0; i < NUM_TGT_POINTS; ++i) {
+        if (fabs(tgt_field_data[i] - 1.0) > 1e-9) {
+          PUT_ERR("wrong nearest corner for equidistant corners");
+        }
+      }
+    }
+
+    yac_interpolation_delete(interpolation);
+    yac_interp_weights_delete(weights);
+    yac_interp_method_delete(method_stack);
+    yac_interp_grid_delete(interp_grid);
     yac_dist_grid_pair_delete(grid_pair);
     yac_basic_grid_delete(grids[1]);
     yac_basic_grid_delete(grids[0]);

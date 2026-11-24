@@ -54,21 +54,27 @@ static size_t get_closest_src_corner(
   size_t num_vertices = grid_data->num_vertices_per_cell[cell];
   yac_int const * vertex_ids = grid_data->ids[YAC_LOC_CORNER];
 
-  double min_distance = DBL_MAX;
+  // distance: squared chord length (exact inputs, relative accuracy of a
+  // few machine epsilons)
+  double sq_crds[num_vertices];
+  double min_sq_crd = DBL_MAX;
+  for (size_t i = 0; i < num_vertices; ++i) {
+    sq_crds[i] = sq_len_diff_vec(coord, corner_coords[cell_to_vertex[i]]);
+    if (sq_crds[i] < min_sq_crd) {
+      min_sq_crd = sq_crds[i];
+    }
+  }
+
+  // corners within YAC_SQ_CRD_REL_TOL (relative) of the closest one are ties;
+  // the one with the lowest global id is selected
+  double max_sq_crd = min_sq_crd * (1.0 + YAC_SQ_CRD_REL_TOL);
   size_t min_vertex = SIZE_MAX;
   yac_int min_vertex_id = YAC_INT_MAX;
-
   for (size_t i = 0; i < num_vertices; ++i) {
     size_t curr_vertex = cell_to_vertex[i];
-    double curr_distance =
-      get_vector_angle(coord, corner_coords[curr_vertex]);
-    if (curr_distance < min_distance) {
-      min_distance = curr_distance;
-      min_vertex = curr_vertex;
-      min_vertex_id = vertex_ids[curr_vertex];
-    } else if ((curr_distance == min_distance) &&
-               (vertex_ids[curr_vertex] < min_vertex_id)) {
-
+    if ((sq_crds[i] <= max_sq_crd) &&
+        ((min_vertex == SIZE_MAX) ||
+         (vertex_ids[curr_vertex] < min_vertex_id))) {
       min_vertex = curr_vertex;
       min_vertex_id = vertex_ids[curr_vertex];
     }
