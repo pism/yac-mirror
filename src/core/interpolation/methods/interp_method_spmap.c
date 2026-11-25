@@ -714,9 +714,6 @@ static void scale_weights(
   size_t const * num_tgt_per_src, size_t const * tgt_points,
   size_t total_num_weights, double * weights) {
 
-  // if there is no scaling
-  if (scale_config->type == YAC_INTERP_SPMAP_NONE) return;
-
   // get cell areas if they are required
   double const * src_cell_areas =
     ((scale_config->type == YAC_INTERP_SPMAP_SRCAREA) ||
@@ -887,6 +884,51 @@ static size_t * repeat_src_points(
   return repeated_src_points;
 }
 
+// replaces the initial target point of each source point by all target
+// points within the spread distance around it
+// (src_points is extended such that it contains one source point per target
+// point, num_tgt_per_src receives the number of target points for each
+// source point, total_num_tgt their sum)
+static void spread_tgt_result_points(
+  struct yac_interp_grid * interp_grid, double spread_distance,
+  size_t num_src_points, size_t ** src_points, size_t ** tgt_result_points,
+  size_t * num_tgt_per_src, size_t * total_num_tgt) {
+
+  struct sin_cos_angle const spread_angle =
+    sin_cos_angle_from_rad(spread_distance);
+
+  // unique initial target points
+  // (multiple source points may share the same initial target point)
+  size_t * unique_tgt_points;
+  size_t * unique_idx = xmalloc(num_src_points * sizeof(*unique_idx));
+  size_t const num_unique_tgt_points =
+    yac_get_unique_index_size_t(
+      *tgt_result_points, num_src_points, &unique_tgt_points, unique_idx);
+  free(*tgt_result_points);
+
+  size_t * num_tgt_per_unique =
+    xmalloc(num_unique_tgt_points * sizeof(*num_tgt_per_unique));
+  size_t * spread_points =
+    spread_tgt_points(
+      interp_grid, spread_angle, unique_tgt_points,
+      num_unique_tgt_points, num_tgt_per_unique);
+  free(unique_tgt_points);
+
+  *tgt_result_points =
+    expand_to_src_points(
+      num_src_points, unique_idx, num_unique_tgt_points, spread_points,
+      num_tgt_per_unique, num_tgt_per_src, total_num_tgt);
+  free(spread_points);
+  free(num_tgt_per_unique);
+  free(unique_idx);
+
+  size_t * repeated_src_points =
+    repeat_src_points(
+      *src_points, num_src_points, num_tgt_per_src, *total_num_tgt);
+  free(*src_points);
+  *src_points = repeated_src_points;
+}
+
 /**
  * Applies spreading of source data based on initial search results
  * (single target per source)
@@ -914,9 +956,12 @@ static void spread_src_data(
   size_t ** tgt_result_points_, double ** weights_,
   size_t * total_num_weights_) {
 
-  // shortcut in case there is only a single "1.0" weight for all source points
-  if ((basic_config->spread_distance <= 0) &&
-      (scale_config->type == YAC_INTERP_SPMAP_NONE)) {
+  int const do_spread = basic_config->spread_distance > 0.0;
+  int const do_scale = scale_config->type != YAC_INTERP_SPMAP_NONE;
+
+  // neither spreading nor scaling:
+  // each source point maps to its target point with weight 1.0
+  if (!do_spread && !do_scale) {
 
     *weights_ = xmalloc(num_src_points * sizeof(**weights_));
     for (size_t i = 0; i < num_src_points; ++i) (*weights_)[i] = 1.0;
@@ -931,45 +976,19 @@ static void spread_src_data(
     xmalloc(num_src_points * sizeof(*num_tgt_per_src));
   size_t total_num_weights;
 
-  // search for additional target points if spread distance is bigger than 0.0
-  if (basic_config->spread_distance > 0.0) {
+  if (do_spread) {
 
-    struct sin_cos_angle const spread_angle =
-      sin_cos_angle_from_rad(basic_config->spread_distance);
-
-    // unique initial target points
-    // (multiple source points may share the same initial target point)
-    size_t * unique_tgt_points;
-    size_t * unique_idx = xmalloc(num_src_points * sizeof(*unique_idx));
-    size_t const num_unique_tgt_points =
-      yac_get_unique_index_size_t(
-        tgt_result_points, num_src_points, &unique_tgt_points, unique_idx);
-    free((void*)tgt_result_points);
-
-    size_t * num_tgt_per_unique =
-      xmalloc(num_unique_tgt_points * sizeof(*num_tgt_per_unique));
-    size_t * spread_points =
-      spread_tgt_points(
-        interp_grid, spread_angle, unique_tgt_points,
-        num_unique_tgt_points, num_tgt_per_unique);
-    free(unique_tgt_points);
-
-    tgt_result_points =
-      expand_to_src_points(
-        num_src_points, unique_idx, num_unique_tgt_points, spread_points,
-        num_tgt_per_unique, num_tgt_per_src, &total_num_weights);
-    free(spread_points);
-    free(num_tgt_per_unique);
-    free(unique_idx);
-
-    size_t * repeated_src_points =
-      repeat_src_points(
-        src_points, num_src_points, num_tgt_per_src, total_num_weights);
-    free((void*)src_points);
-    src_points = repeated_src_points;
+    // spreading (with or without scaling):
+    // several target points per source point
+    spread_tgt_result_points(
+      interp_grid, basic_config->spread_distance, num_src_points,
+      &src_points, &tgt_result_points, num_tgt_per_src, &total_num_weights);
 
   } else {
 
+    // one target point per source point
+    YAC_ASSERT(
+      do_scale, "internal error: neither spreading nor scaling is configured")
     for (size_t i = 0; i < num_src_points; ++i) num_tgt_per_src[i] = 1;
     total_num_weights = num_src_points;
   }
@@ -980,10 +999,13 @@ static void spread_src_data(
       interp_grid, basic_config->weight_type, num_src_points, src_points,
       num_tgt_per_src, total_num_weights, tgt_result_points);
 
-  // scale weights
-  scale_weights(
-    interp_grid, scale_config, num_src_points, src_points,
-    num_tgt_per_src, tgt_result_points, total_num_weights, weights);
+  if (do_scale) {
+
+    // scaling (with or without spreading)
+    scale_weights(
+      interp_grid, scale_config, num_src_points, src_points,
+      num_tgt_per_src, tgt_result_points, total_num_weights, weights);
+  }
 
   free(num_tgt_per_src);
 
