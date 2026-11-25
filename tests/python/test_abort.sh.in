@@ -100,9 +100,9 @@ expect_abort \
   "/test_abort.py, line 85: BadStr: <exception str() failed>" bad_str
 expect_abort \
   "/test_abort.py, line 77: ValueError" thread_no_value
-expect_abort "previous hook" prev_hook
+expect_abort "previous excepthook called" prev_hook
 expect_abort \
   "/test_abort.py, line 42: ValueError: uncaught exception" prev_hook
-expect_abort "previous hook" prev_thread_hook
+expect_abort "previous excepthook called" prev_thread_hook
 expect_abort \
   "/test_abort.py, line 42: ValueError: exception in thread" prev_thread_hook

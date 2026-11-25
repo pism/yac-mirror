@@ -2319,6 +2319,18 @@ _prev_abort_func = cython.declare(c.yac_abort_func)
 _prev_abort_func = c.yac_get_abort_handler()
 
 
+def _flush_python_streams():
+    """
+    Flushes sys.stdout and sys.stderr. An abort ends the process without
+    flushing them, so that buffered output would be lost.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except Exception:
+            pass  # a missing or closed stream must not stop the abort
+
+
 @cython.cfunc
 @cython.with_gil
 @cython.exceptval(check=False)
@@ -2330,6 +2342,7 @@ def yac_python_abort(
     # stack would only lead into the handling code.
     if sys.exception() is None:
         traceback.print_list(_python_stack())
+    _flush_python_streams()
     _prev_abort_func(comm, msg, source, line)
 
 

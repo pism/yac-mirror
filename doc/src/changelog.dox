@@ -19,6 +19,11 @@ Copy-paste sections below if needed.
 
 \section develop Development
 
+- Fixes output lost on an abort from Python: the abort handler of the Python
+  bindings flushes `sys.stdout` and `sys.stderr` before it ends the run, so
+  output written shortly before an abort is no longer lost when stdout is a
+  pipe.
+  ([merge request 742](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/742))
 - The Python bindings fill the buffers they allocate themselves with NaN
   instead of leaving them uninitialized, so values that YAC does not write
   are easy to spot. Callers who want to avoid the extra cost can pass their
