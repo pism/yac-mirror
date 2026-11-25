@@ -4211,7 +4211,7 @@ static void do_nnn_search_local(
 // (recvcounts contains the number of bounding circles received from each
 // process, num_results_per_rank receives the number of unique results for
 // each process)
-static size_t unique_results_per_rank(
+static void unique_results_per_rank(
   size_t * results, size_t const * num_results_per_bnd_circle,
   size_t const * recvcounts, size_t * num_results_per_rank, int comm_size) {
 
@@ -4231,7 +4231,57 @@ static size_t unique_results_per_rank(
     offset += num_results;
     num_results_per_rank[i] = unique_num_results;
   }
-  return total_num_results;
+}
+
+// sends the matching points to the processes, which requested them, and adds
+// the received points to the local dist_grid data, if they are missing
+// (sendcounts contains the number of points for each process, recvcounts,
+// sdispls, and rdispls are used as work arrays, routine is the name of the
+// calling routine for error messages)
+static void exchange_matching_points(
+  struct yac_dist_grid * dist_grid, enum yac_location location,
+  size_t const * points, size_t const * sendcounts, size_t * recvcounts,
+  size_t * sdispls, size_t * rdispls, char const * routine, MPI_Comm comm) {
+
+  int comm_rank, comm_size;
+  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
+
+  yac_generate_alltoallv_args(
+    1, sendcounts, recvcounts, sdispls, rdispls, comm);
+  size_t const send_count = sdispls[comm_size] + sendcounts[comm_size-1];
+  size_t const recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
+
+  struct single_remote_point * single_remote_point_buffer =
+    xmalloc((send_count + recv_count) * sizeof(*single_remote_point_buffer));
+  struct single_remote_point * send_buffer = single_remote_point_buffer;
+  struct single_remote_point * recv_buffer =
+    single_remote_point_buffer + send_count;
+
+  yac_int const * global_ids =
+    yac_dist_grid_get_global_ids(dist_grid, location);
+
+  for (size_t i = 0; i < send_count; ++i) {
+    size_t const local_id = points[i];
+    send_buffer[i].global_id = global_ids[local_id];
+    send_buffer[i].data.rank = comm_rank;
+    send_buffer[i].data.orig_pos = (uint64_t)local_id;
+  }
+
+  MPI_Datatype single_remote_point_dt =
+    yac_get_single_remote_point_mpi_datatype(comm);
+
+  yac_alltoallv_p2p(
+    send_buffer, sendcounts, sdispls+1, recv_buffer, recvcounts, rdispls,
+    sizeof(*send_buffer), single_remote_point_dt, comm, routine, __LINE__);
+
+  yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
+
+  size_t * local_ids = xmalloc(recv_count * sizeof(*local_ids));
+  yac_dist_grid_single_remote_point_to_local(
+    dist_grid, recv_buffer, recv_count, location, local_ids);
+  free(local_ids);
+  free(single_remote_point_buffer);
 }
 
 void yac_dist_grid_pair_do_nnn_search(
@@ -4484,53 +4534,20 @@ void yac_dist_grid_pair_do_nnn_search(
   yac_delete_point_sphere_part_search(sphere_part);
 
   // compact results
-  size_t total_num_result_points =
-    unique_results_per_rank(
-      result_points, num_results_points, recvcounts, sendcounts, comm_size);
+  unique_results_per_rank(
+    result_points, num_results_points, recvcounts, sendcounts, comm_size);
   free(num_results_points);
 
-  yac_generate_alltoallv_args(
-    1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
+  //---------------------------------------------------------------------------
+  // return potential results to the requesting processes, which integrate
+  // them into their local part of the distributed grid
+  //---------------------------------------------------------------------------
 
-  yac_int const * global_ids =
-    yac_dist_grid_get_global_ids(dist_grid, field.location);
-
-  struct single_remote_point * single_remote_point_buffer =
-    xmalloc((total_num_result_points + recv_count) *
-            sizeof(*single_remote_point_buffer));
-  struct single_remote_point * id_send_buffer = single_remote_point_buffer;
-  struct single_remote_point * id_recv_buffer = single_remote_point_buffer +
-                                                total_num_result_points;
-  for (size_t i = 0; i < total_num_result_points; ++i) {
-    size_t orig_pos = result_points[i];
-    id_send_buffer[i].global_id = global_ids[orig_pos];
-    id_send_buffer[i].data.rank = comm_rank;
-    id_send_buffer[i].data.orig_pos = (uint64_t)orig_pos;
-  }
+  exchange_matching_points(
+    dist_grid, field.location, result_points, sendcounts, recvcounts,
+    sdispls, rdispls, routine, comm);
   free(result_points);
-
-  MPI_Datatype single_remote_point_dt =
-    yac_get_single_remote_point_mpi_datatype(comm);
-
-  // exchange results to other processes
-  yac_alltoallv_p2p(
-    id_send_buffer, sendcounts, sdispls+1, id_recv_buffer, recvcounts, rdispls,
-    sizeof(*id_send_buffer), single_remote_point_dt, comm, routine, __LINE__);
-  yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
-
-  //---------------------------------------------------------------------------
-  // integrate potential results into local part of the distributed grid
-  //---------------------------------------------------------------------------
-
-  // convert all remote ids to local ones, extend local dist_grid data,
-  // if necessary
-  size_t * temp_idx = xmalloc(recv_count * sizeof(*temp_idx));
-  yac_dist_grid_single_remote_point_to_local(
-    dist_grid, id_recv_buffer, recv_count, field.location, temp_idx);
-  free(temp_idx);
-  free(single_remote_point_buffer);
 
   //---------------------------------------------------------------------------
   // do the actual nnn search
@@ -4683,56 +4700,6 @@ static size_t * match_received_bnd_circles(
   return cells;
 }
 
-// sends the matching cells to the processes, which requested them, and adds
-// the received cells to the local dist_grid data, if they are missing
-// (sendcounts contains the number of cells for each process, recvcounts,
-// sdispls, and rdispls are used as work arrays)
-static void exchange_matching_cells(
-  struct yac_dist_grid * dist_grid, size_t const * cells,
-  size_t const * sendcounts, size_t * recvcounts, size_t * sdispls,
-  size_t * rdispls, MPI_Comm comm) {
-
-  int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
-  yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
-
-  yac_generate_alltoallv_args(
-    1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  size_t const send_count = sdispls[comm_size] + sendcounts[comm_size-1];
-  size_t const recv_count = rdispls[comm_size-1] + recvcounts[comm_size-1];
-
-  struct single_remote_point * single_remote_point_buffer =
-    xmalloc((send_count + recv_count) * sizeof(*single_remote_point_buffer));
-  struct single_remote_point * send_buffer = single_remote_point_buffer;
-  struct single_remote_point * recv_buffer =
-    single_remote_point_buffer + send_count;
-
-  yac_int const * cell_ids = dist_grid->ids[YAC_LOC_CELL];
-
-  for (size_t i = 0; i < send_count; ++i) {
-    size_t const local_cell_id = cells[i];
-    send_buffer[i].global_id = cell_ids[local_cell_id];
-    send_buffer[i].data.rank = comm_rank;
-    send_buffer[i].data.orig_pos = local_cell_id;
-  }
-
-  MPI_Datatype single_remote_point_dt =
-    yac_get_single_remote_point_mpi_datatype(comm);
-
-  yac_alltoallv_p2p(
-    send_buffer, sendcounts, sdispls+1, recv_buffer, recvcounts, rdispls,
-    sizeof(*send_buffer), single_remote_point_dt, comm,
-    "yac_dist_grid_pair_do_bnd_circle_search", __LINE__);
-
-  yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
-
-  size_t * local_ids = xmalloc(recv_count * sizeof(*local_ids));
-  yac_dist_grid_single_remote_point_to_local(
-    dist_grid, recv_buffer, recv_count, YAC_LOC_CELL, local_ids);
-  free(local_ids);
-  free(single_remote_point_buffer);
-}
-
 // matches the bounding circles with all locally stored cells
 // (this includes the cells that were appended to the dist_grid data after
 // the generation of cell_sphere_part)
@@ -4849,9 +4816,9 @@ void yac_dist_grid_pair_do_bnd_circle_search(
 
   // return the matching cells to the requesting processes, which add the
   // cells that they do not yet store
-  exchange_matching_cells(
-    dist_grid, matching_cells, sendcounts, recvcounts, sdispls, rdispls,
-    comm);
+  exchange_matching_points(
+    dist_grid, YAC_LOC_CELL, matching_cells, sendcounts, recvcounts, sdispls,
+    rdispls, "yac_dist_grid_pair_do_bnd_circle_search", comm);
   free((void*)matching_cells);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
@@ -4875,8 +4842,7 @@ void yac_dist_grid_pair_do_dnn_search(
   char const * routine = "yac_dist_grid_pair_do_dnn_search";
 
   MPI_Comm comm = grid_pair->comm;
-  int comm_rank, comm_size;
-  yac_mpi_call(MPI_Comm_rank(comm, &comm_rank), comm);
+  int comm_size;
   yac_mpi_call(MPI_Comm_size(comm, &comm_size), comm);
 
   struct yac_dist_grid * dist_grid =
@@ -4921,59 +4887,20 @@ void yac_dist_grid_pair_do_dnn_search(
   //---------------------------------------------------------------------------
 
   // compact results: per process return unique list of matching points
-  size_t total_num_result_points =
-    unique_results_per_rank(
-      local_points, num_local_points_per_bnd_circle, recvcounts, sendcounts,
-      comm_size);
+  unique_results_per_rank(
+    local_points, num_local_points_per_bnd_circle, recvcounts, sendcounts,
+    comm_size);
   free(num_local_points_per_bnd_circle);
 
-  // generate alltoallv arguments for the next communication step
-  yac_generate_alltoallv_args(
-    1, sendcounts, recvcounts, sdispls, rdispls, comm);
-  size_t const num_remote_points =
-    rdispls[comm_size-1] + recvcounts[comm_size-1];
+  //---------------------------------------------------------------------------
+  // return the matching points to the requesting processes, which integrate
+  // them into their locally stored grid information
+  //---------------------------------------------------------------------------
 
-  // allocate buffer for sending and receiving remote point information
-  struct single_remote_point * single_remote_point_buffer =
-    xmalloc((total_num_result_points + num_remote_points) *
-            sizeof(*single_remote_point_buffer));
-  struct single_remote_point * id_send_buffer = single_remote_point_buffer;
-  struct single_remote_point * id_recv_buffer = single_remote_point_buffer +
-                                                total_num_result_points;
-
-  // fill send buffer with global ids and owner information for each unique
-  // local point
-  yac_int const * global_ids =
-    yac_dist_grid_get_global_ids(dist_grid, field.location);
-  for (size_t i = 0; i < total_num_result_points; ++i) {
-    size_t orig_pos = local_points[i];
-    id_send_buffer[i].global_id = global_ids[orig_pos];
-    id_send_buffer[i].data.rank = comm_rank;
-    id_send_buffer[i].data.orig_pos = (uint64_t)orig_pos;
-  }
+  exchange_matching_points(
+    dist_grid, field.location, local_points, sendcounts, recvcounts,
+    sdispls, rdispls, routine, comm);
   free(local_points);
-
-  // create MPI datatype for single_remote_point
-  MPI_Datatype single_remote_point_dt =
-    yac_get_single_remote_point_mpi_datatype(comm);
-
-  // exchange unique point lists with other processes
-  yac_alltoallv_p2p(
-    id_send_buffer, sendcounts, sdispls+1, id_recv_buffer, recvcounts, rdispls,
-    sizeof(*id_send_buffer), single_remote_point_dt, comm, routine, __LINE__);
-  yac_mpi_call(MPI_Type_free(&single_remote_point_dt), comm);
-
-  //---------------------------------------------------------------------------
-  // update locally stored grid information with received points
-  //---------------------------------------------------------------------------
-
-  // convert all remote ids to local ones, extend local dist_grid data,
-  // if necessary
-  size_t * temp_idx = xmalloc(num_remote_points * sizeof(*temp_idx));
-  yac_dist_grid_single_remote_point_to_local(
-    dist_grid, id_recv_buffer, num_remote_points, field.location, temp_idx);
-  free(temp_idx);
-  free(single_remote_point_buffer);
   yac_free_comm_buffers(sendcounts, recvcounts, sdispls, rdispls);
 
   //---------------------------------------------------------------------------
