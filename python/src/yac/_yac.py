@@ -2246,23 +2246,35 @@ def abort(error):
     function in code that has handled the exception itself and must still end
     the run.
     """
-    if error.__traceback__ is None:
+    _abort(type(error), error, error.__traceback__)
+
+
+def _abort(typ, value, tb):
+    """
+    Ends the run like abort for an exception given as in sys.excepthook,
+    whose value may be None.
+    """
+    if tb is None:
         # The caller; there is none when Python calls sys.excepthook.
         stack = _python_stack(limit=1)
         origin = stack[-1] if stack else None
     else:
-        origin = traceback.extract_tb(error.__traceback__)[-1]
+        origin = traceback.extract_tb(tb)[-1]
     if origin is None:
         source, line = "<unknown>", 0
     else:
         source, line = origin.filename, origin.lineno
-    try:
-        text = str(error)
-    except Exception:
-        text = "<exception str() failed>"
+    if value is None:
+        message = typ.__name__
+    else:
+        try:
+            text = str(value)
+        except Exception:
+            text = "<exception str() failed>"
+        message = f"{typ.__name__}: {text}"
     # The run must end even if the report cannot be encoded as it is.
     c.yac_abort_message(
-        f"{type(error).__name__}: {text}".encode(errors="backslashreplace"),
+        message.encode(errors="backslashreplace"),
         source.encode(errors="backslashreplace"), line or 0)
 
 
@@ -2294,7 +2306,7 @@ def _yac_excepthook(typ, value, tb):
     try:
         sys.__excepthook__(typ, value, tb)
     finally:
-        abort(value.with_traceback(tb))
+        _abort(typ, value, tb)
 
 
 sys.excepthook = _yac_excepthook
@@ -2306,7 +2318,7 @@ def _yac_threading_excepthook(args):
     try:
         threading.__excepthook__(args)
     finally:
-        abort(args.exc_value.with_traceback(args.exc_traceback))
+        _abort(args.exc_type, args.exc_value, args.exc_traceback)
 
 
 threading.excepthook = _yac_threading_excepthook

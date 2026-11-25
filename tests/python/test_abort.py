@@ -14,6 +14,7 @@
 #   with         an exception inside `with yac.YAC()`
 #   with_exit    sys.exit(0) inside `with yac.YAC()`: no abort
 #   with_end     a normal end of `with yac.YAC()`: no abort
+#   thread_no_value  threading.excepthook without an exception value
 #   bad_text     an uncaught exception whose text cannot be encoded
 #   bad_str      an uncaught exception whose str() raises
 #   hook_no_tb   sys.excepthook without a traceback and without a Python
@@ -59,6 +60,9 @@ if mode == "thread_exit":
     thread.start()
     thread.join()
     sys.exit(0)
+if mode == "thread_no_value":
+    threading.excepthook(threading.ExceptHookArgs(
+        (ValueError, None, None, threading.current_thread())))
 if mode == "bad_text":
     raise ValueError("text with \udcff")
 if mode == "bad_str":
