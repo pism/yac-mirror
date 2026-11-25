@@ -4538,17 +4538,17 @@ static void filter_bnd_circle_search_results(
   struct bounding_circle * cell_bnd_circles, int const * field_mask) {
 
   for (size_t i = 0, offset = 0, new_offset = 0; i < count; ++i) {
-    size_t curr_num_cells = num_cells_per_bnd_circle[i];
-    size_t new_num_cells = 0;
-    for (size_t j = 0; j < curr_num_cells; ++j, ++offset) {
+    size_t const num_cells = num_cells_per_bnd_circle[i];
+    size_t filtered_num_cells = 0;
+    for (size_t j = 0; j < num_cells; ++j, ++offset) {
       size_t const cell_id = cells[offset];
       if (((field_mask == NULL) || field_mask[cell_id]) &&
           yac_extents_overlap(bnd_circles + i, cell_bnd_circles + cell_id)) {
         cells[new_offset++] = cell_id;
-        ++new_num_cells;
+        ++filtered_num_cells;
       }
     }
-    num_cells_per_bnd_circle[i] = new_num_cells;
+    num_cells_per_bnd_circle[i] = filtered_num_cells;
   }
 }
 
