@@ -14,6 +14,8 @@
 #   with         an exception inside `with yac.YAC()`
 #   with_exit    sys.exit(0) inside `with yac.YAC()`: no abort
 #   with_end     a normal end of `with yac.YAC()`: no abort
+#   bad_text     an uncaught exception whose text cannot be encoded
+#   bad_str      an uncaught exception whose str() raises
 #   hook_no_tb   sys.excepthook without a traceback and without a Python
 #                caller
 
@@ -57,6 +59,13 @@ if mode == "thread_exit":
     thread.start()
     thread.join()
     sys.exit(0)
+if mode == "bad_text":
+    raise ValueError("text with \udcff")
+if mode == "bad_str":
+    class BadStr(Exception):
+        def __str__(self):
+            raise RuntimeError("no text")
+    raise BadStr()
 if mode == "hook_no_tb":
     # atexit calls the hook from C, as Python calls sys.excepthook.
     atexit.register(

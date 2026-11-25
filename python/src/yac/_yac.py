@@ -439,8 +439,10 @@ class YAC:
                 isinstance(exc_value, SystemExit) and not exc_value.code):
             self.cleanup()
             return False
-        traceback.print_exception(exc_value)
-        abort(exc_value)
+        try:
+            traceback.print_exception(exc_value)
+        finally:
+            abort(exc_value)
 
     @property
     def size(self):
@@ -2254,8 +2256,14 @@ def abort(error):
         source, line = "<unknown>", 0
     else:
         source, line = origin.filename, origin.lineno
+    try:
+        text = str(error)
+    except Exception:
+        text = "<exception str() failed>"
+    # The run must end even if the report cannot be encoded as it is.
     c.yac_abort_message(
-        f"{type(error).__name__}: {error}".encode(), source.encode(), line)
+        f"{type(error).__name__}: {text}".encode(errors="backslashreplace"),
+        source.encode(errors="backslashreplace"), line or 0)
 
 
 if c.Py_AtExit(c.yac_cfinalize) < 0:
@@ -2283,8 +2291,10 @@ c.yac_set_abort_handler(yac_python_abort)
 
 
 def _yac_excepthook(typ, value, tb):
-    traceback.print_exception(typ, value, tb)
-    abort(value.with_traceback(tb))
+    try:
+        traceback.print_exception(typ, value, tb)
+    finally:
+        abort(value.with_traceback(tb))
 
 
 sys.excepthook = _yac_excepthook
