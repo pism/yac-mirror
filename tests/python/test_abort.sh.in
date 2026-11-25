@@ -70,11 +70,25 @@ expect_abort "raise ValueError(text)" uncaught
 expect_abort \
   "/test_abort.py, line 31: ValueError: exception in thread" thread
 expect_abort "Exception in thread" thread
+case $output in
+  *"_invoke_excepthook"*)
+    echo "$output"
+    echo "test_abort.py thread printed the stack of the threading module"
+    exit 1
+    ;;
+esac
 expect_abort "raise ValueError(text)" thread
 expect_success thread_exit
 expect_abort \
   "/test_abort.py, line 38: ValueError: exception in with" with
 expect_abort 'raise ValueError("exception in with")' with
+case $output in
+  *"with yac.YAC():"*)
+    echo "$output"
+    echo "test_abort.py with printed the stack after the traceback"
+    exit 1
+    ;;
+esac
 expect_success with_exit
 expect_abort "/test_abort.py, line 44: SystemExit" with_exit_text
 expect_success with_end

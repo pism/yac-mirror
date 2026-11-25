@@ -2305,7 +2305,10 @@ def yac_python_abort(
     comm: c.MPI_Comm,
     msg: cython.p_const_char, source: cython.p_const_char,
     line: cython.int) -> cython.void:
-    traceback.print_list(_python_stack())
+    # While an exception is handled, whoever handles it reports it, and the
+    # stack would only lead into the handling code.
+    if sys.exception() is None:
+        traceback.print_list(_python_stack())
     _prev_abort_func(comm, msg, source, line)
 
 
