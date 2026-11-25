@@ -347,13 +347,16 @@ class _classproperty(property):
         return classmethod(self.fget).__get__(None, owner)()
 
 
-def _exit_status(code):
-    """The exit status of the process after sys.exit(code)."""
-    if code is None:
-        return 0
-    if isinstance(code, int):
-        return code
-    return 1  # Python prints `code` and exits with status 1
+def _is_successful_exit(error: BaseException) -> bool:
+    """
+    Whether `error` comes from sys.exit with a success status.
+
+    @param[in] error  the exception
+    """
+    if not isinstance(error, SystemExit):
+        return False
+    code = error.code
+    return code is None or (isinstance(code, int) and code == 0)
 
 
 class YAC:
@@ -444,9 +447,7 @@ class YAC:
         uncaught exception: the other processes may be waiting for this one
         in a collective call, and a cleanup would wait for them forever.
         """
-        if exc_value is None or (
-                isinstance(exc_value, SystemExit)
-                and _exit_status(exc_value.code) == 0):
+        if exc_value is None or _is_successful_exit(exc_value):
             self.cleanup()
             return False
         try:
