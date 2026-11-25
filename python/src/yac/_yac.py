@@ -39,7 +39,7 @@ from enum import Enum
 import numpy as _np
 import numpy.typing as _npt
 import logging
-from types import coroutine
+from types import coroutine, TracebackType
 from dataclasses import dataclass, field
 
 from cython.cimports.libc.stdlib import malloc, free
@@ -2259,10 +2259,25 @@ def abort(error):
     _abort(type(error), error, error.__traceback__)
 
 
-def _abort(typ, value, tb):
+def _exception_message(typ: type[BaseException],
+                       value: BaseException | None) -> str:
     """
-    Ends the run like abort for an exception given as in sys.excepthook,
-    whose value may be None.
+    Returns the type and text of an exception, as in the last line of its
+    traceback, or only the type if `value` is `None`.
+    """
+    if value is None:
+        return typ.__name__
+    try:
+        text = str(value)
+    except Exception:
+        text = "<exception str() failed>"
+    return f"{typ.__name__}: {text}"
+
+
+def _exception_origin(tb: TracebackType | None) -> tuple[str, int]:
+    """
+    Returns the file and line where an exception was raised, or those of the
+    caller if `tb` is `None`.
     """
     if tb is None:
         # The caller; there is none when Python calls sys.excepthook.
@@ -2271,21 +2286,21 @@ def _abort(typ, value, tb):
     else:
         origin = traceback.extract_tb(tb)[-1]
     if origin is None:
-        source, line = "<unknown>", 0
-    else:
-        source, line = origin.filename, origin.lineno
-    if value is None:
-        message = typ.__name__
-    else:
-        try:
-            text = str(value)
-        except Exception:
-            text = "<exception str() failed>"
-        message = f"{typ.__name__}: {text}"
+        return "<unknown>", 0
+    return origin.filename, origin.lineno or 0
+
+
+def _abort(typ, value, tb):
+    """
+    Ends the run like abort for an exception given as in sys.excepthook,
+    whose value may be None.
+    """
+    message = _exception_message(typ, value)
+    source, line = _exception_origin(tb)
     # The run must end even if the report cannot be encoded as it is.
     c.yac_abort_message(
         message.encode(errors="backslashreplace"),
-        source.encode(errors="backslashreplace"), line or 0)
+        source.encode(errors="backslashreplace"), line)
 
 
 if c.Py_AtExit(c.yac_cfinalize) < 0:
