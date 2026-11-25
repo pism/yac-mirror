@@ -20,18 +20,27 @@
 #   bad_str      an uncaught exception whose str() raises
 #   hook_no_tb   sys.excepthook without a traceback and without a Python
 #                caller
+#   prev_hook    an uncaught exception with sys.excepthook set before
+#                importing yac
+#   prev_thread_hook  the same in a thread with threading.excepthook
 
 import atexit
 import sys
 import threading
-import yac
+
+mode = sys.argv[1] if len(sys.argv) > 1 else None
+
+if mode == "prev_hook":
+    sys.excepthook = lambda *_: print("previous excepthook called")
+if mode == "prev_thread_hook":
+    threading.excepthook = lambda _: print("previous excepthook called")
+
+import yac  # noqa: E402
 
 
 def fail(text):
     raise ValueError(text)
 
-
-mode = sys.argv[1] if len(sys.argv) > 1 else None
 
 if mode == "with":
     with yac.YAC():
@@ -53,9 +62,9 @@ if mode == "raised":
         fail("raised exception")
     except ValueError as error:
         yac.abort(error)
-if mode == "uncaught":
+if mode in ("uncaught", "prev_hook"):
     fail("uncaught exception")
-if mode == "thread":
+if mode in ("thread", "prev_thread_hook"):
     thread = threading.Thread(target=fail, args=("exception in thread",))
     thread.start()
     thread.join()

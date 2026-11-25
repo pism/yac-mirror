@@ -301,8 +301,9 @@ collective operation forever. To avoid such a hang, the Python bindings
 automatically call YAC's abort handler when an exception is not handled:
 
 - An uncaught exception, in the main thread or in any other thread. The
-  bindings replace `sys.excepthook` and `threading.excepthook`; the hook prints
-  the traceback and ends the run.
+  bindings replace `sys.excepthook` and `threading.excepthook` on import. The
+  hook calls the one installed before, which by default prints the traceback,
+  and ends the run.
 - An exception that leaves a `with yac.YAC()` block. The block prints the
   traceback and ends the run. After a normal end of the block, or `sys.exit`
   with a success status inside it, it cleans the instance up instead.

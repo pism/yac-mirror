@@ -46,10 +46,10 @@ expect_success() {
 }
 
 expect_abort \
-  "/test_abort.py, line 83: RuntimeError: exception not raised"
+  "/test_abort.py, line 92: RuntimeError: exception not raised"
 expect_abort 'yac.abort(RuntimeError("exception not raised"))'
 expect_abort \
-  "/test_abort.py, line 31: ValueError: raised exception" raised
+  "/test_abort.py, line 42: ValueError: raised exception" raised
 case $output in
   *"Traceback"*)
     echo "$output"
@@ -58,7 +58,7 @@ case $output in
     ;;
 esac
 expect_abort \
-  "/test_abort.py, line 31: ValueError: uncaught exception" uncaught
+  "/test_abort.py, line 42: ValueError: uncaught exception" uncaught
 case $output in
   *"in print_stack"*)
     echo "$output"
@@ -68,7 +68,7 @@ case $output in
 esac
 expect_abort "raise ValueError(text)" uncaught
 expect_abort \
-  "/test_abort.py, line 31: ValueError: exception in thread" thread
+  "/test_abort.py, line 42: ValueError: exception in thread" thread
 expect_abort "Exception in thread" thread
 case $output in
   *"_invoke_excepthook"*)
@@ -80,7 +80,7 @@ esac
 expect_abort "raise ValueError(text)" thread
 expect_success thread_exit
 expect_abort \
-  "/test_abort.py, line 38: ValueError: exception in with" with
+  "/test_abort.py, line 47: ValueError: exception in with" with
 expect_abort 'raise ValueError("exception in with")' with
 case $output in
   *"with yac.YAC():"*)
@@ -90,13 +90,19 @@ case $output in
     ;;
 esac
 expect_success with_exit
-expect_abort "/test_abort.py, line 44: SystemExit" with_exit_text
+expect_abort "/test_abort.py, line 53: SystemExit" with_exit_text
 expect_success with_end
 expect_abort \
   "<unknown>, line 0: ValueError: hook without traceback" hook_no_tb
 expect_abort \
-  '/test_abort.py, line 71: ValueError: text with \udcff' bad_text
+  '/test_abort.py, line 80: ValueError: text with \udcff' bad_text
 expect_abort \
-  "/test_abort.py, line 76: BadStr: <exception str() failed>" bad_str
+  "/test_abort.py, line 85: BadStr: <exception str() failed>" bad_str
 expect_abort \
-  "/test_abort.py, line 68: ValueError" thread_no_value
+  "/test_abort.py, line 77: ValueError" thread_no_value
+expect_abort "previous excepthook called" prev_hook
+expect_abort \
+  "/test_abort.py, line 42: ValueError: uncaught exception" prev_hook
+expect_abort "previous excepthook called" prev_thread_hook
+expect_abort \
+  "/test_abort.py, line 42: ValueError: exception in thread" prev_thread_hook

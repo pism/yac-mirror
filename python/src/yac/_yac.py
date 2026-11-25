@@ -2315,9 +2315,14 @@ def yac_python_abort(
 c.yac_set_abort_handler(yac_python_abort)
 
 
+# The hooks installed before the bindings, which report the exception
+_prev_excepthook = sys.excepthook
+_prev_threading_excepthook = threading.excepthook
+
+
 def _yac_excepthook(typ, value, tb):
     try:
-        sys.__excepthook__(typ, value, tb)
+        _prev_excepthook(typ, value, tb)
     finally:
         _abort(typ, value, tb)
 
@@ -2326,12 +2331,12 @@ sys.excepthook = _yac_excepthook
 
 
 def _yac_threading_excepthook(args):
-    if issubclass(args.exc_type, SystemExit):
-        return
     try:
-        threading.__excepthook__(args)
+        _prev_threading_excepthook(args)
     finally:
-        _abort(args.exc_type, args.exc_value, args.exc_traceback)
+        # sys.exit in a thread ends only that thread.
+        if not issubclass(args.exc_type, SystemExit):
+            _abort(args.exc_type, args.exc_value, args.exc_traceback)
 
 
 threading.excepthook = _yac_threading_excepthook
