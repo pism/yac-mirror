@@ -47,13 +47,24 @@ expect_success() {
 
 expect_abort \
   "/test_abort.py, line 92: RuntimeError: exception not raised"
-expect_abort 'yac.abort(RuntimeError("exception not raised"))'
+case $output in
+  *'File "'*)
+    echo "$output"
+    echo "test_abort.py printed a stack"
+    exit 1
+    ;;
+esac
 expect_abort \
   "/test_abort.py, line 42: ValueError: raised exception" raised
 case $output in
   *"Traceback"*)
     echo "$output"
     echo "test_abort.py raised printed a traceback"
+    exit 1
+    ;;
+  *'File "'*)
+    echo "$output"
+    echo "test_abort.py raised printed a stack"
     exit 1
     ;;
 esac

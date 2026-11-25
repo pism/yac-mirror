@@ -2245,12 +2245,13 @@ def _python_stack(limit=None):
 
 def abort(error):
     """
-    @see yac_abort_message
+    @see yac_abort_with_handler
 
-    Ends the run because of the exception `error` through the abort handler
-    and does not return. Reports the type and text of `error` at the file and
-    line where it was raised, or at the caller if it was not raised. Does not
-    print the traceback of `error`: reporting it is up to the caller.
+    Ends the run because of the exception `error` through the current abort
+    handler, and does not return. Reports the type and text of `error` at the
+    file and line where it was raised, or at the caller if it was not raised.
+    Prints neither the traceback of `error` nor the stack of the caller:
+    reporting is up to the caller.
 
     To end the run, raise an exception: inside `with YAC()`, or uncaught, it
     ends the run in the same way and the traceback is printed. Use this
@@ -2303,8 +2304,17 @@ def _abort(typ: type[BaseException], value: BaseException | None,
     """
     message = _exception_message(typ, value)
     source, line = _exception_origin(tb)
+    # The handler that the bindings install prints the Python stack for
+    # errors detected in C; for an exception, the handler it replaced is used.
+    handler = cython.declare(c.yac_abort_func)
+    handler = c.yac_get_abort_handler()
+    if handler == yac_python_abort:
+        handler = _prev_abort_func
+    # Skipping yac_python_abort also skips its flush.
+    _flush_python_streams()
     # The run must end even if the report cannot be encoded as it is.
-    c.yac_abort_message(
+    c.yac_abort_with_handler(
+        handler,
         message.encode(errors="backslashreplace"),
         source.encode(errors="backslashreplace"), line)
 
@@ -2338,10 +2348,9 @@ def yac_python_abort(
     comm: c.MPI_Comm,
     msg: cython.p_const_char, source: cython.p_const_char,
     line: cython.int) -> cython.void:
-    # While an exception is handled, whoever handles it reports it, and the
-    # stack would only lead into the handling code.
-    if sys.exception() is None:
-        traceback.print_list(_python_stack())
+    # Prints the Python stack that led to an error detected in C. Exceptions
+    # in Python must not end the run through this handler; _abort skips it.
+    traceback.print_list(_python_stack())
     _flush_python_streams()
     _prev_abort_func(comm, msg, source, line)
 
