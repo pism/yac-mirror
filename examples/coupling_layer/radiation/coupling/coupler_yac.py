@@ -18,7 +18,7 @@ import numpy as np
 
 import yac
 
-from radiation.coupling.coupler_base import Coupler, Field
+from radiation.coupling.coupler_base import Coupler, CouplingError, Field
 from radiation.model.grid import Grid
 
 
@@ -140,4 +140,10 @@ class CouplerYac(Coupler):
         self._instance.cleanup()
 
     def abort(self, error: BaseException) -> NoReturn:
+        if not isinstance(error, CouplingError):
+            # Name the component in the report, as a CouplingError does.
+            # Reported where the error was raised, not here.
+            error = CouplingError(
+                f"[{self.comp_name}] {type(error).__name__}: {error}"
+            ).with_traceback(error.__traceback__)
         yac.abort(error)
