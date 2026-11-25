@@ -38,6 +38,23 @@ void yac_mergesort(void* base, size_t num, size_t size,
                    int (*compar)(const void*,const void*));
 
 /**
+ * Determines the unique values of an array and, for each entry of the
+ * array, the index of its value in the list of unique values.
+ *
+ * @param[in,out] values        values (sorted in ascending order on return)
+ * @param[in]     count         number of values
+ * @param[out]    unique_values unique values in ascending order
+ * @param[out]    unique_idx    for each original entry of values the index
+ *                              of its value in unique_values
+ * @return number of unique values
+ */
+size_t yac_get_unique_index_size_t(
+  size_t * values, size_t count, size_t ** unique_values, size_t * unique_idx);
+size_t yac_get_unique_index_yac_int(
+  yac_int * values, size_t count, yac_int ** unique_values,
+  size_t * unique_idx);
+
+/**
  * remove duplicated entries from a list of integers
  * @param[in,out] array array containing a sorted (ascending) list of integers
  * @param[in,out] n     number of entries in array

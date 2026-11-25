@@ -277,3 +277,19 @@ void yac_qsort_index(
   free(x);
 }
 #undef MAX_STACK_SIZE
+
+#define YAC_UNIQUE_INDEX_TYPE size_t
+#define YAC_UNIQUE_INDEX_SORT yac_quicksort_index_size_t_size_t
+#define YAC_UNIQUE_INDEX_NAME yac_get_unique_index_size_t
+#include "unique_index_template.h"
+#undef YAC_UNIQUE_INDEX_NAME
+#undef YAC_UNIQUE_INDEX_SORT
+#undef YAC_UNIQUE_INDEX_TYPE
+
+#define YAC_UNIQUE_INDEX_TYPE yac_int
+#define YAC_UNIQUE_INDEX_SORT yac_quicksort_index_yac_int_size_t
+#define YAC_UNIQUE_INDEX_NAME yac_get_unique_index_yac_int
+#include "unique_index_template.h"
+#undef YAC_UNIQUE_INDEX_NAME
+#undef YAC_UNIQUE_INDEX_SORT
+#undef YAC_UNIQUE_INDEX_TYPE

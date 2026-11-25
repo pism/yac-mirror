@@ -5600,29 +5600,12 @@ void yac_dist_grid_global_to_local(
 
   // unique global ids
   yac_int * sorted_global_ids = xmalloc(count * sizeof(*sorted_global_ids));
-  size_t * reorder_idx = xmalloc(count * sizeof(*reorder_idx));
   memcpy(sorted_global_ids, global_ids, count * sizeof(*sorted_global_ids));
-  for (size_t i = 0; i < count; ++i) {
-    reorder_idx[i] = i;
-  }
-  yac_quicksort_index_yac_int_size_t(sorted_global_ids, count, reorder_idx);
-  size_t unique_count = count > 0;
-  for (size_t i = 1; i < count; ++i) {
-    if (sorted_global_ids[i-1] != sorted_global_ids[i]) {
-      unique_count++;
-    }
-  }
-  yac_int * unique_global_ids =
-    xmalloc(unique_count * sizeof(*unique_global_ids));
+  yac_int * unique_global_ids;
   size_t * unique_idx = xmalloc(count * sizeof(*unique_idx));
-  for (size_t i = 0, j = 0; i < count; ++i) {
-    if ((i == 0) || (sorted_global_ids[i-1] != sorted_global_ids[i])) {
-      unique_global_ids[j] = sorted_global_ids[i];
-      j++;
-    }
-    unique_idx[reorder_idx[i]] = j - 1;
-  }
-  free(reorder_idx);
+  size_t const unique_count =
+    yac_get_unique_index_yac_int(
+      sorted_global_ids, count, &unique_global_ids, unique_idx);
   free(sorted_global_ids);
 
   size_t * unique_local_ids =

@@ -88,6 +88,7 @@ libyac_core_a_SOURCES = \
     remote_point.h \
     sphere_part.c \
     sphere_part.h \
+    unique_index_template.h \
     utils_common.h \
     utils_core.c \
     utils_core.h \

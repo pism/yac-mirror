@@ -65,5 +65,53 @@ int main (void) {
 #undef LEN
   }
 
+  { // unique values with index (size_t)
+
+    size_t values[] = {5, 3, 5, 0, 3, 3, 9};
+    size_t const ref_values[] = {5, 3, 5, 0, 3, 3, 9};
+    size_t const ref_unique_values[] = {0, 3, 5, 9};
+    enum {COUNT = sizeof(values) / sizeof(values[0]),
+          REF_UNIQUE_COUNT =
+            sizeof(ref_unique_values) / sizeof(ref_unique_values[0])};
+    size_t * unique_values;
+    size_t unique_idx[COUNT];
+
+    size_t unique_count =
+      yac_get_unique_index_size_t(values, COUNT, &unique_values, unique_idx);
+
+    if (unique_count != REF_UNIQUE_COUNT) INC_ERR;
+    else
+      for (size_t i = 0; i < REF_UNIQUE_COUNT; ++i)
+        if (unique_values[i] != ref_unique_values[i]) INC_ERR;
+    for (size_t i = 0; i < COUNT; ++i)
+      if ((unique_idx[i] >= unique_count) ||
+          (unique_values[unique_idx[i]] != ref_values[i])) INC_ERR;
+    free(unique_values);
+  }
+
+  { // unique values with index (yac_int, including no values)
+
+    yac_int values[] = {-1, 7, 7, -1};
+    yac_int const ref_values[] = {-1, 7, 7, -1};
+    enum {COUNT = sizeof(values) / sizeof(values[0])};
+    yac_int * unique_values;
+    size_t unique_idx[COUNT];
+
+    size_t unique_count =
+      yac_get_unique_index_yac_int(values, COUNT, &unique_values, unique_idx);
+
+    if ((unique_count != 2) ||
+        (unique_values[0] != -1) || (unique_values[1] != 7)) INC_ERR;
+    for (size_t i = 0; i < COUNT; ++i)
+      if ((unique_idx[i] >= unique_count) ||
+          (unique_values[unique_idx[i]] != ref_values[i])) INC_ERR;
+    free(unique_values);
+
+    unique_count =
+      yac_get_unique_index_yac_int(NULL, 0, &unique_values, NULL);
+    if (unique_count != 0) INC_ERR;
+    free(unique_values);
+  }
+
   return TEST_EXIT_CODE;
 }
