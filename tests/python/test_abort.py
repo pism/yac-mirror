@@ -31,9 +31,9 @@ import threading
 mode = sys.argv[1] if len(sys.argv) > 1 else None
 
 if mode == "prev_hook":
-    sys.excepthook = lambda *_: print("previous excepthook called")
+    sys.excepthook = lambda *_: print("previous hook", file=sys.stderr)
 if mode == "prev_thread_hook":
-    threading.excepthook = lambda _: print("previous excepthook called")
+    threading.excepthook = lambda _: print("previous hook", file=sys.stderr)
 
 import yac  # noqa: E402
 
