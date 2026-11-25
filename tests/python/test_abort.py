@@ -13,6 +13,7 @@
 #   thread_exit  sys.exit(0) in a thread: no abort
 #   with         an exception inside `with yac.YAC()`
 #   with_exit    sys.exit(0) inside `with yac.YAC()`: no abort
+#   with_exit_text  sys.exit("") inside `with yac.YAC()`: status 1, abort
 #   with_end     a normal end of `with yac.YAC()`: no abort
 #   thread_no_value  threading.excepthook without an exception value
 #   bad_text     an uncaught exception whose text cannot be encoded
@@ -38,6 +39,9 @@ if mode == "with":
 if mode == "with_exit":
     with yac.YAC():
         sys.exit(0)
+if mode == "with_exit_text":
+    with yac.YAC():
+        sys.exit("")
 if mode == "with_end":
     with yac.YAC():
         pass

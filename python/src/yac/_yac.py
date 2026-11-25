@@ -347,6 +347,15 @@ class _classproperty(property):
         return classmethod(self.fget).__get__(None, owner)()
 
 
+def _exit_status(code):
+    """The exit status of the process after sys.exit(code)."""
+    if code is None:
+        return 0
+    if isinstance(code, int):
+        return code
+    return 1  # Python prints `code` and exits with status 1
+
+
 class YAC:
     """
     Initializies a YAC instance and provides further functionality
@@ -436,7 +445,8 @@ class YAC:
         in a collective call, and a cleanup would wait for them forever.
         """
         if exc_value is None or (
-                isinstance(exc_value, SystemExit) and not exc_value.code):
+                isinstance(exc_value, SystemExit)
+                and _exit_status(exc_value.code) == 0):
             self.cleanup()
             return False
         try:
