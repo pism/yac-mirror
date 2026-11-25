@@ -2213,6 +2213,23 @@ def mpi_handshake_group_name():
     return bytes(c.yac_cget_mpi_handshake_group_name()).decode('UTF-8')
 
 
+def _python_stack(limit=None):
+    """
+    Returns the stack of the Python caller, innermost frame last, or an empty
+    stack if there is no Python caller, as in sys.excepthook.
+
+    A function compiled by Cython has no frame of its own: the innermost
+    frame is the one of its caller.
+    """
+    try:
+        return traceback.extract_stack(sys._getframe(), limit=limit)
+    except (
+        ValueError,  # Python <= 3.14: no frame
+        AttributeError,  # Python >= 3.15: a frame without code
+    ):
+        return traceback.StackSummary()
+
+
 def abort(error):
     """
     @see yac_abort_message
@@ -2228,14 +2245,17 @@ def abort(error):
     the run.
     """
     if error.__traceback__ is None:
-        # A function compiled by Cython has no frame of its own: the
-        # innermost frame is the one of the caller.
-        origin = traceback.extract_stack(limit=1)[-1]
+        # The caller; there is none when Python calls sys.excepthook.
+        stack = _python_stack(limit=1)
+        origin = stack[-1] if stack else None
     else:
         origin = traceback.extract_tb(error.__traceback__)[-1]
+    if origin is None:
+        source, line = "<unknown>", 0
+    else:
+        source, line = origin.filename, origin.lineno
     c.yac_abort_message(
-        f"{type(error).__name__}: {error}".encode(),
-        origin.filename.encode(), origin.lineno)
+        f"{type(error).__name__}: {error}".encode(), source.encode(), line)
 
 
 if c.Py_AtExit(c.yac_cfinalize) < 0:
@@ -2248,18 +2268,6 @@ _prev_abort_func = cython.declare(c.yac_abort_func)
 _prev_abort_func = c.yac_get_abort_handler()
 
 
-def _print_python_stack():
-    """Prints the stack of the Python caller, if there is one."""
-    try:
-        stack = traceback.extract_stack(sys._getframe())
-    except (
-        ValueError,  # Python <= 3.14: no frame
-        AttributeError,  # Python >= 3.15: a frame without code
-    ):
-        return  # no Python caller, as in sys.excepthook
-    traceback.print_list(stack)
-
-
 @cython.cfunc
 @cython.with_gil
 @cython.exceptval(check=False)
@@ -2267,7 +2275,7 @@ def yac_python_abort(
     comm: c.MPI_Comm,
     msg: cython.p_const_char, source: cython.p_const_char,
     line: cython.int) -> cython.void:
-    _print_python_stack()
+    traceback.print_list(_python_stack())
     _prev_abort_func(comm, msg, source, line)
 
 

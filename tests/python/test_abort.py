@@ -14,7 +14,10 @@
 #   with         an exception inside `with yac.YAC()`
 #   with_exit    sys.exit(0) inside `with yac.YAC()`: no abort
 #   with_end     a normal end of `with yac.YAC()`: no abort
+#   hook_no_tb   sys.excepthook without a traceback and without a Python
+#                caller
 
+import atexit
 import sys
 import threading
 import yac
@@ -53,5 +56,11 @@ if mode == "thread_exit":
     thread = threading.Thread(target=sys.exit, args=(0,))
     thread.start()
     thread.join()
+    sys.exit(0)
+if mode == "hook_no_tb":
+    # atexit calls the hook from C, as Python calls sys.excepthook.
+    atexit.register(
+        sys.excepthook, ValueError, ValueError("hook without traceback"),
+        None)
     sys.exit(0)
 yac.abort(RuntimeError("exception not raised"))
