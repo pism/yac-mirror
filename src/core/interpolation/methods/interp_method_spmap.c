@@ -816,27 +816,11 @@ static void spread_src_data(
 
     // unique initial target points
     // (multiple source points may share the same initial target point)
-    size_t * reorder_idx = xmalloc(num_src_points * sizeof(*reorder_idx));
-    for (size_t i = 0; i < num_src_points; ++i) reorder_idx[i] = i;
-    yac_quicksort_index_size_t_size_t(
-      tgt_result_points, num_src_points, reorder_idx);
-    size_t num_unique_tgt_points = num_src_points > 0;
-    for (size_t i = 1; i < num_src_points; ++i) {
-      if (tgt_result_points[i-1] != tgt_result_points[i]) {
-        num_unique_tgt_points++;
-      }
-    }
-    size_t * unique_tgt_points =
-      xmalloc(num_unique_tgt_points * sizeof(*unique_tgt_points));
+    size_t * unique_tgt_points;
     size_t * unique_idx = xmalloc(num_src_points * sizeof(*unique_idx));
-    for (size_t i = 0, j = 0; i < num_src_points; ++i) {
-      if ((i == 0) || (tgt_result_points[i-1] != tgt_result_points[i])) {
-        unique_tgt_points[j] = tgt_result_points[i];
-        j++;
-      }
-      unique_idx[reorder_idx[i]] = j - 1;
-    }
-    free(reorder_idx);
+    size_t const num_unique_tgt_points =
+      yac_get_unique_index_size_t(
+        tgt_result_points, num_src_points, &unique_tgt_points, unique_idx);
     free((void*)tgt_result_points);
 
     struct bounding_circle * search_bnd_circles =
