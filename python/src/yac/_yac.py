@@ -2290,10 +2290,15 @@ def _exception_origin(tb: TracebackType | None) -> tuple[str, int]:
     return origin.filename, origin.lineno or 0
 
 
-def _abort(typ, value, tb):
+def _abort(typ: type[BaseException], value: BaseException | None,
+           tb: TracebackType | None):
     """
-    Ends the run like abort for an exception given as in sys.excepthook,
-    whose value may be None.
+    Ends the run like abort, for an exception given as in sys.excepthook.
+
+    @param[in] typ    type of the exception
+    @param[in] value  the exception, or `None`; then only `typ` is reported
+    @param[in] tb     traceback of the exception, or `None`; then the
+                      exception is reported at the caller
     """
     message = _exception_message(typ, value)
     source, line = _exception_origin(tb)
@@ -2335,7 +2340,8 @@ _prev_excepthook = sys.excepthook
 _prev_threading_excepthook = threading.excepthook
 
 
-def _yac_excepthook(typ, value, tb):
+def _yac_excepthook(typ: type[BaseException], value: BaseException,
+                    tb: TracebackType | None):
     try:
         _prev_excepthook(typ, value, tb)
     finally:
@@ -2345,11 +2351,11 @@ def _yac_excepthook(typ, value, tb):
 sys.excepthook = _yac_excepthook
 
 
-def _yac_threading_excepthook(args):
+def _yac_threading_excepthook(args: threading.ExceptHookArgs):
     try:
         _prev_threading_excepthook(args)
     finally:
-        # sys.exit in a thread ends only that thread.
+        # sys.exit in a thread ends only that thread: no abort needed.
         if not issubclass(args.exc_type, SystemExit):
             _abort(args.exc_type, args.exc_value, args.exc_traceback)
 
