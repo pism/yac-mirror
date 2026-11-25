@@ -4205,6 +4205,35 @@ static void do_nnn_search_local(
   free(temp_result_points);
 }
 
+// sorts the results for the bounding circles received from each process and
+// removes duplicates; the unique results of all processes are stored
+// contiguously at the start of results
+// (recvcounts contains the number of bounding circles received from each
+// process, num_results_per_rank receives the number of unique results for
+// each process)
+static size_t unique_results_per_rank(
+  size_t * results, size_t const * num_results_per_bnd_circle,
+  size_t const * recvcounts, size_t * num_results_per_rank, int comm_size) {
+
+  size_t total_num_results = 0;
+  for (size_t i = 0, k = 0, offset = 0; i < (size_t)comm_size; ++i) {
+    size_t num_results = 0;
+    for (size_t j = 0; j < recvcounts[i]; ++j, ++k)
+      num_results += num_results_per_bnd_circle[k];
+    size_t unique_num_results = num_results;
+    yac_quicksort_index_size_t_size_t(
+      results + offset, unique_num_results, NULL);
+    yac_remove_duplicates_size_t(results + offset, &unique_num_results);
+    memmove(
+      results + total_num_results, results + offset,
+      unique_num_results * sizeof(*results));
+    total_num_results += unique_num_results;
+    offset += num_results;
+    num_results_per_rank[i] = unique_num_results;
+  }
+  return total_num_results;
+}
+
 void yac_dist_grid_pair_do_nnn_search(
   struct yac_dist_grid_pair * grid_pair, char const * grid_name,
   yac_coordinate_pointer search_coords, size_t count, size_t * local_ids,
@@ -4455,25 +4484,9 @@ void yac_dist_grid_pair_do_nnn_search(
   yac_delete_point_sphere_part_search(sphere_part);
 
   // compact results
-  size_t total_num_result_points = 0;
-  size_t offset = 0, k = 0;
-  for (int i = 0; i < comm_size; ++i) {
-    size_t curr_num_result_points = 0;
-    for (size_t j = 0; j < recvcounts[i]; ++j, ++k)
-      curr_num_result_points += num_results_points[k];
-    size_t new_num_result_points = curr_num_result_points;
-    yac_quicksort_index_size_t_size_t(
-      result_points + offset, new_num_result_points, NULL);
-    yac_remove_duplicates_size_t(
-      result_points + offset, &new_num_result_points);
-    memmove(
-      result_points + total_num_result_points,
-      result_points + offset, new_num_result_points *
-      sizeof(*result_points));
-    total_num_result_points += new_num_result_points;
-    offset += curr_num_result_points;
-    sendcounts[i] = new_num_result_points;
-  }
+  size_t total_num_result_points =
+    unique_results_per_rank(
+      result_points, num_results_points, recvcounts, sendcounts, comm_size);
   free(num_results_points);
 
   yac_generate_alltoallv_args(
@@ -4662,21 +4675,9 @@ static size_t * match_received_bnd_circles(
       yac_dist_grid_get_field_mask(dist_grid, field):NULL);
 
   // per process unique list of matching cells
-  size_t total_num_cells = 0;
-  for (size_t i = 0, k = 0, offset = 0; i < (size_t)comm_size; ++i) {
-    size_t curr_num_cells = 0;
-    for (size_t j = 0; j < recvcounts[i]; ++j, ++k)
-      curr_num_cells += num_cells_per_bnd_circle[k];
-    size_t new_num_cells = curr_num_cells;
-    yac_quicksort_index_size_t_size_t(cells + offset, new_num_cells, NULL);
-    yac_remove_duplicates_size_t(cells + offset, &new_num_cells);
-    memmove(
-      cells + total_num_cells, cells + offset,
-      new_num_cells * sizeof(*cells));
-    total_num_cells += new_num_cells;
-    offset += curr_num_cells;
-    num_cells_per_rank[i] = new_num_cells;
-  }
+  unique_results_per_rank(
+    cells, num_cells_per_bnd_circle, recvcounts, num_cells_per_rank,
+    comm_size);
   free(num_cells_per_bnd_circle);
 
   return cells;
@@ -4920,29 +4921,10 @@ void yac_dist_grid_pair_do_dnn_search(
   //---------------------------------------------------------------------------
 
   // compact results: per process return unique list of matching points
-  size_t total_num_result_points = 0;
-  size_t offset = 0, k = 0;
-  for (int i = 0; i < comm_size; ++i) {
-    size_t curr_num_result_points = 0;
-    // sum up the number of local points for all received bounding circles
-    // from process i
-    for (size_t j = 0; j < recvcounts[i]; ++j, ++k) {
-      curr_num_result_points += num_local_points_per_bnd_circle[k];
-    }
-    size_t new_num_result_points = curr_num_result_points;
-    // sort and remove duplicates among the local points for this process
-    yac_quicksort_index_size_t_size_t(
-      local_points + offset, new_num_result_points, NULL);
-    yac_remove_duplicates_size_t(
-      local_points + offset, &new_num_result_points);
-    // move the unique points to the compacted output array
-    memmove(
-      local_points + total_num_result_points,
-      local_points + offset, new_num_result_points * sizeof(*local_points));
-    total_num_result_points += new_num_result_points;
-    offset += curr_num_result_points;
-    sendcounts[i] = new_num_result_points;
-  }
+  size_t total_num_result_points =
+    unique_results_per_rank(
+      local_points, num_local_points_per_bnd_circle, recvcounts, sendcounts,
+      comm_size);
   free(num_local_points_per_bnd_circle);
 
   // generate alltoallv arguments for the next communication step
