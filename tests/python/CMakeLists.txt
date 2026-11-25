@@ -6,6 +6,7 @@ set(YAC_TEST_DEFAULT_LABELS "python")
 set(srcdir ${CMAKE_CURRENT_SOURCE_DIR})
 
 yac_add_test(NAME test_abort MPI_PROCS 1)
+yac_add_test(NAME test_abort_flush MPI_PROCS 1)
 yac_add_test(NAME test_core_grids)
 yac_add_test(NAME test_core)
 yac_add_test(NAME test_coroutines)

@@ -1,0 +1,26 @@
+#!@SHELL@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
+
+@TEST_MPI_FALSE@exit 77
+@ENABLE_PYTHON_BINDINGS_FALSE@exit 77
+@ENABLE_MCI_FALSE@exit 77
+
+PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
+export PYTHONPATH
+
+if output=$(@MPI_LAUNCH@ -n 1 @PYTHON@ \
+              '@srcdir@/test_abort_flush.py' 2>&1); then
+  echo "$output"
+  echo "test_abort_flush.py did not abort"
+  exit 1
+fi
+case $output in
+  *"printed before abort"*) ;;
+  *)
+    echo "$output"
+    echo "output lacks: printed before abort"
+    exit 1
+    ;;
+esac
