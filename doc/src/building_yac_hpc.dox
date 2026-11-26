@@ -106,9 +106,7 @@ cannot be added -- so the bindings cannot be compiled against it. A
 `uv`-managed interpreter brings its own headers:
 
 ```sh
-curl -LsSf https://astral.sh/uv/install.sh | sh
-export PATH="${HOME}/.local/bin:${PATH}"
-uv venv --seed --python 3.11 <path_to_venv>
+/sw/dolpung/bin/uv venv --seed --python 3.11 <path_to_venv>
 source <path_to_venv>/bin/activate
 pip install --no-cache-dir setuptools wheel cython numpy
 CFLAGS=-noswitcherror pip install --no-cache-dir --no-binary=mpi4py mpi4py
@@ -121,18 +119,10 @@ headers would do. It is used here because the system interpreter is Python
 3.9, while YAC requires 3.11 or newer and other components used alongside it
 need a recent interpreter as well.
 
-<!--
-The standalone installer places `uv` in `~/.local/bin` and needs no Python.
-`pip install uv` is not an option here: the system `python3` has no `pip`
-module, and it is the very interpreter being replaced.
--->
-
-\warning Run the installer from inside the allocation, not on a login node.
-Levante's `/sw/bin/uv` is an x86_64 build that does not execute on the
-aarch64 nodes, and because `${HOME}` is shared a `uv` installed from a login
-node is of the wrong architecture too. `uv` also picks the interpreter it
-downloads for the machine it runs on, so both have to come from the node.
-Prepending `~/.local/bin` as above keeps that `uv` ahead of `/sw/bin`.
+\warning Use `/sw/dolpung/bin/uv`, not Levante's `/sw/bin/uv`: the latter is
+an x86_64 build that does not execute on the aarch64 nodes. Create the
+environment from inside the allocation, not on a login node: `uv` downloads
+the interpreter for the machine it runs on.
 
 <!--
 `--seed` is required, not convenient: the bindings are installed with
