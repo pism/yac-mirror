@@ -17,7 +17,7 @@ Copy-paste sections below if needed.
 \subsection develop_pak PAK Version Develop
 -->
 
-\section develop Development
+\section version_3_22_0 Version 3.22.0 (Nov 2026)
 
 - Fixes output lost on an abort from Python: the abort handler of the Python
   bindings flushes `sys.stdout` and `sys.stderr` before it ends the run, so
@@ -139,7 +139,7 @@ Copy-paste sections below if needed.
       \ref yac.Action.for_restart \n
       \ref yac.Action.out_of_bound
 
-\subsection develop_core Core Version Develop
+\subsection core_version_1_4_0 Core Core-Version 1.4.0
 
 - Various fixes:
   - Fixes truncation issues in sort comparators when compiled with `YAC_INT=long`
@@ -405,7 +405,7 @@ Copy-paste sections below if needed.
   (`YAC_INSTR_DIST_GRID_GLOBAL_TO_LOCAL`).
   ([merge request 670](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/670))
 
-\subsection yac_pak_version_0_2_0 YAC PAK Version 0.2.0 (experimental)
+\subsection yac_pak_version_0_3_0 YAC PAK Version 0.3.0 (experimental)
 
 - Adds nested region tracing to YAC PAK. YAC core instrumentation regions
   (see \ref yac_instrument_set_callbacks) are turned into nested `REGION`
