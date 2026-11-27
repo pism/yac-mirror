@@ -18,7 +18,7 @@ set(YAC_CORE_VERSION_PATCH 0)
 set(YAC_CORE_VERSION_TWEAK 0)
 
 # Remove the suffix for released versions
-set(YAC_VERSION_SUFFIX "-dev")
+set(YAC_VERSION_SUFFIX "")
 
 # Set the version tweak suffix for the project
 include(cmake/Scripts/Versioning.cmake)
