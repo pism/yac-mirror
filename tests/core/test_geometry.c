@@ -89,6 +89,49 @@ int main (void) {
     if (!yac_extents_overlap(&a, &b))
       PUT_ERR("error in yac_extents_overlap\n");
   }
+
+  { // compute_sin_cos for angles outside of [-PI;PI]
+
+    double const angles[] =
+      {1.0, -2.5, 0.25 * M_PI, 0.75 * M_PI, -0.6 * M_PI};
+    double const offsets[] =
+      {2.0 * M_PI, -2.0 * M_PI, 4.0 * M_PI, -6.0 * M_PI, 20.0 * M_PI};
+    enum {
+      NUM_ANGLES = sizeof(angles) / sizeof(angles[0]),
+      NUM_OFFSETS = sizeof(offsets) / sizeof(offsets[0])};
+
+    for (size_t i = 0; i < NUM_ANGLES; ++i) {
+      for (size_t j = 0; j < NUM_OFFSETS; ++j) {
+        double sin_value, cos_value;
+        compute_sin_cos(angles[i] + offsets[j], &sin_value, &cos_value);
+        if ((fabs(sin_value - sin(angles[i])) > 1e-12) ||
+            (fabs(cos_value - cos(angles[i])) > 1e-12)) {
+          PUT_ERR("error in compute_sin_cos\n");
+        }
+      }
+    }
+
+    // multiples of PI/2 outside of [-PI;PI] give exact values
+    struct {
+      double angle, sin_value, cos_value;
+    } const ref_values[] =
+      {{ 2.0 * M_PI,  0.0,  1.0},
+       {-2.0 * M_PI,  0.0,  1.0},
+       { 3.0 * M_PI,  0.0, -1.0},
+       { 3.0 * M_PI_2, -1.0,  0.0},
+       {-3.0 * M_PI_2,  1.0,  0.0}};
+    enum {NUM_REF_VALUES = sizeof(ref_values) / sizeof(ref_values[0])};
+
+    for (size_t i = 0; i < NUM_REF_VALUES; ++i) {
+      double sin_value, cos_value;
+      compute_sin_cos(ref_values[i].angle, &sin_value, &cos_value);
+      if ((sin_value != ref_values[i].sin_value) ||
+          (cos_value != ref_values[i].cos_value)) {
+        PUT_ERR("error in compute_sin_cos (multiple of PI/2)\n");
+      }
+    }
+  }
+
   return TEST_EXIT_CODE;
 }
 

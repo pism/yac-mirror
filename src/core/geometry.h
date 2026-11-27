@@ -234,12 +234,16 @@ static inline double clamp_abs_one(double val) {
  * compute the sine and cosine of a provided angle in RAD
  * (avoids values close to zero and ensures that the result is in
  *  the range [-1,1])
- * @param[in]  angle angle in the range of [-PI;PI]
+ * @param[in]  angle angle (finite; reduced to the range [-PI;PI])
  * @param[out] sin_value
  * @param[out] cos_value
  */
 static inline void compute_sin_cos(
   double angle, double * sin_value, double * cos_value) {
+
+  if (fabs(angle) > M_PI) {
+    angle = remainder(angle, 2.0 * M_PI);
+  }
 
   double abs_angle = fabs(angle);
   if (abs_angle < yac_angle_low_tol) {
@@ -268,9 +272,6 @@ static inline void compute_sin_cos(
  * @param[out] p_out xyz coordinates
  */
 static inline void LLtoXYZ(double lon, double lat, double p_out[]) {
-
-  while (lon < -M_PI) lon += 2.0 * M_PI;
-  while (lon >= M_PI) lon -= 2.0 * M_PI;
 
   double sin_lon, cos_lon, sin_lat, cos_lat;
   compute_sin_cos(lon, &sin_lon, &cos_lon);
