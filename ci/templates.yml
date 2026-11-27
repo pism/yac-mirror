@@ -201,6 +201,10 @@ include:
     GCC_ROOT: /sw/spack-levante/gcc-13.4.0-c4mgfk
     MPI_ROOT: /sw/spack-levante/openmpi-5.0.10-pjjvwl
     NETCDF_ROOT: /sw/spack-levante/netcdf-c-4.10.0-wplcog
+    # Deactivate process binding for OneAPI to reduce overhead
+    OMPI_MCA_hwloc_base_binding_policy: none
+    PRTE_MCA_hwloc_default_binding_policy: none
+    HWLOC_THISSYSTEM: "1"
   before_script:
     - !reference [.init_build_levante, before_script]
     - save_CC=${CC}; save_CXX=${CXX}; save_FC=${FC}
@@ -211,6 +215,9 @@ include:
     - export MKL_CLIBS=$(pkg-config --libs mkl-static-lp64-seq)
     - export PATH="${MPI_ROOT}/bin:${PATH}"
     - export LD_LIBRARY_PATH="${GCC_ROOT}/lib64${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+    - topo_file=$(mktemp --suffix=.xml)
+    - hwloc-ls --of xml > "${topo_file}"
+    - export HWLOC_XMLFILE="${topo_file}"
 
 # Specialization of .init_build for jobs that run on macOS.
 #
