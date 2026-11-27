@@ -266,13 +266,14 @@ void yac_point_selection_apply(
         point_select->data.bnd_circle.center_lon,
         point_select->data.bnd_circle.center_lat,
         bnd_circle.base_vector);
-      double sin_inc_angle, cos_inc_angle;
-      compute_sin_cos(
-        point_select->data.bnd_circle.inc_angle,
-        &sin_inc_angle, &cos_inc_angle);
+      // widening after the conversion
+      // (sin_cos_angle_from_rad rounds angles within yac_angle_low_tol of
+      // 0, PI/2, and PI to these values; widening before the conversion
+      // could round the widened angle back onto them)
       bnd_circle.inc_angle =
         sum_angles_no_check(
-          sin_cos_angle_new(sin_inc_angle, cos_inc_angle), SIN_COS_LOW_TOL);
+          sin_cos_angle_from_rad(point_select->data.bnd_circle.inc_angle),
+          SIN_COS_LOW_TOL);
       // a negative sine indicates that the widened angle exceeds PI
       if (bnd_circle.inc_angle.sin < 0.0) {
         bnd_circle.inc_angle = SIN_COS_M_PI;

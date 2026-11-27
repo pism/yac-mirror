@@ -503,6 +503,19 @@ static inline struct sin_cos_angle sin_cos_angle_new(double sin, double cos) {
   return angle;
 }
 
+/**
+ * Returns the sine and cosine of an angle
+ * (computed by `compute_sin_cos`)
+ * @param[in] angle angle in rad (finite)
+ */
+static inline struct sin_cos_angle sin_cos_angle_from_rad(double angle) {
+
+  double sin_value, cos_value;
+  compute_sin_cos(angle, &sin_value, &cos_value);
+
+  return sin_cos_angle_new(sin_value, cos_value);
+}
+
 static inline struct sin_cos_angle get_vector_angle_2(
   double const a[3], double const b[3]) {
 

@@ -809,12 +809,8 @@ static void spread_src_data(
   // search for additional target points if spread distance is bigger than 0.0
   if (basic_config->spread_distance > 0.0) {
 
-    double sin_spread_distance, cos_spread_distance;
-    compute_sin_cos(
-      basic_config->spread_distance,
-      &sin_spread_distance, &cos_spread_distance);
     struct sin_cos_angle spread_distance =
-      sin_cos_angle_new(sin_spread_distance, cos_spread_distance);
+      sin_cos_angle_from_rad(basic_config->spread_distance);
     yac_const_coordinate_pointer tgt_field_coords =
       yac_interp_grid_get_tgt_field_coords(interp_grid);
 
