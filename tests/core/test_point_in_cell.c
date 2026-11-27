@@ -365,7 +365,7 @@ int main (void) {
       struct bounding_circle bnd_circle;
       LLtoXYZ_deg(0.0, 0.5, bnd_circle.base_vector);
       bnd_circle.inc_angle =
-         sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
+         sin_cos_angle_from_rad(1.0 * YAC_RAD);
       bnd_circle.sq_crd = DBL_MAX;
 
       for (int direction = -1; direction <= 1; direction += 2) {
@@ -419,7 +419,7 @@ int main (void) {
       struct bounding_circle bnd_circle;
       LLtoXYZ_deg(0.0, 0.0, bnd_circle.base_vector);
       bnd_circle.inc_angle =
-         sin_cos_angle_new(sin(0.5 * YAC_RAD), cos(0.5 * YAC_RAD));
+         sin_cos_angle_from_rad(0.5 * YAC_RAD);
       bnd_circle.sq_crd = DBL_MAX;
 
       for (int direction = -1; direction <= 1; direction += 2) {

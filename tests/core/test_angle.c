@@ -21,7 +21,6 @@
 static void utest_generate_rand_angle(
   double * angle, struct sin_cos_angle * sin_cos_angle);
 
-static struct sin_cos_angle utest_compute_sin_cos_angle(double angle);
 static int utest_compare_double(double a, double b);
 static int utest_compare_size_t(size_t a, size_t b);
 static void utest_check_angle_sum_sub(
@@ -89,7 +88,7 @@ int main (void) {
 
   { // test routine compute_angle
     for (size_t i = 0; i < sizeof(angles) / sizeof(angles[0]); ++i)
-      if (fabs(compute_angle(utest_compute_sin_cos_angle(angles[i])) - angles[i]) >
+      if (fabs(compute_angle(sin_cos_angle_from_rad(angles[i])) - angles[i]) >
           yac_angle_tol)
         PUT_ERR("error in compute_angle");
 
@@ -105,7 +104,7 @@ int main (void) {
     for (size_t i = 0; i < sizeof(angles)/sizeof(angles[0]); ++i) {
       for (size_t j = 0; j < sizeof(angles)/sizeof(angles[0]); ++j) {
         struct sin_cos_angle temp_sin_cos_angles[2] =
-          {utest_compute_sin_cos_angle(angles[i]), utest_compute_sin_cos_angle(angles[j])};
+          {sin_cos_angle_from_rad(angles[i]), sin_cos_angle_from_rad(angles[j])};
         utest_check_compare_angles(
           angles[i], angles[j], temp_sin_cos_angles[0], temp_sin_cos_angles[1]);
       }
@@ -138,7 +137,7 @@ int main (void) {
     for (size_t i = 0; i < sizeof(angles)/sizeof(angles[0]); ++i) {
       for (size_t j = 0; j < sizeof(angles)/sizeof(angles[0]); ++j) {
         struct sin_cos_angle temp_sin_cos_angles[2] =
-        {utest_compute_sin_cos_angle(angles[i]), utest_compute_sin_cos_angle(angles[j])};
+        {sin_cos_angle_from_rad(angles[i]), sin_cos_angle_from_rad(angles[j])};
         utest_check_angle_sum_sub(temp_sin_cos_angles[0], temp_sin_cos_angles[1],
                             angles[i] + angles[j], angles[i] - angles[j]);
       }
@@ -160,7 +159,7 @@ int main (void) {
   { // test routine half_angle
     for (size_t i = 0; i < sizeof(angles)/sizeof(angles[0]); ++i)
       if (fabs(angles[i] * 0.5 -
-               compute_angle(half_angle(utest_compute_sin_cos_angle(angles[i])))) >
+               compute_angle(half_angle(sin_cos_angle_from_rad(angles[i])))) >
           yac_angle_tol)
         PUT_ERR("error in half_angle");
 
@@ -175,7 +174,7 @@ int main (void) {
   { // test routine quarter_angle
     for (size_t i = 0; i < sizeof(angles)/sizeof(angles[0]); ++i)
       if (fabs(angles[i] * 0.25 -
-               compute_angle(quarter_angle(utest_compute_sin_cos_angle(angles[i])))) >
+               compute_angle(quarter_angle(sin_cos_angle_from_rad(angles[i])))) >
           yac_angle_tol)
         PUT_ERR("error in quarter_angle");
 
@@ -197,14 +196,7 @@ static void utest_generate_rand_angle(
   double * angle, struct sin_cos_angle * sin_cos_angle) {
 
   *angle = (2.0 * M_PI) * ((double)rand() / (double)RAND_MAX);
-  *sin_cos_angle = utest_compute_sin_cos_angle(*angle);
-}
-
-static struct sin_cos_angle utest_compute_sin_cos_angle(double angle) {
-
-  double sin_angle = sin(angle);
-  double cos_angle = cos(angle);
-  return sin_cos_angle_new(sin_angle, cos_angle);
+  *sin_cos_angle = sin_cos_angle_from_rad(*angle);
 }
 
 static int utest_compare_double(double a, double b) {

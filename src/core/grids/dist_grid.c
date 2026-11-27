@@ -4295,7 +4295,7 @@ void yac_dist_grid_pair_do_nnn_search(
     "invalid max_search_distance (%lf)",  max_search_distance)
 
   struct sin_cos_angle max_search_distance_angle =
-    sin_cos_angle_new(sin(max_search_distance), cos(max_search_distance));
+    sin_cos_angle_from_rad(max_search_distance);
   double max_search_sq_crd = compute_sq_crd(max_search_distance_angle);
   struct sin_cos_angle max_search_distance_bound =
     yac_point_sphere_part_NNN_bound(max_search_sq_crd);

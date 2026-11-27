@@ -92,7 +92,7 @@ static void set_dnn_bounding_circles(
       // use a fixed search distance for all target points
       double search_distance = method_dnn->search_distance.fixed;
       struct sin_cos_angle search_distance_angle =
-        sin_cos_angle_new(sin(search_distance), cos(search_distance));
+        sin_cos_angle_from_rad(search_distance);
       for (size_t i = 0; i < count; ++i) {
         memcpy(bnd_circles[i].base_vector, tgt_coords[i], 3 * sizeof(double));
         bnd_circles[i].inc_angle = search_distance_angle;
@@ -139,7 +139,7 @@ static void set_dnn_bounding_circles(
 
         memcpy(bnd_circles[i].base_vector, tgt_coords[i], 3 * sizeof(double));
         bnd_circles[i].inc_angle =
-          sin_cos_angle_new(sin(search_distance), cos(search_distance));
+          sin_cos_angle_from_rad(search_distance);
         bnd_circles[i].sq_crd = DBL_MAX;
       }
 

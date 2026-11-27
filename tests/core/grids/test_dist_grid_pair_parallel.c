@@ -409,7 +409,7 @@ static void utest_icon_grids(int argc, char ** argv) {
             bnd_circles[j].base_vector[k] = search_coordinates[i^1][j][k];
           }
           bnd_circles[j].inc_angle =
-            sin_cos_angle_new(sin(search_radius), cos(search_radius));
+            sin_cos_angle_from_rad(search_radius);
           bnd_circles[j].sq_crd = DBL_MAX;
         }
 
@@ -831,9 +831,7 @@ static void utest_dnn_search(MPI_Comm comm) {
       bnd_circle_conifgs[i].center.lon,
       bnd_circle_conifgs[i].center.lat, bnd_circles[i].base_vector);
     bnd_circles[i].inc_angle =
-      sin_cos_angle_new(
-        sin(bnd_circle_conifgs[i].inc_angle_rad),
-        cos(bnd_circle_conifgs[i].inc_angle_rad));
+      sin_cos_angle_from_rad(bnd_circle_conifgs[i].inc_angle_rad);
     bnd_circles[i].sq_crd = DBL_MAX;
   }
 
@@ -1719,7 +1717,7 @@ static void utest_large_exchange(MPI_Comm comm) {
   double const inc_angle = M_PI - 1e-3;
   struct bounding_circle bnd_circle = {
     .base_vector = {1.0, 0.0, 0.0},
-    .inc_angle = sin_cos_angle_new(sin(inc_angle), cos(inc_angle)),
+    .inc_angle = sin_cos_angle_from_rad(inc_angle),
     .sq_crd = DBL_MAX};
   size_t count = (comm_rank == 0)?1:0;
 

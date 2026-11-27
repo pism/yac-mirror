@@ -160,7 +160,7 @@ static void utest_point_sphere_test_NNN_ubound(
       distances[i * num_points + n - 1].distance;
 
     if (compare_angles(
-          sin_cos_angle_new(sin(ref_ubound), cos(ref_ubound)),
+          sin_cos_angle_from_rad(ref_ubound),
           angles[i]) > 0)
       PUT_ERR("wrong result");
   }
@@ -187,7 +187,7 @@ static void utest_point_sphere_test_NNN_bnd_circle(
         i * num_points + ((i < num_points / 2)?cut_off:(n-1))].distance +
         yac_angle_tol;
     bnd_circles[i].inc_angle =
-      sin_cos_angle_new(sin(distance), cos(distance));
+      sin_cos_angle_from_rad(distance);
   }
 
   size_t * local_point_ids = NULL;
@@ -238,7 +238,7 @@ static void utest_gen_random_bnd_circle(struct bounding_circle * circle) {
 
   utest_gen_random_point(circle->base_vector);
   double angle = M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
-  circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
+  circle->inc_angle = sin_cos_angle_from_rad(angle);
   circle->sq_crd = DBL_MAX;
 }
 
@@ -376,7 +376,7 @@ static void utest_zero_point_test() {
   for (size_t i = 0; i < NUM_POINTS; ++i) {
     LLtoXYZ_deg(
       x_coordinates[i], y_coordinates[i], bnd_circles[i].base_vector);
-    bnd_circles[i].inc_angle = sin_cos_angle_new(sin(0.1), cos(0.1));
+    bnd_circles[i].inc_angle = sin_cos_angle_from_rad(0.1);
   }
 
   size_t * local_point_ids = NULL;
@@ -677,11 +677,11 @@ static void utest_bnd_circle_search() {
     double inc_angle = 6.0 * YAC_RAD; // ~6 degrees
     LLtoXYZ_deg(15.0, 0.0, bnd_circles[0].base_vector);
     bnd_circles[0].inc_angle =
-      sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+      sin_cos_angle_from_rad(inc_angle);
     bnd_circles[0].sq_crd = DBL_MAX;
     LLtoXYZ_deg(35.0, 0.0, bnd_circles[1].base_vector);
     bnd_circles[1].inc_angle =
-      sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+      sin_cos_angle_from_rad(inc_angle);
     bnd_circles[1].sq_crd = DBL_MAX;
 
     size_t * local_point_ids = NULL;
@@ -744,7 +744,7 @@ static void utest_bnd_circle_search() {
     struct bounding_circle bnd_circle;
     LLtoXYZ_deg(0.0, 0.0, bnd_circle.base_vector);
     double inc_angle = 10.0 * YAC_RAD;
-    bnd_circle.inc_angle = sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+    bnd_circle.inc_angle = sin_cos_angle_from_rad(inc_angle);
     bnd_circle.sq_crd = DBL_MAX;
 
     size_t * local_point_ids = NULL;
@@ -797,7 +797,7 @@ static void utest_bnd_circle_search() {
     struct bounding_circle bnd_circle;
     memcpy(bnd_circle.base_vector, xyz_coordinate[0], sizeof(xyz_coordinate[0]));
     double inc_angle = 1.0 * YAC_RAD;
-    bnd_circle.inc_angle = sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+    bnd_circle.inc_angle = sin_cos_angle_from_rad(inc_angle);
     bnd_circle.sq_crd = DBL_MAX;
 
     size_t * local_point_ids = NULL;
@@ -837,7 +837,7 @@ static void utest_bnd_circle_search() {
     struct bounding_circle bnd_circle;
     LLtoXYZ_deg(0.0, 90.0, bnd_circle.base_vector);
     double inc_angle = 0.5 * YAC_RAD; // Very small, won't contain any point
-    bnd_circle.inc_angle = sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+    bnd_circle.inc_angle = sin_cos_angle_from_rad(inc_angle);
     bnd_circle.sq_crd = DBL_MAX;
 
     size_t * local_point_ids = NULL;
@@ -875,7 +875,7 @@ static void utest_bnd_circle_search() {
     struct bounding_circle bnd_circle;
     LLtoXYZ_deg(2.0, 0.0, bnd_circle.base_vector);
     double inc_angle = 10.0 * YAC_RAD; // Large enough to contain all
-    bnd_circle.inc_angle = sin_cos_angle_new(sin(inc_angle), cos(inc_angle));
+    bnd_circle.inc_angle = sin_cos_angle_from_rad(inc_angle);
     bnd_circle.sq_crd = DBL_MAX;
 
     size_t * local_point_ids = NULL;

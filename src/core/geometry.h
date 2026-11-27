@@ -823,10 +823,7 @@ static inline void rotate_vector2(
 static inline void rotate_vector(
   double axis[], double angle, double v_in[], double v_out[]) {
 
-  double sin_angle = sin(angle);
-  double cos_angle = cos(angle);
-  rotate_vector2(
-    axis, sin_cos_angle_new(sin_angle, cos_angle), v_in, v_out);
+  rotate_vector2(axis, sin_cos_angle_from_rad(angle), v_in, v_out);
 }
 
 /**

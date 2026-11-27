@@ -366,7 +366,7 @@ int main(int argc, char** argv) {
               bnd_circle_configs[i].center.lat, bnd_circles[i].base_vector);
             double inc_angle_rad = bnd_circle_configs[i].inc_angle * YAC_RAD;
             bnd_circles[i].inc_angle =
-              sin_cos_angle_new(sin(inc_angle_rad), cos(inc_angle_rad));
+              sin_cos_angle_from_rad(inc_angle_rad);
             bnd_circles[i].sq_crd = DBL_MAX;
           }
 

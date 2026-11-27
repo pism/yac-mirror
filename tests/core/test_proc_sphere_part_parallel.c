@@ -109,8 +109,7 @@ int main(void) {
     double x_search = 45.0, y_search = 80.0;
     struct bounding_circle bnd_circle;
     LLtoXYZ_deg(x_search, y_search, bnd_circle.base_vector);
-    bnd_circle.inc_angle.sin = sin(3.13);
-    bnd_circle.inc_angle.cos = cos(3.13);
+    bnd_circle.inc_angle = sin_cos_angle_from_rad(3.13);
 
     int search_ranks[5], rank_count;
     yac_proc_sphere_part_do_bnd_circle_search(

@@ -52,7 +52,7 @@ static void utest_gen_random_bnd_circle(struct bounding_circle * circle) {
 
   utest_gen_random_point(circle->base_vector);
   double angle = M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
-  circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
+  circle->inc_angle = sin_cos_angle_from_rad(angle);
   circle->sq_crd = DBL_MAX;
 }
 
@@ -60,7 +60,7 @@ static void utest_gen_random_bnd_circle_big(struct bounding_circle * circle) {
 
   utest_gen_random_point(circle->base_vector);
   double angle = 3.0 * M_PI_2 * (((double)rand()) / ((double)RAND_MAX));
-  circle->inc_angle = sin_cos_angle_new(sin(angle), cos(angle));
+  circle->inc_angle = sin_cos_angle_from_rad(angle);
   circle->sq_crd = DBL_MAX;
 }
 
