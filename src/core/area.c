@@ -186,8 +186,10 @@ static double lat_edge_correction_(
   //   = 2 * h * sum_{k>=1} (-1)^(k+1) * (1 - h^2k) * t^(2k+1) / (2k+1)
   //   (Taylor series of atan, the k = 0 terms cancel)
 
-  // t = sin(dlon) / (1 + cos(dlon))
-  //   = (a_x*b_y - a_y*b_x) / (|a_xy| * |b_xy| + a_x*b_x + a_y*b_y)
+  // t = tan(dlon / 2) = sin(dlon) / (1 + cos(dlon)), with
+  //   |a_xy| * |b_xy| * sin(dlon) = a_x*b_y - a_y*b_x (t_sin + t_sin_e)
+  //   |a_xy| * |b_xy| * cos(dlon) = a_x*b_x + a_y*b_y
+  //   a_xy, b_xy: projections of a and b onto the equatorial plane
   double t_sin, t_sin_e;
   det2_error(a[0], a[1], b[0], b[1], &t_sin, &t_sin_e);
   double const t =
