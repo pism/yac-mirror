@@ -25,6 +25,7 @@ Copy-paste sections below if needed.
   declares `ftnint` as `long int` but `integer` as `int`, so `s_cat` read the
   `integer` lengths passed by `dtrtri`, `dormqr` and `dormlq` with the wrong
   width. `ftnint` is now `integer`.
+  ([merge request 749](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/749))
 
 \section version_3_22_0 Version 3.22.0 (Nov 2026)
 
