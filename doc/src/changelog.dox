@@ -31,6 +31,9 @@ Copy-paste sections below if needed.
   Intel compilers (icc and icx) at their default `-fp-model fast`. The affected
   code is now compiled with precise floating-point semantics.
   ([merge request 750](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/750))
+- Improves the accuracy of `yac_grid_cell_area` for cells with short latitude
+  circle edges. The relative error for a 0.01 degree lon-lat cell drops from
+  6e-9 to 3e-12.
 
 \section version_3_22_0 Version 3.22.0 (Nov 2026)
 

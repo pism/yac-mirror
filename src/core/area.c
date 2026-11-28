@@ -169,17 +169,46 @@ static double lat_edge_correction_(
   double norm_ab[3];
   if (compute_norm_vector(a, b, norm_ab)) return 0.0;
 
-  // compute the area of a triangle consisting of the lat edge and
-  // the reference pole
-  double lat_area = fabs((1.0 - h) * get_angle(XYZtoLon(a), XYZtoLon(b)));
-
-  // compute the same area, but use a gc edge instead of a lat edge
   double pole[3] = {0, 0, copysign(1.0, a[2])};
-  double gc_area = fabs(tri_area(a, b, pole));
 
-  // the difference between the two triangle areas is the area enclosed
-  // between the points a and b using a lat and a gc edge
-  double correction = MAX(lat_area - gc_area, 0.0);
+  // t = tan(dlon / 2) from the horizontal components of a and b
+  double t_sin, t_sin_e;
+  det2_error(a[0], a[1], b[0], b[1], &t_sin, &t_sin_e);
+  double const t =
+    fabs(t_sin + t_sin_e) /
+    (sqrt(a[0]*a[0] + a[1]*a[1]) * sqrt(b[0]*b[0] + b[1]*b[1]) +
+     a[0]*b[0] + a[1]*b[1]);
+
+  double correction;
+  if (t >= 0.1) {
+
+    // compute the area of a triangle consisting of the lat edge and
+    // the reference pole
+    double lat_area = fabs((1.0 - h) * get_angle(XYZtoLon(a), XYZtoLon(b)));
+
+    // compute the same area, but use a gc edge instead of a lat edge
+    double gc_area = fabs(tri_area(a, b, pole));
+
+    // the difference between the two triangle areas is the area enclosed
+    // between the points a and b using a lat and a gc edge
+    correction = MAX(lat_area - gc_area, 0.0);
+
+  } else {
+
+    // for short edges both areas are much larger than their difference,
+    // so compute the difference directly as the series of
+    // 2 * (atan(h * t) - h * atan(t))
+    double const t2 = t * t, h2 = h * h, one_m_h2 = (1.0 - h) * (1.0 + h);
+    double sum_h2k = 1.0, h2k = 1.0, t_pow = t * t2, sum = 0.0;
+    for (int k = 1; k <= 8; ++k) {
+      // (-1)^(k+1) * (1 - h^2k) * t^(2k+1) / (2k+1)
+      sum += ((k & 1) ? 1.0 : -1.0) * one_m_h2 * sum_h2k * t_pow / (2 * k + 1);
+      h2k *= h2;
+      sum_h2k += h2k;
+      t_pow *= t2;
+    }
+    correction = 2.0 * h * sum;
+  }
 
   //-------------------------------------------------------------------
   // now we have to decide whether this correction needs to be added or

@@ -500,6 +500,34 @@ int main (void) {
       yac_free_grid_cell(&overlap_cells[i]);
   }
 
+  { // relative accuracy of small lon-lat cells, from pole to pole and
+    // across the date line
+
+    double max_rel_err = 0.0;
+    for (int y = 0; y < 26; ++y) {
+      for (int x = 0; x <= 28; ++x) {
+        double const lon0 = (x < 28) ? -180.0 + 13.0 * x + 0.1234 : 179.995;
+        double const lat0 = -89.75 + y * (179.49 / 25.0);
+        double const lon[2] = {lon0, lon0 + 0.01};
+        double const lat[2] = {lat0, lat0 + 0.01};
+        struct yac_grid_cell cell =
+          utest_generate_cell_deg(
+            (double[]){lon[0], lon[1], lon[1], lon[0]},
+            (double[]){lat[0], lat[0], lat[1], lat[1]}, lat_edges, 4);
+        double const ref_area =
+          (lon[1] - lon[0]) * YAC_RAD * 2.0 *
+          cos(0.5 * (lat[0] + lat[1]) * YAC_RAD) *
+          sin(0.5 * (lat[1] - lat[0]) * YAC_RAD);
+        double const rel_err = fabs(yac_grid_cell_area(cell) / ref_area - 1.0);
+        max_rel_err = MAX(max_rel_err, rel_err);
+        yac_free_grid_cell(&cell);
+      }
+    }
+    if (max_rel_err > 1e-10) {
+      PUT_ERR("yac_grid_cell_area is too inaccurate for small cells");
+    }
+  }
+
   {
     double ref_area = 0.0;
     double ref_barycenter[3] = {0.0, 0.0, 0.0};
