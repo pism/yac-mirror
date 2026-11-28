@@ -308,6 +308,16 @@ static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
    *lat = M_PI_2 - acos(p_in[2]);
 }
 
+// strict floating-point semantics for the error-free transformations
+// (default fp-model fast of the Intel compilers)
+//   precise: no reassociation (sum_eft, accu_eft)
+//   except:  no folding of fma(a, b, -a * b) (product_eft)
+#if defined __INTEL_COMPILER || defined __INTEL_LLVM_COMPILER
+#define YAC_EFT_STRICT_FP
+#pragma float_control(precise, on, push)
+#pragma float_control(except, on, push)
+#endif
+
 /**
  * computes the product of two floating-point numbers with error tracking
  * using error-free transformation (EFT)
@@ -463,6 +473,12 @@ static inline double dotproduct_eft(double const a[], double const b[]) {
   sum_eft(accu, -err, &result, &result_err);
   return result + result_err;
 }
+
+#ifdef YAC_EFT_STRICT_FP
+#pragma float_control(pop)
+#pragma float_control(pop)
+#undef YAC_EFT_STRICT_FP
+#endif
 
 /**
  * computes the great circle distance in rad for two points given in
