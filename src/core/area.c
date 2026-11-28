@@ -171,7 +171,23 @@ static double lat_edge_correction_(
 
   double pole[3] = {0, 0, copysign(1.0, a[2])};
 
-  // t = tan(dlon / 2) from the horizontal components of a and b
+  // correction: area between the lat edge and the gc edge through a and b
+  //   h    = |sin(lat)| of a and b
+  //   dlon = longitude difference between a and b
+  //   t    = tan(dlon / 2)
+  //
+  // area between the equator and the lat edge:
+  //   h * dlon = 2 * h * atan(t)
+  // area between the equator and the gc edge:
+  //   2 * atan(h * t)
+  //   (Bessel 1825, sec. 11; Karney 2013, J. Geodesy 87, eq. 64)
+  // correction:
+  //   2 * (atan(h * t) - h * atan(t))
+  //   = 2 * h * sum_{k>=1} (-1)^(k+1) * (1 - h^2k) * t^(2k+1) / (2k+1)
+  //   (Taylor series of atan, the k = 0 terms cancel)
+
+  // t = sin(dlon) / (1 + cos(dlon))
+  //   = (a_x*b_y - a_y*b_x) / (|a_xy| * |b_xy| + a_x*b_x + a_y*b_y)
   double t_sin, t_sin_e;
   det2_error(a[0], a[1], b[0], b[1], &t_sin, &t_sin_e);
   double const t =
@@ -195,9 +211,11 @@ static double lat_edge_correction_(
 
   } else {
 
-    // for short edges both areas are much larger than their difference,
-    // so compute the difference directly as the series of
-    // 2 * (atan(h * t) - h * atan(t))
+    // series of 2 * (atan(h * t) - h * atan(t)), without the cancellation of
+    // lat_area - gc_area for short edges
+    //   1 - h^2k = (1 - h^2) * sum_h2k, sum_h2k = 1 + h^2 + ... + h^(2k-2)
+    //   terms alternate and decrease, so the error of 8 terms is below
+    //   the first omitted one: < 2e-16 of the correction for t < 0.1
     double const t2 = t * t, h2 = h * h, one_m_h2 = (1.0 - h) * (1.0 + h);
     double sum_h2k = 1.0, h2k = 1.0, t_pow = t * t2, sum = 0.0;
     for (int k = 1; k <= 8; ++k) {
