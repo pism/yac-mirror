@@ -48,7 +48,8 @@ typedef short ftnint;
 #else
 typedef long int flag;
 typedef long int ftnlen;
-typedef long int ftnint;
+// callers such as dtrtri pass integer arrays where libf2c expects ftnint
+typedef integer ftnint;
 #endif
 
 /*external read, write*/

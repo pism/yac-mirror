@@ -17,6 +17,15 @@ Copy-paste sections below if needed.
 \subsection develop_pak PAK Version Develop
 -->
 
+\section develop Development
+
+\subsection develop_core Core Version Develop
+
+- Fixes a crash in `LAPACKE_dgetri_work` with the bundled CLAPACK: `f2c.h`
+  declares `ftnint` as `long int` but `integer` as `int`, so `s_cat` read the
+  `integer` lengths passed by `dtrtri`, `dormqr` and `dormlq` with the wrong
+  width. `ftnint` is now `integer`.
+
 \section version_3_22_0 Version 3.22.0 (Nov 2026)
 
 - Fixes output lost on an abort from Python: the abort handler of the Python
