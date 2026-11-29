@@ -524,7 +524,9 @@ int main (void) {
       }
     }
     if (max_rel_err > 1e-10) {
-      PUT_ERR("yac_grid_cell_area is too inaccurate for small cells");
+      PUT_ERR_F(
+        "yac_grid_cell_area is too inaccurate for small cells "
+        "(max. relative error %.2e)", max_rel_err);
     }
   }
 
