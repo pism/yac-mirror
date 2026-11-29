@@ -12,6 +12,14 @@
 #include "utils_core.h"
 #include "ensure_array_size.h"
 
+// Intel classic compiler: precise floating-point semantics for the inlined
+// error-free transformations of geometry.h (default fp-model fast drops the
+// compensation in tri_area)
+#if defined __INTEL_COMPILER && !defined __INTEL_LLVM_COMPILER
+#define YAC_AREA_PRECISE_FP
+#pragma float_control(precise, on, push)
+#endif
+
 static inline double scalar_product(double a[], double b[]);
 
 /** Compute the area of a spherical triangle using Eriksson's formula
@@ -477,4 +485,9 @@ static inline double scalar_product(double a[], double b[]) {
 }
 
 /* ----------------------------------- */
+
+#ifdef YAC_AREA_PRECISE_FP
+#pragma float_control(pop)
+#undef YAC_AREA_PRECISE_FP
+#endif
 

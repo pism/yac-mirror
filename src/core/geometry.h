@@ -309,10 +309,12 @@ static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
 }
 
 // strict floating-point semantics for the error-free transformations
-// (default fp-model fast of the Intel compilers)
+// (default fp-model fast of the Intel oneAPI compiler)
 //   precise: no reassociation (sum_eft, accu_eft)
 //   except:  no folding of fma(a, b, -a * b) (product_eft)
-#if defined __INTEL_COMPILER || defined __INTEL_LLVM_COMPILER
+// Intel classic compiler: applies the fp model of the caller to inlined
+// code, callers need their own float_control pragma (see area.c)
+#if defined __INTEL_LLVM_COMPILER
 #define YAC_EFT_STRICT_FP
 #pragma float_control(precise, on, push)
 #pragma float_control(except, on, push)
