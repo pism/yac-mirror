@@ -313,7 +313,9 @@ static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
 //   precise: no reassociation (sum_eft, accu_eft)
 //   except:  no folding of fma(a, b, -a * b) (product_eft)
 // Intel classic compiler: applies the fp model of the caller to inlined
-// code, callers need their own float_control pragma (see area.c)
+// code, the pragmas below have no effect there; each translation unit that
+// uses these routines needs its own float_control(precise) pragma
+// (see area.c and proc_sphere_part.c)
 #if defined __INTEL_LLVM_COMPILER
 #define YAC_EFT_STRICT_FP
 #pragma float_control(precise, on, push)
@@ -330,6 +332,9 @@ static inline void XYZtoLL (double const p_in[], double * lon, double * lat) {
  * @param[in]  b        second factor
  * @param[out] product  result of a * b
  * @param[out] error    rounding error of the multiplication
+ * \remark Intel classic compiler: callers need precise floating-point
+ *         semantics (float_control(precise) pragma), the default
+ *         fp-model fast drops the error compensation of inlined code
  */
 static inline void product_eft(
   double a, double b, double * restrict product, double * restrict error) {
@@ -347,6 +352,9 @@ static inline void product_eft(
  * @param[in]  b      second summand
  * @param[out] sum    result of a + b
  * @param[out] error  rounding error of the addition
+ * \remark Intel classic compiler: callers need precise floating-point
+ *         semantics (float_control(precise) pragma), the default
+ *         fp-model fast drops the error compensation of inlined code
  */
 static inline void sum_eft(
   double a, double b, double * restrict sum, double * restrict error) {
@@ -364,6 +372,9 @@ static inline void sum_eft(
  * @param[in]     a      value to accumulate
  * @param[in,out] accu   accumulator variable
  * @param[in,out] error  accumulated rounding error
+ * \remark Intel classic compiler: callers need precise floating-point
+ *         semantics (float_control(precise) pragma), the default
+ *         fp-model fast drops the error compensation of inlined code
  */
 static inline void accu_eft(
   double a, double * restrict accu, double * restrict error) {
@@ -387,6 +398,9 @@ static inline void accu_eft(
  * @param[in]     b           second factor
  * @param[in,out] accu        accumulator variable
  * @param[in,out] accu_error  accumulated rounding error
+ * \remark Intel classic compiler: callers need precise floating-point
+ *         semantics (float_control(precise) pragma), the default
+ *         fp-model fast drops the error compensation of inlined code
  */
 static inline void accu_product_eft(
   double a, double b, double * restrict accu, double * restrict accu_error) {
@@ -412,6 +426,9 @@ static inline void accu_product_eft(
  * @param[in]  d          element (1,1) of the matrix
  * @param[out] det        determinant result (a*d - b*c)
  * @param[out] det_error  accumulated rounding error of the computation
+ * \remark Intel classic compiler: callers need precise floating-point
+ *         semantics (float_control(precise) pragma), the default
+ *         fp-model fast drops the error compensation of inlined code
  */
 static inline void det2_error(
   double a, double b, double c, double d,
@@ -464,6 +481,9 @@ static inline void crossproduct_d (
 /**
  * Computes the dot product of two vectors with error compensation using
  * error-free transformation (EFT)
+ * \remark Intel classic compiler: callers need precise floating-point
+ *         semantics (float_control(precise) pragma), the default
+ *         fp-model fast drops the error compensation of inlined code
  */
 static inline double dotproduct_eft(double const a[], double const b[]) {
   double accu = 0.0, err = 0.0;
