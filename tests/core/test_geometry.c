@@ -9,6 +9,12 @@
 
 #include "geometry.h"
 
+// Intel classic compiler: precise floating-point semantics for the inlined
+// error-free transformations of geometry.h
+#if defined __INTEL_COMPILER && !defined __INTEL_LLVM_COMPILER
+#pragma float_control(precise, on)
+#endif
+
 /** \file test_geometry.c
  *  \test
  * This contains some tests for basic routines of \ref geometry.h.
@@ -129,6 +135,42 @@ int main (void) {
           (cos_value != ref_values[i].cos_value)) {
         PUT_ERR("error in compute_sin_cos (multiple of PI/2)\n");
       }
+    }
+  }
+
+  // error-free transformations: accu + error is the exact result
+  // (tiny = 2^-60 is below the precision of 1.0)
+  double const tiny = ldexp(1.0, -60);
+
+  { // accu_eft: small summand first, large summand second
+    double accu = 0.0, error = 0.0;
+    accu_eft(tiny, &accu, &error);
+    accu_eft(1.0, &accu, &error);
+    if ((accu != 1.0) || (error != tiny)) {
+      PUT_ERR("error in accu_eft (small summand first)\n");
+    }
+    accu_eft(-1.0, &accu, &error);
+    if ((accu != 0.0) || (error != tiny)) {
+      PUT_ERR("error in accu_eft (cancellation)\n");
+    }
+  }
+
+  { // accu_product_eft: (1 + 2^-30) * (1 - 2^-30) - 1 = -2^-60
+    double const eps30 = ldexp(1.0, -30);
+    double accu = 0.0, error = 0.0;
+    accu_product_eft(1.0 + eps30, 1.0 - eps30, &accu, &error);
+    accu_eft(-1.0, &accu, &error);
+    if (accu + error != -tiny) {
+      PUT_ERR("error in accu_product_eft\n");
+    }
+  }
+
+  { // dotproduct_eft: -1 + (1 + 2^-30) * (1 - 2^-30) = -2^-60
+    double const eps30 = ldexp(1.0, -30);
+    double const a[3] = {1.0, 1.0 + eps30, 0.0};
+    double const b[3] = {-1.0, 1.0 - eps30, 0.0};
+    if (dotproduct_eft(a, b) != -tiny) {
+      PUT_ERR("error in dotproduct_eft\n");
     }
   }
 

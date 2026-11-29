@@ -367,6 +367,8 @@ static inline void sum_eft(
  * accumulates a value with error compensation using error-free
  * transformation (EFT)
  *
+ * TwoSum (Knuth): exact for any magnitudes of a and accu
+ *
  * based on code by Hongyu Chen
  * (https://github.com/hongyuchen1030/regridding-geom-benchmark)
  * @param[in]     a      value to accumulate
@@ -378,10 +380,10 @@ static inline void sum_eft(
  */
 static inline void accu_eft(
   double a, double * restrict accu, double * restrict error) {
-  double a_ = a - *error;
-  double temp = *accu + a_;
-  *error = (temp - *accu) - a_;
-  *accu = temp;
+  double sum, sum_error;
+  sum_eft(*accu, a, &sum, &sum_error);
+  *error += sum_error;
+  *accu = sum;
 }
 
 /**
@@ -492,7 +494,7 @@ static inline double dotproduct_eft(double const a[], double const b[]) {
   accu_product_eft(a[2], b[2], &accu, &err);
 
   double result, result_err;
-  sum_eft(accu, -err, &result, &result_err);
+  sum_eft(accu, err, &result, &result_err);
   return result + result_err;
 }
 
