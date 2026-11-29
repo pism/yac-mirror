@@ -26,6 +26,11 @@ Copy-paste sections below if needed.
   `integer` lengths passed by `dtrtri`, `dormqr` and `dormlq` with the wrong
   width. `ftnint` is now `integer`.
   ([merge request 749](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/749))
+- Fixes the loss of accuracy of the error-compensated arithmetic, used for
+  example by `yac_grid_cell_area` and the process sphere partitioning, with the
+  Intel compilers (icc and icx) at their default `-fp-model fast`. The affected
+  code is now compiled with precise floating-point semantics.
+  ([merge request 750](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/750))
 
 \section version_3_22_0 Version 3.22.0 (Nov 2026)
 
