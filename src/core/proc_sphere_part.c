@@ -16,6 +16,14 @@
 #include "scorep/SCOREP_User.h"
 #endif // SCOREP_USER_ENABLE
 
+// Intel classic compiler: precise floating-point semantics for the inlined
+// error-free transformations of geometry.h (default fp-model fast drops the
+// compensation in dotproduct_eft)
+#if defined __INTEL_COMPILER && !defined __INTEL_LLVM_COMPILER
+#define YAC_PROC_SPHERE_PART_PRECISE_FP
+#pragma float_control(precise, on, push)
+#endif
+
 enum splicomm_tags {
   DATA_SIZE_TAG,
   DATA_TAG,
@@ -1468,3 +1476,8 @@ void yac_proc_sphere_part_node_delete(struct proc_sphere_part_node * node) {
   if (!(node->T.is_leaf)) yac_proc_sphere_part_node_delete(node->T.data.node);
   free(node);
 }
+
+#ifdef YAC_PROC_SPHERE_PART_PRECISE_FP
+#pragma float_control(pop)
+#undef YAC_PROC_SPHERE_PART_PRECISE_FP
+#endif
