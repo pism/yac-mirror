@@ -164,7 +164,7 @@ Copy-paste sections below if needed.
       \ref yac.Action.for_restart \n
       \ref yac.Action.out_of_bound
 
-\subsection core_version_1_4_0 Core Core-Version 1.4.0
+\subsection core_version_1_4_0 Core-Version 1.4.0
 
 - Various fixes:
   - Fixes truncation issues in sort comparators when compiled with `YAC_INT=long`
@@ -282,7 +282,7 @@ Copy-paste sections below if needed.
     \ref interp_method_file and \ref interp_method_callback) by requesting
     each global id only once.
 
-\subsection develop_pak PAK Version Develop
+\subsection yac_pak_version_0_2_0 YAC PAK Version 0.2.0 (experimental)
 
 - Renames existing write modes and adds a new one.
   ([merge request 663](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/663))
@@ -430,7 +430,7 @@ Copy-paste sections below if needed.
   (`YAC_INSTR_DIST_GRID_GLOBAL_TO_LOCAL`).
   ([merge request 670](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/670))
 
-\subsection yac_pak_version_0_3_0 YAC PAK Version 0.3.0 (experimental)
+\subsection yac_pak_version_0_1_2 YAC PAK Version 0.1.2 (experimental)
 
 - Adds nested region tracing to YAC PAK. YAC core instrumentation regions
   (see \ref yac_instrument_set_callbacks) are turned into nested `REGION`
@@ -652,7 +652,7 @@ Copy-paste sections below if needed.
       \ref yac.core.InterpolationStack.add_from_config \n
       \ref yac.core.InterpMethodConfig
 
-\subsection yac_pak_version_0_1_0 YAC PAK Version 0.1.1 (experimental)
+\subsection yac_pak_version_0_1_0 YAC PAK Version 0.1.0 (experimental)
 
 - adds `YAC PAK` (YAC Performance Analysis Kit): a lightweight per-rank event
   tracing tool for load imbalance analysis in coupled runs
