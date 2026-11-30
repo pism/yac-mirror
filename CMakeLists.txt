@@ -8,13 +8,13 @@ cmake_minimum_required(VERSION 3.18)
 # YAC_VERSION_PATCH, YAC_VERSION_TWEAK
 project(
   YAC
-  VERSION "3.22.0.0"
+  VERSION "3.22.1.0"
   LANGUAGES C
 )
 
 set(YAC_CORE_VERSION_MAJOR 1)
 set(YAC_CORE_VERSION_MINOR 4)
-set(YAC_CORE_VERSION_PATCH 0)
+set(YAC_CORE_VERSION_PATCH 1)
 set(YAC_CORE_VERSION_TWEAK 0)
 
 # Remove the suffix for released versions

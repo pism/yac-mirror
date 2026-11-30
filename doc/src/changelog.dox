@@ -17,9 +17,9 @@ Copy-paste sections below if needed.
 \subsection develop_pak PAK Version Develop
 -->
 
-\section develop Development
+\section version_3_22_1 Version 3.22.1 (Nov 2026)
 
-\subsection develop_core Core Version Develop
+\subsection core_version_1_4_1 Core-Version 1.4.1
 
 - Fixes a crash in `LAPACKE_dgetri_work` with the bundled CLAPACK: `f2c.h`
   declares `ftnint` as `long int` but `integer` as `int`, so `s_cat` read the
