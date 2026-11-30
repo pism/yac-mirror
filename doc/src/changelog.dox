@@ -35,6 +35,12 @@ Copy-paste sections below if needed.
   circle edges. The relative error for a 0.01 degree lon-lat cell drops from
   6e-9 to 3e-12.
   ([merge request 748](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/748))
+- Improves the accuracy of `yac_grid_cell_area` for small cells with great
+  circle edges. The relative error for a triangle with 1e-7 rad edges drops
+  from 8e-9 to 2e-16. The error-compensated accumulation lost its correction
+  when a small value was added before a large one, and the compensated dot
+  product applied the rounding errors of its products with the wrong sign.
+  ([merge request 751](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/751))
 
 \section version_3_22_0 Version 3.22.0 (Nov 2026)
 
