@@ -5,7 +5,7 @@
 m4_define([yac_version], [3, 22, 1])
 m4_define([yac_core_version], [1, 4, 1])
 dnl Remove the suffix for released versions:
-m4_define([yac_version_suffix], [-dev])
+m4_define([yac_version_suffix], [])
 
 AC_PREREQ([2.69])
 AC_INIT([yac],
