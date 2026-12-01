@@ -94,7 +94,7 @@ a coupling configuration file.
 
   \anchor phase_init_calendar
   If not defined in a coupling configuration file, the calendar
-  has to be set. It is required for YAC be able to interpret the
+  has to be set. It is required for YAC to be able to interpret the
   start- and end date, and timesteps provided by the
   \ref phase_def_field "field definition".
 
@@ -594,7 +594,7 @@ While core masks are supposed to allow YAC to differentiate between
 the compute domain and halo/dummy points. YAC also allows to define
 additional masks that can set for each field individually (see
 \ref phase_def_field_mask_desc "here"). These masks can be used to
-specify that YAC should for example only consider coast or coean cells.
+specify that YAC should for example only consider coast or ocean cells.
 \ref masking_field describes what a field mask does on the source and on the
 target side, and when to prefer it over the core mask.
 
@@ -677,8 +677,8 @@ defined points. The `is_valid` array should again have the approriate size.
 A field usually gets assigned a mask when it is
 \ref phase_def_field_mask_desc "defined". However, masks for the source and
 target fields can also be defined for each couple either using
-\ref phase_def_couple "the user interface" or the through the
-\ref yaml_file "configuration file.
+\ref phase_def_couple "the user interface" or through the
+\ref yaml_file "configuration file".
 
 In these cases the masks are referenced through their names, which can be
 set when defining them.
@@ -780,7 +780,7 @@ masks via \ref routine_ref_def_mask "yac_cdef_mask_named".
 A field consists of one or more \ref phase_def_point "point sets" and
 is identified by it name. YAC only supports 2D-fields on the sphere.
 However if multiple 2D-fields have the same configuration or the
-associated the field has more than one level, these can be processed
+associated field has more than one level, these can be processed
 in a single step using the collection size.
 
 In case a field is configured to be coupled, the
@@ -855,9 +855,10 @@ points with location \ref YAC_LOCATION_CELL).
 \anchor phase_def_field_mask_desc
 If the user wants to specify a \ref phase_def_mask "mask" for a field
 (in addition to the \ref phase_def_decomp_core_mask_desc "core mask"),
-he has to either \ref phase_def_mask_set_desc "set a default mask" to
-the respective \ref phase_def_point "points" or pass the mask id to the
-field definition.
+either a \ref phase_def_mask_set_desc "default mask needs to be set" to
+the respective \ref phase_def_point "points" or the
+\ref phase_def_mask_def_desc "mask id" needs to be passed to the field
+definition.
 
 The location associated with the provided masks has to match with the
 ones of the points and they have to be based on the same grid.
@@ -1076,7 +1077,8 @@ As for \ref phase_def_field "the definition of fields", the definition
 of couples also requires a previously
 \ref phase_init_calendar "defined calendar".
 
-\anchor phase_def_couple_stack
+\subsubsection phase_def_couple_stack Spatial Interpolation
+
 To define a couple using the interface, the user has to define a
 \ref interp_stack "interpolation stack".
 
@@ -1168,7 +1170,8 @@ synchronised to all other processes at
 multiple processes and/or in a configuration file, the definition
 must be consistent.
 
-\anchor phase_def_couple_lag
+\subsubsection phase_def_couple_lag Temporal Coupling
+
 The `src_lag` and `tgt_lag` arguments shift the internal event clock of the
 source and of the target of the couple forward by that many of their own
 time steps. They exist because a component usually computes a time step
@@ -1180,12 +1183,14 @@ belongs to the beginning of the *next* time step. Giving both sides a lag of
 number of exchanges of a run, why source and target should normally carry
 the same value, and what a negative lag does.
 
+\subsubsection phase_def_couple_couple Defining a Couple
+
 <div class="tabbed">
 
 - <b class="tab-title">C</b>
   \code{.c}
-    char const * src_comp_name     = "atmo"
-    char const * src_grid_name     = "icon_atmos_grid"
+    char const * src_comp_name     = "atmo";
+    char const * src_grid_name     = "icon_atmos_grid";
     char const * tgt_comp_name     = "ocean";
     char const * tgt_grid_name     = "icon_ocean_grid";
     char const * field_name        = "sea_surface_temperature";
@@ -1825,7 +1830,7 @@ In the most common use case the source data provided in the `put`
 operation is redistributed, interpolated and received by the `get`
 operation. In some special cases it may be desirable that YAC only
 redistributes the source data to the target processes and does not apply
-the interpolation, because the user may choose do this on his own. This
+the interpolation, because the user may choose to do this on his own. This
 approach is supported by YAC in form of the
 \ref page_raw_exchange "raw data exchange".
 
@@ -2301,10 +2306,9 @@ which frees all memory allocated by YAC.
 </div>
 
 In case MPI_Init was initialised by YAC, MPI_Finalize will be
-called in this finalisation phase. If the user has called MPI_Init
-himself (before the \ref phase_init "YAC initialisation"), he also
-has to call MPI_Finalize once the finalisation phase has been
-completed.
+called during the finalisation phase. If the user called MPI_Init themselves
+(before the \ref phase_init "YAC initialisation"), they also have to call
+MPI_Finalize after the finalisation phase has been completed.
 
 \subsection phase_restart Restarting YAC
 

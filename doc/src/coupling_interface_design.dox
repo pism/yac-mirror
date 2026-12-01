@@ -31,6 +31,7 @@ of, the second what it must and must not do, and why.
 
 # Structure
 
+\anchor coupling_modules
 ## Modules
 
 The split of the coupling infrastructure into the three following parts has
@@ -85,8 +86,8 @@ four interfaces:
     - Definition of grid and decomposition information.
     - Optional definition of core masks and field masks shared by fields of
       different partners.
-    - Depending on model configuration calling of partner-specific setup
-      routines.
+    - Calling the corresponding partner-specific setup routines,
+      depending on the model configuration.
   - Call after model has read its configuration and before entering the main
     simulation loop.
   - Is part of _Basic coupling module_.
@@ -179,11 +180,13 @@ installed header `yac.h`.
 The rules are ordered from the most structural to the most detailed. The
 checklist at the end restates them as assertions to review code against.
 
-## The coupling layer: one place for every YAC call
+## The Coupling Layer: One Place for Every YAC Call
 
-__No YAC symbol appears outside the coupling layer.__ The `yac_` routines and
-YAC's ids, constants and types are confined to code written for that purpose,
-and the model is built without ever naming them.
+### Definition
+
+__No YAC symbol appears outside the coupler module.__ The `yac_` routines
+and YAC's ids, constants and types are confined to code written for that
+purpose, and the model is built without ever naming them.
 
 The rule bounds YAC's terminology, not the model's knowledge. Whether a
 component is coupled, and to what, may change what it computes, and one
@@ -192,22 +195,32 @@ the model's own terms, as a flag the coupling layer sets or an interface with
 one implementation per coupler: `IF (sst_is_coupled)` in the time loop is
 fine, `IF (info == YAC_ACTION_COUPLING)` is not.
 
-Three consequences follow:
+### Benefits
 
-- The model becomes readable without knowing YAC. A time loop that calls
-  `exchange_with_ocean(state, received)` says what happens; a time loop with
-  eleven `yac_fput` calls interleaved with physics does not.
-- YAC is hidden behind a stable interface, so swapping it out doesn’t
-  touch the rest of the codebase.
-- The coupling behaviour becomes reviewable in the coupling layer, which is
-  where every rule in this guide is checked.
+This leads to improvements in the following three directions:
 
-_Modules_ above lists the three parts the coupling layer is split into. The
-partner-specific module is the one domain scientists work in: adding a partner,
-or following a change in one, touches a single file that speaks in fields and
-conversions -- not in MPI, not in the definition phase, and not in the coupling
-library's terminology. The coupler module and the basic coupling module exist
-to keep that separation.
+- __Readability:__ The model becomes readable without knowing YAC. A time loop
+  that calls `exchange_with_ocean(state, received)` says what happens; a time
+  loop with eleven `yac_fput` calls does not.
+- __Reviewability:__ The coupling behaviour becomes reviewable in one place
+  rather than being scattered all over the code base.
+- __Replaceability:__ YAC becomes a swappable dependency rather than
+  a structural commitment.
+
+### Rationale for the Module Structure
+
+The separation into the three parts described in \ref coupling_modules "Modules"
+aims to simplify the integration of additional coupling partners. The modular
+structure allows new coupling partners to be added or existing ones to be
+modified with minimal changes to the coupling interface of the code.
+
+In particular, the partner-specific modules allow new partners to be added by
+modifying a single file that speaks in fields and conversions and neither in
+MPI, nor in the definition phase, nor in the coupling library's terminology.
+This allows to separate the work usually done by domain scientists rather than
+infrastructure developers.
+
+### Implementation Example
 
 Each role owns the ids of what it defines: component, grid and point ids in
 the basic module, a partner's field ids in the module that defined them.
