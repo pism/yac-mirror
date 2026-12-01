@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC-BY-4.0
+
+/**
+ * \page general_info General Information
+
+- \subpage license
+- \subpage availability
+- \subpage changelog
+- \subpage known_issues
+- \subpage style_guide
+- \subpage ai_assistance
+
+*/

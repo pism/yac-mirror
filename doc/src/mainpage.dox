@@ -4,49 +4,58 @@
 
 /** @mainpage A Coupling Library for Earth System Models
 
-\tableofcontents
-
 \image html yak_small.jpg
 
-\section main_getting_started Getting started
+\anchor main_getting_started
+<h2>Getting started</h2>
 
-- \subpage installing_yac "Information on how to install YAC"
+All pages for new users are collected on the \subpage getting_started page.
+
+- \ref installing_yac "Information on how to install YAC"
 - \ref usage "Guide to user interface"
 - \ref pythonbindings "YAC's Python interface"
 
-\section main_general_info General information
+\anchor main_general_info
+<h2>General information</h2>
 
-- \subpage license
-- \subpage availability
-- \subpage changelog
-- \subpage known_issues
-- \subpage style_guide
-- \subpage ai_assistance
+All general pages are collected on the \subpage general_info page.
 
-\section main_extended_info Extended information
+- \ref license
+- \ref availability
+- \ref changelog
+- \ref known_issues
+- \ref style_guide
+- \ref ai_assistance
 
-The functionallity provide by YAC is grouped into
+\anchor main_extended_info
+<h2>Extended information</h2>
+
+The functionality provided by YAC is grouped into
 \subpage yac_libs "four libraries" and a \subpage yac_tools "set of tools".
 
 Depending on your application you may have to link against one or more of
 these libraries.
 
-\section main_yac_author YAC Authors
+\anchor main_yac_author
+<h2>YAC Authors</h2>
 
 Moritz Hanke, Nils-Arne Dreier, Benjamin Rodenberg, and Ren&eacute; Redler
 
-\section main_references References
+\anchor main_references
+<h2>References</h2>
 
 Moritz Hanke, Ren&eacute; Redler, Teresa Holfeld und Maxim Yastremsky, 2016: YAC 1.2.0: new aspects for coupling software in Earth system modelling. Geoscientific Model Development, 9, 2755-2769. <a href="https://doi.org/10.5194/gmd-9-2755-2016">DOI:10.5194/gmd-9-2755-201</a>.
 
 Moritz Hanke und Ren&eacute; Redler, 2019: New features with YAC 1.5.0. Reports on ICON, No 3. DOI: <a href="https://doi.org/10.5676/DWD_pub/nwv/icon_003">10.5676/DWD_pub/nwv/icon_003</a>.
 
-\section dev_documentation Developer Documentation
+\anchor dev_documentation
+<h2>Developer Documentation</h2>
 
 For developer documentation, please refer to our
 [internal wiki](https://gitlab.dkrz.de/YAC/YAC-dev/-/wikis/home).
 
-\section main_copyright Copyright
+\anchor main_copyright
+<h2>Copyright</h2>
 
 Copyright 2018 by DKRZ and MPI-M.
 
