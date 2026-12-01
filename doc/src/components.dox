@@ -69,12 +69,32 @@
 Information on how to configure, build, install, and link YAC can be found
 \ref installing_yac "here".
 
-YAC contains four libraries:
+YAC contains four libraries: \subpage yac_lib_core "YAC Core Library",
+\subpage yac_lib_mci "YAC MCI Library",
+\subpage yac_lib_utils "YAC Utility Library", and
+\subpage yac_lib_pak "YAC PAK Library".
 
-- \subpage yac_lib_core "YAC Core Library"
-- \subpage yac_lib_mci "YAC MCI Library"
-- \subpage yac_lib_utils "YAC Utility Library"
-- \subpage yac_lib_pak "YAC PAK Library"
+<h2>YAC Core Library</h2>
+
+The \ref yac_lib_core "YAC core library" contains all functionality required
+for generating weights and doing basic exchanges using them.
+
+<h2>YAC MCI Library</h2>
+
+The \ref yac_lib_mci "Model Coupling Interface (MCI) library" is a library
+built on top of the \ref yac_lib_core "YAC core library" and provides
+additional capabilities that improve usability for Earth system model
+components.
+
+<h2>YAC Utility Library</h2>
+
+Additional functionalities that can help writing components and are used by
+the examples are combined into the \ref yac_lib_utils "Utility library".
+
+<h2>YAC PAK Library</h2>
+
+\ref yac_lib_pak "YAC PAK" (YAC Performance Analysis Kit) is a lightweight
+per-rank event tracing library for load imbalance analysis in coupled runs.
 
  */
 
