@@ -7,7 +7,7 @@
 \image html yak_small.jpg
 
 \anchor main_getting_started
-## Getting started
+<h2>Getting started</h2>
 
 All pages for new users are collected on the \subpage getting_started page.
 
@@ -16,7 +16,7 @@ All pages for new users are collected on the \subpage getting_started page.
 - \ref pythonbindings "YAC's Python interface"
 
 \anchor main_general_info
-## General information
+<h2>General information</h2>
 
 All general pages are collected on the \subpage general_info page.
 
@@ -28,7 +28,7 @@ All general pages are collected on the \subpage general_info page.
 - \ref ai_assistance
 
 \anchor main_extended_info
-## Extended information
+<h2>Extended information</h2>
 
 The functionality provided by YAC is grouped into
 \subpage yac_libs "four libraries" and a \subpage yac_tools "set of tools".
@@ -37,25 +37,25 @@ Depending on your application you may have to link against one or more of
 these libraries.
 
 \anchor main_yac_author
-## YAC Authors
+<h2>YAC Authors</h2>
 
 Moritz Hanke, Nils-Arne Dreier, Benjamin Rodenberg, and Ren&eacute; Redler
 
 \anchor main_references
-## References
+<h2>References</h2>
 
 Moritz Hanke, Ren&eacute; Redler, Teresa Holfeld und Maxim Yastremsky, 2016: YAC 1.2.0: new aspects for coupling software in Earth system modelling. Geoscientific Model Development, 9, 2755-2769. <a href="https://doi.org/10.5194/gmd-9-2755-2016">DOI:10.5194/gmd-9-2755-201</a>.
 
 Moritz Hanke und Ren&eacute; Redler, 2019: New features with YAC 1.5.0. Reports on ICON, No 3. DOI: <a href="https://doi.org/10.5676/DWD_pub/nwv/icon_003">10.5676/DWD_pub/nwv/icon_003</a>.
 
 \anchor dev_documentation
-## Developer Documentation
+<h2>Developer Documentation</h2>
 
 For developer documentation, please refer to our
 [internal wiki](https://gitlab.dkrz.de/YAC/YAC-dev/-/wikis/home).
 
 \anchor main_copyright
-## Copyright
+<h2>Copyright</h2>
 
 Copyright 2018 by DKRZ and MPI-M.
 
