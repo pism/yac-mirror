@@ -534,6 +534,113 @@ void yac_group_comm_split(
   remote_group_comm->comm = comm;
 }
 
+void yac_group_comm_split_recvcounts(
+  int comm_rank, int split_rank, int comm_size,
+  size_t global_sizes[2], size_t (*all_bucket_sizes)[2],
+  int * counts, int * displs, size_t * recv_count) {
+
+  int color = comm_rank >= split_rank;
+
+  int split_comm_size = split_rank;
+  int split_comm_rank = comm_rank;
+  if (color) {
+    split_comm_rank -= split_comm_size;
+    split_comm_size = comm_size - split_comm_size;
+  }
+
+  size_t global_size = global_sizes[color];
+  size_t local_interval_start =
+    (size_t)
+      (((long long)global_size * (long long)split_comm_rank +
+        (long long)(split_comm_size - 1)) /
+       (long long)split_comm_size);
+  size_t local_interval_end =
+    (size_t)
+      (((long long)global_size * (long long)(split_comm_rank+1) +
+        (long long)(split_comm_size - 1)) /
+      (long long)split_comm_size);
+
+  *recv_count = (size_t)(local_interval_end - local_interval_start);
+
+  size_t start_idx = 0;
+  for (int i = 0; i < comm_size; ++i) {
+
+    size_t next_start_idx = start_idx + all_bucket_sizes[i][color];
+    size_t interval_start = MAX(start_idx, local_interval_start);
+    size_t interval_end = MIN(next_start_idx, local_interval_end);
+
+    if (interval_start < interval_end) {
+
+      size_t count = interval_end - interval_start;
+      size_t disp = interval_start - local_interval_start;
+
+      YAC_ASSERT(
+        (count <= INT_MAX) && (disp <= INT_MAX), "invalid interval")
+
+      counts[i] = (int)count;
+      displs[i] = (int)disp;
+    } else {
+      counts[i] = 0;
+      displs[i] = 0;
+    }
+
+    start_idx = next_start_idx;
+  }
+}
+
+void yac_group_comm_split_sendcounts(
+  int comm_rank, int split_rank, int comm_size,
+  size_t global_sizes[2], size_t (*all_bucket_sizes)[2],
+  int * counts, int * displs) {
+
+  size_t U_size = all_bucket_sizes[comm_rank][0];
+
+  size_t local_interval_start[2] = {0, 0};
+  size_t local_interval_end[2];
+  for (int i = 0; i < comm_rank; ++i)
+    for (int j = 0; j < 2; ++j)
+      local_interval_start[j] += all_bucket_sizes[i][j];
+  for (int j = 0; j < 2; ++j)
+    local_interval_end[j] =
+      local_interval_start[j] + all_bucket_sizes[comm_rank][j];
+
+  int comm_sizes[2] = {split_rank, comm_size - split_rank};
+
+  size_t start_idx[2] = {0,0};
+  for (int i = 0; i < comm_size; ++i) {
+
+    int color = i >= split_rank;
+    size_t global_size = global_sizes[color];
+    int split_comm_rank = i - (color?(split_rank):0);
+    int split_comm_size = comm_sizes[color];
+    size_t next_start_idx =
+      (size_t)(
+        ((long long)global_size * (long long)(split_comm_rank + 1) +
+         (long long)(split_comm_size - 1)) /
+        (long long)split_comm_size);
+    size_t interval_start = MAX(start_idx[color], local_interval_start[color]);
+    size_t interval_end = MIN(next_start_idx, local_interval_end[color]);
+
+    if (interval_start < interval_end) {
+
+      size_t count = interval_end - interval_start;
+      size_t disp = interval_start - local_interval_start[color] +
+                      ((color)?(U_size):(0));
+
+      YAC_ASSERT(
+        (count <= INT_MAX) && (disp <= INT_MAX), "invalid interval")
+
+      counts[i] = (int)count;
+      displs[i] = (int)disp;
+    } else {
+      counts[i] = 0;
+      displs[i] = 0;
+    }
+
+    start_idx[color] = next_start_idx;
+  }
+}
+
 MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm) {
 
   struct bounding_circle dummy = {0};

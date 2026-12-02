@@ -82,6 +82,55 @@ void yac_group_comm_split(
   struct yac_group_comm * local_group_comm,
   struct yac_group_comm * remote_group_comm);
 
+/**
+ * \brief Send arguments of the redistribution that goes with
+ *        \ref yac_group_comm_split.
+ *
+ * \param[in]  comm_rank        Rank within the group
+ * \param[in]  split_rank       Split rank as passed to
+ *                              \ref yac_group_comm_split
+ * \param[in]  comm_size        Size of the group
+ * \param[in]  global_sizes     Number of elements of the lower and upper
+ *                              part over all ranks of the group
+ * \param[in]  all_bucket_sizes Number of elements of the lower and upper
+ *                              part on each rank of the group
+ * \param[out] counts           Number of elements sent to each rank
+ * \param[out] displs           Index of the first element sent to each rank
+ *
+ * \remark The local elements are ordered: lower part first, upper part
+ *         second.
+ * \remark The elements of each part are spread evenly over the ranks of
+ *         that part of the group, in the order of the ranks.
+ */
+void yac_group_comm_split_sendcounts(
+  int comm_rank, int split_rank, int comm_size,
+  size_t global_sizes[2], size_t (*all_bucket_sizes)[2],
+  int * counts, int * displs);
+
+/**
+ * \brief Receive arguments of the redistribution that goes with
+ *        \ref yac_group_comm_split.
+ *
+ * Counterpart of \ref yac_group_comm_split_sendcounts.
+ *
+ * \param[in]  comm_rank        Rank within the group
+ * \param[in]  split_rank       Split rank as passed to
+ *                              \ref yac_group_comm_split
+ * \param[in]  comm_size        Size of the group
+ * \param[in]  global_sizes     Number of elements of the lower and upper
+ *                              part over all ranks of the group
+ * \param[in]  all_bucket_sizes Number of elements of the lower and upper
+ *                              part on each rank of the group
+ * \param[out] counts           Number of elements received from each rank
+ * \param[out] displs           Index of the first element received from
+ *                              each rank
+ * \param[out] recv_count       Number of elements received in total
+ */
+void yac_group_comm_split_recvcounts(
+  int comm_rank, int split_rank, int comm_size,
+  size_t global_sizes[2], size_t (*all_bucket_sizes)[2],
+  int * counts, int * displs, size_t * recv_count);
+
 MPI_Datatype yac_get_bounding_circle_mpi_datatype(MPI_Comm comm);
 MPI_Datatype yac_create_resized(
   MPI_Datatype dt, size_t new_size, MPI_Comm comm);
