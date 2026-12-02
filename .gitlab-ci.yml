@@ -863,8 +863,8 @@ pypi:
   tags:
     - docker-any-image, dkrz
   rules:
-    # Always build wheels on release branch
-    - if: $CI_PIPELINE_SOURCE == "push" && "${CI_COMMIT_BRANCH}" =~ ^release-[0-9]+\.[0-9]+$
+    # Always build wheels on release branches
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^release-\d+\.\d+$/
     # Allow building wheels for testing purposes manually
     - when: manual
       allow_failure: true
