@@ -447,12 +447,13 @@ static inline void det2_error(
   *det_error = ad_err + (temp_err + bc_err);
 }
 
-// computation of the determinant of a 2x2 matrix using Kahan summation
+// a*d - b*c
 static inline double det2_kahan(double a, double b, double c, double d) {
   double bc = b*c;
   double e_bc = fma(b,c,-bc); // the rounding error of the multiplication
-  double det = fma(a,d,-bc);
-  return det + e_bc;
+                              // (b*c = bc + e_bc)
+  double det = fma(a,d,-bc);  // a*d - bc
+  return det - e_bc;          // a*d - b*c = (a*d - bc) - e_bc
 }
 
 static inline void crossproduct_kahan (

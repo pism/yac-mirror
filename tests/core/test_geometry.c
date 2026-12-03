@@ -174,6 +174,19 @@ int main (void) {
     }
   }
 
+  { // crossproduct_kahan: 1 * 1 - (1 + 2^-30) * (1 - 2^-30) = 2^-60
+    // (the rounded product (1 + 2^-30) * (1 - 2^-30) is 1.0, its rounding
+    //  error -2^-60 has to be subtracted)
+    double const eps30 = ldexp(1.0, -30);
+    double const a[3] = {1.0, 1.0 + eps30, 0.0};
+    double const b[3] = {1.0 - eps30, 1.0, 0.0};
+    double cross[3];
+    crossproduct_kahan(a, b, cross);
+    if ((cross[0] != 0.0) || (cross[1] != 0.0) || (cross[2] != tiny)) {
+      PUT_ERR("error in crossproduct_kahan\n");
+    }
+  }
+
   return TEST_EXIT_CODE;
 }
 

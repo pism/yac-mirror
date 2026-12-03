@@ -25,6 +25,9 @@ Copy-paste sections below if needed.
   processes, links stored in \ref yac_interp_weights are now sorted by source
   field index, global id of the source point and weight.
   ([merge request 757](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/757))
+- Fixes the error compensation of `crossproduct_kahan`, which added the
+  rounding error of a product instead of subtracting it.
+  ([merge request 759](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/759))
 
 \section version_3_22_1 Version 3.22.1 (Nov 2026)
 
