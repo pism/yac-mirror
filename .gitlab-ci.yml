@@ -22,6 +22,7 @@ include:
 
 variables:
   YAC_DEV_PROJECT_ID: "413"
+  DKRZ_SW_YAC_PROJECT_ID: "924"
 
 workflow:
   auto_cancel:
@@ -31,6 +32,8 @@ workflow:
     - if: $CI_COMMIT_BRANCH == "master"
       when: always
     - if: $CI_COMMIT_BRANCH =~ /^release-\d+\.\d+$/    # run on release branches
+      when: always
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/    # run on release tags
       when: always
     - if: $CI_PROJECT_ID != $YAC_DEV_PROJECT_ID
       when: never
@@ -863,8 +866,10 @@ pypi:
   tags:
     - docker-any-image, dkrz
   rules:
-    # Always build wheels on release branches
-    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH =~ /^release-\d+\.\d+$/
+    # Build and upload wheels for release tags
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
+    # Build wheels without uploading them on master (dry run)
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "master"
     # Allow building wheels for testing purposes manually
     - when: manual
       allow_failure: true
@@ -875,7 +880,6 @@ pypi:
     CFLAGS: -O2 -g -Wall -Wextra -Wpedantic -fsignaling-nans
     FCFLAGS: -O2 -g -Wall -ffpe-trap=invalid -fcheck=bounds -fimplicit-none -fmodule-private
     TWINE_USERNAME: __token__
-    TWINE_PASSWORD: $PYPI_YAC_API_TOKEN
   script:
     - cd /
     - dnf install -y openmpi openmpi-devel netcdf netcdf-devel
@@ -905,17 +909,21 @@ pypi:
         ${PYTHON} -m build --wheel > build_${version##* }.log 2> build_${version##* }.err
       done
     - auditwheel repair --exclude="libmpi.so*" dist/*.whl
+    - uvx twine check wheelhouse/*
     # TODO: publish on test.pypi.org on the YAC-dev repo (currently fails; needs fix)
     - |
-      if [ "${CI_PROJECT_ID}" = "${YAC_DEV_PROJECT_ID}" ]; then
-        export TWINE_REPOSITORY_URL="https://test.pypi.org/legacy/"
-        export TWINE_PASSWORD="${TEST_PYPI_YAC_API_TOKEN}"
-      fi
-    - |
-      if [[ "${CI_PIPELINE_SOURCE}" == "push" && ( "${CI_COMMIT_BRANCH}" == "master" || "${CI_COMMIT_BRANCH}" =~ ^release-[0-9]+\.[0-9]+$ ) ]]; then
-        uvx twine upload --skip-existing wheelhouse/* --verbose
+      if [ -z "${CI_COMMIT_TAG}" ]; then
+        echo "Not a tag pipeline: skipping upload; wheels are in the job artifacts."
+      elif [ "${CI_PROJECT_ID}" = "${YAC_DEV_PROJECT_ID}" ]; then
+        TWINE_REPOSITORY_URL="https://test.pypi.org/legacy/" \
+        TWINE_PASSWORD="${TEST_PYPI_YAC_API_TOKEN}" \
+          uvx twine upload wheelhouse/* --verbose
+      elif [ "${CI_PROJECT_ID}" = "${DKRZ_SW_YAC_PROJECT_ID}" ]; then
+        TWINE_PASSWORD="${PYPI_YAC_API_TOKEN}" \
+          uvx twine upload wheelhouse/* --verbose
       else
-        echo "Not a push pipeline for a release or master branch: skipping upload; wheels are in the job artifacts."
+        echo "ERROR: no package index for project ${CI_PROJECT_PATH} (ID ${CI_PROJECT_ID})" >&2
+        exit 1
       fi
   artifacts:
     when: always
