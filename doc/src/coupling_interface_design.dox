@@ -16,20 +16,185 @@ maintainable, and adaptable to different coupling scenarios and coupling
 partners, including other model components and input/output components. This
 document describes design principles and guidelines for achieving that goal.
 
-`examples/coupling_layer` is this design carried out: four model components
-with one to four partners each, in Fortran, C and Python, and a diagnostic
-component that is deliberately not built this way because it is nothing but
-coupling. A model component is long-lived and broadly used, so the
-infrastructure pays off; a diagnostic component typically serves a single
-purpose with a short lifecycle, where the same layering would be
-overengineering. Refer to `examples/coupling_layer/DESIGN.md` for further
-information about that component.
+The example `examples/coupling_layer` carries out this design
+(\ref fig_coupling_layer_example "Components of coupling layer example"): it
+couples four model components, written in Fortran, C and Python, to one to four
+partners each. The diagnostic output component deliberately does without this
+structure, because it does nothing but coupling and the layering would be
+overengineering (see `examples/coupling_layer/DESIGN.md`).
+
+\anchor fig_coupling_layer_example
+\dot "Components of the coupling layer example and their programming languages. Arrows show the direction of the field exchanges."
+digraph reference_example {
+  // Positions are fixed (in inches) to keep the layout; splines=false
+  // draws every arrow straight.
+  // imagepath is relative to where doxygen runs (the top of the source
+  // tree, as for IMAGE_PATH in doc/Doxyfile).
+  // dpi=144 keeps the figure sharp when the page scales it (yac-extra.css).
+  layout=neato; splines=false; imagepath="doc/Figures"; dpi=144;
+  node [shape=ellipse, fixedsize=true, width=2.6, height=1.25, penwidth=2,
+        fontname="Helvetica", fontsize=14];
+  edge [penwidth=2, arrowsize=0.8];
+
+  // Components: folder name in examples/coupling_layer (as code) and the
+  // logo of its programming language (doc/Figures/logo_*.png)
+  ocean [pos="1.33,3.39!", label=<
+    <TABLE BORDER="0" CELLSPACING="2">
+      <TR><TD><FONT FACE="monospace"><B>ocean</B></FONT></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="30" HEIGHT="30"><IMG SCALE="TRUE"
+        SRC="logo_fortran.png"/></TD></TR>
+    </TABLE>>];
+  atmosphere [pos="5.11,3.39!", label=<
+    <TABLE BORDER="0" CELLSPACING="2">
+      <TR><TD><FONT FACE="monospace"><B>atmosphere</B></FONT></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="30" HEIGHT="30"><IMG SCALE="TRUE"
+        SRC="logo_fortran.png"/></TD></TR>
+    </TABLE>>];
+  radiation [pos="8.89,3.39!", label=<
+    <TABLE BORDER="0" CELLSPACING="2">
+      <TR><TD><FONT FACE="monospace"><B>radiation</B></FONT></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="30" HEIGHT="30"><IMG SCALE="TRUE"
+        SRC="logo_python.png"/></TD></TR>
+    </TABLE>>];
+  river [pos="3.23,1.34!", label=<
+    <TABLE BORDER="0" CELLSPACING="2">
+      <TR><TD><FONT FACE="monospace"><B>river</B></FONT></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="30" HEIGHT="30"><IMG SCALE="TRUE"
+        SRC="logo_c.png"/></TD></TR>
+    </TABLE>>];
+  output [pos="7.01,1.34!", label=<
+    <TABLE BORDER="0" CELLSPACING="2">
+      <TR><TD><FONT FACE="monospace"><B>output</B></FONT></TD></TR>
+      <TR><TD FIXEDSIZE="TRUE" WIDTH="30" HEIGHT="30"><IMG SCALE="TRUE"
+        SRC="logo_python.png"/></TD></TR>
+    </TABLE>>];
+
+  // Exchanges between components that are not drawn as a pair
+  atmosphere -> river; river -> ocean;
+  atmosphere -> output; radiation -> output;
+
+  // Pairs of opposite exchanges: two parallel arrows between invisible
+  // anchor points, as Graphviz bends two edges between the same nodes
+  node [shape=point, width=0, height=0, label=""];
+  oa1 [pos="2.67,3.51!"]; oa2 [pos="3.77,3.51!"];
+  ao1 [pos="3.79,3.26!"]; ao2 [pos="2.69,3.26!"];
+  ar1 [pos="6.45,3.51!"]; ar2 [pos="7.55,3.51!"];
+  ra1 [pos="7.57,3.26!"]; ra2 [pos="6.47,3.26!"];
+  oa1 -> oa2; ao1 -> ao2;   // ocean -> atmosphere, atmosphere -> ocean
+  ar1 -> ar2; ra1 -> ra2;   // atmosphere -> radiation, radiation -> atmosphere
+}
+\enddot
 
 The document is split into two parts: the structure to build, and the rules
 and the reasoning behind it. The first says what a coupling layer consists
 of, the second what it must and must not do, and why.
 
 # Structure
+
+A coupling layer within a component has two boundaries
+(\ref fig_coupling_architecture "Coupling layer architecture"): the model calls
+only the four interfaces Init, Setup, Exchange and Finalise, and only the
+coupler module calls the coupling library. The sections below describe the
+modules and interfaces.
+
+\anchor fig_coupling_architecture
+\dot "Architecture of the coupling layer of a component. The model accesses the basic coupling module through given entry points (Init, Setup, Exchange, Finalise). Only the coupler module, through its adapters, calls a concrete coupling library. Filled arrowheads: calls or uses; open arrowheads: implements the coupler module's interface."
+digraph coupling_architecture {
+  // Positions are pinned (in inches) so that the model box spans exactly
+  // the width of the coupling-layer box and all arrows are straight.
+  layout=neato; splines=false; dpi=144;
+  node [shape=box, style="rounded,filled", fillcolor=white, color="#1f4e79",
+        fontname=Helvetica, fontsize=10, margin="0.15,0.08", height=0.5];
+  edge [color="#222222", arrowsize=0.7];
+
+  // Coupling-layer box: drawn first, so that it lies behind its modules.
+  layer [pos="4.424,2.313!", width=5.417, height=2.931, fixedsize=true,
+         label="", fillcolor="#f3f6fb", penwidth=1.5];
+  layer_title [pos="4.424,3.632!", shape=plaintext, style="", fontsize=12,
+               label=<<b>Coupling layer</b>>, fontcolor="#1f4e79"];
+
+  // Layer names, right-aligned close to the boxes; an invisible point on
+  // the right balances them, so that the boxes are centred in the figure.
+  node [shape=plaintext, style="", fontcolor="#666666", width=0.9,
+        fixedsize=true];
+  l_model [pos="1.216,4.514!", label="Model\r"];
+  l_mod   [pos="1.216,3.125!", label="Modules\r"];
+  l_if    [pos="1.216,2.167!", label="Interface\r"];
+  l_ad    [pos="1.216,1.208!", label="Adapters\r"];
+  l_be    [pos="1.216,0.250!", label="Backend\r"];
+
+  balance [pos="8.082,2.313!", shape=point, style=invis, width=0, label=""];
+
+  node [shape=box, style="rounded,filled", fontcolor=black, fixedsize=false,
+        width=0.75];
+  model   [pos="4.424,4.514!", width=5.417, fixedsize=true,
+           label=<<b>Model code of the component</b><br/><font color="#555555"
+           >e.g. ICON, IFS, EBFM, Elmer/Ice, FESOM, NEMO, ...</font>>];
+  basic   [pos="2.875,3.125!", label=<<b>Basic coupling module</b>>];
+  // Partner-specific modules: a stack of boxes, one per partner; the boxes
+  // behind are drawn first and offset up and to the right.
+  partner_c [pos="6.00,3.27!", width=2.15, fixedsize=true, label=""];
+  partner_b [pos="5.85,3.12!", width=2.15, fixedsize=true, label=""];
+  partner [pos="5.70,2.97!", width=2.15, fixedsize=true,
+           label=<<b>Partner-specific modules</b><br/><font color="#555555"
+           >one per partner: A, B, ...</font>>];
+  coupler [pos="4.424,2.167!",
+           label=<<b>Coupler module</b><br/><font color="#555555"
+           >abstract interface, hides the available implementations</font>>];
+  yacc    [pos="2.597,1.208!",
+           label=<<b>YACCoupler</b><br/><font color="#555555"
+           >wraps the YAC API</font>>];
+  oasisc  [pos="4.424,1.208!",
+           label=<<b>OASISCoupler</b><br/><font color="#555555"
+           >wraps the OASIS API</font>>];
+  nonec   [pos="6.347,1.208!",
+           label=<<b>NoneCoupler</b><br/><font color="#555555"
+           >uncoupled run</font>>];
+  yac     [pos="2.597,0.250!", label=<<b>YAC</b><br/><font color="#555555"
+           >third-party library</font>>];
+  oasis   [pos="4.424,0.250!", label=<<b>OASIS</b><br/><font color="#555555"
+           >third-party library</font>>];
+  nolib   [pos="6.347,0.250!", shape=plaintext, style="", fontcolor="#555555",
+           label=<<i>no counterpart:<br/>no library dependency</i>>];
+
+  // The model calls the four interfaces of the basic coupling module.
+  m_out [pos="2.875,4.264!", shape=point, width=0, style=invis, label=""];
+  calls [pos="4.424,4.02!", shape=plaintext, style="",
+         label=<<font color="#555555"
+           >Init &#183; Setup &#183; Exchange &#183; Finalise</font>>];
+  m_out -> basic;
+
+  // One arrow to each module of the stack, ending on its visible edge.
+  // Graphviz cannot bend single edges here, so each arrow is a cubic curve
+  // (leaving and entering horizontally) drawn as short straight segments
+  // through invisible points.
+  node [shape=point, width=0, height=0, style=invis, label=""];
+  b_out [pos="3.924,3.125!"];
+  p_a1 [pos="4.040,3.118!"]; p_a2 [pos="4.132,3.101!"];
+  p_a3 [pos="4.207,3.076!"]; p_a4 [pos="4.274,3.047!"];
+  p_a5 [pos="4.342,3.019!"]; p_a6 [pos="4.417,2.994!"];
+  p_a7 [pos="4.509,2.977!"]; p_a [pos="4.625,2.970!"];
+  p_b1 [pos="4.047,3.131!"]; p_b2 [pos="4.155,3.146!"];
+  p_b3 [pos="4.255,3.168!"]; p_b4 [pos="4.349,3.192!"];
+  p_b5 [pos="4.444,3.217!"]; p_b6 [pos="4.544,3.239!"];
+  p_b7 [pos="4.652,3.254!"]; p_b [pos="4.775,3.260!"];
+  p_c1 [pos="4.053,3.137!"]; p_c2 [pos="4.179,3.170!"];
+  p_c3 [pos="4.302,3.215!"]; p_c4 [pos="4.425,3.268!"];
+  p_c5 [pos="4.547,3.320!"]; p_c6 [pos="4.670,3.365!"];
+  p_c7 [pos="4.796,3.398!"]; p_c [pos="4.925,3.410!"];
+  edge [arrowhead=none];
+  b_out -> p_a1 -> p_a2 -> p_a3 -> p_a4 -> p_a5 -> p_a6 -> p_a7;
+  b_out -> p_b1 -> p_b2 -> p_b3 -> p_b4 -> p_b5 -> p_b6 -> p_b7;
+  b_out -> p_c1 -> p_c2 -> p_c3 -> p_c4 -> p_c5 -> p_c6 -> p_c7;
+  edge [arrowhead=normal];
+  p_a7 -> p_a; p_b7 -> p_b; p_c7 -> p_c;
+  basic -> coupler; partner -> coupler;
+  edge [dir=back, arrowtail=empty];
+  coupler -> yacc; coupler -> oasisc; coupler -> nonec;
+  edge [dir=forward];
+  yacc -> yac; oasisc -> oasis;
+}
+\enddot
 
 \anchor coupling_modules
 ## Modules

@@ -84,3 +84,22 @@ SPDX-License-Identifier = "FSFUL"
 path = ["src/config.h.in"]
 SPDX-FileCopyrightText = "2024 The YAC Authors"
 SPDX-License-Identifier = "BSD-3-Clause"
+
+# Third-party logos in doc/Figures; these override the annotation above.
+[[annotations]]
+path = "doc/Figures/logo_fortran.png"
+SPDX-FileCopyrightText = "2020-2022 Fortran-Lang"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "doc/Figures/logo_python.png"
+SPDX-FileCopyrightText = "Python Software Foundation"
+SPDX-License-Identifier = "LicenseRef-PSF-Trademark"
+
+# C has no official logo; this one is from Wikimedia Commons,
+# public domain as too simple for copyright:
+# https://commons.wikimedia.org/wiki/File:C_Logo.png
+[[annotations]]
+path = "doc/Figures/logo_c.png"
+SPDX-FileCopyrightText = "2020 Qq1040058283 (Wikimedia Commons)"
+SPDX-License-Identifier = "CC0-1.0"

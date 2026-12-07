@@ -8,3 +8,40 @@
 a code {
     color: inherit;
 }
+
+/* The coupling layer example figure of the coupling interface design guide
+   is slightly narrower than the text. The graph is rendered at dpi=144, so
+   scaling it to this width keeps it sharp. */
+p:has(> a.anchor#fig_coupling_layer_example) + .dotgraph {
+    width: 95%;
+    margin-left: auto;
+    margin-right: auto;
+}
+p:has(> a.anchor#fig_coupling_layer_example) + .dotgraph > img {
+    width: 100%;
+    height: auto;
+}
+
+/* Referenced figures (a \dot or \image preceded by an \anchor fig_...)
+   get some space between the figure and its caption. The caption is a
+   short, centred title in bold. */
+p:has(> a.anchor[id^="fig_"]) + .dotgraph > .caption,
+p:has(> a.anchor[id^="fig_"]) + .image > .caption {
+    margin-top: 1em;
+    font-size: 1.05em;
+    font-weight: bold;
+}
+
+/* The coupling layer architecture figure of the coupling interface design
+   guide spans the text width.
+   It is rendered at dpi=144, so it stays sharp when scaled. */
+p:has(> a.anchor#fig_coupling_architecture) + .dotgraph > img {
+    width: 100%;
+    height: auto;
+}
+
+/* Referenced figures scale to the text width, so they never need the
+   horizontal scrollbar that the theme always shows on graphs. */
+p:has(> a.anchor[id^="fig_"]) + .dotgraph {
+    overflow-x: visible;
+}
