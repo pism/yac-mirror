@@ -9,6 +9,14 @@
 #include "utils_core.h"
 #include "geometry.h"
 
+// Intel classic compiler: precise floating-point semantics for the inlined
+// error-free transformations of geometry.h (default fp-model fast drops the
+// compensation in crossproduct_kahan and dotproduct_eft)
+#if defined __INTEL_COMPILER && !defined __INTEL_LLVM_COMPILER
+#define YAC_INTERSECTION_PRECISE_FP
+#pragma float_control(precise, on, push)
+#endif
+
 // angle tolerance
 static double const tol = 1.0e-12;
 
@@ -245,18 +253,11 @@ static int latcxlatc(
 static int pxgc(
   double const vec[3], double const norm_vector[3], double p[3], double q[3]) {
 
-  // compute the angle between the point vector and the norm vector
-  // we use kahan summation to increase precision
-  double dot = vec[0] * norm_vector[0];
-  double err = fma(vec[0], norm_vector[0], -dot);
-  dot = fma(vec[1], norm_vector[1], dot);
-  err += fma(vec[1], norm_vector[1], -vec[1]*norm_vector[1]);
-  dot = fma(vec[2], norm_vector[2], dot);
-  err += fma(vec[2], norm_vector[2], -vec[2]*norm_vector[2]);
-  dot += err;
+  // cosine of the angle between the point vector and the norm vector
+  double dot = dotproduct_eft(vec, norm_vector);
 
   // if the point is not on the plane
-  if (fabsl(dot) > yac_angle_tol) return 0;
+  if (fabs(dot) > yac_angle_tol) return 0;
 
   q[0] = -((p[0] = vec[0]));
   q[1] = -((p[1] = vec[1]));
@@ -945,3 +946,8 @@ int yac_point_on_edge(
       return points_are_identically(p, a);
   }
 }
+
+#ifdef YAC_INTERSECTION_PRECISE_FP
+#pragma float_control(pop)
+#undef YAC_INTERSECTION_PRECISE_FP
+#endif
