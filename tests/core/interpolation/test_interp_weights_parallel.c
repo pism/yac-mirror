@@ -3406,6 +3406,68 @@ int main(int argc, char** argv) {
     }
   }
 
+  { // links of a target with the same source point are written to file
+    // ordered by weight
+    // * rank 0: target global id 0 with two links to source global id 0
+    // * weights in ascending and descending order
+
+    enum {NUM_LINKS = 2, NUM_ORDERS = 2};
+    double const link_weights[NUM_ORDERS][NUM_LINKS] =
+      {{0.3, 0.7}, {0.7, 0.3}};
+    double const ref_weights[NUM_LINKS] = {0.3, 0.7};
+    char const * weight_file_name =
+      "test_interp_weights_parallel_tie_break.nc";
+
+    for (size_t order_idx = 0; order_idx < NUM_ORDERS; ++order_idx) {
+
+      struct yac_interp_weights * weights =
+        yac_interp_weights_new(
+          MPI_COMM_WORLD, YAC_LOC_CELL,
+          (enum yac_location[]){YAC_LOC_CELL}, 1);
+
+      if (comm_rank == 0) {
+        struct remote_point point =
+          {.global_id = 0,
+           .data = {.count = 1, .data.single = {.rank = 0, .orig_pos = 0}}};
+        struct remote_points tgts = {.data = &point, .count = 1};
+        struct remote_point srcs[NUM_LINKS] = {point, point};
+        size_t num_src_per_tgt[1] = {NUM_LINKS};
+        double w[NUM_LINKS];
+        for (size_t i = 0; i < NUM_LINKS; ++i) {
+          w[i] = link_weights[order_idx][i];
+        }
+        yac_interp_weights_add_wsum(weights, &tgts, num_src_per_tgt, srcs, w);
+      }
+
+      yac_interp_weights_write_to_file(
+        weights, weight_file_name, grid_names[0], grid_names[1], 0, 0,
+        YAC_WEIGHT_FILE_ERROR);
+      MPI_Barrier(MPI_COMM_WORLD);
+
+      if (comm_rank == 0) {
+
+        int ncid, var_id;
+        double file_weights[NUM_LINKS];
+        yac_nc_open(weight_file_name, NC_NOWRITE, &ncid);
+        yac_nc_inq_varid(ncid, "remap_matrix", &var_id);
+        YAC_HANDLE_ERROR(nc_get_var_double(ncid, var_id, file_weights));
+        YAC_HANDLE_ERROR(nc_close(ncid));
+
+        for (size_t i = 0; i < NUM_LINKS; ++i) {
+          if (file_weights[i] != ref_weights[i]) {
+            PUT_ERR("ERROR: links with the same source are not ordered "
+                    "by weight");
+          }
+        }
+
+        unlink(weight_file_name);
+      }
+      MPI_Barrier(MPI_COMM_WORLD);
+
+      yac_interp_weights_delete(weights);
+    }
+  }
+
   xt_finalize();
   MPI_Finalize();
 
