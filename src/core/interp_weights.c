@@ -6054,11 +6054,24 @@ static void stencil_get_link_data(
       }
     };
 
-    for (size_t j = 0; j < num_src_fields; ++j)
+    // sort links of each source field by source address and weight
+    for (size_t j = 0; j < num_src_fields; ++j) {
       yac_quicksort_index_int_double(
         src_address + prev_src_field_offsets[j],
         src_field_offsets[j] - prev_src_field_offsets[j],
         weight + prev_src_field_offsets[j]);
+      for (size_t k = prev_src_field_offsets[j], l;
+           k < src_field_offsets[j]; k = l) {
+        l = k + 1;
+        while ((l < src_field_offsets[j]) &&
+               (src_address[l] == src_address[k])) {
+          ++l;
+        }
+        if (l - k > 1) {
+          qsort(weight + k, l - k, sizeof(*weight), compare_double);
+        }
+      }
+    }
   }
   free(src_field_offsets);
 }
