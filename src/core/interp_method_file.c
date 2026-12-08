@@ -31,7 +31,7 @@ struct interp_method_file {
 };
 
 struct link_data {
-  union {
+  struct {
     yac_int global_id;
     size_t local_id;
   } src, tgt;
@@ -342,8 +342,11 @@ static void read_weight_file(
     size_t offsets[2] = {offset, 0};
     size_t counts[2] = {count, 1};
     YAC_HANDLE_ERROR(nc_get_vara_double(ncid, var_id, offsets, counts, weights));
-    for (size_t i = 0; i < count; ++i)
+    for (size_t i = 0; i < count; ++i) {
       (*links)[i].weight = weights[i];
+      (*links)[i].src.local_id = SIZE_MAX;
+      (*links)[i].tgt.local_id = SIZE_MAX;
+    }
 
     free(weights);
   }
@@ -577,6 +580,8 @@ static void unpack_link(
     MPI_Unpack(buffer, buffer_size, &position, &temp_src_field_idx, 1,
                MPI_UINT64_T, comm), comm);
   link->src_field_idx = (size_t)temp_src_field_idx;
+  link->src.local_id = SIZE_MAX;
+  link->tgt.local_id = SIZE_MAX;
 }
 
 static void unpack_fixed(
@@ -791,6 +796,8 @@ static void unpack_temp_result(
           MPI_Unpack(buffer, buffer_size, &position, &temp_src_field_idx, 1,
                      MPI_UINT64_T, comm), comm);
         result->data.link.links[i].src_field_idx = (size_t)temp_src_field_idx;
+        result->data.link.links[i].src.local_id = SIZE_MAX;
+        result->data.link.links[i].tgt.local_id = SIZE_MAX;
       }
       break;
     }
@@ -985,7 +992,7 @@ static void redist_weight_file_data(
     }
   }
 
-  // sort received target point inforation by global target id
+  // sort received target point information by global target id
   qsort(
     send_results, recv_tgt_count, sizeof(*send_results),
     compare_temp_result_tgt);
@@ -1040,7 +1047,7 @@ static void redist_weight_file_data(
   }
   free(recv_fixed);
 
-  // sort received target point inforatiom into origional receive order
+  // sort received target point information into original receive order
   qsort(
     send_results, recv_tgt_count, sizeof(*send_results),
     compare_temp_result_reorder_idx);
@@ -1216,45 +1223,39 @@ static int compare_link_data_field_idx_src(void const *a, void const *b) {
               (link_a->src.global_id < link_b->src.global_id);
 }
 
-// sort links by tgt local id and src ids (SIZE_MAX first; remaining by ascending src ids)
-static int compare_link_data_tgt_src_mask(void const *a, void const *b) {
+// orders by tgt local id, masked links first, src field index, src global id
+// and weight
+static int compare_link_data_tgt_mask_field_src(void const *a, void const *b) {
 
-  struct link_data const * link_a = (struct link_data*)a;
-  struct link_data const * link_b = (struct link_data*)b;
-
-  int ret = (link_a->tgt.local_id > link_b->tgt.local_id) -
-            (link_a->tgt.local_id < link_b->tgt.local_id);
-
-  if (ret) return ret;
-
-  if (link_a->src.local_id == SIZE_MAX) return -1;
-  if (link_b->src.local_id == SIZE_MAX) return 1;
-
-  return (link_a->src.local_id > link_b->src.local_id) -
-         (link_a->src.local_id < link_b->src.local_id);
-}
-
-// sort links by tgt local id, source field index, and src local id
-static int compare_link_data_tgt_src_field_src_id(void const *a, void const *b) {
-
-  struct link_data const * link_a = (struct link_data*)a;
-  struct link_data const * link_b = (struct link_data*)b;
+  struct link_data const * link_a = (struct link_data const *)a;
+  struct link_data const * link_b = (struct link_data const *)b;
 
   int ret = (link_a->tgt.local_id > link_b->tgt.local_id) -
             (link_a->tgt.local_id < link_b->tgt.local_id);
+  if (ret) {
+    return ret;
+  }
 
-  if (ret) return ret;
+  int a_is_masked = link_a->src.local_id == SIZE_MAX;
+  int b_is_masked = link_b->src.local_id == SIZE_MAX;
+  ret = b_is_masked - a_is_masked;
+  if (ret) {
+    return ret;
+  }
 
   ret = (link_a->src_field_idx > link_b->src_field_idx) -
         (link_a->src_field_idx < link_b->src_field_idx);
+  if (ret) {
+    return ret;
+  }
 
-  if (ret) return ret;
+  ret = (link_a->src.global_id > link_b->src.global_id) -
+        (link_a->src.global_id < link_b->src.global_id);
+  if (ret) {
+    return ret;
+  }
 
-  if (link_a->src.local_id == SIZE_MAX) return -1;
-  if (link_b->src.local_id == SIZE_MAX) return 1;
-
-  return (link_a->src.local_id > link_b->src.local_id) -
-         (link_a->src.local_id < link_b->src.local_id);
+  return (link_a->weight > link_b->weight) - (link_a->weight < link_b->weight);
 }
 
 
@@ -1448,8 +1449,10 @@ static size_t do_search_file(struct interp_method * method,
       offset += curr_num_links;
     }
 
-    // sort links by tgt local id and src ids (SIZE_MAX first; remaining by ascending src ids)
-    qsort(links, num_links, sizeof(*links), compare_link_data_tgt_src_mask);
+    // sort links by tgt local id, masked links first, src field index,
+    // src global id and weight
+    qsort(
+      links, num_links, sizeof(*links), compare_link_data_tgt_mask_field_src);
 
     // pack links (remove links with targets that have at least one masked source point)
     size_t new_num_links = 0;
@@ -1525,9 +1528,6 @@ static size_t do_search_file(struct interp_method * method,
           interp_grid, src_field_idx, src_local_ids + src_field_prefix_sum[src_field_idx],
           num_links_per_src_field[src_field_idx]);
     free(src_local_ids);
-
-    // sort links by tgt local id, source field index, and src local id
-    qsort(links, num_links, sizeof(*links), compare_link_data_tgt_src_field_src_id);
 
     // gather weights
     double * w = xmalloc(num_links * sizeof(*w));
