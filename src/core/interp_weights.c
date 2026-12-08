@@ -67,6 +67,13 @@ struct interp_weight_stencil {
   struct remote_point tgt; //tgt id
 };
 
+struct interp_weight_stencil_wsum_mf_weight_global_id {
+
+  struct remote_point src;
+  size_t src_field_idx;
+  double weight;
+};
+
 struct interp_weight_stencil_wsum_mf_weight {
 
   struct remote_point_info src;
@@ -3312,6 +3319,28 @@ static int compute_owner(int * ranks, size_t count) {
   return (curr_rank_count > best_rank_count)?prev_rank:best_rank;
 }
 
+// orders by source field index, source global id and weight
+static int compare_interp_weight_stencil_wsum_mf_weight_global_id(
+  void const * a, void const * b) {
+
+  struct interp_weight_stencil_wsum_mf_weight_global_id const * a_ =
+    (struct interp_weight_stencil_wsum_mf_weight_global_id const *)a;
+  struct interp_weight_stencil_wsum_mf_weight_global_id const * b_ =
+    (struct interp_weight_stencil_wsum_mf_weight_global_id const *)b;
+
+  int ret = (a_->src_field_idx > b_->src_field_idx) -
+            (a_->src_field_idx < b_->src_field_idx);
+  if (ret) {
+    return ret;
+  }
+  ret = (a_->src.global_id > b_->src.global_id) -
+        (a_->src.global_id < b_->src.global_id);
+  if (ret) {
+    return ret;
+  }
+  return (a_->weight > b_->weight) - (a_->weight < b_->weight);
+}
+
 static struct interp_weight_stencils_wsum_mf * generate_w_sum_mf_stencils(
   struct interp_weight_stencil * stencils, size_t count,
   enum yac_interp_weight_stencil_type stencil_type,
@@ -3323,16 +3352,25 @@ static struct interp_weight_stencils_wsum_mf * generate_w_sum_mf_stencils(
   size_t total_num_links = 0;
 
   size_t valid_count = 0;
+  size_t max_stencil_size = 0;
   for (size_t i = 0; i < count; ++i) {
     if (remote_point_is_valid(stencils[i].tgt, rank_is_target)) {
       YAC_ASSERT_F(
         stencils[i].type == stencil_type,
         "ERROR(%s): wrong stencil type", routine)
       // due to the data layout this works for "sum" and "weight_sum"
-      total_num_links += stencils[i].data.weight_sum.srcs->count;
+      size_t curr_stencil_size = stencils[i].data.weight_sum.srcs->count;
+      total_num_links += curr_stencil_size;
+      if (curr_stencil_size > max_stencil_size) {
+        max_stencil_size = curr_stencil_size;
+      }
       ++valid_count;
     }
   }
+
+  // buffer for sorting the links of a single stencil
+  struct interp_weight_stencil_wsum_mf_weight_global_id * sort_buffer =
+    xmalloc(max_stencil_size * sizeof(*sort_buffer));
 
   struct interp_weight_stencils_wsum_mf_buffer * temp =
     xmalloc(sizeof(*temp) + total_num_links * sizeof(temp->buffer[0]));
@@ -3359,40 +3397,55 @@ static struct interp_weight_stencils_wsum_mf * generate_w_sum_mf_stencils(
         copy_remote_point_masked(curr_stencil->tgt, rank_is_target);
       curr_wsum_stencil->count = curr_stencil_size;
       curr_wsum_stencil->data = curr_links;
+      // links in decomposition-independent summation order
+      // (source field index, source global id, weight)
       for (size_t l = 0; l < curr_stencil_size; ++l) {
         int curr_count = curr_srcs[l].data.count;
         YAC_ASSERT_F(
           curr_count >= 1, "ERROR(%s): global src id no found", routine)
-        curr_links[l].src =
-          select_src(routine, curr_srcs[l].data, rank_is_source);
+        struct interp_weight_stencil_wsum_mf_weight_global_id * curr_link =
+          sort_buffer + l;
+        curr_link->src = curr_srcs[l];
 
         switch(stencil_type) {
           YAC_UNREACHABLE_DEFAULT_F(
             "ERROR(%s): unsupported stencil type", routine);
           case(SUM):
-            curr_links[l].weight = 1.0;
-            curr_links[l].src_field_idx = 0;
+            curr_link->weight = 1.0;
+            curr_link->src_field_idx = 0;
             break;
           case(WEIGHT_SUM):
-            curr_links[l].weight = curr_stencil->data.weight_sum.weights[l];
-            curr_links[l].src_field_idx = 0;
+            curr_link->weight = curr_stencil->data.weight_sum.weights[l];
+            curr_link->src_field_idx = 0;
             break;
           case(SUM_MF):
-            curr_links[l].weight = 1.0;
-            curr_links[l].src_field_idx =
+            curr_link->weight = 1.0;
+            curr_link->src_field_idx =
               curr_stencil->data.sum_mf.field_indices[l];
             break;
           case(WEIGHT_SUM_MF):
-            curr_links[l].weight = curr_stencil->data.weight_sum_mf.weights[l];
-            curr_links[l].src_field_idx =
+            curr_link->weight = curr_stencil->data.weight_sum_mf.weights[l];
+            curr_link->src_field_idx =
               curr_stencil->data.weight_sum_mf.field_indices[l];
             break;
         };
       }
+      // sort the links in decomposition-independent summation order
+      qsort(sort_buffer, curr_stencil_size, sizeof(*sort_buffer),
+            compare_interp_weight_stencil_wsum_mf_weight_global_id);
+      for (size_t l = 0; l < curr_stencil_size; ++l) {
+        curr_links[l].src =
+          select_src(routine, sort_buffer[l].src.data, rank_is_source);
+        curr_links[l].src_field_idx = sort_buffer[l].src_field_idx;
+        curr_links[l].weight = sort_buffer[l].weight;
+      }
+
       k += curr_stencil_size;
       ++j;
     }
   }
+
+  free(sort_buffer);
 
   return wsum_stencils;
 }
