@@ -291,25 +291,26 @@ static void utest_source_main(MPI_Comm source_comm) {
     // create weight file
     if (my_source_rank == 0) {
 
-      int tgt_indices[] = { 0, 0, 0, 0,
+      // target 0 has two links to source 5
+      int tgt_indices[] = { 0, 0, 0, 0, 0,
                             1, 1, 1, 1,
                             2, 2, 2, 2,
                             3, 3, 3, 3,
                             4, 4, 4, 4,
                             5, 5, 5, 5};
-      int src_indices[] = { 0, 1, 4, 5,
+      int src_indices[] = { 0, 1, 4, 5, 5,
                             1, 2, 5, 6,
                             2, 3, 6, 7,
                             4, 5, 8, 9,
                             5, 6, 9,10,
                             6, 7,10,11};
-      double weights[] = {0.1,0.2,0.3,0.4,
+      double weights[] = {0.1,0.2,0.3,0.5,0.4,
                           0.5,0.6,0.7,0.8,
                           0.9,1.0,1.1,1.2,
                           1.3,1.4,1.5,1.6,
                           1.7,1.8,1.9,2.0,
                           2.1,2.2,2.3,2.4};
-      size_t num_links = 24;
+      size_t num_links = 25;
       enum yac_location src_locations[2] = {YAC_LOC_CORNER, YAC_LOC_CELL};
       enum yac_location tgt_location = YAC_LOC_CORNER;
       unsigned num_src_fields = 2;
@@ -2171,7 +2172,7 @@ static void utest_target_main(MPI_Comm target_comm) {
         tgt_data[0][i] = -1;
 
       double ref_tgt_field[9] =
-        {0.1*0+0.2*1+0.3*4+0.4*5,
+        {0.1*0+0.2*1+0.3*4+0.4*5+0.5*5,
          0.5*1+0.6*2+0.7*5+0.8*6,
          0.9*2+1.0*3+1.1*6+1.2*7,
          1.3*4+1.4*5+1.5*8+1.6*9,
