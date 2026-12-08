@@ -31,6 +31,9 @@ Copy-paste sections below if needed.
 - Fixes a second `MPI_Finalize` at the exit of Python programs, if MPI was
   initialised by YAC.
   ([merge request 761](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/761))
+- Fixes `yac_config.h` from CMake builds, which left `YAC_NETCDF_ENABLED` and
+  `YAC_OPENMP_ENABLED` undefined even if NetCDF or OpenMP support was enabled.
+  ([merge request 762](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/762))
 - Various improvements of the accuracy of the clipping
   ([merge request 763](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/763)):
   - Improves the conversion of lon-lat into xyz coordinates.

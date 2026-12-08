@@ -200,13 +200,17 @@ endif()
 
 if(YAC_ENABLE_OPENMP)
   find_package(OpenMP REQUIRED)
-  add_compile_definitions("YAC_OPENMP_ENABLED")
+  # empty value, identical to the #define in yac_config.h
+  add_compile_definitions("YAC_OPENMP_ENABLED=")
+  set(YAC_OPENMP_ENABLED ON) # for yac_config.h
   set(TEST_PTHREAD_FALSE "#")
 endif()
 
 if(YAC_ENABLE_NETCDF)
   find_package(NetCDF REQUIRED)
-  add_compile_definitions("YAC_NETCDF_ENABLED")
+  # empty value, identical to the #define in yac_config.h
+  add_compile_definitions("YAC_NETCDF_ENABLED=")
+  set(YAC_NETCDF_ENABLED ON) # for yac_config.h
   set(HAVE_NETCDF_FALSE "#")
 endif()
 
