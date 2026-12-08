@@ -1105,6 +1105,7 @@ AS_VAR_IF([enable_python_bindings], [yes],
      tests/python/test_abort_flush.sh
      tests/python/test_action.sh
      tests/python/test_coroutines.sh
+     tests/python/test_exit_status.sh
      tests/python/test_interface.sh
      tests/python/test_interp_method_config.sh
      tests/python/test_multithreading_python.sh
@@ -1174,6 +1175,7 @@ AC_CONFIG_FILES([
   tests/core/test_io_config.sh
   tests/core/test_io_utils.sh
   tests/core/test_mpi_error.sh
+  tests/core/test_mpi_finalize.sh
   tests/core/test_openmp.sh
   tests/core/test_param_utils.sh
   tests/core/test_point_selection.sh

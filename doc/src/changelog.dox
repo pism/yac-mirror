@@ -28,6 +28,9 @@ Copy-paste sections below if needed.
 - Fixes the error compensation of `crossproduct_kahan`, which added the
   rounding error of a product instead of subtracting it.
   ([merge request 759](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/759))
+- Fixes a second `MPI_Finalize` at the exit of Python programs, if MPI was
+  initialised by YAC.
+  ([merge request 761](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/761))
 
 \section version_3_22_1 Version 3.22.1 (Nov 2026)
 

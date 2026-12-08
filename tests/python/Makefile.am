@@ -10,6 +10,7 @@ TESTS = \
     test_abort_flush.sh \
     test_action.sh \
     test_coroutines.sh \
+    test_exit_status.sh \
     test_interface.sh \
     test_multithreading_python.sh \
     test_nc2plot.sh \
@@ -44,7 +45,8 @@ test_raw_exchange.log: test_noise2plot_parallel.log
 test_noise2plot_parallel.log: test_noise2plot.log
 test_noise2plot.log: test_multithreading.log
 test_multithreading.log: test_interface.log
-test_interface.log: test_coupling1.log
+test_interface.log: test_exit_status.log
+test_exit_status.log: test_coupling1.log
 test_coupling1.log: test_coroutines.log
 test_coroutines.log: test_core_grids.log
 test_core_grids.log: test_core.log

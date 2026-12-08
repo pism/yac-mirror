@@ -94,6 +94,9 @@ void yac_mpi_init() {
 
 void yac_mpi_cleanup() {
 
+  YAC_ASSERT(
+    init_count > 0, "yac_mpi_cleanup called without matching yac_mpi_init")
+
   if (init_count == 1) {
     YAC_ASSERT(!comm_buffer_in_use, "comm_buffer still in use")
     free(comm_buffer);
@@ -106,9 +109,18 @@ void yac_mpi_cleanup() {
 
 void yac_mpi_finalize() {
 
-  yac_mpi_cleanup();
-  if (mpi_initialised_by_yac)
+  // releases the reference of the caller, if there is one left
+  // (yac_cfinalize may follow yac_ccleanup, and the Python bindings register
+  //  yac_mpi_finalize and yac_cfinalize as exit handlers)
+  if (init_count > 0) {
+    yac_mpi_cleanup();
+  }
+
+  // MPI is finalised once, with the last reference
+  if ((init_count == 0) && mpi_initialised_by_yac) {
     yac_mpi_call(MPI_Finalize(), MPI_COMM_WORLD);
+    mpi_initialised_by_yac = 0;
+  }
 }
 
 // GCOVR_EXCL_START

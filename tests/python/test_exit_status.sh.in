@@ -1,0 +1,28 @@
+#!@SHELL@
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
+
+# Exit status of the interpreter with MPI initialised by YAC. The Python
+# bindings register yac_mpi_finalize (yac.core) and yac_cfinalize (yac) as
+# exit handlers; MPI has to be finalised once.
+
+@TEST_MPI_FALSE@exit 77
+@ENABLE_PYTHON_BINDINGS_FALSE@exit 77
+@ENABLE_MCI_FALSE@exit 77
+
+PYTHONPATH="@abs_top_builddir@/python:$PYTHONPATH"
+export PYTHONPATH
+
+run() {
+  if ! output=$(@MPI_LAUNCH@ -n 1 @PYTHON@ -c "$1" 2>&1); then
+    echo "$output"
+    echo "non-zero exit status: $1"
+    exit 1
+  fi
+}
+
+run 'import yac.core'
+run 'import yac'
+run 'import yac; y = yac.YAC()'
+run 'import yac; y = yac.YAC(); y.cleanup()'

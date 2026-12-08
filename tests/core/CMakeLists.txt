@@ -59,6 +59,8 @@ yac_add_test(
 yac_add_test(NAME "test_mpi_error")
 set_tests_properties(test_mpi_error PROPERTIES WILL_FAIL TRUE)
 
+yac_add_test(NAME "test_mpi_finalize" MPI_PROCS 1)
+
 yac_add_test(NAME "test_openmp") # runs also without OpenMP
 if(YAC_ENABLE_OPENMP)
   target_link_libraries(test_openmp.x OpenMP::OpenMP_C)

@@ -1,0 +1,11 @@
+#!@SHELL@
+
+# Copyright (c) 2026 The YAC Authors
+#
+# SPDX-License-Identifier: CC0-1.0
+
+@TEST_MPI_FALSE@exit 77
+
+for scenario in yac cleanup user unmatched; do
+  @MPI_LAUNCH@ -n 1 ./test_mpi_finalize.x $scenario || exit 1
+done
