@@ -3295,6 +3295,117 @@ int main(int argc, char** argv) {
     }
   }
 
+  { // interpolation results must not depend on the order of the links of a
+    // stencil
+    // * source global id i on rank i (i = 0, 1, 2), value src_values[i]
+    // * target global id 0 on rank 3
+    // * single source field (SUM, WEIGHT_SUM): links to sources 0, 1, 2
+    //   in every permutation
+    // * two source fields (SUM_MF, WEIGHT_SUM_MF): link to source 0 in
+    //   field 0, links to sources 1 and 2 in field 1 in both orders
+    // * all weights are 1.0
+    // * canonical order: (1e17 + 1.0) + (-1e17) = 0.0
+    //   (other orders give 1.0)
+
+    enum {NUM_SRCS = 3, NUM_PERMS = 6, MAX_NUM_SRC_FIELDS = 2};
+    double const src_values[NUM_SRCS] = {1e17, 1.0, -1e17};
+    size_t const perms[NUM_PERMS][NUM_SRCS] =
+      {{0,1,2}, {0,2,1}, {1,0,2}, {1,2,0}, {2,0,1}, {2,1,0}};
+    double const ref_tgt_value = 0.0;
+    int const is_src = comm_rank < NUM_SRCS;
+    int const is_tgt = comm_rank == NUM_SRCS;
+
+    for (size_t num_src_fields = 1; num_src_fields <= MAX_NUM_SRC_FIELDS;
+         ++num_src_fields) {
+      for (int with_weights = 0; with_weights <= 1; ++with_weights) {
+        for (size_t perm_idx = 0; perm_idx < NUM_PERMS; ++perm_idx) {
+
+          // for two source fields only the order of sources 1 and 2 varies
+          if ((num_src_fields == 2) && (perms[perm_idx][0] != 0)) {
+            continue;
+          }
+
+          for (size_t reorder_idx = 0; reorder_idx < reorder_type_count;
+               ++reorder_idx) {
+
+            enum yac_location src_locs[MAX_NUM_SRC_FIELDS] =
+              {YAC_LOC_CELL, YAC_LOC_CELL};
+            struct yac_interp_weights * weights =
+              yac_interp_weights_new(
+                MPI_COMM_WORLD, YAC_LOC_CELL, src_locs, num_src_fields);
+
+            if (comm_rank == 0) {
+
+              struct remote_point tgt_point =
+                {.global_id = 0,
+                 .data = {.count = 1,
+                          .data.single = {.rank = NUM_SRCS, .orig_pos = 0}}};
+              struct remote_points tgts = {.data = &tgt_point, .count = 1};
+              struct remote_point src_points[NUM_SRCS];
+              double w[NUM_SRCS];
+              for (size_t i = 0; i < NUM_SRCS; ++i) {
+                size_t src_idx = perms[perm_idx][i];
+                struct remote_point point =
+                  {.global_id = (yac_int)src_idx,
+                   .data = {.count = 1,
+                            .data.single = {.rank = (int)src_idx,
+                                            .orig_pos = 0}}};
+                src_points[i] = point;
+                w[i] = 1.0;
+              }
+
+              if (num_src_fields == 1) {
+                size_t num_src_per_tgt[1] = {NUM_SRCS};
+                if (with_weights) {
+                  yac_interp_weights_add_wsum(
+                    weights, &tgts, num_src_per_tgt, src_points, w);
+                } else {
+                  yac_interp_weights_add_sum(
+                    weights, &tgts, num_src_per_tgt, src_points);
+                }
+              } else {
+                size_t num_src_per_field_per_tgt[MAX_NUM_SRC_FIELDS] =
+                  {1, NUM_SRCS - 1};
+                struct remote_point * srcs_per_field[MAX_NUM_SRC_FIELDS] =
+                  {src_points, src_points + 1};
+                if (with_weights) {
+                  yac_interp_weights_add_wsum_mf(
+                    weights, &tgts, num_src_per_field_per_tgt,
+                    srcs_per_field, w, num_src_fields);
+                } else {
+                  yac_interp_weights_add_sum_mf(
+                    weights, &tgts, num_src_per_field_per_tgt,
+                    srcs_per_field, num_src_fields);
+                }
+              }
+            }
+
+            struct yac_interpolation * interpolation =
+              yac_interp_weights_get_interpolation(
+                weights, reorder_types[reorder_idx], 1,
+                YAC_FRAC_MASK_NO_VALUE, 1.0, 0.0, NULL, 1, 1);
+
+            double src_field_data = is_src?src_values[comm_rank]:-1.0;
+            double * src_field[MAX_NUM_SRC_FIELDS] =
+              {&src_field_data, &src_field_data};
+            double ** src_fields = src_field;
+            double tgt_field_data = -1.0;
+            double * tgt_field = &tgt_field_data;
+
+            yac_interpolation_execute(interpolation, &src_fields, &tgt_field);
+
+            if (is_tgt && (tgt_field_data != ref_tgt_value)) {
+              PUT_ERR("ERROR: interpolation result depends on link order");
+            }
+
+            yac_interpolation_delete(interpolation);
+            yac_interp_weights_delete(weights);
+          }
+        }
+      }
+    }
+  }
+
   xt_finalize();
   MPI_Finalize();
 
