@@ -77,16 +77,13 @@ static int gcxgc(
 #pragma _CRI noopt
 #endif
 
+// intersection of a circle of longitude with the circle of latitude
+// (z: z coordinate, r: distance from the polar axis)
 static int loncxlatc(
-  double const gc_norm_vector[3], double const z,
+  double const gc_norm_vector[3], double const z, double const r,
   double p[3], double q[3]) {
 
-  // based on gcxlatc with some optimisations for circles of longitude
-
-  // square of z of lat circle
-  double sq_z = z * z;
-
-  double b = sqrt(MAX(1.0 - sq_z,0.0));
+  double b = r;
   double b_n0 = b * gc_norm_vector[0];
   double b_n1 = b * gc_norm_vector[1];
 
@@ -325,10 +322,12 @@ int yac_circle_intersect(
 
     // a circle of longitude and a circle of latitude
     case (CIRCLE_COMB(LON_CIRCLE, LAT_CIRCLE)):
-      ret = loncxlatc(a.data.lon.norm_vector, b.data.lat.z, p, q);
+      ret = loncxlatc(
+        a.data.lon.norm_vector, b.data.lat.z, b.data.lat.r, p, q);
       break;
     case (CIRCLE_COMB(LAT_CIRCLE, LON_CIRCLE)):
-      ret = loncxlatc(b.data.lon.norm_vector, a.data.lat.z, p, q);
+      ret = loncxlatc(
+        b.data.lon.norm_vector, a.data.lat.z, a.data.lat.r, p, q);
       break;
 
     // two circles of latitude
@@ -731,7 +730,12 @@ static int yac_loncxlatc_vec (
   double norm_vector_ab[3];
   yac_compute_lon_norm_vector(a, b, norm_vector_ab);
 
-  int num_intersections = loncxlatc(norm_vector_ab, c[2], p, q);
+  // (distance of c from the polar axis computed from x and y, as in
+  //  yac_circle_generate)
+  int num_intersections =
+    loncxlatc(
+      norm_vector_ab, c[2], clamp_abs_one(sqrt(c[0] * c[0] + c[1] * c[1])),
+      p, q);
   YAC_ASSERT(num_intersections == 2, "internal error")
 
   return yac_check_pq_gcxlatc(a, b, c, d, p, q);
