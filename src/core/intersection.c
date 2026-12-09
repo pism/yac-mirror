@@ -83,12 +83,8 @@ static int loncxlatc(
   double const gc_norm_vector[3], double const z, double const r,
   double p[3], double q[3]) {
 
-  double b = r;
-  double b_n0 = b * gc_norm_vector[0];
-  double b_n1 = b * gc_norm_vector[1];
-
-  p[0] = b_n1;
-  p[1] = -b_n0;
+  p[0] = r * gc_norm_vector[1];
+  p[1] = -(r * gc_norm_vector[0]);
   p[2] = z;
   q[0] = -p[0];
   q[1] = -p[1];
