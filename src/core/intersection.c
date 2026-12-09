@@ -19,6 +19,7 @@
 
 // angle tolerance
 static double const tol = 1.0e-12;
+static double const sq_tol = 1.0e-12 * 1.0e-12;
 
 enum {
   p_on_a = 1,
@@ -378,10 +379,17 @@ static inline int vector_is_between (
   // from this we can deduce:
   // ||ab||^2 >= ||ap||^2 + ||bp||^2 => (Pythagorean theorem)
 
-  // the tol is required in case p is very close to a or b
+  // with p up to tol beyond a or b:
+  // ||ap||^2 + ||bp||^2 <= (||ab|| + tol)^2
+  // <=> excess <= 2 * tol * ||ab||
+  //     (excess = ||ap||^2 + ||bp||^2 - ||ab||^2 - tol^2)
   double sq_len_diff_vec_ap = sq_len_diff_vec(a,p);
   double sq_len_diff_vec_bp = sq_len_diff_vec(b,p);
-  return sq_len_diff_ab + tol >= sq_len_diff_vec_ap + sq_len_diff_vec_bp;
+  double excess =
+    sq_len_diff_vec_ap + sq_len_diff_vec_bp - sq_len_diff_ab - sq_tol;
+  return
+    (excess <= 0.0) ||
+    (excess * excess <= 4.0 * sq_tol * sq_len_diff_ab);
 }
 
 static int vector_is_between_lat (
@@ -545,9 +553,7 @@ static int yac_check_pq_gcxgc(
 static void compute_norm_vector(
   double const a[3], double const b[3], double norm_vector[3]) {
 
-  norm_vector[0] = a[1] * b[2] - a[2] * b[1];
-  norm_vector[1] = a[2] * b[0] - a[0] * b[2];
-  norm_vector[2] = a[0] * b[1] - a[1] * b[0];
+  crossproduct_kahan(a, b, norm_vector);
 
   double scale = 1.0 / sqrt(norm_vector[0] * norm_vector[0] +
                             norm_vector[1] * norm_vector[1] +

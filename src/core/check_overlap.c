@@ -61,6 +61,15 @@ static int point_in_cell_generic(
       // if both edges do not intersect
       if ((ret_value == -1) || (ret_value == 0)) continue;
 
+      // if an intersection on the cell edge is the point itself
+      // (independent of whether it is on the point edge)
+      if (((ret_value & (1 << 0)) &&
+           points_are_identically(point_coords, p)) ||
+          ((ret_value & (1 << 1)) &&
+           points_are_identically(point_coords, q))) {
+         return 1;
+      }
+
       // if p is not the intersection point of both edges
       if ((ret_value & ((1 << 0) + (1 << 2))) != (1 << 0) + (1 << 2)) {
 
@@ -70,10 +79,6 @@ static int point_in_cell_generic(
          else
             continue;
       }
-
-      // if the intersection is the point itself
-      if (points_are_identically(point_coords, p))
-         return 1;
 
       //----------
       // in case the point edge goes through a endpoint of a cell edge

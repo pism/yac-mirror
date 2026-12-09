@@ -535,6 +535,76 @@ int main (void) {
       }
    }
 
+   { // points on the edges of small hexagons (generic algorithm)
+
+      double const radius = 1.0e-4; // radian
+      enum {NUM_CELLS = 20, NUM_POINTS_PER_EDGE = 50};
+      int num_outside = 0;
+
+      for (int c = 0; c < NUM_CELLS; ++c) {
+
+         double center_lon = (double)(17 * c) * YAC_RAD;
+         double center_lat = (double)(9 * c - 85) * YAC_RAD;
+         double corners[6][3];
+         for (int k = 0; k < 6; ++k) {
+            double angle = (double)k * M_PI / 3.0 + 0.1 * (double)c;
+            LLtoXYZ(center_lon + radius * cos(angle) / cos(center_lat),
+                    center_lat + radius * sin(angle), corners[k]);
+         }
+         cell = utest_generate_cell_3d(corners, gc_edges, 6);
+
+         for (int k = 0; k < 6; ++k) {
+            double const * a = corners[k];
+            double const * b = corners[(k + 1) % 6];
+            for (int j = 0; j < NUM_POINTS_PER_EDGE; ++j) {
+               double s = ((double)j + 0.5) / (double)NUM_POINTS_PER_EDGE;
+               double point[3] = {(1.0 - s) * a[0] + s * b[0],
+                                  (1.0 - s) * a[1] + s * b[1],
+                                  (1.0 - s) * a[2] + s * b[2]};
+               normalise_vector(point);
+               if (!yac_point_in_cell(point, cell)) {
+                  num_outside++;
+               }
+            }
+         }
+         yac_free_grid_cell(&cell);
+      }
+
+      if (num_outside > 0) {
+         PUT_ERR("error in point_in_cell (points on hexagon edges)\n");
+      }
+   }
+
+   { // point next to the western corner of a small hexagon, which is
+     // close to the meridian through the point; the great circles of the
+     // edges at this corner cross the meridian about 2e-8 radian beyond
+     // the corner
+
+      double const radius = 1.0e-5;   // radian
+      double const corner_x = 5.0e-9; // radian east of the point
+      double const point_y = 2.0e-9;  // radian towards the equator
+
+      for (int hemisphere = -1; hemisphere <= 1; hemisphere += 2) {
+
+         double base_lat = 0.5 * (double)hemisphere;
+         double corners[6][3];
+         for (int k = 0; k < 6; ++k) {
+            double angle = M_PI + (double)k * M_PI / 3.0;
+            double x =
+              corner_x + ((k == 0) ? 0.0 : radius * (0.7 + cos(angle)));
+            double y = radius * sin(angle);
+            LLtoXYZ(x / cos(base_lat), base_lat + y, corners[k]);
+         }
+         cell = utest_generate_cell_3d(corners, gc_edges, 6);
+
+         LLtoXYZ(0.0, base_lat - (double)hemisphere * point_y, point_3d);
+         if (yac_point_in_cell(point_3d, cell)) {
+            PUT_ERR("error in point_in_cell (point next to a corner)\n");
+         }
+         yac_free_grid_cell(&cell);
+      }
+   }
+
    return TEST_EXIT_CODE;
 }
 
