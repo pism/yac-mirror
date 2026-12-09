@@ -436,7 +436,7 @@ void yac_circle_generate(
         break;
       case(YAC_LON_CIRCLE_EDGE):
         circle->type = LON_CIRCLE;
-        compute_norm_vector(a, b, circle->data.lon.norm_vector);
+        yac_compute_lon_norm_vector(a, b, circle->data.lon.norm_vector);
         break;
       case(YAC_LAT_CIRCLE_EDGE): {
         // The direction of the edge determines which side of the circle is

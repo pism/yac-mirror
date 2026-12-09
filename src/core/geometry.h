@@ -152,6 +152,17 @@ static inline double get_angle_deg (double a_lon, double b_lon) {
 }
 
 /**
+ * computes the norm vector of the circle of longitude through two points
+ * (meridian of the point farther from the polar axis, n_z = 0; points
+ *  mirrored at the equator: the northern one)
+ * @param[in]  a    first point
+ * @param[in]  b    second point
+ * @param[out] norm norm vector (orientation: from a to b)
+ */
+void yac_compute_lon_norm_vector(
+  double const a[3], double const b[3], double norm[3]);
+
+/**
  * computes the intersection points of two edges
  * @param[in]  edge_type_a type of edge a
  * @param[in]  a           first point of edge a

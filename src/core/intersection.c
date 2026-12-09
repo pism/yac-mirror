@@ -632,17 +632,32 @@ static int yac_latcxlatc_vec(
         (vector_is_between_lat(a, b, d) << 3));
 }
 
-static void compute_lon_norm_vector(
-  double const a[3], double const b[3], double norm_vector[3]) {
+void yac_compute_lon_norm_vector(
+  double const a[3], double const b[3], double norm[3]) {
 
-  norm_vector[0] = a[1] * b[2] - a[2] * b[1];
-  norm_vector[1] = a[2] * b[0] - a[0] * b[2];
-  norm_vector[2] = 0.0;
+  double sq_r_a = a[0] * a[0] + a[1] * a[1];
+  double sq_r_b = b[0] * b[0] + b[1] * b[1];
+  double dot_xy = a[0] * b[0] + a[1] * b[1];
 
-  double scale = 1.0 / sqrt(norm_vector[0] * norm_vector[0] +
-                            norm_vector[1] * norm_vector[1]);
-  norm_vector[0] *= scale;
-  norm_vector[1] *= scale;
+  // vertex farther from the polar axis; on a tie (vertices mirrored at the
+  // equator, or close enough to it for x and y to round to the same values)
+  // the northern one
+  int a_is_v = (sq_r_a != sq_r_b) ? (sq_r_a > sq_r_b) : (a[2] > b[2]);
+  double const * v = a_is_v ? a : b;
+  double sq_r = a_is_v ? sq_r_a : sq_r_b;
+  YAC_ASSERT(
+    sq_r >= yac_sq_angle_tol,
+    "both vertices of an edge on a circle of longitude are on a pole")
+
+  // (a x b) * (v_y, -v_x, 0)
+  double orientation =
+    a_is_v ? (b[2] * sq_r_a - a[2] * dot_xy) :
+             (b[2] * dot_xy - a[2] * sq_r_b);
+  double scale = copysign(1.0 / sqrt(sq_r), orientation);
+
+  norm[0] = v[1] * scale;
+  norm[1] = -v[0] * scale;
+  norm[2] = 0.0;
 }
 
 /** \brief compute the intersection point two circles of longitude
@@ -664,8 +679,8 @@ static int yac_loncxlonc_vec(
   double p[3], double q[3]) {
 
   double norm_vector_ab[3], norm_vector_cd[3];
-  compute_lon_norm_vector(a, b, norm_vector_ab);
-  compute_lon_norm_vector(c, d, norm_vector_cd);
+  yac_compute_lon_norm_vector(a, b, norm_vector_ab);
+  yac_compute_lon_norm_vector(c, d, norm_vector_cd);
 
   switch(loncxlonc(norm_vector_ab, norm_vector_cd, p, q)) {
 
@@ -711,7 +726,7 @@ static int yac_loncxlatc_vec (
   double p[3], double q[3]) {
 
   double norm_vector_ab[3];
-  compute_lon_norm_vector(a, b, norm_vector_ab);
+  yac_compute_lon_norm_vector(a, b, norm_vector_ab);
 
   int num_intersections = loncxlatc(norm_vector_ab, c[2], p, q);
   YAC_ASSERT(num_intersections == 2, "internal error")
