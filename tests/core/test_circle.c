@@ -10,6 +10,7 @@
 #include "geometry.h"
 #include "test_common.h"
 #include "tests.h"
+#include "test_expect_abort.h"
 
 /** \file test_circle.c
  *  \test
@@ -89,13 +90,13 @@ int main (void) {
       .circle_idx = 5,
       .contains_north_pole = 0},
      {.a = {.lon = 45.0, .lat = 89.0}, // lon circle
-      .b = {.lon = 45.0+180.0, .lat = 85.0},
+      .b = {.lon = 45.0, .lat = 85.0},
       .edge_type = YAC_LON_CIRCLE_EDGE,
       .edge_ordering = 1,
       .circle_idx = 6,
       .contains_north_pole = 0},
      {.a = {.lon = 45.0, .lat = 89.0}, // lon circle
-      .b = {.lon = 45.0+180.0, .lat = 85.0},
+      .b = {.lon = 45.0, .lat = 85.0},
       .edge_type = YAC_LON_CIRCLE_EDGE,
       .edge_ordering = -1,
       .circle_idx = 7,
@@ -649,6 +650,52 @@ int main (void) {
                 (get_vector_angle(p, ref_q) < yac_angle_tol))))
             PUT_ERR("error in yac_circle_intersect");
       }
+    }
+  }
+
+  { // circles of longitude and the poles
+    double a[3], b[3], pole[3];
+    LLtoXYZ_deg(45.0, 85.0, a);
+    LLtoXYZ_deg(45.0, 89.0, b);
+
+    // pole vertex whose xy points to the opposite side (rounding)
+    pole[0] = -1.0e-17;
+    pole[1] = -1.0e-17;
+    pole[2] = 1.0;
+
+    // short edge to the pole (both vertices have z == 1.0)
+    double near_pole[3];
+    LLtoXYZ_deg(45.0, 90.0 - 1.0e-8 / YAC_RAD, near_pole);
+
+    for (int edge_ordering = -1; edge_ordering <= 1; edge_ordering += 2) {
+      struct yac_circle ref_circle, pole_circle, short_circle;
+      yac_circle_generate(
+        a, b, YAC_LON_CIRCLE_EDGE, edge_ordering, &ref_circle);
+      yac_circle_generate(
+        a, pole, YAC_LON_CIRCLE_EDGE, edge_ordering, &pole_circle);
+      yac_circle_generate(
+        near_pole, pole, YAC_LON_CIRCLE_EDGE, edge_ordering, &short_circle);
+      utest_check_compare_circles(&ref_circle, 0, &pole_circle, 0, 1);
+      // (normal from a different vertex: identical up to rounding)
+      if ((short_circle.type != LON_CIRCLE) ||
+          (sq_len_diff_vec(
+             ref_circle.data.lon.norm_vector,
+             short_circle.data.lon.norm_vector) > 1e-30)) {
+        PUT_ERR("error in yac_circle_generate (short edge to a pole)");
+      }
+    }
+
+    // edge across the north pole
+    LLtoXYZ_deg(45.0 + 180.0, 85.0, b);
+    int test_failed;
+    YAC_TEST_EXPECT_ABORT_SERIAL(
+      test_failed, YAC_TEST_ABORT_EXPECTED, "across a pole are not supported",
+      {
+        struct yac_circle circle;
+        yac_circle_generate(a, b, YAC_LON_CIRCLE_EDGE, 1, &circle);
+      });
+    if (test_failed) {
+      PUT_ERR("error in yac_circle_generate (lon circle across a pole)");
     }
   }
 

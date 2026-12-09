@@ -638,6 +638,13 @@ void yac_compute_lon_norm_vector(
   double sq_r_a = a[0] * a[0] + a[1] * a[1];
   double sq_r_b = b[0] * b[0] + b[1] * b[1];
   double dot_xy = a[0] * b[0] + a[1] * b[1];
+  // both vertices on the same half of the meridian
+  // (a vertex on a pole may point to the opposite side due to rounding)
+  YAC_ASSERT(
+    (dot_xy > 0.0) || (MIN(sq_r_a, sq_r_b) < yac_sq_angle_tol),
+    "the two vertices of an edge on a circle of longitude are on "
+    "opposite sides of a pole; edges on a circle of longitude across a "
+    "pole are not supported")
 
   // vertex farther from the polar axis; on a tie (vertices mirrored at the
   // equator, or close enough to it for x and y to round to the same values)

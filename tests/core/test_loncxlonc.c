@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "test_cxc.h"
+#include "test_expect_abort.h"
 
 /** \file test_loncxlonc.c
  *  \test
@@ -83,21 +84,6 @@ int main (void) {
    }
 
    // two circles of longitude on different planes that do not intersect
-   // and one edge goes across the north pole
-
-   for (int i = 0; i < 2; ++i) {
-
-      double lat_coords[2][2] = {{80, 85}, {70, 75}};
-      utest_loncxlonc(-45    ,  lat_coords[i][0],   // point a
-                     -45+180,  lat_coords[i][1],   // point b
-                      50    ,  lat_coords[i^1][0], // point c
-                      50    ,  lat_coords[i^1][1], // point d
-                      0     ,  90,                 // reference point p
-                      0     , -90,                 // reference point q
-                      p_between_ab); // reference return value
-   }
-
-   // two circles of longitude on different planes that do not intersect
    // and one circle touches the north pole
 
    for (int i = 0; i < 2; ++i) {
@@ -111,48 +97,6 @@ int main (void) {
                       0,  90,                // reference point p
                       0, -90,                // reference point q
                      ret_val[i]); // reference return value
-   }
-
-   // two circles of longitude on different planes that intersect at the
-   // north pole
-
-   for (int i = 0; i < 2; ++i) {
-
-      double lat_coords[2][2] = {{75, 80},{60, 85}};
-      utest_loncxlonc(60    ,  lat_coords[i][0],   // point a
-                     60-180,  lat_coords[i][1],   // point b
-                     90    ,  lat_coords[i^1][0], // point c
-                     90-180,  lat_coords[i^1][1], // point d
-                      0    ,  90,                 // reference point p
-                      0    , -90,                 // reference point q
-                      p_between_ab + p_between_cd); // reference return value
-   }
-
-   // two circles of longitude on different planes that intersect at the
-   // south pole
-
-   for (int i = 0; i < 2; ++i) {
-
-      double lat_coords[2][2] = {{-75, -80},{-60, -85}};
-      utest_loncxlonc(60    , lat_coords[i][0],   // point a
-                     60-180, lat_coords[i][1],   // point b
-                     90    , lat_coords[i^1][0], // point c
-                     90-180, lat_coords[i^1][1], // point d
-                      0    ,  90,                // reference point p
-                      0    , -90,                // reference point q
-                      q_between_ab + q_between_cd); // reference return value
-   }
-
-   for (int i = 0; i < 2; ++i) {
-
-      double lat_coords[2][2] = {{-75, -80},{-60, -90}};
-      utest_loncxlonc(60    , lat_coords[i][0],   // point a
-                     60-180, lat_coords[i][1],   // point b
-                     90    , lat_coords[i^1][0], // point c
-                     90-180, lat_coords[i^1][1], // point d
-                      0    ,  90,                // reference point p
-                      0    , -90,                // reference point q
-                      q_between_ab + q_between_cd); // reference return value
    }
 
    // two circles of longitude on different planes that do not intersect
@@ -246,50 +190,6 @@ int main (void) {
       }
    }
 
-   // two circles that intersect at the pole
-
-   for (int i = 0; i < 4; ++i) {
-      double lat_coords[2][2] = {{-89, 89},{-90, 90}};
-      int ret_val[2] = {p_between_ab+q_between_cd,
-                        p_between_ab+p_between_cd};
-      utest_loncxlonc(  0,  lat_coords[0][i&1], // point a
-                     180,  lat_coords[0][i&1], // point b
-                      45, lat_coords[0][i>>1], // point c
-                     225, lat_coords[0][i>>1], // point d
-                       0,  lat_coords[1][i&1], // reference point p
-                       0, -lat_coords[1][i&1], // reference point q
-                     ret_val[(i&1)==(i>>1)]);
-   }
-
-   for (int i = 0; i < 4; ++i) {
-      double lat_coords[2][2] = {{-85, 85}, {-90, 90}};
-      int ret_val[2] = {p_between_ab + q_between_cd,
-                        p_between_ab + p_between_cd};
-      utest_loncxlonc(  0,  lat_coords[0][i&1], // point a
-                     180,  lat_coords[0][i&1], // point b
-                      45, lat_coords[0][i>>1], // point c
-                     225, lat_coords[0][i>>1], // point d
-                       0, lat_coords[1][i&1],  // reference point p
-                       0, lat_coords[1][(i&1)^1], // reference point q
-                     ret_val[(i&1)==(i>>1)]);
-   }
-
-   // two edges on identical circles that cross different poles
-
-   for (int j = 0; j < 4; ++j) {
-      double lon_coords[2] = {0, 180};
-      for (int i = 0; i < 2; ++i) {
-         double lat_coords[2][2] = {{-85, 85}, {-90, 90}};
-         utest_loncxlonc(lon_coords[j&1],      lat_coords[0][i&1],     // point a
-                        lon_coords[(j&1)^1],  lat_coords[0][i&1],     // point b
-                        lon_coords[j>>1],     lat_coords[0][(i&1)^1], // point c
-                        lon_coords[(j>>1)^1], lat_coords[0][(i&1)^1], // point d
-                        0,                    lat_coords[1][i&1],     // reference point p
-                        0,                    lat_coords[1][(i&1)^1], // reference point q
-                        p_between_ab + q_between_cd + circles_are_identically);
-      }
-   }
-
    // two edges on different circles that touch at the poles
 
    for (int j = 0; j < 2; ++j) {
@@ -321,34 +221,6 @@ int main (void) {
                      circles_are_identically);
    }
 
-   // two edges on identical circles that overlap on the poles
-
-   for (int i = 0; i < 2; ++i) {
-      double lat_coords[2][2] = {{-85, -80}, {85, 80}};
-      utest_loncxlonc(60,     lat_coords[i][0], // point a
-                     60+180, lat_coords[i][1], // point b
-                     60+180, lat_coords[i][0], // point c
-                     60,     lat_coords[i][1], // point d
-                     60,     lat_coords[i][0], // reference point p
-                     60+180, lat_coords[i][0], // reference point q
-                     p_between_ab + p_between_cd +
-                     q_between_ab + q_between_cd + circles_are_identically);
-   }
-
-   for (int i = 0; i < 2; ++i) {
-      for (int j = 0; j < 2; ++j) {
-      double lat_coords[2][2] = {{-85, -80}, {85, 80}};
-      utest_loncxlonc(60,     lat_coords[i][j],   // point a
-                     60+180, lat_coords[i][j],   // point b
-                     60+180, lat_coords[i][j^1], // point c
-                     60,     lat_coords[i][j^1], // point d
-                     60,     lat_coords[i][0],   // reference point p
-                     60+180, lat_coords[i][0],   // reference point q
-                     p_between_ab + p_between_cd +
-                     q_between_ab + q_between_cd + circles_are_identically);
-      }
-   }
-
    for (int i = 0; i < 2; ++i) {
       for (int j = 0; j < 2; ++j) {
       double lat_coords[2][3] = {{-80, -85, -90}, {80, 85, 90}};
@@ -373,6 +245,52 @@ int main (void) {
                   60, lat_coords[i][1],   // reference point q
                   p_between_ab + p_between_cd +
                   q_between_ab + q_between_cd + circles_are_identically);
+   }
+
+   { // edge on a circle of longitude across a pole
+
+      double a[3], b[3];
+      LLtoXYZ_deg(45.0, 85.0, a);
+      LLtoXYZ_deg(45.0 + 180.0, 85.0, b);
+
+      struct {
+         enum yac_edge_type type;
+         double ll[2][2];
+      } other_edges[] =
+         {{.type = YAC_LON_CIRCLE_EDGE, .ll = {{30.0, 40.0}, {30.0, 50.0}}},
+          {.type = YAC_LAT_CIRCLE_EDGE, .ll = {{40.0, 45.0}, {50.0, 45.0}}}};
+      enum {NUM_OTHER_EDGES = sizeof(other_edges) / sizeof(other_edges[0])};
+
+      for (size_t j = 0; j < NUM_OTHER_EDGES; ++j) {
+
+         double c[3], d[3];
+         LLtoXYZ_deg(other_edges[j].ll[0][0], other_edges[j].ll[0][1], c);
+         LLtoXYZ_deg(other_edges[j].ll[1][0], other_edges[j].ll[1][1], d);
+         enum yac_edge_type type = other_edges[j].type;
+
+         // lon edge as first and as second edge
+         for (int order = 0; order < 2; ++order) {
+
+            int test_failed;
+            YAC_TEST_EXPECT_ABORT_SERIAL(
+               test_failed, YAC_TEST_ABORT_EXPECTED,
+               "across a pole are not supported",
+               {
+                  double p[3], q[3];
+                  if (order == 0) {
+                     yac_intersect_vec(
+                        YAC_LON_CIRCLE_EDGE, a, b, type, c, d, p, q);
+                  } else {
+                     yac_intersect_vec(
+                        type, c, d, YAC_LON_CIRCLE_EDGE, a, b, p, q);
+                  }
+               });
+            if (test_failed) {
+               fprintf(stderr, "other edge %zu, order %d\n", j, order);
+               PUT_ERR("error in yac_intersect_vec (lon edge across a pole)");
+            }
+         }
+      }
    }
 
    return TEST_EXIT_CODE;

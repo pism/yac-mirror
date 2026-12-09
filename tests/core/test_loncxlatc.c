@@ -18,7 +18,6 @@ static void utest_loncxlatc(
 int main (void) {
 
    unsigned const p_between_ab = 1 << 0;
-   unsigned const q_between_ab = 1 << 1;
    unsigned const p_between_cd = 1 << 2;
 
    // circles that intersect
@@ -82,28 +81,6 @@ int main (void) {
                   p_between_ab + p_between_cd); // reference return value
 
    // circles that intersect at the north pole and the lon
-   // edge crosses the north pole
-
-   utest_loncxlatc(-45,     80, // point a
-                  -45+180, 80, // point b
-                   20,     90, // point c
-                   30,     90, // point d
-                    0,     90, // reference point p
-                    0,    -90, // reference point q
-                  p_between_ab + p_between_cd); // reference return value
-
-   // circles that intersect at the south pole and the lon
-   // edge crosses the south pole
-
-   utest_loncxlatc(-45,     -80, // point a
-                  -45+180, -80, // point b
-                   20,     -90, // point c
-                   30,     -90, // point d
-                    0,     -90, // reference point p
-                    0,      90, // reference point q
-                  p_between_ab + p_between_cd); // reference return value
-
-   // circles that intersect at the north pole and the lon
    // edge does not cross the north pole
 
    utest_loncxlatc(-45,  80, // point a
@@ -136,25 +113,6 @@ int main (void) {
                     0,  90, // reference point q
                   p_between_ab + p_between_cd); // reference return value
 
-
-   // circles that intersect close to the south pole and the lon
-   // edge intersects the lat circle twice
-
-   utest_loncxlatc(  0, -80, // point a
-                  180, -80, // point b
-                   50, -89, // point c
-                   60, -89, // point d
-                    0, -89, // reference point p
-                  180, -89, // reference point q
-                  p_between_ab + q_between_ab); // reference return value
-
-   utest_loncxlatc(  0, -80, // point a
-                  180, -80, // point b
-                  -10, -89, // point c
-                   10, -89, // point d
-                    0, -89, // reference point p
-                  180, -89, // reference point q
-                  p_between_ab + p_between_cd + q_between_ab); // reference return value
 
    // longitude circle consists of two identical points and is not on
    // the latitude circle
