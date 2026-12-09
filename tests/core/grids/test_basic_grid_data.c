@@ -26,6 +26,19 @@ enum grid_type {
    CURVE2D,
 };
 
+// edge types of a lon-lat grid defined with great circle edges
+// (meridians: circles of longitude; other edges: great circles)
+static void utest_gc_grid_edge_types(
+  enum yac_edge_type const * reg2d_edge_type,
+  enum yac_edge_type * gc_grid_edge_type, size_t num_edges) {
+
+  for (size_t i = 0; i < num_edges; ++i) {
+    gc_grid_edge_type[i] =
+      (reg2d_edge_type[i] == YAC_LON_CIRCLE_EDGE)?
+        YAC_LON_CIRCLE_EDGE:YAC_GREAT_CIRCLE_EDGE;
+  }
+}
+
 static void utest_grid_data__1x1(
   struct yac_basic_grid_data grid, char * grid_name, enum grid_type type) {
 
@@ -37,8 +50,11 @@ static void utest_grid_data__1x1(
 
   enum yac_edge_type reg2d_edge_type[] =
     {YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE};
-  enum yac_edge_type unstruct_edge_type[] =
-    {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
+  enum yac_edge_type unstruct_edge_type[
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0])];
+  utest_gc_grid_edge_types(
+    reg2d_edge_type, unstruct_edge_type,
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0]));
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
@@ -83,10 +99,11 @@ static void utest_grid_data__2x2(
     {YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE,
      YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
      YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE};
-  enum yac_edge_type unstruct_edge_type[] =
-    {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
+  enum yac_edge_type unstruct_edge_type[
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0])];
+  utest_gc_grid_edge_types(
+    reg2d_edge_type, unstruct_edge_type,
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0]));
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
@@ -162,12 +179,11 @@ static void utest_grid_data__2x3(
      YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE,
      YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
      YAC_LAT_CIRCLE_EDGE};
-  enum yac_edge_type unstruct_edge_type[] =
-    {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE};
+  enum yac_edge_type unstruct_edge_type[
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0])];
+  utest_gc_grid_edge_types(
+    reg2d_edge_type, unstruct_edge_type,
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0]));
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
@@ -221,13 +237,11 @@ static void utest_grid_data__3x3(
      YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE,
      YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE,
      YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE};
-  enum yac_edge_type unstruct_edge_type[] =
-    {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
+  enum yac_edge_type unstruct_edge_type[
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0])];
+  utest_gc_grid_edge_types(
+    reg2d_edge_type, unstruct_edge_type,
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0]));
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
@@ -392,12 +406,11 @@ static void utest_grid_data__3x2(
      YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
      YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
      YAC_LAT_CIRCLE_EDGE};
-  enum yac_edge_type unstruct_edge_type[] =
-    {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE};
+  enum yac_edge_type unstruct_edge_type[
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0])];
+  utest_gc_grid_edge_types(
+    reg2d_edge_type, unstruct_edge_type,
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0]));
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
@@ -452,12 +465,11 @@ static void utest_grid_data__1x4(
      YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE,
      YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE,
      YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE};
-  enum yac_edge_type unstruct_edge_type[] =
-    {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE};
+  enum yac_edge_type unstruct_edge_type[
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0])];
+  utest_gc_grid_edge_types(
+    reg2d_edge_type, unstruct_edge_type,
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0]));
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
@@ -507,11 +519,11 @@ static void utest_grid_data__4x1(
      YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LON_CIRCLE_EDGE,
      YAC_LON_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE, YAC_LAT_CIRCLE_EDGE,
      YAC_LAT_CIRCLE_EDGE};
-  enum yac_edge_type unstruct_edge_type[] =
-    {YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE, YAC_GREAT_CIRCLE_EDGE,
-     YAC_GREAT_CIRCLE_EDGE};
+  enum yac_edge_type unstruct_edge_type[
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0])];
+  utest_gc_grid_edge_types(
+    reg2d_edge_type, unstruct_edge_type,
+    sizeof(reg2d_edge_type) / sizeof(reg2d_edge_type[0]));
   enum yac_edge_type * ref_edge_type =
     (type == REG2D)?reg2d_edge_type:unstruct_edge_type;
 
@@ -624,6 +636,28 @@ static void utest_grid_data__6x4_cyclic(
     .num_total_edges = 54};
 
   utest_check_basic_grid_data(grid, ref_grid_data, grid_name);
+}
+
+// checks the type of the edge between vertices a and b
+static void utest_check_edge_type(
+  struct yac_basic_grid_data grid, size_t a, size_t b,
+  enum yac_edge_type ref_edge_type) {
+
+  for (size_t i = 0; i < grid.num_total_edges; ++i) {
+    if (((grid.edge_to_vertex[i][0] == a) &&
+         (grid.edge_to_vertex[i][1] == b)) ||
+        ((grid.edge_to_vertex[i][0] == b) &&
+         (grid.edge_to_vertex[i][1] == a))) {
+      if (grid.edge_type[i] != ref_edge_type) {
+        fprintf(
+          stderr, "edge (%zu,%zu): edge type %d (expected %d)\n",
+          a, b, (int)grid.edge_type[i], (int)ref_edge_type);
+        PUT_ERR("error in edge type");
+      }
+      return;
+    }
+  }
+  PUT_ERR("edge not found");
 }
 
 static void utest_check_cell_triangulation(
@@ -1726,6 +1760,67 @@ int main (void) {
       yac_basic_grid_data_free(reg_grid);
    }
 #endif
+
+   { // detection of circle of longitude edges in great circle grids
+
+      enum yac_edge_type const GC = YAC_GREAT_CIRCLE_EDGE;
+      enum yac_edge_type const LON = YAC_LON_CIRCLE_EDGE;
+
+      size_t num_vertices = 15;
+      size_t num_cells = 4;
+      double coord_x[15] =
+        {17.0, 0.0, 10.0,                 // pole and two vertices
+         180.0, 181.0, 181.0, -180.0,     // 180 and -180
+         30.0, 30.0 + 1.0e-12, 31.0,      // nearly the same longitude
+         0.0, 1.0, 1.0, 360.0,            // 0 and 360
+         0.0};                            // unused
+      double coord_y[15] =
+        {90.0, 80.0, 80.0,
+         10.0, 10.0, 20.0, 20.0,
+         0.0, 1.0, 0.0,
+         -10.0, -10.0, -20.0, -20.0,
+         0.0};
+      int num_vertices_per_cell[] = {3, 4, 3, 4};
+      int cell_to_vertex[] = {0,1,2, 3,4,5,6, 7,8,9, 10,11,12,13};
+
+      struct yac_basic_grid_data grid =
+        yac_generate_basic_grid_data_unstruct_deg(
+          num_vertices, num_cells, num_vertices_per_cell,
+          coord_x, coord_y, cell_to_vertex);
+
+      struct {size_t a, b; enum yac_edge_type type;} ref_edges[] =
+        {{0,1,LON}, {1,2,GC}, {2,0,LON},
+         {3,4,GC}, {4,5,LON}, {5,6,GC}, {6,3,LON},
+         {7,8,GC}, {8,9,GC}, {9,7,GC},
+         {10,11,GC}, {11,12,LON}, {12,13,GC}, {13,10,LON}};
+      enum {NUM_REF_EDGES = sizeof(ref_edges) / sizeof(ref_edges[0])};
+
+      for (size_t i = 0; i < NUM_REF_EDGES; ++i) {
+        utest_check_edge_type(
+          grid, ref_edges[i].a, ref_edges[i].b, ref_edges[i].type);
+      }
+
+      yac_basic_grid_data_free(grid);
+   }
+
+   { // detection of circle of longitude edges in curvilinear grids (rad)
+
+      double coord_x[4] = {3.0, M_PI, 3.0, -M_PI};
+      double coord_y[4] = {0.1, 0.1, 0.2, 0.2};
+      size_t num_vertices[2] = {2,2};
+      int cyclic[2] = {0,0};
+
+      struct yac_basic_grid_data grid =
+        yac_generate_basic_grid_data_curve_2d(
+          num_vertices, cyclic, coord_x, coord_y);
+
+      utest_check_edge_type(grid, 0, 1, YAC_GREAT_CIRCLE_EDGE);
+      utest_check_edge_type(grid, 0, 2, YAC_LON_CIRCLE_EDGE);
+      utest_check_edge_type(grid, 1, 3, YAC_LON_CIRCLE_EDGE);
+      utest_check_edge_type(grid, 2, 3, YAC_GREAT_CIRCLE_EDGE);
+
+      yac_basic_grid_data_free(grid);
+   }
 
    return TEST_EXIT_CODE;
 }

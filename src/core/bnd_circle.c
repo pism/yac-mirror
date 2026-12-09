@@ -422,9 +422,10 @@ static inline struct sin_cos_angle compute_edge_inc_angle(
 void yac_get_cell_bounding_circle(struct yac_grid_cell cell,
                                   struct bounding_circle * bnd_circle) {
 
+  // (circles of longitude are great circles)
   int gc_edge_flag = 1;
   for (size_t i = 0; i < cell.num_corners; ++i)
-    gc_edge_flag &= (cell.edge_type[i] == YAC_GREAT_CIRCLE_EDGE);
+    gc_edge_flag &= (cell.edge_type[i] != YAC_LAT_CIRCLE_EDGE);
 
   // check for cells that only have gc edges
   if (gc_edge_flag) {

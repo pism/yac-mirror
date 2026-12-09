@@ -55,6 +55,36 @@ void yac_basic_grid_data_compute_cell_areas(
   free(cell.coordinates_xyz);
 }
 
+void yac_basic_grid_data_set_lon_edges(
+  struct yac_basic_grid_data grid, double const * lon_vertices,
+  double (*get_angle_ptr)(double, double)) {
+
+  for (size_t i = 0; i < grid.num_total_edges; ++i) {
+
+    if (grid.edge_type[i] != YAC_GREAT_CIRCLE_EDGE) {
+      continue;
+    }
+
+    size_t const * vertices = grid.edge_to_vertex[i];
+    double const * a = grid.vertex_coordinates[vertices[0]];
+    double const * b = grid.vertex_coordinates[vertices[1]];
+
+    // pole: x and y are exactly zero after the conversion to xyz
+    int a_is_pole = (a[0] == 0.0) && (a[1] == 0.0);
+    int b_is_pole = (b[0] == 0.0) && (b[1] == 0.0);
+
+    if (a_is_pole && b_is_pole) {
+      continue;
+    }
+
+    if (a_is_pole || b_is_pole ||
+        (get_angle_ptr(
+           lon_vertices[vertices[0]], lon_vertices[vertices[1]]) == 0.0)) {
+      grid.edge_type[i] = YAC_LON_CIRCLE_EDGE;
+    }
+  }
+}
+
 void yac_basic_grid_data_free(struct yac_basic_grid_data grid) {
 
   free(grid.vertex_coordinates);

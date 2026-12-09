@@ -10,7 +10,8 @@
 static struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d_(
   size_t nbr_vertices[2], int cyclic[2],
   double *lon_vertices, double *lat_vertices,
-  void (*LLtoXYZ_ptr)(double, double, double[])) {
+  void (*LLtoXYZ_ptr)(double, double, double[]),
+  double (*get_angle_ptr)(double, double)) {
 
   YAC_ASSERT(!cyclic[1], "cyclic[1] != 0 not yet supported")
 
@@ -35,6 +36,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d_(
     yac_generate_basic_grid_data_reg2d_common(nbr_vertices, cyclic);
   grid.vertex_coordinates = vertex_coordinates;
   grid.edge_type = edge_type;
+  yac_basic_grid_data_set_lon_edges(grid, lon_vertices, get_angle_ptr);
   return grid;
 }
 
@@ -44,7 +46,7 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d(
 
   return
     yac_generate_basic_grid_data_curve_2d_(
-      nbr_vertices, cyclic, lon_vertices, lat_vertices, LLtoXYZ);
+      nbr_vertices, cyclic, lon_vertices, lat_vertices, LLtoXYZ, get_angle);
 }
 
 struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d_deg(
@@ -53,5 +55,6 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_curve_2d_deg(
 
   return
     yac_generate_basic_grid_data_curve_2d_(
-      nbr_vertices, cyclic, lon_vertices, lat_vertices, LLtoXYZ_deg);
+      nbr_vertices, cyclic, lon_vertices, lat_vertices, LLtoXYZ_deg,
+      get_angle_deg);
 }

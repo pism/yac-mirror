@@ -111,4 +111,21 @@ void yac_basic_grid_data_free(struct yac_basic_grid_data grid);
 
 // YAC PUBLIC HEADER STOP
 
+/**
+ * turns great circle edges into circle of longitude edges, if both vertices
+ * have the same longitude or exactly one of them is on a pole
+ * (the great circle through such vertices is the meridian)
+ * @param[in,out] grid          grid with vertex coordinates, edge_to_vertex
+ *                              and edge types set
+ * @param[in]     lon_vertices  longitudes of the vertices as passed by the
+ *                              user
+ * @param[in]     get_angle_ptr difference of two longitudes
+ *                              (\ref get_angle or \ref get_angle_deg)
+ * \remark same longitude: get_angle_ptr returns exactly 0.0 (no tolerance)
+ * \remark pole: x and y of the vertex coordinates are exactly 0.0
+ */
+void yac_basic_grid_data_set_lon_edges(
+  struct yac_basic_grid_data grid, double const * lon_vertices,
+  double (*get_angle_ptr)(double, double));
+
 #endif // BASIC_GRID_DATA_H

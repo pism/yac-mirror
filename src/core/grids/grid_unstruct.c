@@ -29,7 +29,8 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_base(
   int *num_vertices_per_cell_,
   double *x_vertices, double *y_vertices, yac_size_t_2_pointer edge_to_vertex,
   size_t *cell_to_vertex, size_t *cell_to_edge,
-  void (*LLtoXYZ_ptr)(double, double, double[])) {
+  void (*LLtoXYZ_ptr)(double, double, double[]),
+  double (*get_angle_ptr)(double, double)) {
 
   // convert 2D coordinates to 3D
   yac_coordinate_pointer vertex_coordinates =
@@ -102,6 +103,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_base(
   grid.num_total_cells = nbr_cells;
   grid.num_total_vertices = nbr_vertices;
   grid.num_total_edges = nbr_edges;
+  yac_basic_grid_data_set_lon_edges(grid, x_vertices, get_angle_ptr);
   return grid;
 }
 
@@ -109,7 +111,8 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge_(
   size_t nbr_vertices, size_t nbr_cells, size_t nbr_edges,
   int *num_edges_per_cell, double *x_vertices, double *y_vertices,
   int *cell_to_edge_, int *edge_to_vertex_,
-  void (*LLtoXYZ_ptr)(double, double, double[])) {
+  void (*LLtoXYZ_ptr)(double, double, double[]),
+  double (*get_angle_ptr)(double, double)) {
 
   // compute the sum of num_edges_per_cell
   size_t total_num_cell_edges = 0;
@@ -180,13 +183,14 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge_(
     yac_generate_basic_grid_data_unstruct_base(
       nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell,
       x_vertices, y_vertices, edge_to_vertex, cell_to_vertex, cell_to_edge,
-      LLtoXYZ_ptr);
+      LLtoXYZ_ptr, get_angle_ptr);
 }
 
 static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
   size_t nbr_vertices, size_t nbr_cells, int *num_vertices_per_cell,
   double *x_vertices, double *y_vertices, int *cell_to_vertex_,
-  void (*LLtoXYZ_ptr)(double, double, double[])) {
+  void (*LLtoXYZ_ptr)(double, double, double[]),
+  double (*get_angle_ptr)(double, double)) {
 
   // compute the sum of num_vertices_per_cell
   size_t total_num_cell_corners = 0;
@@ -254,7 +258,7 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_(
     yac_generate_basic_grid_data_unstruct_base(
       nbr_vertices, nbr_cells, nbr_edges, num_vertices_per_cell,
       x_vertices, y_vertices, edge_to_vertex, cell_to_vertex, cell_to_edge,
-      LLtoXYZ_ptr);
+      LLtoXYZ_ptr, get_angle_ptr);
 }
 
 struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct(
@@ -264,7 +268,8 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct(
   return
     yac_generate_basic_grid_data_unstruct_(
       nbr_vertices, nbr_cells, num_vertices_per_cell_,
-      x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ);
+      x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ,
+      get_angle);
 }
 
 struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
@@ -274,7 +279,8 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_deg(
   return
     yac_generate_basic_grid_data_unstruct_(
       nbr_vertices, nbr_cells, num_vertices_per_cell_,
-      x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ_deg);
+      x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ_deg,
+      get_angle_deg);
 }
 
 struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge(
@@ -285,7 +291,8 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge(
   return
     yac_generate_basic_grid_data_unstruct_edge_(
       nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell,
-      x_vertices, y_vertices, cell_to_edge, edge_to_vertex, LLtoXYZ);
+      x_vertices, y_vertices, cell_to_edge, edge_to_vertex, LLtoXYZ,
+      get_angle);
 }
 
 struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge_deg(
@@ -296,7 +303,8 @@ struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_edge_deg(
   return
     yac_generate_basic_grid_data_unstruct_edge_(
       nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell,
-      x_vertices, y_vertices, cell_to_edge, edge_to_vertex, LLtoXYZ_deg);
+      x_vertices, y_vertices, cell_to_edge, edge_to_vertex, LLtoXYZ_deg,
+      get_angle_deg);
 }
 
 static void set_ll_edge_type(
@@ -339,7 +347,8 @@ static struct yac_basic_grid_data yac_generate_basic_grid_data_unstruct_ll_(
   struct yac_basic_grid_data grid_data =
     yac_generate_basic_grid_data_unstruct_(
       nbr_vertices, nbr_cells, num_vertices_per_cell_,
-      x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ_ptr);
+      x_vertices, y_vertices, cell_to_vertex_, LLtoXYZ_ptr,
+      get_angle_ptr);
 
   set_ll_edge_type(
     grid_data, x_vertices, y_vertices, get_angle_ptr, angle_tol, pole_y_vertex);
@@ -381,7 +390,8 @@ static struct yac_basic_grid_data
   struct yac_basic_grid_data grid_data =
     yac_generate_basic_grid_data_unstruct_edge_(
       nbr_vertices, nbr_cells, nbr_edges, num_edges_per_cell,
-      x_vertices, y_vertices, cell_to_edge, edge_to_vertex, LLtoXYZ_ptr);
+      x_vertices, y_vertices, cell_to_edge, edge_to_vertex, LLtoXYZ_ptr,
+      get_angle_ptr);
 
   set_ll_edge_type(
     grid_data, x_vertices, y_vertices, get_angle_ptr, angle_tol, pole_y_vertex);

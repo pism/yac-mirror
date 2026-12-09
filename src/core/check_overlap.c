@@ -495,16 +495,17 @@ int yac_point_in_cell2 (double point_coords[3], struct yac_grid_cell cell,
      if (points_are_identically(point_coords, cell.coordinates_xyz[i]))
        return 1;
 
+   // (circles of longitude are great circles)
    if ((cell.num_corners == 3) &&
-       (cell.edge_type[0] == YAC_GREAT_CIRCLE_EDGE) &&
-       (cell.edge_type[1] == YAC_GREAT_CIRCLE_EDGE) &&
-       (cell.edge_type[2] == YAC_GREAT_CIRCLE_EDGE))
+       (cell.edge_type[0] != YAC_LAT_CIRCLE_EDGE) &&
+       (cell.edge_type[1] != YAC_LAT_CIRCLE_EDGE) &&
+       (cell.edge_type[2] != YAC_LAT_CIRCLE_EDGE))
       return point_in_cell_unstruct_triangle(point_coords, cell);
    else if ((cell.num_corners == 4) &&
-       (cell.edge_type[0] == YAC_GREAT_CIRCLE_EDGE) &&
-       (cell.edge_type[1] == YAC_GREAT_CIRCLE_EDGE) &&
-       (cell.edge_type[2] == YAC_GREAT_CIRCLE_EDGE) &&
-       (cell.edge_type[3] == YAC_GREAT_CIRCLE_EDGE))
+       (cell.edge_type[0] != YAC_LAT_CIRCLE_EDGE) &&
+       (cell.edge_type[1] != YAC_LAT_CIRCLE_EDGE) &&
+       (cell.edge_type[2] != YAC_LAT_CIRCLE_EDGE) &&
+       (cell.edge_type[3] != YAC_LAT_CIRCLE_EDGE))
       return point_in_cell_unstruct_quad(point_coords, cell);
    else
       return point_in_cell_generic(point_coords, cell);
