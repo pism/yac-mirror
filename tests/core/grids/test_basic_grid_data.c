@@ -649,10 +649,9 @@ static void utest_check_edge_type(
         ((grid.edge_to_vertex[i][0] == b) &&
          (grid.edge_to_vertex[i][1] == a))) {
       if (grid.edge_type[i] != ref_edge_type) {
-        fprintf(
-          stderr, "edge (%zu,%zu): edge type %d (expected %d)\n",
+        PUT_ERR_F(
+          "error in edge type: edge (%zu,%zu), edge type %d (expected %d)",
           a, b, (int)grid.edge_type[i], (int)ref_edge_type);
-        PUT_ERR("error in edge type");
       }
       return;
     }
@@ -1645,6 +1644,35 @@ int main (void) {
         unstruct_grid, "periodic unstructured lonlat 2d grid", REG2D);
 
       yac_basic_grid_data_free(unstruct_grid);
+   }
+
+   { // yac_basic_grid_data_set_lon_edges: only great circle edges change
+
+      size_t nbr_vertices[2] = {2, 2};
+      int cyclic[2] = {0, 0};
+      double lon_vertices[4] = {0.0, 1.0, 0.0, 1.0};
+      double lat_vertices[4] = {0.0, 0.0, 1.0, 1.0};
+
+      struct yac_basic_grid_data grid =
+        yac_generate_basic_grid_data_curve_2d_deg(
+          nbr_vertices, cyclic, lon_vertices, lat_vertices);
+
+      for (size_t i = 0; i < grid.num_total_edges; ++i) {
+        grid.edge_type[i] = YAC_LAT_CIRCLE_EDGE;
+      }
+
+      yac_basic_grid_data_set_lon_edges(grid, lon_vertices, get_angle_deg);
+
+      for (size_t i = 0; i < grid.num_total_edges; ++i) {
+        if (grid.edge_type[i] != YAC_LAT_CIRCLE_EDGE) {
+          PUT_ERR_F(
+            "error in yac_basic_grid_data_set_lon_edges: edge %zu, "
+            "edge type %d (expected %d)",
+            i, (int)grid.edge_type[i], (int)YAC_LAT_CIRCLE_EDGE);
+        }
+      }
+
+      yac_basic_grid_data_free(grid);
    }
 
    { // test triangulation of cells

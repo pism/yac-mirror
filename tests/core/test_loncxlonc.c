@@ -312,11 +312,9 @@ int main (void) {
                      utest_intersect_expect(
                         expected, type, c, d, YAC_LON_CIRCLE_EDGE, a, b);
                if (test_failed) {
-                  fprintf(
-                     stderr, "offset %zu, other edge %zu, order %d\n",
-                     i, j, order);
-                  PUT_ERR("error in yac_intersect_vec (lon edge off a "
-                          "meridian)");
+                  PUT_ERR_F(
+                     "error in yac_intersect_vec (lon edge off a meridian): "
+                     "offset %zu, other edge %zu, order %d", i, j, order);
                }
             }
          }
@@ -364,8 +362,9 @@ int main (void) {
                   }
                });
             if (test_failed) {
-               fprintf(stderr, "other edge %zu, order %d\n", j, order);
-               PUT_ERR("error in yac_intersect_vec (lon edge across a pole)");
+               PUT_ERR_F(
+                  "error in yac_intersect_vec (lon edge across a pole): "
+                  "other edge %zu, order %d", j, order);
             }
          }
       }
@@ -400,8 +399,9 @@ int main (void) {
          } else if (ret_val == (q_between_ab + q_between_cd)) {
             x = q;
          } else {
-            fprintf(stderr, "order %d: return value %d\n", order, ret_val);
-            PUT_ERR("error in yac_intersect_vec (short lon edge)");
+            PUT_ERR_F(
+               "error in yac_intersect_vec (short lon edge): "
+               "order %d, return value %d", order, ret_val);
             continue;
          }
 
@@ -409,8 +409,9 @@ int main (void) {
          double dist =
             fabs(x[0] * a[1] - x[1] * a[0]) / sqrt(a[0] * a[0] + a[1] * a[1]);
          if (dist > 1.0e-15) {
-            fprintf(stderr, "order %d: distance %.3e\n", order, dist);
-            PUT_ERR("error in yac_intersect_vec (short lon edge)");
+            PUT_ERR_F(
+               "error in yac_intersect_vec (short lon edge): "
+               "order %d, distance %.3e", order, dist);
          }
       }
    }
