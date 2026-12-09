@@ -135,10 +135,6 @@ static int gcxlatc(
  * x_1 = a * n_1 -+ b * n_0
  */
 
-  // if the great circle is a circle of longitude
-  if (fabsl(gc_norm_vector[2]) < yac_angle_low_tol)
-     return loncxlatc(gc_norm_vector, z, p, q);
-
   double sq_n[3] = {gc_norm_vector[0] * gc_norm_vector[0],
                     gc_norm_vector[1] * gc_norm_vector[1],
                     gc_norm_vector[2] * gc_norm_vector[2]};

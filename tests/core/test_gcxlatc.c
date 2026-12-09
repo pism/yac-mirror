@@ -250,6 +250,47 @@ int main (void) {
                 p_between_ab + q_between_cd +
                 circles_are_identically); // reference return value
 
+   { // great circle close to a circle of longitude (0 < |n_z| < 1e-11)
+
+      double lat_c = 75.0 * YAC_RAD;
+      double lon[2] = {0.3, 0.3 + 1.0e-11};
+      double lat[2] = {70.0 * YAC_RAD, 80.0 * YAC_RAD};
+      double a[3], b[3], c[3], d[3];
+      LLtoXYZ(lon[0], lat[0], a);
+      LLtoXYZ(lon[1], lat[1], b);
+      LLtoXYZ(0.2, lat_c, c);
+      LLtoXYZ(0.4, lat_c, d);
+
+      double norm_ab[3];
+      crossproduct_kahan(a, b, norm_ab);
+      normalise_vector(norm_ab);
+      if ((fabs(norm_ab[2]) == 0.0) || (fabs(norm_ab[2]) >= 1.0e-11)) {
+        PUT_ERR("error in test setup");
+      }
+
+      double p[3], q[3];
+      int ret_val =
+        yac_intersect_vec(
+          YAC_GREAT_CIRCLE_EDGE, a, b, YAC_LAT_CIRCLE_EDGE, c, d, p, q);
+      if (ret_val != (q_between_ab + q_between_cd)) {
+        PUT_ERR("wrong return value");
+      }
+
+      // p and q are on both circles
+      double const * pq[2] = {p, q};
+      for (int i = 0; i < 2; ++i) {
+        double dot =
+          pq[i][0] * norm_ab[0] + pq[i][1] * norm_ab[1] +
+          pq[i][2] * norm_ab[2];
+        if (fabs(dot) > 1.0e-15) {
+          PUT_ERR("intersection is not on the great circle");
+        }
+        if (pq[i][2] != c[2]) {
+          PUT_ERR("intersection is not on the circle of latitude");
+        }
+      }
+   }
+
    return TEST_EXIT_CODE;
 }
 
