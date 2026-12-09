@@ -159,6 +159,7 @@ static inline double get_angle_deg (double a_lon, double b_lon) {
  * @param[in]  b    second point
  * @param[out] norm norm vector (orientation: from a to b)
  * \remark aborts if a and b are on opposite sides of a pole
+ * \remark aborts if a and b are not on one meridian (within yac_angle_tol)
  */
 void yac_compute_lon_norm_vector(
   double const a[3], double const b[3], double norm[3]);

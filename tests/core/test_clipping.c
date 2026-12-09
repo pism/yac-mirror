@@ -12,6 +12,7 @@
 #include "tests.h"
 #include "area.h"
 #include "test_common.h"
+#include "test_expect_abort.h"
 
 /** \file test_clipping.c
  *  \test
@@ -4600,6 +4601,75 @@ int main (void) {
           PUT_ERR("ERROR in yac_point_on_edge");
         }
     }
+  }
+
+  { // lon-lat cell whose eastern edge (circle of longitude) has its vertices
+    // on different meridians
+    struct yac_grid_cell gc_cell =
+      utest_generate_cell_deg(
+        (double[]){45.0, 47.0, 47.0, 45.0},
+        (double[]){41.0, 41.0, 43.0, 43.0}, gc_edges, 4);
+
+    // longitude offset of the north-eastern corner (deg) and whether its
+    // distance from the meridian of the south-eastern corner is within
+    // yac_angle_tol
+    struct {
+      double lon_offset;
+      int is_valid;
+    } test_data[] = {{.lon_offset = 0.0, .is_valid = 1},
+                     {.lon_offset = 1.0e-12, .is_valid = 1},
+                     {.lon_offset = 1.0e-4, .is_valid = 0}};
+    enum {NUM_TESTS = sizeof(test_data) / sizeof(test_data[0])};
+
+    for (size_t i = 0; i < NUM_TESTS; ++i) {
+
+      struct yac_grid_cell lonlat_cell =
+        utest_generate_cell_deg(
+          (double[]){45.90, 45.95, 45.95 + test_data[i].lon_offset, 45.90},
+          (double[]){41.90, 41.90, 41.95, 41.95}, latlon_edges, 4);
+
+      if (test_data[i].is_valid) {
+
+        double overlap_area;
+        yac_compute_overlap_areas(1, &gc_cell, lonlat_cell, &overlap_area);
+        double cell_area = yac_grid_cell_area(lonlat_cell);
+        if (fabs(overlap_area / cell_area - 1.0) > 1.0e-10) {
+          PUT_ERR("error in yac_compute_overlap_areas (lon edge within "
+                  "tolerance of a meridian)");
+        }
+
+      } else {
+
+        // as target and as source cell
+        int test_failed;
+        YAC_TEST_EXPECT_ABORT_SERIAL(
+          test_failed, YAC_TEST_ABORT_EXPECTED, "are not on the same meridian",
+          {
+            double overlap_area;
+            yac_compute_overlap_areas(
+              1, &gc_cell, lonlat_cell, &overlap_area);
+          });
+        if (test_failed) {
+          PUT_ERR("error in yac_compute_overlap_areas (invalid lon edge in "
+                  "target cell)");
+        }
+        YAC_TEST_EXPECT_ABORT_SERIAL(
+          test_failed, YAC_TEST_ABORT_EXPECTED, "are not on the same meridian",
+          {
+            double overlap_area;
+            yac_compute_overlap_areas(
+              1, &lonlat_cell, gc_cell, &overlap_area);
+          });
+        if (test_failed) {
+          PUT_ERR("error in yac_compute_overlap_areas (invalid lon edge in "
+                  "source cell)");
+        }
+      }
+
+      yac_free_grid_cell(&lonlat_cell);
+    }
+
+    yac_free_grid_cell(&gc_cell);
   }
 
   yac_free_grid_cell(overlap_cell);

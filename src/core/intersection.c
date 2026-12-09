@@ -644,6 +644,17 @@ static int yac_latcxlatc_vec(
         (vector_is_between_lat(a, b, d) << 3));
 }
 
+// aborts if a and b are not on one meridian
+// (distance of the vertex closer to the polar axis from the meridian of the
+//  other one: |cross_z| / max(r_a, r_b))
+static void check_lon_edge(double sq_r_a, double sq_r_b, double cross_z) {
+
+  YAC_ASSERT(
+    cross_z * cross_z <= yac_sq_angle_tol * MAX(sq_r_a, sq_r_b),
+    "the two vertices of an edge on a circle of longitude are not on "
+    "the same meridian")
+}
+
 void yac_compute_lon_norm_vector(
   double const a[3], double const b[3], double norm[3]) {
 
@@ -657,6 +668,8 @@ void yac_compute_lon_norm_vector(
     "the two vertices of an edge on a circle of longitude are on "
     "opposite sides of a pole; edges on a circle of longitude across a "
     "pole are not supported")
+  double cross_z = a[0] * b[1] - a[1] * b[0];
+  check_lon_edge(sq_r_a, sq_r_b, cross_z);
 
   // vertex farther from the polar axis; on a tie (vertices mirrored at the
   // equator, or close enough to it for x and y to round to the same values)

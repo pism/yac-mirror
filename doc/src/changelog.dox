@@ -35,7 +35,8 @@ Copy-paste sections below if needed.
   ([merge request 763](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/763)):
   - Improves the conversion of lon-lat into xyz coordinates.
   - Improves the clipping of cells with circle of longitude edges.
-  - Edges on a circle of longitude across a pole are no longer supported.
+  - Edges on a circle of longitude across a pole or with vertices on
+    different meridians are no longer supported.
   - Edges of unstructured and curvilinear grids on a meridian are treated
     as circle of longitude edges.
 

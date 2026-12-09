@@ -16,6 +16,23 @@ static void utest_loncxlonc(
    double lon_ref_p, double lat_ref_p,
    double lon_ref_q, double lat_ref_q, int ref_ret_val);
 
+// yac_intersect_vec under the test abort handler
+// (separate function: no loop variables across setjmp)
+static int utest_intersect_expect(
+   enum yac_test_abort_result expected,
+   enum yac_edge_type edge_type_a, double const a[3], double const b[3],
+   enum yac_edge_type edge_type_b, double const c[3], double const d[3]) {
+
+   int test_failed;
+   YAC_TEST_EXPECT_ABORT_SERIAL(
+      test_failed, expected, "are not on the same meridian",
+      {
+         double p[3], q[3];
+         yac_intersect_vec(edge_type_a, a, b, edge_type_b, c, d, p, q);
+      });
+   return test_failed;
+}
+
 int main (void) {
 
    int const p_between_ab = 1 << 0;
@@ -245,6 +262,65 @@ int main (void) {
                   60, lat_coords[i][1],   // reference point q
                   p_between_ab + p_between_cd +
                   q_between_ab + q_between_cd + circles_are_identically);
+   }
+
+   { // edge on a circle of longitude whose vertices are on different
+     // meridians, intersected with every kind of edge and with a point
+
+      // longitude offset of the second vertex (deg) and whether its distance
+      // from the meridian of the first one is within yac_angle_tol
+      struct {
+         double lon_offset;
+         int is_valid;
+      } offsets[] = {{.lon_offset = 1.0e-12, .is_valid = 1},
+                     {.lon_offset = 1.0e-4, .is_valid = 0}};
+      enum {NUM_OFFSETS = sizeof(offsets) / sizeof(offsets[0])};
+
+      struct {
+         enum yac_edge_type type;
+         double ll[2][2];
+      } other_edges[] =
+         {{.type = YAC_LON_CIRCLE_EDGE, .ll = {{30.0, 40.0}, {30.0, 50.0}}},
+          {.type = YAC_LAT_CIRCLE_EDGE, .ll = {{40.0, 45.0}, {50.0, 45.0}}},
+          {.type = YAC_GREAT_CIRCLE_EDGE, .ll = {{40.0, 44.0}, {50.0, 46.0}}},
+          {.type = YAC_GREAT_CIRCLE_EDGE, .ll = {{45.0, 45.0}, {45.0, 45.0}}}};
+      enum {NUM_OTHER_EDGES = sizeof(other_edges) / sizeof(other_edges[0])};
+
+      for (size_t i = 0; i < NUM_OFFSETS; ++i) {
+
+         double a[3], b[3];
+         LLtoXYZ_deg(45.0, 40.0, a);
+         LLtoXYZ_deg(45.0 + offsets[i].lon_offset, 50.0, b);
+
+         for (size_t j = 0; j < NUM_OTHER_EDGES; ++j) {
+
+            double c[3], d[3];
+            LLtoXYZ_deg(other_edges[j].ll[0][0], other_edges[j].ll[0][1], c);
+            LLtoXYZ_deg(other_edges[j].ll[1][0], other_edges[j].ll[1][1], d);
+            enum yac_edge_type type = other_edges[j].type;
+
+            // lon edge as first and as second edge
+            for (int order = 0; order < 2; ++order) {
+
+               enum yac_test_abort_result expected =
+                  offsets[i].is_valid ?
+                     YAC_TEST_ABORT_NO_CALL : YAC_TEST_ABORT_EXPECTED;
+               int test_failed =
+                  (order == 0) ?
+                     utest_intersect_expect(
+                        expected, YAC_LON_CIRCLE_EDGE, a, b, type, c, d) :
+                     utest_intersect_expect(
+                        expected, type, c, d, YAC_LON_CIRCLE_EDGE, a, b);
+               if (test_failed) {
+                  fprintf(
+                     stderr, "offset %zu, other edge %zu, order %d\n",
+                     i, j, order);
+                  PUT_ERR("error in yac_intersect_vec (lon edge off a "
+                          "meridian)");
+               }
+            }
+         }
+      }
    }
 
    { // edge on a circle of longitude across a pole
