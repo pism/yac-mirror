@@ -305,7 +305,6 @@ static inline void compute_sin_cos_deg(
   double sin_rest, cos_rest;
   compute_sin_cos(rest * YAC_RAD, &sin_rest, &cos_rest);
 
-  // 0.0 - x instead of -x: no negative zero
   switch (quadrant) {
     default:
     case (0):
@@ -314,16 +313,25 @@ static inline void compute_sin_cos_deg(
       break;
     case (1):
       *sin_value = cos_rest;
-      *cos_value = 0.0 - sin_rest;
+      *cos_value = -sin_rest;
       break;
     case (2):
-      *sin_value = 0.0 - sin_rest;
-      *cos_value = 0.0 - cos_rest;
+      *sin_value = -sin_rest;
+      *cos_value = -cos_rest;
       break;
     case (3):
-      *sin_value = 0.0 - cos_rest;
+      *sin_value = -cos_rest;
       *cos_value = sin_rest;
       break;
+  }
+
+  // literal zero: no negative zero from the negation
+  // (0.0 - x is folded into -x by some compilers, e.g. NVHPC)
+  if (fabs(*sin_value) < yac_angle_low_tol) {
+    *sin_value = 0.0;
+  }
+  if (fabs(*cos_value) < yac_angle_low_tol) {
+    *cos_value = 0.0;
   }
 }
 
