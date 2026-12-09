@@ -1794,22 +1794,25 @@ int main (void) {
       enum yac_edge_type const GC = YAC_GREAT_CIRCLE_EDGE;
       enum yac_edge_type const LON = YAC_LON_CIRCLE_EDGE;
 
-      size_t num_vertices = 15;
-      size_t num_cells = 4;
-      double coord_x[15] =
+      size_t num_vertices = 18;
+      size_t num_cells = 5;
+      double coord_x[18] =
         {17.0, 0.0, 10.0,                 // pole and two vertices
          180.0, 181.0, 181.0, -180.0,     // 180 and -180
          30.0, 30.0 + 1.0e-12, 31.0,      // nearly the same longitude
          0.0, 1.0, 1.0, 360.0,            // 0 and 360
-         0.0};                            // unused
-      double coord_y[15] =
+         0.0,                             // unused
+         0.0, 180.0, 90.0};               // edge across the pole
+      double coord_y[18] =
         {90.0, 80.0, 80.0,
          10.0, 10.0, 20.0, 20.0,
          0.0, 1.0, 0.0,
          -10.0, -10.0, -20.0, -20.0,
-         0.0};
-      int num_vertices_per_cell[] = {3, 4, 3, 4};
-      int cell_to_vertex[] = {0,1,2, 3,4,5,6, 7,8,9, 10,11,12,13};
+         0.0,
+         80.0, 80.0, 70.0};
+      int num_vertices_per_cell[] = {3, 4, 3, 4, 3};
+      int cell_to_vertex[] =
+        {0,1,2, 3,4,5,6, 7,8,9, 10,11,12,13, 15,16,17};
 
       struct yac_basic_grid_data grid =
         yac_generate_basic_grid_data_unstruct_deg(
@@ -1820,7 +1823,8 @@ int main (void) {
         {{0,1,LON}, {1,2,GC}, {2,0,LON},
          {3,4,GC}, {4,5,LON}, {5,6,GC}, {6,3,LON},
          {7,8,GC}, {8,9,GC}, {9,7,GC},
-         {10,11,GC}, {11,12,LON}, {12,13,GC}, {13,10,LON}};
+         {10,11,GC}, {11,12,LON}, {12,13,GC}, {13,10,LON},
+         {15,16,GC}, {16,17,GC}, {17,15,GC}};
       enum {NUM_REF_EDGES = sizeof(ref_edges) / sizeof(ref_edges[0])};
 
       for (size_t i = 0; i < NUM_REF_EDGES; ++i) {
