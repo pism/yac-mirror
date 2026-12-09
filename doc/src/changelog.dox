@@ -31,6 +31,7 @@ Copy-paste sections below if needed.
 - Fixes a second `MPI_Finalize` at the exit of Python programs, if MPI was
   initialised by YAC.
   ([merge request 761](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/761))
+- Improves the accuracy of the conversion of lon-lat into xyz coordinates.
 
 \section version_3_22_1 Version 3.22.1 (Nov 2026)
 

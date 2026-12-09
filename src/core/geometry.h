@@ -234,30 +234,83 @@ static inline double clamp_abs_one(double val) {
  * compute the sine and cosine of a provided angle in RAD
  * (avoids values close to zero and ensures that the result is in
  *  the range [-1,1])
- * @param[in]  angle angle (finite; reduced to the range [-PI;PI])
+ * @param[in]  angle angle (finite)
  * @param[out] sin_value
  * @param[out] cos_value
+ * \remark |sin| and |cos| below yac_angle_low_tol are set to zero; the other
+ *         value is then already exactly +-1
  */
 static inline void compute_sin_cos(
   double angle, double * sin_value, double * cos_value) {
 
-  if (fabs(angle) > M_PI) {
-    angle = remainder(angle, 2.0 * M_PI);
+  *sin_value = clamp_abs_one(sin(angle));
+  *cos_value = clamp_abs_one(cos(angle));
+
+  if (fabs(*sin_value) < yac_angle_low_tol) {
+    *sin_value = 0.0;
+  }
+  if (fabs(*cos_value) < yac_angle_low_tol) {
+    *cos_value = 0.0;
+  }
+}
+
+/**
+ * compute the sine and cosine of a provided angle in DEG
+ * (avoids values close to zero and ensures that the result is in
+ *  the range [-1,1])
+ * @param[in]  angle angle (finite)
+ * @param[out] sin_value
+ * @param[out] cos_value
+ * \remark the reduction to [-45;45] is exact; only the remainder is
+ *         converted to RAD
+ */
+static inline void compute_sin_cos_deg(
+  double angle, double * sin_value, double * cos_value) {
+
+  // angle = quadrant * 90 + rest, rest in [-45;45]
+  // (exact: remainder and Sterbenz lemma)
+  double reduced_angle = remainder(angle, 360.0);
+  int quadrant;
+  double rest;
+  if (reduced_angle > 135.0) {
+    quadrant = 2;
+    rest = reduced_angle - 180.0;
+  } else if (reduced_angle > 45.0) {
+    quadrant = 1;
+    rest = reduced_angle - 90.0;
+  } else if (reduced_angle >= -45.0) {
+    quadrant = 0;
+    rest = reduced_angle;
+  } else if (reduced_angle >= -135.0) {
+    quadrant = 3;
+    rest = reduced_angle + 90.0;
+  } else {
+    quadrant = 2;
+    rest = reduced_angle + 180.0;
   }
 
-  double abs_angle = fabs(angle);
-  if (abs_angle < yac_angle_low_tol) {
-    *sin_value = 0.0;
-    *cos_value = 1.0;
-  } else  if (fabs(abs_angle - M_PI) < yac_angle_low_tol) {
-    *sin_value = 0.0;
-    *cos_value = -1.0;
-  } else if (fabs(abs_angle - M_PI_2) < yac_angle_low_tol) {
-    *sin_value = copysign(1.0, angle);
-    *cos_value = 0.0;
-  } else {
-    *sin_value = clamp_abs_one(sin(angle));
-    *cos_value = clamp_abs_one(cos(angle));
+  double sin_rest, cos_rest;
+  compute_sin_cos(rest * YAC_RAD, &sin_rest, &cos_rest);
+
+  // 0.0 - x instead of -x: no negative zero
+  switch (quadrant) {
+    default:
+    case (0):
+      *sin_value = sin_rest;
+      *cos_value = cos_rest;
+      break;
+    case (1):
+      *sin_value = cos_rest;
+      *cos_value = 0.0 - sin_rest;
+      break;
+    case (2):
+      *sin_value = 0.0 - sin_rest;
+      *cos_value = 0.0 - cos_rest;
+      break;
+    case (3):
+      *sin_value = 0.0 - cos_rest;
+      *cos_value = sin_rest;
+      break;
   }
 }
 
@@ -289,7 +342,14 @@ static inline void LLtoXYZ(double lon, double lat, double p_out[]) {
  * @param[out] p_out xyz coordinates
  */
 static inline void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
-   LLtoXYZ(lon*YAC_RAD, lat*YAC_RAD, p_out);
+
+  double sin_lon, cos_lon, sin_lat, cos_lat;
+  compute_sin_cos_deg(lon, &sin_lon, &cos_lon);
+  compute_sin_cos_deg(lat, &sin_lat, &cos_lat);
+
+  p_out[0] = cos_lat * cos_lon;
+  p_out[1] = cos_lat * sin_lon;
+  p_out[2] = sin_lat;
 }
 
 /**

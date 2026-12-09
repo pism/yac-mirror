@@ -136,6 +136,99 @@ int main (void) {
         PUT_ERR("error in compute_sin_cos (multiple of PI/2)\n");
       }
     }
+
+    // sin and cos of the unreduced angle
+    // (reduction by 2 * M_PI changes the result for these angles)
+    double const unreduced_angles[] = {4.0, -4.0, 6.0, 10.0};
+    enum {
+      NUM_UNREDUCED_ANGLES =
+        sizeof(unreduced_angles) / sizeof(unreduced_angles[0])};
+    for (size_t i = 0; i < NUM_UNREDUCED_ANGLES; ++i) {
+      double sin_value, cos_value;
+      compute_sin_cos(unreduced_angles[i], &sin_value, &cos_value);
+      if ((sin_value != sin(unreduced_angles[i])) ||
+          (cos_value != cos(unreduced_angles[i]))) {
+        PUT_ERR("error in compute_sin_cos (unreduced angle)\n");
+      }
+    }
+  }
+
+  { // compute_sin_cos_deg
+
+    // multiples of 90 give exact values without negative zeros
+    struct {
+      double angle, sin_value, cos_value;
+    } const ref_values[] =
+      {{   0.0,  0.0,  1.0},
+       {  90.0,  1.0,  0.0},
+       { 180.0,  0.0, -1.0},
+       { 270.0, -1.0,  0.0},
+       { -90.0, -1.0,  0.0},
+       {-180.0,  0.0, -1.0},
+       {-270.0,  1.0,  0.0},
+       { 450.0,  1.0,  0.0},
+       { 720.0,  0.0,  1.0},
+       {-900.0,  0.0, -1.0},
+       {  9.0e6, 0.0, 1.0}};
+    enum {NUM_REF_VALUES = sizeof(ref_values) / sizeof(ref_values[0])};
+
+    for (size_t i = 0; i < NUM_REF_VALUES; ++i) {
+      double sin_value, cos_value;
+      compute_sin_cos_deg(ref_values[i].angle, &sin_value, &cos_value);
+      if ((sin_value != ref_values[i].sin_value) ||
+          (cos_value != ref_values[i].cos_value)) {
+        PUT_ERR("error in compute_sin_cos_deg (multiple of 90)\n");
+      }
+      if (((sin_value == 0.0) && signbit(sin_value)) ||
+          ((cos_value == 0.0) && signbit(cos_value))) {
+        PUT_ERR("error in compute_sin_cos_deg (negative zero)\n");
+      }
+    }
+
+    // exact reduction: periodicity and quadrant symmetry hold bit for bit
+    // (angles and their sums with the offsets are exact doubles)
+    double const angles[] =
+      {0.0625, 1.0, 30.0, 44.875, 45.125, 60.25, 89.5};
+    double const offsets[] = {360.0, -360.0, 720.0, -1080.0, 36000.0};
+    enum {
+      NUM_ANGLES = sizeof(angles) / sizeof(angles[0]),
+      NUM_OFFSETS = sizeof(offsets) / sizeof(offsets[0])};
+
+    for (size_t i = 0; i < NUM_ANGLES; ++i) {
+
+      double sin_value, cos_value;
+      compute_sin_cos_deg(angles[i], &sin_value, &cos_value);
+
+      for (size_t j = 0; j < NUM_OFFSETS; ++j) {
+        double sin_offset, cos_offset;
+        compute_sin_cos_deg(
+          angles[i] + offsets[j], &sin_offset, &cos_offset);
+        if ((sin_offset != sin_value) || (cos_offset != cos_value)) {
+          PUT_ERR("error in compute_sin_cos_deg (periodicity)\n");
+        }
+      }
+
+      // sin(a + 90) = cos(a), sin(180 - a) = sin(a), sin(-a) = -sin(a)
+      double sin_90, cos_90, sin_180, cos_180, sin_neg, cos_neg;
+      compute_sin_cos_deg(angles[i] + 90.0, &sin_90, &cos_90);
+      compute_sin_cos_deg(180.0 - angles[i], &sin_180, &cos_180);
+      compute_sin_cos_deg(-angles[i], &sin_neg, &cos_neg);
+      if ((sin_90 != cos_value) || (cos_90 != -sin_value) ||
+          (sin_180 != sin_value) || (cos_180 != -cos_value) ||
+          (sin_neg != -sin_value) || (cos_neg != cos_value)) {
+        PUT_ERR("error in compute_sin_cos_deg (symmetry)\n");
+      }
+    }
+
+    // LLtoXYZ_deg: the same point for longitudes 360 apart
+    double const lon = 45.875, lat = 41.875;
+    double p[3], p_offset[3];
+    LLtoXYZ_deg(lon, lat, p);
+    LLtoXYZ_deg(lon + 360.0, lat, p_offset);
+    if ((p[0] != p_offset[0]) || (p[1] != p_offset[1]) ||
+        (p[2] != p_offset[2])) {
+      PUT_ERR("error in LLtoXYZ_deg (periodicity)\n");
+    }
   }
 
   // error-free transformations: accu + error is the exact result
