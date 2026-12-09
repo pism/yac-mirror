@@ -258,7 +258,9 @@ int main (void) {
          double ll[2][2];
       } other_edges[] =
          {{.type = YAC_LON_CIRCLE_EDGE, .ll = {{30.0, 40.0}, {30.0, 50.0}}},
-          {.type = YAC_LAT_CIRCLE_EDGE, .ll = {{40.0, 45.0}, {50.0, 45.0}}}};
+          {.type = YAC_LAT_CIRCLE_EDGE, .ll = {{40.0, 45.0}, {50.0, 45.0}}},
+          {.type = YAC_GREAT_CIRCLE_EDGE, .ll = {{40.0, 44.0}, {50.0, 46.0}}},
+          {.type = YAC_GREAT_CIRCLE_EDGE, .ll = {{45.0, 45.0}, {45.0, 45.0}}}};
       enum {NUM_OTHER_EDGES = sizeof(other_edges) / sizeof(other_edges[0])};
 
       for (size_t j = 0; j < NUM_OTHER_EDGES; ++j) {
@@ -289,6 +291,50 @@ int main (void) {
                fprintf(stderr, "other edge %zu, order %d\n", j, order);
                PUT_ERR("error in yac_intersect_vec (lon edge across a pole)");
             }
+         }
+      }
+   }
+
+   { // short edge on a circle of longitude and a great circle edge
+     // (the intersection has to be on the meridian of the vertices)
+
+      double lon = 0.53, lat = 0.8, len = 1.0e-6;
+      double a[3], b[3], c[3], d[3];
+      LLtoXYZ(lon, lat, a);
+      LLtoXYZ(lon, lat + len, b);
+      LLtoXYZ(lon - len, lat + 0.5 * len, c);
+      LLtoXYZ(lon + len, lat + 0.5 * len, d);
+
+      // lon edge as first and as second edge
+      for (int order = 0; order < 2; ++order) {
+
+         double p[3], q[3];
+         int ret_val =
+            (order == 0) ?
+               yac_intersect_vec(
+                  YAC_LON_CIRCLE_EDGE, a, b, YAC_GREAT_CIRCLE_EDGE, c, d,
+                  p, q) :
+               yac_intersect_vec(
+                  YAC_GREAT_CIRCLE_EDGE, c, d, YAC_LON_CIRCLE_EDGE, a, b,
+                  p, q);
+
+         double const * x;
+         if (ret_val == (p_between_ab + p_between_cd)) {
+            x = p;
+         } else if (ret_val == (q_between_ab + q_between_cd)) {
+            x = q;
+         } else {
+            fprintf(stderr, "order %d: return value %d\n", order, ret_val);
+            PUT_ERR("error in yac_intersect_vec (short lon edge)");
+            continue;
+         }
+
+         // distance of the intersection from the meridian of a
+         double dist =
+            fabs(x[0] * a[1] - x[1] * a[0]) / sqrt(a[0] * a[0] + a[1] * a[1]);
+         if (dist > 1.0e-15) {
+            fprintf(stderr, "order %d: distance %.3e\n", order, dist);
+            PUT_ERR("error in yac_intersect_vec (short lon edge)");
          }
       }
    }

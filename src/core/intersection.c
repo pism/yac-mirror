@@ -561,11 +561,27 @@ static void compute_norm_vector(
   norm_vector[2] *= scale;
 }
 
+// norm vector of the circle of an edge on a great circle or a circle of
+// longitude (the latter is derived from one vertex, see
+// yac_compute_lon_norm_vector)
+static void compute_edge_norm_vector(
+  enum yac_edge_type edge_type, double const a[3], double const b[3],
+  double norm_vector[3]) {
+
+  if (edge_type == YAC_LON_CIRCLE_EDGE) {
+    yac_compute_lon_norm_vector(a, b, norm_vector);
+  } else {
+    compute_norm_vector(a, b, norm_vector);
+  }
+}
+
 /**
  * computes the intersection points of two great circles \n
  * based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
+ * @param[in]  edge_type_a type of edge a (great circle or circle of longitude)
  * @param[in]  a first point of edge a the is on a great circle
  * @param[in]  b second point of edge a the is on a great circle
+ * @param[in]  edge_type_b type of edge b (great circle or circle of longitude)
  * @param[in]  c first point of edge b the is on a great circle
  * @param[in]  d second point of edge b the is on a great circle
  * @param[out] p intersection point
@@ -580,13 +596,14 @@ static void compute_norm_vector(
  * @remarks both edges need to have length of at least yac_angle_tol
  */
 static int yac_gcxgc_vec(
-  double const a[3], double const b[3], double const c[3], double const d[3],
+  enum yac_edge_type edge_type_a, double const a[3], double const b[3],
+  enum yac_edge_type edge_type_b, double const c[3], double const d[3],
   double p[3], double q[3]) {
 
   double norm_vector_ab[3], norm_vector_cd[3];
 
-  compute_norm_vector(a, b, norm_vector_ab);
-  compute_norm_vector(c, d, norm_vector_cd);
+  compute_edge_norm_vector(edge_type_a, a, b, norm_vector_ab);
+  compute_edge_norm_vector(edge_type_b, c, d, norm_vector_cd);
 
   switch (gcxgc(norm_vector_ab, norm_vector_cd, p, q)) {
     default:
@@ -799,12 +816,13 @@ static int yac_pxp_vec(
 }
 
 static int yac_pxgc_vec(
-  double const point[3], double const a[3], double const b[3],
+  double const point[3],
+  enum yac_edge_type edge_type, double const a[3], double const b[3],
   double p[3], double q[3]) {
 
   // compute norm vector for the plane of ab
   double norm_ab[3];
-  compute_norm_vector(a, b, norm_ab);
+  compute_edge_norm_vector(edge_type, a, b, norm_ab);
 
   // if the point is on the plane of ab
   if (pxgc(point, norm_ab, p, q)) {
@@ -886,7 +904,7 @@ int yac_intersect_vec (
       case (YAC_GREAT_CIRCLE_EDGE):
         ret_value =
           yac_pxgc_vec(
-            point[edge_a_is_point],
+            point[edge_a_is_point], edge_type[edge_a_is_point],
             edge[edge_a_is_point][0], edge[edge_a_is_point][1], p, q);
         break;
     }
@@ -914,7 +932,7 @@ int yac_intersect_vec (
              (edge_type_a == YAC_GREAT_CIRCLE_EDGE &&
               edge_type_b == YAC_LON_CIRCLE_EDGE)) {
 
-    return yac_gcxgc_vec(a, b, c, d, p, q);
+    return yac_gcxgc_vec(edge_type_a, a, b, edge_type_b, c, d, p, q);
 
   // if one edge a is on a great circle and edge b on a circle of latitude
   } else if (edge_type_a == YAC_GREAT_CIRCLE_EDGE &&
