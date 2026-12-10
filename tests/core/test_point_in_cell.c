@@ -615,7 +615,7 @@ int main (void) {
       double base_lat[] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.5, -0.5, 0.5};
       double offset_dist[] = {2.5e-9, 2.5e-9, 2.5e-9, 2.5e-9, 0, 0, 0, 0};
       double offset_dir[] = {61.875, 292.5, 247.5, 292.5, 0, 0, 0, 0};
-      int ref_expected[] = {1, 0, 0, 0, 1, 1, 0, 0};
+      int ref_expected[] = {0, 0, 0, 0, 1, 1, 0, 0};
       enum {NUM_POINTS = sizeof(base_lon) / sizeof(base_lon[0])};
       double points[NUM_POINTS][3];
       for (size_t i = 0; i < NUM_POINTS; ++i) {

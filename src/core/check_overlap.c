@@ -65,7 +65,7 @@
  * - small great circle cell: no circle of latitude edges and a bounding
  *   circle below 45 degree; all its corners are pairwise less than
  *   90 degree apart
- * - on a corner: within `yac_angle_tol`
+ * - on a corner: within `1e-12`, `yac_angle_tol` for the meridian arc
  * - cost per cell: edge plane test < half great circle < meridian arc;
  *   the selection takes the cheapest algorithm applicable to the cell
  *
@@ -73,13 +73,15 @@
  *
  * Triangles and convex quads with great circle edges:
  * - inside: point on the inner side of the great circles of all edges,
- *   or within `yac_angle_tol` (sine of the angle) of them
+ *   or within `1e-12` (sine of the angle) of them
  * - inner side: side of the remaining corners
  * - convex quad: each corner on the same side of the great circles of the
- *   two edges not containing it (corners within `yac_angle_tol` of such a
+ *   two edges not containing it (corners within `1e-12` of such a
  *   great circle count for either side)
- * - triangle with edges shorter than `yac_angle_tol`: point within the
- *   tolerance of the remaining edge or corner
+ * - quad with edges shorter than `1e-12`, or not convex: half great
+ *   circle (small cells) or meridian arc
+ * - triangle with edges shorter than `yac_angle_tol`: point within
+ *   `yac_angle_tol` of the remaining edge or corner
  *
  * \section point_in_cell_rays Ray casting
  *
@@ -146,10 +148,11 @@
  *
  * \section point_in_cell_tolerances Tolerances
  *
- * - `yac_angle_tol` (`1e-9`): corners (all cells), edge plane test,
+ * - `yac_angle_tol` (`1e-9`): triangles with short edges, corners and
  *   intersections of the meridian arc
- * - `1e-12`: edges of the half great circle, ends of the edges and of the
- *   ray in the meridian arc
+ * - `1e-12`: corners (all other cells), edge plane test, edges of the
+ *   half great circle, ends of the edges and of the ray in the meridian
+ *   arc
  */
 
 #include <stdlib.h>
@@ -173,6 +176,14 @@ static inline int edge_direction(double * a, double * b) {
 
 static int point_in_cell_generic(
   double point_coords[3], struct yac_grid_cell cell) {
+
+   // point on a corner of the cell (within yac_angle_tol); the
+   // intersection tests below fail for points this close to a corner
+   for (size_t i = 0; i < cell.num_corners; ++i) {
+      if (points_are_identically(point_coords, cell.coordinates_xyz[i])) {
+         return 1;
+      }
+   }
 
    double second_point[3];
 
@@ -339,8 +350,8 @@ static int gc_edge_contribution(
    }
 
    // edge in plane X with its corners on opposite half-rays:
-   // covered by the check above (corners more than yac_angle_tol away
-   // from the point, see yac_point_in_cell2)
+   // covered by the check above (corners more than gc_tol away from the
+   // point, see yac_point_in_cell2)
    // if ((p->rel_x == 0) && (q->rel_x == 0) && (p->rel_y != q->rel_y)) {
    //    *on_edge = 1;
    //    return 0;
@@ -383,7 +394,7 @@ static int gc_edge_contribution(
 // (signed crossing count along a half great circle):
 //   - requires a bounding circle below 45 degree containing the point
 //     (corners at least 90 degree away from the antipode) and the point
-//     more than yac_angle_tol away from all corners
+//     more than gc_tol away from all corners
 //   - ray: half great circle from the point to its antipode through the
 //     coordinate axis least aligned with the point (plane X), counted half
 //     selected by plane Y (orthogonal to plane X, containing the point)
@@ -484,13 +495,13 @@ static int point_in_cell_unstruct_triangle(
       cross_edges[0][0] * c[0] + cross_edges[0][1] * c[1] + cross_edges[0][2] * c[2] >= 0;
 
     if (cell_corner_order)
-      return (sin_point_edge[0] > - yac_angle_tol) &&
-             (sin_point_edge[1] > - yac_angle_tol) &&
-             (sin_point_edge[2] > - yac_angle_tol);
+      return (sin_point_edge[0] > - gc_tol) &&
+             (sin_point_edge[1] > - gc_tol) &&
+             (sin_point_edge[2] > - gc_tol);
     else
-      return (sin_point_edge[0] < yac_angle_tol) &&
-             (sin_point_edge[1] < yac_angle_tol) &&
-             (sin_point_edge[2] < yac_angle_tol);
+      return (sin_point_edge[0] < gc_tol) &&
+             (sin_point_edge[1] < gc_tol) &&
+             (sin_point_edge[2] < gc_tol);
 
   // if the length of the first edge is shorter than yac_angle_tol
   } else if (sq_sin_edge[0] <= (yac_angle_tol * yac_angle_tol)) {
@@ -682,11 +693,11 @@ static int point_in_cell_unstruct_quad(
     cross[2][0]*cross[2][0]+cross[2][1]*cross[2][1]+cross[2][2]*cross[2][2],
     cross[3][0]*cross[3][0]+cross[3][1]*cross[3][1]+cross[3][2]*cross[3][2]};
 
-  // if all edges of the quad have a length of at least yac_angle_tol
-  if ((sq_sin_edge[0] > (yac_angle_tol * yac_angle_tol)) &&
-      (sq_sin_edge[1] > (yac_angle_tol * yac_angle_tol)) &&
-      (sq_sin_edge[2] > (yac_angle_tol * yac_angle_tol)) &&
-      (sq_sin_edge[3] > (yac_angle_tol * yac_angle_tol))) {
+  // if all edges of the quad have a length of at least gc_tol
+  if ((sq_sin_edge[0] > (gc_tol * gc_tol)) &&
+      (sq_sin_edge[1] > (gc_tol * gc_tol)) &&
+      (sq_sin_edge[2] > (gc_tol * gc_tol)) &&
+      (sq_sin_edge[3] > (gc_tol * gc_tol))) {
 
     normalise_vector(&(cross[0][0]));
     normalise_vector(&(cross[1][0]));
@@ -701,13 +712,13 @@ static int point_in_cell_unstruct_quad(
       dotproduct(a, cross[2]), dotproduct(b, cross[2]),
       dotproduct(b, cross[3]), dotproduct(c, cross[3])};
 
-    // corners within yac_angle_tol of an edge great circle are collinear
+    // corners within gc_tol of an edge great circle are collinear
     // with that edge and count for either orientation
     int num_pos = 0, num_neg = 0;
     for (int i = 0; i < 8; ++i) {
-      if (sin_corner_edge[i] > yac_angle_tol) {
+      if (sin_corner_edge[i] > gc_tol) {
         ++num_pos;
-      } else if (sin_corner_edge[i] < -yac_angle_tol) {
+      } else if (sin_corner_edge[i] < -gc_tol) {
         ++num_neg;
       }
     }
@@ -716,16 +727,16 @@ static int point_in_cell_unstruct_quad(
     if ((num_pos > 0) != (num_neg > 0)) {
       if (num_pos > 0)
         return
-          (dotproduct(point_coords, cross[0]) + yac_angle_tol >=  0.0) &&
-          (dotproduct(point_coords, cross[1]) + yac_angle_tol >=  0.0) &&
-          (dotproduct(point_coords, cross[2]) + yac_angle_tol >=  0.0) &&
-          (dotproduct(point_coords, cross[3]) + yac_angle_tol >=  0.0);
+          (dotproduct(point_coords, cross[0]) + gc_tol >=  0.0) &&
+          (dotproduct(point_coords, cross[1]) + gc_tol >=  0.0) &&
+          (dotproduct(point_coords, cross[2]) + gc_tol >=  0.0) &&
+          (dotproduct(point_coords, cross[3]) + gc_tol >=  0.0);
       else
         return
-          (dotproduct(point_coords, cross[0]) - yac_angle_tol <= -0.0) &&
-          (dotproduct(point_coords, cross[1]) - yac_angle_tol <= -0.0) &&
-          (dotproduct(point_coords, cross[2]) - yac_angle_tol <= -0.0) &&
-          (dotproduct(point_coords, cross[3]) - yac_angle_tol <= -0.0);
+          (dotproduct(point_coords, cross[0]) - gc_tol <= -0.0) &&
+          (dotproduct(point_coords, cross[1]) - gc_tol <= -0.0) &&
+          (dotproduct(point_coords, cross[2]) - gc_tol <= -0.0) &&
+          (dotproduct(point_coords, cross[3]) - gc_tol <= -0.0);
     }
   }
 
@@ -821,9 +832,10 @@ int yac_point_in_cell2 (double point_coords[3], struct yac_grid_cell cell,
    if (!yac_point_in_bounding_circle_vec(point_coords, &bnd_circle))
       return 1 == 0;
 
-   // check if the point matches any of cell corners
+   // point on a corner of the cell (within gc_tol)
    for (size_t i = 0; i < cell.num_corners; ++i) {
-      if (points_are_identically(point_coords, cell.coordinates_xyz[i])) {
+      if (sq_len_diff_vec(point_coords, cell.coordinates_xyz[i]) <=
+          gc_tol * gc_tol) {
          return 1;
       }
    }
