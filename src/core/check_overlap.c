@@ -114,6 +114,178 @@ static int point_in_cell_generic(
    return ( (edge_crossings & 1) || (through_cell_corner & 1) );
 }
 
+//! angular tolerance of point_in_cell_great_circle (radian)
+static double const gc_tol = 1.0e-12;
+
+//! position of a cell corner relative to the planes X and Y of the ray
+struct corner_pos {
+   double dist_x; //!< signed distance to plane X
+   double dist_y; //!< signed distance to plane Y
+   int rel_x;     //!< side of X within gc_tol: +1 above, 0 on, -1 below
+   int rel_y;     //!< exact side of Y: +1 above, 0 on, -1 below
+};
+
+static inline double dotproduct_3d(double const a[3], double const b[3]) {
+
+   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+//! classifies a cell corner relative to the planes of the ray
+//! @param[in]  n_x    unit normal vector of plane X (great circle of the
+//!                    ray)
+//! @param[in]  n_y    unit normal vector of plane Y (great circle through
+//!                    the point orthogonal to plane X; positive side: ray)
+//! @param[in]  corner cell corner (unit vector)
+//! @param[out] pos    position of the corner:
+//!                    - dist_x, dist_y: dot products with n_x and n_y
+//!                      (sine of the angle between corner and plane)
+//!                    - rel_x: side of plane X, 0 within gc_tol
+//!                    - rel_y: exact side of plane Y
+//! @remark rel_x == 0 implies rel_y != 0 (corner on the ray or on the
+//!         other half of plane X): planes X and Y meet only at the point
+//!         (corner check in yac_point_in_cell2) and at its antipode
+//!         (bounding circle below 45 degree)
+static inline void locate_corner(
+  double const n_x[3], double const n_y[3], double const corner[3],
+  struct corner_pos * pos) {
+
+   pos->dist_x = dotproduct_3d(n_x, corner);
+   pos->dist_y = dotproduct_3d(n_y, corner);
+   pos->rel_x = (pos->dist_x > gc_tol) - (pos->dist_x < -gc_tol);
+   pos->rel_y = (pos->dist_y > 0.0) - (pos->dist_y < 0.0);
+}
+
+// contribution of the great circle edge (p, q) to the directional
+// crossing count; sets on_edge if the point is on the edge
+static int gc_edge_contribution(
+  struct corner_pos const * p, struct corner_pos const * q, int * on_edge) {
+
+   // both corners on the same side of plane X (outside of gc_tol): no
+   // crossing, and the point is not on the edge (p' . q' < 0 below puts
+   // the foot of the point on the edge between p and q, more than gc_tol
+   // away from plane X)
+   if ((p->rel_x == q->rel_x) && (p->rel_x != 0)) return 0;
+
+   // p', q': projections of the corners onto the plane orthogonal to the
+   // point (coordinates dist_y, dist_x; the point projects onto the origin)
+   // det = p' x q' = dot(point, p x q): zero iff the point is on the great
+   // circle of the edge (this circle projects onto the line through p', q')
+   double det = det2_kahan(q->dist_x, p->dist_x, q->dist_y, p->dist_y);
+   double pq_y = q->dist_y - p->dist_y;
+   double pq_x = q->dist_x - p->dist_x;
+
+   // point on the edge:
+   //   - |det| / |q' - p'| <= gc_tol: line through p' and q' within gc_tol
+   //     of the origin; accepted angle between point and great circle of
+   //     the edge (|det| / |p x q|): gc_tol * |q' - p'| / |p x q|, from
+   //     gc_tol to about sqrt(2) gc_tol for edges shorter than 90 degree
+   //   - p' . q' < 0: p' and q' on opposite sides of the origin, i.e. point
+   //     between p and q (not its antipode: all corners less than 90 degree
+   //     away from the point)
+   if ((det * det <= gc_tol * gc_tol * (pq_y * pq_y + pq_x * pq_x)) &&
+       (p->dist_y * q->dist_y + p->dist_x * q->dist_x < 0.0)) {
+      *on_edge = 1;
+      return 0;
+   }
+
+   // edge in plane X with its corners on opposite half-rays:
+   // covered by the check above (corners more than yac_angle_tol away
+   // from the point, see yac_point_in_cell2)
+   // if ((p->rel_x == 0) && (q->rel_x == 0) && (p->rel_y != q->rel_y)) {
+   //    *on_edge = 1;
+   //    return 0;
+   // }
+
+   // edge in plane X (point not on it, see above): no crossing
+   if ((p->rel_x == 0) && (q->rel_x == 0)) return 0;
+
+   int d = q->rel_x - p->rel_x;
+
+   // both corners on the same side of plane Y -> crossing on that side
+   // (crossing: positive combination of p and q)
+   if ((p->rel_y < 0) && (q->rel_y < 0)) return 0;
+   if ((p->rel_y > 0) && (q->rel_y > 0)) return d;
+
+   // crossing at a corner in plane X -> its side of plane Y
+   if ((p->rel_x == 0) || (q->rel_x == 0)) {
+      struct corner_pos const * k = (p->rel_x == 0) ? p : q;
+      // corner in plane X and plane Y (corner within gc_tol of the
+      // point): excluded by the corner check in yac_point_in_cell2
+      // if (k->rel_y == 0) {
+      //    *on_edge = 1;
+      //    return 0;
+      // }
+      return (k->rel_y > 0) ? d : 0;
+   }
+
+   // crossing in front of the point (x = dist_x, y = dist_y; corners on
+   // opposite sides of plane X, not on the same side of plane Y;
+   // rel_x(q) = sign(x_q)):
+   //   - I = x_q * p - x_p * q: in the plane of the edge and in plane X
+   //   - crossing on the edge: C = sign(x_q) * I = |x_q| * p + |x_p| * q
+   //   - C on the ray <=> dot(nY, C) > 0, with
+   //     dot(nY, I) = x_q * y_p - x_p * y_q = det
+   //   => rel_x(q) * det > 0
+   return ((double)q->rel_x * det > 0.0) ? d : 0;
+}
+
+// point in cell test for cells with great circle edges only
+// (signed crossing count along a half great circle):
+//   - requires a bounding circle below 45 degree containing the point
+//     (corners at least 90 degree away from the antipode) and the point
+//     more than yac_angle_tol away from all corners
+//   - ray: half great circle from the point to its antipode through the
+//     coordinate axis least aligned with the point (plane X), counted half
+//     selected by plane Y (orthogonal to plane X, containing the point)
+//   - corners classified once relative to both planes
+//   - points within gc_tol of an edge are inside
+static int point_in_cell_great_circle(
+  double const point_coords[3], struct yac_grid_cell cell) {
+
+   size_t num_corners = cell.num_corners;
+   double const * a = point_coords;
+
+   // n_x = normalise(point x e_k), e_k: coordinate axis least aligned with
+   // the point (|point x e_k|^2 >= 2/3, exact before the normalisation);
+   // n_y = n_x x point
+   double n_x[3], n_y[3];
+   if ((fabs(a[0]) <= fabs(a[1])) && (fabs(a[0]) <= fabs(a[2]))) {
+      n_x[0] = 0.0;
+      n_x[1] = a[2];
+      n_x[2] = -a[1];
+   } else if (fabs(a[1]) <= fabs(a[2])) {
+      n_x[0] = -a[2];
+      n_x[1] = 0.0;
+      n_x[2] = a[0];
+   } else {
+      n_x[0] = a[1];
+      n_x[1] = -a[0];
+      n_x[2] = 0.0;
+   }
+   normalise_vector(n_x);
+   crossproduct_kahan(n_x, point_coords, n_y);
+
+   // directional crossing count: +-2 per crossing, +-1 per half-step at
+   // a corner in plane X; nonzero <=> point inside
+   int sum = 0;
+   struct corner_pos prev;
+   locate_corner(n_x, n_y, cell.coordinates_xyz[num_corners - 1], &prev);
+
+   for (size_t i = 0; i < num_corners; ++i) {
+
+      struct corner_pos next;
+      locate_corner(n_x, n_y, cell.coordinates_xyz[i], &next);
+
+      int on_edge = 0;
+      sum += gc_edge_contribution(&prev, &next, &on_edge);
+      if (on_edge) return 1;
+
+      prev = next;
+   }
+
+   return sum != 0;
+}
+
 static int point_in_cell_unstruct_triangle(
   double point_coords[3], struct yac_grid_cell cell) {
 
@@ -340,7 +512,7 @@ static inline double dotproduct(double a[], double b[]) {
 }
 
 static int point_in_cell_unstruct_quad(
-  double point_coords[3], struct yac_grid_cell cell) {
+  double point_coords[3], struct yac_grid_cell cell, int is_small_cell) {
 
   double * a = cell.coordinates_xyz[0];
   double * b = cell.coordinates_xyz[1];
@@ -407,7 +579,11 @@ static int point_in_cell_unstruct_quad(
     }
   }
 
-  return point_in_cell_generic(point_coords, cell);
+  // concave or degenerated quad
+  return
+    is_small_cell?
+      point_in_cell_great_circle(point_coords, cell):
+      point_in_cell_generic(point_coords, cell);
 }
 
 // static int any_point_in_cell_unstruct_quad(
@@ -496,22 +672,36 @@ int yac_point_in_cell2 (double point_coords[3], struct yac_grid_cell cell,
       return 1 == 0;
 
    // check if the point matches any of cell corners
-   for (size_t i = 0; i < cell.num_corners; ++i)
-     if (points_are_identically(point_coords, cell.coordinates_xyz[i]))
-       return 1;
+   for (size_t i = 0; i < cell.num_corners; ++i) {
+      if (points_are_identically(point_coords, cell.coordinates_xyz[i])) {
+         return 1;
+      }
+   }
 
+   // cell with great circle edges only
    // (circles of longitude are great circles)
-   if ((cell.num_corners == 3) &&
-       (cell.edge_type[0] != YAC_LAT_CIRCLE_EDGE) &&
-       (cell.edge_type[1] != YAC_LAT_CIRCLE_EDGE) &&
-       (cell.edge_type[2] != YAC_LAT_CIRCLE_EDGE))
-      return point_in_cell_unstruct_triangle(point_coords, cell);
-   else if ((cell.num_corners == 4) &&
-       (cell.edge_type[0] != YAC_LAT_CIRCLE_EDGE) &&
-       (cell.edge_type[1] != YAC_LAT_CIRCLE_EDGE) &&
-       (cell.edge_type[2] != YAC_LAT_CIRCLE_EDGE) &&
-       (cell.edge_type[3] != YAC_LAT_CIRCLE_EDGE))
-      return point_in_cell_unstruct_quad(point_coords, cell);
-   else
-      return point_in_cell_generic(point_coords, cell);
+   int is_gc_cell = 1;
+   for (size_t i = 0; i < cell.num_corners; ++i) {
+      if (cell.edge_type[i] == YAC_LAT_CIRCLE_EDGE) {
+         is_gc_cell = 0;
+      }
+   }
+
+   if (is_gc_cell) {
+
+      // bounding circle below 45 degree
+      // (corners pairwise less than 90 degree apart)
+      int is_small_cell =
+        bnd_circle.inc_angle.sin < bnd_circle.inc_angle.cos;
+
+      if (cell.num_corners == 3) {
+         return point_in_cell_unstruct_triangle(point_coords, cell);
+      } else if (cell.num_corners == 4) {
+         return point_in_cell_unstruct_quad(point_coords, cell, is_small_cell);
+      } else if ((cell.num_corners > 4) && is_small_cell) {
+         return point_in_cell_great_circle(point_coords, cell);
+      }
+   }
+
+   return point_in_cell_generic(point_coords, cell);
 }

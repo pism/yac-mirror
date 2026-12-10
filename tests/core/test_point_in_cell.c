@@ -16,6 +16,136 @@
 
 #define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
+//! number of cells per direction of an octagon patch
+enum {PATCH_SIZE = 6};
+
+//! patch of octagons: perturbed quads with an additional corner on each
+//! edge, off the great circle of the edge
+struct octagon_patch {
+   double corners[PATCH_SIZE + 1][PATCH_SIZE + 1][3];
+   double x_mids[PATCH_SIZE][PATCH_SIZE + 1][3];
+   double y_mids[PATCH_SIZE + 1][PATCH_SIZE][3];
+   double cell_xyz[PATCH_SIZE][PATCH_SIZE][8][3];
+   enum yac_edge_type edge_types[8];
+   struct yac_grid_cell cells[PATCH_SIZE][PATCH_SIZE];
+   struct bounding_circle bnd_circles[PATCH_SIZE][PATCH_SIZE];
+};
+
+static double random_double(void) {
+   return (double)rand() / ((double)RAND_MAX + 1.0);
+}
+
+// point on the great circle arc from a to b
+static void interpolate_points(
+   double const a[3], double const b[3], double s, double p[3]) {
+   for (int k = 0; k < 3; ++k) {
+      p[k] = (1.0 - s) * a[k] + s * b[k];
+   }
+   normalise_vector(p);
+}
+
+// normalised normal of the great circle through a and b
+static void edge_normal(double const a[3], double const b[3], double n[3]) {
+   crossproduct_kahan(a, b, n);
+   normalise_vector(n);
+}
+
+// corner off the edge from a to b
+static void generate_mid(
+   double const a[3], double const b[3], double h, double mid[3]) {
+   double p[3], n[3];
+   interpolate_points(a, b, 0.3 + 0.4 * random_double(), p);
+   edge_normal(a, b, n);
+   double offset = 0.2 * h * (random_double() - 0.5);
+   for (int k = 0; k < 3; ++k) {
+      mid[k] = p[k] + offset * n[k];
+   }
+   normalise_vector(mid);
+}
+
+static void generate_octagon_patch(
+   struct octagon_patch * patch, double h, double lon, double lat) {
+
+   for (int i = 0; i <= PATCH_SIZE; ++i) {
+      for (int j = 0; j <= PATCH_SIZE; ++j) {
+         LLtoXYZ(
+            lon + h * ((double)i + 0.3 * (random_double() - 0.5)) / cos(lat),
+            lat + h * ((double)j + 0.3 * (random_double() - 0.5)),
+            patch->corners[i][j]);
+      }
+   }
+   for (int i = 0; i < PATCH_SIZE; ++i) {
+      for (int j = 0; j <= PATCH_SIZE; ++j) {
+         generate_mid(patch->corners[i][j], patch->corners[i + 1][j], h,
+                      patch->x_mids[i][j]);
+      }
+   }
+   for (int i = 0; i <= PATCH_SIZE; ++i) {
+      for (int j = 0; j < PATCH_SIZE; ++j) {
+         generate_mid(patch->corners[i][j], patch->corners[i][j + 1], h,
+                      patch->y_mids[i][j]);
+      }
+   }
+   for (int k = 0; k < 8; ++k) {
+      patch->edge_types[k] = YAC_GREAT_CIRCLE_EDGE;
+   }
+   for (int i = 0; i < PATCH_SIZE; ++i) {
+      for (int j = 0; j < PATCH_SIZE; ++j) {
+         double const * corners[8] = {
+            patch->corners[i][j], patch->x_mids[i][j],
+            patch->corners[i + 1][j], patch->y_mids[i + 1][j],
+            patch->corners[i + 1][j + 1], patch->x_mids[i][j + 1],
+            patch->corners[i][j + 1], patch->y_mids[i][j]};
+         for (int k = 0; k < 8; ++k) {
+            for (int l = 0; l < 3; ++l) {
+               patch->cell_xyz[i][j][k][l] = corners[k][l];
+            }
+         }
+         struct yac_grid_cell * cell = &(patch->cells[i][j]);
+         cell->coordinates_xyz = patch->cell_xyz[i][j];
+         cell->edge_type = patch->edge_types;
+         cell->num_corners = 8;
+         cell->array_size = 8;
+         yac_get_cell_bounding_circle(*cell, &(patch->bnd_circles[i][j]));
+      }
+   }
+}
+
+// whether an edge of the cell is within dist of the point
+static int point_is_close_to_cell_edge(
+   double const p[3], struct yac_grid_cell cell, double dist) {
+   for (size_t k = 0; k < cell.num_corners; ++k) {
+      double n[3];
+      edge_normal(cell.coordinates_xyz[k],
+                  cell.coordinates_xyz[(k + 1) % cell.num_corners], n);
+      if (fabs(n[0] * p[0] + n[1] * p[1] + n[2] * p[2]) <= dist) {
+         return 1;
+      }
+   }
+   return 0;
+}
+
+// number of cells of the patch containing the point; *ambiguous is set,
+// if more than one cell contains the point and it is more than
+// dist away from the edges of one of these cells
+static int count_claims(
+   struct octagon_patch * patch, double p[3], double dist, int * ambiguous) {
+   int num_claims = 0;
+   int all_close = 1;
+   for (int i = 0; i < PATCH_SIZE; ++i) {
+      for (int j = 0; j < PATCH_SIZE; ++j) {
+         if (yac_point_in_cell2(
+               p, patch->cells[i][j], patch->bnd_circles[i][j])) {
+            num_claims++;
+            all_close &=
+               point_is_close_to_cell_edge(p, patch->cells[i][j], dist);
+         }
+      }
+   }
+   *ambiguous = (num_claims > 1) && !all_close;
+   return num_claims;
+}
+
 int main (void) {
 
    enum yac_edge_type gc_edges[8] =
@@ -602,6 +732,95 @@ int main (void) {
             PUT_ERR("error in point_in_cell (point next to a corner)\n");
          }
          yac_free_grid_cell(&cell);
+      }
+   }
+
+   { // concave great circle quad with a bounding circle above 45 degree
+     // (generic algorithm)
+
+      cell = utest_generate_cell_deg((double[]){-60, 0, 60, 0},
+                                     (double[]){-30, -10, -30, 50},
+                                     gc_edges, 4);
+      double lon[] = {0.0, 0.0, -20.0, 20.0, 0.0};
+      double lat[] = {10.0, -20.0, 0.0, 0.0, 60.0};
+      int ref[] = {1, 0, 1, 1, 0};
+      for (size_t i = 0; i < sizeof(ref) / sizeof(ref[0]); ++i) {
+         LLtoXYZ_deg(lon[i], lat[i], point_3d);
+         if (yac_point_in_cell(point_3d, cell) != ref[i]) {
+            PUT_ERR("error in point_in_cell (large concave quad)\n");
+         }
+      }
+      yac_free_grid_cell(&cell);
+   }
+
+   { // points on and close to the shared edges of a patch of octagons
+
+      static struct octagon_patch patch;
+      int num_lost = 0, num_ambiguous = 0;
+      srand(3);
+
+      for (int t = 0; t < 10; ++t) {
+
+         double h = pow(10.0, -6.0 + 4.0 * random_double()); // radian
+         generate_octagon_patch(
+            &patch, h, 2.0 * M_PI * random_double(),
+            asin(1.8 * random_double() - 0.9));
+
+         // half edges shared by two cells, away from the patch boundary
+         for (int i = 1; i < PATCH_SIZE - 1; ++i) {
+            for (int j = 1; j < PATCH_SIZE - 1; ++j) {
+               double const * half_edges[4][2] = {
+                  {patch.corners[i + 1][j], patch.y_mids[i + 1][j]},
+                  {patch.y_mids[i + 1][j], patch.corners[i + 1][j + 1]},
+                  {patch.corners[i][j + 1], patch.x_mids[i][j + 1]},
+                  {patch.x_mids[i][j + 1], patch.corners[i + 1][j + 1]}};
+
+               for (int e = 0; e < 4; ++e) {
+                  double const * a = half_edges[e][0];
+                  double const * b = half_edges[e][1];
+                  double n[3];
+                  edge_normal(a, b, n);
+
+                  for (int k = 0; k < 10; ++k) {
+
+                     // inner part of the edge or close to a corner
+                     double s =
+                        (k < 6)?(0.05 + 0.9 * random_double()):
+                                pow(10.0, -4.0 + 2.0 * random_double());
+                     if (k >= 8) s = 1.0 - s;
+                     // on the edge, 1e-11 off for inner points,
+                     // 1e-8 off close to corners
+                     double dist = (k < 6)?1.0e-11:1.0e-8;
+                     double p[3];
+                     interpolate_points(a, b, s, p);
+
+                     int ambiguous;
+                     if (count_claims(&patch, p, 1.0e-11, &ambiguous) < 1) {
+                        num_lost++;
+                     }
+                     for (int side = -1; side <= 1; side += 2) {
+                        double q[3];
+                        for (int l = 0; l < 3; ++l) {
+                           q[l] = p[l] + (double)side * dist * n[l];
+                        }
+                        normalise_vector(q);
+                        if (count_claims(&patch, q, 1.0e-11, &ambiguous) < 1) {
+                           num_lost++;
+                        }
+                        if (ambiguous) num_ambiguous++;
+                     }
+                  }
+               }
+            }
+         }
+      }
+
+      if (num_lost > 0) {
+         PUT_ERR("error in point_in_cell (octagon patch, point in no cell)\n");
+      }
+      if (num_ambiguous > 0) {
+         PUT_ERR(
+            "error in point_in_cell (octagon patch, point in several cells)\n");
       }
    }
 

@@ -49,6 +49,7 @@ Copy-paste sections below if needed.
   ([merge request 767](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/767))
 - Various improvements of `yac_point_in_cell`:
   - Improves the robustness for points on or close to cell edges.
+  - Improves the speed for cells with more than four corners.
 
 \section version_3_22_1 Version 3.22.1 (Nov 2026)
 
