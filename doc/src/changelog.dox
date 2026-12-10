@@ -47,9 +47,13 @@ Copy-paste sections below if needed.
   \ref known_issues_running_yac_openmp_threads). The multithreading tests are
   skipped in this case and run again in CMake builds without OpenMP.
   ([merge request 767](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/767))
-- Various improvements of `yac_point_in_cell`:
+- Various improvements of \ref yac_point_in_cell
+  ([merge request 766](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/766)):
   - Improves the robustness for points on or close to cell edges.
   - Improves the speed for cells with more than four corners.
+  - Fixes large cells around a pole.
+  - Cells with a bounding circle of 90 degree or more are no longer
+    supported.
 
 \section version_3_22_1 Version 3.22.1 (Nov 2026)
 

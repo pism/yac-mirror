@@ -14,7 +14,8 @@
  * is within a cell. Cell edges can be great circles, circles of longitude,
  * or circles of latitude (\ref yac_edge_type). Points on an edge or a
  * corner are within the cell (up to a tolerance), so a point on an edge
- * shared by two cells is within both of them.
+ * shared by two cells is within both of them. The bounding circle of the
+ * cell has to be below 90 degree (aborts otherwise).
  *
  * \section point_in_cell_dispatch Selection of the algorithm
  *
@@ -60,7 +61,8 @@
  * \enddot
  *
  * - bounding circle: \ref yac_point_in_cell computes it,
- *   \ref yac_point_in_cell2 takes it as an argument
+ *   \ref yac_point_in_cell2 takes it as an argument; below 90 degree, so
+ *   it contains at most one of two antipodal points
  * - circle of latitude edge: circles of longitude are great circles
  * - small great circle cell: no circle of latitude edges and a bounding
  *   circle below 45 degree; all its corners are pairwise less than
@@ -133,8 +135,11 @@
  * \subsection point_in_cell_meridian Meridian arc (intersections)
  *
  * All other cells, including those with circle of latitude edges:
- * - end of the ray: the pole of the other hemisphere; point on a pole:
- *   (1, 0, 0)
+ * - end of the ray: the pole of the other hemisphere, or of the same
+ *   hemisphere if the other one is within the bounding circle; point on a
+ *   pole: (1, 0, 0), or (-1, 0, 0) if (1, 0, 0) is within the bounding
+ *   circle (of two antipodal points at most one is within the bounding
+ *   circle below 90 degree)
  * - ray: arc of the meridian (circle of longitude edge) from the point to
  *   the end of the ray
  * - crossings: intersections of the edges with the ray
@@ -175,7 +180,8 @@ static inline int edge_direction(double * a, double * b) {
 }
 
 static int point_in_cell_generic(
-  double point_coords[3], struct yac_grid_cell cell) {
+  double point_coords[3], struct yac_grid_cell cell,
+  struct bounding_circle * bnd_circle) {
 
    // point on a corner of the cell (within yac_angle_tol); the
    // intersection tests below fail for points this close to a corner
@@ -185,21 +191,23 @@ static int point_in_cell_generic(
       }
    }
 
-   double second_point[3];
+   // end of the ray: outside of the bounding circle and thus of the cell;
+   // of two antipodal candidates at most one is within the bounding
+   // circle (below 90 degree, see yac_point_in_cell2)
+   double second_point[3] = {0.0, 0.0, 0.0};
 
-   // if the point is on the pole
+   // point on a pole: (1, 0, 0) or (-1, 0, 0)
    if (fabs(fabs(point_coords[2]) - 1.0) < tol) {
-      second_point[0] = 1;
-      second_point[1] = 0;
-      second_point[2] = 0;
-   } else if (point_coords[2] > 0) {
-      second_point[0] = 0;
-      second_point[1] = 0;
-      second_point[2] = -1;
+      second_point[0] = 1.0;
+      if (yac_point_in_bounding_circle_vec(second_point, bnd_circle)) {
+         second_point[0] = -1.0;
+      }
+   // pole of the other hemisphere, or of the same one
    } else {
-      second_point[0] = 0;
-      second_point[1] = 0;
-      second_point[2] = 1;
+      second_point[2] = (point_coords[2] > 0.0) ? -1.0 : 1.0;
+      if (yac_point_in_bounding_circle_vec(second_point, bnd_circle)) {
+         second_point[2] = -second_point[2];
+      }
    }
 
    int through_cell_corner;
@@ -673,7 +681,8 @@ static inline double dotproduct(double a[], double b[]) {
 }
 
 static int point_in_cell_unstruct_quad(
-  double point_coords[3], struct yac_grid_cell cell, int is_small_cell) {
+  double point_coords[3], struct yac_grid_cell cell,
+  struct bounding_circle * bnd_circle, int is_small_cell) {
 
   double * a = cell.coordinates_xyz[0];
   double * b = cell.coordinates_xyz[1];
@@ -744,7 +753,7 @@ static int point_in_cell_unstruct_quad(
   return
     is_small_cell?
       point_in_cell_great_circle(point_coords, cell):
-      point_in_cell_generic(point_coords, cell);
+      point_in_cell_generic(point_coords, cell, bnd_circle);
 }
 
 // static int any_point_in_cell_unstruct_quad(
@@ -827,6 +836,10 @@ int yac_point_in_cell (double point_coords[3], struct yac_grid_cell cell) {
 int yac_point_in_cell2 (double point_coords[3], struct yac_grid_cell cell,
                         struct bounding_circle bnd_circle) {
 
+   YAC_ASSERT(
+      bnd_circle.inc_angle.cos > 0.0,
+      "cells with a bounding circle of 90 degree or more are not supported")
+
    // check whether the point is within the bounding circle of the cell;
 
    if (!yac_point_in_bounding_circle_vec(point_coords, &bnd_circle))
@@ -859,11 +872,12 @@ int yac_point_in_cell2 (double point_coords[3], struct yac_grid_cell cell,
       if (cell.num_corners == 3) {
          return point_in_cell_unstruct_triangle(point_coords, cell);
       } else if (cell.num_corners == 4) {
-         return point_in_cell_unstruct_quad(point_coords, cell, is_small_cell);
+         return point_in_cell_unstruct_quad(
+           point_coords, cell, &bnd_circle, is_small_cell);
       } else if ((cell.num_corners > 4) && is_small_cell) {
          return point_in_cell_great_circle(point_coords, cell);
       }
    }
 
-   return point_in_cell_generic(point_coords, cell);
+   return point_in_cell_generic(point_coords, cell, &bnd_circle);
 }

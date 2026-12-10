@@ -8,6 +8,7 @@
 #include "grids/basic_grid.h"
 #include "geometry.h"
 #include "test_common.h"
+#include "test_expect_abort.h"
 
 /** \file test_point_in_cell.c
  *  \test
@@ -144,6 +145,22 @@ static int count_claims(
    }
    *ambiguous = (num_claims > 1) && !all_close;
    return num_claims;
+}
+
+// yac_point_in_cell2 under the test abort handler
+// (separate function: no loop variables across setjmp)
+static int point_in_cell2_expect_abort(
+  double point_coords[3], struct yac_grid_cell cell,
+  struct bounding_circle bnd_circle) {
+
+   int test_failed;
+   YAC_TEST_EXPECT_ABORT_SERIAL(
+      test_failed, YAC_TEST_ABORT_EXPECTED,
+      "bounding circle of 90 degree or more",
+      {
+         yac_point_in_cell2(point_coords, cell, bnd_circle);
+      });
+   return test_failed;
 }
 
 int main (void) {
@@ -749,6 +766,62 @@ int main (void) {
          if (yac_point_in_cell(point_3d, cell) != ref[i]) {
             PUT_ERR("error in point_in_cell (large concave quad)\n");
          }
+      }
+      yac_free_grid_cell(&cell);
+   }
+
+   { // great circle octagon around the south pole reaching into the
+     // northern hemisphere, bounding circle containing the south pole
+     // (generic algorithm, ray towards the north pole)
+
+      cell = utest_generate_cell_deg(
+        (double[]){0, 40, 90, 140, 180, 220, 270, 320},
+        (double[]){30, 10, -30, -60, -70, -60, -30, 10}, gc_edges, 8);
+      struct bounding_circle bnd_circle;
+      LLtoXYZ_deg(0.0, -40.0, bnd_circle.base_vector);
+      bnd_circle.inc_angle = sin_cos_angle_from_rad(85.0 * YAC_RAD);
+      bnd_circle.sq_crd = DBL_MAX;
+      double lon[] = {10.0, 10.0, 60.0, 180.0, 180.0, 100.0, 100.0};
+      double lat[] = {35.0, 15.0, 20.0, -80.0, -50.0, -45.0, -35.0};
+      int ref[] = {0, 1, 0, 1, 0, 1, 0};
+      for (size_t i = 0; i < sizeof(ref) / sizeof(ref[0]); ++i) {
+         LLtoXYZ_deg(lon[i], lat[i], point_3d);
+         if (yac_point_in_cell2(point_3d, cell, bnd_circle) != ref[i]) {
+            PUT_ERR("error in point_in_cell2 (cell around the pole)\n");
+         }
+      }
+      yac_free_grid_cell(&cell);
+   }
+
+   { // great circle octagon around the north pole containing (1, 0, 0)
+     // (generic algorithm, ray from the north pole to (-1, 0, 0))
+
+      cell = utest_generate_cell_deg(
+        (double[]){0, 45, 90, 135, 180, 225, 270, 315},
+        (double[]){-5, 30, 55, 70, 75, 70, 55, 30}, gc_edges, 8);
+      double lon[] = {0.0, 0.0, 0.0, 180.0};
+      double lat[] = {90.0, -90.0, 0.0, 0.0};
+      int ref[] = {1, 0, 1, 0};
+      for (size_t i = 0; i < sizeof(ref) / sizeof(ref[0]); ++i) {
+         LLtoXYZ_deg(lon[i], lat[i], point_3d);
+         if (yac_point_in_cell(point_3d, cell) != ref[i]) {
+            PUT_ERR("error in point_in_cell (point on the pole)\n");
+         }
+      }
+      yac_free_grid_cell(&cell);
+   }
+
+   { // bounding circle of 90 degree is not supported
+
+      cell = utest_generate_cell_deg(
+        (double[]){0, 120, 240}, (double[]){0, 0, 0}, gc_edges, 3);
+      struct bounding_circle bnd_circle;
+      LLtoXYZ_deg(0.0, 90.0, bnd_circle.base_vector);
+      bnd_circle.inc_angle = sin_cos_angle_from_rad(90.0 * YAC_RAD);
+      bnd_circle.sq_crd = DBL_MAX;
+      LLtoXYZ_deg(0.0, 45.0, point_3d);
+      if (point_in_cell2_expect_abort(point_3d, cell, bnd_circle)) {
+         PUT_ERR("error in point_in_cell2 (bounding circle of 90 degree)\n");
       }
       yac_free_grid_cell(&cell);
    }

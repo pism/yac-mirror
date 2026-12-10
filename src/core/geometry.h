@@ -104,6 +104,7 @@ struct yac_circle {
  * (\ref point_in_cell_docu)
  * @param[in] point_coords
  * @param[in] cell
+ * \remark aborts if the bounding circle of the cell is 90 degree or more
  * @retval Nonzero if the point is in the cell
  * @retval Zero otherwise
  */
@@ -115,6 +116,7 @@ int yac_point_in_cell (double point_coords[3], struct yac_grid_cell cell);
  * @param[in] point_coords
  * @param[in] cell
  * @param[in] bnd_circle
+ * \remark aborts if the bounding circle of the cell is 90 degree or more
  * @retval Nonzero if the point is in the cell
  * @retval Zero otherwise
  */
