@@ -28,3 +28,9 @@ can be found \ref clipping "here".
 The Sphere Partitioning Algorithm is used in YAC for efficiently accessing data
 defined on the surface of a sphere. A basic description can be found
 \ref sphere_part_docu "here".
+
+\subsection point_in_cell_docu_ Point in Cell Algorithm
+
+YAC uses a point in cell test, for example, to find the cell that contains
+a given point. A description of the algorithm can be found
+\ref point_in_cell_docu "here".

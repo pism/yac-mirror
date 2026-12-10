@@ -2,6 +2,156 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+/**
+ * \file check_overlap.c
+ * \brief point in cell test (\ref point_in_cell_docu)
+ */
+
+/**
+ * \page point_in_cell_docu Point in Cell Algorithm
+ *
+ * \ref yac_point_in_cell and \ref yac_point_in_cell2 check whether a point
+ * is within a cell. Cell edges can be great circles, circles of longitude,
+ * or circles of latitude (\ref yac_edge_type). Points on an edge or a
+ * corner are within the cell (up to a tolerance), so a point on an edge
+ * shared by two cells is within both of them.
+ *
+ * \section point_in_cell_dispatch Selection of the algorithm
+ *
+ * \dot "Selection of the algorithm (boxes with a link: algorithms)"
+ * digraph point_in_cell_dispatch {
+ *   rankdir=TB;
+ *   node [fontname="arial", fontsize=10];
+ *   edge [fontname="arial", fontsize=9];
+ *
+ *   node [shape=diamond, style="", margin="0.05,0.02"];
+ *   bnd    [label="in bounding\ncircle?"];
+ *   corner [label="on a corner?"];
+ *   lat    [label="circle of\nlatitude edge?"];
+ *   num    [label="number of\ncorners"];
+ *   convex [label="convex?"];
+ *   small  [label="bounding circle\nbelow 45 degree?"];
+ *
+ *   node [shape=box, style="rounded,filled", fillcolor=lightgreen];
+ *   planes [label="edge plane test", URL="\ref point_in_cell_planes"];
+ *   anti   [label="half great circle\n(crossing signs)",
+ *           URL="\ref point_in_cell_antipode"];
+ *   merid  [label="meridian arc\n(intersections)",
+ *           URL="\ref point_in_cell_meridian"];
+ *
+ *   node [shape=box, style="filled", fillcolor=lightgrey];
+ *   outside [label="outside"];
+ *   inside  [label="inside"];
+ *
+ *   bnd -> outside [label="no"];
+ *   bnd -> corner [label="yes"];
+ *   corner -> inside [label="yes"];
+ *   corner -> lat [label="no"];
+ *   lat -> merid [label="yes"];
+ *   lat -> num [label="no"];
+ *   num -> planes [label="3"];
+ *   num -> convex [label="4"];
+ *   num -> small [label="more"];
+ *   convex -> planes [label="yes"];
+ *   convex -> small [label="no or\ndegenerated"];
+ *   small -> anti [label="yes"];
+ *   small -> merid [label="no"];
+ * }
+ * \enddot
+ *
+ * - bounding circle: \ref yac_point_in_cell computes it,
+ *   \ref yac_point_in_cell2 takes it as an argument
+ * - circle of latitude edge: circles of longitude are great circles
+ * - small great circle cell: no circle of latitude edges and a bounding
+ *   circle below 45 degree; all its corners are pairwise less than
+ *   90 degree apart
+ * - on a corner: within `yac_angle_tol`
+ * - cost per cell: edge plane test < half great circle < meridian arc;
+ *   the selection takes the cheapest algorithm applicable to the cell
+ *
+ * \section point_in_cell_planes Edge plane test
+ *
+ * Triangles and convex quads with great circle edges:
+ * - inside: point on the inner side of the great circles of all edges,
+ *   or within `yac_angle_tol` (sine of the angle) of them
+ * - inner side: side of the remaining corners
+ * - convex quad: each corner on the same side of the great circles of the
+ *   two edges not containing it (corners within `yac_angle_tol` of such a
+ *   great circle count for either side)
+ * - triangle with edges shorter than `yac_angle_tol`: point within the
+ *   tolerance of the remaining edge or corner
+ *
+ * \section point_in_cell_rays Ray casting
+ *
+ * Both remaining algorithms follow a ray from the point to a point outside
+ * of the cell (end of the ray) and count how often it crosses the boundary
+ * of the cell. Points on an edge or a corner are inside.
+ * - half great circle: ray from the point to its antipode
+ *   - ray given by two great circle normal vectors
+ *   - crossings from the sides of the corners relative to them, without
+ *     intersections of the edges with the ray
+ *   - great circle edges and small cells only
+ * - meridian arc: ray from the point to a pole
+ *   - robust general solution, supports all edge types
+ *   - intersections of the edges with the ray
+ *
+ * \subsection point_in_cell_antipode Half great circle (crossing signs)
+ *
+ * Small great circle cells:
+ * - end of the ray: antipode of the point (outside of the bounding circle
+ *   below 45 degree)
+ * - ray: half of a great circle from the point to its antipode; of all
+ *   such great circles the one through the coordinate axis least aligned
+ *   with the point (depends on the point only; its normal vector is exact
+ *   up to the normalisation)
+ * - plane X: great circle of the ray; plane Y: great circle through the
+ *   point orthogonal to plane X, separates the ray from the other half of
+ *   plane X
+ * - each corner is classified once: left of, right of, or on plane X
+ *   (within `1e-12`), and in front of or behind the point (side of
+ *   plane Y)
+ * - an edge with its corners on different sides crosses plane X; the side
+ *   of the edge's great circle on which the point lies tells whether the
+ *   crossing is in front of the point (on the ray), without computing the
+ *   crossing
+ * - crossings count with their direction (+1 or -1); inside: nonzero sum
+ * - a corner on the ray counts half for each of its two edges: once if the
+ *   boundary passes through the ray at this corner, zero if it only touches
+ *   the ray; both edges use the same classification of the corner, so they
+ *   cannot disagree about it
+ * - point within `1e-12` of an edge: inside
+ *
+ * Rounding errors stay far below `1e-12` radian. Two cells sharing an edge
+ * use the same ray for a point and classify their shared corners
+ * identically, and the sign of the side of the edge's great circle is
+ * exact, so the shared edge contributes opposite counts to the two cells.
+ * A point is therefore within at least one of them, and within both only
+ * if it is within about `1e-12` of the edge.
+ *
+ * \subsection point_in_cell_meridian Meridian arc (intersections)
+ *
+ * All other cells, including those with circle of latitude edges:
+ * - end of the ray: the pole of the other hemisphere; point on a pole:
+ *   (1, 0, 0)
+ * - ray: arc of the meridian (circle of longitude edge) from the point to
+ *   the end of the ray
+ * - crossings: intersections of the edges with the ray
+ *   (\ref yac_intersect_vec), counted without direction; inside: odd number
+ * - intersection identical to the point: inside
+ * - ray through a corner: both edges at the corner intersect the ray there;
+ *   each decides from its own direction along the equator, together they
+ *   count once if the boundary passes through the ray and zero if it only
+ *   touches it
+ * - point on a circle of longitude edge: inside
+ *
+ * \section point_in_cell_tolerances Tolerances
+ *
+ * - `yac_angle_tol` (`1e-9`): corners (all cells), edge plane test,
+ *   intersections of the meridian arc
+ * - `1e-12`: edges of the half great circle, ends of the edges and of the
+ *   ray in the meridian arc
+ */
+
 #include <stdlib.h>
 #include <math.h>
 #include "utils_core.h"

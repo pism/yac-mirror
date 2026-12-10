@@ -100,7 +100,8 @@ struct yac_circle {
 };
 
 /**
- * checks whether a given point is within a given cell \n
+ * checks whether a given point is within a given cell
+ * (\ref point_in_cell_docu)
  * @param[in] point_coords
  * @param[in] cell
  * @retval Nonzero if the point is in the cell
@@ -109,7 +110,8 @@ struct yac_circle {
 int yac_point_in_cell (double point_coords[3], struct yac_grid_cell cell);
 
 /**
- * checks whether a given point is within a given cell \n
+ * checks whether a given point is within a given cell
+ * (\ref point_in_cell_docu)
  * @param[in] point_coords
  * @param[in] cell
  * @param[in] bnd_circle

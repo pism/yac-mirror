@@ -15,6 +15,7 @@
 \subpage io_config_detail "IO configuration"
 \subpage clipping "Clipping"
 \subpage sphere_part_docu "Sphere part"
+\subpage point_in_cell_docu "Point in cell"
 
 */
 
