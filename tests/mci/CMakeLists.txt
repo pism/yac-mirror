@@ -189,8 +189,8 @@ yac_add_test(NAME "test_version")
 include(CheckIncludeFile)
 check_include_file("pthread.h" YAC_HAVE_PTHREAD)
 if(YAC_HAVE_PTHREAD)
-  yac_add_test(NAME "test_multithreading" MPI_PROCS 2)
   set(TEST_PTHREAD_FALSE "#")
+  yac_add_test(NAME "test_multithreading" MPI_PROCS 2)
 endif()
 
 yac_add_test(
