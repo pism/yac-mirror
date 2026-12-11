@@ -203,7 +203,8 @@ if(YAC_ENABLE_OPENMP)
   # empty value, identical to the #define in yac_config.h
   add_compile_definitions("YAC_OPENMP_ENABLED=")
   set(YAC_OPENMP_ENABLED ON) # for yac_config.h
-  set(TEST_PTHREAD_FALSE "#")
+else()
+  set(ENABLE_OPENMP_TRUE "#")
 endif()
 
 if(YAC_ENABLE_NETCDF)
