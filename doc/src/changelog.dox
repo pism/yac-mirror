@@ -42,6 +42,11 @@ Copy-paste sections below if needed.
     different meridians are no longer supported.
   - Edges of unstructured and curvilinear grids on a meridian are treated
     as circle of longitude edges.
+- Documents that YAC built with OpenMP support must not be called from
+  threads not created by OpenMP (see
+  \ref known_issues_running_yac_openmp_threads). The multithreading tests are
+  skipped in this case and run again in CMake builds without OpenMP.
+  ([merge request 767](https://gitlab.dkrz.de/YAC/YAC-dev/-/merge_requests/767))
 
 \section version_3_22_1 Version 3.22.1 (Nov 2026)
 
