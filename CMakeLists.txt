@@ -123,7 +123,7 @@ endif()
 if(YAC_ENABLE_OPENMP)
   message(
     WARNING
-      "You enabled OpenMP. Use this feature with care. In particular you should set the number of threads to be used by OpenMP (OMP_NUM_THREADS)."
+      "You enabled OpenMP. Use this feature with care. In particular you should set the number of threads to be used by OpenMP (OMP_NUM_THREADS). Depending on the OpenMP implementation, YAC can then not be called from threads that were not created by OpenMP (e.g. pthreads)."
   )
 endif()
 

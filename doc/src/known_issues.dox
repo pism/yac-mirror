@@ -328,6 +328,41 @@ __Recommended current usage:__
   `pkg-config --variable=fcrpaths yac` for linking (once
   implemented)
 
+\subsection known_issues_running_yac_openmp_threads Error message: "OpenMP parallel attempted from non-OpenMP thread"
+
+__Problem:__
+
+A program that calls YAC from a thread aborts with an error like:
+
+```
+CCE OpenMP fatal error: OpenMP parallel attempted from non-OpenMP thread
+```
+
+If YAC is built with OpenMP support (`--enable-openmp` or
+`YAC_ENABLE_OPENMP`), some of its routines contain OpenMP parallel regions,
+in particular the search in \ref yac_cenddef and the interpolation in
+\ref yac_cput, \ref yac_cget and \ref yac_cexchange (and their variants).
+When such a routine is called from a thread that was not created by OpenMP
+(e.g. a pthread, a C++ `std::thread` or a Python `threading.Thread`), the
+behaviour depends on the OpenMP implementation. GCC and LLVM support this,
+while the Cray compiler (CCE) aborts with the error above.
+
+Not affected are:
+- calls from the main thread of the program, including calls from within an
+  OpenMP parallel region of the program
+- coroutines (e.g. the \ref python_async "Python coroutines" with
+  `asyncio`), as long as they run in the main thread
+
+__Solution:__
+
+- Do not call a YAC built with OpenMP support from threads that were not
+  created by OpenMP. Use OpenMP threads instead, or
+- use a YAC build without OpenMP support for programs that call YAC from
+  such threads.
+
+For this reason, the tests `test_multithreading` and
+`test_multithreading_python` are skipped if YAC is built with OpenMP support.
+
 \section known_compiler_issues Known compiler issues
 
 \subsection known_compiler_issues_is_contiguous Compiling YAC with faulty Fortran compiler (incorrect intrinsic is_contiguous)

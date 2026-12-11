@@ -370,6 +370,10 @@ act as model component. To start a configuration with different
 components the \ref driver.py can be used. It allows sequential
 coupling as well as parallel coupling.
 
+\note With `multithreading=True` the driver runs each component in its own
+`threading.Thread`. This is not supported if YAC is built with OpenMP support
+(see \ref known_issues_running_yac_openmp_threads).
+
 The framework contains the following example components:
 - \ref noisegenerator.py
 - \ref plotter.py
