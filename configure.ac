@@ -2,8 +2,8 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-m4_define([yac_version], [3, 22, 1])
-m4_define([yac_core_version], [1, 4, 1])
+m4_define([yac_version], [3, 23, 0])
+m4_define([yac_core_version], [1, 4, 2])
 dnl Remove the suffix for released versions:
 m4_define([yac_version_suffix], [-dev])
 

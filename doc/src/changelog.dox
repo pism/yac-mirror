@@ -17,9 +17,9 @@ Copy-paste sections below if needed.
 \subsection develop_pak PAK Version Develop
 -->
 
-\section develop Development
+\section version_3_23_0 Version 3.23.0 (Dec 2026)
 
-\subsection develop_core Core Version Develop
+\subsection core_version_1_4_2 Core-Version 1.4.2
 
 - In order to fix interpolation results that depended on the number of
   processes, links stored in \ref yac_interp_weights are now sorted by source
